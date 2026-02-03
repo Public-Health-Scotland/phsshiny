@@ -15,6 +15,19 @@ BugReports: https://github.com/public-health-scotland/phsshiny/issues
 Imports: 
     config,
     golem,
-    shiny
+    shiny,
+    bslib,
+    bsicons,
+    DT,
+    htmltools,
+    jsonlite,
+    markdown,
+    rlang,
+    yaml,
+    sass
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat
 Encoding: UTF-8
 LazyData: true

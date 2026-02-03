@@ -1,0 +1,170 @@
+// PHS Theme Modes
+//
+// Dark mode and high contrast support via CSS custom properties
+// Respects system preferences (prefers-color-scheme, prefers-contrast)
+// Note: Design tokens from phs-brand.scss are available when files are combined
+
+// ============================================================================
+// LIGHT MODE (Default) - CSS custom properties
+// ============================================================================
+
+:root {
+  // Core colours
+  --phs-color-bg: #ffffff;
+  --phs-color-fg: #{$phs-dark-grey};
+
+  // Brand colours
+  --phs-color-primary: #{$phs-purple};
+  --phs-color-secondary: #{$phs-magenta};
+  --phs-color-tertiary: #{$phs-blue};
+
+  // Semantic colours
+  --phs-color-success: #{$phs-green};
+  --phs-color-warning: #{$phs-magenta};
+  --phs-color-danger: #{$phs-rust};
+  --phs-color-info: #{$phs-teal};
+
+  // Surface colours (cards, panels, etc.)
+  --phs-color-surface: #ffffff;
+  --phs-color-surface-variant: #{$grey-light};
+  --phs-color-surface-hover: #{$phs-purple-10};
+
+  // Border colours
+  --phs-color-border: #{$grey-medium};
+  --phs-color-border-strong: #{$phs-dark-grey};
+
+  // Text colours
+  --phs-color-text-muted: #{$grey-dark};
+  --phs-color-text-heading: #{$phs-purple};
+
+  // Interactive colours
+  --phs-color-link: #{$phs-blue};
+  --phs-color-link-hover: #{darken($phs-blue, 15%)};
+  --phs-color-focus: #{$phs-teal};
+  --phs-color-focus-ring: #{$phs-blue};
+
+  // Status colours (for value boxes, alerts)
+  --phs-color-status-primary-bg: #{$phs-purple};
+  --phs-color-status-primary-fg: #ffffff;
+  --phs-color-status-success-bg: #{$phs-green};
+  --phs-color-status-success-fg: #ffffff;
+  --phs-color-status-danger-bg: #{$phs-rust};
+  --phs-color-status-danger-fg: #ffffff;
+  --phs-color-status-info-bg: #{$phs-teal};
+  --phs-color-status-info-fg: #ffffff;
+
+  // Trend indicator colours
+  --phs-color-trend-positive-bg: rgba(#{red($phs-green)}, #{green($phs-green)}, #{blue($phs-green)}, 0.15);
+  --phs-color-trend-positive-fg: #{darken($phs-green, 15%)};
+  --phs-color-trend-negative-bg: rgba(#{red($phs-rust)}, #{green($phs-rust)}, #{blue($phs-rust)}, 0.15);
+  --phs-color-trend-negative-fg: #{$phs-rust};
+  --phs-color-trend-neutral-bg: rgba(#{red($phs-graphite)}, #{green($phs-graphite)}, #{blue($phs-graphite)}, 0.15);
+  --phs-color-trend-neutral-fg: #{$phs-graphite};
+
+  // Shadow
+  --phs-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --phs-shadow-card: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --phs-shadow-card-hover: 0 4px 8px rgba(0, 0, 0, 0.15);
+  --phs-shadow-dropdown: 0 4px 16px rgba(0, 0, 0, 0.12);
+
+  // Footer
+  --phs-color-footer-bg: #{$phs-purple-10};
+
+  // Navbar
+  --phs-color-navbar-bg: #ffffff;
+  --phs-color-navbar-border: #{$grey-medium};
+}
+
+// ============================================================================
+// DARK MODE - Mixin definition
+// ============================================================================
+
+@mixin phs-dark-mode-colors {
+  // Core colours - darker background with purple-grey tint
+  --phs-color-bg: #1a1a2e;
+  --phs-color-fg: #e8e8e8;
+
+  // Brand colours - use lighter tints for dark mode
+  --phs-color-primary: #{$phs-purple-50};
+  --phs-color-secondary: #{$phs-magenta-50};
+  --phs-color-tertiary: #{$phs-blue-50};
+
+  // Semantic colours - lighter variants for better contrast
+  --phs-color-success: #{$phs-green-80};
+  --phs-color-warning: #{$phs-magenta-80};
+  --phs-color-danger: #{$phs-rust-80};
+  --phs-color-info: #{$phs-teal-80};
+
+  // Surface colours
+  --phs-color-surface: #252542;
+  --phs-color-surface-variant: #2d2d4a;
+  --phs-color-surface-hover: #{rgba($phs-purple-50, 0.15)};
+
+  // Border colours
+  --phs-color-border: #3d3d5c;
+  --phs-color-border-strong: #5d5d7c;
+
+  // Text colours
+  --phs-color-text-muted: #8888a0;
+  --phs-color-text-heading: #{$phs-purple-50};
+
+  // Interactive colours
+  --phs-color-link: #{$phs-blue-50};
+  --phs-color-link-hover: #{$phs-blue-30};
+  --phs-color-focus: #{$phs-teal-50};
+  --phs-color-focus-ring: #{$phs-blue-50};
+
+  // Status colours - slightly muted for dark backgrounds
+  --phs-color-status-primary-bg: #{$phs-purple-80};
+  --phs-color-status-primary-fg: #ffffff;
+  --phs-color-status-success-bg: #{$phs-green-80};
+  --phs-color-status-success-fg: #1a1a2e;
+  --phs-color-status-danger-bg: #{$phs-rust-80};
+  --phs-color-status-danger-fg: #1a1a2e;
+  --phs-color-status-info-bg: #{$phs-teal-80};
+  --phs-color-status-info-fg: #1a1a2e;
+
+  // Trend indicator colours - adjusted for dark mode
+  --phs-color-trend-positive-bg: rgba(#{red($phs-green-80)}, #{green($phs-green-80)}, #{blue($phs-green-80)}, 0.2);
+  --phs-color-trend-positive-fg: #{$phs-green-50};
+  --phs-color-trend-negative-bg: rgba(#{red($phs-rust-80)}, #{green($phs-rust-80)}, #{blue($phs-rust-80)}, 0.2);
+  --phs-color-trend-negative-fg: #{$phs-rust-50};
+  --phs-color-trend-neutral-bg: rgba(#{red($phs-graphite-50)}, #{green($phs-graphite-50)}, #{blue($phs-graphite-50)}, 0.2);
+  --phs-color-trend-neutral-fg: #{$phs-graphite-50};
+
+  // Shadow - more prominent for dark mode
+  --phs-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --phs-shadow-card: 0 2px 4px rgba(0, 0, 0, 0.4);
+  --phs-shadow-card-hover: 0 4px 8px rgba(0, 0, 0, 0.5);
+  --phs-shadow-dropdown: 0 4px 16px rgba(0, 0, 0, 0.5);
+
+  // Footer
+  --phs-color-footer-bg: #252542;
+
+  // Navbar
+  --phs-color-navbar-bg: #1a1a2e;
+  --phs-color-navbar-border: #3d3d5c;
+
+  // Additional Bootstrap overrides for dark mode
+  color-scheme: dark;
+}
+
+// ============================================================================
+// DARK MODE - Single styling path
+// ============================================================================
+// Only two modes with styling: light (:root) and dark ([data-bs-theme="dark"]).
+// Auto mode is handled in JS: it detects prefers-color-scheme and sets
+// data-bs-theme to "light" or "dark", so styling is identical to explicit.
+//
+// Initial paint (before JS): when data-bs-theme is not set and user prefers
+// dark, apply dark so there is no flash of light.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-bs-theme]) {
+    @include phs-dark-mode-colors;
+  }
+}
+
+// Dark mode (explicit or auto → dark): JS sets data-bs-theme = "dark"
+[data-bs-theme="dark"] {
+  @include phs-dark-mode-colors;
+}

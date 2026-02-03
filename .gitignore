@@ -1,0 +1,56 @@
+# History
+.Rhistory
+.Rapp.history
+
+# Data
+.RData
+.RDataTmp
+^data-raw$
+
+# User and development files
+.Ruserdata
+.Rprofile
+dev_history.R
+^dev$
+dev/
+$run_dev.*
+.here
+.DS_Store
+^\.vscode$
+
+# RStudio files
+^.*\.Rproj$
+.Rproj.user/
+^\.Rproj\.user$
+
+# Auth
+.httr-oauth
+.Renviron
+
+# Documentation
+vignettes/*.html
+vignettes/*.pdf
+docs/
+^docs$
+^LICENSE\.md$
+^pkgdown$
+^_pkgdown\.yml$
+
+# Build and deployment
+*-Ex.R
+/*.Rcheck/
+/*.tar.gz
+^revdep$
+^codecov\.yml$
+^\.cache$
+rsconnect/
+^compile_commands\.json$
+^CRAN-SUBMISSION$
+^cran-comments\.md$
+^CRAN-RELEASE$
+
+# knitr and R markdown
+*.utf8.md
+*.knit.md
+*_cache/
+/cache/

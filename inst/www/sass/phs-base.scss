@@ -1,0 +1,77 @@
+// PHS Base Styling
+//
+// Application of PHS brand styling in Shiny context with core accessibility.
+// Note: Design tokens from phs-brand.scss are available when files are combined
+
+// ============================================================================
+// ADDITIONAL VARIABLES - Additional branded elements
+// ============================================================================
+
+
+
+// ============================================================================
+// STANDARD VARIABLES - Overrides
+// ============================================================================
+
+// Colour system
+$purple: $phs-purple;
+$magenta: $phs-magenta;
+$blue: $phs-blue;
+$green: $phs-green;
+$graphite: $phs-graphite;
+$teal: $phs-teal;
+$dark-grey: $phs-dark-grey;
+
+$min-contrast-ratio: 7;
+
+// Links
+$link-color: $phs-blue;
+$link-decoration: none;
+
+// Components
+$focus-ring-color: $phs-magenta;
+
+// ============================================================================
+// ACCESSIBILITY - Targetted changes
+// ============================================================================
+
+// Skip to main content link (WCAG 2.4.1 - Bypass Blocks)
+.skip-to-main {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  z-index: 999;
+  overflow: hidden;
+
+  &:focus {
+    position: static;
+    width: auto;
+    height: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 1rem;
+    padding: 0.5rem 1rem;
+    background-color: var(--phs-color-primary);
+    color: var(--phs-color-status-primary-fg);
+    text-decoration: none;
+    border-radius: 4px;
+  }
+}
+
+// Focus indicators (WCAG 2.4.7 - Focus Visible)
+*:focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 1px;
+}
+
+// Reduced motion support (WCAG 2.3.3 - Animation from Interactions)
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

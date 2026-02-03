@@ -41,7 +41,7 @@
   --phs-color-link: #{$phs-blue};
   --phs-color-link-hover: #{darken($phs-blue, 15%)};
   --phs-color-focus: #{$phs-teal};
-  --phs-color-focus-ring: #{$phs-blue};
+  --phs-color-focus-ring: #{$phs-magenta};
 
   // Status colours (for value boxes, alerts)
   --phs-color-status-primary-bg: #{$phs-purple};
@@ -112,7 +112,7 @@
   --phs-color-link: #{$phs-blue-50};
   --phs-color-link-hover: #{$phs-blue-30};
   --phs-color-focus: #{$phs-teal-50};
-  --phs-color-focus-ring: #{$phs-blue-50};
+  --phs-color-focus-ring: #{$phs-magenta-50};
 
   // Status colours - slightly muted for dark backgrounds
   --phs-color-status-primary-bg: #{$phs-purple-80};

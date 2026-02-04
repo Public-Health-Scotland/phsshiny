@@ -7,8 +7,6 @@
 // ADDITIONAL VARIABLES - Additional branded elements
 // ============================================================================
 
-
-
 // ============================================================================
 // STANDARD VARIABLES - Overrides
 // ============================================================================
@@ -60,7 +58,7 @@ $focus-ring-color: $phs-color-focus-ring;
 
 // Focus indicators (WCAG 2.4.7 - Focus Visible)
 *:focus-visible {
-  outline: 3px solid var(--focus-ring-color);
+  outline: 3px solid var(--phs-color-focus-ring);
   outline-offset: 1px;
 }
 

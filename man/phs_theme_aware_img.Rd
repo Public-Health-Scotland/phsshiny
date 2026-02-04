@@ -75,7 +75,5 @@ phs_theme_aware_img("brand-icon.png", alt = "Brand", class = "icon")
 
 }
 \seealso{
-\code{\link{resolve_asset_path}()} for resolving asset paths;
-  \code{\link{page_phs_dashboard}()} enables theme mode by default. The
-  resolved theme is set as \code{data-phs-resolved-theme} on the document.
+\code{\link{resolve_asset_path}()} for resolving asset paths.
 }

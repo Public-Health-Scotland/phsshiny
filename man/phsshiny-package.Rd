@@ -2,7 +2,6 @@
 % Please edit documentation in R/phsshiny.R
 \docType{package}
 \name{phsshiny-package}
-\alias{phsshiny}
 \alias{phsshiny-package}
 \title{phsshiny: The Public Health Scotland (PHS) Shiny development toolkit}
 \description{

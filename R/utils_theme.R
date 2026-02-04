@@ -634,9 +634,7 @@ resolve_asset_path <- function(asset = NULL, subdir = "img") {
 #'   \code{data-phs-resolved-theme} and sets \code{src}. Returns \code{NULL} if
 #'   \code{asset_light} is not found.
 #'
-#' @seealso \code{\link{resolve_asset_path}()} for resolving asset paths;
-#'   \code{\link{page_phs_dashboard}()} enables theme mode by default. The
-#'   resolved theme is set as \code{data-phs-resolved-theme} on the document.
+#' @seealso \code{\link{resolve_asset_path}()} for resolving asset paths.
 #'
 #' @examples
 #' \dontrun{

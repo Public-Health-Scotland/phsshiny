@@ -535,3 +535,162 @@ extract_font_families <- function(font_stack) {
 
   return(fonts)
 }
+
+#' Resolve asset file path
+#'
+#' @description
+#' Resolves paths to asset files (images, logos, etc.) in the package.
+#' Checks for absolute paths first, then looks in package \code{inst/www/img/}
+#' and \code{inst/www/} directories. Used by theme-aware images (e.g. navbar and
+#' footer logos) so the correct asset is served for the current theme.
+#'
+#' @param asset Character string or NULL. Asset filename or full path.
+#'   If a filename, will look in \code{inst/www/img/} first (when
+#'   \code{subdir = "img"}), then \code{inst/www/}.
+#' @param subdir Character string. Subdirectory within \code{www/} to search.
+#'   Default: \code{"img"}.
+#'
+#' @return Character string. URL path with forward slashes (e.g.
+#'   \code{phsshiny/img/phs-logo.svg}), or NULL if not found. Returned paths
+#'   are suitable for \code{src} attributes and theme-aware image switching.
+#'
+#' @examples
+#' \dontrun{
+#' # Look for logo in inst/www/img/
+#' resolve_asset_path("phs-logo.svg")
+#'
+#' # Look in a different subdirectory
+#' resolve_asset_path("icon.png", subdir = "icons")
+#'
+#' # Use absolute path
+#' resolve_asset_path("/path/to/logo.png")
+#' }
+#'
+#' @export
+resolve_asset_path <- function(asset = NULL, subdir = "img") {
+  if (is.null(asset) || asset == "") {
+    return(NULL)
+  }
+
+  # If an absolute path and exists, use it directly (normalising for URL format)
+  if (file.exists(asset)) {
+    return(gsub("\\\\", "/", asset))
+  }
+
+  # Try in package www directory
+  # First try subdirectory (e.g., www/img/)
+  if (!is.null(subdir) && subdir != "") {
+    asset_path <- system.file(
+      "www", subdir, asset,
+      package = "phsshiny",
+      mustWork = FALSE
+    )
+    if (asset_path != "" && file.exists(asset_path)) {
+      # Return path with resource prefix (forward slashes for URL)
+      return(paste("phsshiny", subdir, asset, sep = "/"))
+    }
+  }
+
+  # Try directly in www/
+  asset_path <- system.file(
+    "www", asset,
+    package = "phsshiny",
+    mustWork = FALSE
+  )
+  if (asset_path != "" && file.exists(asset_path)) {
+    return(paste("phsshiny", asset, sep = "/"))
+  }
+
+  # Not found
+  return(NULL)
+}
+
+#' Theme-aware image for light/dark mode
+#'
+#' Returns an \code{<img>} tag that switches its \code{src} based on the
+#' resolved theme (\code{data-phs-resolved-theme} on the document). Both
+#' image paths are provided explicitly; the PHS theme mode script reads the
+#' resolved theme and sets \code{src} accordingly. No path derivation in JS.
+#'
+#' When \code{asset_dark} is provided, light mode uses \code{asset_light} and
+#' dark mode uses \code{asset_dark}. When \code{asset_dark} is \code{NULL},
+#' \code{asset_light} is used for all theme modes (single image).
+#'
+#' @param asset_light Character. Light-mode asset filename (e.g.
+#'   \code{"phs-logo.svg"}) or full path. Resolved via
+#'   \code{\link{resolve_asset_path}()}. Required.
+#' @param asset_dark Character or NULL. Dark-mode asset filename (e.g.
+#'   \code{"phs-logo-white.svg"}) or full path. If NULL, \code{asset_light} is
+#'   used for all themes. Optional.
+#' @param alt Character. Alt text for the image. Required (accessibility).
+#' @param class Character. CSS class(es) for the image.
+#' @param subdir Character. Subdirectory within \code{www/}. Default to
+#'   \code{"img"}.
+#' @param ... Other attributes passed to \code{htmltools::tags$img()} (e.g.
+#'   \code{height}, \code{width}).
+#'
+#' @return An \code{htmltools::tags$img} with \code{data-phs-asset-light} and
+#'   optionally \code{data-phs-asset-dark}. The theme mode script reads
+#'   \code{data-phs-resolved-theme} and sets \code{src}. Returns \code{NULL} if
+#'   \code{asset_light} is not found.
+#'
+#' @seealso \code{\link{resolve_asset_path}()} for resolving asset paths;
+#'   \code{\link{page_phs_dashboard}()} enables theme mode by default. The
+#'   resolved theme is set as \code{data-phs-resolved-theme} on the document.
+#'
+#' @examples
+#' \dontrun{
+#' # Navbar logo: light and dark paths (from www/img)
+#' phs_theme_aware_img(
+#'   "phs-logo.svg",
+#'   "phs-logo-white.svg",
+#'   alt = "PHS",
+#'   class = "navbar-logo",
+#'   height = "40"
+#' )
+#'
+#' # Footer OGL logo: light and dark paths
+#' phs_theme_aware_img(
+#'   "ogl-logo.svg",
+#'   "ogl-logo-white.svg",
+#'   alt = "Open Government Licence",
+#'   class = "phs-footer-ogl-logo",
+#'   height = "20"
+#' )
+#'
+#' # Single image for all themes (omit asset_dark)
+#' phs_theme_aware_img("brand-icon.png", alt = "Brand", class = "icon")
+#' }
+#'
+#' @export
+phs_theme_aware_img <- function(
+  asset_light,
+  asset_dark = NULL,
+  alt,
+  class = "",
+  subdir = "img",
+  ...
+) {
+  if (is.null(asset_light) || asset_light == "") {
+    return(NULL)
+  }
+  light_path <- resolve_asset_path(asset_light, subdir = subdir)
+  if (is.null(light_path)) {
+    return(NULL)
+  }
+  dark_path <- NULL
+  if (!is.null(asset_dark) && asset_dark != "") {
+    dark_path <- resolve_asset_path(asset_dark, subdir = subdir)
+  }
+  img_attrs <- list(
+    src = light_path,
+    alt = alt,
+    class = class,
+    `data-phs-asset-light` = light_path,
+    ...
+  )
+  if (!is.null(dark_path)) {
+    img_attrs[["data-phs-asset-dark"]] <- dark_path
+  }
+  do.call(htmltools::tags$img, img_attrs)
+}

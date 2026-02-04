@@ -1,0 +1,37 @@
+# PHS Shiny Development Kit - Default Configuration
+
+# This file provides default settings that can be overridden by
+# environment-specific or app-level config files
+
+default:
+  theme:
+    preset: "phs"
+    brand: null  # uses package default
+
+  compliance:
+    accessibility_statement:
+      enabled: true
+      contact_email: "phs.otherformats@phs.scot"
+      compliance_status: "TBC"
+
+    privacy_notice:
+      enabled: true
+
+    data_dictionary:
+      enabled: true
+      required: true
+
+  performance:
+    lazy_load: true
+    cache_assets: true
+    minify_css: true
+    minify_js: true
+
+  layout:
+    max_width: 1200
+    content_padding: 16  # pixels
+
+  metadata:
+    show_version: true
+    show_data_updated: true
+    show_contact: false

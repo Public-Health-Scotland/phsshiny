@@ -1,0 +1,16 @@
+// PHS Shiny Development Kit - Main Stylesheet
+// This file imports all PHS styling files in the correct order
+//
+// File Structure:
+// - phs-brand.scss: Design tokens (colours, spacing, typography, layout)
+// - phs-theme-modes.scss: Dark mode and high contrast support
+// - phs-base.scss: Base styles and accessibility foundation (WCAG compliance)
+
+// Import design tokens first (required by all other files)
+@import "phs-brand";
+
+// Import theme mode styling
+@import "phs-theme-modes";
+
+// Import base styles and accessibility foundation
+@import "phs-base";

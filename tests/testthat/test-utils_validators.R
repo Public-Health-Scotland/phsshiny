@@ -193,25 +193,25 @@ test_that("validate_list() handles NULL", {
 # ==============================================================================
 
 test_that("validate_choice() accepts valid choices", {
-  expect_equal(validate_choice("a", c("a", "b", "c"), "opt"), "a")
-  expect_equal(validate_choice("b", c("a", "b", "c"), "opt"), "b")
+  expect_equal(validate_choice("a", "opt", c("a", "b", "c")), "a")
+  expect_equal(validate_choice("b", "opt", c("a", "b", "c")), "b")
 })
 
 test_that("validate_choice() rejects invalid choices", {
   expect_error(
-    validate_choice("d", c("a", "b", "c"), "opt"),
+    validate_choice("d", "opt", c("a", "b", "c")),
     "must be one of: 'a', 'b', 'c'. Got: 'd'"
   )
 })
 
 test_that("validate_choice() handles NULL", {
-  expect_error(validate_choice(NULL, c("a", "b"), "opt"), "cannot be NULL")
-  expect_null(validate_choice(NULL, c("a", "b"), "opt", allow_null = TRUE))
+  expect_error(validate_choice(NULL, "opt", c("a", "b")), "cannot be NULL")
+  expect_null(validate_choice(NULL, "opt", c("a", "b"), allow_null = TRUE))
 })
 
 test_that("validate_choice() rejects vectors", {
   expect_error(
-    validate_choice(c("a", "b"), c("a", "b", "c"), "opt"),
+    validate_choice(c("a", "b"), "opt", c("a", "b", "c")),
     "must be a single value"
   )
 })

@@ -4,6 +4,35 @@
 #' Functions for validating inputs to functions. These validators provide
 #' consistent error messages and type checking across the package.
 #'
+#' @details
+#' Each validator checks the type and properties of the input value,
+#' and throws an error if the value is invalid. Validators include:
+#' \itemize{
+#'  \item \code{validate_string()}: Checks if input is a non-empty
+#'   character string.
+#'  \item \code{validate_logical()}: Checks if input is a single
+#'   logical value (TRUE/FALSE).
+#'  \item \code{validate_numeric()}: Checks if input is a single numeric
+#'   value, optionally within a specified range.
+#'  \item \code{validate_date()}: Checks if input is a Date or a
+#'   character string that can be parsed as a date.
+#'  \item \code{validate_list()}: Checks if input is a list, optionally
+#'   containing required named elements.
+#'  \item \code{validate_choice()}: Checks if input is one of a set
+#'   of allowed values.
+#'  \item \code{validate_data_frame()}: Checks if input is a data frame
+#'   with required columns and minimum rows.
+#'  \item \code{validate_file_path()}: Checks if input is a valid file
+#'   path, optionally requiring existence and specific extensions.
+#'  \item \code{validate_color()}: Checks if input is a valid colour
+#'   string (hex or named).
+#'  \item \code{validate_css_class()}: Checks if input is a valid CSS class
+#'  string (one or more classes separated by spaces).
+#'  \item \code{validate_html_id()}: Checks if input is a valid HTML ID string.
+#'  \item \code{validate_url()}: Checks if input is a valid URL string.
+#'  \item \code{validate_function()}: Checks if input is a function.
+#' }
+#'
 #' @name validators
 #' @keywords internal
 NULL
@@ -182,6 +211,75 @@ validate_numeric <- function(x, arg_name, min = NULL, max = NULL,
   return(invisible(x))
 }
 
+#' Validate a date value
+#'
+#' @param x Value to validate.
+#' @param arg_name Character string. Name of the argument for error messages.
+#' @param allow_null Logical. If TRUE, NULL values are allowed. Default: FALSE.
+#' @param allow_string Logical. If TRUE, character strings are converted to
+#'   dates. Default: TRUE.
+#'
+#' @return The validated value invisibly, or throws an error.
+#'
+#' @keywords internal
+#' @export
+validate_date <- function(x, arg_name,
+                          allow_null = FALSE, allow_string = TRUE) {
+  if (is.null(x)) {
+    if (allow_null) {
+      return(invisible(x))
+    }
+    stop(
+      sprintf("'%s' cannot be NULL", arg_name),
+      call. = FALSE
+    )
+  }
+
+  # If it's already a Date, return it
+  if (inherits(x, "Date")) {
+    return(invisible(x))
+  }
+
+  # Try to convert character to date
+  if (allow_string && is.character(x)) {
+    if (length(x) != 1) {
+      stop(
+        sprintf("'%s' must be a single date value", arg_name),
+        call. = FALSE
+      )
+    }
+
+    # Try common formats
+    formats <- c("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%Y/%m/%d")
+    for (fmt in formats) {
+      result <- tryCatch(
+        as.Date(x, format = fmt),
+        error = function(e) NA
+      )
+      if (!is.na(result)) {
+        return(result)
+      }
+    }
+
+    stop(
+      sprintf(
+        "'%s' could not be parsed as a date. Use format YYYY-MM-DD. Got: '%s'",
+        arg_name, x
+      ),
+      call. = FALSE
+    )
+  }
+
+  stop(
+    sprintf(
+      "'%s' must be a Date or character string, not %s",
+      arg_name,
+      class(x)[1]
+    ),
+    call. = FALSE
+  )
+}
+
 #' Validate that a value is a list
 #'
 #' @param x Value to validate.
@@ -233,15 +331,15 @@ validate_list <- function(x, arg_name,
 #' Validate that a value is one of allowed choices
 #'
 #' @param x Value to validate.
-#' @param choices Character vector. Allowed values.
 #' @param arg_name Character string. Name of the argument for error messages.
+#' @param choices Character vector. Allowed values.
 #' @param allow_null Logical. If TRUE, NULL values are allowed. Default: FALSE.
 #'
 #' @return The validated value invisibly, or throws an error.
 #'
 #' @keywords internal
 #' @export
-validate_choice <- function(x, choices, arg_name, allow_null = FALSE) {
+validate_choice <- function(x, arg_name, choices, allow_null = FALSE) {
   if (is.null(x)) {
     if (allow_null) {
       return(invisible(x))
@@ -434,73 +532,175 @@ validate_color <- function(x, arg_name,
   )
 }
 
-#' Validate a date value
+#' Validate a CSS class
 #'
 #' @param x Value to validate.
 #' @param arg_name Character string. Name of the argument for error messages.
-#' @param allow_null Logical. If TRUE, NULL values are allowed. Default: FALSE.
-#' @param allow_string Logical. If TRUE, character strings are converted to
-#'   dates. Default: TRUE.
+#' @param allow_null Logical. If TRUE, NULL values are allowed Default: FALSE.
+#' @param allow_empty Logical. If TRUE, empty strings are accepted.
+#'   Default: TRUE.
 #'
 #' @return The validated value invisibly, or throws an error.
 #'
 #' @keywords internal
 #' @export
-validate_date <- function(x, arg_name,
-                          allow_null = FALSE, allow_string = TRUE) {
+validate_css_class <- function(x, arg_name, allow_null = FALSE, allow_empty = TRUE) {
+  # Handle NULL
   if (is.null(x)) {
     if (allow_null) {
-      return(invisible(x))
+      return(invisible(NULL))
     }
     stop(
-      sprintf("'%s' cannot be NULL", arg_name),
+      sprintf("`%s` cannot be NULL.", arg_name),
       call. = FALSE
     )
   }
 
-  # If it's already a Date, return it
-  if (inherits(x, "Date")) {
+  # Check basic string
+  validate_string(x, arg_name, allow_empty = allow_empty)
+
+  # Allow empty string if permitted
+  if (allow_empty && nchar(trimws(x)) == 0) {
     return(invisible(x))
   }
 
-  # Try to convert character to date
-  if (allow_string && is.character(x)) {
-    if (length(x) != 1) {
+  # Split by whitespace and validate each class
+  classes <- strsplit(trimws(x), "\\s+")[[1]]
+
+  for (cls in classes) {
+    # CSS class must start with letter, underscore, or hyphen
+    # Can contain letters, digits, underscores, hyphens
+    if (!grepl("^[a-zA-Z_-][a-zA-Z0-9_-]*$", cls)) {
       stop(
-        sprintf("'%s' must be a single date value", arg_name),
+        sprintf(
+          '`%s` contains invalid CSS class "%s". Classes must start with a letter, underscore, or hyphen, and contain only letters, digits, underscores, and hyphens.',
+          arg_name, cls
+        ),
         call. = FALSE
       )
     }
+  }
 
-    # Try common formats
-    formats <- c("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%Y/%m/%d")
-    for (fmt in formats) {
-      result <- tryCatch(
-        as.Date(x, format = fmt),
-        error = function(e) NA
-      )
-      if (!is.na(result)) {
-        return(result)
-      }
+  invisible(x)
+}
+
+#' Validate an HTML ID
+#'
+#' @param x Value to validate.
+#' @param arg_name Character string. Name of the argument for error messages.
+#' @param allow_null Logical. If TRUE, NULL values are allowed Default: FALSE.
+#'
+#' @return The validated value invisibly, or throws an error.
+#'
+#' @details
+#' HTML5 IDs must:
+#' \itemize{
+#'   \item Contain at least one character
+#'   \item Not contain any space characters
+#'   \item Be unique within the document (not checked by this function)
+#' }
+#'
+#' For broader compatibility, this validator also enforces:
+#' \itemize{
+#'   \item Start with a letter
+#'   \item Contain only letters, digits, underscores, hyphens, and colons
+#' }
+#'
+#' @keywords internal
+#' @export
+validate_html_id <- function(x, arg_name, allow_null = FALSE) {
+  # Handle NULL
+  if (is.null(x)) {
+    if (allow_null) {
+      return(invisible(NULL))
     }
+    stop(
+      sprintf("`%s` cannot be NULL.", arg_name),
+      call. = FALSE
+    )
+  }
 
+  # Check basic string
+  validate_string(x, arg_name)
+
+  # Check for spaces
+  if (grepl("\\s", x)) {
+    stop(
+      sprintf("`%s` cannot contain spaces.", arg_name),
+      call. = FALSE
+    )
+  }
+
+  # Validate ID format (HTML5 compatible with broader compatibility)
+  # Start with letter, then letters/digits/underscores/hyphens/colons
+  if (!grepl("^[a-zA-Z][a-zA-Z0-9_:-]*$", x)) {
     stop(
       sprintf(
-        "'%s' could not be parsed as a date. Use format YYYY-MM-DD. Got: '%s'",
+        "`%s` must be a valid HTML ID. Must start with a letter and contain only letters, digits, underscores, hyphens, and colons. Got: \"%s\".",
         arg_name, x
       ),
       call. = FALSE
     )
   }
 
-  stop(
-    sprintf(
-      "'%s' must be a Date or character string, not %s",
-      arg_name,
-      class(x)[1]
-    ),
-    call. = FALSE
-  )
+  invisible(x)
+}
+
+#' Validate a URL input
+#'
+#' @param x Value to validate.
+#' @param arg_name Character string. Name of the argument for error messages.
+#' @param allow_null Logical. If TRUE, NULL values are allowed Default: FALSE.
+#' @param protocols Character vector. Allowed URL protocols. Default:
+#'   \code{c("http", "https")}.
+#' @param require_protocol Logical. If TRUE, protocol is required. If FALSE,
+#'   protocol-relative URLs (//example.com) are allowed Default: TRUE.
+#'
+#' @return The validated value invisibly, or throws an error.
+#'
+#' @keywords internal
+#' @export
+validate_url <- function(
+    x,
+    arg_name,
+    allow_null = FALSE,
+    protocols = c("http", "https"),
+    require_protocol = TRUE
+) {
+  # Handle NULL
+  if (is.null(x)) {
+    if (allow_null) {
+      return(invisible(NULL))
+    }
+    stop(
+      sprintf("`%s` cannot be NULL.", arg_name),
+      call. = FALSE
+    )
+  }
+
+  # Check basic string
+  validate_string(x, arg_name)
+
+  # Build pattern
+  protocols_pattern <- paste(protocols, collapse = "|")
+
+  if (require_protocol) {
+    pattern <- sprintf("^(%s)://[^\\s]+$", protocols_pattern)
+  } else {
+    pattern <- sprintf("^((%s):)?//[^\\s]+$", protocols_pattern)
+  }
+
+  if (!grepl(pattern, x, ignore.case = TRUE)) {
+    stop(
+      sprintf(
+        "`%s` must be a valid URL with protocol (%s). Got: \"%s\".",
+        arg_name, paste(protocols, collapse = " or "), x
+      ),
+      call. = FALSE
+    )
+  }
+
+  invisible(x)
 }
 
 #' Validate a function

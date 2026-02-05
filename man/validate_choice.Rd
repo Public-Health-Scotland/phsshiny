@@ -4,14 +4,14 @@
 \alias{validate_choice}
 \title{Validate that a value is one of allowed choices}
 \usage{
-validate_choice(x, choices, arg_name, allow_null = FALSE)
+validate_choice(x, arg_name, choices, allow_null = FALSE)
 }
 \arguments{
 \item{x}{Value to validate.}
 
-\item{choices}{Character vector. Allowed values.}
-
 \item{arg_name}{Character string. Name of the argument for error messages.}
+
+\item{choices}{Character vector. Allowed values.}
 
 \item{allow_null}{Logical. If TRUE, NULL values are allowed. Default: FALSE.}
 }

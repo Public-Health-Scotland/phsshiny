@@ -7,4 +7,33 @@
 Functions for validating inputs to functions. These validators provide
 consistent error messages and type checking across the package.
 }
+\details{
+Each validator checks the type and properties of the input value,
+and throws an error if the value is invalid. Validators include:
+\itemize{
+ \item \code{validate_string()}: Checks if input is a non-empty
+  character string.
+ \item \code{validate_logical()}: Checks if input is a single
+  logical value (TRUE/FALSE).
+ \item \code{validate_numeric()}: Checks if input is a single numeric
+  value, optionally within a specified range.
+ \item \code{validate_date()}: Checks if input is a Date or a
+  character string that can be parsed as a date.
+ \item \code{validate_list()}: Checks if input is a list, optionally
+  containing required named elements.
+ \item \code{validate_choice()}: Checks if input is one of a set
+  of allowed values.
+ \item \code{validate_data_frame()}: Checks if input is a data frame
+  with required columns and minimum rows.
+ \item \code{validate_file_path()}: Checks if input is a valid file
+  path, optionally requiring existence and specific extensions.
+ \item \code{validate_color()}: Checks if input is a valid colour
+  string (hex or named).
+ \item \code{validate_css_class()}: Checks if input is a valid CSS class
+ string (one or more classes separated by spaces).
+ \item \code{validate_html_id()}: Checks if input is a valid HTML ID string.
+ \item \code{validate_url()}: Checks if input is a valid URL string.
+ \item \code{validate_function()}: Checks if input is a function.
+}
+}
 \keyword{internal}

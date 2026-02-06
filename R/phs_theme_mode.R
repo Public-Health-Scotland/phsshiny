@@ -12,7 +12,8 @@
 #' \code{ogl-logo.svg}) switch to their \code{-white} variants in dark mode
 #' automatically. To disable the selector, set \code{theme_mode = FALSE}.
 #'
-#' @name color-modes
+#' @keywords internal
+#' @name theme-modes
 NULL
 
 #' Theme Mode Selector UI

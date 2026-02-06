@@ -9,6 +9,7 @@
 #' foundations, providing PHS theming across reusable components to full app
 #' templates, with compliance features, performance optimisation, and more.
 #'
+#' @keywords internal
 #' @name phsshiny
 NULL
 

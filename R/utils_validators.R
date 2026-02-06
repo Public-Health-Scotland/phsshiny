@@ -53,7 +53,6 @@ NULL
 #' }
 #'
 #' @keywords internal
-#' @export
 validate_string <- function(x, arg_name,
                             allow_null = FALSE, allow_empty = FALSE) {
   if (is.null(x)) {
@@ -103,7 +102,6 @@ validate_string <- function(x, arg_name,
 #' @return The validated value invisibly, or throws an error.
 #'
 #' @keywords internal
-#' @export
 validate_logical <- function(x, arg_name, allow_null = FALSE) {
   if (is.null(x)) {
     if (allow_null) {
@@ -153,7 +151,6 @@ validate_logical <- function(x, arg_name, allow_null = FALSE) {
 #' @return The validated value invisibly, or throws an error.
 #'
 #' @keywords internal
-#' @export
 validate_numeric <- function(x, arg_name, min = NULL, max = NULL,
                              allow_null = FALSE, allow_na = FALSE) {
   if (is.null(x)) {
@@ -222,7 +219,6 @@ validate_numeric <- function(x, arg_name, min = NULL, max = NULL,
 #' @return The validated value invisibly, or throws an error.
 #'
 #' @keywords internal
-#' @export
 validate_date <- function(x, arg_name,
                           allow_null = FALSE, allow_string = TRUE) {
   if (is.null(x)) {
@@ -291,7 +287,6 @@ validate_date <- function(x, arg_name,
 #' @return The validated value invisibly, or throws an error.
 #'
 #' @keywords internal
-#' @export
 validate_list <- function(x, arg_name,
                           allow_null = FALSE, required_names = NULL) {
   if (is.null(x)) {
@@ -338,7 +333,6 @@ validate_list <- function(x, arg_name,
 #' @return The validated value invisibly, or throws an error.
 #'
 #' @keywords internal
-#' @export
 validate_choice <- function(x, arg_name, choices, allow_null = FALSE) {
   if (is.null(x)) {
     if (allow_null) {
@@ -384,7 +378,6 @@ validate_choice <- function(x, arg_name, choices, allow_null = FALSE) {
 #' @return The validated value invisibly, or throws an error.
 #'
 #' @keywords internal
-#' @export
 validate_data_frame <- function(x, arg_name, required_cols = NULL,
                                 allow_null = FALSE, min_rows = 0) {
   if (is.null(x)) {
@@ -443,7 +436,6 @@ validate_data_frame <- function(x, arg_name, required_cols = NULL,
 #' @return The validated value invisibly, or throws an error.
 #'
 #' @keywords internal
-#' @export
 validate_file_path <- function(x, arg_name, must_exist = TRUE,
                                allow_null = FALSE, extensions = NULL) {
   if (is.null(x)) {
@@ -494,7 +486,6 @@ validate_file_path <- function(x, arg_name, must_exist = TRUE,
 #' @return The validated value invisibly, or throws an error.
 #'
 #' @keywords internal
-#' @export
 validate_color <- function(x, arg_name,
                            allow_null = FALSE, allow_named = TRUE) {
   if (is.null(x)) {
@@ -543,7 +534,6 @@ validate_color <- function(x, arg_name,
 #' @return The validated value invisibly, or throws an error.
 #'
 #' @keywords internal
-#' @export
 validate_css_class <- function(x, arg_name, allow_null = FALSE, allow_empty = TRUE) {
   # Handle NULL
   if (is.null(x)) {
@@ -607,7 +597,6 @@ validate_css_class <- function(x, arg_name, allow_null = FALSE, allow_empty = TR
 #' }
 #'
 #' @keywords internal
-#' @export
 validate_html_id <- function(x, arg_name, allow_null = FALSE) {
   # Handle NULL
   if (is.null(x)) {
@@ -659,7 +648,6 @@ validate_html_id <- function(x, arg_name, allow_null = FALSE) {
 #' @return The validated value invisibly, or throws an error.
 #'
 #' @keywords internal
-#' @export
 validate_url <- function(
     x,
     arg_name,
@@ -712,7 +700,6 @@ validate_url <- function(
 #' @return The validated value invisibly, or throws an error.
 #'
 #' @keywords internal
-#' @export
 validate_function <- function(x, arg_name, allow_null = FALSE) {
   if (is.null(x)) {
     if (allow_null) {
@@ -748,7 +735,6 @@ validate_function <- function(x, arg_name, allow_null = FALSE) {
 #' }
 #'
 #' @keywords internal
-#' @export
 assert_that <- function(condition, message) {
   if (!isTRUE(condition)) {
     stop(message, call. = FALSE)

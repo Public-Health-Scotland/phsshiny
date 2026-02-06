@@ -12,3 +12,7 @@ $run_dev.*
 ^\.vscode$
 ^python/
 ^README\.Rmd$
+^\.lintr$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$

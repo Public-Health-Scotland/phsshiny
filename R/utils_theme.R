@@ -184,7 +184,10 @@ find_package_paths <- function() {
 #'
 #' @keywords internal
 parse_scss_variables <- function(scss_content) {
-  # Remove comments and empty lines
+  # Preserve original content for functions that need comments (e.g. spacing scale)
+  scss_content_original <- scss_content
+
+  # Remove comments and empty lines for variable parsing
   scss_content <- gsub("//.*$", "", scss_content)  # single-line comments
   scss_content <- scss_content[!grepl("^\\s*$", scss_content)]  # empty lines
 
@@ -251,8 +254,8 @@ parse_scss_variables <- function(scss_content) {
     }
   }
 
-  # Parse spacing scale map
-  spacing_scale <- parse_spacing_scale(scss_content)
+  # Parse spacing scale map (using original content that retains comments)
+  spacing_scale <- parse_spacing_scale(scss_content_original)
 
   # Resolve semantic colour references
   semantic_colors <- resolve_color_references(semantic_colors, variables)
@@ -293,8 +296,9 @@ parse_spacing_scale <- function(scss_content) {
     }
     if (started) {
       scale_lines <- c(scale_lines, line)
-      brace_count <- brace_count + nchar(gsub("[^{]", "", line)) - nchar(gsub("[^}]", "", line))
-      if (brace_count <= 0 && grepl("}", line)) {
+      brace_count <- brace_count +
+        nchar(gsub("[^(]", "", line)) - nchar(gsub("[^)]", "", line))
+      if (brace_count <= 0 && grepl("\\)", line)) {
         break
       }
     }
@@ -314,10 +318,20 @@ parse_spacing_scale <- function(scss_content) {
     return(scale_values)
   }
 
-  # Fallback: extract from multiplier pattern
-  multipliers <- c(1, 2, 3, 4, 6, 8, 12, 16)
+  # Secondary fallback: extract from multiplier expressions (e.g. $base * 2)
+  for (line in scale_lines) {
+    mult_match <- regmatches(line, regexec("\\*\\s*(\\d+)", line))
+    if (length(mult_match[[1]]) > 1) {
+      scale_values <- c(scale_values, as.numeric(mult_match[[1]][2]) * 4)
+    }
+  }
 
-  return(multipliers * 4)  # Assuming 4px base
+  if (length(scale_values) > 0) {
+    return(scale_values)
+  }
+
+  # Final fallback: hardcoded default scale
+  return(c(4, 8, 12, 16, 24, 32, 48, 64))
 }
 
 #' Resolve colour variable references
@@ -372,9 +386,28 @@ resolve_color_references <- function(semantic_colors, variables) {
 #'   resolvable.
 #'
 #' @keywords internal
-resolve_color_to_hex <- function(color_ref, variables) {
+resolve_color_to_hex <- function(color_ref, variables, max_depth = 10,
+                                  .seen = character(0)) {
+  # Recursion depth guard
+  if (length(.seen) >= max_depth) {
+    warning(
+      "Maximum colour resolution depth (", max_depth, ") reached for: ",
+      color_ref, call. = FALSE
+    )
+    return(color_ref)
+  }
+
   # Remove $ prefix if present
   var_name <- gsub("^\\$", "", color_ref)
+
+  # Circular reference guard
+  if (var_name %in% .seen) {
+    warning(
+      "Circular colour reference detected: ",
+      paste(.seen, collapse = " -> "), " -> ", var_name, call. = FALSE
+    )
+    return(color_ref)
+  }
 
   # If it's already a hex value, return it
   if (grepl("^#[0-9a-fA-F]{3,6}$", color_ref)) {
@@ -384,20 +417,55 @@ resolve_color_to_hex <- function(color_ref, variables) {
   # If it's a variable reference, resolve it
   if (var_name %in% names(variables)) {
     value <- variables[[var_name]]
+    seen_next <- c(.seen, var_name)
+
     # Recursively resolve if it's another reference
     if (grepl("^\\$", value)) {
-      return(resolve_color_to_hex(value, variables))
+      return(resolve_color_to_hex(value, variables,
+                                  max_depth = max_depth, .seen = seen_next))
     }
     # If it's a hex value, return it
     if (grepl("^#[0-9a-fA-F]{3,6}$", value)) {
       return(toupper(value))
     }
-    # Otherwise, try to resolve as another variable
-    return(resolve_color_to_hex(value, variables))
+    # Otherwise, try to resolve as another variable name
+    return(resolve_color_to_hex(value, variables,
+                                max_depth = max_depth, .seen = seen_next))
   }
 
   # If we can't resolve it, return the original
   return(color_ref)
+}
+
+#' Resolve SCSS function expressions to concrete values
+#'
+#' Resolves expressions like `map-get($phs-spacing-scale, 4)` to their
+#' computed values (e.g., `16px`). Falls through for values that are not
+#' SCSS function calls.
+#'
+#' @param value Character string. A value that may contain SCSS function calls.
+#' @param spacing_base Numeric. Base spacing unit in pixels. Default 4.
+#'
+#' @return Character string. The resolved value, or the original if not an SCSS
+#'   function.
+#'
+#' @keywords internal
+resolve_scss_functions <- function(value, spacing_base = 4) {
+  if (!is.character(value) || length(value) != 1) {
+    return(value)
+  }
+
+  # Resolve map-get($phs-spacing-scale, N) -> N * base px
+  map_get_match <- regmatches(
+    value,
+    regexec("map-get\\(\\$phs-spacing-scale,\\s*(\\d+)\\)", value)
+  )
+  if (length(map_get_match[[1]]) > 1) {
+    index <- as.numeric(map_get_match[[1]][2])
+    return(paste0(index * spacing_base, "px"))
+  }
+
+  return(value)
 }
 
 #' Build YAML structure from parsed SCSS
@@ -486,13 +554,21 @@ build_yaml_structure <- function(parsed, meta = NULL) {
     )
   }
 
+  # Resolve SCSS function expressions in layout values
+  resolved_layout <- parsed$layout
+  if (is.list(resolved_layout)) {
+    for (key in names(resolved_layout)) {
+      resolved_layout[[key]] <- resolve_scss_functions(resolved_layout[[key]])
+    }
+  }
+
   # Build final YAML structure
   yaml_structure <- list(
     meta = meta,
     color = color_structure,
     typography = typography_structure,
     spacing = parsed$spacing,
-    layout = parsed$layout
+    layout = resolved_layout
   )
 
   return(yaml_structure)
@@ -692,3 +768,198 @@ phs_theme_aware_img <- function(
   }
   do.call(htmltools::tags$img, img_attrs)
 }
+
+# ==============================================================================
+# Theme token extraction and build helpers
+# ==============================================================================
+
+#' Extract first font name from comma-separated font stack
+#'
+#' @param font_stack Character string. Comma-separated font family stack,
+#'   possibly with quotes (e.g., \code{'"Source Sans 3", "Open Sans", sans-serif'}).
+#'
+#' @return Character string. First font family name, unquoted and trimmed.
+#'
+#' @keywords internal
+extract_first_font_name <- function(font_stack) {
+  if (is.null(font_stack) || font_stack == "") {
+    return("Source Sans 3")
+  }
+  trimws(strsplit(gsub('["\']', "", font_stack), ",")[[1]][1])
+}
+
+#' Collect ordered SCSS file paths from the package
+#'
+#' Returns the paths to the three SCSS files in the order they must be
+#' included: tokens, theme modes, then base styles. Only files that exist
+#' on disk are returned.
+#'
+#' @return Character vector of absolute file paths.
+#'
+#' @keywords internal
+collect_scss_file_paths <- function() {
+  scss_names <- c("phs-brand.scss", "phs-theme-modes.scss", "phs-base.scss")
+  paths <- vapply(scss_names, function(f) {
+    system.file("sass", f, package = "phsshiny")
+  }, character(1))
+  paths[paths != "" & file.exists(paths)]
+}
+
+#' Resolve a bg/fg colour value that may be hex or a variable reference
+#'
+#' @param value Character string. The colour value from parsed SCSS (may be
+#'   hex, a bare variable name, or a \code{$}-prefixed reference).
+#' @param all_vars Named list. All parsed SCSS variables.
+#'
+#' @return Character string. Resolved hex colour.
+#'
+#' @keywords internal
+resolve_bg_fg_color <- function(value, all_vars) {
+  if (is.null(value)) return("#FFFFFF")
+  if (grepl("^#[0-9a-fA-F]{3,6}$", value)) {
+    return(toupper(value))
+  }
+  resolve_color_to_hex(paste0("$", gsub("^\\$", "", value)), all_vars)
+}
+
+#' Extract standardised theme tokens from parsed SCSS data
+#'
+#' Converts the output of \code{\link{parse_scss_variables}()} into a
+#' standardised token list consumed by \code{\link{build_phs_theme}()}.
+#'
+#' @param parsed List. Output from \code{parse_scss_variables()}.
+#'
+#' @return Named list with elements: \code{bg}, \code{fg}, \code{primary},
+#'   \code{secondary}, \code{success}, \code{warning}, \code{danger},
+#'   \code{info}, \code{base_font_name}, \code{heading_font_name}.
+#'
+#' @keywords internal
+extract_theme_tokens <- function(parsed) {
+  sc <- parsed$semantic_colors
+  all_vars <- parsed$variables
+
+  # Resolve semantic colours to hex
+  resolve_semantic <- function(key, default) {
+    resolve_color_to_hex(paste0("$", sc[[key]] %||% default), all_vars)
+  }
+
+  # Background / foreground need special handling (may be hex or variable)
+  bg_value <- sc$background %||% all_vars$background %||% all_vars$bg
+  fg_value <- sc$foreground %||% all_vars$foreground %||% all_vars$fg
+
+  # Typography
+  base_font <- parsed$typography$base$family %||%
+    '"Source Sans 3", "Open Sans", sans-serif'
+  heading_font <- parsed$typography$headings$family %||% base_font
+
+  list(
+    bg              = resolve_bg_fg_color(bg_value, all_vars),
+    fg              = resolve_bg_fg_color(fg_value, all_vars),
+    primary         = resolve_semantic("primary", "phs-purple"),
+    secondary       = resolve_semantic("secondary", "phs-magenta"),
+    success         = resolve_semantic("success", "phs-green"),
+    warning         = resolve_semantic("warning", "phs-magenta"),
+    danger          = resolve_semantic("danger", "phs-rust"),
+    info            = resolve_semantic("info", "phs-teal"),
+    base_font_name  = extract_first_font_name(base_font),
+    heading_font_name = extract_first_font_name(heading_font)
+  )
+}
+
+#' Extract standardised theme tokens from YAML brand data
+#'
+#' Converts YAML brand data (e.g., from \code{_brand.yml}) into the same
+#' standardised token list produced by \code{\link{extract_theme_tokens}()}.
+#'
+#' @param brand_tokens List. Output from \code{yaml::read_yaml()}.
+#'
+#' @return Named list with the same structure as
+#'   \code{\link{extract_theme_tokens}()}.
+#'
+#' @keywords internal
+extract_theme_tokens_from_yaml <- function(brand_tokens) {
+  colors <- brand_tokens$color$palette
+
+  # Resolve a colour name to its palette hex value
+  resolve_yaml <- function(ref) {
+    if (is.null(ref)) return(NULL)
+    val <- colors[[ref]]
+    if (is.null(val)) ref else toupper(val)
+  }
+
+  # Typography — handle heading/headings inconsistency
+  base_font <- brand_tokens$typography$base$family %||%
+    "Source Sans 3"
+  heading_font <- brand_tokens$typography$heading$family %||%
+    brand_tokens$typography$headings$family %||%
+    base_font
+
+  list(
+    bg              = resolve_yaml(brand_tokens$color$bg %||% "background") %||% "#FFFFFF",
+    fg              = resolve_yaml(brand_tokens$color$fg %||% "foreground") %||% "#333333",
+    primary         = resolve_yaml(brand_tokens$color$primary %||% "phs-purple"),
+    secondary       = resolve_yaml(brand_tokens$color$secondary %||% "phs-magenta"),
+    success         = resolve_yaml(brand_tokens$color$success %||% "phs-green"),
+    warning         = resolve_yaml(brand_tokens$color$warning %||% "phs-magenta"),
+    danger          = resolve_yaml(brand_tokens$color$danger %||% "phs-rust"),
+    info            = resolve_yaml(brand_tokens$color$info %||% "phs-teal"),
+    base_font_name  = extract_first_font_name(base_font),
+    heading_font_name = extract_first_font_name(heading_font)
+  )
+}
+
+#' Build a PHS theme from standardised tokens
+#'
+#' Shared theme constructor used by both the SCSS and YAML code paths
+#' in \code{\link{phs_theme}()}. Accepts the token list produced by
+#' \code{\link{extract_theme_tokens}()} or
+#' \code{\link{extract_theme_tokens_from_yaml}()}, creates a
+#' \code{bslib::bs_theme()}, attaches SCSS rules, and optionally
+#' forces dark mode.
+#'
+#' @param tokens Named list. Theme colour/font tokens.
+#' @param preset Character. \code{"phs"} or \code{"phs-dark"}.
+#' @param ... Additional arguments forwarded to \code{bslib::bs_theme()}.
+#'
+#' @return A \code{bslib::bs_theme} object.
+#'
+#' @keywords internal
+build_phs_theme <- function(tokens, preset = "phs", ...) {
+  theme <- bslib::bs_theme(
+    bg           = tokens$bg,
+    fg           = tokens$fg,
+    primary      = tokens$primary,
+    secondary    = tokens$secondary,
+    success      = tokens$success,
+    warning      = tokens$warning,
+    danger       = tokens$danger,
+    info         = tokens$info,
+    base_font    = bslib::font_google(tokens$base_font_name),
+    heading_font = bslib::font_google(tokens$heading_font_name),
+    ...
+  )
+
+  # Attach SCSS rules
+  scss_file_paths <- collect_scss_file_paths()
+  if (length(scss_file_paths) > 0) {
+    scss_content <- lapply(scss_file_paths, readLines, warn = FALSE)
+    combined_scss <- paste(unlist(scss_content), collapse = "\n")
+    if (preset == "phs-dark") {
+      combined_scss <- paste0(
+        combined_scss, "\n\n",
+        "html { color-scheme: dark; }\n",
+        ":root { @include phs-dark-mode-colors; }\n"
+      )
+    }
+    theme <- bslib::bs_add_rules(theme, combined_scss)
+  }
+
+  theme
+}
+
+# ==============================================================================
+# Theme caching environment
+# ==============================================================================
+
+#' @keywords internal
+phs_theme_env <- new.env(parent = emptyenv())

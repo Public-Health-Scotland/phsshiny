@@ -4,7 +4,12 @@
 \alias{resolve_color_to_hex}
 \title{Resolve SCSS colour reference to hex value}
 \usage{
-resolve_color_to_hex(color_ref, variables)
+resolve_color_to_hex(
+  color_ref,
+  variables,
+  max_depth = 10,
+  .seen = character(0)
+)
 }
 \arguments{
 \item{color_ref}{Character string. Colour reference (e.g., "$phs-purple" or

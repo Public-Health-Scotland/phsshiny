@@ -132,4 +132,4 @@ spacing:
   - 64.0
 layout:
   max-width: 1200px
-  content-padding: map-get($phs-spacing-scale, 4)
+  content-padding: 16px

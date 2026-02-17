@@ -1,0 +1,426 @@
+// Filter Panel — Right-aligned inline panel within main content
+//
+// The filter panel sits on the right side of the page content area,
+// controlled by a "Filters" toggle button that appears horizontally
+// aligned with the page header. The panel is NOT a fixed viewport
+// overlay — it is part of the page flow within phs-main-content.
+
+// ==============================================================================
+// Page layout with filter panel — flexbox row
+// ==============================================================================
+
+.phs-page-with-filters {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+// The content + panel wrapper uses a row layout
+.phs-page-filter-body {
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  position: relative;
+}
+
+// Main content occupies available space
+.phs-page-filter-main {
+  flex: 1;
+  min-width: 0; // prevent flex overflow
+}
+
+// ==============================================================================
+// Filter header row — toggle button right-aligned with page title
+// ==============================================================================
+
+.phs-page-filter-header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: var(--phs-spacing-md, 16px);
+}
+
+.phs-filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--phs-spacing-xs, 4px);
+  padding: var(--phs-spacing-sm, 8px) var(--phs-spacing-md, 16px);
+  background-color: var(--phs-color-surface, #ffffff);
+  color: var(--phs-color-fg, #333333);
+  border: 1px solid var(--phs-color-border, #cccccc);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+
+  &:hover {
+    background-color: var(--phs-color-surface-variant, #f5f5f5);
+    border-color: var(--phs-color-primary, #3F3685);
+    color: var(--phs-color-primary, #3F3685);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--phs-color-primary, #3F3685);
+    outline-offset: 2px;
+  }
+
+  &[aria-expanded="true"] {
+    background-color: var(--phs-color-primary, #3F3685);
+    color: white;
+    border-color: var(--phs-color-primary, #3F3685);
+  }
+}
+
+// ==============================================================================
+// Filter panel — inline right panel (part of page layout)
+// ==============================================================================
+
+.phs-filter-panel {
+  // Hidden by default (zero width, no content visible)
+  width: 0;
+  min-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  flex-shrink: 0;
+  transition: width 0.3s ease, opacity 0.25s ease, padding 0.3s ease,
+              border 0.3s ease, margin 0.3s ease;
+  padding: 0;
+  margin: 0;
+  border-left: 0 solid transparent;
+
+  // Open state — slide in from right
+  &.phs-filter-panel-open {
+    // Width from CSS custom property set via inline style
+    width: var(--phs-filter-panel-width, 280px);
+    min-width: 250px;
+    overflow-y: auto;
+    opacity: 1;
+    padding: var(--phs-spacing-md, 16px) var(--phs-spacing-lg, 24px);
+    margin-left: var(--phs-spacing-lg, 24px);
+    border-left: 1px solid var(--phs-color-border, #cccccc);
+    background-color: var(--phs-color-surface, #ffffff);
+  }
+}
+
+// ==============================================================================
+// Filter panel header — title + close button
+// ==============================================================================
+
+.phs-filter-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--phs-spacing-lg, 24px);
+  padding-bottom: var(--phs-spacing-md, 16px);
+  border-bottom: 1px solid var(--phs-color-border, #cccccc);
+}
+
+.phs-filter-panel-title {
+  display: flex;
+  align-items: center;
+  gap: var(--phs-spacing-sm, 8px);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--phs-color-fg, #333333);
+  white-space: nowrap;
+}
+
+.phs-filter-panel-close {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--phs-color-text-muted, #666666);
+  font-size: 1.25rem;
+  padding: var(--phs-spacing-xs, 4px);
+  line-height: 1;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+
+  &:hover {
+    color: var(--phs-color-fg, #333333);
+    background-color: var(--phs-color-surface-variant, #f5f5f5);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--phs-color-primary, #3F3685);
+    outline-offset: 2px;
+  }
+}
+
+// ==============================================================================
+// Filter panel content sections
+// ==============================================================================
+
+.phs-filter-panel-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--phs-spacing-md, 16px);
+}
+
+.phs-filter-panel-additional {
+  margin-top: var(--phs-spacing-lg, 24px);
+  padding-top: var(--phs-spacing-md, 16px);
+  border-top: 1px solid var(--phs-color-border, #cccccc);
+}
+
+// ==============================================================================
+// Reset button
+// ==============================================================================
+
+.phs-sidebar-reset {
+  margin-top: var(--phs-spacing-lg, 24px);
+  padding: var(--phs-spacing-sm, 8px) var(--phs-spacing-md, 16px);
+  background-color: transparent;
+  color: var(--phs-color-primary, #3F3685);
+  border: 1px solid var(--phs-color-primary, #3F3685);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--phs-spacing-xs, 4px);
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: var(--phs-color-primary, #3F3685);
+    color: white;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--phs-color-primary, #3F3685);
+    outline-offset: 2px;
+  }
+}
+
+// ==============================================================================
+// Select All / Deselect All buttons for multi-select filters
+// ==============================================================================
+
+.phs-filter-select-actions {
+  display: flex;
+  gap: var(--phs-spacing-sm, 8px);
+  margin-bottom: var(--phs-spacing-xs, 4px);
+
+  button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--phs-color-primary, #3F3685);
+    padding: 2px 0;
+    text-decoration: underline;
+
+    &:hover {
+      color: var(--phs-color-primary-dark, #2d2760);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--phs-color-primary, #3F3685);
+      outline-offset: 2px;
+    }
+  }
+
+  .phs-filter-select-separator {
+    color: var(--phs-color-border, #cccccc);
+    user-select: none;
+  }
+}
+
+// ==============================================================================
+// Filter description (shows active filters below toggle button)
+// ==============================================================================
+
+.phs-filter-description-container {
+  margin-bottom: var(--phs-spacing-md, 16px);
+}
+
+.phs-filter-description {
+  display: flex;
+  align-items: center;
+  gap: var(--phs-spacing-xs, 4px);
+  padding: var(--phs-spacing-sm, 8px) var(--phs-spacing-md, 16px);
+  background-color: var(--phs-color-surface-variant, #f5f5f5);
+  border: 1px solid var(--phs-color-border, #cccccc);
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  color: var(--phs-color-text-muted, #666666);
+}
+
+.phs-filter-description-label {
+  font-weight: 600;
+  color: var(--phs-color-fg, #333333);
+  white-space: nowrap;
+}
+
+.phs-filter-description-values {
+  color: var(--phs-color-text-muted, #666666);
+}
+
+// ==============================================================================
+// Component filter captions
+// ==============================================================================
+
+.phs-component-filter-caption {
+  display: flex;
+  align-items: center;
+  gap: var(--phs-spacing-xs, 4px);
+  font-size: 0.75rem;
+  color: var(--phs-color-text-muted, #666666);
+  padding: var(--phs-spacing-xs, 4px) 0;
+  font-style: italic;
+}
+
+// ==============================================================================
+// Form controls within filter panel
+// ==============================================================================
+
+.phs-filter-panel {
+  // Form groups — labels use uppercase styling like reference design
+  .form-group {
+    margin-bottom: var(--phs-spacing-md, 16px);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    // Group label (e.g. "PATHOGEN", "TIME PERIOD")
+    > label,
+    > .control-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--phs-spacing-xs, 4px);
+      color: var(--phs-color-text-muted, #666666);
+      display: block;
+    }
+  }
+
+  // Select inputs
+  select.form-select,
+  select.form-control {
+    border-color: var(--phs-color-border, #cccccc);
+    background-color: var(--phs-color-surface, #ffffff);
+    font-size: 0.875rem;
+
+    &:focus {
+      border-color: var(--phs-color-primary, #3F3685);
+      box-shadow: 0 0 0 0.2rem rgba(63, 54, 133, 0.25);
+    }
+  }
+
+  // Text inputs
+  input.form-control {
+    border-color: var(--phs-color-border, #cccccc);
+    background-color: var(--phs-color-surface, #ffffff);
+    font-size: 0.875rem;
+
+    &:focus {
+      border-color: var(--phs-color-primary, #3F3685);
+      box-shadow: 0 0 0 0.2rem rgba(63, 54, 133, 0.25);
+    }
+  }
+
+  // Slider inputs (shiny::sliderInput uses ionRangeSlider)
+  .irs {
+    margin-bottom: var(--phs-spacing-sm, 8px);
+  }
+
+  .irs-bar,
+  .irs-bar-edge {
+    background-color: var(--phs-color-primary, #3F3685);
+  }
+
+  .irs-slider {
+    background-color: var(--phs-color-primary, #3F3685);
+    border-color: var(--phs-color-primary, #3F3685);
+  }
+
+  .irs-from,
+  .irs-to,
+  .irs-single {
+    background-color: var(--phs-color-primary, #3F3685);
+  }
+
+  // Date range inputs
+  .input-daterange {
+    .form-control {
+      border-color: var(--phs-color-border, #cccccc);
+      background-color: var(--phs-color-surface, #ffffff);
+      font-size: 0.875rem;
+    }
+  }
+
+  // Checkbox groups — individual labels use normal case
+  .checkbox {
+    margin-bottom: var(--phs-spacing-xs, 4px);
+
+    label {
+      font-weight: normal;
+      text-transform: none;
+      letter-spacing: normal;
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+
+    input[type="checkbox"] {
+      margin-right: var(--phs-spacing-xs, 4px);
+    }
+  }
+
+  // Shiny checkbox group specific
+  .shiny-input-checkboxgroup {
+    .checkbox {
+      margin-bottom: var(--phs-spacing-xs, 4px);
+    }
+  }
+}
+
+// ==============================================================================
+// Responsive: on small screens, overlay the panel
+// ==============================================================================
+
+@media (max-width: 768px) {
+  .phs-page-filter-body {
+    flex-direction: column;
+  }
+
+  .phs-filter-panel.phs-filter-panel-open {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100vh;
+    z-index: 1050;
+    margin-left: 0;
+    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.12);
+  }
+
+  .phs-filter-backdrop {
+    display: none;
+
+    &.phs-filter-backdrop-visible {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(0, 0, 0, 0.3);
+      z-index: 1049;
+    }
+  }
+}
+
+// On desktop, hide backdrop (panel is inline)
+@media (min-width: 769px) {
+  .phs-filter-backdrop {
+    display: none !important;
+  }
+}

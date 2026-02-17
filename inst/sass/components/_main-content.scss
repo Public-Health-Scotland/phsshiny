@@ -1,0 +1,11 @@
+// Main Content Wrapper — Constrains width and provides padding
+
+.phs-main-content {
+  max-width: $phs-max-width;  // 1200px
+  margin: 0 auto;
+  padding: map-get($phs-spacing-scale, 6) map-get($phs-spacing-scale, 10);  // 24px vertical, 40px horizontal
+
+  @include media-breakpoint-down(md) {
+    padding: map-get($phs-spacing-scale, 4);  // 16px all around on mobile
+  }
+}

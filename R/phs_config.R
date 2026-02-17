@@ -278,9 +278,8 @@ get_builtin_defaults <- function() {
       privacy_notice = list(
         enabled = TRUE
       ),
-      data_dictionary = list(
-        enabled = TRUE,
-        required = TRUE
+      about_data = list(
+        enabled = TRUE
       )
     ),
     performance = list(

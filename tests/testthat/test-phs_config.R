@@ -275,7 +275,7 @@ test_that("get_builtin_defaults() compliance section is correct", {
 
   expect_true(defaults$compliance$accessibility_statement$enabled)
   expect_true(defaults$compliance$privacy_notice$enabled)
-  expect_true(defaults$compliance$data_dictionary$enabled)
+  expect_true(defaults$compliance$about_data$enabled)
 })
 
 test_that("get_builtin_defaults() metadata section is correct", {

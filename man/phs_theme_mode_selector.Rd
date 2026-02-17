@@ -2,12 +2,9 @@
 % Please edit documentation in R/phs_theme_mode.R
 \name{phs_theme_mode_selector}
 \alias{phs_theme_mode_selector}
-\alias{phs_theme_mode_toggle}
 \title{Theme Mode Selector UI}
 \usage{
 phs_theme_mode_selector(id = "phs_theme_mode", name = id)
-
-phs_theme_mode_toggle(id = "phs_theme_mode", mode = "light")
 }
 \arguments{
 \item{id}{Character string. The input ID for the selector (used for \code{id}
@@ -16,8 +13,6 @@ attributes; must be unique if multiple selectors exist). Default: "phs_theme_mod
 \item{name}{Character string. The \code{name} attribute for the radio group.
 Use the same \code{name} for multiple selectors so they stay in sync.
 Default: same as \code{id}.}
-
-\item{mode}{Deprecated. Initial mode is now controlled by JavaScript/localStorage.}
 }
 \value{
 A Shiny UI element containing the segmented control.
@@ -28,11 +23,9 @@ Supports three modes: Light, Dark, and Auto (follow device preference).
 Usually used via \code{page_phs_dashboard()} with \code{theme_mode = TRUE};
 no server code is required for theme switching or logo updates.
 
-This component is designed to be placed inside the Information dropdown
-menu in PHS dashboards. It uses Bootstrap 5 button groups with radio
+This component is designed to be placed inside the 'More' dropdown
+menu in PHS apps. It uses Bootstrap 5 button groups with radio
 inputs for an accessible, keyboard-navigable toggle.
-
-`phs_theme_mode_toggle` is deprecated. Use `phs_theme_mode_selector` instead.
 }
 \examples{
 \dontrun{

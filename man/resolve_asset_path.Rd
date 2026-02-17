@@ -38,3 +38,4 @@ resolve_asset_path("/path/to/logo.png")
 }
 
 }
+\keyword{internal}

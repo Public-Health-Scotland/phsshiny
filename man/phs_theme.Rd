@@ -9,7 +9,8 @@ phs_theme(preset = "phs", brand = NULL, ...)
 \arguments{
 \item{preset}{Character string. Theme preset to use. Options:
 \itemize{
-  \item \code{"phs"}: Standard PHS theme (default) with automatic dark mode support
+  \item \code{"phs"}: Standard PHS theme (default) with automatic dark
+    mode support
   \item \code{"phs-dark"}: Force dark mode variant
 }}
 
@@ -25,7 +26,7 @@ A \code{bslib::bs_theme} object.
 Creates a Bootstrap theme using PHS design tokens. The theme ensures
 consistent visual identity across PHS applications including
 accessibility-compliant colour combinations. Design tokens are parsed
-directly from SCSS, with YAML as a fall-back.
+directly from SCSS, with YAML available as a fall-back.
 }
 \details{
 The theme parses design tokens directly from \code{inst/sass/phs-brand.scss}.

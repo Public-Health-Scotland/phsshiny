@@ -1,0 +1,48 @@
+/**
+ * PHS Tab-Download Button Toggle
+ *
+ * Automatically toggles download buttons when switching between Chart/Data tabs.
+ * Uses event delegation on [data-phs-tab-download] containers instead of
+ * per-instance script injection.
+ *
+ * Usage: Add data-phs-tab-download attribute to the chart container div.
+ * The container must have child elements with data-phs-download-chart and
+ * data-phs-download-data attributes on the download buttons.
+ */
+(function () {
+  "use strict";
+
+  function toggleButtons(container) {
+    var activeTab = container.querySelector(".nav-link.active");
+    if (!activeTab) return;
+
+    var tabText = activeTab.textContent.trim();
+    var chartBtn = container.querySelector("[data-phs-download-chart]");
+    var dataBtn = container.querySelector("[data-phs-download-data]");
+
+    if (chartBtn) chartBtn.style.display = tabText === "Chart" ? "" : "none";
+    if (dataBtn) dataBtn.style.display = tabText === "Data" ? "" : "none";
+  }
+
+  // Event delegation: listen for Bootstrap tab shown events
+  document.addEventListener("shown.bs.tab", function (e) {
+    var container = e.target.closest("[data-phs-tab-download]");
+    if (container) toggleButtons(container);
+  });
+
+  // Initial toggle on DOM ready
+  document.addEventListener("DOMContentLoaded", function () {
+    document
+      .querySelectorAll("[data-phs-tab-download]")
+      .forEach(toggleButtons);
+  });
+
+  // Re-toggle after Shiny reconnects (tab content may have re-rendered)
+  if (typeof Shiny !== "undefined") {
+    $(document).on("shiny:connected", function () {
+      document
+        .querySelectorAll("[data-phs-tab-download]")
+        .forEach(toggleButtons);
+    });
+  }
+})();

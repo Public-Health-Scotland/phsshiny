@@ -42,6 +42,44 @@ test_that("phs_theme_mode_selector includes icons", {
 })
 
 # ============================================================================
+# htmlDependency attachment tests
+# ============================================================================
+
+test_that("phs_theme_mode_selector has JS dependency attached", {
+  selector <- phs_theme_mode_selector()
+
+  # Extract attached dependencies
+  deps <- htmltools::htmlDependencies(selector)
+
+  # Should have at least one dependency
+  expect_true(length(deps) >= 1)
+
+  # Find the theme mode dependency by name
+  dep_names <- vapply(deps, function(d) d$name, character(1))
+  expect_true("phs-theme-mode" %in% dep_names)
+})
+
+test_that("phs_theme_mode_selector dependency includes JS script", {
+  selector <- phs_theme_mode_selector()
+  deps <- htmltools::htmlDependencies(selector)
+
+  # Get the theme mode dependency
+  tm_dep <- Filter(function(d) d$name == "phs-theme-mode", deps)[[1]]
+
+  # Check that it references the JS file
+  expect_true("phs-theme-mode.js" %in% tm_dep$script)
+})
+
+test_that("rendered selector emits script tag for theme mode JS", {
+  selector <- phs_theme_mode_selector()
+  rendered <- htmltools::renderTags(selector)
+
+  # Dependencies are in rendered$dependencies, not $head
+  dep_html <- htmltools::renderDependencies(rendered$dependencies)
+  expect_true(grepl("phs-theme-mode", dep_html))
+})
+
+# ============================================================================
 # phs_get_theme_mode tests
 # ============================================================================
 
@@ -62,13 +100,11 @@ test_that("phs_get_theme_mode handles all three modes", {
   expect_equal(phs_get_theme_mode(list(phs_theme_mode = "auto")), "auto")
 })
 
-test_that("phs_get_theme_mode handles legacy TRUE/FALSE values", {
-  # TRUE should return "dark"
+test_that("phs_get_theme_mode returns light for invalid values", {
   mock_input <- list(phs_theme_mode = TRUE)
-  expect_equal(phs_get_theme_mode(mock_input), "dark")
+  expect_equal(phs_get_theme_mode(mock_input), "light")
 
-  # FALSE should return "light"
-  mock_input <- list(phs_theme_mode = FALSE)
+  mock_input <- list(phs_theme_mode = "invalid")
   expect_equal(phs_get_theme_mode(mock_input), "light")
 })
 
@@ -133,8 +169,8 @@ test_that("theme mode JS supports 3 modes", {
   js_content <- readLines(js_file)
   js_text <- paste(js_content, collapse = "\n")
 
-  # Check for PHSColorMode API
-  expect_true(grepl("PHSColorMode", js_text))
+  # Check for PHSThemeMode API
+  expect_true(grepl("PHSThemeMode", js_text))
   expect_true(grepl("setMode", js_text))
   expect_true(grepl("getMode", js_text))
 
@@ -148,4 +184,13 @@ test_that("theme mode JS supports 3 modes", {
 
   # Check for single source of truth for resolved theme
   expect_true(grepl("data-phs-resolved-theme", js_text))
+})
+
+test_that("theme mode JS defaults to light mode", {
+  js_file <- system.file("www/js", "phs-theme-mode.js", package = "phsshiny")
+  js_content <- paste(readLines(js_file), collapse = "\n")
+
+  # getStoredMode() should return "light" as the default, not "auto"
+  expect_true(grepl('return "light"', js_content))
+  expect_false(grepl('return "auto"', js_content))
 })

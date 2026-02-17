@@ -403,10 +403,14 @@ test_that("collect_scss_file_paths() returns character vector", {
 test_that("collect_scss_file_paths() returns paths in correct order", {
   paths <- phsshiny:::collect_scss_file_paths()
 
-  if (length(paths) >= 3) {
+  # Correct order: brand → base → theme-modes → components
+  # phs-base.scss MUST come before phs-theme-modes.scss because
+  # phs-theme-modes.scss uses $card-radius defined in phs-base.scss
+  if (length(paths) >= 4) {
     expect_true(grepl("phs-brand", paths[1]))
-    expect_true(grepl("phs-theme-modes", paths[2]))
-    expect_true(grepl("phs-base", paths[3]))
+    expect_true(grepl("phs-base", paths[2]))
+    expect_true(grepl("phs-theme-modes", paths[3]))
+    expect_true(grepl("phs-components", paths[4]))
   }
 })
 
@@ -529,4 +533,88 @@ test_that("phs_theme_env starts empty", {
      envir = phsshiny:::phs_theme_env)
 
   expect_equal(length(ls(envir = phsshiny:::phs_theme_env)), 0)
+})
+
+# ==============================================================================
+# expand_scss_imports() tests
+# ==============================================================================
+
+test_that("expand_scss_imports() expands component imports", {
+  # Test with the actual phs-components.scss file
+  components_file <- system.file("sass", "phs-components.scss", package = "phsshiny")
+  skip_if(components_file == "", "phs-components.scss not found")
+
+  expanded <- phsshiny:::expand_scss_imports(components_file)
+
+  # Should have expanded content (more lines than the original)
+  original_lines <- readLines(components_file, warn = FALSE)
+  expect_gt(length(expanded), length(original_lines))
+
+  # Should not contain @import statements for components
+  import_lines <- grep("@import\\s+['\"]components/", expanded, value = TRUE)
+  expect_equal(length(import_lines), 0)
+
+  # Should contain import markers
+  expect_true(any(grepl("// Imported from:", expanded)))
+  expect_true(any(grepl("// End import:", expanded)))
+})
+
+test_that("expand_scss_imports() handles non-existent files", {
+  result <- phsshiny:::expand_scss_imports("/path/that/does/not/exist.scss")
+  expect_equal(length(result), 0)
+})
+
+test_that("expand_scss_imports() preserves non-import lines", {
+  # Create a temporary SCSS file
+  temp_file <- tempfile(fileext = ".scss")
+  on.exit(unlink(temp_file), add = TRUE)
+
+  writeLines(c(
+    "// This is a comment",
+    ".my-class {",
+    "  color: red;",
+    "}"
+  ), temp_file)
+
+  expanded <- phsshiny:::expand_scss_imports(temp_file)
+
+  expect_true(any(grepl("// This is a comment", expanded)))
+  expect_true(any(grepl(".my-class", expanded)))
+  expect_true(any(grepl("color: red;", expanded)))
+})
+
+test_that("expand_scss_imports() recursively expands nested imports", {
+  # Create temporary SCSS files with nested imports
+  temp_dir <- tempdir()
+  main_file <- file.path(temp_dir, "main.scss")
+  partial_file <- file.path(temp_dir, "_partial.scss")
+
+  on.exit({
+    unlink(main_file)
+    unlink(partial_file)
+  }, add = TRUE)
+
+  # Create a partial with some content
+  writeLines(c(
+    ".partial-class {",
+    "  background: blue;",
+    "}"
+  ), partial_file)
+
+  # Create main file that imports the partial
+  writeLines(c(
+    "// Main file",
+    "@import 'partial';",
+    ".main-class {",
+    "  color: red;",
+    "}"
+  ), main_file)
+
+  expanded <- phsshiny:::expand_scss_imports(main_file)
+
+  # Should contain content from both files
+  expect_true(any(grepl("// Main file", expanded)))
+  expect_true(any(grepl(".main-class", expanded)))
+  expect_true(any(grepl(".partial-class", expanded)))
+  expect_true(any(grepl("// Imported from: partial", expanded)))
 })

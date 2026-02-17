@@ -1,0 +1,405 @@
+// PHS Filter Panel — full-width collapsible panel below the page header row
+//
+// The filter panel is toggled by a button in .phs-page-header-row.
+// Bootstrap 5 Collapse handles open/close natively via data-bs-toggle.
+//
+// Layout per page:
+//   div.phs-page-header-row (flex row, space-between)
+//     h1.phs-page-heading
+//     button.phs-filter-btn (toggles collapse)
+//   div.phs-filter-summary-bar (shown when panel collapsed)
+//   div.phs-filter-panel-collapse (Bootstrap collapse)
+//     div.phs-filter-panel-body
+//       div.phs-filter-controls (flex-wrap of filter inputs)
+//       [additional content]
+//       button.phs-filter-panel-reset
+
+// ==============================================================================
+// Page header row: H1 + filter button side-by-side
+// ==============================================================================
+
+.phs-page-header-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: map-get($phs-spacing-scale, 4); // 16px
+  margin-bottom: map-get($phs-spacing-scale, 3); // 12px
+  flex-wrap: wrap;
+
+  // If no heading is present, push button to the right
+  &:only-child,
+  > .phs-filter-btn:only-child {
+    margin-left: auto;
+  }
+}
+
+// ==============================================================================
+// Filter toggle button (sits in page header row alongside H1)
+// ==============================================================================
+
+.phs-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 2); // 8px
+  padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 4); // 8px 16px
+  background-color: var(--phs-color-surface-variant, #f5f5f5);
+  color: var(--phs-color-fg, #333333);
+  border: 1px solid var(--phs-color-border, #cccccc);
+  border-radius: 4px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  align-self: center;
+
+  // Open state — primary colour background
+  &[aria-expanded="true"] {
+    background-color: var(--phs-color-primary, #3F3685);
+    color: #ffffff;
+    border-color: var(--phs-color-primary, #3F3685);
+  }
+
+  // Focus ring
+  &:focus-visible {
+    box-shadow: 0 0 0 0.2rem rgba(63, 54, 133, 0.25);
+    outline: none;
+  }
+
+  &:hover:not([aria-expanded="true"]) {
+    background-color: var(--phs-color-border, #cccccc);
+  }
+}
+
+.phs-filter-btn-label {
+  // Inherits from button; no additional styles needed
+}
+
+// ==============================================================================
+// Active filter count badge (inside filter button)
+// ==============================================================================
+
+.phs-filter-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  background-color: var(--phs-color-accent, #9B4F96);
+  color: #ffffff;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0 var(--phs-spacing-xs, 4px);
+
+  // Inverted when filter panel is open (button has primary bg)
+  .phs-filter-btn[aria-expanded="true"] & {
+    background-color: #ffffff;
+    color: var(--phs-color-primary, #3F3685);
+  }
+}
+
+// ==============================================================================
+// Summary bar — shown below header row when filter panel is collapsed
+// ==============================================================================
+
+.phs-filter-summary-bar {
+  padding: var(--phs-spacing-xs, 4px) 0;
+  font-size: 1rem;
+  color: var(--phs-color-text-muted, #666666);
+  margin-bottom: map-get($phs-spacing-scale, 3); // 12px
+
+  // Hidden state: JS toggles this class on accordion open events
+  &.phs-filter-summary-bar--hidden {
+    display: none;
+  }
+
+  // Hidden when filter panel is initially open (no summary needed)
+  .phs-filter-panel-collapse.show ~ & {
+    display: none;
+  }
+}
+
+// ==============================================================================
+// Collapse panel container
+// ==============================================================================
+
+.phs-filter-panel-collapse {
+  margin-bottom: map-get($phs-spacing-scale, 6); // 24px
+}
+
+// ==============================================================================
+// Filter panel body (inside collapse)
+// ==============================================================================
+
+.phs-filter-panel-body {
+  background-color: var(--phs-color-surface-variant, #f5f5f5);
+  border: 1px solid var(--phs-color-border, #cccccc);
+  border-radius: 4px;
+  padding: map-get($phs-spacing-scale, 6) map-get($phs-spacing-scale, 6); // 24px
+}
+
+// ==============================================================================
+// Filter controls — horizontal flex-wrap layout
+// ==============================================================================
+
+.phs-filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: flex-start;
+  margin-bottom: map-get($phs-spacing-scale, 4); // 16px
+
+  // Each filter input: flexible width with min/max constraints
+  .form-group,
+  .shiny-input-container {
+    flex: 1 1 200px;
+    max-width: 320px;
+    min-width: 180px;
+    margin-bottom: 0;
+
+    // Uppercase label style
+    > label,
+    > .control-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--phs-spacing-xs, 4px);
+      color: var(--phs-color-text-muted, #666666);
+      display: block;
+    }
+  }
+
+  // Checkbox groups take full width (many items)
+  .shiny-input-checkboxgroup {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  // Slider inputs get more width
+  .js-range-slider,
+  .irs-with-grid {
+    flex: 1 1 280px;
+  }
+
+  // Mobile: stack filters vertically
+  @media (max-width: 767px) {
+    flex-direction: column;
+
+    .form-group,
+    .shiny-input-container {
+      width: 100%;
+      max-width: none;
+      flex: none;
+    }
+  }
+}
+
+// ==============================================================================
+// Form controls within filter panel
+// ==============================================================================
+
+.phs-filter-panel-body {
+  // Select inputs
+  select.form-select,
+  select.form-control {
+    border-color: var(--phs-color-border, #cccccc);
+    background-color: var(--phs-color-surface, #ffffff);
+    font-size: 0.875rem;
+
+    &:focus {
+      border-color: var(--phs-color-primary, #3F3685);
+      box-shadow: 0 0 0 0.2rem rgba(63, 54, 133, 0.25);
+    }
+  }
+
+  // Text inputs
+  input.form-control {
+    border-color: var(--phs-color-border, #cccccc);
+    background-color: var(--phs-color-surface, #ffffff);
+    font-size: 0.875rem;
+
+    &:focus {
+      border-color: var(--phs-color-primary, #3F3685);
+      box-shadow: 0 0 0 0.2rem rgba(63, 54, 133, 0.25);
+    }
+  }
+
+  // Slider inputs (ionRangeSlider)
+  .irs {
+    margin-bottom: var(--phs-spacing-sm, 8px);
+  }
+
+  .irs-bar,
+  .irs-bar-edge {
+    background-color: var(--phs-color-primary, #3F3685);
+  }
+
+  .irs-slider {
+    background-color: var(--phs-color-primary, #3F3685);
+    border-color: var(--phs-color-primary, #3F3685);
+  }
+
+  .irs-from,
+  .irs-to,
+  .irs-single {
+    background-color: var(--phs-color-primary, #3F3685);
+  }
+
+  // Date range inputs
+  .input-daterange .form-control {
+    border-color: var(--phs-color-border, #cccccc);
+    background-color: var(--phs-color-surface, #ffffff);
+    font-size: 0.875rem;
+  }
+
+  // Checkbox groups
+  .checkbox {
+    margin-bottom: var(--phs-spacing-xs, 4px);
+
+    label {
+      font-weight: normal;
+      text-transform: none;
+      letter-spacing: normal;
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+
+    input[type="checkbox"] {
+      margin-right: var(--phs-spacing-xs, 4px);
+    }
+  }
+}
+
+// ==============================================================================
+// Selectize multi-select — checkbox-style dropdown
+// hideSelected: false keeps options in the list; selected options get an
+// .option.selected class from selectize which we style with a checkmark.
+// ==============================================================================
+
+.phs-filter-panel-body {
+  // Keep the dropdown open and scroll the list rather than collapsing it
+  .selectize-dropdown {
+    border: 1px solid var(--phs-color-border, #cccccc);
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+  }
+
+  .selectize-dropdown .option {
+    padding-left: 28px;     // room for pseudo-element checkbox
+    position: relative;
+    cursor: pointer;
+
+    // Checkbox placeholder
+    &::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      border: 1px solid var(--phs-color-border, #cccccc);
+      border-radius: 2px;
+      background: var(--phs-color-surface, #ffffff);
+    }
+
+    // Checked state — filled checkbox with tick
+    &.selected {
+      background-color: var(--phs-color-surface-variant, #f5f5f5);
+      color: var(--phs-color-fg, #333333);
+
+      &::before {
+        background-color: var(--phs-color-primary, #3F3685);
+        border-color: var(--phs-color-primary, #3F3685);
+      }
+
+      &::after {
+        content: "";
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-65%) rotate(45deg);
+        width: 5px;
+        height: 9px;
+        border-right: 2px solid #ffffff;
+        border-bottom: 2px solid #ffffff;
+      }
+    }
+
+    // Hover on unselected
+    &:hover:not(.selected) {
+      background-color: var(--phs-color-surface-variant, #f5f5f5);
+
+      &::before {
+        border-color: var(--phs-color-primary, #3F3685);
+      }
+    }
+  }
+
+  // Selected tags (remove_button plugin)
+  .selectize-input.has-items {
+    .item {
+      background-color: var(--phs-color-primary, #3F3685);
+      color: #ffffff;
+      border-radius: 3px;
+      border: none;
+      font-size: 0.8125rem;
+
+      .remove {
+        color: rgba(255, 255, 255, 0.7);
+        border-left-color: rgba(255, 255, 255, 0.3);
+
+        &:hover {
+          color: #ffffff;
+          background: rgba(0, 0, 0, 0.15);
+        }
+      }
+    }
+  }
+}
+
+// ==============================================================================
+// Reset All Filters button
+// ==============================================================================
+
+.phs-filter-panel-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--phs-spacing-xs, 4px);
+}
+
+// ==============================================================================
+// Component filter captions (preserved from sidebar)
+// ==============================================================================
+
+.phs-component-filter-caption {
+  display: flex;
+  align-items: center;
+  gap: var(--phs-spacing-xs, 4px);
+  font-size: 0.75rem;
+  color: var(--phs-color-text-muted, #666666);
+  padding: var(--phs-spacing-xs, 4px) 0;
+  font-style: italic;
+}
+
+// ==============================================================================
+// Filter description styles (used in summary bar output)
+// ==============================================================================
+
+.phs-filter-description {
+  display: flex;
+  align-items: center;
+  gap: var(--phs-spacing-xs, 4px);
+  color: var(--phs-color-text-muted, #666666);
+}
+
+.phs-filter-description-label {
+  font-weight: 600;
+  color: var(--phs-color-fg, #333333);
+  white-space: nowrap;
+}
+
+.phs-filter-description-values {
+  color: var(--phs-color-text-muted, #666666);
+}

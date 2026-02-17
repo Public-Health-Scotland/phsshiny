@@ -1,16 +1,27 @@
 // PHS Shiny Development Kit - Main Stylesheet
-// This file imports all PHS styling files in the correct order
 //
-// File Structure:
-// - phs-brand.scss: Design tokens (colours, spacing, typography, layout)
-// - phs-theme-modes.scss: Dark mode and high contrast support
-// - phs-base.scss: Base styles and accessibility foundation (WCAG compliance)
+// Entry point for all PHS styling. Imports files in dependency order.
+//
+// Architecture:
+// 1. phs-brand.scss     - Core brand design tokens (Sass variables)
+// 2. phs-base.scss      - Application styles & accessibility (uses brand tokens)
+// 3. phs-theme-modes.scss - Theme CSS custom properties (uses brand tokens)
+// 4. phs-components.scss  - Component styling (uses CSS custom properties)
+//
+// Flow:
+// phs-brand.scss      →  Defines: $phs-purple, $surface-color, $phs-spacing-scale, etc.
+// phs-base.scss       →  Uses: Sass variables for Bootstrap overrides & accessibility
+// phs-theme-modes.scss →  Converts: Sass variables → CSS custom properties (--phs-color-*)
+// phs-components.scss  →  Uses: var(--phs-color-*) for runtime theme switching
 
 // Import design tokens first (required by all other files)
 @import "phs-brand";
 
-// Import theme mode styling
+// Import application styles and accessibility foundation
+@import "phs-base";
+
+// Import theme mode styling (converts tokens to CSS custom properties)
 @import "phs-theme-modes";
 
-// Import base styles and accessibility foundation
-@import "phs-base";
+// Import component styles (uses CSS custom properties)
+@import "phs-components";

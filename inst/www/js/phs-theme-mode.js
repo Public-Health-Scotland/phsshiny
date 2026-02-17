@@ -6,16 +6,11 @@
  *
  * Single source of truth for resolved theme: data-phs-resolved-theme
  * ("light" or "dark") is set on document.documentElement in setMode().
- * All consumers read this attribute instead of recalculating from
- * data-bs-theme and prefers-color-scheme.
  *
  * Theme selectors: Overlay and More dropdown each have their own radio name
- * (phs_color_mode, phs_color_mode_more) so each forms a separate group of 3.
- * syncRadioButtons() finds every .phs-color-mode-selector and sets the matching
+ * (phs_theme_mode, phs_theme_mode_more) so each forms a separate group of 3.
+ * syncRadioButtons() finds every .phs-theme-mode-selector and sets the matching
  * value checked in each, so all instances show the same selection.
- *
- * Only two styling modes: light and dark. Auto detects from the browser
- * (prefers-color-scheme) and activates that same styling.
  *
  * Theme-aware images: img elements with data-phs-asset-light (and optionally
  * data-phs-asset-dark) have their src updated from the resolved theme.
@@ -23,14 +18,12 @@
 
 (function () {
   "use strict";
-
-  const STORAGE_KEY = "phs-color-mode";
+  const STORAGE_KEY = "phs-theme-mode";
   const RESOLVED_THEME_ATTR = "data-phs-resolved-theme";
   const VALID_MODES = ["light", "dark", "auto"];
 
   /**
-   * Resolve effective theme for display (light or dark).
-   * Reads the single source of truth set by setMode().
+   * Resolve theme for from single source of truth set by setMode().
    */
   function getResolvedTheme() {
     const theme = document.documentElement.getAttribute(RESOLVED_THEME_ATTR);
@@ -38,16 +31,13 @@
   }
 
   /**
-   * Apply the color mode to the document.
-   * Only two styling modes: light and dark. Auto detects from the browser
-   * and activates the same light/dark styling (sets data-bs-theme to
-   * resolved value).
+   * Apply the theme mode to the document.
    */
   function setMode(mode) {
     const html = document.documentElement;
 
     if (!VALID_MODES.includes(mode)) {
-      mode = "auto";
+      mode = "light";
     }
 
     html.removeAttribute("data-phs-contrast");
@@ -63,13 +53,10 @@
   }
 
   /**
-   * Single place that updates checked state for all theme selector instances.
-   * Each instance is a .phs-color-mode-selector with 3 radios (light/dark/auto).
-   * We set the radio matching current mode in each instance so overlay and More
-   * (and any future instance) all show the same selection.
+   * Updates checked state for all theme selector instances.
    */
   function syncRadioButtons(mode) {
-    const containers = document.querySelectorAll(".phs-color-mode-selector");
+    const containers = document.querySelectorAll(".phs-theme-mode-selector");
     for (let i = 0; i < containers.length; i++) {
       const radio = containers[i].querySelector(
         "input[type=\"radio\"][value=\"" + mode + "\"]"
@@ -83,7 +70,7 @@
     if (stored && VALID_MODES.includes(stored)) {
       return stored;
     }
-    return "auto";
+    return "light";
   }
 
   /**
@@ -109,19 +96,20 @@
       if (
         e.target.type === "radio" &&
         e.target.closest &&
-        e.target.closest(".phs-color-mode-selector")
+        e.target.closest(".phs-theme-mode-selector")
       ) {
         setMode(e.target.value);
       }
     });
   }
 
-  // When a dropdown that contains the theme selector is shown, sync so it shows current selection.
-  // Bootstrap 5 fires shown.bs.dropdown on the toggle; the selector is in the menu (sibling), so use closest(.dropdown).
+  // Sync status for dropdowns that contain the theme selector.
+  // Bootstrap 5 fires shown.bs.dropdown on the toggle;
+  //    the selector is in the menu (sibling), so use closest(.dropdown).
   function setupDropdownSync() {
     document.addEventListener("shown.bs.dropdown", function (e) {
       const dropdown = e.target.closest && e.target.closest(".dropdown");
-      if (dropdown && dropdown.querySelector(".phs-color-mode-selector")) {
+      if (dropdown && dropdown.querySelector(".phs-theme-mode-selector")) {
         syncRadioButtons(getStoredMode());
       }
     });
@@ -140,7 +128,7 @@
       setupSegmentedControl();
       setupDropdownSync();
       runSyncAndAssets();
-      // Deferred sync for Shiny/dynamic content that may add selectors after load
+      // Deferred sync for dynamic content that may add selectors after load
       setTimeout(runSyncAndAssets, 100);
     }
 
@@ -151,12 +139,13 @@
     }
   }
 
-  window.PHSColorMode = {
+  // Public API - PHSThemeMode (primary name)
+  window.PHSThemeMode = {
     getMode: function () {
       const theme = document.documentElement.getAttribute("data-bs-theme");
       if (theme === "dark") return "dark";
       if (theme === "light") return "light";
-      return "auto";
+      return "light";
     },
 
     getResolvedTheme: getResolvedTheme,
@@ -165,7 +154,7 @@
 
     toggle: function () {
       const modes = ["light", "dark", "auto"];
-      const current = this.getMode();
+      const current = getStoredMode();
       const nextIndex = (modes.indexOf(current) + 1) % modes.length;
       setMode(modes[nextIndex]);
     },

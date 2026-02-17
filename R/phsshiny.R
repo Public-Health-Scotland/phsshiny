@@ -1,4 +1,6 @@
 #' @keywords internal
+#' @importFrom stats setNames
+#' @importFrom utils URLencode object.size
 "_PACKAGE"
 
 #' PHS Shiny Development Toolkit
@@ -20,4 +22,9 @@ NULL
   if (www_dir != "") {
     shiny::addResourcePath("phsshiny", www_dir)
   }
+
+  # Clear theme cache on package load (important for development workflow)
+  # This ensures updated SCSS files are read when using devtools::load_all()
+  phs_theme_env$parsed_scss <- NULL
+  phs_theme_env$theme_cache <- NULL
 }

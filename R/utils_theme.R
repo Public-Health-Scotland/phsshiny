@@ -139,8 +139,7 @@ find_package_paths <- function() {
   scss_path <- NULL
   yaml_path <- NULL
 
-  # Try 1: Check if we're in a development environment (inst directory exists)
-  # Look for common package root indicators
+  # Try 1: Check if in a development environment (inst directory exists)
   possible_roots <- c(
     getwd(),
     dirname(getwd()),
@@ -642,7 +641,7 @@ extract_font_families <- function(font_stack) {
 #' resolve_asset_path("/path/to/logo.png")
 #' }
 #'
-#' @export
+#' @keywords internal
 resolve_asset_path <- function(asset = NULL, subdir = "img") {
   if (is.null(asset) || asset == "") {
     return(NULL)
@@ -798,11 +797,90 @@ extract_first_font_name <- function(font_stack) {
 #'
 #' @keywords internal
 collect_scss_file_paths <- function() {
-  scss_names <- c("phs-brand.scss", "phs-theme-modes.scss", "phs-base.scss")
+  # CRITICAL: Order must match phsshiny.scss imports
+  # phs-base.scss MUST come before phs-theme-modes.scss because
+  # phs-theme-modes.scss uses $card-radius defined in phs-base.scss
+  scss_names <- c(
+    "phs-brand.scss",
+    "phs-base.scss",        # Bootstrap overrides + $card-radius
+    "phs-theme-modes.scss", # CSS custom properties (uses $card-radius)
+    "phs-components.scss"
+  )
   paths <- vapply(scss_names, function(f) {
     system.file("sass", f, package = "phsshiny")
   }, character(1))
   paths[paths != "" & file.exists(paths)]
+}
+
+#' Expand SCSS imports in a file
+#'
+#' @description
+#' Recursively reads a SCSS file and expands any \code{@import} statements by
+#' inlining the imported file content. This is necessary when combining SCSS
+#' files into a single string for passing to \code{bslib::bs_add_rules()},
+#' which loses the file path context needed for import resolution.
+#'
+#' @param file_path Character string. Absolute path to the SCSS file.
+#'
+#' @return Character vector. Lines of SCSS with imports expanded.
+#'
+#' @keywords internal
+expand_scss_imports <- function(file_path) {
+  if (!file.exists(file_path)) {
+    return(character(0))
+  }
+
+  lines <- readLines(file_path, warn = FALSE)
+  base_dir <- dirname(file_path)
+  expanded_lines <- character(0)
+
+  for (line in lines) {
+    # Match @import statements: @import 'path' or @import "path"
+    import_match <- regexpr("@import\\s+['\"]([^'\"]+)['\"]", line, perl = TRUE)
+
+    if (import_match > 0) {
+      # Extract the import path
+      start_pos <- attr(import_match, "capture.start")[1]
+      length_pos <- attr(import_match, "capture.length")[1]
+      import_path <- substr(line, start_pos, start_pos + length_pos - 1)
+
+      # Resolve the file path (add .scss if missing, handle partials with _)
+      if (!grepl("\\.scss$", import_path)) {
+        import_path <- paste0(import_path, ".scss")
+      }
+
+      # Try with underscore prefix for partials
+      full_path <- file.path(base_dir, import_path)
+      if (!file.exists(full_path)) {
+        partial_path <- file.path(
+          dirname(full_path),
+          paste0("_", basename(full_path))
+        )
+        if (file.exists(partial_path)) {
+          full_path <- partial_path
+        }
+      }
+
+      # Recursively expand the imported file
+      if (file.exists(full_path)) {
+        imported_content <- expand_scss_imports(full_path)
+        expanded_lines <- c(
+          expanded_lines,
+          paste0("// Imported from: ", import_path),
+          imported_content,
+          paste0("// End import: ", import_path)
+        )
+      } else {
+        # Keep the original import if file not found (will error at compile time)
+        expanded_lines <- c(expanded_lines, line)
+      }
+    } else {
+      # Regular line, keep as-is
+      expanded_lines <- c(expanded_lines, line)
+    }
+  }
+
+  expanded_lines
 }
 
 #' Resolve a bg/fg colour value that may be hex or a variable reference
@@ -939,10 +1017,27 @@ build_phs_theme <- function(tokens, preset = "phs", ...) {
     ...
   )
 
+  # Flat design Bootstrap SASS overrides
+  theme <- bslib::bs_add_variables(
+    theme,
+    "card-border-radius"  = "2px",
+    "card-box-shadow"     = "none",
+    "card-border-color"   = tokens$border %||% "#cccccc",
+    "card-cap-bg"         = "transparent",
+    "border-radius"       = "2px",
+    "border-radius-sm"    = "2px",
+    "border-radius-lg"    = "4px",
+    "table-striped-bg"    = "transparent",
+    "table-hover-bg"      = "transparent",
+    "table-border-color"  = tokens$border %||% "#cccccc",
+    .where = "defaults"
+  )
+
   # Attach SCSS rules
   scss_file_paths <- collect_scss_file_paths()
   if (length(scss_file_paths) > 0) {
-    scss_content <- lapply(scss_file_paths, readLines, warn = FALSE)
+    # Expand imports recursively (critical for phs-components.scss subdirectory imports)
+    scss_content <- lapply(scss_file_paths, expand_scss_imports)
     combined_scss <- paste(unlist(scss_content), collapse = "\n")
     if (preset == "phs-dark") {
       combined_scss <- paste0(
@@ -951,6 +1046,8 @@ build_phs_theme <- function(tokens, preset = "phs", ...) {
         ":root { @include phs-dark-mode-colors; }\n"
       )
     }
+
+
     theme <- bslib::bs_add_rules(theme, combined_scss)
   }
 
@@ -963,3 +1060,20 @@ build_phs_theme <- function(tokens, preset = "phs", ...) {
 
 #' @keywords internal
 phs_theme_env <- new.env(parent = emptyenv())
+
+
+#' Invalidate theme cache
+#'
+#' @description
+#' Clears all cached theme objects and parsed SCSS. Call this during
+#' development when SCSS tokens have changed and the theme needs to be
+#' rebuilt from scratch.
+#'
+#' @return Invisible \code{NULL}.
+#'
+#' @keywords internal
+phs_invalidate_theme_cache <- function() {
+  phs_theme_env$parsed_scss <- NULL
+  phs_theme_env$theme_cache <- NULL
+  invisible(NULL)
+}

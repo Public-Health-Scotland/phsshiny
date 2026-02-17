@@ -4,11 +4,12 @@
 #' Creates a Bootstrap theme using PHS design tokens. The theme ensures
 #' consistent visual identity across PHS applications including
 #' accessibility-compliant colour combinations. Design tokens are parsed
-#' directly from SCSS, with YAML as a fall-back.
+#' directly from SCSS, with YAML available as a fall-back.
 #'
 #' @param preset Character string. Theme preset to use. Options:
 #'   \itemize{
-#'     \item \code{"phs"}: Standard PHS theme (default) with automatic dark mode support
+#'     \item \code{"phs"}: Standard PHS theme (default) with automatic dark
+#'       mode support
 #'     \item \code{"phs-dark"}: Force dark mode variant
 #'   }
 #' @param brand Character string or NULL. Path to custom brand.yml file.
@@ -54,6 +55,19 @@ phs_theme <- function(
     )
   }
 
+  # Check theme cache — keyed by (preset, brand)
+  # Additional ... args are rare and not cached (force rebuild)
+  extra_args <- list(...)
+  cache_key <- paste0(preset, "|", brand %||% "default")
+  use_cache <- length(extra_args) == 0
+
+  if (use_cache) {
+    cached <- phs_theme_env$theme_cache[[cache_key]]
+    if (!is.null(cached)) return(cached)
+  }
+
+  theme <- NULL
+
   # SCSS path (primary)
   scss_file <- system.file("sass", "phs-brand.scss", package = "phsshiny")
 
@@ -72,19 +86,30 @@ phs_theme <- function(
       )
       NULL
     })
-    if (!is.null(theme)) return(theme)
   }
 
   # YAML path (fallback)
-  if (is.null(brand)) {
-    brand_file <- system.file("brand", "_brand.yml", package = "phsshiny")
-    if (brand_file == "") {
-      stop("Could not find default brand.yml file. Is the package installed?")
+  if (is.null(theme)) {
+    if (is.null(brand)) {
+      brand_file <- system.file("brand", "_brand.yml", package = "phsshiny")
+      if (brand_file == "") {
+        stop("Could not find default brand.yml file. Is the package installed?")
+      }
+      brand <- brand_file
     }
-    brand <- brand_file
+
+    brand_data <- yaml::read_yaml(brand)
+    tokens <- extract_theme_tokens_from_yaml(brand_data)
+    theme <- build_phs_theme(tokens, preset = preset, ...)
   }
 
-  brand_data <- yaml::read_yaml(brand)
-  tokens <- extract_theme_tokens_from_yaml(brand_data)
-  build_phs_theme(tokens, preset = preset, ...)
+  # Cache the built theme
+  if (use_cache) {
+    if (is.null(phs_theme_env$theme_cache)) {
+      phs_theme_env$theme_cache <- list()
+    }
+    phs_theme_env$theme_cache[[cache_key]] <- theme
+  }
+
+  theme
 }

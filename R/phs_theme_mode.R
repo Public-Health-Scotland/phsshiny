@@ -16,6 +16,21 @@
 #' @name theme-modes
 NULL
 
+#' htmlDependency for theme mode JS
+#'
+#' @return An \code{htmltools::htmlDependency} for the theme mode script.
+#' @keywords internal
+phs_theme_mode_dependency <- function() {
+  htmltools::htmlDependency(
+    name = "phs-theme-mode",
+    version = as.character(utils::packageVersion("phsshiny")),
+    package = "phsshiny",
+    src = "www/js",
+    script = "phs-theme-mode.js",
+    all_files = FALSE
+  )
+}
+
 #' Theme Mode Selector UI
 #'
 #' @description
@@ -24,8 +39,8 @@ NULL
 #' Usually used via \code{page_phs_dashboard()} with \code{theme_mode = TRUE};
 #' no server code is required for theme switching or logo updates.
 #'
-#' This component is designed to be placed inside the Information dropdown
-#' menu in PHS dashboards. It uses Bootstrap 5 button groups with radio
+#' This component is designed to be placed inside the 'More' dropdown
+#' menu in PHS apps. It uses Bootstrap 5 button groups with radio
 #' inputs for an accessible, keyboard-navigable toggle.
 #'
 #' @param id Character string. The input ID for the selector (used for \code{id}
@@ -45,10 +60,10 @@ NULL
 #'
 #' @export
 phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
-  htmltools::tags$div(
-    class = "phs-color-mode-selector",
+  selector <- htmltools::tags$div(
+    class = "phs-theme-mode-selector",
     htmltools::tags$div(
-      class = "btn-group w-100",
+      class = "btn-group",
       role = "group",
       `aria-label` = "Display mode selection",
       # Light button (checked state set by JS from localStorage/default)
@@ -61,7 +76,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
         autocomplete = "off"
       ),
       htmltools::tags$label(
-        class = "btn btn-outline-secondary btn-sm",
+        class = "btn btn-outline-primary btn-sm",
         `for` = paste0(id, "-light"),
         bsicons::bs_icon("sun"),
         " Light"
@@ -76,7 +91,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
         autocomplete = "off"
       ),
       htmltools::tags$label(
-        class = "btn btn-outline-secondary btn-sm",
+        class = "btn btn-outline-primary btn-sm",
         `for` = paste0(id, "-dark"),
         bsicons::bs_icon("moon"),
         " Dark"
@@ -91,23 +106,15 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
         autocomplete = "off"
       ),
       htmltools::tags$label(
-        class = "btn btn-outline-secondary btn-sm",
+        class = "btn btn-outline-primary btn-sm",
         `for` = paste0(id, "-auto"),
         bsicons::bs_icon("circle-half"),
         " Auto"
       )
     )
   )
-}
 
-#' @rdname phs_theme_mode_selector
-#' @description
-#' `phs_theme_mode_toggle` is deprecated. Use `phs_theme_mode_selector` instead.
-#' @param mode Deprecated. Initial mode is now controlled by JavaScript/localStorage.
-#' @export
-phs_theme_mode_toggle <- function(id = "phs_theme_mode", mode = "light") {
-  .Deprecated("phs_theme_mode_selector")
-  phs_theme_mode_selector(id = id)
+  htmltools::attachDependencies(selector, phs_theme_mode_dependency())
 }
 
 #' Get Current Theme Mode
@@ -143,11 +150,6 @@ phs_get_theme_mode <- function(input, id = "phs_theme_mode") {
   # Valid modes from the segmented control
   if (mode %in% c("light", "dark", "auto")) {
     return(mode)
-  }
-
-  # Handle legacy TRUE/FALSE values
-  if (isTRUE(mode)) {
-    return("dark")
   }
 
   return("light")

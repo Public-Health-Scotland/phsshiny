@@ -1,0 +1,319 @@
+# Tests for filter descriptors
+# Tests all 5 filter types: select, range, date_range, checkbox_group, custom
+
+test_that("phs_filter_select creates valid descriptor", {
+  filter <- phs_filter_select(
+    id = "board",
+    column = "Board",
+    label = "NHS Board",
+    choices = c("Lothian", "GGC"),
+    selected = "Lothian",
+    multiple = FALSE,
+    all_option = "All"
+  )
+
+  expect_s3_class(filter, c("phs_filter_select", "phs_filter", "phs_descriptor"))
+  expect_equal(filter$id, "board")
+  expect_equal(filter$column, "Board")
+  expect_equal(filter$label, "NHS Board")
+  # Choices stored clean (all_option sentinel added at materialise time)
+  expect_equal(filter$choices, c("Lothian", "GGC"))
+  expect_equal(filter$selected, "Lothian")
+  expect_false(filter$multiple)
+  expect_equal(filter$all_option, "All")
+})
+
+test_that("phs_filter_select validates inputs", {
+  expect_error(
+    phs_filter_select(
+      id = 123,  # Invalid: not character
+      column = "Board",
+      label = "Board",
+      choices = c("A", "B")
+    ),
+    "must be a character"
+  )
+
+  expect_error(
+    phs_filter_select(
+      id = "board",
+      column = "Board",
+      label = "Board",
+      choices = c("A", "B"),
+      multiple = "yes"  # Invalid: not logical
+    ),
+    "must be TRUE or FALSE"
+  )
+
+  # Requires choices or data
+  expect_error(
+    phs_filter_select(id = "b", column = "B", label = "B"),
+    "Either 'choices' or 'data' must be provided"
+  )
+})
+
+test_that("phs_filter_select auto-derives choices from data", {
+  df <- data.frame(Board = c("GGC", "Lothian", "GGC", "Tayside"),
+                   stringsAsFactors = FALSE)
+  filter <- phs_filter_select(
+    id = "board", column = "Board", label = "Board",
+    data = df
+  )
+  # Unique sorted values from column
+  expect_equal(filter$choices, c("GGC", "Lothian", "Tayside"))
+})
+
+test_that("phs_filter_select without all_option defaults selected to first choice", {
+  filter <- phs_filter_select(
+    id = "board",
+    column = "Board",
+    label = "Board",
+    choices = c("Lothian", "GGC"),
+    all_option = NULL
+  )
+
+  expect_equal(filter$choices, c("Lothian", "GGC"))
+  expect_equal(filter$selected, "Lothian")  # Defaults to first choice
+  expect_null(filter$all_option)
+})
+
+test_that("phs_filter_select with all_option defaults selected to sentinel", {
+  filter <- phs_filter_select(
+    id = "board",
+    column = "Board",
+    label = "Board",
+    choices = c("Lothian", "GGC"),
+    all_option = "All Boards"
+  )
+  # Default selected is the all_option sentinel (means "no filter")
+  expect_equal(filter$selected, phsshiny:::PHS_FILTER_ALL_SENTINEL)
+})
+
+test_that("phs_filter_select supports multiple selection", {
+  filter <- phs_filter_select(
+    id = "boards",
+    column = "Board",
+    label = "Boards",
+    choices = c("A", "B", "C"),
+    selected = c("A", "B"),
+    multiple = TRUE
+  )
+
+  expect_true(filter$multiple)
+  expect_equal(filter$selected, c("A", "B"))
+})
+
+test_that("phs_filter_select multi-select without all_option defaults to all choices", {
+  filter <- phs_filter_select(
+    id = "boards",
+    column = "Board",
+    label = "Boards",
+    choices = c("A", "B", "C"),
+    multiple = TRUE,
+    all_option = NULL
+  )
+
+  # Without all_option, all choices selected by default
+  expect_equal(filter$selected, c("A", "B", "C"))
+})
+
+test_that("phs_filter_select multi-select with all_option defaults to sentinel", {
+  filter <- phs_filter_select(
+    id = "boards",
+    column = "Board",
+    label = "Boards",
+    choices = c("A", "B", "C"),
+    multiple = TRUE
+    # all_option = "All" by default
+  )
+
+  expect_equal(filter$selected, phsshiny:::PHS_FILTER_ALL_SENTINEL)
+})
+
+test_that("phs_filter_range creates valid descriptor", {
+  filter <- phs_filter_range(
+    id = "year",
+    column = "Year",
+    label = "Year Range",
+    min = 2020,
+    max = 2024,
+    value = c(2021, 2023),
+    step = 1
+  )
+
+  expect_s3_class(filter, c("phs_filter_range", "phs_filter", "phs_descriptor"))
+  expect_equal(filter$id, "year")
+  expect_equal(filter$column, "Year")
+  expect_equal(filter$min, 2020)
+  expect_equal(filter$max, 2024)
+  expect_equal(filter$value, c(2021, 2023))
+  expect_equal(filter$step, 1)
+})
+
+test_that("phs_filter_range validates inputs", {
+  expect_error(
+    phs_filter_range(
+      id = "year",
+      column = "Year",
+      label = "Year",
+      min = 2024,  # Invalid: min >= max
+      max = 2020,
+      value = c(2021, 2023)
+    ),
+    "min must be less than max"
+  )
+
+  expect_error(
+    phs_filter_range(
+      id = "year",
+      column = "Year",
+      label = "Year",
+      min = 2020,
+      max = 2024,
+      value = c(2021)  # Invalid: length 1
+    ),
+    "value must be a numeric vector of length 2"
+  )
+
+  # Note: The function doesn't validate that value is within min/max bounds
+  # This is intentional to allow flexibility
+})
+
+test_that("phs_filter_date_range creates valid descriptor", {
+  filter <- phs_filter_date_range(
+    id = "dates",
+    column = "Date",
+    label = "Date Range",
+    start = as.Date("2020-01-01"),
+    end = as.Date("2024-12-31"),
+    value = c(as.Date("2021-01-01"), as.Date("2023-12-31"))
+  )
+
+  expect_s3_class(filter, c("phs_filter_date_range", "phs_filter", "phs_descriptor"))
+  expect_equal(filter$id, "dates")
+  expect_equal(filter$column, "Date")
+  expect_equal(filter$start, as.Date("2020-01-01"))
+  expect_equal(filter$end, as.Date("2024-12-31"))
+  expect_equal(filter$value, c(as.Date("2021-01-01"), as.Date("2023-12-31")))
+})
+
+test_that("phs_filter_date_range validates date inputs", {
+  # Note: Date validation happens via inherits() check, not validate_date
+  # Character strings are automatically converted to Date by as.Date
+  # So we test the actual date range validation instead
+
+  expect_error(
+    phs_filter_date_range(
+      id = "dates",
+      column = "Date",
+      label = "Date",
+      start = as.Date("2024-01-01"),
+      end = as.Date("2020-12-31"),  # Invalid: start >= end
+      value = c(as.Date("2021-01-01"), as.Date("2023-12-31"))
+    ),
+    "start must be before end"
+  )
+})
+
+test_that("phs_filter_checkbox_group creates valid descriptor", {
+  filter <- phs_filter_checkbox_group(
+    id = "quarters",
+    column = "Quarter",
+    label = "Quarters",
+    choices = c("Q1", "Q2", "Q3", "Q4"),
+    selected = c("Q1", "Q2")
+  )
+
+  expect_s3_class(filter, c("phs_filter_checkbox_group", "phs_filter", "phs_descriptor"))
+  expect_equal(filter$id, "quarters")
+  expect_equal(filter$column, "Quarter")
+  expect_equal(filter$choices, c("Q1", "Q2", "Q3", "Q4"))
+  expect_equal(filter$selected, c("Q1", "Q2"))
+})
+
+test_that("phs_filter_checkbox_group validates inputs", {
+  # Note: The function doesn't validate minimum length or selected values
+  # It trusts the user to provide valid inputs
+  # We can test that it accepts various valid inputs
+
+  # Single choice is technically valid (though unusual)
+  expect_s3_class(
+    phs_filter_checkbox_group(
+      id = "quarter",
+      column = "Quarter",
+      label = "Quarter",
+      choices = "Q1"
+    ),
+    "phs_filter_checkbox_group"
+  )
+
+  # Multiple choices
+  expect_s3_class(
+    phs_filter_checkbox_group(
+      id = "quarters",
+      column = "Quarter",
+      label = "Quarters",
+      choices = c("Q1", "Q2", "Q3")
+    ),
+    "phs_filter_checkbox_group"
+  )
+})
+
+test_that("phs_filter_custom creates valid descriptor", {
+  ui_func <- function(ns) {
+    shiny::checkboxInput(ns("test"), "Test", FALSE)
+  }
+
+  filter_func <- function(df, value) {
+    if (value) df[df$x > 10, ] else df
+  }
+
+  filter <- phs_filter_custom(
+    id = "custom",
+    label = "Custom Filter",
+    ui = ui_func,
+    filter_func = filter_func,
+    column = "x"
+  )
+
+  expect_s3_class(filter, c("phs_filter_custom", "phs_filter", "phs_descriptor"))
+  expect_equal(filter$id, "custom")
+  expect_equal(filter$label, "Custom Filter")
+  expect_equal(filter$column, "x")
+  expect_type(filter$ui, "closure")
+  expect_type(filter$filter_func, "closure")
+})
+
+test_that("phs_filter_custom validates functions", {
+  expect_error(
+    phs_filter_custom(
+      id = "custom",
+      label = "Custom",
+      ui = "not a function",  # Invalid
+      filter_func = function(df, val) df
+    ),
+    "must be a function"
+  )
+
+  expect_error(
+    phs_filter_custom(
+      id = "custom",
+      label = "Custom",
+      ui = function(ns) shiny::div(),
+      filter_func = "not a function"  # Invalid
+    ),
+    "must be a function"
+  )
+})
+
+test_that("phs_filter_custom column is optional", {
+  filter <- phs_filter_custom(
+    id = "custom",
+    label = "Custom",
+    ui = function(ns) shiny::div(),
+    filter_func = function(df, val) df
+    # No column specified
+  )
+
+  expect_null(filter$column)
+})

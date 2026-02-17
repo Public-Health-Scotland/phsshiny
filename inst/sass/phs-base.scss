@@ -1,39 +1,273 @@
 // PHS Base Styling
 //
-// Application of PHS brand styling in Shiny context with core accessibility.
-// Note: Design tokens from phs-brand.scss are available when files are combined
+// Application layer: Bootstrap variable overrides and Shiny-specific styles.
+// Uses design tokens from phs-brand.scss to completely override Bootstrap's
+//    default styling.
+//
+// Structure:
+// 1. Bootstrap variable overrides - applied before Bootstrap compilation
+//    Maps PHS brand tokens to Bootstrap variables to ensure consistent theming
+// 2. Application-specific styles - Shiny layout and behaviour
+// 3. Accessibility foundation - WCAG compliance (skip links, focus, contrast,
+//    reduced motion)
+// 4. Layout helpers - sticky footer, container overrides
+//
+// Purpose:
+// - Translate PHS brand tokens into Bootstrap's variable system
+// - Override Bootstrap defaults with PHS branding
+// - Add application-specific styles and accessibility features
+//
+// Note: Design tokens from phs-brand.scss are available as Sass variables
+// Note: Theme-specific CSS properties are defined in phs-theme-modes.scss
 
 // ============================================================================
-// ADDITIONAL VARIABLES - Additional branded elements
+// BOOTSTRAP CONFIGURATION
 // ============================================================================
+// Enable Bootstrap's CSS custom properties for theme switching
+$enable-cssvars: true !default;
+$enable-dark-mode: true !default;
 
 // ============================================================================
-// STANDARD VARIABLES - Overrides
+// BOOTSTRAP VARIABLE OVERRIDES
 // ============================================================================
+// These variables override Bootstrap's defaults before Bootstrap is compiled
 
-// Colour system
-$purple: $phs-purple;
-$magenta: $phs-magenta;
-$blue: $phs-blue;
-$green: $phs-green;
-$graphite: $phs-graphite;
-$teal: $phs-teal;
-$dark-grey: $phs-dark-grey;
+// Colour system - map PHS brand colours to Bootstrap semantic colours
+$primary: $phs-purple !default;
+$secondary: $phs-magenta !default;
+$success: $phs-green !default;
+$info: $phs-teal !default;
+$warning: $phs-magenta !default;
+$danger: $phs-rust !default;
+$light: $grey-light !default;
+$dark: $phs-dark-grey !default;
 
-$min-contrast-ratio: 7;
+// Dark mode colour overrides
+$primary-dark: $phs-purple-50 !default;
+$secondary-dark: $phs-magenta-50 !default;
+$success-dark: $phs-green-80 !default;
+$info-dark: $phs-teal-80 !default;
+$warning-dark: $phs-magenta-80 !default;
+$danger-dark: $phs-rust-80 !default;
+$light-dark: $phs-dark-grey !default;
+$dark-dark: $grey-light !default;
+
+// Body
+$body-bg: $background !default;
+$body-color: $foreground !default;
 
 // Links
-$link-color: $phs-blue;
-$link-decoration: none;
+$link-color: $link-color !default;
+$link-decoration: none !default;
+$link-hover-color: darken($link-color, 15%) !default;
+$link-hover-decoration: underline !default;
+
+// Borders
+$border-width: 1px !default;
+$border-color: $border-color !default;
+$border-radius: 2px !default;
+$border-radius-sm: 2px !default;
+$border-radius-lg: 4px !default;
+$border-radius-xl: 4px !default;
+$border-radius-pill: 50rem !default;
+
+// Shadows
+$box-shadow: none !default;
+$box-shadow-sm: none !default;
+$box-shadow-lg: none !default;
+$box-shadow-inset: none !default;
+
+// Typography
+$font-family-sans-serif: $phs-font-family-base, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !default;
+$font-family-monospace: $font-family-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !default;
+$font-size-base: $phs-font-size-base !default;
+$line-height-base: $phs-line-height-base !default;
+
+// Headings
+$headings-color: $heading-color !default;
+$headings-font-weight: 600 !default;
+
+// Focus
+$focus-ring-width: 3px !default;
+$focus-ring-opacity: 1 !default;
+$focus-ring-color: $focus-ring-color !default;
+$focus-ring-blur: 0 !default;
+$focus-ring-box-shadow: 0 0 0 $focus-ring-width $focus-ring-color !default;
 
 // Components
-$focus-ring-color: $phs-color-focus-ring;
+$component-active-bg: $primary !default;
+$component-active-color: #ffffff !default;
+
+// Cards
+$card-border-width: 1px !default;
+$card-border-color: $border-color !default;
+$card-border-radius: 2px !default;
+$card-box-shadow: none !default;
+$card-cap-bg: transparent !default;
+$card-bg: #ffffff !default;
+
+// Tables
+$table-color: $body-color !default;
+$table-bg: transparent !default;
+$table-striped-bg: transparent !default;
+$table-striped-bg-factor: 0 !default;
+$table-active-bg-factor: 0 !default;
+$table-hover-bg: transparent !default;
+$table-hover-bg-factor: 0 !default;
+$table-border-color: $border-color !default;
+$table-striped-order: odd !default;
+$table-group-separator-color: $border-color !default;
+
+// Buttons
+$btn-padding-y: 0.5rem !default;
+$btn-padding-x: 1rem !default;
+$btn-font-weight: 500 !default;
+$btn-border-radius: $border-radius !default;
+$btn-border-radius-sm: $border-radius-sm !default;
+$btn-border-radius-lg: $border-radius-lg !default;
+$btn-box-shadow: none !default;
+$btn-focus-box-shadow: $focus-ring-box-shadow !default;
+$btn-active-box-shadow: none !default;
+
+// Forms
+$input-bg: #ffffff !default;
+$input-border-color: $border-color !default;
+$input-border-radius: $border-radius !default;
+$input-focus-border-color: $primary !default;
+$input-focus-box-shadow: $focus-ring-box-shadow !default;
+$input-color: $body-color !default;
+
+// Navbar
+$navbar-padding-y: 0.5rem !default;
+$navbar-padding-x: 1rem !default;
+$navbar-brand-font-size: 1.25rem !default;
+$navbar-brand-margin-end: 1rem !default;
+$navbar-toggler-padding-y: 0.25rem !default;
+$navbar-toggler-padding-x: 0.75rem !default;
+$navbar-toggler-font-size: 1.25rem !default;
+$navbar-toggler-border-radius: $border-radius !default;
+$navbar-light-color: $body-color !default;
+$navbar-light-hover-color: $primary !default;
+$navbar-light-active-color: $primary !default;
+$navbar-light-brand-color: $body-color !default;
+$navbar-light-brand-hover-color: $primary !default;
+$navbar-light-bg: #ffffff !default;
+$navbar-dark-bg: #1a1a2e !default;
+
+// Dropdowns
+$dropdown-bg: #ffffff !default;
+$dropdown-border-color: $border-color !default;
+$dropdown-border-radius: $border-radius !default;
+$dropdown-border-width: 1px !default;
+$dropdown-divider-bg: $border-color !default;
+$dropdown-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !default;
+$dropdown-link-color: $body-color !default;
+$dropdown-link-hover-color: $primary !default;
+$dropdown-link-hover-bg: $surface-color !default;
+$dropdown-link-active-color: #ffffff !default;
+$dropdown-link-active-bg: $primary !default;
+
+// Pagination
+$pagination-color: $link-color !default;
+$pagination-bg: #ffffff !default;
+$pagination-border-color: $border-color !default;
+$pagination-focus-box-shadow: $focus-ring-box-shadow !default;
+$pagination-hover-color: $link-hover-color !default;
+$pagination-hover-bg: $surface-color !default;
+$pagination-hover-border-color: $border-color !default;
+$pagination-active-color: #ffffff !default;
+$pagination-active-bg: $primary !default;
+$pagination-active-border-color: $primary !default;
+
+// Badges
+$badge-font-size: 0.75em !default;
+$badge-font-weight: 600 !default;
+$badge-padding-y: 0.25em !default;
+$badge-padding-x: 0.5em !default;
+$badge-border-radius: $border-radius-sm !default;
+
+// Alerts
+$alert-padding-y: 0.75rem !default;
+$alert-padding-x: 1rem !default;
+$alert-border-radius: $border-radius !default;
+$alert-border-width: 1px !default;
+
+// Modals
+$modal-content-border-color: $border-color !default;
+$modal-content-border-radius: $border-radius-lg !default;
+$modal-content-box-shadow-xs: none !default;
+$modal-content-box-shadow-sm-up: none !default;
+$modal-backdrop-bg: #000000 !default;
+$modal-backdrop-opacity: 0.5 !default;
+$modal-header-border-color: $border-color !default;
+$modal-footer-border-color: $border-color !default;
+
+// Tooltips
+$tooltip-bg: $phs-dark-grey !default;
+$tooltip-border-radius: $border-radius !default;
+$tooltip-opacity: 0.9 !default;
+
+// Popovers
+$popover-bg: #ffffff !default;
+$popover-border-color: $border-color !default;
+$popover-border-radius: $border-radius-lg !default;
+$popover-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !default;
+$popover-header-bg: $surface-color !default;
+
+// Toasts
+$toast-background-color: #ffffff !default;
+$toast-border-color: $border-color !default;
+$toast-border-radius: $border-radius !default;
+$toast-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !default;
+
+// Progress bars
+$progress-bg: $surface-color !default;
+$progress-border-radius: $border-radius !default;
+$progress-box-shadow: none !default;
+
+// List group
+$list-group-bg: #ffffff !default;
+$list-group-border-color: $border-color !default;
+$list-group-border-radius: $border-radius !default;
+$list-group-hover-bg: $surface-color !default;
+$list-group-active-color: #ffffff !default;
+$list-group-active-bg: $primary !default;
+$list-group-active-border-color: $primary !default;
+
+// Breadcrumbs
+$breadcrumb-divider-color: $border-color !default;
+$breadcrumb-active-color: $body-color !default;
+$breadcrumb-border-radius: $border-radius !default;
+
+// Accordion
+$accordion-border-color: $border-color !default;
+$accordion-border-radius: $border-radius !default;
+$accordion-button-bg: transparent !default;
+$accordion-button-active-bg: $surface-color !default;
+$accordion-button-active-color: $primary !default;
+
+// ============================================================================
+// CUSTOM PHS VARIABLES
+// ============================================================================
+// These are application-specific variables used by phs-theme-modes.scss
+// to create CSS custom properties. Not Bootstrap variables.
+
+$card-radius: 2px;
+
+// ============================================================================
+// APPLICATION-SPECIFIC STYLES
+// ============================================================================
+
+body {
+  background-color: var(--phs-color-bg);
+  color: var(--phs-color-fg);
+}
 
 // ============================================================================
 // ACCESSIBILITY - Targetted changes
 // ============================================================================
 
-// Skip to main content link (WCAG 2.4.1 - Bypass Blocks)
+// Skip to main content link (WCAG 2.4.1 - bypass blocks)
 .skip-to-main {
   position: absolute;
   left: -9999px;
@@ -56,13 +290,13 @@ $focus-ring-color: $phs-color-focus-ring;
   }
 }
 
-// Focus indicators (WCAG 2.4.7 - Focus Visible)
+// Focus indicators (WCAG 2.4.7 - focus visible)
 *:focus-visible {
   outline: 3px solid var(--phs-color-focus-ring);
   outline-offset: 1px;
 }
 
-// Reduced motion support (WCAG 2.3.3 - Animation from Interactions)
+// Reduced motion support (WCAG 2.3.3 - animation from interactions)
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -72,4 +306,46 @@ $focus-ring-color: $phs-color-focus-ring;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+// ===========================================================================
+// ADDITIONAL STYLES - Additional branded elements
+// ===========================================================================
+
+// Sticky footer layout
+html {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+}
+
+// Navbar
+.navbar {
+  flex: 0 0 auto;
+}
+
+$navbar-height: 160px;
+$navbar-height-scrolled: 105px;
+$navbar-height-mobile: 145px;
+$navbar-height-mobile-scrolled: 90px;
+
+// Main content area should grow to push footer down
+body > .container-fluid {
+  flex: 1 0 auto;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: none;
+}
+
+// Footer should not grow
+body > footer,
+.phs-footer {
+  flex: 0 0 auto;
 }

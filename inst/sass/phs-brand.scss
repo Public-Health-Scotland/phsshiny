@@ -1,9 +1,19 @@
-// PHS Design Tokens
+// PHS Brand Design Tokens
 //
-// All PHS design tokens (colours, spacing, typography, layout).
+// Public Health Scotland brand identity.
+// This file contains brand-level design tokens that define the visual identity.
+// This file is not application-specific.
+//
+// Structure:
+// - Colours: Brand palette + semantic colour mappings
+// - Spacing: 4px-based modular scale
+// - Typography: Font families, sizes, line heights
+// - Layout: Max widths, content padding
+// - Accessibility: Minimum contrast ratios
+//
 
 // ============================================================================
-// DESIGN TOKENS - Colour Palette
+// DESIGN TOKENS - Colour palette
 // ============================================================================
 
 // PHS brand colours (palette)
@@ -63,7 +73,7 @@ $grey-light: #f5f5f5;
 $grey-medium: #cccccc;
 $grey-dark: #666666;
 
-// Semantic colour mappings
+// Semantic colour mappings (core brand tokens)
 $primary: $phs-purple;
 $secondary: $phs-magenta;
 $tertiary: $phs-blue;
@@ -78,6 +88,15 @@ $foreground: $phs-dark-grey;
 $bg: $background;
 $fg: $foreground;
 
+// Component semantic tokens
+$surface-color: $grey-light;
+$border-color: $grey-medium;
+$separator-color: $grey-medium;
+$label-color: $grey-dark;
+$heading-color: $phs-dark-grey;
+$link-color: $phs-blue;
+$focus-ring-color: $phs-magenta;
+
 // ============================================================================
 // DESIGN TOKENS - Spacing
 // ============================================================================
@@ -91,6 +110,7 @@ $phs-spacing-scale: (
   4: $phs-spacing-base * 4,   // 16px
   6: $phs-spacing-base * 6,   // 24px
   8: $phs-spacing-base * 8,   // 32px
+  10: $phs-spacing-base * 10, // 40px
   12: $phs-spacing-base * 12, // 48px
   16: $phs-spacing-base * 16, // 64px
 );
@@ -111,5 +131,18 @@ $font-family-monospace: "Source Code Pro";
 // DESIGN TOKENS - Layout
 // ============================================================================
 
-$phs-max-width: 1200px;
+$phs-max-width: 1290px;
 $phs-content-padding: map-get($phs-spacing-scale, 4); // 16px
+
+// Note: Breakpoint handling uses Bootstrap's built-in system
+// Available mixins: media-breakpoint-up(), media-breakpoint-down(),
+//    media-breakpoint-between(), media-breakpoint-only()
+// Bootstrap breakpoints:
+//    xs: 0, sm: 576px, md: 768px, lg: 992px, xl: 1200px, xxl: 1400px
+
+// ============================================================================
+// DESIGN TOKENS - Accessibility
+// ============================================================================
+
+// WCAG AAA contrast requirement
+$min-contrast-ratio: 7;

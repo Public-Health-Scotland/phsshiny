@@ -5,23 +5,19 @@
 # Data
 .RData
 .RDataTmp
-^data-raw$
 
 # User and development files
 .Ruserdata
 .Rprofile
 dev_history.R
-^dev$
 dev/
-$run_dev.*
 .here
 .DS_Store
-^\.vscode$
+.vscode
 
 # RStudio files
-^.*\.Rproj$
-.Rproj.user/
-^\.Rproj\.user$
+*.Rproj
+*.Rproj.user/
 
 # Auth
 .httr-oauth

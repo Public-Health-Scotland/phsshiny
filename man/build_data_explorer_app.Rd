@@ -39,11 +39,9 @@ A \code{shiny::shinyApp} object.
 }
 \description{
 Internal builder that assembles a complete data explorer app from content
-descriptors. Delegates to \code{build_app_core()} with optional sidebar
-support for filter controls.
+descriptors. Delegates to \code{build_app_core()}.
 
 This function exists as an extension point for explorer-specific
-logic (e.g., sidebar defaults, filter pre-processing).
-Currently a thin pass-through to \code{build_app_core()}.
+logic. Currently a thin pass-through to \code{build_app_core()}.
 }
 \keyword{internal}

@@ -11,7 +11,7 @@ build_filter_description_reactive(session, page_id, filter_descriptors)
 
 \item{page_id}{Character. The page ID.}
 
-\item{filter_descriptors}{List of filter descriptor objects from the sidebar.}
+\item{filter_descriptors}{List of filter descriptor objects.}
 }
 \value{
 A reactive that returns an HTML tag describing the active filters,

@@ -146,7 +146,7 @@ test_that("build_app_core wraps page servers in moduleServer", {
 
   test_data <- data.frame(Value = 1:10)
 
-  # Create an app with a page that has a sidebar
+  # Create an app with a page
   app <- phs_app(
     type = "publication",
     title = "Module Test",

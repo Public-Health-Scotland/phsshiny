@@ -39,7 +39,7 @@ A \code{shiny::shinyApp} object.
 }
 \description{
 Internal builder that assembles a complete publication app from content
-descriptors. Delegates to \code{build_app_core()} with no sidebar.
+descriptors. Delegates to \code{build_app_core()}.
 
 This function exists as an extension point for publication-specific
 logic (e.g., pre-processing metadata, adding publication-only defaults).

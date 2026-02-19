@@ -23,7 +23,7 @@ Filtered data frame.
 \description{
 Applies all active page filters to a dataframe. Used internally by
 \code{phs_table()}, \code{phs_chart()}, and \code{phs_kpi()} to
-automatically filter data based on sidebar filter state.
+automatically filter data based on filter state.
 
 Filters are scoped per-page to prevent leakage between pages.
 }

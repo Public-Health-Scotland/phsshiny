@@ -14,7 +14,6 @@ phs_app(
   config = NULL,
   theme_mode = TRUE,
   banner = NULL,
-  sidebar = NULL,
   ...
 )
 }
@@ -62,9 +61,6 @@ Default: \code{TRUE}.}
 Optional application-wide banner displayed between navbar and header
 for notifying users about app status (test, beta, prerelease, etc.).
 Default: \code{NULL} (no banner).}
-
-\item{sidebar}{Shiny UI or \code{NULL}. Sidebar content (used by the
-data explorer template for filter controls).}
 
 \item{...}{Additional arguments reserved for future app types.}
 }

@@ -70,36 +70,6 @@ test_that("phs_data_explorer works with empty filters list", {
   expect_s3_class(app, "shiny.appobj")
 })
 
-
-# ==============================================================================
-# Sidebar customisation
-# ==============================================================================
-
-test_that("phs_data_explorer accepts sidebar_title", {
-  app <- phs_data_explorer(
-    title = "Test",
-    filters = list(
-      shiny::selectInput("x", "X", choices = "A")
-    ),
-    sidebar_title = "Controls",
-    pages = list(phs_page("Home", phs_text("Hello")))
-  )
-  expect_s3_class(app, "shiny.appobj")
-})
-
-test_that("phs_data_explorer accepts sidebar_open", {
-  app <- phs_data_explorer(
-    title = "Test",
-    filters = list(
-      shiny::selectInput("x", "X", choices = "A")
-    ),
-    sidebar_open = "closed",
-    pages = list(phs_page("Home", phs_text("Hello")))
-  )
-  expect_s3_class(app, "shiny.appobj")
-})
-
-
 # ==============================================================================
 # Compliance and metadata
 # ==============================================================================

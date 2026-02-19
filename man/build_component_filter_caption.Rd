@@ -19,7 +19,7 @@ build_component_filter_caption(
 \item{component_filters}{\code{"all"}, \code{NULL}, or character vector
 of specific filter IDs applied to this component.}
 
-\item{filter_descriptors}{List of filter descriptor objects from the sidebar.}
+\item{filter_descriptors}{List of filter descriptor objects.}
 }
 \value{
 A reactive that returns an HTML tag, or \code{NULL} if no

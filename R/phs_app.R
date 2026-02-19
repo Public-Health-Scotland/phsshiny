@@ -41,8 +41,6 @@
 #'   Optional application-wide banner displayed between navbar and header
 #'   for notifying users about app status (test, beta, prerelease, etc.).
 #'   Default: \code{NULL} (no banner).
-#' @param sidebar Shiny UI or \code{NULL}. Sidebar content (used by the
-#'   data explorer template for filter controls).
 #' @param ... Additional arguments reserved for future app types.
 #'
 #' @return A Shiny app object (\code{shiny::shinyApp}).
@@ -84,7 +82,7 @@
 phs_app <- function(type = "publication", title, subtitle = NULL,
                     home_page = NULL, pages = list(),
                     metadata = list(), config = NULL,
-                    theme_mode = TRUE, banner = NULL, sidebar = NULL, ...) {
+                    theme_mode = TRUE, banner = NULL, ...) {
   # Validate inputs
   validate_choice(
     type, "type",
@@ -154,7 +152,6 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
       config = app_config,
       theme_mode = theme_mode,
       banner = banner,
-      sidebar = sidebar,
       ...
     ),
     stop(

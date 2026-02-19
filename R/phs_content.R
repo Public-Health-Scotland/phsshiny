@@ -64,7 +64,6 @@ NULL
 #'
 #' @examples
 #' \dontrun{
-#' # Page without sidebar
 #' phs_page("Summary",
 #'   phs_section("Key Findings",
 #'     phs_kpi("Cases", 1234)

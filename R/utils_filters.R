@@ -14,7 +14,7 @@ NULL
 #' @description
 #' Applies all active page filters to a dataframe. Used internally by
 #' \code{phs_table()}, \code{phs_chart()}, and \code{phs_kpi()} to
-#' automatically filter data based on sidebar filter state.
+#' automatically filter data based on filter state.
 #'
 #' Filters are scoped per-page to prevent leakage between pages.
 #'
@@ -301,7 +301,7 @@ make_filtered_reactive <- function(data, filters, context) {
 #'
 #' @param session Shiny session object.
 #' @param page_id Character. The page ID.
-#' @param filter_descriptors List of filter descriptor objects from the sidebar.
+#' @param filter_descriptors List of filter descriptor objects.
 #'
 #' @return A reactive that returns an HTML tag describing the active filters,
 #'   or \code{NULL} if no filters are active.
@@ -379,7 +379,7 @@ build_filter_description_reactive <- function(session, page_id,
 #' @param page_id Character. The page ID.
 #' @param component_filters \code{"all"}, \code{NULL}, or character vector
 #'   of specific filter IDs applied to this component.
-#' @param filter_descriptors List of filter descriptor objects from the sidebar.
+#' @param filter_descriptors List of filter descriptor objects.
 #'
 #' @return A reactive that returns an HTML tag, or \code{NULL} if no
 #'   caption is needed.

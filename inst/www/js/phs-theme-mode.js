@@ -26,7 +26,7 @@
    * Resolve theme for from single source of truth set by setMode().
    */
   function getResolvedTheme() {
-    const theme = document.documentElement.getAttribute(RESOLVED_THEME_ATTR);
+    const theme = document.documentElement.getAttribute("data-bs-theme");
     return theme === "dark" ? "dark" : "light";
   }
 
@@ -48,22 +48,22 @@
     html.setAttribute(RESOLVED_THEME_ATTR, resolved);
 
     localStorage.setItem(STORAGE_KEY, mode);
-    syncRadioButtons(mode);
+    // syncRadioButtons(mode);
     updateThemeAwareAssets();
   }
 
   /**
    * Updates checked state for all theme selector instances.
    */
-  function syncRadioButtons(mode) {
-    const containers = document.querySelectorAll(".phs-theme-mode-selector");
-    for (let i = 0; i < containers.length; i++) {
-      const radio = containers[i].querySelector(
-        "input[type=\"radio\"][value=\"" + mode + "\"]"
-      );
-      if (radio && !radio.checked) radio.checked = true;
-    }
-  }
+  // function syncRadioButtons(mode) {
+  //   const containers = document.querySelectorAll(".phs-theme-mode-selector");
+  //   for (let i = 0; i < containers.length; i++) {
+  //     const radio = containers[i].querySelector(
+  //       "input[type=\"radio\"][value=\"" + mode + "\"]"
+  //     );
+  //     if (radio && !radio.checked) radio.checked = true;
+  //   }
+  // }
 
   function getStoredMode() {
     const stored = localStorage.getItem(STORAGE_KEY);

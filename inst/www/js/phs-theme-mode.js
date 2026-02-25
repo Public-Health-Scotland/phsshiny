@@ -52,19 +52,6 @@
     updateThemeAwareAssets();
   }
 
-  /**
-   * Updates checked state for all theme selector instances.
-   */
-  // function syncRadioButtons(mode) {
-  //   const containers = document.querySelectorAll(".phs-theme-mode-selector");
-  //   for (let i = 0; i < containers.length; i++) {
-  //     const radio = containers[i].querySelector(
-  //       "input[type=\"radio\"][value=\"" + mode + "\"]"
-  //     );
-  //     if (radio && !radio.checked) radio.checked = true;
-  //   }
-  // }
-
   function getStoredMode() {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored && VALID_MODES.includes(stored)) {
@@ -91,17 +78,18 @@
     });
   }
 
+  /** this function listens for changes to any input with name "mode" 
+  (the segmented control) and updates the theme accordingly.
+  */
   function setupSegmentedControl() {
-    document.addEventListener("change", function (e) {
-      if (
-        e.target.type === "radio" &&
-        e.target.closest &&
-        e.target.closest(".phs-theme-mode-selector")
-      ) {
-        setMode(e.target.value);
+    $(document).on("shiny:inputchanged", function (event) {
+      if (event.name === "mode") {
+        console.log("Theme changed to:", event.value);
+        setMode(event.value); // if you have this function
       }
     });
   }
+
 
   // Sync status for dropdowns that contain the theme selector.
   // Bootstrap 5 fires shown.bs.dropdown on the toggle;

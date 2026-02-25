@@ -63,7 +63,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
   selector <- htmltools::tags$div(
     class = "phs-theme-mode-selector",
     htmltools::tags$div(
-      bslib::input_dark_mode()
+      bslib::input_dark_mode(id="mode", mode="light")
     )
   )
 

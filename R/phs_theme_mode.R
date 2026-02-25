@@ -63,54 +63,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
   selector <- htmltools::tags$div(
     class = "phs-theme-mode-selector",
     htmltools::tags$div(
-      class = "btn-group",
-      role = "group",
-      `aria-label` = "Display mode selection",
-      # Light button (checked state set by JS from localStorage/default)
-      htmltools::tags$input(
-        type = "radio",
-        class = "btn-check",
-        name = name,
-        id = paste0(id, "-light"),
-        value = "light",
-        autocomplete = "off"
-      ),
-      htmltools::tags$label(
-        class = "btn btn-outline-primary btn-sm",
-        `for` = paste0(id, "-light"),
-        bsicons::bs_icon("sun"),
-        " Light"
-      ),
-      # Dark button
-      htmltools::tags$input(
-        type = "radio",
-        class = "btn-check",
-        name = name,
-        id = paste0(id, "-dark"),
-        value = "dark",
-        autocomplete = "off"
-      ),
-      htmltools::tags$label(
-        class = "btn btn-outline-primary btn-sm",
-        `for` = paste0(id, "-dark"),
-        bsicons::bs_icon("moon"),
-        " Dark"
-      ),
-      # Auto button (follow device preference)
-      htmltools::tags$input(
-        type = "radio",
-        class = "btn-check",
-        name = name,
-        id = paste0(id, "-auto"),
-        value = "auto",
-        autocomplete = "off"
-      ),
-      htmltools::tags$label(
-        class = "btn btn-outline-primary btn-sm",
-        `for` = paste0(id, "-auto"),
-        bsicons::bs_icon("circle-half"),
-        " Auto"
-      )
+      bslib::input_dark_mode(id = "mode")
     )
   )
 

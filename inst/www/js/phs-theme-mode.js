@@ -84,7 +84,10 @@
   function setupSegmentedControl() {
     $(document).on("shiny:inputchanged", function (event) {
       if (event.name === "mode") {
-        console.log("Theme changed to:", event.value);
+        const label = document.getElementById("theme-label");
+        if (label) {
+          label.textContent = "Selected " + event.value;
+        }
         setMode(event.value); // if you have this function
       }
     });

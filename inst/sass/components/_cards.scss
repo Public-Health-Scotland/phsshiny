@@ -1,0 +1,94 @@
+// Cards — Height overrides and nav tabs for chart/table cards
+// Primary fix: fill = FALSE / fillable = FALSE set in materialise.R
+// These rules are safety nets for edge cases and DT-specific quirks.
+
+// ============================================================================
+// CARD & DT HEIGHT OVERRIDES
+// ============================================================================
+
+// PHS containers — natural height flow
+.phs-chart-container,
+.phs-table-container {
+  height: auto;
+}
+
+// DT injects inline styles and fill classes — override required
+.phs-table-body,
+.dataTables_wrapper,
+.datatables {
+  height: auto !important;
+  overflow: visible !important;
+}
+
+// Shiny outputs containing DT — prevent scrollbar traps
+.shiny-html-output:has(.dataTables_wrapper),
+.shiny-bound-output:has(.dataTables_wrapper) {
+  height: auto !important;
+  overflow: visible !important;
+}
+
+// DT scroll containers (when scrolling is enabled via DT options)
+.dataTables_scroll {
+  height: auto !important;
+  overflow: visible !important;
+
+  .dataTables_scrollBody {
+    height: auto !important;
+    overflow: visible !important;
+  }
+}
+
+// ============================================================================
+// NAV TABS (Chart/Data Toggle) — Clean styling
+// ============================================================================
+
+// Tabs inside bslib cards
+.card {
+  .card-header {
+    border-bottom: none;
+    padding: 0;
+  }
+  
+  .tab-content {
+    border: none;
+    padding: 0;
+
+    .tab-pane {
+      padding: map-get($phs-spacing-scale, 6); // 24px
+    }
+
+    // No padding for DT tables in tab panes
+    .tab-pane:has(.dataTables_wrapper) {
+      padding: 0;
+    }
+  }
+
+  .nav-tabs {
+    border-bottom: 1px solid var(--phs-color-border);
+    margin: 0;
+    background-color: transparent;
+
+    .nav-link {
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--phs-color-text-muted);
+      font-weight: 500;
+      padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 6); // 12px 24px
+      transition: all 0.2s ease;
+      background-color: transparent;
+
+      &:hover {
+        color: var(--phs-color-fg);
+        border-bottom-color: var(--phs-color-border);
+        background-color: transparent;
+      }
+
+      &.active {
+        color: var(--phs-color-primary);
+        border-bottom-color: var(--phs-color-primary);
+        background-color: transparent;
+        font-weight: 600;
+      }
+    }
+  }
+}

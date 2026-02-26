@@ -1,0 +1,148 @@
+// PHS Brand Design Tokens
+//
+// Public Health Scotland brand identity.
+// This file contains brand-level design tokens that define the visual identity.
+// This file is not application-specific.
+//
+// Structure:
+// - Colours: Brand palette + semantic colour mappings
+// - Spacing: 4px-based modular scale
+// - Typography: Font families, sizes, line heights
+// - Layout: Max widths, content padding
+// - Accessibility: Minimum contrast ratios
+//
+
+// ============================================================================
+// DESIGN TOKENS - Colour palette
+// ============================================================================
+
+// PHS brand colours (palette)
+$phs-purple: #3f3685;
+$phs-magenta: #9b4394;
+$phs-blue: #0078d4;
+$phs-green: #83bb26;
+$phs-graphite: #948da3;
+$phs-teal: #1e7f84;
+$phs-liberty: #6b5c85;
+$phs-rust: #c73918;
+$phs-dark-grey: #333333;
+
+// PHS brand colours - tints
+$phs-purple-80: #655e9d;
+$phs-purple-50: #9f9bc2;
+$phs-purple-30: #c9c7f2;
+$phs-purple-10: #ecebf3;
+
+$phs-magenta-80: #af69a9;
+$phs-magenta-50: #cda1c9;
+$phs-magenta-30: #e1c7df;
+$phs-magenta-10: #f5ecf4;
+
+$phs-blue-80: #3393dd;
+$phs-blue-50: #80bcea;
+$phs-blue-30: #b3d7f2;
+$phs-blue-10: #e6f2fb;
+
+$phs-green-80: #9cc951;
+$phs-green-50: #c1dd93;
+$phs-green-30: #daebbe;
+$phs-green-10: #f3f8e9;
+
+$phs-graphite-80: #a9a4b5;
+$phs-graphite-50: #cac6d1;
+$phs-graphite-30: #dfdde3;
+$phs-graphite-10: #f4f4f6;
+
+$phs-teal-80: #4b999d;
+$phs-teal-50: #8fbfc2;
+$phs-teal-30: #bcd9da;
+$phs-teal-10: #e9f2f3;
+
+$phs-liberty-80: #897d9d;
+$phs-liberty-50: #b5aec2;
+$phs-liberty-30: #d3ceda;
+$phs-liberty-10: #f0eff3;
+
+$phs-rust-80: #d26146;
+$phs-rust-50: #e39c8c;
+$phs-rust-30: #eec4ba;
+$phs-rust-10: #f9ebe8;
+
+// Greys
+$grey-light: #f5f5f5;
+$grey-medium: #cccccc;
+$grey-dark: #666666;
+
+// Semantic colour mappings (core brand tokens)
+$primary: $phs-purple;
+$secondary: $phs-magenta;
+$tertiary: $phs-blue;
+$success: $phs-green;
+$info: $phs-teal;
+$warning: $phs-magenta;
+$danger: $phs-rust;
+
+$background: #ffffff;
+$foreground: $phs-dark-grey;
+
+$bg: $background;
+$fg: $foreground;
+
+// Component semantic tokens
+$surface-color: $grey-light;
+$border-color: $grey-medium;
+$separator-color: $grey-medium;
+$label-color: $grey-dark;
+$heading-color: $phs-dark-grey;
+$link-color: $phs-blue;
+$focus-ring-color: $phs-magenta;
+
+// ============================================================================
+// DESIGN TOKENS - Spacing
+// ============================================================================
+
+// Spacing scale (4px base unit)
+$phs-spacing-base: 4px;
+$phs-spacing-scale: (
+  1: $phs-spacing-base * 1,   //  4px
+  2: $phs-spacing-base * 2,   //  8px
+  3: $phs-spacing-base * 3,   // 12px
+  4: $phs-spacing-base * 4,   // 16px
+  6: $phs-spacing-base * 6,   // 24px
+  8: $phs-spacing-base * 8,   // 32px
+  10: $phs-spacing-base * 10, // 40px
+  12: $phs-spacing-base * 12, // 48px
+  16: $phs-spacing-base * 16, // 64px
+);
+
+// ============================================================================
+// DESIGN TOKENS - Typography
+// ============================================================================
+
+$phs-font-family-base: "Source Sans 3";
+$phs-font-size-base: 1rem;
+$phs-line-height-base: 1.5;
+$phs-font-size-min: 16px; // Accessibility minimum
+
+$font-family-heading: "Source Sans 3";
+$font-family-monospace: "Source Code Pro";
+
+// ============================================================================
+// DESIGN TOKENS - Layout
+// ============================================================================
+
+$phs-max-width: 1290px;
+$phs-content-padding: map-get($phs-spacing-scale, 4); // 16px
+
+// Note: Breakpoint handling uses Bootstrap's built-in system
+// Available mixins: media-breakpoint-up(), media-breakpoint-down(),
+//    media-breakpoint-between(), media-breakpoint-only()
+// Bootstrap breakpoints:
+//    xs: 0, sm: 576px, md: 768px, lg: 992px, xl: 1200px, xxl: 1400px
+
+// ============================================================================
+// DESIGN TOKENS - Accessibility
+// ============================================================================
+
+// WCAG AAA contrast requirement
+$min-contrast-ratio: 7;

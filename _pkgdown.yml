@@ -1,0 +1,34 @@
+url: https://public-health-scotland.github.io/phsshiny/
+
+template:
+  bootstrap: 5
+
+home:
+  title: phsshiny - PHS Shiny Development Toolkit
+
+reference:
+  - title: Theme
+    desc: Create and customise PHS-branded Bootstrap themes
+    contents:
+      - phs_theme
+      - generate_brand_yaml
+
+  - title: Configuration
+    desc: Application configuration management
+    contents:
+      - phs_config
+      - phs_config_get
+      - phs_config_set
+
+  - title: Theme Mode
+    desc: Light/dark/auto theme mode switching
+    contents:
+      - phs_theme_mode_toggle
+      - phs_theme_mode_selector
+      - phs_get_theme_mode
+
+  - title: Assets & Utilities
+    desc: Asset resolution and theme-aware images
+    contents:
+      - resolve_asset_path
+      - phs_theme_aware_img

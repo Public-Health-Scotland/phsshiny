@@ -1,0 +1,426 @@
+// PHS Theme Modes
+//
+// Light and dark mode support via CSS custom properties.
+// Converts Sass design tokens from phs-brand.scss into runtime CSS custom
+//    properties.
+//
+// Structure:
+// - :root - light mode CSS custom properties (default)
+// - @mixin phs-dark-mode-colors - dark mode color overrides
+// - [data-bs-theme="dark"] - dark mode application
+// - @media (prefers-color-scheme: dark) - system preference support
+//
+// JavaScript (phs-theme-mode.js) manages:
+// - Light/Dark/Auto mode selection
+// - data-bs-theme attribute updates
+// - localStorage persistence
+//
+// Note: Only two visual modes exist (light/dark).
+//       Auto mode detects system preference and applies light or dark.
+
+// ============================================================================
+// LIGHT MODE (Default) - CSS custom properties
+// ============================================================================
+
+:root {
+  // Core colours
+  --phs-color-bg: #{$bg};
+  --phs-color-fg: #{$phs-dark-grey};
+
+  // Brand colours
+  --phs-color-primary: #{$phs-purple};
+  --phs-color-primary-dark: #{darken($phs-purple, 10%)};
+  --phs-color-secondary: #{$phs-magenta};
+  --phs-color-secondary-dark: #{darken($phs-magenta, 10%)};
+  --phs-color-tertiary: #{$phs-blue};
+
+  // Semantic colours
+  --phs-color-success: #{$phs-green};
+  --phs-color-warning: #{$phs-magenta};
+  --phs-color-danger: #{$phs-rust};
+  --phs-color-info: #{$phs-teal};
+
+  // Surface colours (cards, panels, etc.)
+  --phs-color-surface: #ffffff;
+  --phs-color-surface-variant: #{$surface-color};
+  --phs-color-surface-hover: #{$phs-purple-10};
+
+  // Border colours
+  --phs-color-border: #{$border-color};
+  --phs-color-border-strong: #{$phs-dark-grey};
+
+  // Text colours
+  --phs-color-text-muted: #{$grey-dark};
+  --phs-color-text-heading: #{$heading-color};
+
+  // Interactive colours
+  --phs-color-link: #{$phs-blue};
+  --phs-color-link-hover: #{darken($phs-blue, 15%)};
+  --phs-color-focus: #{$phs-teal};
+  --phs-color-focus-ring: #{$phs-magenta};
+
+  // Status colours for solid backgrounds (badges, buttons)
+  // Use these when background is a full-strength brand color
+  --phs-color-status-primary: #{$phs-purple};
+  --phs-color-status-primary-fg: #ffffff;
+  --phs-color-status-secondary: #{$phs-magenta};
+  --phs-color-status-secondary-fg: #ffffff;
+  --phs-color-status-success: #{$phs-green};
+  --phs-color-status-success-fg: #ffffff;
+  --phs-color-status-danger: #{$phs-rust};
+  --phs-color-status-danger-fg: #ffffff;
+  --phs-color-status-warning: #{$phs-magenta};
+  --phs-color-status-warning-fg: #ffffff;
+  --phs-color-status-info: #{$phs-teal};
+  --phs-color-status-info-fg: #ffffff;
+
+  // Alert colours for light backgrounds (alerts, subtle badges)
+  // Use these when background is a light tint
+  --phs-color-alert-primary-bg: #{$phs-purple-10};
+  --phs-color-alert-primary-fg: #{$phs-purple};
+  --phs-color-alert-secondary-bg: #{$phs-magenta-10};
+  --phs-color-alert-secondary-fg: #{$phs-magenta};
+  --phs-color-alert-success-bg: #{$phs-green-10};
+  --phs-color-alert-success-fg: #{darken($phs-green, 15%)};
+  --phs-color-alert-danger-bg: #{$phs-rust-10};
+  --phs-color-alert-danger-fg: #{$phs-rust};
+  --phs-color-alert-warning-bg: #{$phs-magenta-10};
+  --phs-color-alert-warning-fg: #{$phs-magenta};
+  --phs-color-alert-info-bg: #{$phs-teal-10};
+  --phs-color-alert-info-fg: #{$phs-teal};
+
+  // Alert border colours (used by banners)
+  --phs-color-alert-primary-border: #{$phs-purple-30};
+  --phs-color-alert-info-border: #{$phs-teal-30};
+  --phs-color-alert-warning-border: #{$phs-magenta-30};
+
+  // Overlay (mobile nav backdrop)
+  --phs-color-overlay: rgba(0, 0, 0, 0.5);
+
+  // Trend indicator colours
+  --phs-color-trend-positive-bg: rgba(#{red($phs-green)}, #{green($phs-green)}, #{blue($phs-green)}, 0.15);
+  --phs-color-trend-positive-fg: #{darken($phs-green, 15%)};
+  --phs-color-trend-negative-bg: rgba(#{red($phs-rust)}, #{green($phs-rust)}, #{blue($phs-rust)}, 0.15);
+  --phs-color-trend-negative-fg: #{$phs-rust};
+  --phs-color-trend-neutral-bg: rgba(#{red($phs-graphite)}, #{green($phs-graphite)}, #{blue($phs-graphite)}, 0.15);
+  --phs-color-trend-neutral-fg: #{$phs-graphite};
+
+  // Shadow — flat design, no card shadows
+  --phs-shadow-sm: none;
+  --phs-shadow-card: none;
+  --phs-shadow-card-hover: none;
+  --phs-shadow-dropdown: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+  // Footer
+  --phs-color-footer-bg: #{$surface-color};
+
+  // Navbar
+  --phs-color-navbar-bg: #ffffff;
+  --phs-color-navbar-border: #{$border-color};
+
+  // Section separator
+  --phs-color-section-separator: #{$separator-color};
+
+  // KPI labels
+  --phs-kpi-label-color: #{$label-color};
+  --phs-kpi-label-size: 0.6875rem;
+  --phs-kpi-label-weight: 600;
+  --phs-kpi-label-spacing: 0.05em;
+  --phs-kpi-label-transform: uppercase;
+
+  // KPI values
+  --phs-kpi-value-size: 1.75rem;
+  --phs-kpi-value-weight: 700;
+  --phs-kpi-value-color: #{$phs-dark-grey};
+
+  // Cards
+  --phs-card-border: 1px solid #{$border-color};
+  --phs-card-radius: #{$card-radius};
+
+  // Utility filters for icons and close buttons (light mode = no filter)
+  --phs-icon-filter: none;
+  --phs-close-btn-filter: none;
+
+  // ============================================================================
+  // BOOTSTRAP CSS CUSTOM PROPERTY OVERRIDES
+  // ============================================================================
+  // Map Bootstrap's native CSS custom properties to PHS design tokens
+  // This makes Bootstrap components automatically use PHS colours
+
+  // Bootstrap semantic colours
+  --bs-primary: #{$phs-purple};
+  --bs-primary-rgb: #{red($phs-purple)}, #{green($phs-purple)}, #{blue($phs-purple)};
+  --bs-secondary: #{$phs-magenta};
+  --bs-secondary-rgb: #{red($phs-magenta)}, #{green($phs-magenta)}, #{blue($phs-magenta)};
+  --bs-success: #{$phs-green};
+  --bs-success-rgb: #{red($phs-green)}, #{green($phs-green)}, #{blue($phs-green)};
+  --bs-info: #{$phs-teal};
+  --bs-info-rgb: #{red($phs-teal)}, #{green($phs-teal)}, #{blue($phs-teal)};
+  --bs-warning: #{$phs-magenta};
+  --bs-warning-rgb: #{red($phs-magenta)}, #{green($phs-magenta)}, #{blue($phs-magenta)};
+  --bs-danger: #{$phs-rust};
+  --bs-danger-rgb: #{red($phs-rust)}, #{green($phs-rust)}, #{blue($phs-rust)};
+  --bs-light: #{$grey-light};
+  --bs-light-rgb: #{red($grey-light)}, #{green($grey-light)}, #{blue($grey-light)};
+  --bs-dark: #{$phs-dark-grey};
+  --bs-dark-rgb: #{red($phs-dark-grey)}, #{green($phs-dark-grey)}, #{blue($phs-dark-grey)};
+
+  // Bootstrap body colours
+  --bs-body-color: #{$foreground};
+  --bs-body-color-rgb: #{red($foreground)}, #{green($foreground)}, #{blue($foreground)};
+  --bs-body-bg: #{$background};
+  --bs-body-bg-rgb: #{red($background)}, #{green($background)}, #{blue($background)};
+
+  // Bootstrap emphasis colours
+  --bs-emphasis-color: #{$foreground};
+  --bs-emphasis-color-rgb: #{red($foreground)}, #{green($foreground)}, #{blue($foreground)};
+
+  // Bootstrap secondary colours
+  --bs-secondary-color: #{$grey-dark};
+  --bs-secondary-color-rgb: #{red($grey-dark)}, #{green($grey-dark)}, #{blue($grey-dark)};
+  --bs-secondary-bg: #{$surface-color};
+  --bs-secondary-bg-rgb: #{red($surface-color)}, #{green($surface-color)}, #{blue($surface-color)};
+
+  // Bootstrap tertiary colours
+  --bs-tertiary-color: #{$grey-medium};
+  --bs-tertiary-color-rgb: #{red($grey-medium)}, #{green($grey-medium)}, #{blue($grey-medium)};
+  --bs-tertiary-bg: #{$grey-light};
+  --bs-tertiary-bg-rgb: #{red($grey-light)}, #{green($grey-light)}, #{blue($grey-light)};
+
+  // Bootstrap border colours
+  --bs-border-color: #{$border-color};
+  --bs-border-color-translucent: rgba(#{red($border-color)}, #{green($border-color)}, #{blue($border-color)}, 0.175);
+
+  // Bootstrap link colours
+  --bs-link-color: #{$phs-blue};
+  --bs-link-color-rgb: #{red($phs-blue)}, #{green($phs-blue)}, #{blue($phs-blue)};
+  --bs-link-hover-color: #{darken($phs-blue, 15%)};
+  --bs-link-hover-color-rgb: #{red(darken($phs-blue, 15%))}, #{green(darken($phs-blue, 15%))}, #{blue(darken($phs-blue, 15%))};
+
+  // Bootstrap code colours
+  --bs-code-color: #{$phs-magenta};
+
+  // Bootstrap highlight colours
+  --bs-highlight-bg: #{$phs-green-10};
+
+  // Navbar CSS custom properties
+  --bslib-navbar-light-bg: #ffffff;
+  --bslib-navbar-light-color: #{$foreground};
+  --bslib-navbar-light-hover-color: #{$phs-purple};
+  --bslib-navbar-light-active-color: #{$phs-purple};
+
+  // Cards
+  --bslib-card-box-shadow: none;
+  --bslib-card-border: 1px solid #{$border-color};
+
+}
+
+// ============================================================================
+// DARK MODE - Mixin definition
+// ============================================================================
+
+@mixin phs-dark-mode-colors {
+  // Core colours - darker background with purple-grey tint
+  --phs-color-bg: #1a1a2e;
+  --phs-color-fg: #e8e8e8;
+
+  // Brand colours - use lighter tints for dark mode
+  --phs-color-primary: #{$phs-purple-50};
+  --phs-color-primary-dark: #{$phs-purple-30};
+  --phs-color-secondary: #{$phs-magenta-50};
+  --phs-color-secondary-dark: #{$phs-magenta-30};
+  --phs-color-tertiary: #{$phs-blue-50};
+
+  // Semantic colours - lighter variants for better contrast
+  --phs-color-success: #{$phs-green-80};
+  --phs-color-warning: #{$phs-magenta-80};
+  --phs-color-danger: #{$phs-rust-80};
+  --phs-color-info: #{$phs-teal-80};
+
+  // Surface colours
+  --phs-color-surface: #252542;
+  --phs-color-surface-variant: #2d2d4a;
+  --phs-color-surface-hover: #{rgba($phs-purple-50, 0.15)};
+
+  // Border colours
+  --phs-color-border: #3d3d5c;
+  --phs-color-border-strong: #5d5d7c;
+
+  // Text colours
+  --phs-color-text-muted: #b5aec2;
+  --phs-color-text-heading: #e8e8e8;
+
+  // Interactive colours
+  --phs-color-link: #{$phs-blue-50};
+  --phs-color-link-hover: #{$phs-blue-30};
+  --phs-color-focus: #{$phs-teal-50};
+  --phs-color-focus-ring: #{$phs-magenta-50};
+
+  // Status colours for solid backgrounds (badges, buttons) - dark mode
+  --phs-color-status-primary: #{$phs-purple-50};
+  --phs-color-status-primary-fg: #1a1a2e;
+  --phs-color-status-secondary: #{$phs-magenta-50};
+  --phs-color-status-secondary-fg: #1a1a2e;
+  --phs-color-status-success: #{$phs-green-80};
+  --phs-color-status-success-fg: #1a1a2e;
+  --phs-color-status-danger: #{$phs-rust-80};
+  --phs-color-status-danger-fg: #1a1a2e;
+  --phs-color-status-warning: #{$phs-magenta-80};
+  --phs-color-status-warning-fg: #1a1a2e;
+  --phs-color-status-info: #{$phs-teal-80};
+  --phs-color-status-info-fg: #1a1a2e;
+
+  // Alert colours for light backgrounds (alerts, subtle badges) - dark mode
+  --phs-color-alert-primary-bg: #{rgba($phs-purple-80, 0.2)};
+  --phs-color-alert-primary-fg: #{$phs-purple-30};
+  --phs-color-alert-secondary-bg: #{rgba($phs-magenta-80, 0.2)};
+  --phs-color-alert-secondary-fg: #{$phs-magenta-30};
+  --phs-color-alert-success-bg: #{rgba($phs-green-80, 0.2)};
+  --phs-color-alert-success-fg: #{$phs-green-30};
+  --phs-color-alert-danger-bg: #{rgba($phs-rust-80, 0.2)};
+  --phs-color-alert-danger-fg: #{$phs-rust-30};
+  --phs-color-alert-warning-bg: #{rgba($phs-magenta-80, 0.2)};
+  --phs-color-alert-warning-fg: #{$phs-magenta-30};
+  --phs-color-alert-info-bg: #{rgba($phs-teal-80, 0.2)};
+  --phs-color-alert-info-fg: #{$phs-teal-30};
+
+  // Alert border colours (used by banners) - dark mode
+  --phs-color-alert-primary-border: #{rgba($phs-purple-50, 0.4)};
+  --phs-color-alert-info-border: #{rgba($phs-teal-50, 0.4)};
+  --phs-color-alert-warning-border: #{rgba($phs-magenta-50, 0.4)};
+
+  // Overlay (mobile nav backdrop) - darker for dark mode
+  --phs-color-overlay: rgba(0, 0, 0, 0.65);
+
+  // Trend indicator colours - adjusted for dark mode
+  --phs-color-trend-positive-bg: rgba(#{red($phs-green-80)}, #{green($phs-green-80)}, #{blue($phs-green-80)}, 0.2);
+  --phs-color-trend-positive-fg: #{$phs-green-50};
+  --phs-color-trend-negative-bg: rgba(#{red($phs-rust-80)}, #{green($phs-rust-80)}, #{blue($phs-rust-80)}, 0.2);
+  --phs-color-trend-negative-fg: #{$phs-rust-50};
+  --phs-color-trend-neutral-bg: rgba(#{red($phs-graphite-50)}, #{green($phs-graphite-50)}, #{blue($phs-graphite-50)}, 0.2);
+  --phs-color-trend-neutral-fg: #{$phs-graphite-50};
+
+  // Shadow — flat design
+  --phs-shadow-sm: none;
+  --phs-shadow-card: none;
+  --phs-shadow-card-hover: none;
+  --phs-shadow-dropdown: 0 2px 8px rgba(0, 0, 0, 0.3);
+
+  // Footer
+  --phs-color-footer-bg: #252542;
+
+  // Navbar
+  --phs-color-navbar-bg: #1a1a2e;
+  --phs-color-navbar-border: #3d3d5c;
+
+  // Section separator
+  --phs-color-section-separator: #3d3d5c;
+
+  // KPI labels
+  --phs-kpi-label-color: #8888a0;
+
+  // KPI values
+  --phs-kpi-value-color: #e8e8e8;
+
+  // Cards
+  --phs-card-border: 1px solid #3d3d5c;
+  --phs-card-radius: 2px;
+
+  // Utility filters for icons and close buttons (dark mode = invert)
+  --phs-icon-filter: invert(1);
+  --phs-close-btn-filter: invert(1) grayscale(100%) brightness(200%);
+
+  // ============================================================================
+  // BOOTSTRAP CSS CUSTOM PROPERTY OVERRIDES (DARK MODE)
+  // ============================================================================
+  // Map Bootstrap's native CSS custom properties to PHS design tokens for dark mode
+
+  // Bootstrap semantic colors (lighter for dark mode)
+  --bs-primary: #{$phs-purple-50};
+  --bs-primary-rgb: #{red($phs-purple-50)}, #{green($phs-purple-50)}, #{blue($phs-purple-50)};
+  --bs-secondary: #{$phs-magenta-50};
+  --bs-secondary-rgb: #{red($phs-magenta-50)}, #{green($phs-magenta-50)}, #{blue($phs-magenta-50)};
+  --bs-success: #{$phs-green-80};
+  --bs-success-rgb: #{red($phs-green-80)}, #{green($phs-green-80)}, #{blue($phs-green-80)};
+  --bs-info: #{$phs-teal-80};
+  --bs-info-rgb: #{red($phs-teal-80)}, #{green($phs-teal-80)}, #{blue($phs-teal-80)};
+  --bs-warning: #{$phs-magenta-80};
+  --bs-warning-rgb: #{red($phs-magenta-80)}, #{green($phs-magenta-80)}, #{blue($phs-magenta-80)};
+  --bs-danger: #{$phs-rust-80};
+  --bs-danger-rgb: #{red($phs-rust-80)}, #{green($phs-rust-80)}, #{blue($phs-rust-80)};
+  --bs-light: #{$phs-dark-grey};
+  --bs-light-rgb: #{red($phs-dark-grey)}, #{green($phs-dark-grey)}, #{blue($phs-dark-grey)};
+  --bs-dark: #e8e8e8;
+  --bs-dark-rgb: 232, 232, 232;
+
+  // Bootstrap body colours (inverted for dark mode)
+  --bs-body-color: #e8e8e8;
+  --bs-body-color-rgb: 232, 232, 232;
+  --bs-body-bg: #1a1a2e;
+  --bs-body-bg-rgb: 26, 26, 46;
+
+  // Bootstrap emphasis colours
+  --bs-emphasis-color: #e8e8e8;
+  --bs-emphasis-color-rgb: 232, 232, 232;
+
+  // Bootstrap secondary colours
+  --bs-secondary-color: #8888a0;
+  --bs-secondary-color-rgb: 136, 136, 160;
+  --bs-secondary-bg: #2d2d4a;
+  --bs-secondary-bg-rgb: 45, 45, 74;
+
+  // Bootstrap tertiary colours
+  --bs-tertiary-color: #666680;
+  --bs-tertiary-color-rgb: 102, 102, 128;
+  --bs-tertiary-bg: #252542;
+  --bs-tertiary-bg-rgb: 37, 37, 66;
+
+  // Bootstrap border colours
+  --bs-border-color: #3d3d5c;
+  --bs-border-color-translucent: rgba(61, 61, 92, 0.175);
+
+  // Bootstrap link colours
+  --bs-link-color: #{$phs-blue-50};
+  --bs-link-color-rgb: #{red($phs-blue-50)}, #{green($phs-blue-50)}, #{blue($phs-blue-50)};
+  --bs-link-hover-color: #{$phs-blue-30};
+  --bs-link-hover-color-rgb: #{red($phs-blue-30)}, #{green($phs-blue-30)}, #{blue($phs-blue-30)};
+
+  // Bootstrap code colours
+  --bs-code-color: #{$phs-magenta-50};
+
+  // Bootstrap highlight colours
+  --bs-highlight-bg: #{rgba($phs-green-80, 0.2)};
+
+  // Navbar
+  --bslib-navbar-dark-bg: #1a1a2e;
+  --bslib-navbar-dark-color: #e8e8e8;
+  --bslib-navbar-dark-hover-color: #{$phs-purple-50};
+  --bslib-navbar-dark-active-color: #{$phs-purple-50};
+
+  // Cards
+  --bslib-card-box-shadow: none;
+  --bslib-card-border: 1px solid #3d3d5c;
+
+  // Additional Bootstrap overrides for dark mode
+  color-scheme: dark;
+}
+
+// ============================================================================
+// DARK MODE - Single styling path
+// ============================================================================
+// Only two modes with styling: light (:root) and dark ([data-bs-theme="dark"]).
+// Auto mode is handled in JS: it detects prefers-color-scheme and sets
+// data-bs-theme to "light" or "dark", so styling is identical to explicit.
+//
+// Initial paint (before JS): when data-bs-theme is not set and user prefers
+// dark, apply dark so there is no flash of light.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-bs-theme]) {
+    @include phs-dark-mode-colors;
+  }
+}
+
+// Dark mode (explicit or auto → dark): JS sets data-bs-theme = "dark"
+[data-bs-theme="dark"] {
+  @include phs-dark-mode-colors;
+}

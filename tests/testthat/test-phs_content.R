@@ -1,0 +1,520 @@
+# test-phs_content.R
+# Tests for content descriptor constructors
+
+# ==============================================================================
+# phs_page
+# ==============================================================================
+
+test_that("phs_page creates correct S3 class", {
+
+  page <- phs_page("Summary", phs_text("Hello"))
+  expect_s3_class(page, "phs_page")
+  expect_s3_class(page, "phs_content")
+})
+
+test_that("phs_page stores title and children", {
+  text1 <- phs_text("Hello")
+  text2 <- phs_text("World")
+  page <- phs_page("My Page", text1, text2)
+
+  expect_equal(page$title, "My Page")
+  expect_length(page$children, 2)
+  expect_s3_class(page$children[[1]], "phs_text")
+  expect_s3_class(page$children[[2]], "phs_text")
+})
+
+test_that("phs_page stores optional icon and id", {
+  page <- phs_page("Summary", icon = "house", id = "summary-page")
+  expect_equal(page$icon, "house")
+  expect_equal(page$id, "summary-page")
+})
+
+test_that("phs_page allows NULL icon and id", {
+  page <- phs_page("Summary")
+  expect_null(page$icon)
+  expect_null(page$id)
+  expect_length(page$children, 0)
+})
+
+test_that("phs_page rejects non-string title", {
+  expect_error(phs_page(123), "title")
+  expect_error(phs_page(NULL), "title")
+  expect_error(phs_page(TRUE), "title")
+})
+
+test_that("phs_page rejects non-phs_content children", {
+  expect_error(
+    phs_page("Summary", "not a descriptor"),
+    "content descriptor"
+  )
+  expect_error(
+    phs_page("Summary", list(a = 1)),
+    "content descriptor"
+  )
+})
+
+test_that("phs_page rejects invalid id", {
+  expect_error(phs_page("Summary", id = "123-bad"), "id")
+})
+
+test_that("phs_page accepts nested sections", {
+  page <- phs_page("Summary",
+    phs_section("Section 1", phs_text("Hello")),
+    phs_section("Section 2", phs_text("World"))
+  )
+  expect_length(page$children, 2)
+  expect_s3_class(page$children[[1]], "phs_section")
+})
+
+
+# ==============================================================================
+# phs_section
+# ==============================================================================
+
+test_that("phs_section creates correct S3 class", {
+  section <- phs_section("Key Findings")
+  expect_s3_class(section, "phs_section")
+  expect_s3_class(section, "phs_content")
+})
+
+test_that("phs_section stores title and defaults", {
+  section <- phs_section("Key Findings")
+  expect_equal(section$title, "Key Findings")
+  expect_equal(section$layout, "flow")
+  expect_equal(section$columns, 2L)
+  expect_length(section$children, 0)
+})
+
+test_that("phs_section stores children", {
+  section <- phs_section("KPIs",
+    phs_kpi("A", 100),
+    phs_kpi("B", 200)
+  )
+  expect_length(section$children, 2)
+})
+
+test_that("phs_section accepts different layouts", {
+  s1 <- phs_section("A", layout = "flow")
+  s2 <- phs_section("B", layout = "columns")
+  s3 <- phs_section("C", layout = "grid")
+  expect_equal(s1$layout, "flow")
+  expect_equal(s2$layout, "columns")
+  expect_equal(s3$layout, "grid")
+})
+
+test_that("phs_section rejects invalid layout", {
+  expect_error(phs_section("A", layout = "invalid"), "layout")
+})
+
+test_that("phs_section validates columns range", {
+  expect_error(phs_section("A", columns = 0), "columns")
+  expect_error(phs_section("A", columns = 5), "columns")
+  s <- phs_section("A", columns = 3)
+  expect_equal(s$columns, 3L)
+})
+
+test_that("phs_section rejects non-string title", {
+  expect_error(phs_section(123), "title")
+})
+
+test_that("phs_section columns stored as integer", {
+  s <- phs_section("A", columns = 2.0)
+  expect_type(s$columns, "integer")
+})
+
+test_that("phs_section stores description", {
+  s <- phs_section("Key Findings", description = "A summary of results")
+  expect_equal(s$description, "A summary of results")
+})
+
+test_that("phs_section description defaults to NULL", {
+  s <- phs_section("Key Findings")
+  expect_null(s$description)
+})
+
+test_that("phs_section validates description type", {
+  expect_error(phs_section("A", description = 123), "description")
+})
+
+
+# ==============================================================================
+# phs_kpi
+# ==============================================================================
+
+test_that("phs_kpi creates correct S3 class", {
+  kpi <- phs_kpi("Cases", 1234)
+  expect_s3_class(kpi, "phs_kpi")
+  expect_s3_class(kpi, "phs_content")
+})
+
+test_that("phs_kpi stores all fields", {
+  kpi <- phs_kpi(
+    "Cases", 1234,
+    subtitle = "per 100k",
+    trend = "+5%",
+    trend_direction = "up",
+    icon = "activity",
+    theme = "success"
+  )
+  expect_equal(kpi$title, "Cases")
+  expect_equal(kpi$value, 1234)
+  expect_equal(kpi$subtitle, "per 100k")
+  expect_equal(kpi$trend, "+5%")
+  expect_equal(kpi$trend_direction, "up")
+  expect_equal(kpi$icon, "activity")
+  expect_equal(kpi$theme, "success")
+})
+
+test_that("phs_kpi accepts character value", {
+  kpi <- phs_kpi("Wait time", "4.2 weeks")
+  expect_equal(kpi$value, "4.2 weeks")
+})
+
+test_that("phs_kpi defaults to primary theme", {
+  kpi <- phs_kpi("X", 1)
+  expect_equal(kpi$theme, "primary")
+})
+
+test_that("phs_kpi allows NULL optional fields", {
+  kpi <- phs_kpi("X", 1)
+  expect_null(kpi$subtitle)
+  expect_null(kpi$trend)
+  expect_null(kpi$trend_direction)
+  expect_null(kpi$icon)
+})
+
+test_that("phs_kpi rejects NULL value", {
+  expect_error(phs_kpi("X", NULL), "value")
+})
+
+test_that("phs_kpi rejects invalid theme", {
+  expect_error(phs_kpi("X", 1, theme = "rainbow"), "theme")
+})
+
+test_that("phs_kpi rejects invalid trend_direction", {
+  expect_error(
+    phs_kpi("X", 1, trend_direction = "sideways"),
+    "trend_direction"
+  )
+})
+
+test_that("phs_kpi accepts all valid themes", {
+  for (t in c("primary", "success", "danger", "info", "warning")) {
+    kpi <- phs_kpi("X", 1, theme = t)
+    expect_equal(kpi$theme, t)
+  }
+})
+
+test_that("phs_kpi accepts all valid trend directions", {
+  for (td in c("up", "down", "neutral")) {
+    kpi <- phs_kpi("X", 1, trend_direction = td)
+    expect_equal(kpi$trend_direction, td)
+  }
+})
+
+
+# ==============================================================================
+# phs_table
+# ==============================================================================
+
+test_that("phs_table creates correct S3 class", {
+  tbl <- phs_table(mtcars)
+  expect_s3_class(tbl, "phs_table")
+  expect_s3_class(tbl, "phs_content")
+})
+
+test_that("phs_table stores data.frame", {
+  tbl <- phs_table(mtcars)
+  expect_true(is.data.frame(tbl$data))
+  expect_equal(nrow(tbl$data), 32)
+})
+
+test_that("phs_table stores all fields", {
+  tbl <- phs_table(
+    mtcars,
+    caption = "Motor Trend Data",
+    download = FALSE,
+    metadata = list(source = "R datasets"),
+    page_length = 25
+  )
+  expect_equal(tbl$caption, "Motor Trend Data")
+  expect_false(tbl$download)
+  expect_equal(tbl$metadata$source, "R datasets")
+  expect_equal(tbl$page_length, 25L)
+})
+
+test_that("phs_table defaults", {
+  tbl <- phs_table(data.frame(x = 1))
+  expect_null(tbl$caption)
+  expect_true(tbl$download)
+  expect_null(tbl$metadata)
+  expect_equal(tbl$page_length, 10L)
+})
+
+test_that("phs_table accepts function for data", {
+  fn <- function() data.frame(x = 1:10)
+  tbl <- phs_table(fn)
+  expect_true(is.function(tbl$data))
+})
+
+test_that("phs_table rejects non-data.frame, non-function", {
+  expect_error(phs_table("not data"), "data.frame")
+  expect_error(phs_table(123), "data.frame")
+  expect_error(phs_table(list(a = 1)), "data.frame")
+})
+
+test_that("phs_table rejects invalid download", {
+  expect_error(phs_table(mtcars, download = "yes"), "download")
+})
+
+test_that("phs_table rejects invalid page_length", {
+  expect_error(phs_table(mtcars, page_length = 0), "page_length")
+  expect_error(phs_table(mtcars, page_length = -1), "page_length")
+})
+
+test_that("phs_table page_length stored as integer", {
+  tbl <- phs_table(mtcars, page_length = 15.0)
+  expect_type(tbl$page_length, "integer")
+})
+
+
+# ==============================================================================
+# phs_chart
+# ==============================================================================
+
+test_that("phs_chart creates correct S3 class", {
+  chart <- phs_chart(function() plot(1:10))
+  expect_s3_class(chart, "phs_chart")
+  expect_s3_class(chart, "phs_content")
+})
+
+test_that("phs_chart stores all fields", {
+  fn <- function() plot(1:10)
+  chart <- phs_chart(
+    fn,
+    title = "My Chart",
+    alt_text = "A line chart",
+    type = "plotly",
+    height = "500px"
+  )
+  expect_equal(chart$render_func, fn)
+  expect_equal(chart$title, "My Chart")
+  expect_equal(chart$alt_text, "A line chart")
+  expect_equal(chart$type, "plotly")
+  expect_equal(chart$height, "500px")
+})
+
+test_that("phs_chart defaults", {
+  chart <- phs_chart(function() NULL)
+  expect_null(chart$title)
+  expect_null(chart$alt_text)
+  expect_equal(chart$type, "plot")
+  expect_equal(chart$height, "400px")
+})
+
+test_that("phs_chart rejects non-function render_func", {
+  expect_error(phs_chart("not a function"), "render_func")
+  expect_error(phs_chart(123), "render_func")
+})
+
+test_that("phs_chart rejects invalid type", {
+  expect_error(
+    phs_chart(function() NULL, type = "d3"),
+    "type"
+  )
+})
+
+test_that("phs_chart accepts data and show_data_tab", {
+  chart <- phs_chart(
+    function() plot(1:10),
+    data = data.frame(x = 1:10),
+    show_data_tab = TRUE
+  )
+
+  expect_s3_class(chart, "phs_chart")
+  expect_equal(chart$show_data_tab, TRUE)
+  expect_s3_class(chart$data, "data.frame")
+})
+
+test_that("phs_chart accepts data as a function", {
+  data_fn <- function() data.frame(x = 1:10)
+  chart <- phs_chart(
+    function() plot(1:10),
+    data = data_fn,
+    show_data_tab = TRUE
+  )
+
+  expect_equal(chart$data, data_fn)
+})
+
+test_that("phs_chart rejects invalid data types", {
+  expect_error(
+    phs_chart(function() NULL, data = "not a data frame"),
+    "data must be a data.frame or function"
+  )
+  expect_error(
+    phs_chart(function() NULL, data = 123),
+    "data must be a data.frame or function"
+  )
+})
+
+test_that("phs_chart warns when show_data_tab = TRUE but data is NULL", {
+  expect_warning(
+    phs_chart(function() NULL, show_data_tab = TRUE),
+    "show_data_tab = TRUE but data = NULL"
+  )
+})
+
+test_that("phs_chart defaults for data parameters", {
+  chart <- phs_chart(function() NULL)
+  expect_null(chart$data)
+  expect_equal(chart$show_data_tab, FALSE)
+})
+
+
+# ==============================================================================
+# phs_text
+# ==============================================================================
+
+test_that("phs_text creates correct S3 class", {
+  txt <- phs_text("Hello world")
+  expect_s3_class(txt, "phs_text")
+  expect_s3_class(txt, "phs_content")
+})
+
+test_that("phs_text stores inline content", {
+  txt <- phs_text("Some **markdown** text")
+  expect_equal(txt$content, "Some **markdown** text")
+  expect_false(txt$is_file)
+})
+
+test_that("phs_text detects .md file path", {
+  txt <- phs_text("methodology.md")
+  expect_true(txt$is_file)
+})
+
+test_that("phs_text detects .markdown file path", {
+  txt <- phs_text("notes.markdown")
+  expect_true(txt$is_file)
+})
+
+test_that("phs_text detects .Rmd file path", {
+  txt <- phs_text("report.Rmd")
+  expect_true(txt$is_file)
+})
+
+test_that("phs_text is case insensitive for extensions", {
+  expect_true(phs_text("file.MD")$is_file)
+  expect_true(phs_text("file.Markdown")$is_file)
+})
+
+test_that("phs_text treats non-md content as inline", {
+  txt <- phs_text("This is just plain text, no markdown file")
+  expect_false(txt$is_file)
+})
+
+test_that("phs_text rejects non-string content", {
+  expect_error(phs_text(123), "content")
+  expect_error(phs_text(NULL), "content")
+})
+
+
+# ==============================================================================
+# phs_custom
+# ==============================================================================
+
+test_that("phs_custom creates correct S3 class", {
+  custom <- phs_custom(ui = htmltools::tags$div("Hello"))
+  expect_s3_class(custom, "phs_custom")
+  expect_s3_class(custom, "phs_content")
+})
+
+test_that("phs_custom stores ui and server", {
+  ui <- htmltools::tags$div("Hello")
+  server_fn <- function(input, output, session) NULL
+  custom <- phs_custom(ui = ui, server = server_fn)
+  expect_equal(custom$ui, ui)
+  expect_equal(custom$server, server_fn)
+})
+
+test_that("phs_custom allows NULL server", {
+  custom <- phs_custom(ui = htmltools::tags$div("Hello"))
+  expect_null(custom$server)
+})
+
+test_that("phs_custom rejects non-function server", {
+  expect_error(
+    phs_custom(ui = "Hello", server = "not a function"),
+    "server"
+  )
+})
+
+
+# ==============================================================================
+# print method
+# ==============================================================================
+
+test_that("print.phs_content produces output", {
+  page <- phs_page("Summary", phs_text("Hi"), phs_text("There"))
+  output <- capture.output(print(page))
+  expect_true(any(grepl("phs_page", output)))
+  expect_true(any(grepl("Summary", output)))
+  expect_true(any(grepl("2 children", output)))
+})
+
+test_that("print.phs_content handles no children", {
+  kpi <- phs_kpi("Cases", 100)
+  output <- capture.output(print(kpi))
+  expect_true(any(grepl("phs_kpi", output)))
+  expect_true(any(grepl("Cases", output)))
+  expect_false(any(grepl("children", output)))
+})
+
+
+# ==============================================================================
+# Composition (nesting)
+# ==============================================================================
+
+test_that("full page hierarchy can be constructed", {
+  page <- phs_page("Summary",
+    phs_section("KPIs", layout = "columns",
+      phs_kpi("A", 100, trend = "+5%"),
+      phs_kpi("B", 200, trend = "-3%", theme = "danger")
+    ),
+    phs_section("Data",
+      phs_table(mtcars, caption = "Cars"),
+      phs_chart(function() plot(1:10), title = "Chart"),
+      phs_text("Some analysis text here.")
+    ),
+    icon = "house"
+  )
+
+  expect_s3_class(page, "phs_page")
+  expect_length(page$children, 2)
+  expect_s3_class(page$children[[1]], "phs_section")
+  expect_length(page$children[[1]]$children, 2)
+  expect_s3_class(page$children[[1]]$children[[1]], "phs_kpi")
+  expect_s3_class(page$children[[2]], "phs_section")
+  expect_length(page$children[[2]]$children, 3)
+  expect_s3_class(page$children[[2]]$children[[1]], "phs_table")
+  expect_s3_class(page$children[[2]]$children[[2]], "phs_chart")
+  expect_s3_class(page$children[[2]]$children[[3]], "phs_text")
+})
+
+test_that("phs_page accepts leaf content directly (without section)", {
+  page <- phs_page("Simple",
+    phs_text("Just a text block"),
+    phs_kpi("Metric", 42)
+  )
+  expect_length(page$children, 2)
+  expect_s3_class(page$children[[1]], "phs_text")
+  expect_s3_class(page$children[[2]], "phs_kpi")
+})
+
+test_that("phs_section accepts phs_custom", {
+  section <- phs_section("Advanced",
+    phs_custom(ui = htmltools::tags$div("Custom content"))
+  )
+  expect_length(section$children, 1)
+  expect_s3_class(section$children[[1]], "phs_custom")
+})

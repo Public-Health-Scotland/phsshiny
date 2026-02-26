@@ -1,0 +1,378 @@
+#' Core App Builder
+#'
+#' @description
+#' Internal function that assembles a complete PHS app from content
+#' descriptors. Handles home page prepending, about page generation,
+#' compliance page injection, materialisation, navbar construction with
+#' "More" dropdown, footer construction, and server composition.
+#'
+#' Both \code{build_publication_app()} and \code{build_data_explorer_app()}
+#' delegate to this function.
+#'
+#' @param title Character. Application title.
+#' @param subtitle Character or \code{NULL}.
+#' @param home_page A \code{phs_page} descriptor for the landing page,
+#'   or \code{NULL}.
+#' @param pages List of \code{phs_page} or \code{phs_topic} descriptors.
+#' @param metadata Named list. Application metadata.
+#' @param config List. Merged configuration.
+#' @param theme_mode Logical. Include theme mode toggle.
+#' @param ... Additional arguments (currently unused).
+#'
+#' @return A \code{shiny::shinyApp} object.
+#'
+#' @keywords internal
+build_app_core <- function(title, subtitle = NULL,
+                           home_page = NULL,
+                           pages = list(),
+                           metadata = list(),
+                           config = list(),
+                           theme_mode = TRUE,
+                           banner = NULL,
+                           ...) {
+  # ==========================================================================
+  # Step 1: Assemble content pages (home + user pages)
+  # ==========================================================================
+
+  content_pages <- pages
+  if (!is.null(home_page)) {
+    content_pages <- c(list(home_page), content_pages)
+  }
+
+  # ==========================================================================
+  # Step 2: Pre-check which system pages will exist
+  # ==========================================================================
+  # Determine this before materialising content pages so that
+  # has_about_data_page can be passed in context (used by
+  # materialise.phs_table to conditionally show "About this data" links).
+
+  about_data_enabled <- phs_config_get(
+    "compliance.about_data.enabled", config = config
+  )
+
+  data_pg <- NULL
+  has_about_data_page <- FALSE
+  if (isTRUE(about_data_enabled)) {
+    data_pg <- about_data_page(pages, metadata)
+    has_about_data_page <- !is.null(data_pg)
+  }
+
+  # ==========================================================================
+  # Step 3: Materialise content pages
+  # ==========================================================================
+
+  page_results <- lapply(seq_along(content_pages), function(i) {
+    materialise(
+      content_pages[[i]],
+      context = list(
+        page_index = i,
+        config = config,
+        has_about_data_page = has_about_data_page
+      )
+    )
+  })
+
+  content_uis <- lapply(page_results, function(r) r$ui)
+
+  # Keep track of page_id for each content page server (for module scoping)
+  # Topics don't have their own server but return child_pages that need wrapping
+  content_page_servers <- list()
+  for (result in page_results) {
+    if (!is.null(result$child_pages)) {
+      # This is a topic - add its child pages individually
+      for (child in result$child_pages) {
+        if (!is.null(child$server)) {
+          content_page_servers <- c(content_page_servers, list(child))
+        }
+      }
+    } else if (!is.null(result$server)) {
+      # Regular page with server
+      content_page_servers <- c(content_page_servers, list(result))
+    }
+  }
+
+  # ==========================================================================
+  # Step 4: Build combined "More" dropdown (theme mode + about + compliance)
+  # ==========================================================================
+
+  more_items <- list()
+  about_page_index <- length(content_pages)
+
+  # Section 1: Theme mode selector (FIRST)
+  if (theme_mode) {
+    more_items <- c(more_items, list(
+      # Label
+      bslib::nav_item(
+        htmltools::tags$div(
+          class = "phs-theme-mode-label",
+          "Select theme:"
+        )
+      ),
+      # Selector
+      bslib::nav_item(phs_theme_mode_selector()),
+      # Separator
+      bslib::nav_item(htmltools::tags$hr())
+    ))
+  }
+
+  # Section 2: About pages
+  # Define system pages as config-driven list: each entry has a config key,
+
+  # a generator function, and a section label (for separator logic).
+  about_pages <- list(
+    list(
+      key = "compliance.about_app.enabled",
+      gen = function() about_app_page(config, metadata),
+      section = "about"
+    ),
+    list(
+      key = NULL,  # Pre-checked in Step 2
+      page = data_pg,  # May be NULL if disabled
+      enabled = has_about_data_page,
+      section = "about"
+    ),
+    list(
+      key = "compliance.about_statistics.enabled",
+      gen = function() about_statistics_page(metadata),
+      section = "about"
+    )
+  )
+
+  compliance_pages_spec <- list(
+    list(
+      key = "compliance.accessibility_statement.enabled",
+      gen = function() compliance_accessibility_page(config, metadata),
+      section = "compliance"
+    ),
+    list(
+      key = "compliance.privacy_notice.enabled",
+      gen = function() compliance_privacy_page(config, metadata),
+      section = "compliance"
+    ),
+    list(
+      key = "compliance.cookies.enabled",
+      gen = function() compliance_cookies_page(config, metadata),
+      section = "compliance"
+    ),
+    list(
+      key = "compliance.terms_and_conditions.enabled",
+      gen = function() compliance_terms_page(config, metadata),
+      section = "compliance"
+    ),
+    list(
+      key = "compliance.contact.enabled",
+      gen = function() compliance_contact_page(config, metadata),
+      section = "compliance"
+    )
+  )
+
+  all_system_pages <- c(about_pages, compliance_pages_spec)
+
+  # Materialise system pages, tracking which sections have content
+  sections_with_content <- character(0)
+  system_page_servers <- list()
+
+  for (spec in all_system_pages) {
+    # Determine if this page is enabled
+    enabled <- if (!is.null(spec$key)) {
+      isTRUE(phs_config_get(spec$key, config = config))
+    } else {
+      isTRUE(spec$enabled)
+    }
+    if (!enabled) next
+
+    # Generate or reuse page descriptor
+    pg <- if (!is.null(spec$page)) spec$page else spec$gen()
+    if (is.null(pg)) next
+
+    # Add separator before compliance section starts
+    if (spec$section == "compliance" &&
+        !"compliance" %in% sections_with_content &&
+        length(sections_with_content) > 0) {
+      more_items <- c(more_items, list(bslib::nav_item(htmltools::tags$hr())))
+    }
+
+    # Materialise
+    about_page_index <- about_page_index + 1L
+    result <- materialise(
+      pg,
+      context = list(page_index = about_page_index, config = config)
+    )
+    more_items <- c(more_items, list(result$ui))
+    if (!is.null(result$server)) {
+      # Keep track of page_id for system pages too
+      system_page_servers <- c(system_page_servers, list(result))
+    }
+
+    sections_with_content <- unique(c(sections_with_content, spec$section))
+  }
+
+  # ==========================================================================
+  # Step 5: Build navbar brand (logo only - title/subtitle in header)
+  # ==========================================================================
+
+  navbar_brand <- phs_navbar_internal(
+    theme_mode = theme_mode
+  )
+
+  # ==========================================================================
+  # Step 5a: Build banner and persistent app header
+  # ==========================================================================
+  # Order in navbar header slot: skip link → banner → app header → page content
+  # Banner sits above the persistent header, directly below the navbar.
+
+  banner_ui <- NULL
+
+  # Priority 1: Explicit banner component (passed to app builder)
+  if (!is.null(banner)) {
+    banner_ui <- banner
+  }
+  # Priority 2: Config-based banner (fallback for environment-based toggling)
+  else if (isTRUE(phs_config_get("app.banner.enabled"))) {
+    banner_ui <- phs_banner(
+      type = phs_config_get("app.banner.type") %||% "test",
+      message = phs_config_get("app.banner.message"),
+      dismissible = phs_config_get("app.banner.dismissible") %||% FALSE
+    )
+  }
+
+  # Determine home tab ID for the persistent header's JS class toggle
+  home_tab_id <- if (!is.null(home_page)) {
+    home_page$id %||% PAGE_ID_HOME
+  } else {
+    PAGE_ID_HOME
+  }
+
+  app_header_ui <- phs_app_header_internal(
+    title = title,
+    subtitle = subtitle,
+    publication_date = metadata$publication_date,
+    publication_type = metadata$publication_type,
+    badge_type = metadata$badge_type %||% "text",
+    badge_image = metadata$badge_image,
+    home_tab_id = home_tab_id
+  )
+
+  # ==========================================================================
+  # Step 6: Build footer
+  # ==========================================================================
+
+  footer <- phs_footer_internal(
+    metadata = metadata,
+    config = config
+  )
+
+  # ==========================================================================
+  # Step 7: Assemble UI
+  # ==========================================================================
+
+  nav_items <- content_uis
+
+  # Add spacer and combined More menu
+  right_items <- list()
+
+  if (length(more_items) > 0) {
+    more_menu <- do.call(
+      bslib::nav_menu,
+      c(
+        list(
+          title = "More",
+          icon = bsicons::bs_icon("three-dots"),
+          align = "right"
+        ),
+        more_items
+      )
+    )
+    right_items <- c(right_items, list(more_menu))
+  }
+
+  if (length(right_items) > 0) {
+    nav_items <- c(
+      nav_items,
+      list(bslib::nav_spacer()),
+      right_items
+    )
+  }
+
+  # Build page_navbar arguments
+  navbar_args <- list(
+    title = navbar_brand,
+    window_title = title,  # Use app title for browser window/tab title
+    id = NAV_ID,
+    theme = phs_theme(),
+    fillable = FALSE,
+    lang = "en",
+    header = htmltools::tagList(
+      htmltools::tags$a(
+        href = "#main-content",
+        class = "skip-to-main visually-hidden-focusable",
+        "Skip to main content"
+      ),
+      banner_ui,     # Optional banner: directly below navbar, above header
+      app_header_ui  # Persistent app header
+    ),
+    footer = footer
+  )
+
+  # Build the page_navbar
+  ui <- do.call(
+    bslib::page_navbar,
+    c(navbar_args, nav_items)
+  )
+
+  # Attach dependencies
+  deps <- list(
+    phs_router_dependency(),
+    phs_navbar_dependency()
+  )
+
+  # Add theme mode dependency if enabled
+  if (theme_mode) {
+    deps <- c(deps, list(phs_theme_mode_dependency()))
+  }
+
+  ui <- htmltools::attachDependencies(
+    ui,
+    deps,
+    append = TRUE
+  )
+
+  # ==========================================================================
+  # Step 8: Build server
+  # ==========================================================================
+
+  server <- function(input, output, session) {
+    # Internal link navigation observer
+    shiny::observeEvent(input[[NAV_GOTO_INPUT]], {
+      bslib::nav_select(NAV_ID, input[[NAV_GOTO_INPUT]])
+    })
+
+    # Wrap each content page server in moduleServer() for proper namespace scoping
+    # This ensures that filter inputs (created with ns("filter_id")) can be read
+    # correctly by filter servers (using input[["filter_id"]])
+    for (page_result in content_page_servers) {
+      page_id <- page_result$page_id
+      page_srv <- page_result$server
+
+      if (!is.null(page_id) && !is.null(page_srv)) {
+        shiny::moduleServer(page_id, page_srv)
+      }
+    }
+
+    # Wrap each system page server in moduleServer() as well
+    for (page_result in system_page_servers) {
+      page_id <- page_result$page_id
+      page_srv <- page_result$server
+
+      if (!is.null(page_id) && !is.null(page_srv)) {
+        shiny::moduleServer(page_id, page_srv)
+      }
+    }
+  }
+
+  # ==========================================================================
+  # Step 9: Return app
+  # ==========================================================================
+
+  shiny::shinyApp(ui = ui, server = server)
+}

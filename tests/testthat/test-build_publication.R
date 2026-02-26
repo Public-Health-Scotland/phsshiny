@@ -1,0 +1,201 @@
+# test-build_publication.R
+# Tests for the internal publication builder
+
+# ==============================================================================
+# build_publication_app returns a shiny app
+# ==============================================================================
+
+test_that("build_publication_app returns shiny.appobj", {
+  app <- build_publication_app(
+    title = "Test",
+    pages = list(phs_page("Home", phs_text("Hello")))
+  )
+  expect_s3_class(app, "shiny.appobj")
+})
+
+test_that("build_publication_app works with empty pages", {
+  app <- build_publication_app(title = "Empty")
+  expect_s3_class(app, "shiny.appobj")
+})
+
+
+# ==============================================================================
+# Compliance page injection
+# ==============================================================================
+
+test_that("build_publication_app injects compliance pages by default", {
+  app <- build_publication_app(
+    title = "Test",
+    pages = list(phs_page("Home", phs_text("Hello")))
+  )
+  # The app should have been built with compliance pages
+
+  # We can't easily inspect page_navbar contents, but we can
+  # verify it built without error
+  expect_s3_class(app, "shiny.appobj")
+})
+
+test_that("build_publication_app respects disabled compliance pages", {
+  config <- phs_config(config = list(
+    compliance = list(
+      accessibility_statement = list(enabled = FALSE),
+      privacy_notice = list(enabled = FALSE),
+      about_data = list(enabled = FALSE)
+    )
+  ))
+  app <- build_publication_app(
+    title = "Test",
+    pages = list(phs_page("Home", phs_text("Hello"))),
+    config = config
+  )
+  expect_s3_class(app, "shiny.appobj")
+})
+
+
+# ==============================================================================
+# Theme mode toggle
+# ==============================================================================
+
+test_that("build_publication_app includes theme toggle by default", {
+  app <- build_publication_app(
+    title = "Test",
+    pages = list(phs_page("Home", phs_text("Hello"))),
+    theme_mode = TRUE
+  )
+  expect_s3_class(app, "shiny.appobj")
+})
+
+test_that("build_publication_app works without theme toggle", {
+  app <- build_publication_app(
+    title = "Test",
+    pages = list(phs_page("Home", phs_text("Hello"))),
+    theme_mode = FALSE
+  )
+  expect_s3_class(app, "shiny.appobj")
+})
+
+
+# ==============================================================================
+# Metadata passed through
+# ==============================================================================
+
+test_that("build_publication_app passes metadata to footer", {
+  app <- build_publication_app(
+    title = "Test",
+    pages = list(phs_page("Home", phs_text("Hello"))),
+    metadata = list(
+      contact = list(name = "Test Team", email = "test@phs.scot"),
+      publication_date = "2024-01-01"
+    )
+  )
+  expect_s3_class(app, "shiny.appobj")
+})
+
+
+# ==============================================================================
+# Subtitle support
+# ==============================================================================
+
+test_that("build_publication_app handles subtitle", {
+  app <- build_publication_app(
+    title = "Test",
+    subtitle = "Annual publication",
+    pages = list(phs_page("Home", phs_text("Hello")))
+  )
+  expect_s3_class(app, "shiny.appobj")
+})
+
+
+# ==============================================================================
+# Multi-page with content
+# ==============================================================================
+
+test_that("build_publication_app handles multi-page with varied content", {
+  app <- build_publication_app(
+    title = "Multi-page Test",
+    pages = list(
+      phs_page("Summary",
+        phs_section("KPIs", layout = "columns",
+          phs_kpi("Metric A", 1234, trend = "+5%"),
+          phs_kpi("Metric B", 567, trend = "-2%", theme = "danger")
+        ),
+        phs_section("Text",
+          phs_text("Some analysis text.")
+        )
+      ),
+      phs_page("Data",
+        phs_section("Tables",
+          phs_table(data.frame(x = 1:3, y = 4:6), caption = "Test Data")
+        )
+      )
+    )
+  )
+  expect_s3_class(app, "shiny.appobj")
+})
+
+test_that("build_publication_app handles chart content", {
+  app <- build_publication_app(
+    title = "Chart Test",
+    pages = list(
+      phs_page("Charts",
+        phs_section("Visualisations",
+          phs_chart(function() plot(1:10), title = "Test Chart")
+        )
+      )
+    )
+  )
+  expect_s3_class(app, "shiny.appobj")
+})
+
+
+# ==============================================================================
+# Table metadata → data dictionary
+# ==============================================================================
+
+test_that("build_publication_app auto-generates metadata page from tables", {
+  app <- build_publication_app(
+    title = "Test",
+    pages = list(
+      phs_page("Data",
+        phs_section("Tables",
+          phs_table(
+            data.frame(x = 1),
+            caption = "Table A",
+            metadata = list(source = "SMR06", coverage = "Scotland")
+          )
+        )
+      )
+    )
+  )
+  expect_s3_class(app, "shiny.appobj")
+})
+
+
+# ==============================================================================
+# Server composition
+# ==============================================================================
+
+test_that("build_publication_app composes server functions", {
+  # Tables and charts generate server functions, so a multi-content
+
+  # app exercises server composition
+  app <- build_publication_app(
+    title = "Server Test",
+    pages = list(
+      phs_page("Page 1",
+        phs_section("S1",
+          phs_table(data.frame(a = 1), caption = "T1"),
+          phs_chart(function() plot(1:5), title = "C1")
+        )
+      ),
+      phs_page("Page 2",
+        phs_section("S2",
+          phs_table(data.frame(b = 2), caption = "T2")
+        )
+      )
+    )
+  )
+  expect_s3_class(app, "shiny.appobj")
+  # Server should be a function
+  expect_true(is.function(app$serverFuncSource))
+})

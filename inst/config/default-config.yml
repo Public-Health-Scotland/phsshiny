@@ -1,0 +1,73 @@
+# PHS Shiny Development Kit - Default configuration
+
+# This file provides default settings that can be overridden by
+# environment-specific or app-level config files
+
+default:
+  app:
+    # Banner for test/prerelease/beta notifications
+    # Displayed between navbar and header
+    banner:
+      enabled: false                    # Enable banner display
+      type: "test"                      # Banner type: test, prerelease, beta, development, custom
+      message: null                     # Custom message (null = use default for type)
+      dismissible: false                # Allow users to dismiss banner (does not persist across sessions)
+
+  theme:
+    preset: "phs"
+    brand: null  # uses package default
+
+  compliance:
+    accessibility_statement:
+      enabled: true
+      contact_email: "phs.otherformats@phs.scot"
+      compliance_status: "TBC"
+
+    privacy_notice:
+      enabled: true
+
+    cookies:
+      enabled: true
+
+    terms_and_conditions:
+      enabled: true
+
+    contact:
+      enabled: true
+
+    about_app:
+      enabled: true
+
+    about_data:
+      enabled: true
+
+    about_statistics:
+      enabled: false
+
+  performance:
+    lazy_load: true
+    cache_assets: true
+    minify_css: true
+    minify_js: true
+
+  layout:
+    max_width: 1200
+    content_padding: 16  # pixels
+
+  metadata:
+    show_version: true
+    show_data_updated: true
+    show_contact: false
+
+  footer:
+    show_app_version: true
+    publichealthscotland_url: "https://publichealthscotland.scot"
+    ogl_license_url: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+    social_media:
+      enabled: true
+      links:
+        linkedin: "https://www.linkedin.com/company/public-health-scotland"
+        facebook: "https://www.facebook.com/publichealthscotland"
+        instagram: "https://www.instagram.com/publichealthscotland"
+        youtube: "https://www.youtube.com/@publichealthscotland"
+        github: "https://github.com/Public-Health-Scotland"

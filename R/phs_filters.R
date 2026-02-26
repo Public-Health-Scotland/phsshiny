@@ -1,0 +1,482 @@
+#' Filter Descriptors
+#'
+#' @description
+#' Declarative filter descriptors for data explorer pages. Filters follow
+#' the same descriptor pattern as content descriptors and automatically
+#' bind to data-displaying components (tables, charts, KPIs) on the page.
+#'
+#' All filters store their state in the session.
+#'
+#' @section Filter Types:
+#' \itemize{
+#'   \item \strong{phs_filter_select} -- Dropdown selection (single or multiple)
+#'   \item \strong{phs_filter_range} -- Numeric range slider
+#'   \item \strong{phs_filter_date_range} -- Date range picker
+#'   \item \strong{phs_filter_checkbox_group} -- Multiple checkbox selection
+#'   \item \strong{phs_filter_custom} -- Custom filter with user-defined logic
+#' }
+#'
+#' @section Automatic Binding:
+#' When filters are defined in a \code{phs_filter_panel}, they automatically apply
+#' to all data components on the page:
+#' \itemize{
+#'   \item \code{phs_table()} -- Rows filtered before display
+#'   \item \code{phs_chart()} -- Data filtered before plotting
+#'   \item \code{phs_kpi()} -- Values computed from filtered data
+#' }
+#'
+#' Components can opt out or select specific filters:
+#' \preformatted{
+#' phs_table(data)  # Apply all filters (default)
+#' phs_table(data, filters = c("board", "year"))  # Apply specific filters
+#' phs_table(data, filters = NULL)  # Disable all filters
+#' }
+#'
+#' @name filters
+#' @keywords internal
+NULL
+
+
+# ==============================================================================
+# phs_filter_select
+# ==============================================================================
+
+# Internal sentinel value used as the stored value for all_option choices.
+# This must not clash with real data values.
+PHS_FILTER_ALL_SENTINEL <- "__phs_all__"
+
+#' Select Filter
+#'
+#' @description
+#' Creates a select/dropdown filter that matches values in a data column.
+#' Supports single or multiple selection. When \code{all_option} is provided
+#' it appears as the first item in the dropdown: selecting it clears any
+#' other selection (no filter applied), and selecting any other item
+#' automatically deselects the \code{all_option}.
+#'
+#' @param id Character. Filter input ID (unique within page). Used in URL
+#'   query parameters and for opting in/out of filters.
+#' @param column Character. Data column name to filter on. Must match a
+#'   column in the data passed to tables/charts/KPIs.
+#' @param label Character. Filter label displayed to users.
+#' @param choices Character vector or named character vector, or \code{NULL}.
+#'   If named, names are shown to users and values are matched against data.
+#'   If \code{NULL}, \code{data} must be provided and choices are derived
+#'   from the unique sorted non-NA values in \code{column}.
+#'   Can also be computed dynamically, e.g.
+#'   \code{choices = unique(sort(my_data$Board))}.
+#' @param data Data frame or \code{NULL}. When \code{choices} is \code{NULL},
+#'   unique sorted values from \code{data[[column]]} are used as choices.
+#'   Ignored when \code{choices} is provided.
+#' @param selected Character or \code{NULL}. Default selection(s). When
+#'   \code{NULL} and \code{all_option} is provided, the \code{all_option} is
+#'   selected by default (no filter applied). When \code{NULL} and there is no
+#'   \code{all_option}, defaults to all choices for multiple-select or the
+#'   first choice for single-select.
+#' @param multiple Logical. Allow multiple selections? Default: \code{FALSE}.
+#' @param all_option Character or \code{NULL}. Label for an "All" item added
+#'   at the top of the choices list. Selecting it means no filter is applied.
+#'   Mutually exclusive with all other options. Default: \code{"All"}.
+#'
+#' @return A \code{phs_filter_select} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' # Auto-derive choices from data (unique sorted values of the column)
+#' phs_filter_select(
+#'   id = "board",
+#'   column = "Board",
+#'   label = "NHS Board",
+#'   data = hospital_data  # choices derived from unique(hospital_data$Board)
+#' )
+#'
+#' # Explicit choices with "All" option (default)
+#' phs_filter_select(
+#'   id = "board",
+#'   column = "Board",
+#'   label = "NHS Board",
+#'   choices = c("NHS Lothian", "NHS GGC", "NHS Tayside"),
+#'   all_option = "All Boards"
+#' )
+#'
+#' # Multi-select: all_option clears others; selecting others clears all_option
+#' phs_filter_select(
+#'   id = "specialty",
+#'   column = "Specialty",
+#'   label = "Specialties",
+#'   choices = c("Cardiology", "Oncology", "Orthopaedics"),
+#'   multiple = TRUE
+#' )
+#'
+#' # Named choices (display label vs stored value)
+#' phs_filter_select(
+#'   id = "region",
+#'   column = "Region_Code",
+#'   label = "Region",
+#'   choices = c("East" = "E", "West" = "W", "North" = "N", "South" = "S")
+#' )
+#' }
+#'
+#' @seealso \code{\link{phs_filter_panel}()}, \code{\link{phs_page}()}
+#'
+#' @export
+phs_filter_select <- function(id, column, label,
+                              choices = NULL,
+                              data = NULL,
+                              selected = NULL,
+                              multiple = FALSE,
+                              all_option = "All") {
+  validate_string(id, "id")
+  validate_string(column, "column")
+  validate_string(label, "label")
+  validate_logical(multiple, "multiple")
+
+  if (!is.null(all_option)) {
+    validate_string(all_option, "all_option")
+  }
+
+  # Auto-derive choices from data if not supplied
+  if (is.null(choices)) {
+    if (!is.null(data)) {
+      if (!is.data.frame(data)) {
+        stop("'data' must be a data frame", call. = FALSE)
+      }
+      if (!column %in% names(data)) {
+        stop(
+          sprintf("Column '%s' not found in 'data'", column),
+          call. = FALSE
+        )
+      }
+      choices <- sort(unique(stats::na.omit(data[[column]])))
+    } else {
+      stop(
+        "Either 'choices' or 'data' must be provided for phs_filter_select()",
+        call. = FALSE
+      )
+    }
+  }
+
+  # Get raw choice values (strip names)
+  choice_values <- if (is.null(names(choices))) choices else unname(choices)
+
+  # Determine default selected value
+  if (is.null(selected)) {
+    if (!is.null(all_option)) {
+      # all_option selected by default = no filtering
+      selected <- PHS_FILTER_ALL_SENTINEL
+    } else if (multiple) {
+      selected <- choice_values
+    } else {
+      selected <- choice_values[[1L]]
+    }
+  }
+
+  structure(
+    list(
+      id = id,
+      column = column,
+      label = label,
+      choices = choices,
+      selected = selected,
+      multiple = multiple,
+      all_option = all_option
+    ),
+    class = c("phs_filter_select", "phs_filter", "phs_descriptor")
+  )
+}
+
+
+# ==============================================================================
+# phs_filter_range
+# ==============================================================================
+
+#' Range Filter
+#'
+#' @description
+#' Creates a numeric range slider filter for continuous data.
+#'
+#' @param id Character. Filter input ID.
+#' @param column Character. Data column name to filter on.
+#' @param label Character. Filter label.
+#' @param min Numeric. Minimum value.
+#' @param max Numeric. Maximum value.
+#' @param value Numeric vector of length 2. Default range. Default: \code{c(min, max)}.
+#' @param step Numeric. Step size. Default: \code{1}.
+#'
+#' @return A \code{phs_filter_range} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' phs_filter_range(
+#'   id = "year_range",
+#'   column = "Year",
+#'   label = "Year Range",
+#'   min = 2020,
+#'   max = 2024,
+#'   value = c(2020, 2024),
+#'   step = 1
+#' )
+#'
+#' # Decimal step for continuous data
+#' phs_filter_range(
+#'   id = "age_range",
+#'   column = "Age",
+#'   label = "Age Range",
+#'   min = 0,
+#'   max = 100,
+#'   step = 0.1
+#' )
+#' }
+#'
+#' @export
+phs_filter_range <- function(id, column, label,
+                             min, max, value = c(min, max),
+                             step = 1) {
+  validate_string(id, "id")
+  validate_string(column, "column")
+  validate_string(label, "label")
+  validate_numeric(min, "min")
+  validate_numeric(max, "max")
+  validate_numeric(step, "step")
+
+  if (length(value) != 2) {
+    stop("value must be a numeric vector of length 2", call. = FALSE)
+  }
+
+  if (min >= max) {
+    stop("min must be less than max", call. = FALSE)
+  }
+
+  structure(
+    list(
+      id = id,
+      column = column,
+      label = label,
+      min = min,
+      max = max,
+      value = value,
+      step = step
+    ),
+    class = c("phs_filter_range", "phs_filter", "phs_descriptor")
+  )
+}
+
+
+# ==============================================================================
+# phs_filter_date_range
+# ==============================================================================
+
+#' Date Range Filter
+#'
+#' @description
+#' Creates a date range picker filter for date columns.
+#'
+#' @param id Character. Filter input ID.
+#' @param column Character. Data column name to filter on (Date or character).
+#' @param label Character. Filter label.
+#' @param start Date or character. Start date (coerced to Date if character).
+#' @param end Date or character. End date (coerced to Date if character).
+#' @param value Date vector of length 2 or \code{NULL}. Default range.
+#'   Default: \code{c(start, end)}.
+#'
+#' @return A \code{phs_filter_date_range} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' phs_filter_date_range(
+#'   id = "admission_dates",
+#'   column = "Admission_Date",
+#'   label = "Admission Date Range",
+#'   start = as.Date("2020-01-01"),
+#'   end = as.Date("2024-12-31")
+#' )
+#'
+#' # Using character dates (auto-converted)
+#' phs_filter_date_range(
+#'   id = "dates",
+#'   column = "Date",
+#'   label = "Date Range",
+#'   start = "2020-01-01",
+#'   end = "2024-12-31"
+#' )
+#' }
+#'
+#' @export
+phs_filter_date_range <- function(id, column, label,
+                                   start, end,
+                                   value = c(start, end)) {
+  validate_string(id, "id")
+  validate_string(column, "column")
+  validate_string(label, "label")
+
+  # Coerce to Date if character
+  start <- as.Date(start)
+  end <- as.Date(end)
+
+  if (!is.null(value)) {
+    value <- as.Date(value)
+
+    if (length(value) != 2) {
+      stop("value must be a Date vector of length 2", call. = FALSE)
+    }
+  } else {
+    value <- c(start, end)
+  }
+
+  if (start >= end) {
+    stop("start must be before end", call. = FALSE)
+  }
+
+  structure(
+    list(
+      id = id,
+      column = column,
+      label = label,
+      start = start,
+      end = end,
+      value = value
+    ),
+    class = c("phs_filter_date_range", "phs_filter", "phs_descriptor")
+  )
+}
+
+
+# ==============================================================================
+# phs_filter_checkbox_group
+# ==============================================================================
+
+#' Checkbox Group Filter
+#'
+#' @description
+#' Creates a checkbox group filter for multiple selection.
+#'
+#' @param id Character. Filter input ID.
+#' @param column Character. Data column name to filter on.
+#' @param label Character. Filter label.
+#' @param choices Character vector or named list. Filter options.
+#' @param selected Character vector or \code{NULL}. Default selections.
+#'   Default: all choices.
+#'
+#' @return A \code{phs_filter_checkbox_group} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' phs_filter_checkbox_group(
+#'   id = "specialties",
+#'   column = "Specialty",
+#'   label = "Specialties",
+#'   choices = c("Cardiology", "Oncology", "Orthopaedics", "General Medicine"),
+#'   selected = c("Cardiology", "Oncology")  # Pre-select some
+#' )
+#' }
+#'
+#' @export
+phs_filter_checkbox_group <- function(id, column, label,
+                                       choices, selected = choices) {
+  validate_string(id, "id")
+  validate_string(column, "column")
+  validate_string(label, "label")
+
+  structure(
+    list(
+      id = id,
+      column = column,
+      label = label,
+      choices = choices,
+      selected = selected
+    ),
+    class = c("phs_filter_checkbox_group", "phs_filter", "phs_descriptor")
+  )
+}
+
+
+# ==============================================================================
+# phs_filter_custom
+# ==============================================================================
+
+#' Custom Filter
+#'
+#' @description
+#' Creates a custom filter with user-defined UI and filter logic.
+#' This is an escape hatch for domain-specific filtering that doesn't
+#' fit the standard patterns (select, range, date, checkbox).
+#'
+#' @param id Character. Filter input ID.
+#' @param label Character. Filter label.
+#' @param ui Function or htmltools tag. UI for the filter input.
+#'   If a function, receives \code{ns} (namespace function) as argument
+#'   and should return htmltools tags.
+#' @param filter_func Function. Filtering logic with signature
+#'   \code{function(df, value)}. Receives dataframe and filter value,
+#'   returns filtered dataframe.
+#' @param column Character or \code{NULL}. Data column name (optional).
+#'   Used for documentation purposes. Default: \code{NULL}.
+#' @param default_value The value the filter input resets to when "Reset All
+#'   Filters" is clicked. Should match the initial value in your \code{ui}
+#'   function — e.g. \code{FALSE} for a checkbox, \code{""} for a text input.
+#'   Default: \code{FALSE}.
+#'
+#' @return A \code{phs_filter_custom} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' # Checkbox filter (default_value = FALSE resets the checkbox on "Reset All")
+#' phs_filter_custom(
+#'   id = "high_readmissions",
+#'   label = "High Readmission Rate Only",
+#'   default_value = FALSE,
+#'   ui = function(ns) {
+#'     shiny::checkboxInput(
+#'       ns("high_readmissions"),
+#'       "Show only high readmission rates (>10%)",
+#'       value = FALSE
+#'     )
+#'   },
+#'   filter_func = function(df, value) {
+#'     if (isTRUE(value)) df[df$ReadmissionRate > 10, ] else df
+#'   }
+#' )
+#'
+#' # Text search filter (default_value = "" resets the text box on "Reset All")
+#' phs_filter_custom(
+#'   id = "search",
+#'   label = "Search",
+#'   default_value = "",
+#'   ui = function(ns) {
+#'     shiny::textInput(ns("search"), "Search patient name", "")
+#'   },
+#'   filter_func = function(df, value) {
+#'     if (is.null(value) || value == "") return(df)
+#'     df[grepl(value, df$Patient_Name, ignore.case = TRUE), ]
+#'   },
+#'   column = "Patient_Name"
+#' )
+#' }
+#'
+#' @export
+phs_filter_custom <- function(id, label, ui, filter_func,
+                               column = NULL, default_value = FALSE) {
+  validate_string(id, "id")
+  validate_string(label, "label")
+  if (!is.null(column)) validate_string(column, "column")
+
+  if (!is.function(ui) && !inherits(ui, "shiny.tag")) {
+    stop("ui must be a function or htmltools tag", call. = FALSE)
+  }
+
+  if (!is.function(filter_func)) {
+    stop("filter_func must be a function", call. = FALSE)
+  }
+
+  structure(
+    list(
+      id = id,
+      column = column,
+      label = label,
+      ui = ui,
+      filter_func = filter_func,
+      default_value = default_value
+    ),
+    class = c("phs_filter_custom", "phs_filter", "phs_descriptor")
+  )
+}

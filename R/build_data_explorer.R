@@ -1,0 +1,38 @@
+#' Build a Data Explorer App
+#'
+#' @description
+#' Internal builder that assembles a complete data explorer app from content
+#' descriptors. Delegates to \code{build_app_core()}.
+#'
+#' This function exists as an extension point for explorer-specific
+#' logic. Currently a thin pass-through to \code{build_app_core()}.
+#'
+#' @param title Character. Application title.
+#' @param subtitle Character or \code{NULL}.
+#' @param home_page A \code{phs_page} descriptor for the landing page,
+#'   or \code{NULL}.
+#' @param pages List of \code{phs_page} or \code{phs_topic} descriptors.
+#' @param metadata Named list. Application metadata.
+#' @param config List. Merged configuration.
+#' @param theme_mode Logical. Include theme mode toggle.
+#' @param ... Additional arguments (currently unused).
+#'
+#' @return A \code{shiny::shinyApp} object.
+#'
+#' @keywords internal
+build_data_explorer_app <- function(title, subtitle = NULL,
+                                    home_page = NULL,
+                                    pages = list(),
+                                    metadata = list(),
+                                    config = list(),
+                                    theme_mode = TRUE,
+                                    banner = NULL,
+                                    ...) {
+  build_app_core(
+    title = title, subtitle = subtitle,
+    home_page = home_page, pages = pages,
+    metadata = metadata, config = config,
+    theme_mode = theme_mode, banner = banner,
+    ...
+  )
+}

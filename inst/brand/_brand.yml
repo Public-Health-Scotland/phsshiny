@@ -1,0 +1,135 @@
+meta:
+  name:
+    full: Public Health Scotland
+    short: PHS
+  link:
+    website: https://www.publichealthscotland.scot
+    github: https://github.com/Public-Health-Scotland
+  version: 0.0.0.9000
+color:
+  palette:
+    phs-purple: '#3F3685'
+    phs-magenta: '#9B4394'
+    phs-blue: '#0078D4'
+    phs-green: '#83BB26'
+    phs-graphite: '#948DA3'
+    phs-teal: '#1E7F84'
+    phs-liberty: '#6B5C85'
+    phs-rust: '#C73918'
+    phs-dark-grey: '#333333'
+    phs-purple-80: '#655E9D'
+    phs-purple-50: '#9F9BC2'
+    phs-purple-30: '#C9C7F2'
+    phs-purple-10: '#ECEBF3'
+    phs-magenta-80: '#AF69A9'
+    phs-magenta-50: '#CDA1C9'
+    phs-magenta-30: '#E1C7DF'
+    phs-magenta-10: '#F5ECF4'
+    phs-blue-80: '#3393DD'
+    phs-blue-50: '#80BCEA'
+    phs-blue-30: '#B3D7F2'
+    phs-blue-10: '#E6F2FB'
+    phs-green-80: '#9CC951'
+    phs-green-50: '#C1DD93'
+    phs-green-30: '#DAEBBE'
+    phs-green-10: '#F3F8E9'
+    phs-graphite-80: '#A9A4B5'
+    phs-graphite-50: '#CAC6D1'
+    phs-graphite-30: '#DFDDE3'
+    phs-graphite-10: '#F4F4F6'
+    phs-teal-80: '#4B999D'
+    phs-teal-50: '#8FBFC2'
+    phs-teal-30: '#BCD9DA'
+    phs-teal-10: '#E9F2F3'
+    phs-liberty-80: '#897D9D'
+    phs-liberty-50: '#B5AEC2'
+    phs-liberty-30: '#D3CEDA'
+    phs-liberty-10: '#F0EFF3'
+    phs-rust-80: '#D26146'
+    phs-rust-50: '#E39C8C'
+    phs-rust-30: '#EEC4BA'
+    phs-rust-10: '#F9EBE8'
+    grey-light: '#F5F5F5'
+    grey-medium: '#CCCCCC'
+    grey-dark: '#666666'
+  primary: phs-purple
+  secondary: phs-magenta
+  tertiary: phs-blue
+  success: phs-green
+  info: phs-teal
+  warning: phs-magenta
+  danger: phs-rust
+  background: '#ffffff'
+  foreground: phs-dark-grey
+  purple: phs-purple
+  magenta: phs-magenta
+  blue: phs-blue
+  green: phs-green
+  graphite: phs-graphite
+  teal: phs-teal
+  rust: phs-rust
+  purple-80: phs-purple-80
+  purple-50: phs-purple-50
+  purple-30: phs-purple-30
+  purple-10: phs-purple-10
+  magenta-80: phs-magenta-80
+  magenta-50: phs-magenta-50
+  magenta-30: phs-magenta-30
+  magenta-10: phs-magenta-10
+  blue-80: phs-blue-80
+  blue-50: phs-blue-50
+  blue-30: phs-blue-30
+  blue-10: phs-blue-10
+  green-80: phs-green-80
+  green-50: phs-green-50
+  green-30: phs-green-30
+  green-10: phs-green-10
+  graphite-80: phs-graphite-80
+  graphite-50: phs-graphite-50
+  graphite-30: phs-graphite-30
+  graphite-10: phs-graphite-10
+  teal-80: phs-teal-80
+  teal-50: phs-teal-50
+  teal-30: phs-teal-30
+  teal-10: phs-teal-10
+  liberty-80: phs-liberty-80
+  liberty-50: phs-liberty-50
+  liberty-30: phs-liberty-30
+  liberty-10: phs-liberty-10
+  rust-80: phs-rust-80
+  rust-50: phs-rust-50
+  rust-30: phs-rust-30
+  rust-10: phs-rust-10
+  bg: background
+  fg: foreground
+typography:
+  fonts:
+  - family: Source Sans 3
+    source: google
+    weight:
+    - 300.0
+    - 400.0
+    - 600.0
+    - 700.0
+  base:
+    family: Source Sans 3
+    size: 1rem
+    line-height: '1.5'
+  headings:
+    family: Source Sans 3
+  monospace:
+    family: Source Code Pro
+spacing:
+  base: 4px
+  scale:
+  - 4.0
+  - 8.0
+  - 12.0
+  - 16.0
+  - 24.0
+  - 32.0
+  - 48.0
+  - 64.0
+layout:
+  max-width: 1200px
+  content-padding: 16px

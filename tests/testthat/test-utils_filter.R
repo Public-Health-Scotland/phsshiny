@@ -1,0 +1,280 @@
+# Tests for filter application utilities
+# Tests apply_page_filters, apply_single_filter, get_active_filters, etc.
+
+test_that("apply_single_filter works with == operator", {
+  df <- data.frame(
+    Board = c("A", "B", "A", "C"),
+    Value = 1:4
+  )
+
+  filter_spec <- list(
+    id = "board",
+    column = "Board",
+    operator = "==",
+    value = "A"
+  )
+
+  result <- apply_single_filter(df, filter_spec)
+
+  expect_equal(nrow(result), 2)
+  expect_equal(result$Board, c("A", "A"))
+  expect_equal(result$Value, c(1, 3))
+})
+
+test_that("apply_single_filter works with %in% operator", {
+  df <- data.frame(
+    Board = c("A", "B", "C", "D"),
+    Value = 1:4
+  )
+
+  filter_spec <- list(
+    id = "board",
+    column = "Board",
+    operator = "%in%",
+    value = c("A", "C")
+  )
+
+  result <- apply_single_filter(df, filter_spec)
+
+  expect_equal(nrow(result), 2)
+  expect_equal(result$Board, c("A", "C"))
+})
+
+test_that("apply_single_filter returns empty dataframe when no values match", {
+  df <- data.frame(
+    Board = c("A", "B", "C"),
+    Value = 1:3
+  )
+
+  filter_spec <- list(
+    id = "board",
+    column = "Board",
+    operator = "%in%",
+    value = character(0)  # Empty selection
+  )
+
+  result <- apply_single_filter(df, filter_spec)
+
+  expect_equal(nrow(result), 0)
+  expect_equal(ncol(result), 2)
+  expect_equal(names(result), c("Board", "Value"))
+})
+
+test_that("apply_single_filter works with between operator", {
+  df <- data.frame(
+    Year = c(2020, 2021, 2022, 2023, 2024),
+    Value = 1:5
+  )
+
+  filter_spec <- list(
+    id = "year",
+    column = "Year",
+    operator = "between",
+    value = c(2021, 2023)
+  )
+
+  result <- apply_single_filter(df, filter_spec)
+
+  expect_equal(nrow(result), 3)
+  expect_equal(result$Year, c(2021, 2022, 2023))
+})
+
+test_that("apply_single_filter validates between operator value length", {
+  df <- data.frame(Year = 2020:2024, Value = 1:5)
+
+  filter_spec <- list(
+    id = "year",
+    column = "Year",
+    operator = "between",
+    value = 2021  # Invalid: length 1
+  )
+
+  expect_error(
+    apply_single_filter(df, filter_spec),
+    "'between' operator requires value of length 2"
+  )
+})
+
+test_that("apply_single_filter works with date_between operator", {
+  df <- data.frame(
+    Date = as.Date(c("2020-01-01", "2021-06-01", "2022-12-01", "2023-06-01")),
+    Value = 1:4
+  )
+
+  filter_spec <- list(
+    id = "date",
+    column = "Date",
+    operator = "date_between",
+    value = c(as.Date("2021-01-01"), as.Date("2022-12-31"))
+  )
+
+  result <- apply_single_filter(df, filter_spec)
+
+  expect_equal(nrow(result), 2)
+  expect_equal(as.character(result$Date), c("2021-06-01", "2022-12-01"))
+})
+
+test_that("apply_single_filter works with custom operator", {
+  df <- data.frame(
+    Value = c(5, 15, 25, 35),
+    Category = c("A", "B", "A", "B")
+  )
+
+  custom_func <- function(data, threshold) {
+    data[data$Value > threshold, ]
+  }
+
+  filter_spec <- list(
+    id = "custom",
+    column = "Value",  # Custom filters can still have a column for reference
+    operator = "custom",
+    value = 20,
+    filter_func = custom_func
+  )
+
+  result <- apply_single_filter(df, filter_spec)
+
+  expect_equal(nrow(result), 2)
+  expect_equal(result$Value, c(25, 35))
+})
+
+test_that("apply_single_filter errors on missing column", {
+  df <- data.frame(Board = c("A", "B"), Value = 1:2)
+
+  filter_spec <- list(
+    id = "region",
+    column = "Region",  # Column doesn't exist
+    operator = "==",
+    value = "North"
+  )
+
+  expect_error(
+    apply_single_filter(df, filter_spec),
+    "Column 'Region' not found in data"
+  )
+})
+
+test_that("apply_single_filter excludes NA rows with == operator", {
+  df <- data.frame(
+    Board = c("A", NA, "A", "C", NA),
+    Value = 1:5
+  )
+
+  filter_spec <- list(
+    id = "board",
+    column = "Board",
+    operator = "==",
+    value = "A"
+  )
+
+  result <- apply_single_filter(df, filter_spec)
+
+  expect_equal(nrow(result), 2)
+  expect_equal(result$Board, c("A", "A"))
+  expect_equal(result$Value, c(1, 3))
+})
+
+test_that("apply_single_filter excludes NA rows with between operator", {
+  df <- data.frame(
+    Year = c(2020, NA, 2022, 2023, NA),
+    Value = 1:5
+  )
+
+  filter_spec <- list(
+    id = "year",
+    column = "Year",
+    operator = "between",
+    value = c(2020, 2023)
+  )
+
+  result <- apply_single_filter(df, filter_spec)
+
+  expect_equal(nrow(result), 3)
+  expect_equal(result$Year, c(2020, 2022, 2023))
+})
+
+test_that("apply_single_filter excludes NA rows with date_between operator", {
+  df <- data.frame(
+    Date = as.Date(c("2021-01-01", NA, "2022-06-01", NA)),
+    Value = 1:4
+  )
+
+  filter_spec <- list(
+    id = "date",
+    column = "Date",
+    operator = "date_between",
+    value = c(as.Date("2020-01-01"), as.Date("2023-12-31"))
+  )
+
+  result <- apply_single_filter(df, filter_spec)
+
+  expect_equal(nrow(result), 2)
+  expect_equal(as.character(result$Date), c("2021-01-01", "2022-06-01"))
+})
+
+test_that("apply_single_filter errors on unknown operator", {
+  df <- data.frame(Board = c("A", "B"), Value = 1:2)
+
+  filter_spec <- list(
+    id = "board",
+    column = "Board",
+    operator = "unknown_op",  # Invalid operator
+    value = "A"
+  )
+
+  expect_error(
+    apply_single_filter(df, filter_spec),
+    "Unknown filter operator: 'unknown_op'"
+  )
+})
+
+test_that("format_kpi_value formats numbers correctly", {
+  expect_equal(format_kpi_value(1234.56, "number"), "1,235")
+  expect_equal(format_kpi_value(1000000, "number"), "1,000,000")
+  expect_equal(format_kpi_value(0, "number"), "0")
+})
+
+test_that("format_kpi_value formats percentages correctly", {
+  expect_equal(format_kpi_value(0.123, "percent"), "12.3%")
+  expect_equal(format_kpi_value(0.5, "percent"), "50.0%")
+  expect_equal(format_kpi_value(1, "percent"), "100.0%")
+})
+
+test_that("format_kpi_value formats currency correctly", {
+  result <- format_kpi_value(1234.56, "currency")
+  expect_true(grepl("1,234.56", result))
+  expect_true(grepl("\u00A3", result) || grepl("£", result))
+})
+
+test_that("format_kpi_value handles NA and NULL", {
+  expect_equal(format_kpi_value(NA, "number"), "\u2014")
+  expect_equal(format_kpi_value(NULL, "number"), "\u2014")
+  expect_equal(format_kpi_value(NA, "percent"), "\u2014")
+})
+
+test_that("format_kpi_value supports none format", {
+  expect_equal(format_kpi_value(1234.56, "none"), "1234.56")
+  expect_equal(format_kpi_value(100, "none"), "100")
+})
+
+
+test_that("get_active_filters returns expected structure", {
+  # This function requires a Shiny session with userData
+  # We can only test the function signature here
+  expect_true(is.function(get_active_filters))
+  expect_equal(names(formals(get_active_filters)), c("session", "page_id"))
+})
+
+test_that("make_filtered_reactive returns a function", {
+  df <- data.frame(x = 1:5)
+  result <- make_filtered_reactive(df, filters = "all", context = list())
+  expect_true(is.function(result))
+})
+
+test_that("make_filtered_reactive handles NULL filters (opt-out)", {
+  df <- data.frame(x = 1:5)
+  # When filters = NULL, the factory still returns a function
+
+  result <- make_filtered_reactive(df, filters = NULL, context = list())
+  expect_true(is.function(result))
+})

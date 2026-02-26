@@ -1,0 +1,9 @@
+// Compliance Page — Accessibility, privacy, cookies, terms, contact
+
+.phs-compliance-page {
+  padding: map-get($phs-spacing-scale, 4) 0; // 16px
+
+  .phs-text-block {
+    max-width: 70ch;
+  }
+}

@@ -34,14 +34,24 @@ A comprehensive development toolkit to simplify and standardise Shiny applicatio
 
 ## Installation
 
-You can install the development version of `{phsshiny}` like so:
+During the early development phase, you will need access to the repo which will require authentication with GitHub as part of the installation process. The recommended approach for this is to use SSH authentication with more info on this in the [PHS Git Guide - authentication for remotes](https://public-health-scotland.github.io/git-guide/rstudio-setup.html#authentication-for-remotes) chapter. 
+
+With authentication available, you can install the package. This will need to be from a specific branch, the active branch at the moment is `epic/prototype`, and this is done like so:
+
+```{r, eval = FALSE}
+remotes::install_git(url = "git@github.com:public-health-scotland/phsshiny", ref = "epic/prototype")
+```
+When the repo is made public, the requirement for authentication will be removed, which will allow the usual installation process(es) from GitHub.
+
+You can install the latest released version of `{phsshiny}` like so:
 
 ```{r, eval = FALSE}
 # Install from GitHub
 remotes::install_github("Public-Health-Scotland/phsshiny")
 ```
 
-Where network security settings require, it is possible to download a zip of the repository and install like so:
+Where network security settings require, it is possible to download a
+zip of the repository and install like so:
 
 ```{r, eval = FALSE}
 # Install from local zip

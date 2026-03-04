@@ -6,7 +6,7 @@ body {
   padding-top: $navbar-height;
   transition: padding-top 0.3s ease-in-out;
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     padding-top: $navbar-height-mobile;
   }
 
@@ -14,7 +14,7 @@ body {
   &.shrunk {
     padding-top: $navbar-height-scrolled;
 
-    @include media-breakpoint-down(md) {
+    @include media-breakpoint-down(lg) {
       padding-top: $navbar-height-mobile-scrolled;
     }
   }
@@ -24,7 +24,7 @@ body {
   padding-bottom: $navbar-height - $navbar-height-scrolled;
   transition: padding-bottom 0.3s ease-in-out;
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     padding-bottom: $navbar-height-mobile - $navbar-height-mobile-scrolled;
   }
 }
@@ -90,7 +90,7 @@ body {
     }
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     height: $navbar-height-mobile;
     overflow: visible; // Allow collapse to extend beyond navbar
 
@@ -136,7 +136,7 @@ body {
 }
 
 // Collapsible/mobile navbar styles
-@include media-breakpoint-down(md) {
+@include media-breakpoint-down(lg) {
 
   // Backdrop overlay when navbar is expanded
   // (positioned below navbar, updated dynamically by JavaScript)
@@ -185,6 +185,7 @@ body {
   }
 
   .navbar-nav {
+    flex-direction: column;
     align-items: center;
     padding: map-get($phs-spacing-scale, 2) 0; // 8px vertical (reduced for cleaner look)
     width: 100%; // Full width

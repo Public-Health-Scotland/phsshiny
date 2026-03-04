@@ -327,6 +327,13 @@ build_app_core <- function(title, subtitle = NULL,
   # Inserting before .navbar (the first element inside body) is reliable.
   ui <- htmltools::tagQuery(ui)$find(".navbar")$before(skip_link)$allTags()
 
+  # Add aria-label to the main <nav> element so screen readers announce the
+  # navigation landmark on page load (WCAG 2.4.6 Headings and Labels).
+  ui <- htmltools::tagQuery(ui)$
+    find("nav.navbar")$
+    addAttrs(`aria-label` = "main")$
+    allTags()
+
   # Attach dependencies
   deps <- list(
     phs_router_dependency(),

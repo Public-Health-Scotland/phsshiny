@@ -6,7 +6,8 @@
  * - Click outside to close
  * - Click nav link to close
  * - Escape key to close
- * - ARIA attributes for accessibility
+ *
+ * Corrects the ARIA semantics of bslib's page_navbar() output
  */
 (function() {
   'use strict';
@@ -208,6 +209,161 @@
     navbar.style.setProperty('--phs-navbar-height', navbarHeight + 'px');
   }
 
+  /**
+   * Move keyboard focus to the H1 heading of the newly-active page.
+   *
+   * Called only from genuine user-navigation events (click listener, shown.bs.tab).
+   * NOT called from shiny:inputchanged to avoid triggering on the initial binding
+   * event or URL hash restore on reload.
+   *
+   * Checks window.__phsSuppressFocusMove (set by phs-router.js) before acting.
+   * This suppresses focus movement for the initial hash restore on page load while
+   * still allowing it for back/forward button navigation.
+   *
+   * WCAG 2.4.3: keyboard users must receive focus at the new page content after SPA
+   * navigation so they do not have to hunt for where the content changed.
+   */
+  function moveFocusToActivePage() {
+    if (window.__phsSuppressFocusMove) {
+      window.__phsSuppressFocusMove = false;
+      return;
+    }
+    requestAnimationFrame(function() {
+      var activePane = document.querySelector('.tab-pane.show.active');
+      if (!activePane) return;
+      var heading = activePane.querySelector(
+        'h1, [role="heading"][aria-level="1"]'
+      );
+      if (!heading) return;
+      // tabindex="-1" makes the heading programmatically focusable without
+      // inserting it into the Tab order (screen readers still discover it via
+      // document structure traversal).
+      heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: false });
+    });
+  }
+
+/**
+ * Override bslib's tablist ARIA pattern with proper navigation semantics.
+ *
+ * bslib's page_navbar() generates Bootstrap tab components which produce
+ * role="tablist" / role="tab" / role="tabpanel" ARIA attributes. For a
+ * primary navigation bar these are semantically incorrect — navigation
+ * should use a navigation landmark with standard link semantics.
+ *
+ * Bootstrap's tab.js only manages tabindex on [role="tab"] elements.
+ * By removing role="tab", Bootstrap will never re-apply tabindex="-1" on
+ * inactive links, so our one-time tabindex="0" assignment is permanent.
+ *
+ * Bootstrap's data-bs-toggle="tab" and Shiny's .shiny-tab-input are left
+ * intact so visual pane switching and server-side input tracking work as
+ * before.
+ */
+  function initAccessibleNavbar() {
+    var navUl = document.getElementById('phs-nav');
+    if (!navUl) return;
+
+    // Remove tablist role — the <nav> element is already the navigation landmark; 
+    // the <ul> needs no additional ARIA role.
+    navUl.removeAttribute('role');
+
+    // Fix every top-level nav link (pages and dropdown toggles):
+    // - Remove role="tab" (Bootstrap tab.js only manages tabindex on [role="tab"]
+    //   elements; removing it makes our tabindex="0" below permanent)
+    // - Remove aria-selected (only valid on role="tab" or role="option")
+    // - Set tabindex="0" so all items are reachable by tab, not just the active one
+    navUl.querySelectorAll(':scope > li > a.nav-link').forEach(function(link) {
+      link.removeAttribute('role');
+      link.removeAttribute('aria-selected');
+      link.setAttribute('tabindex', '0');
+    });
+
+    // Mark the currently active link with aria-current="page".
+    // This replaces aria-selected as the correct indicator for navigation.
+    var activeLink = navUl.querySelector('a.active[data-value]');
+    if (activeLink) {
+      activeLink.setAttribute('aria-current', 'page');
+    }
+
+    // Remove tabpanel roles from content panes.
+    // Each pane wraps a <main role="main"> element which already provides
+    // the content landmark. The outer .tab-pane div doesn't need an ARIA role.
+    document.querySelectorAll('.tab-pane').forEach(function(pane) {
+      pane.removeAttribute('role');
+      pane.removeAttribute('aria-labelledby');
+    });
+
+    // Permanently guard against post-init re-application of tablist attributes.
+    //
+    // Shiny's bslib binding or Bootstrap's Tab plugin may re-apply role="tab" and
+    // tabindex="-1" on inactive links after shiny:sessioninitialized (e.g. during
+    // the first server round-trip). Rather than tracing every code path that might
+    // cause this, a MutationObserver on each link immediately corrects any reversion.
+    var attrObserver = new MutationObserver(function(mutations) {
+      mutations.forEach(function(mutation) {
+        var el = mutation.target;
+        if (mutation.attributeName === 'tabindex' && el.getAttribute('tabindex') === '-1') {
+          el.setAttribute('tabindex', '0');
+        }
+        if (mutation.attributeName === 'role' && el.getAttribute('role') === 'tab') {
+          el.removeAttribute('role');
+        }
+      });
+    });
+    navUl.querySelectorAll(':scope > li > a.nav-link').forEach(function(link) {
+      attrObserver.observe(link, { attributes: true, attributeFilter: ['tabindex', 'role'] });
+    });
+    // Also guard the nav ul itself against role="tablist" being re-added
+    attrObserver.observe(navUl, { attributes: true, attributeFilter: ['role'] });
+
+    // Update aria-current on user-initiated navigation (direct click).
+    //
+    // Shiny's tabset binding intercepts [data-bs-toggle="tab"] clicks and handles
+    // the tab switch itself (directly manipulating CSS classes). This prevents
+    // Bootstrap's show/hide sequence from completing, so shown.bs.tab never fires
+    // for user clicks. A click listener gives reliable, immediate aria-current
+    // tracking for all user-initiated navigation.
+    navUl.addEventListener('click', function(e) {
+      var link = e.target.closest('a[data-value]');
+      // Skip dropdown toggles — clicking them opens the menu, not a page
+      if (!link || link.matches('.dropdown-toggle')) return;
+      setTimeout(function() {
+        navUl.querySelectorAll('a[aria-current]').forEach(function(l) {
+          l.removeAttribute('aria-current');
+        });
+        link.setAttribute('aria-current', 'page');
+      }, 0);
+      // Move focus to the new page's H1 (WCAG 2.4.3).
+      // requestAnimationFrame inside moveFocusToActivePage() waits for the tab
+      // pane to become active before searching for the heading.
+      moveFocusToActivePage();
+    });
+
+    // Also handle server-initiated navigation (bslib nav_select()) which calls
+    // Bootstrap's Tab API directly and DOES fire shown.bs.tab.
+    // setTimeout defers cleanup until after Shiny's binding has also processed
+    // the event (Shiny's listener fires synchronously before ours).
+    navUl.addEventListener('shown.bs.tab', function(e) {
+      var newLink = e.target;
+      setTimeout(function() {
+        // Re-run full cleanup in case Shiny's binding re-applied role/tabindex
+        navUl.removeAttribute('role');
+        navUl.querySelectorAll(':scope > li > a.nav-link').forEach(function(link) {
+          link.removeAttribute('role');
+          link.removeAttribute('aria-selected');
+          link.setAttribute('tabindex', '0');
+        });
+        navUl.querySelectorAll('a[aria-current]').forEach(function(l) {
+          l.removeAttribute('aria-current');
+        });
+        if (newLink) newLink.setAttribute('aria-current', 'page');
+        // Move focus to the new page's H1 for server-initiated navigation
+        // (back/forward button, bslib nav_select() calls). The suppressFocusMove
+        // flag prevents this from firing during the initial URL hash restore.
+        moveFocusToActivePage();
+      }, 0);
+    });
+  }
 
   function init() {
     var navbar = document.querySelector('.navbar');
@@ -287,10 +443,31 @@
     // be explicitly opening them.
   }
 
-  // Initialize when DOM is ready
+  // Initialize mobile UX when DOM is ready (backdrop, collapse, scroll shrink)
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
     init();
   }
+
+  // Fix ARIA semantics after all Shiny/bslib client-side bindings have run.
+  //
+  // initAccessibleNavbar() must run AFTER bslib's tabset binding initialises
+  // (which happens during shiny:sessioninitialized, not DOMContentLoaded). The
+  // tabset binding re-applies role="tab", aria-selected, and roving tabindex,
+  // so calling during init() would be overwritten. shiny:sessioninitialized
+  // guarantees all bindings — including bslib's — are complete.
+  //
+  // setTimeout(fn, 0) defers the call by one event-loop tick. Shiny's post-init
+  // flush cycle (first server round-trip that sends initial input values back to
+  // the client) may re-apply tablist attributes synchronously within the same
+  // tick as shiny:sessioninitialized. Deferring ensures we run after that flush.
+  // The MutationObserver set up inside initAccessibleNavbar() then guards
+  // permanently against any subsequent re-application.
+  //
+  // jQuery ($) is available here because Shiny includes it as a dependency
+  // before any user JS files are loaded.
+  $(document).on('shiny:sessioninitialized', function() {
+    setTimeout(initAccessibleNavbar, 0);
+  });
 })();

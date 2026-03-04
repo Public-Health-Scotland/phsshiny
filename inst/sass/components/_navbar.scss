@@ -129,7 +129,10 @@ body {
 }
 
 // Active nav item - DESKTOP style (underline indicator)
-.navbar-nav .nav-link.active {
+// .active is set by Bootstrap; aria-current="page" is set by package JS.
+// Both selectors are kept in sync so the visual state is always correct.
+.navbar-nav .nav-link.active,
+.navbar-nav .nav-link[aria-current="page"] {
   color: var(--phs-color-primary);
   border-bottom: 3px solid var(--phs-color-primary);
   font-weight: 600;
@@ -211,7 +214,8 @@ body {
   }
 
   // Active indicator in mobile - background color (match dropdown)
-  .navbar-nav .nav-link.active {
+  .navbar-nav .nav-link.active,
+  .navbar-nav .nav-link[aria-current="page"] {
     background-color: var(--phs-color-primary);
     color: var(--phs-color-status-primary-fg);
     border-bottom: none; // No underline in mobile
@@ -243,7 +247,8 @@ body {
     color: var(--phs-color-primary);
   }
 
-  &.active {
+  &.active,
+  &[aria-current="page"] {
     background-color: var(--phs-color-primary);
     color: var(--phs-color-status-primary-fg);
   }

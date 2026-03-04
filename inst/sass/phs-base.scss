@@ -270,23 +270,26 @@ body {
 // Skip to main content link (WCAG 2.4.1 - bypass blocks)
 .skip-to-main {
   position: absolute;
+  top: -9999px;
   left: -9999px;
-  top: auto;
-  z-index: 999;
+  z-index: 9999; // Above navbar (1030) and dropdowns (1050)
   overflow: hidden;
+  background-color: var(--phs-color-primary);
+  color: var(--phs-color-status-primary-fg);
+  text-decoration: none;
+  border-radius: 4px;
+  padding: 0.5rem 1rem;
+  white-space: nowrap;
+  outline: 3px solid var(--phs-color-status-primary-fg);
+  outline-offset: 2px;
 
-  &:focus {
-    position: static;
-    width: auto;
-    height: auto;
+  &:focus,
+  &:focus-visible {
+    position: fixed; // Overlays the fixed navbar
+    top: 8px;
     left: 50%;
     transform: translateX(-50%);
-    top: 1rem;
-    padding: 0.5rem 1rem;
-    background-color: var(--phs-color-primary);
-    color: var(--phs-color-status-primary-fg);
-    text-decoration: none;
-    border-radius: 4px;
+    overflow: visible;
   }
 }
 

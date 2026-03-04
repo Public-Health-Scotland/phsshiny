@@ -30,6 +30,13 @@
   // Flag to suppress hash updates during programmatic navigation
   var suppressHashUpdate = false;
 
+  // Flag to suppress focus movement for the initial URL hash restore.
+  // Set to true before navigateToHash() is called on page load so that
+  // phs-navbar.js does not move focus to the H1 before the user has interacted.
+  // Exposed on window so phs-navbar.js can read and reset it.
+  // Back/forward button navigation does NOT set this flag — it is user-initiated.
+  window.__phsSuppressFocusMove = false;
+
   // =========================================================================
   // Hash parsing and building
   // =========================================================================
@@ -132,6 +139,10 @@
         setHashForPage(event.value);
         updateSkipLink(event.value);
         updateHeaderForPage(event.value);
+        // Focus management is handled in phs-navbar.js, triggered from the click
+        // listener and shown.bs.tab listener — not here. Calling it on every
+        // shiny:inputchanged would move focus on the initial binding event and on
+        // URL hash restore, both of which are not user-initiated navigation.
       }
     });
   }
@@ -150,8 +161,12 @@
     updateSkipLink(defaultTab);
     updateHeaderForPage(defaultTab);
 
-    // If the URL already has a hash, navigate to that page
+    // If the URL already has a hash, navigate to that page.
+    // Suppress focus movement for this initial hash restore — it is a URL
+    // state restoration, not a user navigation. phs-navbar.js reads and
+    // resets window.__phsSuppressFocusMove inside moveFocusToActivePage().
     if (parseHash()) {
+      window.__phsSuppressFocusMove = true;
       setTimeout(function () {
         navigateToHash();
       }, 100);

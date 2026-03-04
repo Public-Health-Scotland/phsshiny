@@ -311,6 +311,55 @@ body {
   }
 }
 
+// Forced colors / Windows High Contrast Mode (WCAG 1.4.3 Contrast Minimum)
+// CSS custom properties and SCSS-compiled colors are ignored in forced-colors mode.
+// Restore focus rings and borders using system color keywords.
+@media (forced-colors: active) {
+  *:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .skip-to-main {
+    background-color: ButtonFace;
+    color: ButtonText;
+    border: 2px solid ButtonText;
+
+    &:focus,
+    &:focus-visible {
+      outline: 3px solid Highlight;
+    }
+  }
+
+  .navbar-nav .nav-link {
+    color: ButtonText;
+    forced-color-adjust: auto;
+
+    &.active {
+      border-bottom-color: Highlight;
+      color: Highlight;
+    }
+  }
+
+  .phs-theme-mode-selector [role="option"] {
+    border: 2px solid ButtonText;
+    color: ButtonText;
+    background-color: ButtonFace;
+
+    &:hover,
+    &:focus-visible {
+      border-color: Highlight;
+      color: Highlight;
+    }
+  }
+
+  .phs-theme-mode-selector [role="option"][aria-selected="true"] {
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+}
+
 // ===========================================================================
 // ADDITIONAL STYLES - Additional branded elements
 // ===========================================================================

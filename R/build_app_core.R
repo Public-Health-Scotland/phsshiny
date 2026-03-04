@@ -294,6 +294,13 @@ build_app_core <- function(title, subtitle = NULL,
     )
   }
 
+  # Skip link
+  skip_link <- htmltools::tags$a(
+    href = "#main-content",
+    class = "skip-to-main",
+    "Skip to main content"
+  )
+
   # Build page_navbar arguments
   navbar_args <- list(
     title = navbar_brand,
@@ -303,11 +310,6 @@ build_app_core <- function(title, subtitle = NULL,
     fillable = FALSE,
     lang = "en",
     header = htmltools::tagList(
-      htmltools::tags$a(
-        href = "#main-content",
-        class = "skip-to-main visually-hidden-focusable",
-        "Skip to main content"
-      ),
       banner_ui,     # Optional banner: directly below navbar, above header
       app_header_ui  # Persistent app header
     ),
@@ -319,6 +321,11 @@ build_app_core <- function(title, subtitle = NULL,
     bslib::page_navbar,
     c(navbar_args, nav_items)
   )
+
+  # Skip link must be prepended to <body> BEFORE the <nav> so it is the first
+  # focusable element in tab order (WCAG 2.4.1 Bypass Blocks, Level A).
+  # Inserting before .navbar (the first element inside body) is reliable.
+  ui <- htmltools::tagQuery(ui)$find(".navbar")$before(skip_link)$allTags()
 
   # Attach dependencies
   deps <- list(

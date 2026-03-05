@@ -45,7 +45,7 @@ body {
   border-bottom: 1px solid var(--phs-color-navbar-border);
 
   // Container inside navbar - constrain max width and use flexbox for alignment
-  .navbar > .container-fluid {
+  .container-fluid {
     max-width: $phs-max-width; // 1200px
     width: 100%;
     height: 100%;

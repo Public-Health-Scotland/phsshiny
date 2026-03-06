@@ -63,29 +63,37 @@
   }
 
   /**
-   * Prevent dropdowns from auto-opening when navigating to pages inside them.
-   * bslib adds .show class directly (doesn't fire Bootstrap events), so we need
-   * to watch the DOM for class changes using MutationObserver.
+   * Prevent dropdowns from auto-opening when bslib programmatically adds .show
+   * to a dropdown-menu during tab activation (e.g. when the router navigates to
+   * a page inside a nav_menu, or on page load with a hash pointing to such a page).
+   *
+   * Strategy: track which toggle the user explicitly clicked. Only that toggle's
+   * dropdown is permitted to open. The flag is cleared in a setTimeout macrotask
+   * inside the MutationObserver's allowed branch — macrotasks run after all pending
+   * microtasks (including MutationObserver), so the flag is never cleared before
+   * the observer validates the mutation. Any further .show additions after that
+   * point are programmatic (bslib re-adding for an "active child" indicator) and
+   * are blocked.
+   *
+   * Programmatic closes use direct classList manipulation only. Calling
+   * Bootstrap.Dropdown.hide() fires hide.bs.dropdown / hidden.bs.dropdown, which
+   * can interleave with an in-progress tab switch and cause routing instability.
    */
   function preventAutoOpenDropdowns(navbar) {
     var userClickedToggle = null;
-    var clickTimestamp = 0;
 
-    // Track user-initiated dropdown opens (mouse, keyboard, touch)
+    // Record which toggle element the user just activated (mouse, keyboard, touch).
     function markUserInteraction(toggle) {
       if (toggle && toggle.closest('.navbar')) {
         userClickedToggle = toggle;
-        clickTimestamp = Date.now();
       }
     }
 
-    // Track mouse clicks
     document.addEventListener('mousedown', function(e) {
       var toggle = e.target.closest('.dropdown-toggle');
       if (toggle) markUserInteraction(toggle);
     }, true);
 
-    // Track keyboard navigation (Enter and Space keys)
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Enter' || e.key === ' ') {
         var toggle = e.target.closest('.dropdown-toggle');
@@ -93,98 +101,72 @@
       }
     }, true);
 
-    // Track touch events for mobile
     document.addEventListener('touchstart', function(e) {
       var toggle = e.target.closest('.dropdown-toggle');
       if (toggle) markUserInteraction(toggle);
     }, true);
 
-    // Watch for .show class being added to dropdown menus using MutationObserver
+    // Watch for .show class being added to dropdown menus using MutationObserver.
     var observer = new MutationObserver(function(mutations) {
       mutations.forEach(function(mutation) {
         if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
           var element = mutation.target;
 
-          // Check if this is a dropdown menu that just got .show class
-          if (element.classList.contains('dropdown-menu') &&
-              element.classList.contains('show') &&
-              element.closest('.navbar')) {
+          if (!element.classList.contains('dropdown-menu') ||
+              !element.classList.contains('show') ||
+              !element.closest('.navbar')) return;
 
-            // Find the toggle for this dropdown
-            var dropdown = element.closest('.dropdown');
-            var toggle = dropdown ? dropdown.querySelector('.dropdown-toggle') : null;
+          var dropdown = element.closest('.dropdown');
+          var toggle = dropdown ? dropdown.querySelector('.dropdown-toggle') : null;
 
-            // Check if user interacted with this specific toggle recently (within 500ms)
-            // Increased from 200ms to give more time for click events to propagate
-            var isRecentUserClick = toggle === userClickedToggle &&
-                                   (Date.now() - clickTimestamp) < 500;
-
-            // Also check if dropdown is in desktop mode (not collapsed mobile navbar)
-            // In desktop mode, dropdowns should be allowed to open
-            var isDesktopMode = !isMobileView();
-
-            if (!isRecentUserClick && !isDesktopMode) {
-              // Auto-opened dropdown in mobile collapsed navbar - close it immediately
-              element.classList.remove('show');
-              if (dropdown) {
-                dropdown.classList.remove('show');
-              }
-
-              // Also close via Bootstrap API if instance exists
-              if (toggle && typeof bootstrap !== 'undefined' && bootstrap.Dropdown) {
-                var bsDropdown = bootstrap.Dropdown.getInstance(toggle);
-                if (bsDropdown) {
-                  bsDropdown.hide();
-                }
-              }
-            } else {
-              // User-initiated dropdown OR desktop mode - allow it to stay open
-              setTimeout(function() {
-                userClickedToggle = null;
-              }, 250);
-            }
+          if (toggle !== userClickedToggle) {
+            // Programmatic open — remove .show via direct class manipulation.
+            // Do NOT call Bootstrap.Dropdown.hide() here: that fires
+            // hide.bs.dropdown and hidden.bs.dropdown, which can interfere with
+            // an ongoing tab switch (routing instability).
+            element.classList.remove('show');
+            if (dropdown) dropdown.classList.remove('show');
+          } else {
+            // User-initiated open — allow. Reset the flag in a setTimeout
+            // macrotask so it fires AFTER this MutationObserver callback (a
+            // microtask) completes.
+            //
+            // Why not shown.bs.dropdown? Bootstrap dispatches that event
+            // synchronously (dispatchEvent) as part of its open sequence, so
+            // it runs BEFORE MutationObserver microtasks. Resetting
+            // userClickedToggle there clears the flag before this callback
+            // runs — the observer then sees toggle !== null and removes .show,
+            // making the dropdown appear completely unresponsive.
+            //
+            // setTimeout(fn, 0) is a macrotask; macrotasks always run after
+            // all pending microtasks, guaranteeing the flag is cleared only
+            // after the observer has finished processing this mutation.
+            setTimeout(function() {
+              userClickedToggle = null;
+            }, 0);
           }
         } else if (mutation.type === 'childList') {
-          // New nodes added - check if any are dropdown menus and observe them
+          // Observe any dropdown menus added to the DOM dynamically.
           mutation.addedNodes.forEach(function(node) {
-            if (node.nodeType === 1) { // Element node
-              // Check if the node itself is a dropdown menu
-              if (node.classList && node.classList.contains('dropdown-menu')) {
-                observer.observe(node, {
-                  attributes: true,
-                  attributeFilter: ['class']
-                });
-              }
-              // Check if the node contains dropdown menus
-              if (node.querySelectorAll) {
-                var newMenus = node.querySelectorAll('.dropdown-menu');
-                newMenus.forEach(function(menu) {
-                  observer.observe(menu, {
-                    attributes: true,
-                    attributeFilter: ['class']
-                  });
-                });
-              }
+            if (node.nodeType !== 1) return;
+            if (node.classList && node.classList.contains('dropdown-menu')) {
+              observer.observe(node, { attributes: true, attributeFilter: ['class'] });
+            }
+            if (node.querySelectorAll) {
+              node.querySelectorAll('.dropdown-menu').forEach(function(menu) {
+                observer.observe(menu, { attributes: true, attributeFilter: ['class'] });
+              });
             }
           });
         }
       });
     });
 
-    // Observe all existing dropdown menus
-    var dropdownMenus = navbar.querySelectorAll('.dropdown-menu');
-    dropdownMenus.forEach(function(menu) {
-      observer.observe(menu, {
-        attributes: true,
-        attributeFilter: ['class']
-      });
+    navbar.querySelectorAll('.dropdown-menu').forEach(function(menu) {
+      observer.observe(menu, { attributes: true, attributeFilter: ['class'] });
     });
 
-    // Also observe the navbar for new dropdowns being added (handles dynamic content)
-    observer.observe(navbar, {
-      childList: true,
-      subtree: true
-    });
+    observer.observe(navbar, { childList: true, subtree: true });
   }
 
   function updateCollapsePosition() {
@@ -293,6 +275,66 @@
       pane.removeAttribute('aria-labelledby');
     });
 
+    // Fix dropdown menu items that bslib renders with role="tab".
+    // nav_panel() items inside nav_menu() are Bootstrap tab-switchers, so bslib
+    // marks them role="tab". The role is wrong for a nav dropdown menu item.
+    // tabindex="-1" is intentionally left in place (correct ARIA menu pattern).
+    navUl.querySelectorAll(
+      '.dropdown-menu .dropdown-item[role="tab"]'
+    ).forEach(function(item) {
+      item.removeAttribute('role');
+      item.removeAttribute('aria-selected');
+    });
+
+    // Remove role="presentation" from top-level nav <li> items.
+    // bslib generates <li role="presentation"> as part of the tablist pattern
+    // (tablist → li[role="presentation"] → a[role="tab"]). We've removed
+    // role="tablist" from the <ul> and role="tab" from the links, but the
+    // role="presentation" on the <li> items was left in place.
+    // Without the tablist context, ARIA "flattens" the content of a presentational
+    // <li> into its parent list. This causes any nested <ul class="dropdown-menu">
+    // to be adopted by the outer nav list when it becomes visible — screen readers
+    // then announce "+1 item" in the outer nav each time a dropdown opens.
+    navUl.querySelectorAll(':scope > li').forEach(function(li) {
+      li.removeAttribute('role');
+    });
+
+    // Add aria-label to each dropdown menu so screen readers identify which
+    // submenu has been entered. Without it, NVDA/JAWS announce only
+    // "level 2, list X items" with no indication of which dropdown.
+    navUl.querySelectorAll('.dropdown').forEach(function(dropdown) {
+      var toggle = dropdown.querySelector('.dropdown-toggle');
+      var menu = dropdown.querySelector('.dropdown-menu');
+      if (toggle && menu && !menu.getAttribute('aria-label')) {
+        menu.setAttribute('aria-label', toggle.textContent.trim());
+      }
+    });
+
+    // Mark the <li> that bslib's nav_item() wraps around .phs-theme-mode-selector
+    // as role="none" (presentational). bslib adds the <li class="nav-item"> wrapper,
+    // which some screen readers count as a separate list item — giving 11 instead of
+    // 10 in the More menu. role="none" makes the <li> transparent to ARIA counting;
+    // the toggle button itself is the meaningful interactive item.
+    navUl.querySelectorAll(
+      '.dropdown-menu .phs-theme-mode-selector'
+    ).forEach(function(sel) {
+      var li = sel.parentElement;
+      if (li && li.tagName === 'LI') {
+        li.setAttribute('role', 'none');
+      }
+    });
+
+    // Hide decorative <hr> dividers in dropdown menus from the accessibility tree.
+    // bslib renders nav_item(tags$hr()) as <li class="bslib-nav-item"><hr></li>
+    // with no ARIA attributes. Screen readers count them as list items, inflating
+    // the announced count in the More menu (expected 8, announced as 9–10 because
+    // two <hr> dividers are counted: theme + HR + 2 about + HR + 5 compliance = 10).
+    navUl.querySelectorAll('.dropdown-menu > li').forEach(function(li) {
+      if (li.children.length === 1 && li.children[0].tagName === 'HR') {
+        li.setAttribute('aria-hidden', 'true');
+      }
+    });
+
     // Permanently guard against post-init re-application of tablist attributes.
     //
     // Shiny's bslib binding or Bootstrap's Tab plugin may re-apply role="tab" and
@@ -302,11 +344,28 @@
     var attrObserver = new MutationObserver(function(mutations) {
       mutations.forEach(function(mutation) {
         var el = mutation.target;
+        // Top-level nav links: restore tabindex to 0 if Bootstrap reverts it
         if (mutation.attributeName === 'tabindex' && el.getAttribute('tabindex') === '-1') {
           el.setAttribute('tabindex', '0');
         }
+        // All observed elements: strip role="tab" if re-applied
         if (mutation.attributeName === 'role' && el.getAttribute('role') === 'tab') {
           el.removeAttribute('role');
+        }
+        // Top-level nav <li>: strip role="presentation" if bslib re-applies it.
+        // The tablist-pattern role is invalid without a role="tablist" parent;
+        // its presence causes AT to flatten child dropdown menus into the outer
+        // nav list, inflating the announced item count when a dropdown opens.
+        if (mutation.attributeName === 'role' &&
+            el.tagName === 'LI' &&
+            el.parentElement === navUl &&
+            el.getAttribute('role') === 'presentation') {
+          el.removeAttribute('role');
+        }
+        // Dropdown items: strip aria-selected if re-applied (only valid on
+        // role="tab" or role="option", both of which we have removed)
+        if (mutation.attributeName === 'aria-selected' && el.matches('.dropdown-item')) {
+          el.removeAttribute('aria-selected');
         }
       });
     });
@@ -315,6 +374,54 @@
     });
     // Also guard the nav ul itself against role="tablist" being re-added
     attrObserver.observe(navUl, { attributes: true, attributeFilter: ['role'] });
+
+    // Guard top-level <li> items against role="presentation" being re-applied
+    navUl.querySelectorAll(':scope > li').forEach(function(li) {
+      attrObserver.observe(li, { attributes: true, attributeFilter: ['role'] });
+    });
+
+    // Guard dropdown items against bslib re-applying role="tab" after navigation.
+    // The attrObserver callback only strips 'role' when it equals "tab" on
+    // top-level links, but dropdown items need the same protection.
+    navUl.querySelectorAll('.dropdown-menu .dropdown-item').forEach(function(item) {
+      attrObserver.observe(item, {
+        attributes: true,
+        attributeFilter: ['role', 'aria-selected']
+      });
+    });
+
+    /**
+     * Sync the .active class on dropdown toggles after every tab navigation.
+     *
+     * Shiny's tabset binding handles user-click tab switches by manipulating CSS
+     * classes directly, bypassing Bootstrap's Tab plugin. This means Bootstrap
+     * never adds .active to the parent dropdown toggle when a child page becomes
+     * active. This helper both adds and removes .active as appropriate:
+     *
+     * - If the newly active link is inside a dropdown, that dropdown's toggle
+     *   gains .active (the .nav-link.active SCSS rule provides the visual
+     *   highlight — .dropdown-toggle also has class nav-link, so the rule
+     *   matches without any CSS change).
+     * - All other dropdown toggles have .active removed.
+     *
+     * Called after every tab switch (user-click via the navUl click listener
+     * and server-initiated via the shown.bs.tab listener).
+     */
+    function syncDropdownToggleActive(activeLink) {
+      var isInsideDropdown = !!(activeLink && activeLink.closest('.dropdown-menu'));
+      navUl.querySelectorAll('.dropdown').forEach(function(dropdown) {
+        var toggle = dropdown.querySelector('.dropdown-toggle');
+        if (!toggle) return;
+        if (isInsideDropdown && dropdown.contains(activeLink)) {
+          // Active page is a child of this dropdown — highlight the toggle.
+          toggle.classList.add('active');
+          dropdown.classList.add('active');
+        } else {
+          toggle.classList.remove('active');
+          dropdown.classList.remove('active');
+        }
+      });
+    }
 
     // Update aria-current on user-initiated navigation (direct click).
     //
@@ -332,6 +439,7 @@
           l.removeAttribute('aria-current');
         });
         link.setAttribute('aria-current', 'page');
+        syncDropdownToggleActive(link);
       }, 0);
       // Move focus to the new page's H1 (WCAG 2.4.3).
       // requestAnimationFrame inside moveFocusToActivePage() waits for the tab
@@ -348,15 +456,27 @@
       setTimeout(function() {
         // Re-run full cleanup in case Shiny's binding re-applied role/tabindex
         navUl.removeAttribute('role');
+        // Re-remove role="presentation" from <li> items in case bslib re-applies it
+        navUl.querySelectorAll(':scope > li').forEach(function(li) {
+          li.removeAttribute('role');
+        });
         navUl.querySelectorAll(':scope > li > a.nav-link').forEach(function(link) {
           link.removeAttribute('role');
           link.removeAttribute('aria-selected');
           link.setAttribute('tabindex', '0');
         });
+        // Also re-clean dropdown items in case bslib re-applied role="tab"
+        navUl.querySelectorAll(
+          '.dropdown-menu .dropdown-item[role="tab"]'
+        ).forEach(function(item) {
+          item.removeAttribute('role');
+          item.removeAttribute('aria-selected');
+        });
         navUl.querySelectorAll('a[aria-current]').forEach(function(l) {
           l.removeAttribute('aria-current');
         });
         if (newLink) newLink.setAttribute('aria-current', 'page');
+        syncDropdownToggleActive(newLink);
         // Move focus to the new page's H1 for server-initiated navigation
         // (back/forward button, bslib nav_select() calls). The suppressFocusMove
         // flag prevents this from firing during the initial URL hash restore.
@@ -417,15 +537,18 @@
       }
     });
 
-    // Close on nav link click (but NOT dropdown toggles)
+    // Close on nav link click (but NOT dropdown toggles or theme selector buttons).
+    // Theme selector buttons are .dropdown-item elements but should not close the
+    // navbar — the user needs the navbar open to interact with the theme sub-panel.
     collapse.addEventListener('click', function(e) {
       // Close if clicking:
       // 1. A nav-link that is NOT a dropdown toggle
-      // 2. A dropdown-item (menu item within dropdown)
+      // 2. A dropdown-item that is NOT inside the theme mode selector
       if ((e.target.matches('.nav-link') &&
            !e.target.matches('.dropdown-toggle') &&
            !e.target.closest('.dropdown-toggle')) ||
-          e.target.matches('.dropdown-item')) {
+          (e.target.matches('.dropdown-item') &&
+           !e.target.closest('.phs-theme-mode-selector'))) {
         closeNavbar();
       }
     });

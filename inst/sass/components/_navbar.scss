@@ -79,7 +79,7 @@ body {
     margin: map-get($phs-spacing-scale, 8); // 32px
     transition: all 0.3s ease-in-out;
   }
-  
+
   // Shrunk navbar height
   &.shrunk {
     height: $navbar-height-scrolled;
@@ -281,8 +281,23 @@ body {
   }
 }
 
+// Theme mode selector — toggle button + collapsible options panel.
+//
+// Structure:
+//   .phs-theme-mode-selector
+//     button.dropdown-item[data-phs-theme-toggle]   ← toggle (shows "Theme  Light")
+//     div.phs-theme-options.d-none[role="group"]     ← panel (hidden by default)
+//       button.dropdown-item.ps-4[role="menuitemradio"]  ← Light / Dark / Auto
+//
+// JS (phs-theme-mode.js) manages:
+//   - aria-expanded on the toggle button
+//   - d-none on the options panel
+//   - aria-checked on each option button
+//   - .phs-theme-current-label text content
+
+// Kept for any legacy reference; no longer used in new HTML.
 .phs-theme-mode-label {
-  text-align: center;
+  display: block;
   padding: 0.5rem 1.5rem 0.25rem;
   font-weight: 600;
   font-size: 0.75rem;
@@ -291,7 +306,38 @@ body {
   letter-spacing: 0.05em;
 }
 
+// Selector wrapper — inherits dropdown-menu layout automatically.
 .phs-theme-mode-selector {
-  display: flex;
-  justify-content: center;
+  // intentionally unstyled
+}
+
+// Secondary label inside the toggle button showing the current mode (e.g. "Light").
+// JS updates textContent on every mode change via syncThemeCurrentLabel().
+.phs-theme-current-label {
+  font-size: 0.8125rem;
+  color: var(--phs-color-text-muted);
+}
+
+// Options sub-panel: left-border indent cue to visually group with toggle.
+.phs-theme-options {
+  border-left: 2px solid var(--phs-color-border);
+  margin-left: 1.5rem;
+  margin-right: 1rem;
+}
+
+// Visual active state for the currently selected theme option.
+// Mirrors the active page-link style: PHS purple background with white text.
+// aria-checked="true" is managed by syncThemeButtons() in phs-theme-mode.js.
+// CSS custom properties automatically adapt in dark mode (phs-theme-modes.scss
+// redefines --phs-color-primary and --phs-color-primary-dark for dark themes).
+.dropdown-item[role="menuitemradio"][aria-checked="true"] {
+  background-color: var(--phs-color-primary);
+  color: white;
+  font-weight: 600;
+
+  &:hover,
+  &:focus {
+    background-color: var(--phs-color-primary-dark);
+    color: white;
+  }
 }

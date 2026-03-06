@@ -25,6 +25,30 @@ ward_data <- data.frame(
   check.names = FALSE
 )
 
+kpi_data <- data.frame(
+  title = c("Total Admissions", "Bed Days", "Average Stay", "Occupancy Rate"),
+  value = c("13,100", "99,000", "4.9 days", "86%"),
+  trend = c("+2.3%", "+3.1%", "-0.2 days", "+1%"),
+  trend_direction = c("up", "up", "down", "up"),
+  icon = c("activity", "hospital", "clock", "bar-chart"),
+  theme = c("primary", "info", "success", "warning"),
+  check.names = FALSE
+)
+
+# phs_kpi_list <- lapply(seq_len(nrow(kpi_data)), function(i) {
+#   do.call(phs_kpi, as.list(kpi_data[i, ]))
+# })
+
+phs_kpi_list <- mapply(
+  FUN = phs_kpi,
+  title = kpi_data$title,
+  value = kpi_data$value,
+  trend = kpi_data$trend,
+  trend_direction = kpi_data$trend_direction,
+  icon  = kpi_data$icon,
+  theme = kpi_data$theme,
+  SIMPLIFY = FALSE
+)
 
 # -- Build the app -------------------------------------------------------------
 
@@ -33,25 +57,10 @@ app <- phs_publication(
   subtitle = "Annual publication, 2024",
 
   home_page = phs_home_page(
-    phs_section("Key Findings", layout = "columns", columns = 4,
-      phs_kpi("Total Admissions", "13,100",
-        trend = "+2.3%", trend_direction = "up",
-        icon = "activity", theme = "primary"
-      ),
-      phs_kpi("Bed Days", "99,000",
-        trend = "+3.1%", trend_direction = "up",
-        icon = "hospital", theme = "info"
-      ),
-      phs_kpi("Average Stay", "4.9 days",
-        trend = "-0.2 days", trend_direction = "down",
-        icon = "clock", theme = "success"
-      ),
-      phs_kpi("Occupancy Rate", "86%",
-        trend = "+1%", trend_direction = "up",
-        icon = "bar-chart", theme = "warning"
-      )
-    ),
-    phs_section("Overview",
+    # rlang::exec(phs_section, title = "Key Findings", !!!phs_kpi_list),
+    phs_section(title = "Key Findings", layout = "columns", columns = nrow(kpi_data), 
+                phs_kpi_list[[1]], phs_kpi_list[[2]], phs_kpi_list[[3]], phs_kpi_list[[4]]),
+    phs_section(title = "Overview",
       phs_text(paste(
         "Hospital activity in Scotland has continued to recover following",
         "the disruption caused by the COVID-19 pandemic. Total admissions in",
@@ -68,7 +77,7 @@ app <- phs_publication(
 
     # Page 1: Trends
     phs_page("Trends", icon = "graph-up",
-      phs_section("Admissions Over Time",
+      phs_section(title ="Admissions Over Time",
         phs_chart(
           function () {
             ggplot(trend_data, aes(x = Year, y = Admissions)) +
@@ -93,7 +102,7 @@ app <- phs_publication(
           )
         )
       ),
-      phs_section("Commentary",
+      phs_section(title="Commentary",
         phs_text(paste(
           "Admissions dipped sharply in 2020 due to the COVID-19 pandemic,",
           "reaching a low of 10,200. Recovery has been steady since 2021,",
@@ -104,7 +113,7 @@ app <- phs_publication(
 
     # Page 2: Data Tables
     phs_page("Data", icon = "table",
-      phs_section("Trend Data",
+      phs_section(title="Trend Data",
         phs_table(
           trend_data,
           caption = "Table 1: Hospital admissions and bed days, 2018-2024",
@@ -115,7 +124,7 @@ app <- phs_publication(
           )
         )
       ),
-      phs_section("Ward Data",
+      phs_section(title="Ward Data",
         phs_table(
           ward_data,
           caption = "Table 2: Activity by ward type, 2024",
@@ -146,4 +155,4 @@ app <- phs_publication(
   )
 )
 
-shiny::runApp(app)
+# shiny::runApp(app)

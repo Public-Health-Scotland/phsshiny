@@ -99,18 +99,12 @@ build_app_core <- function(title, subtitle = NULL,
   about_page_index <- length(content_pages)
 
   # Section 1: Theme mode selector (FIRST)
+  # The selector includes its own label span (aria-labelledby) — no separate
+  # label nav_item needed. One nav_item avoids the double-announcement that
+  # occurred when the label and selector were in separate <li> elements.
   if (theme_mode) {
     more_items <- c(more_items, list(
-      # Label
-      bslib::nav_item(
-        htmltools::tags$div(
-          class = "phs-theme-mode-label",
-          "Select theme:"
-        )
-      ),
-      # Selector
       bslib::nav_item(phs_theme_mode_selector()),
-      # Separator
       bslib::nav_item(htmltools::tags$hr())
     ))
   }

@@ -30,6 +30,13 @@
   // Flag to suppress hash updates during programmatic navigation
   var suppressHashUpdate = false;
 
+  // The home tab always uses a clean URL (no hash fragment).
+  // Matches PAGE_ID_HOME = "home" in R/route_constants.R.
+  // Using a constant avoids relying on defaultTab, which is captured at
+  // shiny:connected and may be null if bslib's tabset binding has not yet
+  // run its first DOM mutation.
+  var HOME_TAB_ID = "home";
+
   // Flag to suppress focus movement for the initial URL hash restore.
   // Set to true before navigateToHash() is called on page load so that
   // phs-navbar.js does not move focus to the H1 before the user has interacted.
@@ -65,8 +72,8 @@
     if (!pageId || suppressHashUpdate) return;
 
     var newUrl;
-    if (pageId === defaultTab) {
-      // Default tab: clean URL
+    if (pageId === HOME_TAB_ID) {
+      // Home tab: clean URL (no hash fragment)
       newUrl = window.location.pathname;
     } else {
       newUrl = window.location.pathname + "#" + pageId;
@@ -147,6 +154,22 @@
     });
   }
 
+  /**
+   * Update the URL hash immediately when the user clicks a nav link.
+   *
+   * Belt-and-suspenders alongside observeNavChanges(): fires synchronously on
+   * click without going through Shiny's async event system. The second call
+   * from shiny:inputchanged is a no-op (URL is already correct).
+   */
+  function observeNavClicks() {
+    document.addEventListener("click", function (e) {
+      var link = e.target.closest("#" + NAV_ID + " a[data-value]");
+      // Dropdown toggles open the menu — they do not navigate to a page.
+      if (!link || link.matches(".dropdown-toggle")) return;
+      setHashForPage(link.getAttribute("data-value"));
+    });
+  }
+
   // Handle browser back / forward buttons
   window.addEventListener("popstate", function () {
     navigateToHash();
@@ -156,6 +179,7 @@
   $(document).on("shiny:connected", function () {
     defaultTab = getActiveTab();
     observeNavChanges();
+    observeNavClicks();
 
     // Set initial skip link and header state for the active page
     updateSkipLink(defaultTab);

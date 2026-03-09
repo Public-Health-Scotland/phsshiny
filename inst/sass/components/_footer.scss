@@ -22,7 +22,7 @@
   gap: map-get($phs-spacing-scale, 6);  // 24px
   padding: map-get($phs-spacing-scale, 4) 0;  // 16px top/bottom
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     flex-direction: column;
     align-items: center;
     text-align: center;
@@ -71,7 +71,7 @@
     gap: map-get($phs-spacing-scale, 6);  // 24px
     flex-wrap: wrap;
 
-    @include media-breakpoint-down(md) {
+    @include media-breakpoint-down(lg) {
       justify-content: center;
       gap: map-get($phs-spacing-scale, 4);  // 16px
     }

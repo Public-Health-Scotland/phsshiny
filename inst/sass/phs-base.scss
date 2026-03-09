@@ -341,7 +341,7 @@ body {
     }
   }
 
-  .phs-theme-mode-selector [role="option"] {
+  .phs-theme-mode-selector [role="menuitemradio"] {
     border: 2px solid ButtonText;
     color: ButtonText;
     background-color: ButtonFace;
@@ -353,7 +353,7 @@ body {
     }
   }
 
-  .phs-theme-mode-selector [role="option"][aria-selected="true"] {
+  .phs-theme-mode-selector [role="menuitemradio"][aria-checked="true"] {
     background-color: Highlight;
     color: HighlightText;
     border-color: Highlight;

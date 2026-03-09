@@ -76,7 +76,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
       # "circle half Theme Light" — concatenating icon title + text children).
       # JS updates this via syncThemeCurrentLabel() on every mode change.
       `aria-label` = "Theme mode selection control, currently Light",
-      `aria-haspopup` = "true",   # signals that activation reveals a popup panel
+      `aria-haspopup` = "menu",
       `aria-expanded` = "false",
       `aria-controls` = options_id,
       `data-phs-theme-toggle` = id,
@@ -96,7 +96,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
     htmltools::tags$div(
       id = options_id,
       class = "phs-theme-options d-none",
-      role = "group",
+      role = "menu",
       `aria-label` = "Select theme",
       # Light
       htmltools::tags$button(

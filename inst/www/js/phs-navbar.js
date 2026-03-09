@@ -241,24 +241,51 @@
  * intact so visual pane switching and server-side input tracking work as
  * before.
  */
-  function initAccessibleNavbar() {
-    var navUl = document.getElementById('phs-nav');
-    if (!navUl) return;
-
-    // Remove tablist role — the <nav> element is already the navigation landmark; 
-    // the <ul> needs no additional ARIA role.
+  /**
+   * Strip bslib's tablist ARIA attributes from the navbar.
+   *
+   * Called both during initial setup (initAccessibleNavbar) and after every
+   * tab switch (shown.bs.tab) to undo any re-application by Shiny's bslib
+   * binding or Bootstrap's Tab plugin.
+   *
+   * Separating this from initAccessibleNavbar avoids duplicating the cleanup
+   * logic in the shown.bs.tab handler. The MutationObserver (set up once in
+   * initAccessibleNavbar) provides reactive guards between events; this
+   * function provides the bulk cleanup.
+   */
+  function cleanupAriaAttributes(navUl) {
+    // Remove tablist role from the <ul>
     navUl.removeAttribute('role');
 
-    // Fix every top-level nav link (pages and dropdown toggles):
-    // - Remove role="tab" (Bootstrap tab.js only manages tabindex on [role="tab"]
-    //   elements; removing it makes our tabindex="0" below permanent)
-    // - Remove aria-selected (only valid on role="tab" or role="option")
-    // - Set tabindex="0" so all items are reachable by tab, not just the active one
+    // Remove role="presentation" from top-level <li> items
+    navUl.querySelectorAll(':scope > li').forEach(function(li) {
+      li.removeAttribute('role');
+    });
+
+    // Fix top-level nav links: remove tab semantics, ensure Tab-key reachable
     navUl.querySelectorAll(':scope > li > a.nav-link').forEach(function(link) {
       link.removeAttribute('role');
       link.removeAttribute('aria-selected');
       link.setAttribute('tabindex', '0');
     });
+
+    // Fix dropdown items that bslib marks with role="tab"
+    navUl.querySelectorAll(
+      '.dropdown-menu .dropdown-item[role="tab"]'
+    ).forEach(function(item) {
+      item.removeAttribute('role');
+      item.removeAttribute('aria-selected');
+    });
+  }
+
+  function initAccessibleNavbar() {
+    var navUl = document.getElementById('phs-nav');
+    if (!navUl) return;
+
+    // ── Repeatable cleanup (also called after every tab switch) ──────────
+    cleanupAriaAttributes(navUl);
+
+    // ── One-time setup (only needed at init, not after tab switches) ─────
 
     // Mark the currently active link with aria-current="page".
     // This replaces aria-selected as the correct indicator for navigation.
@@ -273,30 +300,6 @@
     document.querySelectorAll('.tab-pane').forEach(function(pane) {
       pane.removeAttribute('role');
       pane.removeAttribute('aria-labelledby');
-    });
-
-    // Fix dropdown menu items that bslib renders with role="tab".
-    // nav_panel() items inside nav_menu() are Bootstrap tab-switchers, so bslib
-    // marks them role="tab". The role is wrong for a nav dropdown menu item.
-    // tabindex="-1" is intentionally left in place (correct ARIA menu pattern).
-    navUl.querySelectorAll(
-      '.dropdown-menu .dropdown-item[role="tab"]'
-    ).forEach(function(item) {
-      item.removeAttribute('role');
-      item.removeAttribute('aria-selected');
-    });
-
-    // Remove role="presentation" from top-level nav <li> items.
-    // bslib generates <li role="presentation"> as part of the tablist pattern
-    // (tablist → li[role="presentation"] → a[role="tab"]). We've removed
-    // role="tablist" from the <ul> and role="tab" from the links, but the
-    // role="presentation" on the <li> items was left in place.
-    // Without the tablist context, ARIA "flattens" the content of a presentational
-    // <li> into its parent list. This causes any nested <ul class="dropdown-menu">
-    // to be adopted by the outer nav list when it becomes visible — screen readers
-    // then announce "+1 item" in the outer nav each time a dropdown opens.
-    navUl.querySelectorAll(':scope > li').forEach(function(li) {
-      li.removeAttribute('role');
     });
 
     // Add aria-label to each dropdown menu so screen readers identify which
@@ -335,6 +338,7 @@
       }
     });
 
+    // ── Reactive guard: MutationObserver ─────────────────────────────────
     // Permanently guard against post-init re-application of tablist attributes.
     //
     // Shiny's bslib binding or Bootstrap's Tab plugin may re-apply role="tab" and
@@ -381,14 +385,14 @@
     });
 
     // Guard dropdown items against bslib re-applying role="tab" after navigation.
-    // The attrObserver callback only strips 'role' when it equals "tab" on
-    // top-level links, but dropdown items need the same protection.
     navUl.querySelectorAll('.dropdown-menu .dropdown-item').forEach(function(item) {
       attrObserver.observe(item, {
         attributes: true,
         attributeFilter: ['role', 'aria-selected']
       });
     });
+
+    // ── Navigation event listeners ───────────────────────────────────────
 
     /**
      * Sync the .active class on dropdown toggles after every tab navigation.
@@ -454,24 +458,8 @@
     navUl.addEventListener('shown.bs.tab', function(e) {
       var newLink = e.target;
       setTimeout(function() {
-        // Re-run full cleanup in case Shiny's binding re-applied role/tabindex
-        navUl.removeAttribute('role');
-        // Re-remove role="presentation" from <li> items in case bslib re-applies it
-        navUl.querySelectorAll(':scope > li').forEach(function(li) {
-          li.removeAttribute('role');
-        });
-        navUl.querySelectorAll(':scope > li > a.nav-link').forEach(function(link) {
-          link.removeAttribute('role');
-          link.removeAttribute('aria-selected');
-          link.setAttribute('tabindex', '0');
-        });
-        // Also re-clean dropdown items in case bslib re-applied role="tab"
-        navUl.querySelectorAll(
-          '.dropdown-menu .dropdown-item[role="tab"]'
-        ).forEach(function(item) {
-          item.removeAttribute('role');
-          item.removeAttribute('aria-selected');
-        });
+        // Re-run shared cleanup in case Shiny's binding re-applied role/tabindex
+        cleanupAriaAttributes(navUl);
         navUl.querySelectorAll('a[aria-current]').forEach(function(l) {
           l.removeAttribute('aria-current');
         });

@@ -36,7 +36,7 @@
   align-items: center;
   gap: map-get($phs-spacing-scale, 8); // 32px
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     flex-direction: column;
     align-items: flex-start;
     gap: map-get($phs-spacing-scale, 4); // 16px
@@ -90,7 +90,7 @@
   line-height: 1.2;
   color: var(--phs-color-text-heading);
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     font-size: 1.5rem;
   }
 }
@@ -121,7 +121,7 @@
   width: auto;
   object-fit: contain;
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     max-height: 48px;
   }
 }

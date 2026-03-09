@@ -364,9 +364,19 @@ body {
 // ADDITIONAL STYLES - Additional branded elements
 // ===========================================================================
 
+$navbar-height: 160px;
+$navbar-height-scrolled: 105px;
+$navbar-height-mobile: 145px;
+$navbar-height-mobile-scrolled: 90px;
+
 // Sticky footer layout
 html {
   height: 100%;
+  scroll-padding-top: var(--navbar-height); // Account for fixed navbar when using skip link
+
+  @include media-breakpoint-down(lg) {
+    scroll-padding-top: var(--navbar-height-mobile);
+  }
 }
 
 body {
@@ -380,11 +390,6 @@ body {
 .navbar {
   flex: 0 0 auto;
 }
-
-$navbar-height: 160px;
-$navbar-height-scrolled: 105px;
-$navbar-height-mobile: 145px;
-$navbar-height-mobile-scrolled: 90px;
 
 // Main content area should grow to push footer down
 body > .container-fluid {

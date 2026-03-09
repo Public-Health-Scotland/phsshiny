@@ -84,7 +84,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
         class = "d-flex align-items-center gap-2",
         bsicons::bs_icon("circle-half"), " Theme"
       ),
-      htmltools::tags$small(
+      htmltools::tags$span(
         class = "phs-theme-current-label text-muted ms-2",
         "Light"  # Default; JS updates to stored mode on init and on every change
       )

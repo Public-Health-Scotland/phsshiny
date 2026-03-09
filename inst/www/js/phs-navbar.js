@@ -267,6 +267,16 @@
       link.removeAttribute('role');
       link.removeAttribute('aria-selected');
       link.setAttribute('tabindex', '0');
+      if (link.classList.contains('dropdown-toggle')) {
+        link.setAttribute('aria-haspopup', 'true');
+      }
+    });
+
+    navUl.querySelectorAll('.dropdown-menu').forEach(function(item) {
+      item.setAttribute('role', 'menu');
+      item.querySelectorAll('.dropdown-item').forEach(function(link) {
+        link.setAttribute('role', 'menuitem');
+      });
     });
 
     // Fix dropdown items that bslib marks with role="tab"

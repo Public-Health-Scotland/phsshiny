@@ -41,7 +41,7 @@
     sentinel.style.top = '0';
     sentinel.style.width = '100%';
     sentinel.style.height = '1px';
-    
+
     document.body.appendChild(sentinel);
 
     observer.observe(sentinel);
@@ -289,7 +289,8 @@
   }
 
   function initAccessibleNavbar() {
-    var navUl = document.getElementById('phs-nav');
+    var NAV_ID = 'phs-nav';
+    var navUl = document.getElementById(NAV_ID);
     if (!navUl) return;
 
     // ── Repeatable cleanup (also called after every tab switch) ──────────
@@ -436,6 +437,33 @@
         }
       });
     }
+
+    // Keep aria-current in sync with the active tab on every navigation.
+    //
+    // shiny:inputchanged for NAV_ID fires reliably for all tab changes —
+    // user clicks, bslib::nav_select(), and the initial URL hash restore.
+    // Relying solely on shown.bs.tab + click listeners is fragile for the
+    // hash-restore path because shown.bs.tab may or may not fire depending
+    // on bslib's client-side implementation of the nav-select message handler.
+    $(document).on('shiny:inputchanged', function(e) {
+      if (e.name !== NAV_ID) return;
+      var newPageId = e.value;
+
+      // Remove aria-current from all nav links
+      navUl.querySelectorAll('a[aria-current]').forEach(function(l) {
+        l.removeAttribute('aria-current');
+      });
+
+      // Set aria-current on the newly-active link (skip dropdown toggles —
+      // those are menus, not the actual destination page)
+      var link = navUl.querySelector('a[data-value="' + newPageId + '"]');
+      if (link && !link.matches('.dropdown-toggle')) {
+        link.setAttribute('aria-current', 'page');
+      }
+
+      // Sync dropdown toggle .active states
+      syncDropdownToggleActive(link);
+    });
 
     // Update aria-current on user-initiated navigation (direct click).
     //

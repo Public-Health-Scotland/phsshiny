@@ -31,6 +31,15 @@
   const RESOLVED_THEME_ATTR = "data-phs-resolved-theme";
   const VALID_MODES = ["light", "dark", "auto"];
 
+  // MediaQueryList for prefers-color-scheme. Cached once on first use.
+  var colorSchemeMedia = window.matchMedia
+    ? window.matchMedia("(prefers-color-scheme: dark)")
+    : null;
+
+  // Active listener reference for Auto mode's live OS theme tracking.
+  // Registered when mode is "auto", removed when switching to light/dark.
+  var autoModeListener = null;
+
   /**
    * Resolve theme from single source of truth set by setMode().
    */
@@ -41,9 +50,13 @@
 
   /**
    * Apply the theme mode to the document.
+   *
+   * When mode is "auto", a matchMedia listener is registered so that OS
+   * dark-mode changes are reflected live without a page reload. The listener
+   * is removed when switching to an explicit "light" or "dark" mode.
    */
   function setMode(mode) {
-    const html = document.documentElement;
+    var html = document.documentElement;
 
     if (!VALID_MODES.includes(mode)) {
       mode = "light";
@@ -51,12 +64,34 @@
 
     html.removeAttribute("data-phs-contrast");
 
-    var resolved = mode === "light" ? "light" : mode === "dark" ? "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var resolved = mode === "light" ? "light"
+      : mode === "dark" ? "dark"
+      : (colorSchemeMedia && colorSchemeMedia.matches ? "dark" : "light");
+
     html.setAttribute("data-bs-theme", resolved);
     html.style.colorScheme = resolved;
     html.setAttribute(RESOLVED_THEME_ATTR, resolved);
 
-    localStorage.setItem(STORAGE_KEY, mode);
+    // Manage the live OS theme listener for Auto mode.
+    // Add when entering "auto"; remove when leaving it.
+    if (mode === "auto" && colorSchemeMedia) {
+      if (!autoModeListener) {
+        autoModeListener = function () {
+          // Re-resolve and apply without changing the stored mode.
+          var newResolved = colorSchemeMedia.matches ? "dark" : "light";
+          html.setAttribute("data-bs-theme", newResolved);
+          html.style.colorScheme = newResolved;
+          html.setAttribute(RESOLVED_THEME_ATTR, newResolved);
+          updateThemeAwareAssets();
+        };
+        colorSchemeMedia.addEventListener("change", autoModeListener);
+      }
+    } else if (autoModeListener && colorSchemeMedia) {
+      colorSchemeMedia.removeEventListener("change", autoModeListener);
+      autoModeListener = null;
+    }
+
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) { /* private browsing */ }
     syncThemeButtons(mode);
     syncThemeCurrentLabel(mode);
     updateThemeAwareAssets();
@@ -105,10 +140,12 @@
   }
 
   function getStoredMode() {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored && VALID_MODES.includes(stored)) {
-      return stored;
-    }
+    try {
+      var stored = localStorage.getItem(STORAGE_KEY);
+      if (stored && VALID_MODES.includes(stored)) {
+        return stored;
+      }
+    } catch (e) { /* private browsing — fall through to default */ }
     return "light";
   }
 
@@ -128,6 +165,38 @@
       const src = isDark && darkPath ? darkPath : lightPath;
       img.setAttribute("src", src);
     });
+  }
+
+  /**
+   * Watch for dynamically added theme-aware images and update their src.
+   * Handles images added by Shiny renderUI() or other lazy-loading patterns
+   * that arrive after the initial setup. Uses MutationObserver instead of a
+   * one-shot setTimeout so images are caught regardless of timing.
+   */
+  function observeThemeAwareImages() {
+    if (typeof MutationObserver === "undefined") return;
+
+    var observer = new MutationObserver(function (mutations) {
+      var needsUpdate = false;
+      for (var i = 0; i < mutations.length && !needsUpdate; i++) {
+        var added = mutations[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          var node = added[j];
+          if (node.nodeType !== 1) continue;
+          if (node.hasAttribute && node.hasAttribute("data-phs-asset-light")) {
+            needsUpdate = true;
+            break;
+          }
+          if (node.querySelector && node.querySelector("img[data-phs-asset-light]")) {
+            needsUpdate = true;
+            break;
+          }
+        }
+      }
+      if (needsUpdate) updateThemeAwareAssets();
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
   }
 
   /**
@@ -270,8 +339,10 @@
       setupThemeSelectors();
       setupDropdownListeners();
       runSyncAndAssets();
-      // Deferred sync for dynamic content that may add selectors after load
-      setTimeout(runSyncAndAssets, 100);
+      // Watch for dynamically added theme-aware images (e.g. from renderUI).
+      // Replaces the previous setTimeout(runSyncAndAssets, 100) which only
+      // caught images added within the first 100ms after setup.
+      observeThemeAwareImages();
     }
 
     if (document.readyState === "loading") {

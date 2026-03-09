@@ -295,17 +295,6 @@ body {
 //   - aria-checked on each option button
 //   - .phs-theme-current-label text content
 
-// Kept for any legacy reference; no longer used in new HTML.
-.phs-theme-mode-label {
-  display: block;
-  padding: 0.5rem 1.5rem 0.25rem;
-  font-weight: 600;
-  font-size: 0.75rem;
-  color: var(--phs-color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
 // Selector wrapper — inherits dropdown-menu layout automatically.
 .phs-theme-mode-selector {
   // intentionally unstyled

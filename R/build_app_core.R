@@ -325,7 +325,7 @@ build_app_core <- function(title, subtitle = NULL,
   # navigation landmark on page load (WCAG 2.4.6 Headings and Labels).
   ui <- htmltools::tagQuery(ui)$
     find("nav.navbar")$
-    addAttrs(`aria-label` = "main")$
+    addAttrs(`aria-label` = "Main")$
     allTags()
 
   # Attach dependencies

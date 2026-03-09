@@ -214,7 +214,7 @@
       var activePane = document.querySelector('.tab-pane.show.active');
       if (!activePane) return;
       var heading = activePane.querySelector(
-        'h1, [role="heading"][aria-level="1"]'
+        'h1, [role="heading"]'
       );
       if (!heading) return;
       // tabindex="-1" makes the heading programmatically focusable without

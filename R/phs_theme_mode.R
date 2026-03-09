@@ -82,11 +82,15 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
       `data-phs-theme-toggle` = id,
       htmltools::tags$span(
         class = "d-flex align-items-center gap-2",
-        bsicons::bs_icon("circle-half"), " Theme"
+        bsicons::bs_icon("circle-half"), "Theme"
       ),
       htmltools::tags$span(
-        class = "phs-theme-current-label text-muted ms-2",
-        "Light"  # Default; JS updates to stored mode on init and on every change
+        class = "d-flex align-items-center gap-2",
+        htmltools::tags$span(
+          class = "phs-theme-current-label text-muted",
+          "Light",  # Default; JS updates to stored mode on init and on every change
+        ),
+        bsicons::bs_icon("caret-down-fill", class = "phs-theme-caret")
       )
     ),
     # Options panel — hidden by default (d-none); revealed when toggle is clicked.

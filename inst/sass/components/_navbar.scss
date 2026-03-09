@@ -208,7 +208,7 @@ body {
 
     // Hover state - background color like dropdown
     &:hover {
-      background-color: var(--phs-color-surface-variant);
+      background-color: var(--phs-color-surface-hover);
       color: var(--phs-color-primary);
     }
   }
@@ -243,7 +243,7 @@ body {
   transition: background-color 0.2s ease;
 
   &:hover {
-    background-color: var(--phs-color-surface-variant);
+    background-color: var(--phs-color-surface-hover);
     color: var(--phs-color-primary);
   }
 
@@ -303,15 +303,18 @@ body {
 // Secondary label inside the toggle button showing the current mode (e.g. "Light").
 // JS updates textContent on every mode change via syncThemeCurrentLabel().
 .phs-theme-current-label {
-  font-size: 0.8125rem;
+  font-size: 1rem;
   color: var(--phs-color-text-muted);
 }
 
 // Options sub-panel: left-border indent cue to visually group with toggle.
 .phs-theme-options {
-  border-left: 2px solid var(--phs-color-border);
-  margin-left: 1.5rem;
-  margin-right: 1rem;
+  margin: 0 1.25rem;
+  background-color: var(--phs-color-surface-variant);
+
+  .dropdown-item {
+    padding: 0.5rem 1.5rem;
+  }
 }
 
 // Visual active state for the currently selected theme option.
@@ -319,13 +322,12 @@ body {
 // aria-checked="true" is managed by syncThemeButtons() in phs-theme-mode.js.
 // CSS custom properties automatically adapt in dark mode (phs-theme-modes.scss
 // redefines --phs-color-primary and --phs-color-primary-dark for dark themes).
-.dropdown-item[role="menuitemradio"][aria-checked="true"] {
+.dropdown-item[role="menuitem"][aria-checked="true"] {
   background-color: var(--phs-color-primary);
   color: white;
   font-weight: 600;
 
-  &:hover,
-  &:focus {
+  &:hover {
     background-color: var(--phs-color-primary-dark);
     color: white;
   }

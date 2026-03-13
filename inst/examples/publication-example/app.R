@@ -53,11 +53,11 @@ app <- phs_publication(
   subtitle = "Annual publication, 2024",
 
   home_page = phs_home_page(
-    rlang::exec(phs_section, title = "Key Findings", layout = "columns", columns = nrow(kpi_data), !!!phs_kpi_list),
-    # phs_section(title = "Key Findings", layout = "columns", columns = nrow(kpi_data), 
-    #             # phs_kpi_list[[1]], phs_kpi_list[[2]], phs_kpi_list[[3]], phs_kpi_list[[4]]
-    #             !!!phs_kpi_list
-    #           ),
+    # rlang::exec(phs_section, title = "Key Findings", layout = "columns", columns = nrow(kpi_data), !!!phs_kpi_list),
+    phs_section(title = "Key Findings", layout = "columns", columns = nrow(kpi_data), 
+                phs_kpi_list[[1]], phs_kpi_list[[2]], phs_kpi_list[[3]], phs_kpi_list[[4]]
+                # !!!phs_kpi_list
+              ),
     phs_section(title = "Overview",
       phs_text(paste(
         "Hospital activity in Scotland has continued to recover following",

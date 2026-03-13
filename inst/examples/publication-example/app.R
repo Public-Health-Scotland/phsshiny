@@ -35,10 +35,6 @@ kpi_data <- data.frame(
   check.names = FALSE
 )
 
-# phs_kpi_list <- lapply(seq_len(nrow(kpi_data)), function(i) {
-#   do.call(phs_kpi, as.list(kpi_data[i, ]))
-# })
-
 phs_kpi_list <- mapply(
   FUN = phs_kpi,
   title = kpi_data$title,
@@ -57,9 +53,11 @@ app <- phs_publication(
   subtitle = "Annual publication, 2024",
 
   home_page = phs_home_page(
-    # rlang::exec(phs_section, title = "Key Findings", !!!phs_kpi_list),
-    phs_section(title = "Key Findings", layout = "columns", columns = nrow(kpi_data), 
-                phs_kpi_list[[1]], phs_kpi_list[[2]], phs_kpi_list[[3]], phs_kpi_list[[4]]),
+    rlang::exec(phs_section, title = "Key Findings", layout = "columns", columns = nrow(kpi_data), !!!phs_kpi_list),
+    # phs_section(title = "Key Findings", layout = "columns", columns = nrow(kpi_data), 
+    #             # phs_kpi_list[[1]], phs_kpi_list[[2]], phs_kpi_list[[3]], phs_kpi_list[[4]]
+    #             !!!phs_kpi_list
+    #           ),
     phs_section(title = "Overview",
       phs_text(paste(
         "Hospital activity in Scotland has continued to recover following",
@@ -155,4 +153,4 @@ app <- phs_publication(
   )
 )
 
-# shiny::runApp(app)
+shiny::runApp(app)

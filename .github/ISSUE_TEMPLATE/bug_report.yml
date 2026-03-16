@@ -5,9 +5,9 @@ labels: ["Bug"]
 type: "Bug"
 body:
 - type: markdown
-    attributes:
-      value: |
-        Thanks for taking the time to fill out this bug report and helping to make this project better!
+  attributes:
+    value: |
+      Thanks for taking the time to fill out this bug report and helping to make this project better!
 - type: checkboxes
   attributes:
     label: Has an issue already been raised for this bug?
@@ -20,12 +20,12 @@ body:
     label: What happened?
     description: A clear and concise description of the bug/unexpected behaviour
     placeholder: |
-    **Expected behaviour:**
-
-    **Actual behaviour:**
-    
-  validations:
-    required: true
+      **Expected behaviour:**
+      
+      **Actual behaviour:**
+      
+    validations:
+      required: true
 - type: textarea
   attributes:
     label: Minimal reproducible example
@@ -60,15 +60,15 @@ body:
   validations:
     required: false
 - type: dropdown
-    attributes:
-      label: What browsers are you seeing the problem on?
-      multiple: true
-      options:
-        - Chrome
-        - Edge (Microsoft)
-        - Firefox
-        - Safari
-        - Other
+  attributes:
+    label: What browsers are you seeing the problem on?
+    multiple: true
+    options:
+      - Chrome
+      - Edge (Microsoft)
+      - Firefox
+      - Safari
+      - Other
 - type: textarea
     attributes:
       label: Relevant errors or log output

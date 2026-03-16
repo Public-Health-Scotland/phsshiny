@@ -24,8 +24,8 @@ body:
       
       **Actual behaviour:**
       
-    validations:
-      required: true
+  validations:
+    required: true
 - type: textarea
   attributes:
     label: Minimal reproducible example

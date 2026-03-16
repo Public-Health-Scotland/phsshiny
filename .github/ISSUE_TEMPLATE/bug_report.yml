@@ -70,16 +70,16 @@ body:
       - Safari
       - Other
 - type: textarea
-    attributes:
-      label: Relevant errors or log output
-      description: Please copy and paste any relevant errors or log output. This will be automatically formatted into code, so no need for backticks.
-      render: shell
+  attributes:
+    label: Relevant errors or log output
+    description: Please copy and paste any relevant errors or log output. This will be automatically formatted into code, so no need for backticks.
+    render: shell
 - type: upload
-    attributes:
-      label: Upload screenshots
-      description: If applicable, add screenshots to help explain your problem.
-    validations:
-      required: false
+  attributes:
+    label: Upload screenshots
+    description: If applicable, add screenshots to help explain your problem.
+  validations:
+    required: false
 - type: textarea
   attributes:
     label: Anything else?
@@ -88,11 +88,11 @@ body:
   validations:
     required: false
 - type: checkboxes
-    attributes:
-      label: Confirmation
-      description: Some final details about this issue
-      options:
-        - label: I've checked the documentation and README
-          required: true
-        - label: This bug affects accessibility or security
-        - label: I'm willing to test or code review the changes
+  attributes:
+    label: Confirmation
+    description: Some final details about this issue
+    options:
+      - label: I've checked the documentation and README
+        required: true
+      - label: This bug affects accessibility or security
+      - label: I'm willing to test or code review the changes

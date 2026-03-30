@@ -274,3 +274,62 @@ phs_checkbox_input <- function(label, id = NULL, choices = NULL,
     class = c("phs_checkbox_input", "phs_form_input")
   )
 }
+
+
+#' Date Input
+#'
+#' @description
+#' Creates a date picker input descriptor.
+#'
+#' @param label Character. Input label displayed to users.
+#' @param id Character or \code{NULL}. Input ID (unique within the form).
+#'   Auto-generated from \code{label} if \code{NULL}.
+#' @param value Date, character, or \code{NULL}. Default date.
+#' @param min Date, character, or \code{NULL}. Minimum selectable date.
+#' @param max Date, character, or \code{NULL}. Maximum selectable date.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param help_text Character or \code{NULL}. Help text shown below the input.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
+#'
+#' @return A \code{phs_date_input} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' phs_date_input("Start Date",
+#'   min = "2020-01-01", max = "2025-12-31",
+#'   rules = list(required())
+#' )
+#' }
+#'
+#' @export
+phs_date_input <- function(label, id = NULL, value = NULL, min = NULL,
+                           max = NULL, rules = NULL, help_text = NULL,
+                           visible_when = NULL) {
+  validate_string(label, "label")
+  if (is.null(id)) id <- generate_form_id(label)
+  validate_string(id, "id")
+  validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_rules(rules)
+
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
+
+  # Coerce dates
+  if (!is.null(value)) value <- as.Date(value)
+  if (!is.null(min)) min <- as.Date(min)
+  if (!is.null(max)) max <- as.Date(max)
+
+  structure(
+    list(
+      id = id,
+      label = label,
+      value = value,
+      min = min,
+      max = max,
+      rules = rules,
+      help_text = help_text,
+      visible_when = visible_when,
+      input_type = "date"
+    ),
+    class = c("phs_date_input", "phs_form_input")
+  )
+}

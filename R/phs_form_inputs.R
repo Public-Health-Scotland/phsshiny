@@ -393,3 +393,84 @@ phs_number_input <- function(label, id = NULL, value = NULL, min = NULL,
     class = c("phs_number_input", "phs_form_input")
   )
 }
+
+
+#' Tree Select Input
+#'
+#' @description
+#' Creates a hierarchical multi-select input descriptor. Renders as an
+#' expandable tree structure with checkboxes. Parent-child selection
+#' propagation is handled automatically.
+#'
+#' @param label Character. Input label displayed to users.
+#' @param tree Named nested list. Hierarchical structure where names are
+#'   labels and leaf values are stored values. See examples.
+#' @param id Character or \code{NULL}. Input ID (unique within the form).
+#'   Auto-generated from \code{label} if \code{NULL}.
+#' @param selected Character vector or \code{NULL}. Pre-selected leaf values.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param help_text Character or \code{NULL}. Help text shown below the input.
+#' @param search Logical. Enable search filtering? Default: \code{TRUE}.
+#' @param expand_level Integer. How many levels to expand by default.
+#'   Default: \code{1}.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
+#'
+#' @return A \code{phs_tree_select} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' health_topics <- list(
+#'   "Mental Health" = list(
+#'     "Anxiety" = "anxiety",
+#'     "Depression" = "depression",
+#'     "PTSD" = "ptsd"
+#'   ),
+#'   "Cancer" = list(
+#'     "Breast Cancer" = "breast_cancer",
+#'     "Lung Cancer" = "lung_cancer"
+#'   ),
+#'   "Cardiovascular" = list(
+#'     "Heart Disease" = "heart_disease",
+#'     "Stroke" = "stroke"
+#'   )
+#' )
+#'
+#' phs_tree_select("Health Topics",
+#'   tree = health_topics,
+#'   selected = c("anxiety", "depression"),
+#'   rules = list(required())
+#' )
+#' }
+#'
+#' @export
+phs_tree_select <- function(label, tree, id = NULL, selected = NULL,
+                            rules = NULL, help_text = NULL,
+                            search = TRUE, expand_level = 1L,
+                            visible_when = NULL) {
+  validate_string(label, "label")
+  if (is.null(id)) id <- generate_form_id(label)
+  validate_string(id, "id")
+  validate_list(tree, "tree")
+  validate_logical(search, "search")
+  validate_numeric(expand_level, "expand_level", min = 0)
+  validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_rules(rules)
+
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
+
+  structure(
+    list(
+      id = id,
+      label = label,
+      tree = tree,
+      selected = selected,
+      rules = rules,
+      help_text = help_text,
+      search = search,
+      expand_level = as.integer(expand_level),
+      visible_when = visible_when,
+      input_type = "tree_select"
+    ),
+    class = c("phs_tree_select", "phs_form_input")
+  )
+}

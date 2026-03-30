@@ -240,3 +240,130 @@ phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
     class = c("phs_form_step", "phs_descriptor")
   )
 }
+
+
+# ==============================================================================
+# phs_form_actions
+# ==============================================================================
+
+#' Form Action Buttons
+#'
+#' @description
+#' Defines the action button bar at the bottom of a form. At minimum,
+#' includes a submit button. Optionally includes cancel and reset buttons.
+#'
+#' @param submit Character or logical. Submit button label. \code{TRUE}
+#'   (default) uses \code{"Submit"}; a character string sets a custom label.
+#' @param reset Character, logical, or \code{NULL}. Reset button label.
+#'   \code{NULL} (default) hides the button; \code{TRUE} uses
+#'   \code{"Clear form"}; a character string sets a custom label.
+#' @param submit_icon Character or \code{NULL}. A \pkg{bsicons} icon name
+#'   for the submit button.
+#' @param align Character. Button alignment: \code{"left"}, \code{"right"},
+#'   or \code{"center"}. Default: \code{"right"}.
+#'
+#' @return A \code{phs_form_actions} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' # Default submit button
+#' phs_form_actions()
+#'
+#' # Custom labels
+#' phs_form_actions(
+#'   submit = "Register Product",
+#'   reset = "Clear Form",
+#'   submit_icon = "send",
+#'   align = "right"
+#' )
+#' }
+#'
+#' @export
+phs_form_actions <- function(submit = TRUE, reset = NULL,
+                             submit_icon = NULL, align = "right") {
+  # Resolve submit label
+  if (isTRUE(submit)) {
+    submit_label <- "Submit"
+  } else if (is.character(submit) && length(submit) == 1) {
+    submit_label <- submit
+  } else {
+    stop("'submit' must be TRUE or a character string", call. = FALSE)
+  }
+
+  # Resolve reset label
+  if (is.null(reset)) {
+    reset_label <- NULL
+  } else if (isTRUE(reset)) {
+    reset_label <- "Clear form"
+  } else if (is.character(reset) && length(reset) == 1) {
+    reset_label <- reset
+  } else {
+    stop("'reset' must be NULL, TRUE, or a character string", call. = FALSE)
+  }
+
+  validate_string(submit_icon, "submit_icon", allow_null = TRUE)
+  validate_choice(align, "align", choices = c("left", "right", "center"))
+
+  structure(
+    list(
+      submit_label = submit_label,
+      reset_label = reset_label,
+      submit_icon = submit_icon,
+      align = align
+    ),
+    class = c("phs_form_actions", "phs_descriptor")
+  )
+}
+
+
+# ==============================================================================
+# phs_action (declarative submission descriptor)
+# ==============================================================================
+
+#' Declarative Submission Action
+#'
+#' @description
+#' Describes what happens on form submission without writing server code.
+#' The framework handles API calls, success/error feedback, and navigation.
+#'
+#' @param api_call Named list or \code{NULL}. API call specification with
+#'   \code{method} (e.g., \code{"POST"}) and \code{endpoint} (e.g.,
+#'   \code{"/products"}). Form values are sent as the request body.
+#' @param on_success Named list, function, or \code{NULL}. Success handler.
+#'   As a list: \code{list(type = "toast", message = "Saved!")}.
+#' @param on_error Named list, function, or \code{NULL}. Error handler.
+#'   \code{"inline"} maps API validation errors to form fields.
+#' @param navigate Character or \code{NULL}. Page or URL to navigate to
+#'   after successful submission. Supports template variables:
+#'   \code{"/products/\{id\}"} where \code{id} comes from the API response.
+#'
+#' @return A \code{phs_action} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' phs_action(
+#'   api_call = list(method = "POST", endpoint = "/products"),
+#'   on_success = list(type = "toast", message = "Product registered!"),
+#'   on_error = "inline",
+#'   navigate = "/products/{id}"
+#' )
+#' }
+#'
+#' @export
+phs_action <- function(api_call = NULL, on_success = NULL,
+                       on_error = NULL, navigate = NULL) {
+  if (!is.null(api_call)) {
+    validate_list(api_call, "api_call", required_names = c("method", "endpoint"))
+  }
+  validate_string(navigate, "navigate", allow_null = TRUE)
+
+  structure(
+    list(
+      api_call = api_call,
+      on_success = on_success,
+      on_error = on_error,
+      navigate = navigate
+    ),
+    class = c("phs_action", "phs_descriptor")
+  )
+}

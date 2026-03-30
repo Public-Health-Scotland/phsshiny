@@ -135,3 +135,72 @@ phs_textarea_input <- function(label, id = NULL, placeholder = NULL, value = "",
     class = c("phs_textarea_input", "phs_form_input")
   )
 }
+
+
+#' Select Input
+#'
+#' @description
+#' Creates a dropdown select input descriptor. Supports single or
+#' multiple selection.
+#'
+#' @param label Character. Input label displayed to users.
+#' @param choices Character vector or named character vector. Options.
+#'   If named, names are shown to users and values are stored.
+#' @param id Character or \code{NULL}. Input ID (unique within the form).
+#'   Auto-generated from \code{label} if \code{NULL}.
+#' @param selected Character or \code{NULL}. Default selection(s).
+#' @param multiple Logical. Allow multiple selections? Default: \code{FALSE}.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param help_text Character or \code{NULL}. Help text shown below the input.
+#' @param placeholder Character. Placeholder text when no selection.
+#'   Default: \code{"Select..."}.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
+#'
+#' @return A \code{phs_select_input} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' phs_select_input("Product Type",
+#'   choices = c("Dashboard" = "dashboard", "Report" = "report", "API" = "api"),
+#'   rules = list(required())
+#' )
+#'
+#' # Multi-select
+#' phs_select_input("Health Topics",
+#'   choices = c("Mental Health", "Cancer", "Heart Disease"),
+#'   multiple = TRUE,
+#'   rules = list(required())
+#' )
+#' }
+#'
+#' @export
+phs_select_input <- function(label, choices, id = NULL, selected = NULL,
+                             multiple = FALSE, rules = NULL,
+                             help_text = NULL, placeholder = "Select...",
+                             visible_when = NULL) {
+  validate_string(label, "label")
+  if (is.null(id)) id <- generate_form_id(label)
+  validate_string(id, "id")
+  validate_logical(multiple, "multiple")
+  validate_string(placeholder, "placeholder")
+  validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_rules(rules)
+
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
+
+  structure(
+    list(
+      id = id,
+      label = label,
+      choices = choices,
+      selected = selected,
+      multiple = multiple,
+      rules = rules,
+      help_text = help_text,
+      placeholder = placeholder,
+      visible_when = visible_when,
+      input_type = "select"
+    ),
+    class = c("phs_select_input", "phs_form_input")
+  )
+}

@@ -38,6 +38,37 @@ generate_content_id <- function(page_index, section_index = NULL,
 }
 
 
+#' Generate a Form Field ID from a Label
+#'
+#' @description
+#' Converts a human-readable label into a snake_case ID suitable for use
+#' as a Shiny input ID. Used by form input constructors when the user
+#' omits the \code{id} parameter.
+#'
+#' @param label Character. The field label to slugify.
+#'
+#' @return Character string. A snake_case ID (e.g., \code{"product_title"}).
+#'
+#' @examples
+#' \dontrun{
+#' generate_form_id("Product Title")
+#' # "product_title"
+#'
+#' generate_form_id("Contact Email Address")
+#' # "contact_email_address"
+#' }
+#'
+#' @keywords internal
+generate_form_id <- function(label) {
+  id <- tolower(label)
+  id <- gsub("[[:space:]]+", "_", id)
+  id <- gsub("[^a-z0-9_]", "", id)
+  id <- gsub("_{2,}", "_", id)
+  id <- gsub("^_|_$", "", id)
+  id
+}
+
+
 #' Generate a Navigation ID from a Title
 #'
 #' @description

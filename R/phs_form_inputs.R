@@ -333,3 +333,63 @@ phs_date_input <- function(label, id = NULL, value = NULL, min = NULL,
     class = c("phs_date_input", "phs_form_input")
   )
 }
+
+
+#' Number Input
+#'
+#' @description
+#' Creates a numeric input descriptor with optional min, max, and step.
+#'
+#' @param label Character. Input label displayed to users.
+#' @param id Character or \code{NULL}. Input ID (unique within the form).
+#'   Auto-generated from \code{label} if \code{NULL}.
+#' @param value Numeric or \code{NULL}. Default value.
+#' @param min Numeric or \code{NULL}. Minimum value.
+#' @param max Numeric or \code{NULL}. Maximum value.
+#' @param step Numeric. Step increment. Default: \code{1}.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param help_text Character or \code{NULL}. Help text shown below the input.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
+#'
+#' @return A \code{phs_number_input} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' phs_number_input("Age",
+#'   min = 0, max = 120, step = 1,
+#'   rules = list(required(), min_value(0), max_value(120))
+#' )
+#' }
+#'
+#' @export
+phs_number_input <- function(label, id = NULL, value = NULL, min = NULL,
+                             max = NULL, step = 1, rules = NULL,
+                             help_text = NULL, visible_when = NULL) {
+  validate_string(label, "label")
+  if (is.null(id)) id <- generate_form_id(label)
+  validate_string(id, "id")
+  if (!is.function(value)) validate_numeric(value, "value", allow_null = TRUE)
+  validate_numeric(min, "min", allow_null = TRUE)
+  validate_numeric(max, "max", allow_null = TRUE)
+  validate_numeric(step, "step", min = 0)
+  validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_rules(rules)
+
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
+
+  structure(
+    list(
+      id = id,
+      label = label,
+      value = value,
+      min = min,
+      max = max,
+      step = step,
+      rules = rules,
+      help_text = help_text,
+      visible_when = visible_when,
+      input_type = "number"
+    ),
+    class = c("phs_number_input", "phs_form_input")
+  )
+}

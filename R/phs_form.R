@@ -163,3 +163,44 @@ phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
     class = c("phs_form", "phs_content")
   )
 }
+
+
+# ==============================================================================
+# phs_form_section
+# ==============================================================================
+
+#' Form Section
+#'
+#' @description
+#' Visual grouping of related fields within a form. Renders as a fieldset
+#' with a legend.
+#'
+#' @param title Character. Section heading.
+#' @param ... Form input descriptors within this section.
+#' @param description Character or \code{NULL}. Section description.
+#'
+#' @return A \code{phs_form_section} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' phs_form_section("Contact details",
+#'   phs_text_input("email", "Email", rules = list(required(), email())),
+#'   phs_text_input("phone", "Phone"),
+#'   description = "Who should we contact about this?"
+#' )
+#' }
+#'
+#' @export
+phs_form_section <- function(title, ..., description = NULL) {
+  validate_string(title, "title")
+  validate_string(description, "description", allow_null = TRUE)
+
+  structure(
+    list(
+      title = title,
+      children = list(...),
+      description = description
+    ),
+    class = c("phs_form_section", "phs_descriptor")
+  )
+}

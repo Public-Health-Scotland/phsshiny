@@ -214,3 +214,97 @@ custom <- function(func) {
     class = "phs_form_rule"
   )
 }
+
+
+# ==============================================================================
+# Client-side rule serialisation
+# ==============================================================================
+
+#' Serialise rules to JSON for client-side validation
+#'
+#' @description
+#' Converts a list of validation rules to a JSON string for the
+#' \code{data-rules} attribute on form field wrappers. Only includes
+#' rules that can be checked client-side (excludes \code{custom} and
+#' rules with \code{when} conditions).
+#'
+#' @param rules List of \code{phs_form_rule} objects, or \code{NULL}.
+#'
+#' @return A JSON string, or \code{NULL} if no client-checkable rules exist.
+#' @keywords internal
+rules_to_client_json <- function(rules) {
+  if (is.null(rules) || length(rules) == 0) return(NULL)
+
+  client_types <- c("required", "max_length", "min_length", "pattern",
+                     "email", "url", "min", "max")
+
+  client_rules <- Filter(function(r) {
+    r$type %in% client_types && is.null(r$when)
+  }, rules)
+
+  if (length(client_rules) == 0) return(NULL)
+
+  jsonlite::toJSON(
+    lapply(client_rules, function(r) {
+      out <- list(type = r$type, message = r$message)
+      if (!is.null(r$value)) out$value <- r$value
+      out
+    }),
+    auto_unbox = TRUE
+  )
+}
+
+
+# ==============================================================================
+# Validation execution (internal)
+# ==============================================================================
+
+#' Check if a value is "empty" for validation purposes
+#'
+#' @param value Any value to check.
+#' @return Logical. TRUE if the value is considered empty.
+#' @keywords internal
+is_empty_value <- function(value) {
+  if (is.null(value)) return(TRUE)
+
+  if (is.character(value) && length(value) == 1 && (is.na(value) || trimws(value) == "")) return(TRUE)
+  if (is.character(value) && length(value) == 0) return(TRUE)
+  if (is.logical(value) && length(value) == 1 && is.na(value)) return(TRUE)
+  FALSE
+}
+
+
+#' Validate a single field value against its rules
+#'
+#' @param field_id Character. The field identifier (for error mapping).
+#' @param value The current field value.
+#' @param rules List of \code{phs_form_rule} objects.
+#' @param all_values Named list of all form field values.
+#'
+#' @return \code{NULL} if valid, or a character error message string.
+#' @keywords internal
+validate_single_field <- function(field_id, value, rules, all_values) {
+  if (is.null(rules) || length(rules) == 0) return(NULL)
+
+  for (rule in rules) {
+    # Check conditional (when)
+    if (!is.null(rule$when) && !isTRUE(rule$when(all_values))) next
+
+    error <- switch(rule$type,
+      "required" = if (is_empty_value(value)) rule$message,
+      "max_length" = if (!is_empty_value(value) && nchar(as.character(value)) > rule$value) rule$message,
+      "min_length" = if (!is_empty_value(value) && nchar(as.character(value)) < rule$value) rule$message,
+      "pattern" = if (!is_empty_value(value) && !grepl(rule$value, as.character(value))) rule$message,
+      "email" = if (!is_empty_value(value) && !grepl("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", as.character(value), perl = TRUE)) rule$message,
+      "url" = if (!is_empty_value(value) && !grepl("^https?://", as.character(value))) rule$message,
+      "min" = if (!is_empty_value(value) && is.numeric(value) && value < rule$value) rule$message,
+      "max" = if (!is_empty_value(value) && is.numeric(value) && value > rule$value) rule$message,
+      "custom" = rule$func(value, all_values),
+      NULL
+    )
+
+    if (!is.null(error)) return(error)
+  }
+
+  NULL
+}

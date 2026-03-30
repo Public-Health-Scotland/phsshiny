@@ -204,3 +204,73 @@ phs_select_input <- function(label, choices, id = NULL, selected = NULL,
     class = c("phs_select_input", "phs_form_input")
   )
 }
+
+
+#' Checkbox Input
+#'
+#' @description
+#' Creates a checkbox input descriptor. When \code{choices} is \code{NULL},
+#' renders as a single checkbox (TRUE/FALSE). When \code{choices} is provided,
+#' renders as a checkbox group with multiple options.
+#'
+#' @param label Character. Input label displayed to users.
+#' @param id Character or \code{NULL}. Input ID (unique within the form).
+#'   Auto-generated from \code{label} if \code{NULL}.
+#' @param choices Character vector or \code{NULL}. If \code{NULL}, a single
+#'   checkbox. If provided, a checkbox group.
+#' @param selected Character vector, logical, or \code{NULL}. Default.
+#'   For single checkbox: logical (default \code{FALSE}).
+#'   For group: character vector of pre-selected choices.
+#' @param inline Logical. Display checkboxes inline? Default: \code{FALSE}.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param help_text Character or \code{NULL}. Help text shown below the input.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
+#'
+#' @return A \code{phs_checkbox_input} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' # Single checkbox
+#' phs_checkbox_input("I agree to the terms", selected = FALSE)
+#'
+#' # Checkbox group
+#' phs_checkbox_input("Deployment Platforms",
+#'   choices = c("Connect", "shinyapps.io", "Self-hosted"),
+#'   selected = "Connect"
+#' )
+#' }
+#'
+#' @export
+phs_checkbox_input <- function(label, id = NULL, choices = NULL,
+                               selected = NULL, inline = FALSE, rules = NULL,
+                               help_text = NULL, visible_when = NULL) {
+  validate_string(label, "label")
+  if (is.null(id)) id <- generate_form_id(label)
+  validate_string(id, "id")
+  validate_logical(inline, "inline")
+  validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_rules(rules)
+
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
+
+  # Default selected for single checkbox
+
+  if (is.null(choices) && is.null(selected)) {
+    selected <- FALSE
+  }
+
+  structure(
+    list(
+      id = id,
+      label = label,
+      choices = choices,
+      selected = selected,
+      inline = inline,
+      rules = rules,
+      help_text = help_text,
+      visible_when = visible_when,
+      input_type = if (is.null(choices)) "checkbox" else "checkbox_group"
+    ),
+    class = c("phs_checkbox_input", "phs_form_input")
+  )
+}

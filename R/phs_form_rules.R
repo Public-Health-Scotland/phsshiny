@@ -1,3 +1,35 @@
+#' Form Validation Rules
+#'
+#' @description
+#' Declarative validation rule constructors for form inputs. Rules are inert
+#' list objects that describe validation constraints. They are evaluated by
+#' the form system both client-side (for immediate feedback) and server-side
+#' (for authoritative validation).
+#'
+#' @section Rule Types:
+#' \itemize{
+#'   \item \strong{required} - the field must have a non-empty value
+#'   \item \strong{max_length} - maximum character count
+#'   \item \strong{min_length} - minimum character count
+#'   \item \strong{pattern} - regex pattern match
+#'   \item \strong{email} - valid email format
+#'   \item \strong{url} - valid URL format
+#'   \item \strong{min_value} - minimum numeric value
+#'   \item \strong{max_value} - maximum numeric value
+#'   \item \strong{custom} - arbitrary validation function
+#' }
+#'
+#' @section Conditional Rules:
+#' Rules can be made conditional using the \code{when} parameter:
+#' \preformatted{
+#' required(when = function(all_values) all_values$type == "external")
+#' }
+#'
+#' @name form-rules
+#' @keywords internal
+NULL
+
+
 #' Required Field Rule
 #'
 #' @description

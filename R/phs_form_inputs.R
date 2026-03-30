@@ -1,3 +1,41 @@
+#' Form Input Descriptors
+#'
+#' @description
+#' Declarative form input descriptors for the phsshiny form system. These
+#' follow the same descriptor pattern as content descriptors: inert S3 objects
+#' (plain lists with a class) that carry no Shiny dependencies.
+#'
+#' All form inputs inherit from the \code{phs_form_input} base class and
+#' support declarative validation via the \code{rules} parameter.
+#'
+#' @section Input Types:
+#' \itemize{
+#'   \item \strong{phs_text_input} -- Single-line text
+#'   \item \strong{phs_textarea_input} -- Multi-line text with character count
+#'   \item \strong{phs_select_input} -- Dropdown (single or multi-select)
+#'   \item \strong{phs_checkbox_input} -- Single checkbox or checkbox group
+#'   \item \strong{phs_date_input} -- Date picker
+#'   \item \strong{phs_number_input} -- Numeric input with min/max/step
+#'   \item \strong{phs_tree_select} -- Hierarchical multi-select
+#'   \item \strong{phs_composite_input} -- Grouped sub-fields as one unit
+#' }
+#'
+#' @section Validation:
+#' All inputs accept a \code{rules} parameter — a list of validation rule
+#' descriptors created by \code{\link{required}()}, \code{\link{max_length}()},
+#' etc. Rules are evaluated both client-side (progressive enhancement) and
+#' server-side (authoritative).
+#'
+#' @section Conditional Visibility:
+#' Inputs can be conditionally shown/hidden based on other field values using
+#' the \code{visible_when} parameter. This accepts a function that receives
+#' all form values and returns \code{TRUE} to show or \code{FALSE} to hide.
+#'
+#' @name form-inputs
+#' @keywords internal
+NULL
+
+
 # - Helpers ----
 
 #' Validate form input rules parameter

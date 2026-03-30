@@ -204,3 +204,39 @@ phs_form_section <- function(title, ..., description = NULL) {
     class = c("phs_form_section", "phs_descriptor")
   )
 }
+
+
+# ==============================================================================
+# phs_form_step
+# ==============================================================================
+
+#' Form Step
+#'
+#' @description
+#' Defines a step in a multi-step form wizard. Steps are shown one at a time
+#' with a progress indicator. Fields in all steps are always present in the
+#' DOM (just hidden) so values are preserved across steps.
+#'
+#' @param title Character. Step title shown in the progress indicator.
+#' @param ... Form input descriptors within this step.
+#' @param description Character or \code{NULL}. Step description.
+#' @param icon Character or \code{NULL}. A \pkg{bsicons} icon name.
+#'
+#' @return A \code{phs_form_step} descriptor.
+#'
+#' @export
+phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
+  validate_string(title, "title")
+  validate_string(description, "description", allow_null = TRUE)
+  validate_string(icon, "icon", allow_null = TRUE)
+
+  structure(
+    list(
+      title = title,
+      children = list(...),
+      description = description,
+      icon = icon
+    ),
+    class = c("phs_form_step", "phs_descriptor")
+  )
+}

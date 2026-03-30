@@ -18,6 +18,141 @@ validate_rules <- function(rules, arg_name = "rules") {
   invisible(rules)
 }
 
+#' Generate Month-Year Choices
+#'
+#' @description
+#' Creates a named character vector of month-year choices for use with
+#' \code{\link{phs_select_input}}. Labels are human-readable (e.g.,
+#' "January 2024") and values are ISO-style \code{"YYYY-MM"} strings.
+#'
+#' @param from Character or Date. Start month (e.g., \code{"2020-01"} or
+#'   \code{"2020-01-01"}).
+#' @param to Character or Date. End month (e.g., \code{"2024-12"} or
+#'   \code{"2024-12-31"}). Defaults to the current month.
+#' @param reverse Logical. If \code{TRUE}, most recent month first.
+#'   Default: \code{FALSE}.
+#'
+#' @return A named character vector suitable for the \code{choices} parameter
+#'   of \code{phs_select_input}.
+#'
+#' @examples
+#' \dontrun{
+#' phs_select_input("Month",
+#'   choices = month_year_choices("2023-01", "2024-12"),
+#'   rules = list(required())
+#' )
+#' }
+#'
+#' @export
+month_year_choices <- function(from, to = NULL, reverse = FALSE) {
+  from_date <- as.Date(paste0(substr(as.character(from), 1, 7), "-01"))
+  if (is.null(to)) {
+    to_date <- as.Date(paste0(format(Sys.Date(), "%Y-%m"), "-01"))
+  } else {
+    to_date <- as.Date(paste0(substr(as.character(to), 1, 7), "-01"))
+  }
+
+  dates <- seq.Date(from_date, to_date, by = "month")
+  labels <- format(dates, "%B %Y")
+  values <- format(dates, "%Y-%m")
+
+  choices <- stats::setNames(values, labels)
+  if (reverse) rev(choices) else choices
+}
+
+
+#' Generate Quarter Choices
+#'
+#' @description
+#' Creates a named character vector of financial or calendar quarter
+#' choices for use with \code{\link{phs_select_input}}.
+#'
+#' @param from Character or Date. Start quarter (e.g., \code{"2020-Q1"} or
+#'   \code{"2020-01"}).
+#' @param to Character or Date. End quarter (e.g., \code{"2024-Q4"} or
+#'   \code{"2024-12"}). Defaults to the current quarter.
+#' @param financial Logical. If \code{TRUE}, uses Scottish financial year
+#'   quarters (Q1 = Apr-Jun). Default: \code{FALSE} (calendar quarters).
+#' @param reverse Logical. If \code{TRUE}, most recent quarter first.
+#'   Default: \code{FALSE}.
+#'
+#' @return A named character vector suitable for the \code{choices} parameter
+#'   of \code{phs_select_input}.
+#'
+#' @examples
+#' \dontrun{
+#' # Calendar quarters
+#' phs_select_input("Quarter",
+#'   choices = quarter_choices("2023-Q1", "2024-Q4")
+#' )
+#'
+#' # Financial year quarters (Apr start)
+#' phs_select_input("Financial Quarter",
+#'   choices = quarter_choices("2023-Q1", "2024-Q4", financial = TRUE)
+#' )
+#' }
+#'
+#' @export
+quarter_choices <- function(from, to = NULL, financial = FALSE,
+                            reverse = FALSE) {
+  parse_quarter <- function(x) {
+    x <- as.character(x)
+    if (grepl("Q", x, ignore.case = TRUE)) {
+      parts <- strsplit(x, "-?[Qq]")[[1]]
+      year <- as.integer(parts[1])
+      q <- as.integer(parts[2])
+    } else {
+      d <- as.Date(paste0(substr(x, 1, 7), "-01"))
+      year <- as.integer(format(d, "%Y"))
+      month <- as.integer(format(d, "%m"))
+      if (financial) {
+        # Scottish FY: Apr=Q1, Jul=Q2, Oct=Q3, Jan=Q4
+        q <- ((month - 4L) %% 12L) %/% 3L + 1L
+        if (month < 4L) year <- year - 1L
+      } else {
+        q <- (month - 1L) %/% 3L + 1L
+      }
+    }
+    list(year = year, quarter = q)
+  }
+
+  from_q <- parse_quarter(from)
+  if (is.null(to)) {
+    to_q <- parse_quarter(Sys.Date())
+  } else {
+    to_q <- parse_quarter(to)
+  }
+
+  # Generate sequence
+  results <- character(0)
+  labels <- character(0)
+  y <- from_q$year
+  q <- from_q$quarter
+
+  month_names <- if (financial) {
+    list("Apr - Jun", "Jul - Sep", "Oct - Dec", "Jan - Mar")
+  } else {
+    list("Jan - Mar", "Apr - Jun", "Jul - Sep", "Oct - Dec")
+  }
+
+  while (y < to_q$year || (y == to_q$year && q <= to_q$quarter)) {
+    value <- paste0(y, "-Q", q)
+    label <- paste0(y, " Q", q, " (", month_names[[q]], ")")
+    results <- c(results, value)
+    labels <- c(labels, label)
+
+    q <- q + 1L
+    if (q > 4L) {
+      q <- 1L
+      y <- y + 1L
+    }
+  }
+
+  choices <- stats::setNames(results, labels)
+  if (reverse) rev(choices) else choices
+}
+
+
 # - Main functions ----
 
 #' Text Input

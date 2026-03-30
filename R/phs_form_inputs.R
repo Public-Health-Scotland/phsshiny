@@ -1,0 +1,137 @@
+# - Helpers ----
+
+#' Validate form input rules parameter
+#' @keywords internal
+validate_rules <- function(rules, arg_name = "rules") {
+  if (is.null(rules)) return(invisible(NULL))
+  if (!is.list(rules)) {
+    stop(sprintf("'%s' must be a list of validation rules", arg_name), call. = FALSE)
+  }
+  for (i in seq_along(rules)) {
+    if (!inherits(rules[[i]], "phs_form_rule")) {
+      stop(
+        sprintf("'%s[[%d]]' must be a validation rule (created by required(), max_length(), etc.)", arg_name, i),
+        call. = FALSE
+      )
+    }
+  }
+  invisible(rules)
+}
+
+# - Main functions ----
+
+#' Text Input
+#'
+#' @description
+#' Creates a single-line text input descriptor.
+#'
+#' @param label Character. Input label displayed to users.
+#' @param id Character or \code{NULL}. Input ID (unique within the form).
+#'   Auto-generated from \code{label} if \code{NULL}.
+#' @param placeholder Character or \code{NULL}. Placeholder text.
+#' @param value Character. Default value. Default: \code{""}.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param help_text Character or \code{NULL}. Help text shown below the input.
+#' @param width Character or \code{NULL}. CSS width (e.g., \code{"50\%"}).
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
+#'
+#' @return A \code{phs_text_input} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' phs_text_input("Product Title",
+#'   placeholder = "Enter a descriptive name",
+#'   rules = list(required(), max_length(200)),
+#'   help_text = "A clear name for your product"
+#' )
+#'
+#' # Explicit ID
+#' phs_text_input("Product Title", id = "title")
+#' }
+#'
+#' @export
+phs_text_input <- function(label, id = NULL, placeholder = NULL, value = "",
+                           rules = NULL, help_text = NULL,
+                           width = NULL, visible_when = NULL) {
+  validate_string(label, "label")
+  if (is.null(id)) id <- generate_form_id(label)
+  validate_string(id, "id")
+  validate_string(placeholder, "placeholder", allow_null = TRUE)
+  validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_string(width, "width", allow_null = TRUE)
+  validate_rules(rules)
+
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
+
+  structure(
+    list(
+      id = id,
+      label = label,
+      placeholder = placeholder,
+      value = value,
+      rules = rules,
+      help_text = help_text,
+      width = width,
+      visible_when = visible_when,
+      input_type = "text"
+    ),
+    class = c("phs_text_input", "phs_form_input")
+  )
+}
+
+
+#' Textarea Input
+#'
+#' @description
+#' Creates a multi-line text input descriptor with optional character count.
+#'
+#' @param label Character. Input label displayed to users.
+#' @param id Character or \code{NULL}. Input ID (unique within the form).
+#'   Auto-generated from \code{label} if \code{NULL}.
+#' @param placeholder Character or \code{NULL}. Placeholder text.
+#' @param value Character. Default value. Default: \code{""}.
+#' @param rows Integer. Number of visible rows. Default: \code{4}.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param help_text Character or \code{NULL}. Help text shown below the input.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
+#'
+#' @return A \code{phs_textarea_input} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' phs_textarea_input("Description",
+#'   rows = 6,
+#'   rules = list(required(), max_length(500)),
+#'   help_text = "What does this product do and who is it for?"
+#' )
+#' }
+#'
+#' @export
+phs_textarea_input <- function(label, id = NULL, placeholder = NULL, value = "",
+                               rows = 4L, rules = NULL, help_text = NULL,
+                               visible_when = NULL) {
+  validate_string(label, "label")
+  if (is.null(id)) id <- generate_form_id(label)
+  validate_string(id, "id")
+  validate_string(placeholder, "placeholder", allow_null = TRUE)
+  validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_numeric(rows, "rows", min = 1)
+  validate_rules(rules)
+
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
+
+  structure(
+    list(
+      id = id,
+      label = label,
+      placeholder = placeholder,
+      value = value,
+      rows = as.integer(rows),
+      rules = rules,
+      help_text = help_text,
+      visible_when = visible_when,
+      input_type = "textarea"
+    ),
+    class = c("phs_textarea_input", "phs_form_input")
+  )
+}

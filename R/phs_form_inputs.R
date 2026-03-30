@@ -474,3 +474,76 @@ phs_tree_select <- function(label, tree, id = NULL, selected = NULL,
     class = c("phs_tree_select", "phs_form_input")
   )
 }
+
+
+#' Composite Input
+#'
+#' @description
+#' Creates a grouped input descriptor that renders multiple sub-fields as a
+#' single visual unit. Values are stored as a named list under the composite
+#' input's ID.
+#'
+#' @param label Character. Group label displayed above the sub-fields.
+#' @param ... \code{phs_form_input} descriptors for the sub-fields.
+#' @param id Character or \code{NULL}. Input ID (unique within the form).
+#'   Auto-generated from \code{label} if \code{NULL}.
+#' @param layout Character. Layout for sub-fields: \code{"flow"} (vertical)
+#'   or \code{"columns"} (side-by-side). Default: \code{"columns"}.
+#' @param columns Integer. Number of columns when \code{layout = "columns"}.
+#'   Default: \code{2}.
+#' @param rules List of validation rules or \code{NULL}. Composite-level
+#'   validation (cross-field within the group). Default: \code{NULL}.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
+#'
+#' @return A \code{phs_composite_input} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' phs_composite_input("Data Refresh Schedule",
+#'   phs_select_input("Frequency",
+#'     choices = c("Daily", "Weekly", "Monthly")),
+#'   phs_select_input("Day",
+#'     choices = c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday")),
+#'   phs_text_input("Time", placeholder = "HH:MM"),
+#'   layout = "columns", columns = 3
+#' )
+#' }
+#'
+#' @export
+phs_composite_input <- function(label, ..., id = NULL, layout = "columns",
+                                columns = 2L, rules = NULL,
+                                visible_when = NULL) {
+  validate_string(label, "label")
+  if (is.null(id)) id <- generate_form_id(label)
+  validate_string(id, "id")
+  validate_choice(layout, "layout", choices = c("flow", "columns"))
+  validate_numeric(columns, "columns", min = 1, max = 4)
+  validate_rules(rules)
+
+  children <- list(...)
+  for (i in seq_along(children)) {
+    if (!inherits(children[[i]], "phs_form_input")) {
+      stop(
+        sprintf("All children of phs_composite_input must be phs_form_input descriptors, but child %d is '%s'",
+                i, paste(class(children[[i]]), collapse = "/")),
+        call. = FALSE
+      )
+    }
+  }
+
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
+
+  structure(
+    list(
+      id = id,
+      label = label,
+      children = children,
+      layout = layout,
+      columns = as.integer(columns),
+      rules = rules,
+      visible_when = visible_when,
+      input_type = "composite"
+    ),
+    class = c("phs_composite_input", "phs_form_input")
+  )
+}

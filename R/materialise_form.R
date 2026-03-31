@@ -778,3 +778,113 @@ materialise.phs_composite_input <- function(x, ns = shiny::NS(NULL),
   combined_server <- compose_servers(child_results)
   list(ui = ui, server = combined_server)
 }
+
+
+# ==============================================================================
+# Form structural materialise methods
+# ==============================================================================
+
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_form_section <- function(x, ns = shiny::NS(NULL),
+                                         context = list(), ...) {
+  child_results <- lapply(x$children, function(child) {
+    materialise(child, ns = ns, context = context)
+  })
+
+  child_uis <- lapply(child_results, function(r) r$ui)
+
+  ui <- htmltools::tags$fieldset(
+    class = "phs-form-section",
+    htmltools::tags$legend(class = "phs-form-section-title", x$title),
+    if (!is.null(x$description)) {
+      htmltools::tags$p(class = "phs-form-section-description", x$description)
+    },
+    htmltools::tagList(child_uis)
+  )
+
+  combined_server <- compose_servers(child_results)
+  list(ui = ui, server = combined_server)
+}
+
+
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_form_step <- function(x, ns = shiny::NS(NULL),
+                                      context = list(), ...) {
+  child_results <- lapply(x$children, function(child) {
+    materialise(child, ns = ns, context = context)
+  })
+
+  child_uis <- lapply(child_results, function(r) r$ui)
+
+  ui <- htmltools::tagList(
+    if (!is.null(x$description)) {
+      htmltools::tags$p(class = "phs-form-step-description", x$description)
+    },
+    htmltools::tagList(child_uis)
+  )
+
+  combined_server <- compose_servers(child_results)
+  list(ui = ui, server = combined_server)
+}
+
+
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_form_actions <- function(x, ns = shiny::NS(NULL),
+                                         context = list(), ...) {
+  form_ns <- ns  # Already in form namespace
+
+  align_class <- switch(x$align,
+    "left" = "justify-content-start",
+    "center" = "justify-content-center",
+    "right" = "justify-content-end"
+  )
+
+  buttons <- list()
+
+  # Reset button (leftmost if present)
+  if (!is.null(x$reset_label)) {
+    buttons <- c(buttons, list(
+      htmltools::tags$button(
+        id = form_ns("reset"),
+        class = "btn btn-outline-secondary action-button phs-form-btn-reset",
+        type = "button",
+        `data-val` = 0,
+        x$reset_label
+      )
+    ))
+  }
+
+  # Submit button
+  submit_content <- if (!is.null(x$submit_icon)) {
+    htmltools::tagList(
+      x$submit_label,
+      " ",
+      bsicons::bs_icon(x$submit_icon)
+    )
+  } else {
+    x$submit_label
+  }
+
+  buttons <- c(buttons, list(
+    htmltools::tags$button(
+      id = form_ns("submit"),
+      class = "btn btn-primary action-button phs-form-btn-submit",
+      type = "button",
+      `data-val` = 0,
+      submit_content
+    )
+  ))
+
+  ui <- htmltools::tags$div(
+    class = paste("phs-form-actions d-flex gap-2", align_class),
+    htmltools::tagList(buttons)
+  )
+
+  list(ui = ui, server = NULL)
+}

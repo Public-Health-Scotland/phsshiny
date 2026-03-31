@@ -42,7 +42,13 @@ materialise.phs_form <- function(x, ns = shiny::NS(NULL),
   form_body <- if (has_steps) {
     build_step_form_ui(child_uis, x$children, form_ns)
   } else {
-    htmltools::tagList(child_uis)
+    # Separate field content from the action bar so the responsive width
+    # constraint (applied via .phs-form-content) does not affect action buttons.
+    is_actions <- vapply(x$children, inherits, logical(1), "phs_form_actions")
+    htmltools::tagList(
+      htmltools::tags$div(class = "phs-form-content", child_uis[!is_actions]),
+      child_uis[is_actions]
+    )
   }
 
   # Build form UI
@@ -433,7 +439,9 @@ build_step_form_ui <- function(child_uis, children, form_ns) {
         `data-step` = i,
         role = "region",
         `aria-label` = step_titles[[i]],
-        child_uis[[idx]]
+        # Wrap field content so the responsive width constraint applies here
+        # only — the step indicator and step nav remain full width as siblings.
+        htmltools::tags$div(class = "phs-form-content", child_uis[[idx]])
       )
     })
   )
@@ -521,7 +529,7 @@ materialise.phs_text_input <- function(x, ns = shiny::NS(NULL),
       label = NULL,
       value = static_value,
       placeholder = x$placeholder,
-      width = x$width
+      width = x$width %||% "100%"
     )
   )
 
@@ -544,6 +552,7 @@ materialise.phs_textarea_input <- function(x, ns = shiny::NS(NULL),
       label = NULL,
       value = static_value,
       placeholder = x$placeholder,
+      width = "100%",
       rows = x$rows
     )
   )
@@ -711,7 +720,8 @@ materialise.phs_date_input <- function(x, ns = shiny::NS(NULL),
       label = NULL,
       value = static_value,
       min = x$min,
-      max = x$max
+      max = x$max,
+      width = "100%"
     )
   )
 
@@ -735,7 +745,8 @@ materialise.phs_number_input <- function(x, ns = shiny::NS(NULL),
       value = static_value,
       min = x$min,
       max = x$max,
-      step = x$step
+      step = x$step,
+      width = "100%"
     )
   )
 

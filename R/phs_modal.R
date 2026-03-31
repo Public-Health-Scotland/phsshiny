@@ -214,11 +214,11 @@ phs_form_validation_dependency <- function() {
 #' @keywords internal
 phs_select_input_dependency <- function() {
   htmltools::htmlDependency(
-    name = "phs-tree-select",
+    name = "phs-select-input",
     version = as.character(utils::packageVersion("phsshiny")),
     package = "phsshiny",
     src = "www/js",
-    script = "phs-tree-select.js",
+    script = "phs-select-input.js",
     all_files = FALSE
   )
 }

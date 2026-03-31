@@ -117,14 +117,29 @@ test_that("phs_form rejects invalid validation", {
 })
 
 test_that("phs_form rejects invalid children", {
+  # Unnamed positional wrong type — class-mismatch message
   expect_error(
     phs_form(id = "test", "not a descriptor"),
-    "form input"
+    "phs_form_input"
   )
   expect_error(
     phs_form(id = "test", phs_text("markdown")),
-    "form input"
+    "phs_form_input"
   )
+})
+
+test_that("phs_form gives actionable error for mistyped parameter names", {
+  # Named atomic child → specific message identifying the argument name
+  err <- tryCatch(
+    phs_form(id = "test", success_messagdee = "oops", phs_text_input("X")),
+    error = function(e) conditionMessage(e)
+  )
+  expect_match(err, "unrecognised argument name")
+  expect_match(err, "'success_messagdee'")
+  expect_match(err, '"oops"')
+  # "Did you mean?" suggestion from approximate match
+  expect_match(err, "Did you mean")
+  expect_match(err, "'success_message'")
 })
 
 

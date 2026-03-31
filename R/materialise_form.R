@@ -301,3 +301,60 @@ materialise.phs_form <- function(x, ns = shiny::NS(NULL),
 
   list(ui = ui, server = server_func)
 }
+
+
+#' Build the in-form success view rendered after a successful submission
+#'
+#' @param title Character. Success heading.
+#' @param message Character. Success body text.
+#' @param ns Namespace function (form_ns — used for button IDs).
+#' @return An htmltools tag.
+#' @keywords internal
+build_form_success_ui <- function(title, message, ns) {
+  htmltools::tags$div(
+    class = "phs-form-success",
+    htmltools::tags$div(
+      class = "phs-form-success-icon",
+      bsicons::bs_icon("check-circle-fill")
+    ),
+    htmltools::tags$h3(
+      class = "phs-form-success-title",
+      tabindex = "-1",
+      title
+    ),
+    htmltools::tags$p(class = "phs-form-success-message", message),
+    htmltools::tags$div(
+      class = "phs-form-success-actions",
+      htmltools::tags$button(
+        id = ns("success_review"),
+        class = "btn btn-outline-secondary action-button",
+        type = "button",
+        `data-val` = 0,
+        bsicons::bs_icon("eye"), " Review form"
+      ),
+      htmltools::tags$button(
+        id = ns("success_new"),
+        class = "btn btn-primary action-button",
+        type = "button",
+        `data-val` = 0,
+        bsicons::bs_icon("plus-circle"), " Submit a new form"
+      )
+    )
+  )
+}
+
+
+#' Send field error state to client
+#' @keywords internal
+show_field_errors <- function(errors, form_ns, session) {
+  # Build namespaced error map for the JS handler
+  ns_errors <- stats::setNames(
+    as.list(unlist(errors)),
+    vapply(names(errors), form_ns, character(1))
+  )
+
+  session$sendCustomMessage("phs-form-field-errors", list(
+    errors = ns_errors,
+    formId = form_ns("form")
+  ))
+}

@@ -358,3 +358,145 @@ show_field_errors <- function(errors, form_ns, session) {
     formId = form_ns("form")
   ))
 }
+
+
+# ==============================================================================
+# Step form UI builder
+# ==============================================================================
+
+#' Build multi-step form UI
+#'
+#' @description
+#' Assembles the multi-step wizard layout with:
+#' \itemize{
+#'   \item Clickable progress tracker (step indicator bar)
+#'   \item Step panels (all in DOM, visibility toggled by JS)
+#'   \item Integrated navigation: Previous + Next on non-final steps,
+#'         Previous + Submit on the final step
+#' }
+#'
+#' Non-step children like \code{phs_form_actions} are consumed for their
+#' submit/reset configuration but not rendered separately.
+#'
+#' @keywords internal
+build_step_form_ui <- function(child_uis, children, form_ns) {
+  step_indices <- which(vapply(children, inherits, logical(1), "phs_form_step"))
+  step_count <- length(step_indices)
+
+  # Extract submit configuration from phs_form_actions (if present)
+  actions_idx <- which(vapply(children, inherits, logical(1), "phs_form_actions"))
+  actions_desc <- if (length(actions_idx) > 0) children[[actions_idx[[1]]]] else NULL
+  submit_label <- actions_desc$submit_label %||% "Submit"
+  submit_icon <- actions_desc$submit_icon
+  reset_label <- actions_desc$reset_label
+
+  # Step indicator (clickable progress tracker)
+  step_titles <- vapply(children[step_indices], function(s) s$title, character(1))
+  step_icons <- lapply(children[step_indices], function(s) s$icon)
+
+  step_indicator <- htmltools::tags$nav(
+    class = "phs-form-step-indicator",
+    `aria-label` = "Form progress",
+    htmltools::tags$ol(
+      class = "phs-form-steps",
+      `data-form-id` = form_ns("form"),
+      lapply(seq_along(step_titles), function(i) {
+        htmltools::tags$li(
+          class = paste("phs-form-step-item",
+                        if (i == 1) "phs-form-step-item--active" else ""),
+          `data-step` = i,
+          `aria-current` = if (i == 1) "step" else NULL,
+          role = "button",
+          tabindex = "0",
+          title = step_titles[[i]],
+          htmltools::tags$span(
+            class = "phs-form-step-marker",
+            if (!is.null(step_icons[[i]])) {
+              bsicons::bs_icon(step_icons[[i]])
+            } else {
+              as.character(i)
+            }
+          ),
+          htmltools::tags$span(class = "phs-form-step-label", step_titles[[i]])
+        )
+      })
+    )
+  )
+
+  # Step panels (all rendered, visibility toggled by JS)
+  step_panels <- htmltools::tagList(
+    lapply(seq_along(step_indices), function(i) {
+      idx <- step_indices[[i]]
+      htmltools::tags$div(
+        class = paste("phs-form-step-panel",
+                      if (i == 1) "phs-form-step-panel--active" else ""),
+        `data-step` = i,
+        role = "region",
+        `aria-label` = step_titles[[i]],
+        child_uis[[idx]]
+      )
+    })
+  )
+
+  # Integrated navigation bar (Previous + Next/Submit)
+  submit_content <- if (!is.null(submit_icon)) {
+    htmltools::tagList(submit_label, " ", bsicons::bs_icon(submit_icon))
+  } else {
+    submit_label
+  }
+
+  step_nav <- htmltools::tags$div(
+    class = "phs-form-step-nav",
+
+    # Reset button (optional, always visible)
+    if (!is.null(reset_label)) {
+      htmltools::tags$button(
+        id = form_ns("reset"),
+        class = "btn btn-outline-secondary action-button phs-form-btn-reset",
+        type = "button",
+        `data-val` = 0,
+        reset_label
+      )
+    },
+
+    # Spacer to push navigation buttons to the right
+    htmltools::tags$div(class = "phs-form-step-nav-spacer"),
+
+    # Previous button (hidden on step 1)
+    htmltools::tags$button(
+      id = form_ns("step_prev"),
+      class = "btn btn-secondary action-button phs-form-step-prev",
+      type = "button",
+      `data-val` = 0,
+      style = "display: none;",
+      bsicons::bs_icon("arrow-left"),
+      " Previous"
+    ),
+
+    # Next button (visible on non-final steps)
+    htmltools::tags$button(
+      id = form_ns("step_next"),
+      class = "btn btn-primary action-button phs-form-step-next",
+      type = "button",
+      `data-val` = 0,
+      "Next ",
+      bsicons::bs_icon("arrow-right")
+    ),
+
+    # Submit button (hidden until final step)
+    htmltools::tags$button(
+      id = form_ns("submit"),
+      class = "btn btn-primary action-button phs-form-btn-submit",
+      type = "button",
+      `data-val` = 0,
+      style = "display: none;",
+      submit_content
+    )
+  )
+
+  htmltools::tagList(
+    step_indicator,
+    step_panels,
+    step_nav
+  )
+}

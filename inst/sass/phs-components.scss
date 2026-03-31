@@ -16,12 +16,19 @@
 @import 'components/footer';
 @import 'components/filter-accordion';
 
+// Form components
+@import 'components/forms';
+@import 'components/form-inputs';
+
 // Content components
 @import 'components/sections';
 @import 'components/kpi';
 @import 'components/text-block';
 @import 'components/tables';
 @import 'components/cards';
+
+// Feedback components
+@import 'components/modal';
 
 // Utility components
 @import 'components/compliance';

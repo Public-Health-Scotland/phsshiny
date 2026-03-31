@@ -1,0 +1,405 @@
+// PHS Form Inputs — Styling for form input fields, error states, help text
+//
+// Each form input is wrapped in a .phs-form-field container:
+//   div.phs-form-field
+//     label.phs-form-label
+//     input/select/textarea (standard Bootstrap form-control)
+//     span.phs-form-help (help text)
+//     div.phs-form-field-error (inline error message)
+//
+// Error state: .phs-form-field--error toggles red border + error display
+
+// ==============================================================================
+// Form field wrapper
+// ==============================================================================
+
+.phs-form-field {
+  margin-bottom: map-get($phs-spacing-scale, 4); // 16px
+}
+
+// ==============================================================================
+// Labels
+// ==============================================================================
+
+.phs-form-label {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--phs-color-fg, #333333);
+  margin-bottom: map-get($phs-spacing-scale, 1); // 4px
+
+  .phs-form-required {
+    color: var(--phs-color-danger, #{$phs-rust});
+    font-weight: 700;
+    margin-left: 2px;
+  }
+}
+
+// ==============================================================================
+// Help text
+// ==============================================================================
+
+.phs-form-help {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--phs-color-text-muted, #666666);
+  margin-top: map-get($phs-spacing-scale, 1); // 4px
+  line-height: 1.4;
+}
+
+// ==============================================================================
+// Field-level error message
+// ==============================================================================
+
+.phs-form-field-error {
+  display: none;
+  font-size: 0.8125rem;
+  color: var(--phs-color-danger, #{$phs-rust});
+  margin-top: map-get($phs-spacing-scale, 1); // 4px
+  line-height: 1.4;
+
+  // Show when parent has error state
+  .phs-form-field--error & {
+    display: block;
+  }
+}
+
+// ==============================================================================
+// Input controls — error state
+// ==============================================================================
+
+.phs-form-field--error {
+  .form-control,
+  .form-select,
+  .selectize-input {
+    border-color: var(--phs-color-danger, #{$phs-rust}) !important;
+
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgba($phs-rust, 0.25) !important;
+    }
+  }
+
+  .phs-form-label {
+    color: var(--phs-color-danger, #{$phs-rust});
+  }
+}
+
+// ==============================================================================
+// Input controls — base styling (within .phs-form)
+// ==============================================================================
+
+.phs-form {
+  .form-control,
+  .form-select {
+    border-color: var(--phs-color-border, #cccccc);
+    background-color: var(--phs-color-surface, #ffffff);
+    color: var(--phs-color-fg, #333333);
+    font-size: 0.9375rem;
+    padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 3); // 8px 12px
+    border-radius: 4px;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+
+    &:focus {
+      border-color: var(--phs-color-primary, #{$primary});
+      box-shadow: 0 0 0 0.2rem rgba($primary, 0.25);
+      outline: none;
+    }
+
+    &::placeholder {
+      color: var(--phs-color-text-muted, #666666);
+      opacity: 0.6;
+    }
+
+    &:disabled,
+    &[readonly] {
+      background-color: var(--phs-color-surface-variant, #f5f5f5);
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+  }
+
+  .form-group {
+    margin-bottom: 0;
+  }
+
+  textarea.form-control {
+    resize: vertical;
+    min-height: 80px;
+  }
+}
+
+// ==============================================================================
+// Checkbox inputs (within forms)
+// ==============================================================================
+
+.phs-form {
+  .form-check {
+    margin-bottom: map-get($phs-spacing-scale, 2); // 8px
+    padding-left: 1.75rem;
+  }
+
+  .form-check-input {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.1875rem;
+    border-color: var(--phs-color-border, #cccccc);
+
+    &:checked {
+      background-color: var(--phs-color-primary, #{$primary});
+      border-color: var(--phs-color-primary, #{$primary});
+    }
+
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgba($primary, 0.25);
+    }
+  }
+
+  .form-check-label {
+    font-weight: normal;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+
+  // Inline checkbox layout
+  .phs-form-checkbox-group--inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: map-get($phs-spacing-scale, 4); // 16px
+  }
+}
+
+// ==============================================================================
+// Date input
+// ==============================================================================
+
+// (No fixed max-width — date inputs share consistent section width with all
+//  other inputs. Width is governed by .phs-form-section responsive rules.)
+
+// ==============================================================================
+// Number input
+// ==============================================================================
+
+// (No fixed max-width — numeric inputs share consistent section width with all
+//  other inputs. Width is governed by .phs-form-section responsive rules.)
+
+// ==============================================================================
+// Character counter (textarea)
+// ==============================================================================
+
+.phs-form-char-count {
+  font-size: 0.75rem;
+  color: var(--phs-color-text-muted, #666666);
+  text-align: left;
+  margin-top: map-get($phs-spacing-scale, 1); // 4px
+  font-variant-numeric: tabular-nums; // Prevent layout shift as digits change
+
+  &.phs-form-char-count--over {
+    color: var(--phs-color-danger, #{$phs-rust});
+    font-weight: 600;
+  }
+}
+
+// ==============================================================================
+// Tree select (hierarchical multi-select, collapsed dropdown)
+// ==============================================================================
+
+// Container: relative so the panel positions against it.
+// Width matches Shiny's default input width (300px) so the dropdown aligns
+// visually with other form controls.
+.phs-tree-select {
+  position: relative;
+  width: 100%; // form container now provides the width constraint
+}
+
+// Trigger button: inherits form-select Bootstrap appearance (border, caret)
+.phs-tree-select-trigger {
+  display: block;
+  width: 100%;
+  text-align: left;
+  // form-select Bootstrap class supplies border, radius, padding, and caret image
+  background-color: var(--phs-color-surface, #ffffff);
+  color: var(--phs-color-fg, #333333);
+
+  &:focus {
+    border-color: var(--phs-color-primary, #{$primary});
+    box-shadow: 0 0 0 0.2rem rgba($primary, 0.25);
+    outline: none;
+  }
+}
+
+.phs-tree-select-display {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--phs-color-fg, #333333);
+  font-size: 0.9375rem;
+}
+
+// Error state: red border on trigger
+.phs-form-field--error .phs-tree-select-trigger {
+  border-color: var(--phs-color-danger, #{$phs-rust}) !important;
+
+  &:focus {
+    box-shadow: 0 0 0 0.2rem rgba($phs-rust, 0.25) !important;
+  }
+}
+
+// Dropdown panel: positioned below trigger.
+// overflow-y: auto is on an inner wrapper so the sticky search bar works correctly.
+.phs-tree-select-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background-color: var(--phs-color-surface, #ffffff);
+  border: 1px solid var(--phs-color-border, #cccccc);
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: map-get($phs-spacing-scale, 2); // 8px
+  // Do not set overflow here — let the tree scroll container handle it
+
+  &[hidden] {
+    display: none;
+  }
+
+  // Search: sticky at top of panel with solid background so tree items
+  // scroll behind it without bleeding through
+  .phs-tree-select-search {
+    position: sticky;
+    z-index: 2;
+    background-color: var(--phs-color-surface, #ffffff);
+    margin-bottom: 0.5rem;
+    padding: map-get($phs-spacing-scale, 2);
+    border-bottom: 1px solid var(--phs-color-border, #cccccc);
+  }
+
+  // Scrollable tree content below search
+  .phs-tree-select-tree {
+    max-height: 250px;
+    overflow-y: auto;
+  }
+}
+
+// Tree items inside panel
+.phs-tree-select-tree {
+  ul {
+    list-style: none;
+    padding-left: map-get($phs-spacing-scale, 4); // 16px indent for nested levels
+    margin: 0;
+  }
+
+  > ul {
+    padding-left: 0; // top-level has no indent
+  }
+
+  li {
+    margin-bottom: map-get($phs-spacing-scale, 1); // 4px
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: map-get($phs-spacing-scale, 2); // 8px
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: normal;
+    padding: 2px 0;
+
+    &:hover {
+      color: var(--phs-color-primary, #{$primary});
+    }
+  }
+
+  input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  // Expand/collapse toggle
+  .phs-tree-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--phs-color-text-muted, #666666);
+    font-size: 0.75rem;
+    padding: 0;
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+
+    &:hover {
+      color: var(--phs-color-primary, #{$primary});
+    }
+  }
+
+  // Branch node: toggle + label on same line
+  .phs-tree-branch > .phs-tree-label {
+    display: inline-flex;
+  }
+
+  // Leaf nodes: indent to align text with branch labels (no toggle button)
+  .phs-tree-leaf > .phs-tree-label {
+    margin-left: 1.25rem; // same as .phs-tree-toggle width
+  }
+
+  // Keyboard focus indicator for roving tabindex items
+  .phs-tree-node:focus {
+    outline: 2px solid var(--phs-color-focus-ring, #{$focus-ring-color});
+    outline-offset: 1px;
+    border-radius: 2px;
+  }
+
+  // Search match highlight
+  .phs-tree-search-match > .phs-tree-label {
+    font-weight: 600;
+  }
+
+  // Disabled leaf (max_select limit reached) — dim but keep label readable
+  .phs-tree-leaf--disabled > .phs-tree-label {
+    opacity: 0.45;
+    cursor: not-allowed;
+
+    input[type="checkbox"] {
+      cursor: not-allowed;
+    }
+  }
+}
+
+// ==============================================================================
+// Composite input (grouped sub-fields)
+// ==============================================================================
+
+.phs-composite-input {
+  border: 1px solid var(--phs-color-border, #cccccc);
+  border-radius: 4px;
+  padding: map-get($phs-spacing-scale, 4); // 16px
+  background-color: var(--phs-color-surface-variant, #f5f5f5);
+
+  .phs-form-field {
+    margin-bottom: map-get($phs-spacing-scale, 3); // 12px
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// ==============================================================================
+// Conditional visibility (animated)
+// ==============================================================================
+
+.phs-form-conditional {
+  transition: opacity 0.2s ease-in-out;
+
+  &[style*="display: none"] {
+    opacity: 0;
+  }
+}

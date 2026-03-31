@@ -1,0 +1,303 @@
+#' Materialise Form Descriptors
+#'
+#' @description
+#' S3 methods that convert form descriptor objects into Shiny UI elements
+#' and server functions. Extends the materialise generic for the form system.
+#'
+#' @name materialise-form
+#' @keywords internal
+NULL
+
+
+# ==============================================================================
+# phs_form -> complete form with validation and submission
+# ==============================================================================
+
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_form <- function(x, ns = shiny::NS(NULL),
+                                 context = list(), ...) {
+  # UI namespace: fully qualified for HTML id attributes
+  form_ns <- shiny::NS(ns(x$id))
+  # Server namespace: module-relative for input/output references
+  # (the server runs inside a parent moduleServer where input is already scoped)
+  srv_ns <- shiny::NS(x$id)
+
+  # Detect multi-step form
+  has_steps <- any(vapply(x$children, inherits, logical(1), "phs_form_step"))
+
+  # Materialise all children
+  children_results <- lapply(seq_along(x$children), function(i) {
+    materialise(
+      x$children[[i]],
+      ns = form_ns,
+      context = c(context, list(form_id = x$id, child_index = i))
+    )
+  })
+
+  child_uis <- lapply(children_results, function(r) r$ui)
+
+  # Build form body
+  form_body <- if (has_steps) {
+    build_step_form_ui(child_uis, x$children, form_ns)
+  } else {
+    htmltools::tagList(child_uis)
+  }
+
+  # Build form UI
+  ui <- htmltools::tags$div(
+    class = "phs-form-container",
+
+    # The form itself
+    htmltools::tags$form(
+      id = form_ns("form"),
+      class = "phs-form",
+      novalidate = NA,
+      `aria-label` = x$title %||% paste("Form:", x$id),
+
+      # Form heading
+      if (!is.null(x$title)) {
+        htmltools::tags$h3(class = "phs-form-heading", x$title)
+      },
+
+      # Form description
+      if (!is.null(x$description)) {
+        htmltools::tags$p(class = "phs-form-description", x$description)
+      },
+
+      # Error summary (populated on validation failure)
+      shiny::uiOutput(form_ns("error_summary")),
+
+      # Review banner: shown after "Review form" from the success view.
+      # Always in the DOM; CSS .phs-form--review makes it visible and
+      # hides the submit button so the form is effectively read-only.
+      htmltools::tags$div(
+        class = "phs-form-review-banner",
+        `aria-live` = "polite",
+        bsicons::bs_icon("info-circle"),
+        htmltools::tags$span("You are reviewing your submitted form."),
+        htmltools::tags$button(
+          id = form_ns("start_new"),
+          class = "btn btn-sm btn-outline-primary action-button ms-auto",
+          type = "button",
+          `data-val` = 0,
+          "Start new submission"
+        )
+      ),
+
+      # Form body (inputs or step wizard)
+      form_body
+    ),
+
+    # Success view wrapper: hidden initially, shown by JS after a successful
+    # submission. Placed outside <form> so it fully replaces the form visually.
+    htmltools::tags$div(
+      class = "phs-form-success-wrapper",
+      style = "display:none;",
+      shiny::uiOutput(form_ns("success_view"))
+    )
+  )
+
+  # Capture descriptor for server closure
+  form_descriptor <- x
+
+  # Build server
+  server_func <- function(input, output, session) {
+    # Run child servers (for complex inputs like tree_select)
+    child_servers <- Filter(
+      Negate(is.null),
+      lapply(children_results, function(r) r$server)
+    )
+    for (srv in child_servers) {
+      srv(input, output, session)
+    }
+
+    # Resolve any function-based field values on startup
+    shiny::observe({
+      resolve_function_values(session, srv_ns, form_descriptor$children)
+    }) |> shiny::bindEvent(TRUE, once = TRUE)
+
+    # Multi-step state
+    if (has_steps) {
+      step_count <- sum(vapply(form_descriptor$children, inherits, logical(1), "phs_form_step"))
+      current_step <- shiny::reactiveVal(1L)
+      # Track the furthest step reached — allows forward navigation after going back
+      max_visited_step <- shiny::reactiveVal(1L)
+
+      shiny::observeEvent(input[[srv_ns("step_next")]], {
+        # Validate current step before advancing
+        step_children <- form_descriptor$children[[current_step()]]$children
+        values <- collect_form_values(input, step_children, ns = srv_ns)
+        errors <- validate_form_fields(values, step_children)
+
+        if (length(errors) == 0 && current_step() < step_count) {
+          current_step(current_step() + 1L)
+          max_visited_step(max(max_visited_step(), current_step()))
+          session$sendCustomMessage("phs-form-show-step", list(
+            formId = form_ns("form"),      # Fully qualified for JS DOM lookup
+            step = current_step() - 1L,   # JS uses 0-based index
+            maxVisited = max_visited_step() - 1L
+          ))
+        } else if (length(errors) > 0) {
+          show_field_errors(errors, form_ns, session)
+        }
+      })
+
+      shiny::observeEvent(input[[srv_ns("step_prev")]], {
+        if (current_step() > 1L) {
+          current_step(current_step() - 1L)
+          session$sendCustomMessage("phs-form-show-step", list(
+            formId = form_ns("form"),
+            step = current_step() - 1L,
+            maxVisited = max_visited_step() - 1L
+          ))
+        }
+      })
+
+      # Handle step indicator click — allow navigation to any previously visited step
+      shiny::observeEvent(input[[srv_ns("step_goto")]], {
+        target <- as.integer(input[[srv_ns("step_goto")]])
+        if (!is.na(target) && target >= 1L && target <= step_count &&
+            target <= max_visited_step()) {
+          current_step(target)
+          session$sendCustomMessage("phs-form-show-step", list(
+            formId = form_ns("form"),
+            step = current_step() - 1L,
+            maxVisited = max_visited_step() - 1L
+          ))
+        }
+      })
+    }
+
+    # Handle form submission
+    shiny::observeEvent(input[[srv_ns("submit")]], {
+      values <- collect_form_values(input, form_descriptor$children, ns = srv_ns)
+      errors <- validate_form(values, form_descriptor$children, form_descriptor$validation)
+
+      # Clear previous errors
+      output[[srv_ns("error_summary")]] <- shiny::renderUI(NULL)
+      session$sendCustomMessage("phs-form-clear-errors", list(
+        formId = form_ns("form")
+      ))
+
+      if (length(errors) > 0) {
+        # Show inline errors — error summary and field-level highlighting.
+        # No toast: the inline summary + scroll is sufficient and more accessible.
+        output[[srv_ns("error_summary")]] <- shiny::renderUI({
+          build_error_summary(errors, ns = form_ns, children = form_descriptor$children)
+        })
+        show_field_errors(errors, form_ns, session)
+        session$sendCustomMessage("phs-form-scroll-to-errors", list(
+          formId = form_ns("form")
+        ))
+      } else {
+        # Signal submitting state: JS disables the button and shows a spinner.
+        # This fires immediately on the client before R finishes processing.
+        session$sendCustomMessage("phs-form-set-submitting", list(
+          formId = form_ns("form")
+        ))
+
+        result <- tryCatch(
+          {
+            dispatch_submit(form_descriptor$on_submit, values, session, "submit")
+            TRUE
+          },
+          error = function(e) e
+        )
+
+        if (isTRUE(result)) {
+          output[[srv_ns("success_view")]] <- shiny::renderUI({
+            build_form_success_ui(
+              title   = form_descriptor$success_title %||% "Submission complete",
+              message = form_descriptor$success_message %||%
+                "Your form has been submitted successfully.",
+              ns      = form_ns
+            )
+          })
+          session$sendCustomMessage("phs-form-show-success", list(
+            formId = form_ns("form")
+          ))
+        } else {
+          # Submission threw an error: clear loading state and show the error inline
+          session$sendCustomMessage("phs-form-clear-submitting", list(
+            formId = form_ns("form")
+          ))
+          output[[srv_ns("error_summary")]] <- shiny::renderUI({
+            htmltools::tags$div(
+              class = "phs-form-error-summary",
+              role = "alert",
+              `aria-live` = "assertive",
+              htmltools::tags$p(
+                class = "phs-form-error-heading",
+                paste("Submission failed:", conditionMessage(result))
+              )
+            )
+          })
+        }
+      }
+    })
+
+    # Handle reset — show confirmation dialog first (destructive action)
+    shiny::observeEvent(input[[srv_ns("reset")]], {
+      phs_confirm(
+        id = srv_ns("reset_confirm"),
+        title = "Clear form?",
+        body = "This will remove all data you have entered and cannot be undone.",
+        confirm_label = "Clear form",
+        cancel_label = "Cancel",
+        confirm_theme = "danger",
+        session = session
+      )
+    })
+
+    shiny::observeEvent(input[[srv_ns("reset_confirm")]], {
+      shiny::removeModal()
+      update_form_inputs(session, srv_ns, list(), form_descriptor$children)
+      resolve_function_values(session, srv_ns, form_descriptor$children)
+      output[[srv_ns("error_summary")]] <- shiny::renderUI(NULL)
+      session$sendCustomMessage("phs-form-clear-errors", list(
+        formId = form_ns("form")
+      ))
+    })
+
+    # "Review form" from success view: show the filled form in read-only review mode.
+    # The submit button is hidden via CSS .phs-form--review; the review banner appears.
+    shiny::observeEvent(input[[srv_ns("success_review")]], {
+      session$sendCustomMessage("phs-form-show-review", list(
+        formId = form_ns("form")
+      ))
+    })
+
+    # Shared reset helper (inline — avoid unnecessary extraction)
+    do_form_reset <- function() {
+      output[[srv_ns("success_view")]] <- shiny::renderUI(NULL)
+      update_form_inputs(session, srv_ns, list(), form_descriptor$children)
+      resolve_function_values(session, srv_ns, form_descriptor$children)
+      output[[srv_ns("error_summary")]] <- shiny::renderUI(NULL)
+      session$sendCustomMessage("phs-form-clear-errors", list(formId = form_ns("form")))
+      if (has_steps) {
+        current_step(1L)
+        max_visited_step(1L)
+        session$sendCustomMessage("phs-form-show-step", list(
+          formId = form_ns("form"), step = 0L, maxVisited = 0L
+        ))
+      }
+      session$sendCustomMessage("phs-form-show-form", list(
+        formId = form_ns("form")
+      ))
+    }
+
+    # "Submit a new form" from success view
+    shiny::observeEvent(input[[srv_ns("success_new")]], {
+      do_form_reset()
+    })
+
+    # "Start new submission" from the review banner
+    shiny::observeEvent(input[[srv_ns("start_new")]], {
+      do_form_reset()
+    })
+  }
+
+  list(ui = ui, server = server_func)
+}

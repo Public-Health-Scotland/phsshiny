@@ -53,6 +53,11 @@ NULL
 #'   Default: \code{FALSE}.
 #' @param title Character or \code{NULL}. Form heading.
 #' @param description Character or \code{NULL}. Form description.
+#' @param success_title Character or \code{NULL}. Heading shown in the
+#'   success view after a successful submission. Default:
+#'   \code{"Submission complete"}.
+#' @param success_message Character or \code{NULL}. Body text shown in the
+#'   success view. Default: \code{"Your form has been submitted successfully."}.
 #'
 #' @return An object of class \code{c("phs_form", "phs_content")}.
 #'
@@ -99,11 +104,15 @@ NULL
 #' @export
 phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
                      auto_save = FALSE, title = NULL,
-                     description = NULL) {
+                     description = NULL,
+                     success_title = "Submission complete",
+                     success_message = "Your form has been submitted successfully.") {
   validate_string(id, "id")
   validate_string(title, "title", allow_null = TRUE)
   validate_string(description, "description", allow_null = TRUE)
   validate_logical(auto_save, "auto_save")
+  validate_string(success_title, "success_title", allow_null = TRUE)
+  validate_string(success_message, "success_message", allow_null = TRUE)
 
   # Validate on_submit
   if (!is.null(on_submit)) {
@@ -124,25 +133,16 @@ phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
     }
   }
 
-  # Collect children
+  # Collect and validate children
   children <- list(...)
-
-  # Validate children are form-compatible descriptors
-  valid_classes <- c("phs_form_input", "phs_form_section",
-                     "phs_form_step", "phs_form_actions")
-  for (i in seq_along(children)) {
-    child <- children[[i]]
-    is_valid <- any(vapply(valid_classes, function(cls) inherits(child, cls), logical(1)))
-    if (!is_valid) {
-      stop(
-        sprintf(
-          "phs_form() child %d must be a form input, phs_form_section, phs_form_step, or phs_form_actions. Got: '%s'",
-          i, paste(class(child), collapse = "/")
-        ),
-        call. = FALSE
-      )
-    }
-  }
+  check_children(
+    children,
+    caller        = "phs_form",
+    valid_classes = c("phs_form_input", "phs_form_section",
+                      "phs_form_step", "phs_form_actions"),
+    known_params  = c("id", "on_submit", "validation", "auto_save",
+                      "title", "description", "success_title", "success_message")
+  )
 
   # Auto-inject default phs_form_actions if none provided (B6)
   has_actions <- any(vapply(children, inherits, logical(1), "phs_form_actions"))
@@ -158,7 +158,9 @@ phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
       validation = validation,
       auto_save = auto_save,
       title = title,
-      description = description
+      description = description,
+      success_title = success_title,
+      success_message = success_message
     ),
     class = c("phs_form", "phs_content")
   )
@@ -195,10 +197,18 @@ phs_form_section <- function(title, ..., description = NULL) {
   validate_string(title, "title")
   validate_string(description, "description", allow_null = TRUE)
 
+  children <- list(...)
+  check_children(
+    children,
+    caller        = "phs_form_section",
+    valid_classes = "phs_form_input",
+    known_params  = c("title", "description")
+  )
+
   structure(
     list(
       title = title,
-      children = list(...),
+      children = children,
       description = description
     ),
     class = c("phs_form_section", "phs_descriptor")
@@ -230,10 +240,18 @@ phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
   validate_string(description, "description", allow_null = TRUE)
   validate_string(icon, "icon", allow_null = TRUE)
 
+  children <- list(...)
+  check_children(
+    children,
+    caller        = "phs_form_step",
+    valid_classes = "phs_form_input",
+    known_params  = c("title", "description", "icon")
+  )
+
   structure(
     list(
       title = title,
-      children = list(...),
+      children = children,
       description = description,
       icon = icon
     ),

@@ -888,3 +888,195 @@ materialise.phs_form_actions <- function(x, ns = shiny::NS(NULL),
 
   list(ui = ui, server = NULL)
 }
+
+
+# ==============================================================================
+# Shared helpers
+# ==============================================================================
+
+#' Build the standard wrapper for a form input
+#'
+#' @description
+#' Wraps a Shiny input with label, help text, and error container following
+#' PHS accessibility patterns (aria-describedby linking).
+#'
+#' @param descriptor The input descriptor.
+#' @param ns Namespace function.
+#' @param shiny_input The raw Shiny input tag.
+#'
+#' @return An htmltools tag.
+#' @keywords internal
+build_form_input_wrapper <- function(descriptor, ns, shiny_input) {
+  input_id <- ns(descriptor$id)
+  help_id <- paste0(input_id, "-help")
+  error_id <- paste0(input_id, "-error")
+
+  # Build aria-describedby
+  described_by <- if (!is.null(descriptor$help_text)) {
+    paste(help_id, error_id)
+  } else {
+    error_id
+  }
+
+  # Determine if required (for label asterisk and aria)
+  is_required <- FALSE
+  if (!is.null(descriptor$rules)) {
+    is_required <- any(vapply(descriptor$rules, function(r) {
+      r$type == "required" && is.null(r$when)
+    }, logical(1)))
+  }
+
+  # Serialise client-checkable rules for blur validation (A2)
+  data_rules <- rules_to_client_json(descriptor$rules)
+
+  wrapper_args <- list(
+    id = paste0(input_id, "-field"),
+    class = "phs-form-field",
+    `data-field-id` = descriptor$id
+  )
+  if (!is.null(data_rules)) {
+    wrapper_args[["data-rules"]] <- data_rules
+  }
+
+  wrapper_args <- c(wrapper_args, list(
+    # Label
+    htmltools::tags$label(
+      `for` = input_id,
+      class = "phs-form-label",
+      descriptor$label,
+      if (is_required) {
+        htmltools::tags$span(
+          class = "phs-form-required",
+          `aria-hidden` = "true",
+          " *"
+        )
+      }
+    ),
+
+    # Help text (above input for better screen reader flow)
+    if (!is.null(descriptor$help_text)) {
+      htmltools::tags$div(
+        id = help_id,
+        class = "phs-form-help",
+        descriptor$help_text
+      )
+    },
+
+    # The Shiny input itself
+    shiny_input,
+
+    # Error container (visibility controlled by CSS via parent --error class)
+    htmltools::tags$div(
+      id = error_id,
+      class = "phs-form-field-error",
+      role = "alert"
+    )
+  ))
+
+  do.call(htmltools::tags$div, wrapper_args)
+}
+
+
+#' Wrap input in conditional visibility container
+#'
+#' @param ui The input UI.
+#' @param descriptor The input descriptor.
+#' @param ns Namespace function.
+#'
+#' @return The UI, possibly wrapped in a uiOutput for conditional rendering.
+#' @keywords internal
+wrap_conditional_visibility <- function(ui, descriptor, ns) {
+  if (is.null(descriptor$visible_when)) return(ui)
+
+  # Use a container div that JS/server can toggle
+  htmltools::tags$div(
+    id = paste0(ns(descriptor$id), "-container"),
+    class = "phs-form-conditional",
+    `data-field-id` = descriptor$id,
+    ui
+  )
+}
+
+
+#' Build tree HTML from nested list
+#'
+#' Supports three element formats:
+#' \itemize{
+#'   \item Named list: branch node (e.g., \code{"Mental Health" = list(...)})
+#'   \item Named string: leaf node (e.g., \code{"Anxiety" = "anxiety_value"})
+#'   \item Unnamed string: leaf node where label = value (e.g., \code{"Chronic disease"})
+#' }
+#'
+#' @param tree Nested list.
+#' @param input_id The input ID for the tree select.
+#' @param selected Character vector of pre-selected values.
+#' @param depth Current depth level.
+#' @param max_expand Maximum depth to auto-expand.
+#'
+#' @return An htmltools tagList.
+#' @keywords internal
+build_tree_html <- function(tree, input_id, selected, depth = 0,
+                            max_expand = 1) {
+  tree_names <- names(tree)
+
+  items <- lapply(seq_along(tree), function(i) {
+    value <- tree[[i]]
+    label <- if (!is.null(tree_names) && nzchar(tree_names[i])) {
+      tree_names[i]
+    } else if (is.character(value)) {
+      # Unnamed string element: use value as label
+      value
+    } else {
+      paste0("Item ", i)
+    }
+
+    if (is.list(value) && length(value) > 0) {
+      # Branch node with children
+      is_expanded <- depth < max_expand
+      htmltools::tags$li(
+        class = "phs-tree-node phs-tree-branch",
+        role = "treeitem",
+        `aria-expanded` = tolower(is_expanded),
+        htmltools::tags$span(
+          class = "phs-tree-toggle",
+          bsicons::bs_icon("chevron-down")
+        ),
+        htmltools::tags$label(
+          class = "phs-tree-label",
+          htmltools::tags$input(
+            type = "checkbox",
+            class = "phs-tree-checkbox",
+            value = label
+          ),
+          label
+        ),
+        htmltools::tags$ul(
+          class = "phs-tree-children",
+          role = "group",
+          style = if (!is_expanded) "display: none;" else NULL,
+          build_tree_html(value, input_id, selected, depth + 1, max_expand)
+        )
+      )
+    } else {
+      # Leaf node (string value, or empty list treated as leaf)
+      leaf_value <- if (is.character(value)) value else label
+      is_checked <- leaf_value %in% selected
+      htmltools::tags$li(
+        class = "phs-tree-node phs-tree-leaf",
+        role = "treeitem",
+        htmltools::tags$label(
+          class = "phs-tree-label",
+          htmltools::tags$input(
+            type = "checkbox",
+            class = "phs-tree-checkbox",
+            value = leaf_value,
+            checked = if (is_checked) NA else NULL
+          ),
+          label
+        )
+      )
+    }
+  })
+
+  htmltools::tagList(items)
+}

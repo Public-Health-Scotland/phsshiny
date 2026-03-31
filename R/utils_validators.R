@@ -741,3 +741,97 @@ assert_that <- function(condition, message) {
   }
   invisible(NULL)
 }
+
+
+#' Validate children collected from ... with actionable error messages
+#'
+#' @description
+#' Validates a list of children collected from \code{...}, distinguishing two
+#' failure modes:
+#'
+#' \describe{
+#'   \item{Named atomic child}{The name and value are shown and the user is told
+#'     that unrecognised argument names fall into \code{...}. A "Did you mean?"
+#'     hint is added when a close match exists in \code{known_params}.}
+#'   \item{Unnamed wrong-type child}{The standard class-mismatch message is used,
+#'     showing the position and actual class received.}
+#' }
+#'
+#' @param children A named list produced by \code{list(...)}.
+#' @param caller Character. The calling function name, used in error messages.
+#' @param valid_classes Character vector. Allowed S3 classes for child elements.
+#' @param known_params Character vector or \code{NULL}. Named formal parameters
+#'   of the calling function (excluding \code{...}), used for "Did you mean?"
+#'   suggestions via approximate matching.
+#'
+#' @return \code{children} invisibly if all pass, otherwise throws an error.
+#'
+#' @keywords internal
+check_children <- function(children, caller, valid_classes, known_params = NULL) {
+  if (length(children) == 0L) return(invisible(children))
+
+  child_names <- names(children)
+
+  for (i in seq_along(children)) {
+    child      <- children[[i]]
+    is_valid   <- any(vapply(valid_classes,
+                             function(cls) inherits(child, cls),
+                             logical(1L)))
+    if (is_valid) next
+
+    child_name <- if (!is.null(child_names) && nzchar(child_names[[i]]))
+                    child_names[[i]]
+                  else
+                    NULL
+
+    # ── Named atomic: almost certainly a mistyped parameter name ──────────────
+    if (!is.null(child_name) && is.atomic(child)) {
+      value_preview <- if (is.character(child)) {
+        val <- child[[1L]]
+        if (nchar(val) > 60L)
+          paste0('"', substr(val, 1L, 60L), '..."')
+        else
+          paste0('"', val, '"')
+      } else {
+        deparse(child, width.cutoff = 60L)[[1L]]
+      }
+
+      suggestion <- ""
+      if (!is.null(known_params) && length(known_params) > 0L) {
+        matches <- agrep(child_name, known_params,
+                         value = TRUE, max.distance = 0.3)
+        if (length(matches) > 0L) {
+          suggestion <- sprintf("\n  Did you mean: '%s'?",
+                                paste(matches, collapse = "', '"))
+        }
+      }
+
+      stop(
+        sprintf(
+          paste0(
+            "%s() received an unrecognised argument name: '%s'.\n",
+            "  Value: %s\n",
+            "  Unrecognised named arguments fall into ... and are treated as\n",
+            "  child descriptors. Check the spelling of all named arguments",
+            " to %s().%s"
+          ),
+          caller, child_name, value_preview, caller, suggestion
+        ),
+        call. = FALSE
+      )
+    }
+
+    # ── Unnamed / wrong-type child ─────────────────────────────────────────────
+    stop(
+      sprintf(
+        "%s() child %d must be %s. Got: '%s'",
+        caller, i,
+        paste(valid_classes, collapse = " / "),
+        paste(class(child), collapse = "/")
+      ),
+      call. = FALSE
+    )
+  }
+
+  invisible(children)
+}

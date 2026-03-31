@@ -500,3 +500,281 @@ build_step_form_ui <- function(child_uis, children, form_ns) {
     step_nav
   )
 }
+
+
+# ==============================================================================
+# Form input materialise methods
+# ==============================================================================
+
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_text_input <- function(x, ns = shiny::NS(NULL),
+                                       context = list(), ...) {
+  # Use default for function values (resolved at runtime by server)
+  static_value <- if (is.function(x$value)) "" else x$value
+
+  input_ui <- build_form_input_wrapper(
+    x, ns,
+    shiny::textInput(
+      inputId = ns(x$id),
+      label = NULL,
+      value = static_value,
+      placeholder = x$placeholder,
+      width = x$width
+    )
+  )
+
+  ui <- wrap_conditional_visibility(input_ui, x, ns)
+  list(ui = ui, server = NULL)
+}
+
+
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_textarea_input <- function(x, ns = shiny::NS(NULL),
+                                     context = list(), ...) {
+  static_value <- if (is.function(x$value)) "" else x$value
+
+  input_ui <- build_form_input_wrapper(
+    x, ns,
+    shiny::textAreaInput(
+      inputId = ns(x$id),
+      label = NULL,
+      value = static_value,
+      placeholder = x$placeholder,
+      rows = x$rows
+    )
+  )
+
+  # Add character count if max_length rule exists
+  max_len <- NULL
+  if (!is.null(x$rules)) {
+    for (rule in x$rules) {
+      if (rule$type == "max_length") {
+        max_len <- rule$value
+        break
+      }
+    }
+  }
+
+  if (!is.null(max_len)) {
+    input_ui <- htmltools::tagAppendChild(input_ui, htmltools::tags$div(
+      class = "phs-form-char-count",
+      `data-max` = max_len,
+      `data-input` = ns(x$id),
+      sprintf("0 / %d", max_len)
+    ))
+  }
+
+  ui <- wrap_conditional_visibility(input_ui, x, ns)
+  list(ui = ui, server = NULL)
+}
+
+
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_select_input <- function(x, ns = shiny::NS(NULL),
+                                         context = list(), ...) {
+  # Normalise flat character choices to the nested-list format build_tree_html
+  # expects. Named vectors become named lists (label = value); unnamed vectors
+  # become unnamed lists (value = label). NULL yields an empty list (no items).
+  choices <- if (is.null(x$choices)) {
+    list()
+  } else if (is.character(x$choices)) {
+    as.list(x$choices)
+  } else {
+    x$choices
+  }
+
+  static_selected <- if (is.function(x$selected)) character(0L)
+                     else x$selected %||% character(0L)
+
+  tree_html <- build_tree_html(choices, ns(x$id), static_selected,
+                               depth = 0L, max_expand = x$expand_level)
+
+  placeholder_text <- x$placeholder %||% "Select\u2026"
+
+  # Auto-inject a live selection counter as help text when the analyst hasn't
+  # provided their own. data-max-select-counter signals JS to update this text
+  # dynamically; the initial "0 / N selected" is the correct no-JS fallback.
+  display_descriptor <- x
+  container_args <- list(
+    class = "phs-tree-select",
+    id = ns(x$id),
+    `data-input-id` = ns(x$id),
+    `data-placeholder` = placeholder_text
+  )
+  if (!is.null(x$max_select)) {
+    container_args[["data-max-select"]] <- as.character(x$max_select)
+    if (is.null(x$help_text)) {
+      display_descriptor$help_text <- sprintf("0 / %d selected", x$max_select)
+      container_args[["data-max-select-counter"]] <- "true"
+    }
+  }
+
+  input_ui <- build_form_input_wrapper(
+    display_descriptor, ns,
+    do.call(htmltools::tags$div, c(container_args, list(
+
+      # Trigger button — styled as a form-select to match other dropdowns
+      htmltools::tags$button(
+        class = "phs-tree-select-trigger form-select",
+        type = "button",
+        `aria-haspopup` = "tree",
+        `aria-expanded` = "false",
+        htmltools::tags$span(class = "phs-tree-select-display", placeholder_text)
+      ),
+
+      # Dropdown panel
+      htmltools::tags$div(
+        class = "phs-tree-select-panel",
+        hidden = NA,
+        `aria-label` = paste(x$label, "options"),
+        if (x$search) {
+          htmltools::tags$input(
+            type = "text",
+            class = "phs-tree-select-search form-control form-control-sm",
+            placeholder = "Search\u2026",
+            `aria-label` = paste("Search", x$label)
+          )
+        },
+        htmltools::tags$div(
+          class = "phs-tree-select-tree",
+          role = "tree",
+          `aria-multiselectable` = "true",
+          `aria-label` = x$label,
+          tree_html
+        )
+      )
+    )))
+  )
+
+  ui <- wrap_conditional_visibility(input_ui, x, ns)
+
+  server <- function(input, output, session) {
+    # The JS input binding (phs-tree-select.js) handles the actual value
+  }
+
+  list(ui = ui, server = server)
+}
+
+
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_checkbox_input <- function(x, ns = shiny::NS(NULL),
+                                           context = list(), ...) {
+  static_selected <- if (is.function(x$selected)) {
+    if (is.null(x$choices)) FALSE else NULL
+  } else {
+    x$selected
+  }
+
+  shiny_input <- if (is.null(x$choices)) {
+    # Single checkbox
+    shiny::checkboxInput(
+      inputId = ns(x$id),
+      label = NULL,
+      value = static_selected
+    )
+  } else {
+    # Checkbox group
+    shiny::checkboxGroupInput(
+      inputId = ns(x$id),
+      label = NULL,
+      choices = x$choices,
+      selected = static_selected,
+      inline = x$inline
+    )
+  }
+
+  input_ui <- build_form_input_wrapper(x, ns, shiny_input)
+  ui <- wrap_conditional_visibility(input_ui, x, ns)
+  list(ui = ui, server = NULL)
+}
+
+
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_date_input <- function(x, ns = shiny::NS(NULL),
+                                       context = list(), ...) {
+  static_value <- if (is.function(x$value)) NULL else x$value
+
+  input_ui <- build_form_input_wrapper(
+    x, ns,
+    shiny::dateInput(
+      inputId = ns(x$id),
+      label = NULL,
+      value = static_value,
+      min = x$min,
+      max = x$max
+    )
+  )
+
+  ui <- wrap_conditional_visibility(input_ui, x, ns)
+  list(ui = ui, server = NULL)
+}
+
+
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_number_input <- function(x, ns = shiny::NS(NULL),
+                                         context = list(), ...) {
+  static_value <- if (is.function(x$value)) NA else x$value
+
+  input_ui <- build_form_input_wrapper(
+    x, ns,
+    shiny::numericInput(
+      inputId = ns(x$id),
+      label = NULL,
+      value = static_value,
+      min = x$min,
+      max = x$max,
+      step = x$step
+    )
+  )
+
+  ui <- wrap_conditional_visibility(input_ui, x, ns)
+  list(ui = ui, server = NULL)
+}
+
+
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_composite_input <- function(x, ns = shiny::NS(NULL),
+                                            context = list(), ...) {
+  # Materialise children
+  child_results <- lapply(x$children, function(child) {
+    materialise(child, ns = ns, context = context)
+  })
+
+  child_uis <- lapply(child_results, function(r) r$ui)
+
+  # Apply layout
+  content <- if (x$layout == "columns") {
+    bslib::layout_columns(
+      col_widths = rep(12L %/% x$columns, x$columns),
+      !!!child_uis
+    )
+  } else {
+    htmltools::tagList(child_uis)
+  }
+
+  ui <- htmltools::tags$fieldset(
+    class = "phs-form-composite",
+    htmltools::tags$legend(class = "phs-form-composite-label", x$label),
+    content
+  )
+
+  ui <- wrap_conditional_visibility(ui, x, ns)
+
+  # Compose child servers
+  combined_server <- compose_servers(child_results)
+  list(ui = ui, server = combined_server)
+}

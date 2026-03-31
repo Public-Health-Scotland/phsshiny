@@ -131,17 +131,63 @@ test_that("phs_select_input auto-generates id", {
   expect_equal(input$id, "product_type")
 })
 
-test_that("phs_select_input stores choices and multiple", {
+test_that("phs_select_input stores flat choices", {
   input <- phs_select_input(
     "Type",
     choices = c("Dashboard", "Report"),
-    selected = "Report",
-    multiple = TRUE
+    selected = "Report"
   )
   expect_equal(input$choices, c("Dashboard", "Report"))
   expect_equal(input$selected, "Report")
-  expect_true(input$multiple)
   expect_equal(input$input_type, "select")
+  expect_true(input$search)
+  expect_equal(input$expand_level, 1L)
+})
+
+test_that("phs_select_input stores hierarchical choices", {
+  tree <- list(
+    "Primary Care" = list("GP", "Pharmacy"),
+    "Secondary Care" = list("Cardiology" = "cardiology")
+  )
+  input <- phs_select_input("Topic", choices = tree, expand_level = 2L)
+  expect_identical(input$choices, tree)
+  expect_equal(input$expand_level, 2L)
+})
+
+test_that("phs_select_input rejects invalid choices type", {
+  expect_error(phs_select_input("X", choices = 123), "choices")
+})
+
+test_that("phs_select_input stores max_select as integer", {
+  input <- phs_select_input("X", choices = c("A", "B", "C"), max_select = 2)
+  expect_equal(input$max_select, 2L)
+  expect_type(input$max_select, "integer")
+})
+
+test_that("phs_select_input rejects max_select less than 1", {
+  expect_error(phs_select_input("X", choices = c("A"), max_select = 0), "max_select")
+})
+
+test_that("phs_select_input auto-injects live counter help text for max_select", {
+  ns <- shiny::NS("test")
+  input <- phs_select_input("Topic", choices = c("A", "B"), max_select = 3L)
+  html <- as.character(materialise(input, ns = ns)$ui)
+  # Initial state: "0 / N selected" (updated dynamically by JS)
+  expect_match(html, "0 / 3 selected")
+  expect_match(html, "data-max-select=\"3\"")
+  # data-max-select-counter signals JS to update the help text
+  expect_match(html, "data-max-select-counter")
+})
+
+test_that("phs_select_input does not overwrite custom help_text with counter", {
+  ns <- shiny::NS("test")
+  input <- phs_select_input("Topic", choices = c("A", "B"),
+                             max_select = 2L, help_text = "Custom hint")
+  html <- as.character(materialise(input, ns = ns)$ui)
+  expect_match(html, "Custom hint")
+  # No counter injection and no data-max-select-counter when custom text given
+  expect_false(grepl("0 / 2 selected", html))
+  expect_false(grepl("data-max-select-counter", html))
 })
 
 test_that("phs_select_input allows NULL choices for dynamic population", {
@@ -239,44 +285,6 @@ test_that("phs_number_input stores min/max/step", {
 })
 
 
-# ==============================================================================
-# phs_tree_select
-# ==============================================================================
-
-test_that("phs_tree_select creates correct S3 class", {
-  tree <- list("Scotland" = list(
-    "NHS Lothian" = "lothian",
-    "NHS GGC" = "ggc"
-  ))
-  input <- phs_tree_select("Health Board", tree = tree)
-  expect_s3_class(input, "phs_tree_select")
-  expect_s3_class(input, "phs_form_input")
-})
-
-test_that("phs_tree_select auto-generates id", {
-  tree <- list("A" = list("B" = "b"))
-  input <- phs_tree_select("Health Board", tree = tree)
-  expect_equal(input$id, "health_board")
-})
-
-test_that("phs_tree_select stores tree and options", {
-  tree <- list("A" = list("B" = "b", "C" = "c"))
-  input <- phs_tree_select("X",
-    tree = tree,
-    selected = c("b"),
-    search = TRUE,
-    expand_level = 2
-  )
-  expect_identical(input$tree, tree)
-  expect_equal(input$selected, c("b"))
-  expect_true(input$search)
-  expect_equal(input$expand_level, 2)
-  expect_equal(input$input_type, "tree_select")
-})
-
-test_that("phs_tree_select rejects non-list tree", {
-  expect_error(phs_tree_select("X", tree = "bad"), "tree")
-})
 
 
 # ==============================================================================

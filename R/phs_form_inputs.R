@@ -12,11 +12,10 @@
 #' \itemize{
 #'   \item \strong{phs_text_input} -- Single-line text
 #'   \item \strong{phs_textarea_input} -- Multi-line text with character count
-#'   \item \strong{phs_select_input} -- Dropdown (single or multi-select)
+#'   \item \strong{phs_select_input} -- Dropdown with search and checkboxes (flat or hierarchical)
 #'   \item \strong{phs_checkbox_input} -- Single checkbox or checkbox group
 #'   \item \strong{phs_date_input} -- Date picker
 #'   \item \strong{phs_number_input} -- Numeric input with min/max/step
-#'   \item \strong{phs_tree_select} -- Hierarchical multi-select
 #'   \item \strong{phs_composite_input} -- Grouped sub-fields as one unit
 #' }
 #'
@@ -313,51 +312,91 @@ phs_textarea_input <- function(label, id = NULL, placeholder = NULL, value = "",
 #' Select Input
 #'
 #' @description
-#' Creates a dropdown select input descriptor. Supports single or
-#' multiple selection.
+#' Creates a dropdown select input with search and checkbox selection.
+#' Always multi-select.
+#'
+#' Accepts flat or hierarchical choices:
+#' \describe{
+#'   \item{Flat}{A character vector, optionally named. Names are shown as
+#'     labels; values are stored. All items appear as a simple checkbox list.}
+#'   \item{Hierarchical}{A named nested list. Each element is either a
+#'     character string (leaf value) or a named sub-list (group). Groups are
+#'     shown as expandable branches with parent--child selection propagation.}
+#' }
 #'
 #' @param label Character. Input label displayed to users.
-#' @param choices Character vector or named character vector. Options.
-#'   If named, names are shown to users and values are stored.
+#' @param choices Character vector, named nested list, or \code{NULL}.
+#'   Options to display. See Description for the two accepted formats.
 #' @param id Character or \code{NULL}. Input ID (unique within the form).
 #'   Auto-generated from \code{label} if \code{NULL}.
-#' @param selected Character or \code{NULL}. Default selection(s).
-#' @param multiple Logical. Allow multiple selections? Default: \code{FALSE}.
+#' @param selected Character vector or \code{NULL}. Pre-selected values.
 #' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text shown below the input.
-#' @param placeholder Character. Placeholder text when no selection.
-#'   Default: \code{"Select..."}.
+#' @param placeholder Character or \code{NULL}. Trigger button text when
+#'   nothing is selected. Default: \code{NULL} (shows \code{"Select\u2026"}).
+#' @param search Logical. Show a search box in the dropdown?
+#'   Default: \code{TRUE}.
+#' @param expand_level Integer. Number of hierarchy levels to expand on load.
+#'   Ignored for flat choices. Default: \code{1L}.
+#' @param max_select Integer or \code{NULL}. Maximum number of items the user
+#'   may select. \code{NULL} (default) means no limit. When set, the trigger
+#'   button shows \code{"X / N selected"} to show progress, and once the limit
+#'   is reached unchecked items are disabled. Help text is auto-generated as
+#'   \code{"Select up to N"} if no custom \code{help_text} was provided.
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_select_input} descriptor.
 #'
 #' @examples
 #' \dontrun{
+#' # Flat choices
 #' phs_select_input("Product Type",
-#'   choices = c("Dashboard" = "dashboard", "Report" = "report", "API" = "api"),
+#'   choices = c("Dashboard", "Report", "API"),
 #'   rules = list(required())
 #' )
 #'
-#' # Multi-select
-#' phs_select_input("Health Topics",
-#'   choices = c("Mental Health", "Cancer", "Heart Disease"),
-#'   multiple = TRUE,
+#' # Named choices (labels shown to user; values stored)
+#' phs_select_input("Product Type",
+#'   choices = c("Dashboard" = "dashboard", "Report" = "report"),
 #'   rules = list(required())
+#' )
+#'
+#' # Hierarchical choices
+#' phs_select_input("Health Topic",
+#'   choices = list(
+#'     "Primary Care" = list(
+#'       "General Practice" = list("Chronic disease", "Dermatology"),
+#'       "Pharmacy" = list("Medication management")
+#'     ),
+#'     "Secondary Care" = list("Cardiology", "Dermatology")
+#'   )
 #' )
 #' }
 #'
 #' @export
 phs_select_input <- function(label, choices, id = NULL, selected = NULL,
-                             multiple = FALSE, rules = NULL,
-                             help_text = NULL, placeholder = "Select...",
+                             rules = NULL, help_text = NULL,
+                             placeholder = NULL, search = TRUE,
+                             expand_level = 1L, max_select = NULL,
                              visible_when = NULL) {
   validate_string(label, "label")
   if (is.null(id)) id <- generate_form_id(label)
   validate_string(id, "id")
-  validate_logical(multiple, "multiple")
-  validate_string(placeholder, "placeholder")
+  validate_string(placeholder, "placeholder", allow_null = TRUE)
   validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_logical(search, "search")
+  validate_numeric(as.numeric(expand_level), "expand_level", min = 0)
   validate_rules(rules)
+
+  if (!is.null(choices) && !is.character(choices) && !is.list(choices)) {
+    stop("'choices' must be a character vector, a named list, or NULL",
+         call. = FALSE)
+  }
+
+  if (!is.null(max_select)) {
+    validate_numeric(as.numeric(max_select), "max_select", min = 1)
+    max_select <- as.integer(max_select)
+  }
 
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
@@ -367,10 +406,12 @@ phs_select_input <- function(label, choices, id = NULL, selected = NULL,
       label = label,
       choices = choices,
       selected = selected,
-      multiple = multiple,
       rules = rules,
       help_text = help_text,
       placeholder = placeholder,
+      search = search,
+      expand_level = as.integer(expand_level),
+      max_select = max_select,
       visible_when = visible_when,
       input_type = "select"
     ),
@@ -564,87 +605,6 @@ phs_number_input <- function(label, id = NULL, value = NULL, min = NULL,
       input_type = "number"
     ),
     class = c("phs_number_input", "phs_form_input")
-  )
-}
-
-
-#' Tree Select Input
-#'
-#' @description
-#' Creates a hierarchical multi-select input descriptor. Renders as an
-#' expandable tree structure with checkboxes. Parent-child selection
-#' propagation is handled automatically.
-#'
-#' @param label Character. Input label displayed to users.
-#' @param tree Named nested list. Hierarchical structure where names are
-#'   labels and leaf values are stored values. See examples.
-#' @param id Character or \code{NULL}. Input ID (unique within the form).
-#'   Auto-generated from \code{label} if \code{NULL}.
-#' @param selected Character vector or \code{NULL}. Pre-selected leaf values.
-#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
-#' @param help_text Character or \code{NULL}. Help text shown below the input.
-#' @param search Logical. Enable search filtering? Default: \code{TRUE}.
-#' @param expand_level Integer. How many levels to expand by default.
-#'   Default: \code{1}.
-#' @param visible_when Function or \code{NULL}. Conditional visibility.
-#'
-#' @return A \code{phs_tree_select} descriptor.
-#'
-#' @examples
-#' \dontrun{
-#' health_topics <- list(
-#'   "Mental Health" = list(
-#'     "Anxiety" = "anxiety",
-#'     "Depression" = "depression",
-#'     "PTSD" = "ptsd"
-#'   ),
-#'   "Cancer" = list(
-#'     "Breast Cancer" = "breast_cancer",
-#'     "Lung Cancer" = "lung_cancer"
-#'   ),
-#'   "Cardiovascular" = list(
-#'     "Heart Disease" = "heart_disease",
-#'     "Stroke" = "stroke"
-#'   )
-#' )
-#'
-#' phs_tree_select("Health Topics",
-#'   tree = health_topics,
-#'   selected = c("anxiety", "depression"),
-#'   rules = list(required())
-#' )
-#' }
-#'
-#' @export
-phs_tree_select <- function(label, tree, id = NULL, selected = NULL,
-                            rules = NULL, help_text = NULL,
-                            search = TRUE, expand_level = 1L,
-                            visible_when = NULL) {
-  validate_string(label, "label")
-  if (is.null(id)) id <- generate_form_id(label)
-  validate_string(id, "id")
-  validate_list(tree, "tree")
-  validate_logical(search, "search")
-  validate_numeric(expand_level, "expand_level", min = 0)
-  validate_string(help_text, "help_text", allow_null = TRUE)
-  validate_rules(rules)
-
-  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
-
-  structure(
-    list(
-      id = id,
-      label = label,
-      tree = tree,
-      selected = selected,
-      rules = rules,
-      help_text = help_text,
-      search = search,
-      expand_level = as.integer(expand_level),
-      visible_when = visible_when,
-      input_type = "tree_select"
-    ),
-    class = c("phs_tree_select", "phs_form_input")
   )
 }
 

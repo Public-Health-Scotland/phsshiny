@@ -21,6 +21,7 @@ Imports:
     DT,
     htmltools,
     htmlwidgets,
+    jsonlite,
     markdown,
     rlang,
     yaml,

@@ -331,7 +331,9 @@ build_app_core <- function(title, subtitle = NULL,
   # Attach dependencies
   deps <- list(
     phs_router_dependency(),
-    phs_navbar_dependency()
+    phs_navbar_dependency(),
+    phs_form_validation_dependency(),
+    phs_select_input_dependency()
   )
 
   # Add theme mode dependency if enabled

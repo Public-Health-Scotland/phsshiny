@@ -165,13 +165,14 @@ about_data_page <- function(pages = list(), metadata = list()) {
   }
 
   # Table metadata sections
-  for (tm in table_metas) {
-    table_name <- tm$caption %||% "Data Table"
-    meta_md <- format_table_metadata(tm)
-    sections <- c(sections, list(
+  sections <- c(
+    sections,
+    lapply(table_metas, function(tm) {
+      table_name <- tm$caption %||% "Data Table"
+      meta_md <- format_table_metadata(tm)
       phs_section(table_name, phs_text(meta_md))
-    ))
-  }
+    })
+  )
 
   do.call(
     phs_page,

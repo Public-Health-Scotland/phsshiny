@@ -112,15 +112,16 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
   }
 
   # Validate pages list items
-  for (i in seq_along(pages)) {
+  lapply(seq_along(pages), \(i) {
+    page <- pages[[i]]
     assert_that(
-      inherits(pages[[i]], "phs_page") || inherits(pages[[i]], "phs_topic"),
+      inherits(page, "phs_page") || inherits(page, "phs_topic"),
       sprintf(
         "Item %d in 'pages' must be phs_page() or phs_topic(), not '%s'.",
-        i, paste(class(pages[[i]]), collapse = "/")
+        i, paste(class(page), collapse = "/")
       )
     )
-  }
+  })
 
   # Load configuration
   app_config <- phs_config(config = config)

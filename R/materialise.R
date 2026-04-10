@@ -1092,9 +1092,7 @@ materialise.phs_filter_panel <- function(x, ns = shiny::NS(NULL),
   server <- if (length(filter_servers) > 0 || length(x$filters) > 0) {
     function(input, output, session) {
       # Run filter server functions (registers session$userData filter reactives)
-      for (srv in filter_servers) {
-        srv(input, output, session)
-      }
+      lapply(filter_servers, \(srv) srv(input, output, session))
 
       # Store filter IDs in session for components to access
       filter_ids <- vapply(x$filters, function(f) f$id, character(1))
@@ -1126,40 +1124,61 @@ materialise.phs_filter_panel <- function(x, ns = shiny::NS(NULL),
       })
 
       # Reset All Filters button
+      # Define update functions
+      update_filter <- function(filter, session) {
+        UseMethod("update_filter")
+      }
+
+      update_filter.phs_filter_select <- function(filter, session) {
+        shiny::updateSelectizeInput(
+          session, filter$id,
+          selected = filter$selected
+        )
+      }
+
+      update_filter.phs_filter_range <- function(filter, session) {
+        shiny::updateSliderInput(
+          session, filter$id,
+          value = filter$value
+        )
+      }
+
+      update_filter.phs_filter_date_range <- function(filter, session) {
+        shiny::updateDateRangeInput(
+          session, filter$id,
+          start = filter$value[1],
+          end   = filter$value[2]
+        )
+      }
+
+      update_filter.phs_filter_checkbox_group <- function(filter, session) {
+        shiny::updateCheckboxGroupInput(
+          session, filter$id,
+          selected = filter$selected
+        )
+      }
+
+      update_filter.phs_filter_custom <- function(filter, session) {
+        default_val <- filter$default_value %||% FALSE
+
+        if (is.logical(default_val) && length(default_val) == 1L) {
+          shiny::updateCheckboxInput(session, filter$id, value = default_val)
+
+        } else if (is.numeric(default_val)) {
+          shiny::updateNumericInput(session, filter$id, value = default_val)
+
+        } else if (is.character(default_val) && length(default_val) == 1L) {
+          shiny::updateTextInput(session, filter$id, value = default_val)
+
+        } else if (is.character(default_val)) {
+          shiny::updateSelectInput(session, filter$id, selected = default_val)
+        }
+      }
+
+      # Reset All Filters button      
       if (length(x$filters) > 0) {
         shiny::observeEvent(input$reset_filters, {
-          for (filter in x$filters) {
-            filter_id <- filter$id
-            if (inherits(filter, "phs_filter_select")) {
-              shiny::updateSelectizeInput(session, filter_id,
-                                         selected = filter$selected)
-            } else if (inherits(filter, "phs_filter_range")) {
-              shiny::updateSliderInput(session, filter_id,
-                                      value = filter$value)
-            } else if (inherits(filter, "phs_filter_date_range")) {
-              shiny::updateDateRangeInput(session, filter_id,
-                                         start = filter$value[1],
-                                         end = filter$value[2])
-            } else if (inherits(filter, "phs_filter_checkbox_group")) {
-              shiny::updateCheckboxGroupInput(session, filter_id,
-                                             selected = filter$selected)
-            } else if (inherits(filter, "phs_filter_custom")) {
-              default_val <- filter$default_value %||% FALSE
-              if (is.logical(default_val) && length(default_val) == 1L) {
-                shiny::updateCheckboxInput(session, filter_id,
-                                           value = default_val)
-              } else if (is.numeric(default_val)) {
-                shiny::updateNumericInput(session, filter_id,
-                                          value = default_val)
-              } else if (is.character(default_val) && length(default_val) == 1L) {
-                shiny::updateTextInput(session, filter_id,
-                                       value = default_val)
-              } else if (is.character(default_val)) {
-                shiny::updateSelectInput(session, filter_id,
-                                         selected = default_val)
-              }
-            }
-          }
+          lapply(x$filters, update_filter, session = session)
         })
       }
     }

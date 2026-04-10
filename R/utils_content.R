@@ -63,9 +63,7 @@ compose_servers <- function(results) {
   if (length(servers) == 0) return(NULL)
 
   function(input, output, session) {
-    for (srv in servers) {
-      srv(input, output, session)
-    }
+    lapply(servers, \(srv) srv(input, output, session))
   }
 }
 

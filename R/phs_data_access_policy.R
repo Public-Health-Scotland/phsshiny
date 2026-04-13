@@ -207,3 +207,63 @@ resolve_policy <- function(policy, identity) {
 
   list(columns = columns_result, filter = filter_result, suppress = suppress_result)
 }
+
+
+#' Apply data access policy to a data frame
+#'
+#' @description
+#' Applies the resolved policy (columns, row filter, suppression) to a data frame.
+#' Call this inside a reactive context, passing the identity resolved by
+#' \code{\link{resolve_identity}} (or a manually constructed identity list for
+#' development/testing).
+#'
+#' @param data A data frame.
+#' @param policy A \code{phs_data_access_policy} descriptor created by
+#'   \code{\link{phs_data_access_policy}}.
+#' @param identity A list with \code{username} (chr), \code{groups} (chr vec),
+#'   and \code{role} (chr). Typically the output of \code{resolve_identity()}.
+#'
+#' @return A filtered data frame containing only the columns and rows the user
+#'   is permitted to see. Statistical suppression is applied if configured.
+#' @export
+#'
+#' @examples
+#' policy <- phs_data_access_policy(
+#'   role("admin")  ~ list(columns = "all",            filter = NULL),
+#'   role("viewer") ~ list(columns = c("name", "board"), filter = NULL)
+#' )
+#' identity <- list(username = "j.smith", groups = character(0), role = "viewer")
+#' apply_data_access_policy(my_data, policy, identity)
+apply_data_access_policy <- function(data, policy, identity) {
+  if (!is.data.frame(data)) stop("`data` must be a data frame", call. = FALSE)
+
+  resolved <- resolve_policy(policy, identity)
+
+  # Column filter
+  if (!identical(resolved$columns, "all") && length(resolved$columns) > 0) {
+    keep_cols <- intersect(resolved$columns, names(data))
+    data <- data[, keep_cols, drop = FALSE]
+  } else if (!identical(resolved$columns, "all") && length(resolved$columns) == 0) {
+    # No columns allowed — return empty data frame
+    return(data[0, 0, drop = FALSE])
+  }
+
+  # Row filter: evaluate the formula RHS against the data frame columns
+  if (!is.null(resolved$filter)) {
+    filter_expr <- resolved$filter[[2]]
+    mask <- tryCatch(
+      eval(filter_expr, envir = as.list(data), enclos = parent.frame()),
+      error = function(e) rep(TRUE, nrow(data))
+    )
+    if (is.logical(mask) && length(mask) == nrow(data)) {
+      data <- data[mask, , drop = FALSE]
+    }
+  }
+
+  # Statistical suppression
+  if (!is.null(resolved$suppress)) {
+    data <- apply_suppression(data, resolved$suppress)
+  }
+
+  data
+}

@@ -50,3 +50,4 @@ rsconnect/
 *.knit.md
 *_cache/
 /cache/
+.Rproj.user

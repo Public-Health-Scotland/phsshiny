@@ -75,7 +75,7 @@ test_that("phs_publication requires home_page", {
   expect_error(
     phs_publication(
       title = "Test",
-      pages = list(phs_page("Data", phs_text("Hi")))
+      pages = list(phs_page("Summary", phs_text("Hi")))
     ),
     "home_page"
   )
@@ -85,7 +85,7 @@ test_that("phs_publication works with home_page", {
   app <- phs_publication(
     title = "Test",
     home_page = phs_home_page(phs_text("Welcome")),
-    pages = list(phs_page("Data", phs_text("Hi")))
+    pages = list(phs_page("Summary", phs_text("Hi")))
   )
   expect_s3_class(app, "shiny.appobj")
 })
@@ -94,7 +94,7 @@ test_that("phs_publication accepts phs_page as home_page", {
   app <- phs_publication(
     title = "Test",
     home_page = phs_page("Landing", phs_text("Welcome"), id = "home"),
-    pages = list(phs_page("Data", phs_text("Hi")))
+    pages = list(phs_page("Summary", phs_text("Hi")))
   )
   expect_s3_class(app, "shiny.appobj")
 })
@@ -107,7 +107,7 @@ test_that("phs_publication accepts phs_page as home_page", {
 test_that("phs_data_explorer works without home_page", {
   app <- phs_data_explorer(
     title = "Test",
-    pages = list(phs_page("Data", phs_text("Hi")))
+    pages = list(phs_page("Summary", phs_text("Hi")))
   )
   expect_s3_class(app, "shiny.appobj")
 })
@@ -116,7 +116,7 @@ test_that("phs_data_explorer works with home_page", {
   app <- phs_data_explorer(
     title = "Test",
     home_page = phs_home_page(phs_text("Welcome")),
-    pages = list(phs_page("Data", phs_text("Hi")))
+    pages = list(phs_page("Summary", phs_text("Hi")))
   )
   expect_s3_class(app, "shiny.appobj")
 })

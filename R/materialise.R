@@ -1092,9 +1092,7 @@ materialise.phs_filter_panel <- function(x, ns = shiny::NS(NULL),
   server <- if (length(filter_servers) > 0 || length(x$filters) > 0) {
     function(input, output, session) {
       # Run filter server functions (registers session$userData filter reactives)
-      for (srv in filter_servers) {
-        srv(input, output, session)
-      }
+      lapply(filter_servers, \(srv) srv(input, output, session))
 
       # Store filter IDs in session for components to access
       filter_ids <- vapply(x$filters, function(f) f$id, character(1))

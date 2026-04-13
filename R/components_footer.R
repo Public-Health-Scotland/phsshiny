@@ -197,61 +197,23 @@ phs_footer_internal <- function(metadata = list(),
 
   if (social_enabled) {
     # Get social media URLs from config or custom content
-    social_links <- custom_content$social_media %||% list(
-      linkedin = phs_config_get(
-        "footer.social_media.links.linkedin",
-        default = "https://www.linkedin.com/company/public-health-scotland",
-        config = config
-      ),
-      facebook = phs_config_get(
-        "footer.social_media.links.facebook",
-        default = "https://www.facebook.com/publichealthscotland",
-        config = config
-      ),
-      instagram = phs_config_get(
-        "footer.social_media.links.instagram",
-        default = "https://www.instagram.com/publichealthscotland",
-        config = config
-      ),
-      youtube = phs_config_get(
-        "footer.social_media.links.youtube",
-        default = "https://www.youtube.com/@publichealthscotland",
-        config = config
-      ),
-      github = phs_config_get(
-        "footer.social_media.links.github",
-        default = "https://github.com/Public-Health-Scotland",
-        config = config
+    social_elements <- custom_content$social_media %||% phs_config_get(
+      "footer.social_media.links",
+      default = NULL,
+      config = config
+    )
+
+    # Generate icons for platforms with URLs provided
+    social_icons <- lapply(names(social_elements), function(platform) {
+      htmltools::tags$a(
+        href = social_elements[[platform]],
+        target = "_blank",
+        rel = "noopener noreferrer",
+        class = "phs-footer-social-icon",
+        `aria-label` = paste(tools::toTitleCase(platform), "link"),
+        bsicons::bs_icon(platform)
       )
-    )
-
-    # Map of social media platforms to bsicons icon names
-    social_icon_map <- list(
-      linkedin = "linkedin",
-      facebook = "facebook",
-      instagram = "instagram",
-      youtube = "youtube",
-      github = "github"
-    )
-
-    # Create icon links for each enabled platform
-    for (platform in names(social_links)) {
-      url <- social_links[[platform]]
-      icon_name <- social_icon_map[[platform]]
-
-      if (!is.null(url) && nzchar(url) && !is.null(icon_name)) {
-        social_icons <- c(social_icons, list(
-          htmltools::tags$a(
-            href = url,
-            target = "_blank",
-            rel = "noopener noreferrer",
-            class = "phs-footer-social-icon",
-            `aria-label` = paste(tools::toTitleCase(platform), "link"),
-            bsicons::bs_icon(icon_name)
-          )
-        ))
-      }
-    }
+    })
   }
 
   row2_right <- htmltools::tags$div(

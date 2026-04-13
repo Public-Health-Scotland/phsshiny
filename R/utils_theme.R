@@ -277,58 +277,50 @@ parse_scss_variables <- function(scss_content) {
 #'
 #' @keywords internal
 parse_spacing_scale <- function(scss_content) {
-  # Find spacing scale map
   scale_start <- grep("\\$phs-spacing-scale\\s*\\(", scss_content)
   if (length(scale_start) == 0) {
     return(c(4, 8, 12, 16, 24, 32, 48, 64))  # Default
   }
 
-  # Extract map content
-  scale_lines <- c()
+  scale_lines <- character()
   brace_count <- 0
   started <- FALSE
 
-  for (i in scale_start:length(scss_content)) {
+  for (i in seq(from = scale_start, to = length(scss_content))) {
     line <- scss_content[i]
-    if (grepl("\\$phs-spacing-scale", line)) {
+    if (!started && grepl("\\$phs-spacing-scale", line)) {
       started <- TRUE
     }
-    if (started) {
-      scale_lines <- c(scale_lines, line)
-      brace_count <- brace_count +
-        nchar(gsub("[^(]", "", line)) - nchar(gsub("[^)]", "", line))
-      if (brace_count <= 0 && grepl("\\)", line)) {
-        break
-      }
-    }
+
+    if (!started) next
+
+    # Count parentheses efficiently
+    chars <- charToRaw(line)
+    brace_count <- brace_count +
+      sum(chars == charToRaw("(")) -
+      sum(chars == charToRaw(")"))
+
+    scale_lines <- c(scale_lines, line)
+
+    if (brace_count <= 0) break
   }
 
-  # Extract numeric values from comments or calculations
-  # Look for patterns like: // 4px, // 8px, etc.
-  scale_values <- c()
-  for (line in scale_lines) {
-    comment_match <- regmatches(line, regexec("//\\s*(\\d+)px", line))
-    if (length(comment_match[[1]]) > 1) {
-      scale_values <- c(scale_values, as.numeric(comment_match[[1]][2]))
-    }
-  }
+  ## 1) Extract "// 4px" style comments (vectorized)
+  m <- regexec("//\\s*(\\d+)px", scale_lines)
+  hits <- regmatches(scale_lines, m)
+  scale_values <- as.numeric(vapply(hits, function(x) if (length(x) > 1) x[2], NA_character_))
+  scale_values <- scale_values[!is.na(scale_values)]
 
-  if (length(scale_values) > 0) {
-    return(scale_values)
-  }
+  if (length(scale_values)) return(scale_values)
 
-  # Secondary fallback: extract from multiplier expressions (e.g. $base * 2)
-  for (line in scale_lines) {
-    mult_match <- regmatches(line, regexec("\\*\\s*(\\d+)", line))
-    if (length(mult_match[[1]]) > 1) {
-      scale_values <- c(scale_values, as.numeric(mult_match[[1]][2]) * 4)
-    }
-  }
+  ## 2) Fallback: multiplier expressions (* 2 → * 4px base)
+  m <- regexec("\\*\\s*(\\d+)", scale_lines)
+  hits <- regmatches(scale_lines, m)
+  scale_values <- as.numeric(vapply(hits, function(x) if (length(x) > 1) x[2], NA_character_))
+  scale_values <- scale_values[!is.na(scale_values)] * 4
 
-  if (length(scale_values) > 0) {
-    return(scale_values)
-  }
-
+  if (length(scale_values)) return(scale_values)
+  
   # Final fallback: hardcoded default scale
   return(c(4, 8, 12, 16, 24, 32, 48, 64))
 }

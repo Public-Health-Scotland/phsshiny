@@ -145,31 +145,26 @@ phs_config <- function(config = NULL, env = "default") {
 #'
 #' @export
 phs_config_get <- function(key, default = NULL, config = NULL) {
-  # Use provided config or get from environment
   if (is.null(config)) {
     config <- tryCatch(
       get("current_config", envir = phs_config_env),
-      error = function(e) {
-        # No config loaded, load defaults
-        phs_config()
-      }
+      error = function(e) phs_config()
     )
   }
 
   # Split key by dots
   keys <- strsplit(key, "\\.")[[1]]
-
   # Navigate to value
   value <- config
   for (k in keys) {
-    if (is.list(value) && k %in% names(value)) {
+    if (is.list(value) && !is.null(value[[k]])) {
       value <- value[[k]]
     } else {
       return(default)
     }
   }
 
-  return(value)
+  value
 }
 
 #' Set a configuration value
@@ -246,11 +241,10 @@ merge_config <- function(base, override) {
   }
 
   for (name in names(override)) {
-    if (is.list(override[[name]]) && name %in% names(base) && is.list(base[[name]])) {
-      # Recursively merge nested lists
+    if (is.list(override[[name]]) &&
+        is.list(base[[name]])) {
       base[[name]] <- merge_config(base[[name]], override[[name]])
     } else {
-      # Override value
       base[[name]] <- override[[name]]
     }
   }

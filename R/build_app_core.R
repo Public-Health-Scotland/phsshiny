@@ -76,20 +76,20 @@ build_app_core <- function(title, subtitle = NULL,
 
   # Keep track of page_id for each content page server (for module scoping)
   # Topics don't have their own server but return child_pages that need wrapping
-  content_page_servers <- list()
-  for (result in page_results) {
-    if (!is.null(result$child_pages)) {
-      # This is a topic - add its child pages individually
-      for (child in result$child_pages) {
-        if (!is.null(child$server)) {
-          content_page_servers <- c(content_page_servers, list(child))
-        }
+  content_page_servers <- unlist(
+    lapply(page_results, function(result) {
+      if (!is.null(result$child_pages)) {
+        # This is a topic - add its child pages individually
+        Filter(function(x) !is.null(x$server), result$child_pages)
+      } else if (!is.null(result$server)) {
+        # Regular page with server
+        list(result)
+      } else {
+        NULL
       }
-    } else if (!is.null(result$server)) {
-      # Regular page with server
-      content_page_servers <- c(content_page_servers, list(result))
-    }
-  }
+    }),
+    recursive = FALSE
+  )
 
   # ==========================================================================
   # Step 4: Build combined "More" dropdown (theme mode + about + compliance)
@@ -100,7 +100,7 @@ build_app_core <- function(title, subtitle = NULL,
 
   # Section 1: Theme mode selector (FIRST)
   if (theme_mode) {
-    more_items <- c(more_items, list(
+    more_items <- list(
       # Label
       bslib::nav_item(
         htmltools::tags$div(
@@ -112,9 +112,9 @@ build_app_core <- function(title, subtitle = NULL,
       bslib::nav_item(phs_theme_mode_selector()),
       # Separator
       bslib::nav_item(htmltools::tags$hr())
-    ))
+    )
   }
-
+  
   # Section 2: About pages
   # Define system pages as config-driven list: each entry has a config key,
 
@@ -169,7 +169,8 @@ build_app_core <- function(title, subtitle = NULL,
   all_system_pages <- c(about_pages, compliance_pages_spec)
 
   # Materialise system pages, tracking which sections have content
-  sections_with_content <- character(0)
+  # This environment object stores named objects
+  sections_with_content <- new.env(parent = emptyenv())
   system_page_servers <- list()
 
   for (spec in all_system_pages) {
@@ -182,14 +183,16 @@ build_app_core <- function(title, subtitle = NULL,
     if (!enabled) next
 
     # Generate or reuse page descriptor
-    pg <- if (!is.null(spec$page)) spec$page else spec$gen()
+    pg <- spec$page %||% spec$gen()
     if (is.null(pg)) next
 
     # Add separator before compliance section starts
-    if (spec$section == "compliance" &&
-        !"compliance" %in% sections_with_content &&
-        length(sections_with_content) > 0) {
-      more_items <- c(more_items, list(bslib::nav_item(htmltools::tags$hr())))
+    if (identical(spec$section, "compliance") &&
+        !exists("compliance", sections_with_content, inherits = FALSE) &&
+        length(ls(sections_with_content)) > 0) {
+
+      more_items[[length(more_items) + 1L]] <-
+        bslib::nav_item(htmltools::tags$hr())
     }
 
     # Materialise
@@ -198,13 +201,14 @@ build_app_core <- function(title, subtitle = NULL,
       pg,
       context = list(page_index = about_page_index, config = config)
     )
-    more_items <- c(more_items, list(result$ui))
+    
+    more_items[[length(more_items) + 1L]] <- result$ui
     if (!is.null(result$server)) {
       # Keep track of page_id for system pages too
-      system_page_servers <- c(system_page_servers, list(result))
+      system_page_servers[[length(system_page_servers) + 1L]] <- result
     }
-
-    sections_with_content <- unique(c(sections_with_content, spec$section))
+    # Record section presence
+    sections_with_content[[spec$section]] <- TRUE
   }
 
   # ==========================================================================
@@ -347,27 +351,15 @@ build_app_core <- function(title, subtitle = NULL,
       bslib::nav_select(NAV_ID, input[[NAV_GOTO_INPUT]])
     })
 
-    # Wrap each content page server in moduleServer() for proper namespace scoping
+    # Wrap all page servers (content + system) in moduleServer()
+    all_page_servers <- c(content_page_servers, system_page_servers)
     # This ensures that filter inputs (created with ns("filter_id")) can be read
     # correctly by filter servers (using input[["filter_id"]])
-    for (page_result in content_page_servers) {
-      page_id <- page_result$page_id
-      page_srv <- page_result$server
-
-      if (!is.null(page_id) && !is.null(page_srv)) {
-        shiny::moduleServer(page_id, page_srv)
-      }
-    }
-
-    # Wrap each system page server in moduleServer() as well
-    for (page_result in system_page_servers) {
-      page_id <- page_result$page_id
-      page_srv <- page_result$server
-
-      if (!is.null(page_id) && !is.null(page_srv)) {
-        shiny::moduleServer(page_id, page_srv)
-      }
-    }
+    lapply(all_page_servers, \(x) { 
+      if (!is.null(x$page_id) && !is.null(x$server)) { 
+        shiny::moduleServer(x$page_id, x$server) 
+      } 
+    })
   }
 
   # ==========================================================================

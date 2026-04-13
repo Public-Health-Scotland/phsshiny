@@ -369,34 +369,25 @@ compliance_contact_page <- function(config = NULL,
 #'
 #' @keywords internal
 extract_table_metadata <- function(pages) {
-  result <- list()
-
-  extract_from_children <- function(children) {
-    for (child in children) {
-      if (inherits(child, "phs_table") && !is.null(child$metadata)) {
-        result <<- c(result, list(list(
-          caption = child$caption,
-          metadata = child$metadata
-        )))
-      } else if (inherits(child, "phs_section")) {
-        extract_from_children(child$children)
-      }
+  walk <- function(node) {
+    out <- list()
+    # traverse once and extract by type, ignoring page/topic distinctions entirely:
+    if (inherits(node, "phs_table") && !is.null(node$metadata)) {
+      out[[1]] <- list(
+        caption  = node$caption,
+        metadata = node$metadata
+      )
     }
+
+    if (!is.null(node$children)) {
+      out <- c(out, do.call(c, lapply(node$children, walk)))
+    }
+
+    out
   }
 
-  for (page in pages) {
-    if (inherits(page, "phs_page")) {
-      extract_from_children(page$children)
-    } else if (inherits(page, "phs_topic")) {
-      for (subpage in page$children) {
-        extract_from_children(subpage$children)
-      }
-    }
-  }
-
-  result
+  do.call(c, lapply(pages, walk))
 }
-
 
 #' Format table metadata as Markdown
 #'

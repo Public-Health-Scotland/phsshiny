@@ -13,6 +13,7 @@ build_app_core(
   config = list(),
   theme_mode = TRUE,
   banner = NULL,
+  routes = list(),
   ...
 )
 }

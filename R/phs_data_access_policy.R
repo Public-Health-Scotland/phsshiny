@@ -228,12 +228,25 @@ resolve_policy <- function(policy, identity) {
 #' @export
 #'
 #' @examples
-#' policy <- phs_data_access_policy(
-#'   role("admin")  ~ list(columns = "all",            filter = NULL),
-#'   role("viewer") ~ list(columns = c("name", "board"), filter = NULL)
+#' df <- data.frame(
+#'   nhs_number = c("NHS001", "NHS002", "NHS003"),
+#'   board      = c("NHS Lothian", "NHS Tayside", "NHS Grampian"),
+#'   los        = c(3L, 7L, 2L),
+#'   cost       = c(1200, 3400, 800)
 #' )
-#' identity <- list(username = "j.smith", groups = character(0), role = "viewer")
-#' apply_data_access_policy(my_data, policy, identity)
+#'
+#' policy <- phs_data_access_policy(
+#'   role("admin")  ~ list(columns = "all", filter = NULL),
+#'   role("viewer") ~ list(columns = c("board", "los"), filter = NULL)
+#' )
+#'
+#' # Admin identity: all columns returned
+#' admin_id <- list(username = "a.admin", groups = character(0), role = "admin")
+#' apply_data_access_policy(df, policy, admin_id)
+#'
+#' # Viewer identity: only board and los columns returned
+#' viewer_id <- list(username = "j.smith", groups = character(0), role = "viewer")
+#' apply_data_access_policy(df, policy, viewer_id)
 apply_data_access_policy <- function(data, policy, identity) {
   if (!is.data.frame(data)) stop("`data` must be a data frame", call. = FALSE)
 
@@ -285,8 +298,15 @@ apply_data_access_policy <- function(data, policy, identity) {
 #' @export
 #'
 #' @examples
+#' counts <- data.frame(
+#'   board = c("NHS Lothian", "NHS Tayside", "NHS Grampian", "NHS Fife"),
+#'   count = c(120L, 3L, 7L, 2L)
+#' )
+#'
 #' rule <- phs_suppress(threshold = 5, columns = "count", action = "round_to_nearest_5")
-#' apply_suppression(aggregated_data, rule)
+#'
+#' # Values at or below 5 (counts 3 and 2) are rounded to the nearest 5
+#' apply_suppression(counts, rule)
 apply_suppression <- function(data, suppress) {
   cols <- if (identical(suppress$columns, "all")) {
     names(data)[vapply(data, is.numeric, logical(1))]

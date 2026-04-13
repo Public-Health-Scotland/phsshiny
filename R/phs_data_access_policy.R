@@ -59,3 +59,92 @@ phs_suppress <- function(threshold = 5L,
     class = c("phs_suppress", "phs_descriptor")
   )
 }
+
+
+#' Define a data access policy
+#'
+#' @description
+#' Creates a data access policy descriptor that controls row filtering, column
+#' visibility, and statistical suppression based on the current user's identity.
+#'
+#' Each rule is expressed as \code{matcher ~ list(columns, filter, suppress)}:
+#' \itemize{
+#'   \item \code{columns}: Character vector of allowed column names, or
+#'     \code{"all"} to allow all columns.
+#'   \item \code{filter}: A one-sided formula \code{~ expr} where \code{expr}
+#'     is evaluated against the data. \code{NULL} means no row filtering.
+#'   \item \code{suppress}: A \code{phs_suppress()} descriptor, or \code{NULL}
+#'     to skip suppression.
+#' }
+#'
+#' When multiple rules match, the results are merged with most-permissive-wins:
+#' \itemize{
+#'   \item Columns: union of all matched column sets (\code{"all"} if any rule has \code{"all"})
+#'   \item Filter: \code{NULL} (no filter) if any matched rule has \code{filter = NULL}
+#'   \item Suppress: \code{NULL} if any matched rule has \code{suppress = NULL},
+#'     otherwise the lowest threshold wins
+#' }
+#'
+#' @param ... Named formula pairs \code{matcher ~ rules}. Each \code{matcher}
+#'   is created by \code{role()}, \code{group()}, or \code{user()}.
+#'   Each \code{rules} is a list with optional keys \code{columns},
+#'   \code{filter}, \code{suppress}.
+#' @param reference Named list of reference data frames. Reference data is
+#'   not subject to row/column filtering or suppression.
+#'
+#' @return A \code{phs_data_access_policy} descriptor.
+#' @export
+#'
+#' @examples
+#' policy <- phs_data_access_policy(
+#'   role("viewer") ~ list(columns = c("name", "status"),
+#'                         filter  = ~ board == "NHS Lothian"),
+#'   role("admin")  ~ list(columns = "all", filter = NULL, suppress = NULL)
+#' )
+phs_data_access_policy <- function(..., reference = list()) {
+  rules_raw <- list(...)
+
+  if (!is.list(reference)) {
+    stop("`reference` must be a named list", call. = FALSE)
+  }
+
+  # Parse formula pairs: matcher ~ rules_list
+  rules <- lapply(rules_raw, function(rule) {
+    if (!inherits(rule, "formula")) {
+      stop("Each rule must be a formula: matcher ~ list(...)", call. = FALSE)
+    }
+    env   <- environment(rule)
+    lhs   <- eval(rule[[2]], envir = env)
+    rhs   <- eval(rule[[3]], envir = env)
+
+    if (!inherits(lhs, "phs_auth_matcher")) {
+      stop("Left-hand side of each rule must be a phs_auth_matcher (role(), group(), or user())",
+           call. = FALSE)
+    }
+    if (!is.list(rhs)) {
+      stop("Right-hand side of each rule must be a list", call. = FALSE)
+    }
+
+    # Validate rhs fields
+    columns  <- rhs$columns %||% "all"
+    filter   <- rhs$filter    # NULL = no filter; formula = row filter
+    suppress <- rhs$suppress  # NULL or phs_suppress()
+
+    if (!is.character(columns) || length(columns) == 0) {
+      stop("`columns` must be a character vector or \"all\"", call. = FALSE)
+    }
+    if (!is.null(filter) && !inherits(filter, "formula")) {
+      stop("`filter` must be a one-sided formula or NULL", call. = FALSE)
+    }
+    if (!is.null(suppress) && !inherits(suppress, "phs_suppress")) {
+      stop("`suppress` must be a phs_suppress() descriptor or NULL", call. = FALSE)
+    }
+
+    list(matcher = lhs, columns = columns, filter = filter, suppress = suppress)
+  })
+
+  structure(
+    list(rules = rules, reference = reference),
+    class = c("phs_data_access_policy", "phs_descriptor")
+  )
+}

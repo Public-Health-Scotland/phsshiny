@@ -351,17 +351,11 @@ build_app_core <- function(title, subtitle = NULL,
       bslib::nav_select(NAV_ID, input[[NAV_GOTO_INPUT]])
     })
 
-    # Wrap each content page server in moduleServer() for proper namespace scoping
+    # Wrap all page servers (content + system) in moduleServer()
+    all_page_servers <- c(content_page_servers, system_page_servers)
     # This ensures that filter inputs (created with ns("filter_id")) can be read
     # correctly by filter servers (using input[["filter_id"]])
-    lapply(content_page_servers, \(x) { 
-      if (!is.null(x$page_id) && !is.null(x$server)) { 
-        shiny::moduleServer(x$page_id, x$server) 
-      } 
-    })
-
-    # Wrap each system page server in moduleServer() as well
-    lapply(system_page_servers, \(x) { 
+    lapply(all_page_servers, \(x) { 
       if (!is.null(x$page_id) && !is.null(x$server)) { 
         shiny::moduleServer(x$page_id, x$server) 
       } 

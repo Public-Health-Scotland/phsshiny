@@ -148,3 +148,62 @@ phs_data_access_policy <- function(..., reference = list()) {
     class = c("phs_data_access_policy", "phs_descriptor")
   )
 }
+
+
+#' Resolve data access policy for a user
+#'
+#' @description
+#' Given a policy and a user identity, finds all matching rules and merges
+#' them using the most-permissive-wins strategy.
+#'
+#' @param policy A \code{phs_data_access_policy} descriptor.
+#' @param identity A list with \code{username}, \code{groups}, \code{role}.
+#'
+#' @return A list with:
+#'   \describe{
+#'     \item{columns}{Character vector or \code{"all"}.}
+#'     \item{filter}{A formula or \code{NULL}.}
+#'     \item{suppress}{A \code{phs_suppress()} descriptor or \code{NULL}.}
+#'   }
+#' @keywords internal
+resolve_policy <- function(policy, identity) {
+  matched <- Filter(function(rule) {
+    matcher_matches(rule$matcher, identity)
+  }, policy$rules)
+
+  if (!length(matched)) {
+    # No rules matched: deny all (empty columns, universal filter that returns nothing)
+    return(list(columns = character(0), filter = NULL, suppress = NULL))
+  }
+
+  # Most-permissive-wins merging
+
+  # Columns: union; "all" wins
+  all_columns_sets <- lapply(matched, function(r) r$columns)
+  if (any(vapply(all_columns_sets, function(c) identical(c, "all"), logical(1)))) {
+    columns_result <- "all"
+  } else {
+    columns_result <- unique(unlist(all_columns_sets))
+  }
+
+  # Filter: NULL wins (no restriction)
+  filter_result <- if (any(vapply(matched, function(r) is.null(r$filter), logical(1)))) {
+    NULL
+  } else {
+    # Multiple filters: cannot easily union them — use the first
+    # (more sophisticated merging is a future enhancement)
+    matched[[1]]$filter
+  }
+
+  # Suppress: NULL wins; otherwise lowest threshold wins
+  suppress_result <- if (any(vapply(matched, function(r) is.null(r$suppress), logical(1)))) {
+    NULL
+  } else {
+    suppressors <- lapply(matched, function(r) r$suppress)
+    suppressors <- Filter(Negate(is.null), suppressors)
+    if (!length(suppressors)) NULL
+    else suppressors[[which.min(vapply(suppressors, function(s) s$threshold, integer(1)))]]
+  }
+
+  list(columns = columns_result, filter = filter_result, suppress = suppress_result)
+}

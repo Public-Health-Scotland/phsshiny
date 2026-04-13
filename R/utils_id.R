@@ -69,6 +69,97 @@ generate_form_id <- function(label) {
 }
 
 
+#' Validate Page IDs for Uniqueness and Reserved Name Conflicts
+#'
+#' @description
+#' Checks all page IDs in the materialised page results for two problems
+#' that would break URL-based routing:
+#'
+#' \enumerate{
+#'   \item **Duplicate IDs** — two pages share the same ID and therefore the
+#'     same URL. Only the first page in the list will be reachable via direct
+#'     link or the browser Back button.
+#'   \item **Reserved ID conflicts** — a user-defined page uses an ID that is
+#'     reserved for an auto-generated compliance or system page (e.g.
+#'     \code{"data"}, \code{"accessibility"}, \code{"privacy"}). The
+#'     compliance page will silently shadow the user page or vice-versa.
+#' }
+#'
+#' IDs are not known until after \code{\link{materialise}()} has run because
+#' auto-generated IDs are derived from page titles during materialisation.
+#' Call this function immediately after materialising content pages, before
+#' assembling the UI.
+#'
+#' @param page_results List. The output of \code{lapply(content_pages, materialise)}.
+#'   Each element must have a \code{$page_id} field and optionally a
+#'   \code{$child_pages} list for topic pages.
+#'
+#' @return Invisibly returns the character vector of all collected page IDs.
+#'   Called for its side-effect (stopping on conflict).
+#'
+#' @keywords internal
+validate_page_ids <- function(page_results) {
+  # Recursively collect all leaf page IDs.
+  # Topics expose child pages via $child_pages; we recurse into them and skip
+  # the topic's own ID (topics are dropdown menus, not routable pages).
+  collect_ids <- function(results) {
+    ids <- character(0)
+    for (r in results) {
+      if (!is.null(r$child_pages)) {
+        ids <- c(ids, collect_ids(r$child_pages))
+      } else if (!is.null(r$page_id)) {
+        ids <- c(ids, r$page_id)
+      }
+    }
+    ids
+  }
+
+  all_ids <- collect_ids(page_results)
+
+  # ── Duplicate check ────────────────────────────────────────────────────────
+  dupes <- unique(all_ids[duplicated(all_ids)])
+  if (length(dupes) > 0) {
+    stop(
+      "Duplicate page IDs detected: ", paste(dupes, collapse = ", "), ".\n",
+      "Each page must have a unique ID. Two pages with the same ID share\n",
+      "the same URL, making only the first one reachable via direct link.\n",
+      "Use the `id` parameter on phs_page() to set an explicit unique ID.",
+      call. = FALSE
+    )
+  }
+
+  # ── Reserved ID check ──────────────────────────────────────────────────────
+  # PAGE_ID_HOME ("home") is intentionally used by phs_home_page() — exclude it.
+  # All other route constants are auto-generated system pages that would
+  # conflict with any user page sharing the same ID.
+  reserved_ids <- c(
+    PAGE_ID_ABOUT, PAGE_ID_DATA, PAGE_ID_STATISTICS, PAGE_ID_METADATA,
+    PAGE_ID_ACCESSIBILITY, PAGE_ID_PRIVACY, PAGE_ID_COOKIES,
+    PAGE_ID_TERMS, PAGE_ID_CONTACT
+  )
+
+  # Only check non-home IDs — home is always the home page.
+  user_ids <- all_ids[all_ids != PAGE_ID_HOME]
+  conflicts <- intersect(user_ids, reserved_ids)
+  if (length(conflicts) > 0) {
+    stop(
+      "Page ID", if (length(conflicts) > 1) "s" else "", " conflict",
+      if (length(conflicts) == 1) "s" else "",
+      " with reserved system page name",
+      if (length(conflicts) > 1) "s" else "", ": ",
+      paste(conflicts, collapse = ", "), ".\n",
+      "These IDs are reserved for auto-generated compliance pages.\n",
+      "Reserved IDs: ", paste(sort(reserved_ids), collapse = ", "), ".\n",
+      "Use the `id` parameter on phs_page() to set a different ID,\n",
+      "or rename the page so its title does not slugify to a reserved name.",
+      call. = FALSE
+    )
+  }
+
+  invisible(all_ids)
+}
+
+
 #' Generate a Navigation ID from a Title
 #'
 #' @description

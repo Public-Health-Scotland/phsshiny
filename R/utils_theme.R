@@ -278,8 +278,8 @@ parse_scss_variables <- function(scss_content) {
 #' @keywords internal
 parse_spacing_scale <- function(scss_content) {
   scale_start <- grep("\\$phs-spacing-scale\\s*\\(", scss_content)
-  if (!length(scale_start)) {
-    return(c(4, 8, 12, 16, 24, 32, 48, 64))
+  if (length(scale_start) == 0) {
+    return(c(4, 8, 12, 16, 24, 32, 48, 64))  # Default
   }
 
   scale_lines <- character()

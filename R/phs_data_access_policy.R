@@ -267,3 +267,56 @@ apply_data_access_policy <- function(data, policy, identity) {
 
   data
 }
+
+
+#' Apply statistical suppression to a data frame
+#'
+#' @description
+#' Applies a \code{\link{phs_suppress}} rule to a data frame. Values at or below
+#' the threshold in the specified columns are redacted or rounded according to
+#' the rule's \code{action}.
+#'
+#' @param data A data frame. Typically an aggregated summary (counts, means)
+#'   rather than row-level data.
+#' @param suppress A \code{phs_suppress} descriptor created by
+#'   \code{\link{phs_suppress}}.
+#'
+#' @return Data frame with suppressed values replaced according to the rule.
+#' @export
+#'
+#' @examples
+#' rule <- phs_suppress(threshold = 5, columns = "count", action = "round_to_nearest_5")
+#' apply_suppression(aggregated_data, rule)
+apply_suppression <- function(data, suppress) {
+  cols <- if (identical(suppress$columns, "all")) {
+    names(data)[vapply(data, is.numeric, logical(1))]
+  } else {
+    intersect(suppress$columns, names(data))
+  }
+
+  for (col in cols) {
+    vals <- data[[col]]
+    if (!is.numeric(vals)) next
+
+    below_threshold <- !is.na(vals) & vals <= suppress$threshold
+
+    if (suppress$action == "redact") {
+      data[[col]][below_threshold] <- NA_real_
+
+      # Secondary suppression: if exactly one value in a column is suppressed,
+      # also suppress the next smallest to prevent back-calculation
+      if (suppress$secondary && sum(below_threshold) == 1) {
+        remaining <- which(!below_threshold & !is.na(data[[col]]))
+        if (length(remaining) > 0) {
+          data[[col]][remaining[which.min(data[[col]][remaining])]] <- NA_real_
+        }
+      }
+    } else if (suppress$action == "round_to_nearest_5") {
+      data[[col]][below_threshold] <- round(vals[below_threshold] / 5) * 5
+    } else if (suppress$action == "round_to_nearest_10") {
+      data[[col]][below_threshold] <- round(vals[below_threshold] / 10) * 10
+    }
+  }
+
+  data
+}

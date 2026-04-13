@@ -26,3 +26,6 @@ PAGE_ID_PRIVACY <- "privacy"
 PAGE_ID_COOKIES <- "cookies"
 PAGE_ID_TERMS <- "terms"
 PAGE_ID_CONTACT <- "contact"
+
+# Shiny input name for route parameters (path params + query string)
+ROUTE_PARAMS_INPUT <- "phs-route-params"

@@ -29,7 +29,10 @@ build_app_core <- function(title, subtitle = NULL,
                            config = list(),
                            theme_mode = TRUE,
                            banner = NULL,
+                           routes = list(),
                            ...) {
+  if (!is.list(routes)) stop("`routes` must be a list of phs_route descriptors", call. = FALSE)
+
   # ==========================================================================
   # Step 1: Assemble content pages (home + user pages)
   # ==========================================================================
@@ -71,6 +74,13 @@ build_app_core <- function(title, subtitle = NULL,
       )
     )
   })
+
+  # Validate page IDs immediately after materialisation, before the UI is
+  # assembled. IDs are only known at this point because auto-generation
+  # (generate_nav_id) runs during materialise(). Stops with a clear error on:
+  #   - duplicate IDs (two pages share a URL → second is unreachable)
+  #   - reserved ID conflicts (user page shadows a compliance page)
+  validate_page_ids(page_results)
 
   content_uis <- lapply(page_results, function(r) r$ui)
 
@@ -355,6 +365,17 @@ build_app_core <- function(title, subtitle = NULL,
     # Internal link navigation observer
     shiny::observeEvent(input[[NAV_GOTO_INPUT]], {
       bslib::nav_select(NAV_ID, input[[NAV_GOTO_INPUT]])
+    })
+
+    # Route params reactive — available to any server function via session$userData
+    route_params_rv <- shiny::reactiveValues(params = list(), query = list())
+    shiny::observeEvent(input[[ROUTE_PARAMS_INPUT]], {
+      msg <- input[[ROUTE_PARAMS_INPUT]]
+      route_params_rv$params <- if (!is.null(msg$params)) msg$params else list()
+      route_params_rv$query  <- if (!is.null(msg$query))  msg$query  else list()
+    }, ignoreNULL = TRUE, ignoreInit = TRUE)
+    session$userData$route_params <- shiny::reactive({
+      list(params = route_params_rv$params, query = route_params_rv$query)
     })
 
     # Wrap each content page server in moduleServer() for proper namespace scoping

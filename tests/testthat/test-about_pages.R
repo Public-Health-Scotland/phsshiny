@@ -168,7 +168,7 @@ test_that("publication with metadata generates about pages", {
   app <- phs_publication(
     title = "Test Publication",
     home_page = phs_home_page(phs_text("Welcome")),
-    pages = list(phs_page("Data", phs_text("Content"))),
+    pages = list(phs_page("Summary", phs_text("Content"))),
     metadata = list(
       description = "A test publication.",
       contact = list(name = "Team", email = "team@phs.scot"),
@@ -182,7 +182,7 @@ test_that("publication with metadata generates about pages", {
 test_that("data explorer with metadata generates about pages", {
   app <- phs_data_explorer(
     title = "Test Explorer",
-    pages = list(phs_page("Data", phs_text("Content"))),
+    pages = list(phs_page("Summary", phs_text("Content"))),
     metadata = list(
       description = "A test explorer.",
       contact = list(name = "Team", email = "team@phs.scot"),
@@ -196,7 +196,7 @@ test_that("about pages disabled via config", {
   app <- phs_publication(
     title = "Test",
     home_page = phs_home_page(phs_text("Welcome")),
-    pages = list(phs_page("Data", phs_text("Hi"))),
+    pages = list(phs_page("Summary", phs_text("Hi"))),
     metadata = list(
       description = "Test app.",
       contact = list(email = "test@phs.scot")

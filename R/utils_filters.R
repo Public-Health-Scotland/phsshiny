@@ -293,6 +293,72 @@ make_filtered_reactive <- function(data, filters, context) {
 }
 
 
+#' Get Filtered Data Reactive for Custom Components
+#'
+#' @description
+#' Returns a Shiny reactive expression providing data filtered by the active
+#' page-level filters. Intended for use inside \code{phs_custom()} server
+#' functions, allowing custom chart or table components to participate in the
+#' same filter system as \code{phs_chart()}, \code{phs_table()}, and
+#' \code{phs_kpi()}.
+#'
+#' The framework automatically writes the current page ID into
+#' \code{session$userData[["phs_page_id"]]} from every chart, table, and KPI
+#' server function, so \code{page_id} does not need to be supplied manually
+#' in most cases.
+#'
+#' @param data Data frame or function returning a data frame. The base dataset
+#'   to filter. Can be a reactive-style function (e.g. \code{function() { ... }}).
+#' @param session Shiny session object (the \code{session} argument inside your
+#'   \code{phs_custom()} server function).
+#' @param filters \code{"all"} (default) to apply all active page filters,
+#'   \code{NULL} to return data unfiltered, or a character vector of specific
+#'   filter IDs to apply.
+#' @param page_id Character or \code{NULL}. The page ID used to scope filter
+#'   reads. If \code{NULL} (default), the value is read automatically from
+#'   \code{session$userData[["phs_page_id"]]}.
+#'
+#' @return A Shiny reactive expression returning a filtered data frame. Call
+#'   it with \code{data_r()} inside a render function.
+#'
+#' @examples
+#' \dontrun{
+#' # Inside phs_custom() — wire up a plotly chart to page filters
+#' phs_custom(
+#'   ui = function(ns) plotly::plotlyOutput(ns("my_chart")),
+#'   server = function(input, output, session) {
+#'     data_r <- phs_get_data(hospital_data, session)
+#'     output$my_chart <- plotly::renderPlotly({
+#'       plotly::plot_ly(data_r(), x = ~Date, y = ~Count,
+#'                       type = "scatter", mode = "lines")
+#'     })
+#'   }
+#' )
+#'
+#' # Apply only specific page filters
+#' phs_custom(
+#'   ui = function(ns) leaflet::leafletOutput(ns("map")),
+#'   server = function(input, output, session) {
+#'     data_r <- phs_get_data(geo_data, session, filters = c("board"))
+#'     output$map <- leaflet::renderLeaflet({
+#'       leaflet::leaflet(data_r()) |> leaflet::addTiles()
+#'     })
+#'   }
+#' )
+#' }
+#'
+#' @seealso \code{\link{phs_custom}()}, \code{\link{get_active_filters}()}
+#'
+#' @export
+phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
+  if (is.null(page_id)) {
+    page_id <- session$userData[["phs_page_id"]]
+  }
+  context <- list(page_id = page_id)
+  make_filtered_reactive(data, filters, context)(session)
+}
+
+
 #' Build Active Filter Description
 #'
 #' @description
@@ -394,7 +460,7 @@ build_component_filter_caption <- function(session, page_id,
     }
 
     page_prefix <- paste0(page_id, "_filter_")
-    active_labels <- character(0)
+    active_parts <- character(0)
 
     for (filter in filter_descriptors) {
       # If component specifies specific filters, check if this one is included
@@ -410,17 +476,34 @@ build_component_filter_caption <- function(session, page_id,
       spec <- tryCatch(filter_reactive(), error = function(e) NULL)
 
       if (!is.null(spec)) {
-        active_labels <- c(active_labels, filter$label)
+        val <- spec$value
+        # Format the value for inline display next to its label
+        val_text <- if (length(val) == 2 &&
+                          (inherits(val, "Date") || is.numeric(val) ||
+                           !identical(spec$operator, "%in%"))) {
+          # Range values (date or numeric): use en-dash
+          paste(val, collapse = "\u2013")
+        } else if (length(val) > 3) {
+          paste0(paste(val[1:3], collapse = ", "),
+                 sprintf(" (+%d more)", length(val) - 3))
+        } else if (length(val) > 1) {
+          paste(val, collapse = ", ")
+        } else {
+          as.character(val)
+        }
+        active_parts <- c(active_parts, paste0(filter$label, ": ", val_text))
       }
     }
 
-    if (length(active_labels) == 0) return(NULL)
+    if (length(active_parts) == 0) return(NULL)
+
+    caption_text <- paste(active_parts, collapse = " | ")
 
     htmltools::tags$div(
       class = "phs-component-filter-caption",
-      `aria-label` = paste("Data filtered by:", paste(active_labels, collapse = ", ")),
+      `aria-label` = paste("Data filtered by:", caption_text),
       bsicons::bs_icon("funnel"),
-      paste(" Filtered by:", paste(active_labels, collapse = ", "))
+      paste0(" ", caption_text)
     )
   })
 }

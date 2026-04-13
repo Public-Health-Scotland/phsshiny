@@ -128,6 +128,8 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
 
     # Server function for data-driven KPI
     server_func <- function(input, output, session) {
+      if (!is.null(session)) session$userData[["phs_page_id"]] <- context$page_id
+
       # Get data with filters applied via shared helper
       get_data <- make_filtered_reactive(x$data, x$filters, context)(session)
 
@@ -309,6 +311,8 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
 
   # Server function - closes over the descriptor data
   server_func <- function(input, output, session) {
+    if (!is.null(session)) session$userData[["phs_page_id"]] <- context$page_id
+
     # Get data with filtering applied via shared helper
     get_data <- make_filtered_reactive(x$data, x$filters, context)(session)
 
@@ -522,6 +526,11 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
 
   # Server function
   server_func <- function(input, output, session) {
+    # Expose page_id so phs_get_data() and get_active_filters() work in
+    # phs_custom() server functions on the same page without needing the
+    # internal key format.
+    if (!is.null(session)) session$userData[["phs_page_id"]] <- context$page_id
+
     # Get data with filters applied via shared helper (if data is provided)
     get_data <- if (!is.null(x$data)) {
       make_filtered_reactive(x$data, x$filters, context)(session)
@@ -530,14 +539,22 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     }
 
     # Render chart - use bare ID, moduleServer will namespace it
-    # Check if render_func accepts a data parameter
-    render_func_has_data_param <- length(formals(x$render_func)) > 0
+    # Only pass filtered data when render_func has a parameter named 'data'.
+    # Checking by name prevents silently passing a dataframe to functions that
+    # accept varargs or unrelated optional parameters.
+    render_func_has_data_param <- "data" %in% names(formals(x$render_func))
 
     if (x$type == "plotly") {
       output[[chart_id]] <- plotly::renderPlotly({
-        # Pass filtered data only if render_func accepts it
         if (!is.null(get_data) && render_func_has_data_param) {
-          x$render_func(get_data())
+          data_value <- get_data()
+          shiny::validate(
+            shiny::need(
+              nrow(data_value) > 0,
+              "No data matches the current filters."
+            )
+          )
+          x$render_func(data_value)
         } else {
           x$render_func()
         }
@@ -545,9 +562,15 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     } else {
       output[[chart_id]] <- shiny::renderPlot(
         {
-          # Pass filtered data only if render_func accepts it
           if (!is.null(get_data) && render_func_has_data_param) {
-            x$render_func(get_data())
+            data_value <- get_data()
+            shiny::validate(
+              shiny::need(
+                nrow(data_value) > 0,
+                "No data matches the current filters."
+              )
+            )
+            x$render_func(data_value)
           } else {
             x$render_func()
           }
@@ -621,6 +644,20 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
           } else {
             # For static plots, re-execute render function
             # This handles both base R plots and ggplot2/grid graphics
+
+            # Return an informative PNG if filters produced no data
+            if (!is.null(get_data) && render_func_has_data_param) {
+              if (nrow(get_data()) == 0) {
+                grDevices::png(file, width = 1200, height = 600, res = 96,
+                               bg = "white")
+                graphics::plot.new()
+                graphics::text(0.5, 0.5, "No data matches the current filters.",
+                               cex = 1.2)
+                grDevices::dev.off()
+                return(invisible(NULL))
+              }
+            }
+
             grDevices::png(file, width = 1200, height = 600, res = 96,
                            bg = "white")
             tryCatch(

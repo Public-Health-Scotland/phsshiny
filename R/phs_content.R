@@ -748,6 +748,25 @@ phs_chart <- function(render_func, title = NULL, subtitle = NULL,
     )
   }
 
+  # Warn at definition time if data is provided but render_func has parameters
+  # and none are named 'data'. The framework passes filtered data to a parameter
+  # specifically named 'data'; a differently-named parameter will be silently
+  # ignored, producing a chart that never responds to filters.
+  if (!is.null(data)) {
+    func_params <- names(formals(render_func))
+    if (length(func_params) > 0 && !"data" %in% func_params) {
+      warning(
+        "render_func has parameter(s) [",
+        paste(func_params, collapse = ", "),
+        "] but none named 'data'. ",
+        "Filtered data is passed to a parameter called 'data', rename ",
+        "the receiving parameter to 'data' or the chart will not respond ",
+        "to page filters.",
+        call. = FALSE
+      )
+    }
+  }
+
   # Validate filters parameter
   # - "all" = apply all page filters (default)
   # - NULL = disable all filters

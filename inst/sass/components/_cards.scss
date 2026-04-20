@@ -48,7 +48,7 @@
     border-bottom: none;
     padding: 0;
   }
-  
+
   .tab-content {
     border: none;
     padding: 0;
@@ -59,7 +59,9 @@
 
     // No padding for DT tables in tab panes
     .tab-pane:has(.dataTables_wrapper) {
-      padding: 0;
+      .html-fill-container > .html-fill-item {
+        min-height: auto;
+      }
     }
   }
 

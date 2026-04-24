@@ -215,48 +215,24 @@ test_that("phs_filter_date_range validates date inputs", {
   )
 })
 
-test_that("phs_filter_checkbox_group creates valid descriptor", {
-  filter <- phs_filter_checkbox_group(
+test_that("phs_filter_select multi-select replaces checkbox_group pattern", {
+  filter <- phs_filter_select(
     id = "quarters",
     column = "Quarter",
     label = "Quarters",
     choices = c("Q1", "Q2", "Q3", "Q4"),
-    selected = c("Q1", "Q2")
+    selected = c("Q1", "Q2"),
+    multiple = TRUE,
+    all_option = NULL
   )
 
-  expect_s3_class(filter, c("phs_filter_checkbox_group", "phs_filter", "phs_descriptor"))
+  expect_s3_class(filter, c("phs_filter_select", "phs_filter", "phs_descriptor"))
   expect_equal(filter$id, "quarters")
   expect_equal(filter$column, "Quarter")
   expect_equal(filter$choices, c("Q1", "Q2", "Q3", "Q4"))
   expect_equal(filter$selected, c("Q1", "Q2"))
-})
-
-test_that("phs_filter_checkbox_group validates inputs", {
-  # Note: The function doesn't validate minimum length or selected values
-  # It trusts the user to provide valid inputs
-  # We can test that it accepts various valid inputs
-
-  # Single choice is technically valid (though unusual)
-  expect_s3_class(
-    phs_filter_checkbox_group(
-      id = "quarter",
-      column = "Quarter",
-      label = "Quarter",
-      choices = "Q1"
-    ),
-    "phs_filter_checkbox_group"
-  )
-
-  # Multiple choices
-  expect_s3_class(
-    phs_filter_checkbox_group(
-      id = "quarters",
-      column = "Quarter",
-      label = "Quarters",
-      choices = c("Q1", "Q2", "Q3")
-    ),
-    "phs_filter_checkbox_group"
-  )
+  expect_true(filter$multiple)
+  expect_null(filter$all_option)
 })
 
 test_that("phs_filter_custom creates valid descriptor", {

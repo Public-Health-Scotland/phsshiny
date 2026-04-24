@@ -12,7 +12,8 @@ phs_filter_select(
   data = NULL,
   selected = NULL,
   multiple = FALSE,
-  all_option = "All"
+  all_option = "All",
+  optional = FALSE
 )
 }
 \arguments{
@@ -96,5 +97,5 @@ phs_filter_select(
 
 }
 \seealso{
-\code{\link{phs_filter_panel}()}, \code{\link{phs_page}()}
+\code{\link{phs_control_panel}()}, \code{\link{phs_page}()}
 }

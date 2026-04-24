@@ -4,7 +4,15 @@
 \alias{phs_filter_date_range}
 \title{Date Range Filter}
 \usage{
-phs_filter_date_range(id, column, label, start, end, value = c(start, end))
+phs_filter_date_range(
+  id,
+  column,
+  label,
+  start,
+  end,
+  value = c(start, end),
+  optional = FALSE
+)
 }
 \arguments{
 \item{id}{Character. Filter input ID.}

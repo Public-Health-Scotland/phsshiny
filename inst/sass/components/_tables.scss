@@ -62,8 +62,6 @@
 // ============================================================================
 
 .phs-content-metadata {
-  margin-top: map-get($phs-spacing-scale, 2); // 8px
-  padding-top: map-get($phs-spacing-scale, 2); // 8px
   color: var(--phs-color-text-muted);
   font-size: 0.8125rem; // ~13px
   line-height: 1.5;

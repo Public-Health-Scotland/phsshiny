@@ -8,7 +8,8 @@ build_component_filter_caption(
   session,
   page_id,
   component_filters,
-  filter_descriptors
+  filter_descriptors,
+  data_r = NULL
 )
 }
 \arguments{
@@ -19,15 +20,23 @@ build_component_filter_caption(
 \item{component_filters}{\code{"all"}, \code{NULL}, or character vector
 of specific filter IDs applied to this component.}
 
-\item{filter_descriptors}{List of filter descriptor objects.}
+\item{filter_descriptors}{List of filter descriptor objects (page-level).}
+
+\item{data_r}{Optional reactive or function returning the current data frame.
+When provided, column-missing "not applied" disclosures are generated.
+Default: \code{NULL} (no column-missing checks).}
 }
 \value{
 A reactive that returns an HTML tag, or \code{NULL} if no
   caption is needed.
 }
 \description{
-Generates a caption showing which filters are applied to a specific
-data component (table, chart, or KPI). Displayed below the component
-title to inform users how the data is being filtered.
+Generates a mandatory caption showing which filters are applied to a
+specific data component (table, chart, or KPI). Displayed below the
+component title to inform users how the data is being filtered.
+
+Covers both global and page-scoped active filters. If a filter targets a
+column absent from this component's data, a "not applied" disclosure is
+included (governance requirement — active filters must always be disclosed).
 }
 \keyword{internal}

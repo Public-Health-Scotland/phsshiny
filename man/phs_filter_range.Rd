@@ -4,7 +4,16 @@
 \alias{phs_filter_range}
 \title{Range Filter}
 \usage{
-phs_filter_range(id, column, label, min, max, value = c(min, max), step = 1)
+phs_filter_range(
+  id,
+  column,
+  label,
+  min,
+  max,
+  value = c(min, max),
+  step = 1,
+  optional = FALSE
+)
 }
 \arguments{
 \item{id}{Character. Filter input ID.}

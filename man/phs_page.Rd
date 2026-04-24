@@ -4,7 +4,7 @@
 \alias{phs_page}
 \title{Create a page descriptor}
 \usage{
-phs_page(title, ..., icon = NULL, id = NULL, heading = NULL, filters = NULL)
+phs_page(title, ..., icon = NULL, id = NULL, heading = NULL, controls = NULL)
 }
 \arguments{
 \item{title}{Character. Page title displayed in the navigation tab.}
@@ -26,10 +26,14 @@ Default: \code{NULL}.}
 \code{NULL} (default) uses \code{title}. A string overrides the heading
 text. \code{FALSE} suppresses the H1 entirely.}
 
-\item{filters}{A \code{phs_filter_panel} descriptor or \code{NULL}. If
-provided, a "Filters" button appears on the same row as the page heading.
-Clicking it expands a full-width filter panel below the heading containing
-the filter controls. Default: \code{NULL}.}
+\item{controls}{Either a \code{\link{phs_control_panel}()} descriptor,
+\code{NULL} (default), or \code{FALSE}. The default (\code{NULL}) renders
+an implicit control panel iff the app declares \code{global_controls},
+so that app-level filters always have UI to manage them. Pages that
+contribute their own filters should pass an explicit
+\code{phs_control_panel()}. Pass \code{FALSE} to suppress the panel on
+this page even when global filters exist; a warning is emitted if data
+components would still be affected by those hidden filters.}
 }
 \value{
 An object of class \code{c("phs_page", "phs_content")}.
@@ -50,11 +54,9 @@ phs_page("Summary",
 
 # Page with filter panel
 phs_page("Dashboard",
-  filters = phs_filter_panel(
-    filters = list(
-      phs_filter_select("board", column = "Board", label = "NHS Board",
-        choices = c("Lothian", "GGC"))
-    )
+  controls = phs_control_panel(
+    phs_filter_select("board", column = "Board", label = "NHS Board",
+      choices = c("Lothian", "GGC"))
   ),
   phs_section("Filtered Data",
     phs_table(data)  # Automatically filtered
@@ -65,5 +67,5 @@ phs_page("Dashboard",
 
 }
 \seealso{
-\code{\link{phs_filter_panel}()}, \code{\link{phs_section}()}, \code{\link{phs_app}()}
+\code{\link{phs_control_panel}()}, \code{\link{phs_section}()}, \code{\link{phs_app}()}
 }

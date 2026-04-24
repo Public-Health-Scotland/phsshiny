@@ -9,6 +9,7 @@ build_data_explorer_app(
   subtitle = NULL,
   home_page = NULL,
   pages = list(),
+  global_controls = NULL,
   metadata = list(),
   config = list(),
   theme_mode = TRUE,

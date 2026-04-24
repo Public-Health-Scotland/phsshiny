@@ -10,20 +10,21 @@ get_active_filters(session, page_id = NULL)
 \item{session}{Shiny session object.}
 
 \item{page_id}{Character or \code{NULL}. The page ID to scope filter reads.
-If \code{NULL}, searches all filter keys. Default: \code{NULL}.}
+If \code{NULL}, returns only global-scope filters. Default: \code{NULL}.}
 }
 \value{
 Named list of filter values (filter ID -> value).
 }
 \description{
 Retrieves current values of all active filters for a page.
+Returns both global-scope and page-scope active filter values.
 Useful for custom server logic that needs to access filter state.
 }
 \examples{
 \dontrun{
 # In server function
 server <- function(input, output, session) {
-  active_filters <- get_active_filters(session)
+  active_filters <- get_active_filters(session, page_id = "summary")
   # active_filters = list(board = "NHS Lothian", year_range = c(2021, 2023))
 }
 }

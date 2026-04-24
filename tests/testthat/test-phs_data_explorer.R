@@ -169,18 +169,16 @@ test_that("build_data_explorer_app returns shiny.appobj", {
 })
 
 test_that("build_data_explorer_app works with filter panel", {
-  # Use filter panel with filter descriptors
-  panel <- phs_filter_panel(
-    filters = list(
-      phs_filter_select("x", column = "X", label = "X", choices = c("A", "B"))
-    ),
+  # Use phs_control_panel with filter descriptors
+  panel <- phs_control_panel(
+    phs_filter_select("x", column = "X", label = "X", choices = c("A", "B")),
     title = "Filters"
   )
   app <- build_data_explorer_app(
     title = "Test",
     pages = list(
       phs_page("Home",
-        filters = panel,
+        controls = panel,
         phs_text("Hello")
       )
     )

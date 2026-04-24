@@ -1,0 +1,983 @@
+// PHS Control Panel — always-visible inputs
+//
+// Layout:
+//   div.phs-control-panel.phs-control-panel--{global|page|section|component}
+//     button.phs-control-toggle          ← mobile-only collapse toggle (optional)
+//     div.phs-control-body               ← flex row; collapses on mobile
+//       div.phs-control-inputs           ← display:contents → children join body flex
+//       div.phs-control-actions          ← margin-left:auto → right-aligned in same row
+//
+// Chips are intentionally absent — the inputs themselves show current state.
+// Scope modifiers: --global (above all tabs), --page, --section, --component.
+// --collapsible modifier added by R when multiple items exist.
+
+// Shared control height — matches Bootstrap's default input height.
+// Defined at file scope so both .phs-control-panel and .phs-switch-control
+// can reference it without hardcoding 2.375rem in multiple places.
+$phs-ctrl-height: 2.375rem;
+
+
+// Wrapper for KPIs that have an inline component panel.
+// KPI panels sit above the KPI card (not inside a bslib card), so they need
+// explicit top border and rounded corners to join visually with the KPI card.
+.phs-kpi-with-panel {
+  .phs-control-panel--component {
+    border-top: 1px solid var(--phs-color-border, #{$grey-medium});
+    border-radius: 4px 4px 0 0;
+  }
+
+  .phs-kpi-card {
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+  }
+}
+
+
+// ==============================================================================
+// Base control panel
+// ==============================================================================
+
+.phs-control-panel {
+  // Transparent by default — inputs sit inline with page content.
+  // Background is only applied on mobile when the panel has a collapse toggle.
+  background-color: transparent;
+  border-bottom: none;
+  margin-bottom: map-get($phs-spacing-scale, 4);
+  padding: map-get($phs-spacing-scale, 3) 0;
+  // Container query root: descendant @container rules respond to this panel's
+  // own rendered width, not the viewport. This is essential when the panel
+  // lives inside a bslib tab-pane that is narrower than the viewport.
+  container-type: inline-size;
+
+  // Component panel: sits inside a bslib card header.
+  // Compact padding; card header provides visual context.
+  &.phs-control-panel--component {
+    background-color: transparent;
+    border-top: none;
+    border-left: none;
+    margin-bottom: 0;
+    padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 4);
+
+    // Compact inputs — slightly narrower than page-level panels.
+    // Targets .phs-control-inputs children (display:contents makes them
+    // participate in .phs-control-body flex, but they are still DOM children
+    // of .phs-control-inputs, so we must target them via their real parent).
+    .phs-control-inputs {
+      > .shiny-input-container,
+      > .form-group,
+      > .phs-range-input,
+      > .phs-switch-control,
+      > .phs-filter-item-wrapper,
+      > .phs-optional-filter-wrapper,
+      > div:not(.phs-control-actions) {
+        max-width: 180px;
+      }
+    }
+  }
+}
+
+// ==============================================================================
+// Collapse toggle button
+// ==============================================================================
+// Rendered by R when a collapsible control panel exists (multiple items).
+// Placed by the page materialiser in .phs-page-heading-row beside the page H1.
+// Hidden by default (display:none); JS adds .phs-toggle-visible when the
+// ResizeObserver reports the panel width ≤767px.  CSS @container cannot reach
+// this element because it is outside the .phs-control-panel container root.
+
+.phs-control-toggle {
+  display: none; // Revealed via .phs-toggle-visible by JS ResizeObserver
+
+  align-items: center;
+  justify-content: space-between;
+  gap: map-get($phs-spacing-scale, 2);
+  // Fit content rather than full width — button should only be as wide as it needs
+  width: auto;
+  padding: 0.375rem 0.75rem;
+  background-color: transparent;
+  border: 1px solid var(--phs-color-primary, #{$phs-purple});
+  border-radius: 3px;
+  font-size: $phs-font-size-base;
+  font-weight: 600;
+  color: var(--phs-color-primary, #{$phs-purple});
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background-color: $phs-purple-10;
+    border-color: darken($phs-purple, 10%);
+    color: darken($phs-purple, 10%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--phs-color-focus-ring, #{$phs-magenta});
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  // Left cluster: label + active-count badge
+  .phs-control-toggle-label {
+    display: flex;
+    align-items: center;
+    gap: map-get($phs-spacing-scale, 2);
+  }
+
+  // Active filter count badge — hidden when count is zero
+  .phs-toggle-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.3rem;
+    background-color: var(--phs-color-primary, #{$phs-purple});
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    border-radius: 999px;
+
+    &.d-none {
+      display: none !important;
+    }
+  }
+
+  // Chevron: rotates to indicate open/closed state
+  .phs-control-toggle-icon {
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  &[aria-expanded="false"] .phs-control-toggle-icon {
+    transform: rotate(0deg);
+  }
+
+  &[aria-expanded="true"] .phs-control-toggle-icon {
+    transform: rotate(180deg);
+  }
+
+  // JS adds this class when the panel ResizeObserver fires ≤767px.
+  &.phs-toggle-visible {
+    display: flex;
+  }
+}
+
+
+// ==============================================================================
+// Page heading row — H1 + collapse toggle on the same flex line
+// ==============================================================================
+// Rendered by the page materialiser when a collapsible control panel exists.
+// On desktop: only the H1 is visible (toggle is display:none).
+// On narrow panels: JS reveals the toggle; it sits right-aligned beside the H1.
+// align-items: flex-end puts the toggle at the level of the last line of a
+// potentially multi-line H1 title.
+
+.phs-page-heading-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: map-get($phs-spacing-scale, 4);
+
+  // H1 inside the row: prevent it from growing past its natural width so the
+  // toggle has space without being pushed off the row by a wide heading.
+  .phs-page-heading {
+    flex: 1 1 0;
+    min-width: 0;   // Allow long headings to truncate/wrap rather than overflow
+    margin-bottom: 0; // Spacing handled by the heading row's own margin
+  }
+
+  // Toggle button: stays at its natural width; no growing into the heading area.
+  .phs-control-toggle {
+    flex-shrink: 0;
+  }
+}
+
+
+// ==============================================================================
+// Input row
+// ==============================================================================
+
+// .phs-control-body is the flex container shared by inputs and actions.
+// display:contents on .phs-control-inputs makes its children direct flex items
+// of .phs-control-body, so actions can sit on the same row via margin-left:auto.
+.phs-control-body {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
+
+  // JS adds this class on mobile when collapsed.
+  &.phs-inputs-collapsed {
+    display: none;
+  }
+}
+
+// display:contents dissolves the element so its children become direct flex
+// items of .phs-control-body.  This lets inputs and the actions block share
+// the same wrapping row.
+.phs-control-inputs {
+  display: contents;
+
+  // Each input child: flex-grow fills the row; max-width bounds the growth so
+  // items on the last (short) row are close in width to full rows above them.
+  // min-width keeps 5 inputs comfortable in a standard 1200px content area.
+  > .shiny-input-container,
+  > .form-group,
+  > .phs-range-input,
+  > .phs-switch-control,
+  > .phs-filter-item-wrapper,
+  > .phs-optional-filter-wrapper,
+  > div:not(.phs-control-actions) {
+    flex: 1 1 0;
+    min-width: 200px;
+    max-width: 240px;
+    margin-bottom: 0;
+  }
+}
+
+// Optional filter wrapper — no explicit sizing; flex properties above handle it
+.phs-optional-filter-wrapper {
+  &.d-none {
+    display: none !important;
+  }
+}
+
+// Actions: sits on the same flex row as inputs, pushed right via margin-left: auto.
+// flex-shrink: 0 prevents it compressing when inputs fill the row.
+// Because inputs grow to fill their row (flex: 1 1 0 up to max-width: 240px),
+// actions is naturally pushed to a new row when all inputs fill the available
+// width — making it the first element to wrap before inputs start wrapping
+// among themselves.  align-items: flex-end keeps buttons level with inputs.
+.phs-control-actions {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: map-get($phs-spacing-scale, 2);
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+// ==============================================================================
+// Narrow-panel layout (panel width ≤767px)
+// ==============================================================================
+// Uses CSS Container Queries so the breakpoint responds to the panel's own
+// rendered width, not the viewport.  This matters because the panel lives
+// inside a bslib tab-pane which can be much narrower than the viewport.
+// Container root is .phs-control-panel (container-type: inline-size above).
+
+// Note: the toggle button is NOT styled here because it lives in
+// .phs-page-heading-row (outside .phs-control-panel), so @container cannot
+// reach it.  Toggle visibility is controlled entirely by JS (.phs-toggle-visible).
+@container (max-width: 767px) {
+  .phs-control-body {
+    flex-direction: column;
+    align-items: stretch;
+    gap: map-get($phs-spacing-scale, 3);
+  }
+
+  // Grey frame appears only when the body is expanded (JS removes the class).
+  // border-radius matches the panel's own rounding when it is present.
+  .phs-control-panel--collapsible .phs-control-body:not(.phs-inputs-collapsed) {
+    background-color: var(--phs-color-surface-variant, #{$grey-light});
+    border: 1px solid var(--phs-color-border, #{$grey-medium});
+    border-radius: 4px;
+    padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
+    margin-top: map-get($phs-spacing-scale, 2);
+  }
+
+  // Switch display:contents → wrapping flex so inputs form a 2-column grid
+  // instead of a single stretched column.  min-width: 200px means items fall
+  // back to single-column at ≈ 412px (2 × 200px + 12px gap), covering xs devices.
+  .phs-control-inputs {
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: map-get($phs-spacing-scale, 3);
+    width: 100%;
+
+    > .shiny-input-container,
+    > .form-group,
+    > .phs-range-input,
+    > .phs-switch-control,
+    > .phs-filter-item-wrapper,
+    > .phs-optional-filter-wrapper,
+    > div:not(.phs-control-actions) {
+      // flex-basis of ~50% gives two columns; min-width causes a single-column
+      // fallback below ≈412px (xs).  max-width prevents items stretching
+      // excessively on wider collapsed panels (e.g. 640px tab at ≤767px).
+      flex: 1 1 calc(50% - #{map-get($phs-spacing-scale, 3) / 2});
+      min-width: 200px;
+      max-width: calc(50% - #{map-get($phs-spacing-scale, 3) / 2});
+    }
+  }
+
+  // Actions: full-width row at the bottom of the stacked column layout.
+  // margin-left: 0 overrides the desktop push-right (which is meaningless here).
+  .phs-control-actions {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+// Per-filter item wrapper: positions the clear button absolutely so it
+// doesn't affect label flow or inject extra icons into child controls.
+.phs-filter-item-wrapper {
+  position: relative;
+
+  // Inner filter controls fill the full wrapper width
+  > .shiny-input-container,
+  > .phs-range-input {
+    width: 100%;
+    margin-bottom: 0;
+  }
+
+  // Leave room for the clear button so label text doesn't run beneath it
+  > .shiny-input-container > label,
+  > .shiny-input-container > .control-label,
+  > .phs-range-input > label.control-label {
+    padding-right: 0.5rem;
+  }
+
+  // Bootstrap 5 checkboxes (checkboxGroupInput uses .form-check pattern).
+  // Flex layout pins checkbox left and prevents label text from wrapping under it.
+  .form-check {
+    display: flex;
+    align-items: flex-start;
+    gap: map-get($phs-spacing-scale, 2);
+    padding-left: 0;
+    padding-right: 1.5rem;
+    min-height: unset;
+    margin-bottom: 0;
+
+    .form-check-input {
+      flex-shrink: 0;
+      float: none;
+      margin-left: 0 !important;
+      margin-top: 0.2rem;
+    }
+
+    .form-check-label {
+      flex: 1;
+      font-size: $phs-font-size-base;
+      font-weight: 400;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+  }
+
+  // Shiny's checkboxInput uses Bootstrap 3/4 .checkbox > label > input pattern.
+  // Without flex, the input floats/positions and text wraps back to the left edge.
+  .checkbox {
+    margin-bottom: 0;
+    padding-left: 0;
+
+    > label {
+      display: flex;
+      align-items: center;
+      gap: map-get($phs-spacing-scale, 2);
+      padding-left: 0;
+      padding-right: 0.5rem;
+      font-size: $phs-font-size-base;
+      font-weight: 400;
+      line-height: 1.3;
+      cursor: pointer;
+      min-height: unset;
+
+      > input[type="checkbox"] {
+        flex-shrink: 0;
+        margin: 0;
+        position: static;
+        float: none;
+      }
+    }
+  }
+}
+
+// Optional filter wrapper — hidden until added via Edit filters panel.
+// No explicit sizing needed; the parent grid column handles the width.
+.phs-optional-filter-wrapper {
+  &.d-none {
+    display: none !important;
+  }
+}
+
+// Dynamic Apply button — hidden by default; shown by server when changes pending
+.phs-apply-btn {
+  transition: opacity 0.15s ease;
+
+  &.d-none {
+    display: none !important;
+  }
+}
+
+
+// ==============================================================================
+// Form controls within the control panel
+// ==============================================================================
+
+.phs-control-panel {
+  select.form-select,
+  select.form-control,
+  input.form-control {
+    height: $phs-ctrl-height;
+    border-color: var(--phs-color-border, #{$grey-medium});
+    background-color: var(--phs-color-surface, #ffffff);
+    font-size: $phs-font-size-base;
+    border-radius: 3px;
+
+    // Use outline rather than box-shadow: outline is never clipped by
+    // overflow:hidden on parent containers (e.g. .phs-range-controls).
+    // :focus-visible limits the ring to keyboard navigation — mouse clicks
+    // do not trigger it, preventing spurious outlines on click-to-open.
+    &:focus-visible {
+      border-color: var(--phs-color-primary, #{$phs-purple});
+      box-shadow: none;
+      outline: 2px solid var(--phs-color-primary, #{$phs-purple});
+      outline-offset: 2px;
+    }
+  }
+
+  // Tree-select trigger inherits form-select appearance; match the ctrl-height.
+  .phs-tree-select-trigger.form-select {
+    height: $phs-ctrl-height;
+    font-size: $phs-font-size-base;
+    border-radius: 3px;
+    border-color: var(--phs-color-border, #{$grey-medium});
+    background-color: var(--phs-color-surface, #ffffff);
+
+    // :focus-visible only — tree-select moves focus inside panel on open,
+    // so the trigger itself only needs a ring for keyboard-only navigation.
+    &:focus-visible {
+      border-color: var(--phs-color-primary, #{$phs-purple});
+      box-shadow: none;
+      outline: 2px solid var(--phs-color-primary, #{$phs-purple});
+      outline-offset: 2px;
+    }
+  }
+
+  // Date range input: style the input-group-text separator and border to match
+  // the panel's colour tokens (Shiny's default uses Bootstrap's link-blue).
+  .input-daterange {
+    .input-group-text {
+      height: $phs-ctrl-height;
+      background-color: var(--phs-color-surface-variant, #{$grey-light});
+      border-color: var(--phs-color-border, #{$grey-medium});
+      color: var(--phs-color-text-muted, #{$grey-dark});
+      padding: 0 map-get($phs-spacing-scale, 2);
+    }
+
+    input.form-control {
+      border-color: var(--phs-color-border, #{$grey-medium});
+    }
+
+    &:focus-within .input-group-text {
+      border-color: var(--phs-color-primary, #{$phs-purple});
+    }
+  }
+
+  // Label style shared across all input types
+  .shiny-input-container > label,
+  .shiny-input-container > .control-label {
+    font-size: $phs-font-size-base;
+    font-weight: 600;
+    margin-bottom: map-get($phs-spacing-scale, 1);
+    color: var(--phs-color-text-muted, #{$grey-dark});
+    display: block;
+  }
+
+  // ── Per-filter clear button ─────────────────────────────────────────────────
+  // Absolutely positioned at top-right of .phs-filter-item-wrapper so it
+  // overlaps the label row without affecting document flow.
+  // Hidden by default; JS shows it when the filter departs from its default.
+  .phs-filter-clear-btn {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    border: none;
+    background: transparent;
+    color: var(--phs-color-text-muted, #{$grey-dark});
+    font-size: 0.875rem;
+    line-height: 1;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: color 0.15s, background-color 0.15s;
+
+    &:hover {
+      color: var(--phs-color-danger, #{$phs-rust});
+      background-color: transparent;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--phs-color-focus-ring, #{$phs-magenta});
+      outline-offset: 2px;
+    }
+  }
+
+  // ── Selectize ──────────────────────────────────────────────────────────────
+  // Height is locked to one row; the "+N more" badge (injected by JS) shows
+  // the overflow count. The dropdown (closeAfterSelect = FALSE) stays open so
+  // users can see and toggle all items without the panel growing.
+  .selectize-input {
+    height: $phs-ctrl-height;
+    max-height: $phs-ctrl-height;
+    overflow: hidden;
+    white-space: nowrap;
+    display: flex !important;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 2px;
+    border-color: var(--phs-color-border, #{$grey-medium});
+    background-color: var(--phs-color-surface, #ffffff);
+    font-size: $phs-font-size-base;
+    border-radius: 3px;
+    padding: 0 0.5rem;
+    box-sizing: border-box;
+
+    &.focus {
+      border-color: var(--phs-color-primary, #{$phs-purple});
+      box-shadow: 0 0 0 0.2rem rgba($phs-purple, 0.25);
+    }
+
+    // Selected-item tags
+    .item {
+      background-color: $phs-purple-10;
+      color: var(--phs-color-primary, #{$phs-purple});
+      border: 1px solid $phs-purple-30;
+      border-radius: 2px;
+      font-size: 1rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 0 4px;
+      line-height: 1.6;
+
+      // Hide overflow items — JS badge shows count
+      &.phs-selectize-hidden {
+        display: none !important;
+      }
+
+      // Remove button (from remove_button plugin)
+      .remove {
+        color: var(--phs-color-primary, #{$phs-purple});
+        opacity: 0.7;
+        margin-left: 2px;
+
+        &:hover {
+          opacity: 1;
+          color: var(--phs-color-danger, #{$phs-rust});
+        }
+      }
+    }
+
+    // "+N more" count badge injected by JS
+    .phs-selectize-count {
+      font-size: 1rem;
+      color: var(--phs-color-primary, #{$phs-purple});
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    // Placeholder and free text input field
+    input[type="text"] {
+      min-width: 40px;
+      height: auto;
+      border: none;
+      background: transparent;
+      font-size: $phs-font-size-base;
+    }
+  }
+
+  // Remove the default caret so it doesn't conflict with our layout
+  .selectize-input.dropdown-active::before {
+    display: none;
+  }
+
+  .selectize-dropdown {
+    border: 1px solid var(--phs-color-border, #{$grey-medium});
+    border-radius: 3px;
+    font-size: $phs-font-size-base;
+    z-index: 1050 !important;
+  }
+
+  // Enforce 1rem minimum for Bootstrap utility classes that default smaller.
+  // Bootstrap's btn-sm uses ~0.875rem; datepicker and selectize counts can also
+  // fall below the 1rem minimum required by PHS accessibility standards.
+  .btn-sm {
+    font-size: 1rem;
+  }
+}
+
+
+// ==============================================================================
+// Numeric range input
+// ==============================================================================
+
+.phs-range-input {
+  > label.control-label {
+    font-size: $phs-font-size-base;
+    font-weight: 600;
+    margin-bottom: map-get($phs-spacing-scale, 1);
+    color: var(--phs-color-text-muted, #{$grey-dark});
+    display: inline-block; // inline so the clear button sits beside it
+  }
+
+  // Connected input-group pattern: border wraps both fields and the separator,
+  // matching the visual appearance of Shiny's dateRangeInput.
+  // overflow:hidden is intentionally absent — it clips the :focus-within outline.
+  // Corner rounding is applied to the first and last child inputs instead.
+  .phs-range-controls {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--phs-color-border, #{$grey-medium});
+    border-radius: 3px;
+
+    &:focus-within {
+      border-color: var(--phs-color-primary, #{$phs-purple});
+      outline: 2px solid var(--phs-color-primary, #{$phs-purple});
+      outline-offset: 2px;
+    }
+
+    .shiny-input-container {
+      flex: 1;
+      min-width: 60px;
+      margin-bottom: 0;
+
+      // numericInput(label = NULL) still emits an empty <label> element.
+      // The outer .phs-range-input already has its own label — suppress these.
+      > label {
+        display: none;
+      }
+
+      input[type="number"] {
+        width: 100%;
+        border: none !important;
+        border-radius: 0;
+        box-shadow: none !important;
+        outline: none !important; // focus handled by :focus-within on container
+        // Subtract the 1px top + 1px bottom border on .phs-range-controls so the
+        // outer container height equals $phs-ctrl-height, matching .input-daterange.
+        // Padding matches bootstrap-datepicker's override on .input-daterange inputs.
+        height: calc(#{$phs-ctrl-height} - 2px);
+        padding: 0.25rem 0.5rem !important;
+        background-color: var(--phs-color-surface, #ffffff);
+      }
+    }
+
+    // Round the left corners of the first input and right corners of the last
+    // to match the container's border-radius without relying on overflow:hidden.
+    > .shiny-input-container:first-child input[type="number"] {
+      border-top-left-radius: 3px;
+      border-bottom-left-radius: 3px;
+    }
+
+    > .shiny-input-container:last-child input[type="number"] {
+      border-top-right-radius: 3px;
+      border-bottom-right-radius: 3px;
+    }
+
+    .phs-range-sep {
+      display: flex;
+      align-items: center;
+      padding: 0 map-get($phs-spacing-scale, 2);
+      background-color: var(--phs-color-surface-variant, #{$grey-light});
+      border-left: 1px solid var(--phs-color-border, #{$grey-medium});
+      border-right: 1px solid var(--phs-color-border, #{$grey-medium});
+      color: var(--phs-color-text-muted, #{$grey-dark});
+      font-weight: 400;
+      flex-shrink: 0;
+    }
+  }
+}
+
+
+// ==============================================================================
+// Reset confirmation panel
+// ==============================================================================
+
+.phs-filter-footer-reset-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: map-get($phs-spacing-scale, 2);
+  flex-shrink: 0;
+}
+
+.phs-filter-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 1);
+  flex-shrink: 0;
+}
+
+.phs-reset-confirm-panel {
+  display: inline-flex;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 2);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+
+  &.d-none {
+    display: none !important;
+  }
+
+  .phs-reset-confirm-text {
+    white-space: nowrap;
+    color: var(--phs-color-text-muted, #{$grey-dark});
+    margin-left: 1rem;
+  }
+
+  .btn-danger {
+    background-color: var(--phs-color-danger, #{$phs-rust});
+    border-color: var(--phs-color-danger, #{$phs-rust});
+    color: #ffffff;
+
+    &:hover {
+      background-color: darken($phs-rust, 8%);
+      border-color: darken($phs-rust, 8%);
+    }
+  }
+}
+
+
+// ==============================================================================
+// Switch control — segmented button group
+// ==============================================================================
+
+.phs-switch-control {
+  display: flex;
+  flex-direction: column;
+  gap: map-get($phs-spacing-scale, 1);
+
+  .phs-switch-label {
+    font-size: $phs-font-size-base;
+    font-weight: 600;
+    margin-bottom: map-get($phs-spacing-scale, 1);
+    color: var(--phs-color-text-muted, #{$grey-dark});
+    display: block;
+  }
+
+  .phs-switch-group {
+    // Bootstrap .btn-group already handles border-radius and button joining.
+    // We override colours to use PHS brand tokens.
+    // height + display:flex + align-items:center ensures the group matches
+    // the $phs-ctrl-height of adjacent selects and date inputs.
+    height: $phs-ctrl-height;
+    display: flex;
+    align-items: stretch;
+
+    .btn-outline-secondary.phs-switch-option {
+      flex: 1;              // Equal width for all options in the group
+      font-size: $phs-font-size-base;
+      padding: 0 0.75rem;   // Vertical padding removed; height is explicit
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-color: var(--phs-color-border, #{$grey-medium});
+      color: var(--phs-color-fg, #{$phs-dark-grey});
+      background-color: var(--phs-color-surface, #ffffff);
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+      line-height: 1.5;
+
+      &:hover:not(.phs-switch-active) {
+        background-color: var(--phs-color-surface-variant, #{$grey-light});
+        border-color: var(--phs-color-primary, #{$phs-purple});
+        color: var(--phs-color-primary, #{$phs-purple});
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--phs-color-focus-ring, #{$phs-magenta});
+        outline-offset: 2px;
+        z-index: 1;
+      }
+    }
+
+    // Active (selected) option
+    .phs-switch-option.phs-switch-active {
+      background-color: var(--phs-color-primary, #{$phs-purple});
+      border-color: var(--phs-color-primary, #{$phs-purple});
+      color: #ffffff;
+
+      &:hover {
+        background-color: darken($phs-purple, 5%);
+      }
+    }
+
+    // Hide the underlying radio inputs — they're only there for Shiny binding.
+    // clip-path replaces the deprecated clip property.
+    input.btn-check {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+  }
+}
+
+
+// Heading rows inside the Edit filters dropdown
+.phs-edit-filter-group-heading {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--phs-color-text-muted, #{$grey-dark});
+  padding: map-get($phs-spacing-scale, 1) map-get($phs-spacing-scale, 2);
+  margin-top: map-get($phs-spacing-scale, 1);
+  border-top: 1px solid var(--phs-color-border, #{$grey-medium});
+
+  &:first-child {
+    border-top: none;
+    margin-top: 0;
+  }
+}
+
+
+// ==============================================================================
+// Edit filters panel
+// ==============================================================================
+
+.phs-edit-filters-menu {
+  min-width: 240px;
+  padding: map-get($phs-spacing-scale, 2);
+
+  .phs-edit-filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: map-get($phs-spacing-scale, 3);
+    padding: map-get($phs-spacing-scale, 1) map-get($phs-spacing-scale, 2);
+    border-radius: 3px;
+
+    &.phs-edit-filter-active {
+
+      .phs-filter-edit-item {
+        border-color: var(--phs-color-danger, #{$phs-rust});
+        color: var(--phs-color-danger, #{$phs-rust});
+
+        &:hover {
+          background-color: var(--phs-color-danger, #{$phs-rust});
+          color: #ffffff;
+        }
+      }
+    }
+
+    &:not(:last-child) {
+      margin-bottom: map-get($phs-spacing-scale, 1);
+      padding-bottom: map-get($phs-spacing-scale, 2);
+    }
+  }
+
+  .phs-edit-filter-label {
+    flex: 1;
+    font-size: 1rem;
+    color: var(--phs-color-fg, #{$phs-dark-grey});
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+
+// ==============================================================================
+// Selectize dropdowns appended to <body> (dropdownParent: 'body')
+// ==============================================================================
+// When dropdownParent is set to body, the dropdown is a direct child of <body>
+// and escapes all overflow:hidden parents. Ensure a consistent high z-index
+// since the scoped .phs-control-panel rule no longer applies.
+
+body > .selectize-dropdown {
+  z-index: 1090 !important;
+  font-size: $phs-font-size-base;
+}
+
+
+// ==============================================================================
+// Date picker: always open downward
+// ==============================================================================
+// CSS-only approach is insufficient (the datepicker recalculates top/bottom on
+// each show event). The JS handler in phs-control-panel.js re-positions after
+// show. We keep a z-index guard and remove the datepicker-orient-top interference.
+
+.datepicker,
+.datepicker-dropdown {
+  z-index: 1090 !important;
+}
+
+// Prevent the "orient-top" positioning from taking effect.
+// The JS handler applies the correct downward position after show.
+.datepicker.datepicker-orient-top {
+  top: auto !important;
+  bottom: auto !important;
+}
+
+
+// ==============================================================================
+// Component filter captions
+// ==============================================================================
+
+.phs-component-filter-caption {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: map-get($phs-spacing-scale, 1) map-get($phs-spacing-scale, 4);
+  font-size: $phs-font-size-base;
+  color: var(--phs-color-text-muted, #{$grey-dark});
+  padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 4);
+  font-style: italic;
+  border-bottom: 1px solid var(--phs-color-border, #{$grey-medium});
+}
+
+.phs-filter-caption-active {
+  display: inline-flex;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 1);
+  color: var(--phs-color-text-muted, #{$grey-dark});
+}
+
+.phs-filter-caption-skipped {
+  display: inline-flex;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 1);
+  color: var(--phs-color-danger, #{$phs-rust});
+  font-style: normal;
+  font-weight: 600;
+}
+
+
+// ==============================================================================
+// Filter description bar (page-level summary)
+// ==============================================================================
+
+.phs-filter-description {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: map-get($phs-spacing-scale, 2);
+  font-size: $phs-font-size-base;
+  color: var(--phs-color-text-muted, #{$grey-dark});
+  padding: map-get($phs-spacing-scale, 1) 0;
+}
+
+.phs-filter-description-label {
+  font-weight: 600;
+  color: var(--phs-color-fg, #{$phs-dark-grey});
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 1);
+}
+
+.phs-filter-description-values {
+  color: var(--phs-color-text-muted, #{$grey-dark});
+}

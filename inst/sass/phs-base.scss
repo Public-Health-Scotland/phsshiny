@@ -83,6 +83,22 @@ $font-family-monospace: $font-family-monospace, SFMono-Regular, Menlo, Monaco, C
 $font-size-base: $phs-font-size-base !default;
 $line-height-base: $phs-line-height-base !default;
 
+h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: 1.75rem;
+}
+
+h3 {
+  font-size: 1.5rem;
+}
+
+h4 {
+  font-size: 1.25rem;
+}
+
 // Headings
 $headings-color: $heading-color !default;
 $headings-font-weight: 600 !default;

@@ -9,14 +9,28 @@
 NULL
 
 
+# Extract the raw input value from a filter spec (or the descriptor default).
+# Used by init observers in materialise_filters.R to restore global filter
+# inputs when the user navigates to a page.
+spec_to_input_value <- function(spec, filter) {
+  if (is.null(spec)) return(get_default_input_value(filter))
+  switch(class(filter)[1],
+    phs_filter_select     = spec$value,
+    phs_filter_range      = spec$value,
+    phs_filter_date_range = spec$value,
+    phs_filter_custom     = spec$value,
+    get_default_input_value(filter)
+  )
+}
+
+
 #' Apply Page Filters to Data
 #'
 #' @description
-#' Applies all active page filters to a dataframe. Used internally by
+#' Applies all active filters to a dataframe in scope order: global filters
+#' first, then page-level filters (AND logic). Used internally by
 #' \code{phs_table()}, \code{phs_chart()}, and \code{phs_kpi()} to
 #' automatically filter data based on filter state.
-#'
-#' Filters are scoped per-page to prevent leakage between pages.
 #'
 #' @param df Data frame to filter.
 #' @param session Shiny session object.
@@ -37,24 +51,31 @@ apply_page_filters <- function(df, session, filters = NULL, page_id = NULL) {
     return(df)  # Empty dataframe, nothing to filter
   }
 
-  # Get all filter keys from session userData, scoped to this page
-  # This prevents filter leakage between pages
+  all_keys <- names(session$userData)
+
+  # Collect keys in scope order: global first, then page
+  # This ensures global constraints are applied before page constraints
+  global_keys <- all_keys[startsWith(all_keys, "global_filter_")]
+
   page_prefix <- if (!is.null(page_id)) {
     paste0(page_id, "_filter_")
   } else {
     "filter_"  # Fallback for backward compatibility
   }
+  page_keys <- all_keys[startsWith(all_keys, page_prefix)]
 
-  filter_keys <- names(session$userData)
-  filter_keys <- filter_keys[startsWith(filter_keys, page_prefix)]
+  filter_keys <- c(global_keys, page_keys)
 
   if (length(filter_keys) == 0) {
-    return(df)  # No filters active for this page
+    return(df)  # No filters active
   }
 
-  # Filter to requested filters only
+  # Filter to requested filter IDs only (check both global and page prefixes)
   if (!is.null(filters)) {
-    requested_keys <- paste0(page_prefix, filters)
+    requested_keys <- c(
+      paste0("global_filter_", filters),
+      paste0(page_prefix, filters)
+    )
     filter_keys <- intersect(filter_keys, requested_keys)
 
     if (length(filter_keys) == 0) {
@@ -82,24 +103,23 @@ apply_page_filters <- function(df, session, filters = NULL, page_id = NULL) {
     )
 
     if (is.null(filter_spec)) {
-      next  # Filter disabled (e.g., "All" selected) or errored
+      next  # Filter disabled (NULL = "All" selected) or errored
     }
 
-    # Apply this filter
+    # Apply this filter, skipping gracefully if column is absent
     df <- tryCatch(
       apply_single_filter(df, filter_spec),
       error = function(e) {
-        # Log error but don't crash the app
         warning(
           sprintf(
-            "Filter '%s' failed on column '%s': %s",
+            "Filter '%s' not applied to component — column '%s' not in dataset: %s",
             filter_spec$id,
             filter_spec$column %||% "(unknown)",
             e$message
           ),
           call. = FALSE
         )
-        df  # Return unfiltered
+        df  # Return unfiltered rather than crashing
       }
     )
   }
@@ -205,11 +225,12 @@ apply_single_filter <- function(df, filter_spec) {
 #'
 #' @description
 #' Retrieves current values of all active filters for a page.
+#' Returns both global-scope and page-scope active filter values.
 #' Useful for custom server logic that needs to access filter state.
 #'
 #' @param session Shiny session object.
 #' @param page_id Character or \code{NULL}. The page ID to scope filter reads.
-#'   If \code{NULL}, searches all filter keys. Default: \code{NULL}.
+#'   If \code{NULL}, returns only global-scope filters. Default: \code{NULL}.
 #'
 #' @return Named list of filter values (filter ID -> value).
 #'
@@ -217,23 +238,23 @@ apply_single_filter <- function(df, filter_spec) {
 #' \dontrun{
 #' # In server function
 #' server <- function(input, output, session) {
-#'   active_filters <- get_active_filters(session)
+#'   active_filters <- get_active_filters(session, page_id = "summary")
 #'   # active_filters = list(board = "NHS Lothian", year_range = c(2021, 2023))
 #' }
 #' }
 #'
 #' @export
 get_active_filters <- function(session, page_id = NULL) {
-  filter_keys <- names(session$userData)
+  all_keys <- names(session$userData)
 
-  # Scope to page if page_id provided, otherwise search all filter keys
-  prefix <- if (!is.null(page_id)) {
-    paste0(page_id, "_filter_")
-  } else {
-    "_filter_"
+  # Always include global-scope filters
+  filter_keys <- grep("^global_filter_", all_keys, value = TRUE)
+
+  # Also include page-scope filters when page_id is supplied
+  if (!is.null(page_id)) {
+    page_keys   <- grep(paste0("^", page_id, "_filter_"), all_keys, value = TRUE)
+    filter_keys <- c(filter_keys, page_keys)
   }
-
-  filter_keys <- filter_keys[grepl(prefix, filter_keys, fixed = TRUE)]
 
   filters <- list()
   for (key in filter_keys) {
@@ -257,6 +278,105 @@ get_active_filters <- function(session, page_id = NULL) {
 
 
 
+#' Get All Active Filter Keys (All Scopes)
+#'
+#' @description
+#' Returns the \code{session$userData} keys for all active filters in scope
+#' order: global → page → section. Used by filter bars to collect parent-scope
+#' context when building modal header summaries.
+#'
+#' @param session Shiny session object.
+#' @param page_id Character. The current page ID.
+#' @param section_id Character or \code{NULL}. The current section ID.
+#'   If \code{NULL}, section-scope keys are excluded.
+#'
+#' @return Character vector of \code{session$userData} keys.
+#'
+#' @keywords internal
+get_all_active_filters <- function(session, page_id, section_id = NULL) {
+  all_keys <- names(session$userData)
+
+  global_keys <- grep("^global_filter_", all_keys, value = TRUE)
+  page_keys   <- grep(paste0("^", page_id, "_filter_"), all_keys, value = TRUE)
+
+  section_keys <- if (!is.null(section_id)) {
+    grep(
+      paste0("^", page_id, "_", section_id, "_filter_"),
+      all_keys,
+      value = TRUE
+    )
+  } else {
+    character(0)
+  }
+
+  c(global_keys, page_keys, section_keys)
+}
+
+
+#' Apply Component-Level Filters to Data
+#'
+#' @description
+#' Applies filters from a component's own inline panel (scope = "component").
+#' These filters are stored with a \code{{component_id}_filter_*} key prefix
+#' in \code{session$userData}, keeping them isolated from page-level filters.
+#' Called after \code{apply_page_filters()} so component filters compose
+#' with (rather than replace) the page-level filter results.
+#'
+#' @param df Data frame to filter.
+#' @param session Shiny session object.
+#' @param component_id Character. The component's unique ID (e.g.
+#'   \code{"comp_p1s1t1"}), used as the key prefix.
+#'
+#' @return Filtered data frame.
+#'
+#' @keywords internal
+apply_component_filters <- function(df, session, component_id) {
+  if (is.null(df) || !is.data.frame(df)) return(df)
+  if (nrow(df) == 0L)                    return(df)
+
+  prefix    <- paste0(component_id, "_filter_")
+  all_keys  <- names(session$userData)
+  comp_keys <- all_keys[startsWith(all_keys, prefix)]
+
+  if (length(comp_keys) == 0L) return(df)
+
+  for (key in comp_keys) {
+    filter_reactive <- session$userData[[key]]
+    if (!is.function(filter_reactive)) next
+
+    filter_spec <- tryCatch(
+      filter_reactive(),
+      error = function(e) {
+        warning(
+          sprintf("Failed to read component filter '%s': %s", key, e$message),
+          call. = FALSE
+        )
+        NULL
+      }
+    )
+    if (is.null(filter_spec)) next
+
+    df <- tryCatch(
+      apply_single_filter(df, filter_spec),
+      error = function(e) {
+        warning(
+          sprintf(
+            "Component filter '%s' not applied — column '%s' not found: %s",
+            filter_spec$id %||% key,
+            filter_spec$column %||% "(unknown)",
+            e$message
+          ),
+          call. = FALSE
+        )
+        df
+      }
+    )
+  }
+
+  df
+}
+
+
 #' Create a Filtered Data Reactive
 #'
 #' @description
@@ -264,10 +384,15 @@ get_active_filters <- function(session, page_id = NULL) {
 #' Used by \code{materialise.phs_table()}, \code{materialise.phs_chart()},
 #' and \code{materialise.phs_kpi()} to avoid code duplication.
 #'
+#' Applies filters in order: page/global filters first (controlled by the
+#' \code{filters} argument), then component-level filters from the component's
+#' own inline panel (when \code{context$component_id} is set).
+#'
 #' @param data Data frame or function returning a data frame.
 #' @param filters \code{"all"} (apply all page filters), \code{NULL}
 #'   (disable filtering), or character vector of specific filter IDs.
-#' @param context Materialisation context containing \code{page_id}.
+#' @param context Materialisation context containing \code{page_id} and
+#'   optionally \code{component_id} (set when the component has an inline panel).
 #'
 #' @return A function that, when called inside a Shiny server with
 #'   \code{session} available, returns a reactive expression yielding
@@ -279,12 +404,17 @@ make_filtered_reactive <- function(data, filters, context) {
     shiny::reactive({
       df <- if (is.function(data)) data() else data
 
-      # Apply page filters unless disabled
+      # Apply page/global filters unless disabled
       if (!is.null(filters)) {
         filter_ids <- if (identical(filters, "all")) NULL else filters
-        page_id <- context$page_id
+        page_id    <- context$page_id
         df <- apply_page_filters(df, session, filters = filter_ids,
                                  page_id = page_id)
+      }
+
+      # Apply component-level filters (from inline panel, if present)
+      if (!is.null(context$component_id)) {
+        df <- apply_component_filters(df, session, context$component_id)
       }
 
       df
@@ -359,15 +489,62 @@ phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
 }
 
 
+#' Read a Switch Control Value
+#'
+#' @description
+#' Reads the current value of a \code{\link{phs_switch}()} control from
+#' within a reactive context, such as inside \code{render_func} of
+#' \code{\link{phs_chart}()} or inside a \code{\link{phs_custom}()} server
+#' function. The switch must have been declared in the same page's
+#' \code{\link{phs_control_panel}()}.
+#'
+#' @param id Character. The switch ID (as passed to
+#'   \code{\link{phs_switch}(id = ...)}).
+#' @param session Shiny session object. Defaults to the current reactive
+#'   domain, so it can usually be omitted inside reactive expressions.
+#'
+#' @return The currently selected switch value (character), or \code{NULL}
+#'   if the switch has not yet been registered or the value is not available.
+#'
+#' @examples
+#' \dontrun{
+#' # Inside a chart render function — read a "metric" switch
+#' phs_chart(
+#'   render_func = function(data) {
+#'     metric <- get_switch_value("metric") %||% "counts"
+#'     col    <- if (metric == "counts") "Admissions" else "Rate"
+#'     barplot(data[[col]])
+#'   },
+#'   data = hospital_data
+#' )
+#' }
+#'
+#' @seealso \code{\link{phs_switch}()}, \code{\link{phs_control_panel}()}
+#'
+#' @export
+get_switch_value <- function(id, session = shiny::getDefaultReactiveDomain()) {
+  if (is.null(session)) {
+    warning("get_switch_value() called outside a reactive context", call. = FALSE)
+    return(NULL)
+  }
+  page_id    <- session$userData[["phs_page_id"]] %||% "global"
+  page_key   <- paste0(page_id, "_switch_", id)
+  global_key <- paste0("global_switch_", id)
+
+  rfn <- session$userData[[page_key]] %||% session$userData[[global_key]]
+  if (is.function(rfn)) rfn() else NULL
+}
+
+
 #' Build Active Filter Description
 #'
 #' @description
-#' Generates a human-readable description of active filters for display
-#' on the page. Shows which filters are applied and their current values.
+#' Generates a human-readable description of all active filters for display
+#' on the page. Covers both global-scope and page-scope filters.
 #'
 #' @param session Shiny session object.
 #' @param page_id Character. The page ID.
-#' @param filter_descriptors List of filter descriptor objects.
+#' @param filter_descriptors List of filter descriptor objects (page-level).
 #'
 #' @return A reactive that returns an HTML tag describing the active filters,
 #'   or \code{NULL} if no filters are active.
@@ -376,45 +553,60 @@ phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
 build_filter_description_reactive <- function(session, page_id,
                                                filter_descriptors) {
   shiny::reactive({
-    if (length(filter_descriptors) == 0) return(NULL)
-
     page_prefix <- paste0(page_id, "_filter_")
+
+    # Build id→label from page AND global descriptors so that global filter
+    # values show their human-readable label rather than the raw filter ID.
+    global_descs <- session$userData$global_filter_descriptors %||% list()
+    all_descs    <- c(global_descs, filter_descriptors)
+    desc_map     <- if (length(all_descs) > 0) {
+      stats::setNames(
+        vapply(all_descs, `[[`, character(1), "label"),
+        vapply(all_descs, `[[`, character(1), "id")
+      )
+    } else {
+      character(0)
+    }
+
+    all_keys    <- names(session$userData)
+    global_keys <- grep("^global_filter_", all_keys, value = TRUE)
+    page_keys   <- grep(paste0("^", page_prefix), all_keys, value = TRUE)
+
     parts <- character(0)
 
-    for (filter in filter_descriptors) {
-      key <- paste0(page_prefix, filter$id)
+    for (key in c(global_keys, page_keys)) {
       filter_reactive <- session$userData[[key]]
-
       if (!is.function(filter_reactive)) next
 
       spec <- tryCatch(filter_reactive(), error = function(e) NULL)
+      if (is.null(spec)) next  # "All" / inactive
 
-      if (is.null(spec)) {
-        # Filter is in "All" / disabled state
-        next
-      }
+      filter_id <- spec$id
+      label     <- desc_map[[filter_id]] %||% filter_id
+      val       <- spec$value
 
-      val <- spec$value
-      label <- filter$label
-
-      # Format the value for display
-      val_text <- if (length(val) > 3) {
-        paste0(
-          paste(val[1:3], collapse = ", "),
-          sprintf(" (+%d more)", length(val) - 3)
-        )
-      } else if (length(val) > 1) {
-        paste(val, collapse = ", ")
+      # Sort list values for deterministic display; range/date values keep order.
+      sorted_val <- if (length(val) == 2 &&
+                        (inherits(val, "Date") || is.numeric(val))) {
+        val  # range — preserve min/max order
       } else {
-        as.character(val)
+        sort(as.character(val))
+      }
+      val_text <- if (length(sorted_val) > 3) {
+        paste0(
+          paste(sorted_val[1:3], collapse = ", "),
+          sprintf(" (+%d more)", length(sorted_val) - 3)
+        )
+      } else if (length(sorted_val) > 1) {
+        paste(sorted_val, collapse = ", ")
+      } else {
+        as.character(sorted_val)
       }
 
       parts <- c(parts, paste0(label, ": ", val_text))
     }
 
-    if (length(parts) == 0) {
-      return(NULL)
-    }
+    if (length(parts) == 0) return(NULL)
 
     htmltools::tags$div(
       class = "phs-filter-description",
@@ -437,15 +629,22 @@ build_filter_description_reactive <- function(session, page_id,
 #' Build Filter Caption for Components
 #'
 #' @description
-#' Generates a caption showing which filters are applied to a specific
-#' data component (table, chart, or KPI). Displayed below the component
-#' title to inform users how the data is being filtered.
+#' Generates a mandatory caption showing which filters are applied to a
+#' specific data component (table, chart, or KPI). Displayed below the
+#' component title to inform users how the data is being filtered.
+#'
+#' Covers both global and page-scoped active filters. If a filter targets a
+#' column absent from this component's data, a "not applied" disclosure is
+#' included (governance requirement — active filters must always be disclosed).
 #'
 #' @param session Shiny session object.
 #' @param page_id Character. The page ID.
 #' @param component_filters \code{"all"}, \code{NULL}, or character vector
 #'   of specific filter IDs applied to this component.
-#' @param filter_descriptors List of filter descriptor objects.
+#' @param filter_descriptors List of filter descriptor objects (page-level).
+#' @param data_r Optional reactive or function returning the current data frame.
+#'   When provided, column-missing "not applied" disclosures are generated.
+#'   Default: \code{NULL} (no column-missing checks).
 #'
 #' @return A reactive that returns an HTML tag, or \code{NULL} if no
 #'   caption is needed.
@@ -453,57 +652,142 @@ build_filter_description_reactive <- function(session, page_id,
 #' @keywords internal
 build_component_filter_caption <- function(session, page_id,
                                             component_filters,
-                                            filter_descriptors) {
+                                            filter_descriptors,
+                                            data_r = NULL) {
   shiny::reactive({
-    if (is.null(component_filters) || length(filter_descriptors) == 0) {
-      return(NULL)
+    if (is.null(component_filters)) return(NULL)
+
+    # Collect all in-scope userData keys (global first, then page)
+    all_keys    <- names(session$userData)
+    global_keys <- grep("^global_filter_", all_keys, value = TRUE)
+    page_prefix <- paste0(page_id, "_filter_")
+    page_keys   <- grep(paste0("^", page_prefix), all_keys, value = TRUE)
+
+    key_map <- stats::setNames(
+      c(global_keys, page_keys),
+      c(sub("^global_filter_", "", global_keys),
+        sub(paste0("^", page_prefix), "", page_keys))
+    )
+
+    # Descriptor lookup:
+    #   - Global descriptors: read from session$userData (set once by the global
+    #     filter panel; the key is unique so there is no cross-page conflict).
+    #   - Page descriptors: use the context-provided parameter directly.
+    #     session$userData$page_filter_descriptors is intentionally NOT used here
+    #     because session$userData is shared across all module sessions — every
+    #     page's filter panel server overwrites that key at startup, so the value
+    #     read at reactive evaluation time may belong to a different page.
+    global_descs <- session$userData$global_filter_descriptors %||% list()
+    all_descs    <- c(global_descs, filter_descriptors)
+    desc_map     <- stats::setNames(
+      all_descs,
+      vapply(all_descs, `[[`, character(1), "id")
+    )
+
+    all_filter_ids <- names(key_map)
+    if (!identical(component_filters, "all")) {
+      all_filter_ids <- intersect(all_filter_ids, component_filters)
+    }
+    if (length(all_filter_ids) == 0) return(NULL)
+
+    data_cols <- if (!is.null(data_r)) {
+      tryCatch(names(data_r()), error = function(e) NULL)
+    } else {
+      NULL
     }
 
-    page_prefix <- paste0(page_id, "_filter_")
-    active_parts <- character(0)
+    active_parts  <- character(0)
+    skipped_parts <- character(0)
 
-    for (filter in filter_descriptors) {
-      # If component specifies specific filters, check if this one is included
-      if (!identical(component_filters, "all")) {
-        if (!filter$id %in% component_filters) next
-      }
-
-      key <- paste0(page_prefix, filter$id)
+    for (filter_id in all_filter_ids) {
+      key             <- key_map[[filter_id]]
       filter_reactive <- session$userData[[key]]
-
       if (!is.function(filter_reactive)) next
 
       spec <- tryCatch(filter_reactive(), error = function(e) NULL)
+      if (is.null(spec)) next
 
-      if (!is.null(spec)) {
-        val <- spec$value
-        # Format the value for inline display next to its label
-        val_text <- if (length(val) == 2 &&
-                          (inherits(val, "Date") || is.numeric(val) ||
-                           !identical(spec$operator, "%in%"))) {
-          # Range values (date or numeric): use en-dash
-          paste(val, collapse = "\u2013")
-        } else if (length(val) > 3) {
-          paste0(paste(val[1:3], collapse = ", "),
-                 sprintf(" (+%d more)", length(val) - 3))
-        } else if (length(val) > 1) {
-          paste(val, collapse = ", ")
-        } else {
-          as.character(val)
-        }
-        active_parts <- c(active_parts, paste0(filter$label, ": ", val_text))
+      desc  <- desc_map[[filter_id]]
+      label <- if (!is.null(desc)) desc$label else filter_id
+
+      if (!is.null(data_cols) &&
+          !is.null(spec$column) &&
+          spec$operator != "custom" &&
+          !spec$column %in% data_cols) {
+        skipped_parts <- c(skipped_parts,
+          sprintf('%s not applied \u2014 column "%s" absent from this dataset',
+                  label, spec$column))
+        next
+      }
+
+      val <- spec$value
+      # Exhaustive — no truncation; range/date values joined with en-dash;
+      # list values sorted alphabetically for deterministic display order.
+      val_text <- if (length(val) == 2 &&
+                      (inherits(val, "Date") || (is.numeric(val) &&
+                       !identical(spec$operator, "%in%")))) {
+        paste(val, collapse = " \u2013 ")
+      } else {
+        paste(sort(as.character(val)), collapse = ", ")
+      }
+      active_parts <- c(active_parts, paste0(label, ": ", val_text))
+    }
+
+    if (length(active_parts) == 0 && length(skipped_parts) == 0) return(NULL)
+
+    caption_parts <- list()
+
+    if (length(active_parts) > 0) {
+      caption_text <- paste(active_parts, collapse = " | ")
+      caption_parts <- c(caption_parts, list(
+        htmltools::tags$span(
+          class = "phs-filter-caption-active",
+          bsicons::bs_icon("funnel"),
+          paste0(" Filters applied: ", caption_text)
+        )
+      ))
+    }
+
+    if (length(skipped_parts) > 0) {
+      for (msg in skipped_parts) {
+        caption_parts <- c(caption_parts, list(
+          htmltools::tags$span(
+            class = "phs-filter-caption-skipped",
+            bsicons::bs_icon("exclamation-triangle"),
+            paste0(" ", msg)
+          )
+        ))
       }
     }
 
-    if (length(active_parts) == 0) return(NULL)
-
-    caption_text <- paste(active_parts, collapse = " | ")
-
     htmltools::tags$div(
-      class = "phs-component-filter-caption",
-      `aria-label` = paste("Data filtered by:", caption_text),
-      bsicons::bs_icon("funnel"),
-      paste0(" ", caption_text)
+      class        = "phs-component-filter-caption",
+      `aria-label` = paste(c(active_parts, skipped_parts), collapse = "; "),
+      `aria-live`  = "polite",
+      caption_parts
     )
   })
+}
+
+
+# ---------------------------------------------------------------------------
+# Composition-time walker: does a page contain any data component whose
+# `filters` argument would consume filter state? Used by materialise.phs_page
+# to decide whether to warn when the user has suppressed the control panel
+# (controls = FALSE) while global filters are declared at the app level.
+#
+# "Filtered" means the component's `filters` slot is the default `"all"` or a
+# non-empty character vector. `filters = NULL` means the component opts out.
+# Only leaf data components (phs_kpi / phs_table / phs_chart) carry filters;
+# containers are walked recursively.
+page_has_filtered_components <- function(node) {
+  if (inherits(node, c("phs_kpi", "phs_table", "phs_chart"))) {
+    f <- node$filters
+    return(!is.null(f) && (identical(f, "all") || length(f) > 0))
+  }
+  children <- node$children %||% list()
+  for (child in children) {
+    if (page_has_filtered_components(child)) return(TRUE)
+  }
+  FALSE
 }

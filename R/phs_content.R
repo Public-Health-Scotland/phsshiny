@@ -13,9 +13,10 @@
 #' @section Hierarchy:
 #' \itemize{
 #'   \item \strong{phs_page} -- A top-level navigation tab. Contains sections
-#'     or leaf content. Can optionally have a \code{phs_filter_panel}.
-#'   \item \strong{phs_filter_panel} -- A page-level collapsible filter accordion.
-#'     Contains filter descriptors (see \code{\link{phs_filter_select}}).
+#'     or leaf content. Can optionally have a \code{phs_control_panel}.
+#'   \item \strong{phs_control_panel} -- An always-visible control bar containing
+#'     filter and switch descriptors (see \code{\link{phs_filter_select}},
+#'     \code{\link{phs_switch}}).
 #'   \item \strong{phs_section} -- A titled group within a page. Controls
 #'     layout (flow, columns, grid).
 #'   \item \strong{phs_kpi} -- A key performance indicator / value box.
@@ -55,10 +56,14 @@ NULL
 #'   \code{<h1>} heading displayed at the top of the page content area.
 #'   \code{NULL} (default) uses \code{title}. A string overrides the heading
 #'   text. \code{FALSE} suppresses the H1 entirely.
-#' @param filters A \code{phs_filter_panel} descriptor or \code{NULL}. If
-#'   provided, a "Filters" button appears on the same row as the page heading.
-#'   Clicking it expands a full-width filter panel below the heading containing
-#'   the filter controls. Default: \code{NULL}.
+#' @param controls Either a \code{\link{phs_control_panel}()} descriptor,
+#'   \code{NULL} (default), or \code{FALSE}. The default (\code{NULL}) renders
+#'   an implicit control panel iff the app declares \code{global_controls},
+#'   so that app-level filters always have UI to manage them. Pages that
+#'   contribute their own filters should pass an explicit
+#'   \code{phs_control_panel()}. Pass \code{FALSE} to suppress the panel on
+#'   this page even when global filters exist; a warning is emitted if data
+#'   components would still be affected by those hidden filters.
 #'
 #' @return An object of class \code{c("phs_page", "phs_content")}.
 #'
@@ -73,11 +78,9 @@ NULL
 #'
 #' # Page with filter panel
 #' phs_page("Dashboard",
-#'   filters = phs_filter_panel(
-#'     filters = list(
-#'       phs_filter_select("board", column = "Board", label = "NHS Board",
-#'         choices = c("Lothian", "GGC"))
-#'     )
+#'   controls = phs_control_panel(
+#'     phs_filter_select("board", column = "Board", label = "NHS Board",
+#'       choices = c("Lothian", "GGC"))
 #'   ),
 #'   phs_section("Filtered Data",
 #'     phs_table(data)  # Automatically filtered
@@ -86,11 +89,11 @@ NULL
 #' )
 #' }
 #'
-#' @seealso \code{\link{phs_filter_panel}()}, \code{\link{phs_section}()}, \code{\link{phs_app}()}
+#' @seealso \code{\link{phs_control_panel}()}, \code{\link{phs_section}()}, \code{\link{phs_app}()}
 #'
 #' @export
 phs_page <- function(title, ..., icon = NULL, id = NULL, heading = NULL,
-                     filters = NULL) {
+                     controls = NULL) {
   validate_string(title, "title")
   validate_string(icon, "icon", allow_null = TRUE)
   if (!is.null(id)) {
@@ -102,13 +105,17 @@ phs_page <- function(title, ..., icon = NULL, id = NULL, heading = NULL,
     validate_string(heading, "heading")
   }
 
-  # Validate filters if provided
-  if (!is.null(filters)) {
+  # Validate controls: NULL (smart default), FALSE (opt out), or a descriptor.
+  # Smart default: a panel is rendered iff the app declares `global_controls`
+  # OR the page supplies its own items via `phs_control_panel(...)`. Pass
+  # `controls = FALSE` to suppress the panel even when globals are declared.
+  if (!is.null(controls) && !isFALSE(controls) &&
+      !inherits(controls, "phs_control_panel")) {
     assert_that(
-      inherits(filters, "phs_filter_panel"),
+      FALSE,
       sprintf(
-        "filters parameter must be a phs_filter_panel descriptor or NULL, not '%s'",
-        paste(class(filters), collapse = "/")
+        "controls must be NULL, FALSE, or a phs_control_panel() descriptor, not '%s'",
+        paste(class(controls), collapse = "/")
       )
     )
   }
@@ -131,12 +138,12 @@ phs_page <- function(title, ..., icon = NULL, id = NULL, heading = NULL,
 
   structure(
     list(
-      title = title,
+      title    = title,
       children = children,
-      icon = icon,
-      id = id,
-      heading = heading,
-      filters = filters
+      icon     = icon,
+      id       = id,
+      heading  = heading,
+      controls = controls
     ),
     class = c("phs_page", "phs_content")
   )
@@ -420,7 +427,8 @@ phs_section <- function(title, ..., description = NULL,
 phs_kpi <- function(title, value = NULL, subtitle = NULL, trend = NULL,
                     trend_direction = NULL, icon = NULL,
                     theme = "primary", data = NULL, column = NULL,
-                    agg = NULL, format = "number", filters = "all") {
+                    agg = NULL, format = "number", filters = "all",
+                    controls = NULL) {
   validate_string(title, "title")
   validate_string(subtitle, "subtitle", allow_null = TRUE)
   validate_string(trend, "trend", allow_null = TRUE)
@@ -502,6 +510,13 @@ phs_kpi <- function(title, value = NULL, subtitle = NULL, trend = NULL,
     )
   }
 
+  if (!is.null(controls) && !inherits(controls, "phs_control_panel")) {
+    stop(
+      "'controls' must be a phs_control_panel descriptor, or NULL.",
+      call. = FALSE
+    )
+  }
+
   structure(
     list(
       title = title,
@@ -511,12 +526,12 @@ phs_kpi <- function(title, value = NULL, subtitle = NULL, trend = NULL,
       trend_direction = trend_direction,
       icon = icon,
       theme = theme,
-      # Data-driven fields
       data = data,
       column = column,
       agg = agg,
       format = format,
-      filters = filters
+      filters = filters,
+      controls = controls
     ),
     class = c("phs_kpi", "phs_content")
   )
@@ -587,8 +602,7 @@ phs_kpi <- function(title, value = NULL, subtitle = NULL, trend = NULL,
 #' @export
 phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
                       metadata = NULL, page_length = 10L, searchable = FALSE,
-                      filters = "all") {
-  # data can be a data.frame or a function returning one
+                      filters = "all", controls = NULL) {
   if (!is.data.frame(data) && !is.function(data)) {
     stop(
       "'data' must be a data.frame or a function returning a data.frame.",
@@ -602,12 +616,15 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
   validate_numeric(page_length, "page_length", min = 1)
   validate_logical(searchable, "searchable")
 
-  # Validate filters parameter
-  # - "all" = apply all page filters (default)
-  # - NULL = disable all filters
-  # - c("id1", "id2") = apply specific filters
   if (!is.null(filters) && !identical(filters, "all") && !is.character(filters)) {
     stop("'filters' must be \"all\", a character vector, or NULL", call. = FALSE)
+  }
+
+  if (!is.null(controls) && !inherits(controls, "phs_control_panel")) {
+    stop(
+      "'controls' must be a phs_control_panel descriptor, or NULL.",
+      call. = FALSE
+    )
   }
 
   structure(
@@ -619,7 +636,8 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
       metadata = metadata,
       page_length = as.integer(page_length),
       searchable = searchable,
-      filters = filters
+      filters = filters,
+      controls = controls
     ),
     class = c("phs_table", "phs_content")
   )
@@ -719,7 +737,7 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 phs_chart <- function(render_func, title = NULL, subtitle = NULL,
                       alt_text = NULL, type = "plot", height = "400px",
                       data = NULL, show_data_tab = FALSE, download = TRUE,
-                      metadata = NULL, filters = "all") {
+                      metadata = NULL, filters = "all", controls = NULL) {
   validate_function(render_func, "render_func")
   validate_string(title, "title", allow_null = TRUE)
   validate_string(subtitle, "subtitle", allow_null = TRUE)
@@ -783,6 +801,13 @@ phs_chart <- function(render_func, title = NULL, subtitle = NULL,
     )
   }
 
+  if (!is.null(controls) && !inherits(controls, "phs_control_panel")) {
+    stop(
+      "'controls' must be a phs_control_panel descriptor, or NULL.",
+      call. = FALSE
+    )
+  }
+
   structure(
     list(
       render_func = render_func,
@@ -795,7 +820,8 @@ phs_chart <- function(render_func, title = NULL, subtitle = NULL,
       show_data_tab = show_data_tab,
       download = download,
       metadata = metadata,
-      filters = filters
+      filters = filters,
+      controls = controls
     ),
     class = c("phs_chart", "phs_content")
   )
@@ -893,123 +919,144 @@ phs_custom <- function(ui, server = NULL) {
 
 
 # ==============================================================================
-# phs_filter_panel
+# phs_control_panel  (canonical)
 # ==============================================================================
 
-#' Create a page filter panel descriptor
+#' Create a control / filter panel descriptor
 #'
 #' @description
-#' Creates a collapsible filter accordion for a page. The filter panel
-#' appears as a full-width Bootstrap accordion below the page heading.
-#' It uses Bootstrap 5's native accordion component, so no custom JS is
-#' needed for open/close behaviour.
+#' Creates an always-visible control bar containing any mix of data-filter
+#' inputs (\code{\link{phs_filter_select}}, \code{\link{phs_filter_range}},
+#' \code{\link{phs_filter_date_range}}, \code{\link{phs_filter_custom}}) and
+#' view-mode switches (\code{\link{phs_switch}}).
 #'
-#' When filters are provided, they automatically apply to all data-displaying
-#' components (tables, charts, KPIs) on the page unless explicitly opted out
-#' via the component's \code{filters} parameter. An active filter count badge
-#' appears on the accordion button, and a summary bar is shown when the
-#' accordion is collapsed.
+#' When filters are present they automatically apply to all data-displaying
+#' components (tables, charts, KPIs) unless a component opts out via its
+#' \code{filters} parameter. Mandatory captions on every component disclose
+#' which filters are active.
 #'
-#' @param filters List of filter descriptors (e.g., \code{phs_filter_select()},
-#'   \code{phs_filter_range()}). If provided, these filters automatically
-#'   apply to all data components on the page. Default: \code{list()}.
-#' @param ... Additional UI elements to include in the accordion body below
-#'   the filter controls (optional). Can be any Shiny UI elements.
-#' @param title Character or \code{NULL}. Accordion button label.
-#'   Default: \code{"Filters"}.
-#' @param open Logical. Whether the accordion is expanded on load.
-#'   \code{FALSE} (default) = collapsed; \code{TRUE} = expanded.
-#' @param id Character or \code{NULL}. Optional ID for the accordion wrapper.
-#'   Default: \code{NULL} (auto-generated from page ID).
+#' @param ... Any mix of \code{\link{phs_filter_select}},
+#'   \code{\link{phs_filter_range}}, \code{\link{phs_filter_date_range}},
+#'   \code{\link{phs_filter_custom}}, and \code{\link{phs_switch}} descriptors.
+#'   Alternatively, pass a list via the \code{filters} named argument.
+#' @param items \code{NULL} (default) or a \code{list()} of filter/switch
+#'   descriptors. Cannot be combined with \code{...} items.
+#' @param mode Character. \code{"instant"} (default — values apply as the user
+#'   changes them) or \code{"batch"} (changes are staged; an Apply button
+#'   appears when there are pending changes). Use \code{"batch"} for expensive
+#'   computations or remote data sources.
+#' @param global_controls Logical. Whether to include app-level global filters
+#'   (defined via \code{phs_app(global_controls = list(...))}) in this panel.
+#'   Global filters are always rendered first, before page-level filters.
+#'   Set to \code{FALSE} for pages where app-wide filters are not relevant.
+#'   Default: \code{TRUE}.
+#' @param title Character or \code{NULL}. Human-readable panel title used as
+#'   the ARIA label. Default: \code{NULL} (auto-derived).
+#' @param id Character or \code{NULL}. Optional HTML element ID for the panel
+#'   wrapper. Default: \code{NULL} (auto-generated at materialisation time).
+#' @return An object of class \code{c("phs_control_panel", "phs_descriptor")}.
 #'
-#' @return An object of class \code{c("phs_filter_panel", "phs_descriptor")}.
+#' @section Filter scope and hierarchy:
+#' Filters cascade from broad to narrow: global \eqn{\to} page. A component
+#' with \code{filters = "all"} receives both global and page filters as AND
+#' conditions. A component with \code{filters = NULL} receives no filtering.
 #'
-#' @section Filter System:
-#' Filters defined in the panel automatically bind to data components:
-#' \itemize{
-#'   \item \strong{Tables} (\code{phs_table()}) - Data filtered before display
-#'   \item \strong{Charts} (\code{phs_chart()}) - Data filtered before plotting
-#'   \item \strong{KPIs} (\code{phs_kpi()}) - Values computed from filtered data
-#' }
-#'
-#' Components can opt out of filtering:
+#' @section Filter binding:
 #' \preformatted{
-#' phs_table(data, filters = NULL)  # Disable all filters
-#' phs_table(data, filters = c("board"))  # Apply only "board" filter
+#' phs_table(data)                          # Apply global + all page filters
+#' phs_table(data, filters = c("board"))    # Apply global + only "board" filter
+#' phs_table(data, filters = NULL)          # Disable all filtering
 #' }
 #'
 #' @examples
 #' \dontrun{
-#' # Basic filter panel
-#' phs_filter_panel(
-#'   filters = list(
-#'     phs_filter_select(
-#'       id = "board",
-#'       column = "Board",
-#'       label = "NHS Board",
-#'       choices = c("Lothian", "GGC", "Tayside")
-#'     ),
-#'     phs_filter_range(
-#'       id = "year",
-#'       column = "Year",
-#'       label = "Year Range",
-#'       min = 2020,
-#'       max = 2024
-#'     )
-#'   )
+#' # Page-level panel with global filters injected automatically (default)
+#' phs_control_panel(
+#'   phs_filter_select("board", "Board", "NHS Board",
+#'     choices = c("NHS Lothian", "NHS GGC", "NHS Tayside")),
+#'   phs_filter_range("year", "Year", "Year Range", min = 2020, max = 2024)
 #' )
 #'
-#' # Filter panel open by default
-#' phs_filter_panel(
-#'   filters = list(
-#'     phs_filter_select("board", column = "Board", label = "NHS Board",
-#'       choices = c("All", "Lothian", "GGC"))
-#'   ),
-#'   open = TRUE
+#' # Mixed filters + switch
+#' phs_control_panel(
+#'   phs_filter_select("board", "Board", "NHS Board", choices = boards),
+#'   phs_switch("metric", "View by",
+#'              choices = c("Counts" = "counts", "Rates" = "rates"))
+#' )
+#'
+#' # Panel that shows only app-level global filters (no page filters)
+#' phs_control_panel()
+#'
+#' # Opt out of global filter injection for this page's panel
+#' phs_control_panel(
+#'   phs_filter_range("year", "Year", "Year Range", min = 2020, max = 2024),
+#'   global_controls = FALSE
+#' )
+#'
+#' # Batch mode for expensive queries
+#' phs_control_panel(
+#'   phs_filter_select("board", "Board", "NHS Board", choices = boards),
+#'   phs_filter_date_range("period", "Date", "Date Range",
+#'     start = "2020-01-01", end = "2024-12-31"),
+#'   mode = "batch"
 #' )
 #' }
 #'
-#' @seealso \code{\link{phs_page}()}, \code{\link{phs_filter_select}()},
-#'   \code{\link{phs_filter_range}()}
+#' @seealso \code{\link{phs_page}()}, \code{\link{phs_app}()},
+#'   \code{\link{phs_filter_select}()}, \code{\link{phs_filter_range}()},
+#'   \code{\link{phs_switch}()}, \code{\link{get_switch_value}()}
 #'
 #' @export
-phs_filter_panel <- function(filters = list(), ...,
-                              title = "Filters",
-                              open = FALSE,
-                              id = NULL) {
-  if (!is.null(title)) validate_string(title, "title")
-  validate_logical(open, "open")
-  if (!is.null(id)) validate_string(id, "id")
+phs_control_panel <- function(..., items = NULL,
+                               mode            = "instant",
+                               global_controls = TRUE,
+                               title           = NULL,
+                               id              = NULL) {
+  dot_items <- list(...)
 
-  # Validate filters are descriptors
-  if (length(filters) > 0) {
-    for (i in seq_along(filters)) {
-      assert_that(
-        inherits(filters[[i]], "phs_filter"),
+  if (!is.null(items) && length(dot_items) > 0) {
+    stop(
+      "Supply items either as '...' arguments or via 'items = list(...)', not both.",
+      call. = FALSE
+    )
+  }
+  items <- if (!is.null(items)) {
+    if (!is.list(items)) items <- list(items)
+    items
+  } else {
+    dot_items
+  }
+
+  if (!is.null(title)) validate_string(title, "title")
+  if (!is.null(id))    validate_string(id, "id")
+  validate_choice(mode, "mode", c("instant", "batch"))
+  validate_logical(global_controls, "global_controls")
+
+  for (i in seq_along(items)) {
+    if (!inherits(items[[i]], "phs_filter") && !inherits(items[[i]], "phs_switch")) {
+      stop(
         sprintf(
           paste0(
-            "Filter %d must be a filter descriptor ",
-            "(phs_filter_select, phs_filter_range, etc.), not '%s'. ",
-            "Use filter constructor functions, not raw Shiny inputs."
+            "Item %d must be a filter or switch descriptor ",
+            "(phs_filter_select, phs_switch, etc.), not '%s'."
           ),
           i,
-          paste(class(filters[[i]]), collapse = "/")
-        )
+          paste(class(items[[i]]), collapse = "/")
+        ),
+        call. = FALSE
       )
     }
   }
 
-  additional_content <- list(...)
-
   structure(
     list(
-      filters = filters,
-      additional_content = additional_content,
-      title = title,
-      open = open,
-      id = id
+      items           = items,
+      title           = title,
+      id              = id,
+      global_controls = isTRUE(global_controls),
+      mode            = mode
     ),
-    class = c("phs_filter_panel", "phs_descriptor")
+    class = c("phs_control_panel", "phs_descriptor")
   )
 }
 

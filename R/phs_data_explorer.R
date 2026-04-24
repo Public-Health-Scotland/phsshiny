@@ -6,7 +6,7 @@
 #' compliance pages, and consistent PHS branding.
 #'
 #' Data explorer apps typically include page-level filters via
-#' \code{\link{phs_filter_panel}()} with \code{\link{phs_filter_select}()},
+#' \code{\link{phs_control_panel}()} with \code{\link{phs_filter_select}()},
 #' \code{\link{phs_filter_range}()}, etc. Filters are defined per-page
 #' and automatically bind to data components (tables, charts, KPIs).
 #'
@@ -27,15 +27,13 @@
 #'   title = "Hospital Activity Explorer",
 #'   pages = list(
 #'     phs_page("Summary",
-#'       filters = phs_filter_panel(
-#'         filters = list(
-#'           phs_filter_select("board", column = "Board",
-#'             label = "NHS Board",
-#'             choices = c("NHS Lothian", "NHS GGC")
-#'           ),
-#'           phs_filter_range("year", column = "Year",
-#'             label = "Year", min = 2021, max = 2024
-#'           )
+#'       controls = phs_control_panel(
+#'         phs_filter_select("board", column = "Board",
+#'           label = "NHS Board",
+#'           choices = c("NHS Lothian", "NHS GGC")
+#'         ),
+#'         phs_filter_range("year", column = "Year",
+#'           label = "Year", min = 2021, max = 2024
 #'         )
 #'       ),
 #'       phs_section("Key Metrics", layout = "columns",
@@ -58,11 +56,12 @@
 #' }
 #'
 #' @seealso \code{\link{phs_app}()}, \code{\link{phs_publication}()},
-#'   \code{\link{phs_filter_panel}()}, \code{\link{phs_filter_select}()}
+#'   \code{\link{phs_control_panel}()}, \code{\link{phs_filter_select}()}
 #'
 #' @export
 phs_data_explorer <- function(title, subtitle = NULL,
                                home_page = NULL, pages = list(),
+                               global_controls = NULL,
                                metadata = list(),
                                config = NULL, theme_mode = TRUE,
                                banner = NULL, ...) {
@@ -72,6 +71,7 @@ phs_data_explorer <- function(title, subtitle = NULL,
     subtitle = subtitle,
     home_page = home_page,
     pages = pages,
+    global_controls = global_controls,
     metadata = metadata,
     config = config,
     theme_mode = theme_mode,

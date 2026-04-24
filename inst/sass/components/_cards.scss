@@ -12,6 +12,12 @@
   height: auto;
 }
 
+// Non-tabbed chart output wrapper — provides breathing room around the plot
+// inside the p-0 card_body.  Tabbed charts get padding via .tab-pane rules.
+.phs-chart-output-wrapper {
+  padding: map-get($phs-spacing-scale, 3);
+}
+
 // DT injects inline styles and fill classes — override required
 .phs-table-body,
 .dataTables_wrapper,
@@ -45,8 +51,17 @@
 // Tabs inside bslib cards
 .card {
   .card-header {
+    display: block !important;
     border-bottom: none;
     padding: 0;
+  }
+
+  .bslib-gap-spacing {
+    gap: 0;
+  }
+
+  .card-body {
+    padding: map-get($phs-spacing-scale, 1);
   }
 
   .tab-content {
@@ -54,7 +69,7 @@
     padding: 0;
 
     .tab-pane {
-      padding: map-get($phs-spacing-scale, 6); // 24px
+      padding: map-get($phs-spacing-scale, 4);
     }
 
     // No padding for DT tables in tab panes
@@ -92,5 +107,9 @@
         font-weight: 600;
       }
     }
+  }
+
+  .card-footer {
+    border: none;
   }
 }

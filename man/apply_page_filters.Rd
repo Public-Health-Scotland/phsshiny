@@ -21,10 +21,9 @@ uses global filter scope (backward compatibility). Default: \code{NULL}.}
 Filtered data frame.
 }
 \description{
-Applies all active page filters to a dataframe. Used internally by
+Applies all active filters to a dataframe in scope order: global filters
+first, then page-level filters (AND logic). Used internally by
 \code{phs_table()}, \code{phs_chart()}, and \code{phs_kpi()} to
 automatically filter data based on filter state.
-
-Filters are scoped per-page to prevent leakage between pages.
 }
 \keyword{internal}

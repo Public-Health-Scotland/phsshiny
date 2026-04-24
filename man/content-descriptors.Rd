@@ -17,9 +17,10 @@ without a running Shiny session.
 
 \itemize{
   \item \strong{phs_page} -- A top-level navigation tab. Contains sections
-    or leaf content. Can optionally have a \code{phs_filter_panel}.
-  \item \strong{phs_filter_panel} -- A page-level collapsible filter accordion.
-    Contains filter descriptors (see \code{\link{phs_filter_select}}).
+    or leaf content. Can optionally have a \code{phs_control_panel}.
+  \item \strong{phs_control_panel} -- An always-visible control bar containing
+    filter and switch descriptors (see \code{\link{phs_filter_select}},
+    \code{\link{phs_switch}}).
   \item \strong{phs_section} -- A titled group within a page. Controls
     layout (flow, columns, grid).
   \item \strong{phs_kpi} -- A key performance indicator / value box.

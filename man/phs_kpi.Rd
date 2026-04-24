@@ -16,7 +16,8 @@ phs_kpi(
   column = NULL,
   agg = NULL,
   format = "number",
-  filters = "all"
+  filters = "all",
+  controls = NULL
 )
 }
 \arguments{

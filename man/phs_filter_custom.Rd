@@ -10,7 +10,9 @@ phs_filter_custom(
   ui,
   filter_func,
   column = NULL,
-  default_value = FALSE
+  default_value = FALSE,
+  optional = FALSE,
+  summary_fn = NULL
 )
 }
 \arguments{

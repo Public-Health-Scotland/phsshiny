@@ -15,7 +15,8 @@ phs_chart(
   show_data_tab = FALSE,
   download = TRUE,
   metadata = NULL,
-  filters = "all"
+  filters = "all",
+  controls = NULL
 )
 }
 \arguments{

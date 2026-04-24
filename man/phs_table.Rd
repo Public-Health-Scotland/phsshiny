@@ -12,7 +12,8 @@ phs_table(
   metadata = NULL,
   page_length = 10L,
   searchable = FALSE,
-  filters = "all"
+  filters = "all",
+  controls = NULL
 )
 }
 \arguments{

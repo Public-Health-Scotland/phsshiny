@@ -676,6 +676,7 @@
       receiveMessage: function (el, data) {
         if (data.hasOwnProperty("value")) {
           this.setValue(el, data.value);
+          notifyShiny(el);
         }
       },
     });

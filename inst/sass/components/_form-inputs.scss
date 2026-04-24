@@ -296,7 +296,7 @@
   }
 
   li {
-    margin-bottom: map-get($phs-spacing-scale, 1); // 4px
+    margin: map-get($phs-spacing-scale, 1); // 4px
   }
 
   label {

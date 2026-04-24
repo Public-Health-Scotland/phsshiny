@@ -1,0 +1,187 @@
+// PHS Core Inputs — shared primitives for the form and filter systems
+//
+// Every core input (rendered by materialise.phs_input_*) produces:
+//   div.phs-input-field
+//     label.phs-input-label
+//     div.phs-input-help  (optional)
+//     <control>           (Shiny input)
+//     div.phs-input-error (populated on validation failure, hidden otherwise)
+//
+// Visual tokens reuse CSS custom properties from phs-theme-modes.scss so
+// all colours respect light/dark/auto theme modes.
+
+// ==============================================================================
+// Field wrapper
+// ==============================================================================
+
+.phs-input-field {
+  display: block;
+  margin-bottom: map-get($phs-spacing-scale, 4); // 16px
+
+  // When nested inside the filter accordion the margin is handled by the
+  // accordion grid — collapse here so we don't double up.
+  .phs-filter-body & {
+    margin-bottom: 0;
+  }
+}
+
+// ==============================================================================
+// Label
+// ==============================================================================
+
+.phs-input-label {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--phs-color-fg, #333333);
+  margin-bottom: map-get($phs-spacing-scale, 1); // 4px
+
+  .phs-input-required {
+    color: var(--phs-color-danger, #{$phs-rust});
+    font-weight: 700;
+    margin-left: 2px;
+  }
+}
+
+// ==============================================================================
+// Help text
+// ==============================================================================
+
+.phs-input-help {
+  font-size: 0.8125rem;
+  color: var(--phs-color-text-muted, #666666);
+  margin-top: map-get($phs-spacing-scale, 1); // 4px
+  margin-bottom: map-get($phs-spacing-scale, 1);
+  line-height: 1.4;
+}
+
+// ==============================================================================
+// Error container
+// ==============================================================================
+
+.phs-input-error {
+  min-height: 0;
+  color: var(--phs-color-danger, #{$phs-rust});
+  font-size: 0.8125rem;
+  margin-top: map-get($phs-spacing-scale, 1);
+
+  // Empty error containers must not occupy vertical space so legitimate
+  // inputs don't visually gap-shift.
+  &:empty {
+    display: none;
+  }
+}
+
+.phs-input-field--error {
+  .form-control,
+  .form-select,
+  .selectize-input {
+    border-color: var(--phs-color-danger, #{$phs-rust});
+    box-shadow: 0 0 0 0.2rem rgba($phs-rust, 0.15);
+  }
+}
+
+// ==============================================================================
+// Checkbox specialisation
+// ==============================================================================
+
+.phs-input-field--checkbox {
+  // Single checkbox renders its own inline <label> from shiny::checkboxInput;
+  // the wrapper therefore has no outer .phs-input-label. Re-introduce the
+  // standard vertical rhythm so inline checkboxes align with other fields.
+  .shiny-input-container {
+    margin-bottom: 0;
+  }
+
+  .checkbox > label {
+    display: inline-flex;
+    align-items: center;
+    gap: map-get($phs-spacing-scale, 2);
+    font-weight: 500;
+  }
+}
+
+// ==============================================================================
+// Checkbox group specialisation
+// ==============================================================================
+
+.phs-input-field--checkbox-group {
+  .shiny-options-group .checkbox {
+    margin-bottom: map-get($phs-spacing-scale, 1);
+  }
+
+  // Select all / Deselect all affordance row
+  .phs-input-checkbox-actions {
+    display: flex;
+    gap: map-get($phs-spacing-scale, 2);
+    margin-bottom: map-get($phs-spacing-scale, 1);
+
+    .btn-link {
+      padding: 0;
+      font-size: 0.8125rem;
+      text-decoration: underline;
+    }
+  }
+}
+
+// ==============================================================================
+// Select / selectize specialisation
+// ==============================================================================
+
+.phs-input-field--select {
+  // Selectize wraps its control in a .selectize-control / .selectize-input
+  // pair — reset spacing to match native Bootstrap form-control heights.
+  .selectize-input {
+    min-height: 2.5rem;
+    padding: 0.375rem 2.25rem 0.375rem 0.75rem;
+    border-radius: 0.375rem;
+    border: 1px solid var(--phs-color-border, #cccccc);
+    background-color: var(--phs-color-surface, #ffffff);
+  }
+
+  .selectize-input.focus {
+    border-color: var(--phs-color-focus-ring, #{$phs-magenta});
+    box-shadow: 0 0 0 0.2rem rgba($phs-magenta, 0.2);
+  }
+
+  .selectize-dropdown {
+    border: 1px solid var(--phs-color-border, #cccccc);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+  }
+}
+
+// ==============================================================================
+// Date / date range specialisation
+// ==============================================================================
+
+.phs-input-field--date,
+.phs-input-field--date-range {
+  .shiny-date-input,
+  .shiny-date-range-input {
+    width: 100%;
+  }
+
+  .input-group .form-control {
+    background-color: var(--phs-color-surface, #ffffff);
+  }
+}
+
+// ==============================================================================
+// Range slider specialisation
+// ==============================================================================
+
+.phs-input-field--range {
+  // irs = ionRangeSlider, used internally by shiny::sliderInput
+  .irs--shiny {
+    .irs-bar,
+    .irs-from,
+    .irs-to,
+    .irs-single {
+      background-color: var(--phs-color-primary, #{$phs-purple});
+    }
+
+    .irs-handle {
+      border-color: var(--phs-color-primary, #{$phs-purple});
+    }
+  }
+}

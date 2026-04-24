@@ -247,7 +247,7 @@ phs_text_input <- function(label, id = NULL, placeholder = NULL, value = "",
       visible_when = visible_when,
       input_type = "text"
     ),
-    class = c("phs_text_input", "phs_form_input")
+    class = c("phs_text_input", "phs_form_input", "phs_input_text", "phs_input")
   )
 }
 
@@ -304,7 +304,7 @@ phs_textarea_input <- function(label, id = NULL, placeholder = NULL, value = "",
       visible_when = visible_when,
       input_type = "textarea"
     ),
-    class = c("phs_textarea_input", "phs_form_input")
+    class = c("phs_textarea_input", "phs_form_input", "phs_input_textarea", "phs_input")
   )
 }
 
@@ -544,7 +544,7 @@ phs_date_input <- function(label, id = NULL, value = NULL, min = NULL,
       visible_when = visible_when,
       input_type = "date"
     ),
-    class = c("phs_date_input", "phs_form_input")
+    class = c("phs_date_input", "phs_form_input", "phs_input_date", "phs_input")
   )
 }
 
@@ -604,7 +604,7 @@ phs_number_input <- function(label, id = NULL, value = NULL, min = NULL,
       visible_when = visible_when,
       input_type = "number"
     ),
-    class = c("phs_number_input", "phs_form_input")
+    class = c("phs_number_input", "phs_form_input", "phs_input_number", "phs_input")
   )
 }
 

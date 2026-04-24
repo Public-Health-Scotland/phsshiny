@@ -10,14 +10,13 @@
 #' @section Filter Types:
 #' \itemize{
 #'   \item \strong{phs_filter_select} -- Dropdown selection (single or multiple)
-#'   \item \strong{phs_filter_range} -- Numeric range slider
+#'   \item \strong{phs_filter_range} -- Numeric range (min/max number inputs)
 #'   \item \strong{phs_filter_date_range} -- Date range picker
-#'   \item \strong{phs_filter_checkbox_group} -- Multiple checkbox selection
 #'   \item \strong{phs_filter_custom} -- Custom filter with user-defined logic
 #' }
 #'
 #' @section Automatic Binding:
-#' When filters are defined in a \code{phs_filter_panel}, they automatically apply
+#' When filters are defined in a \code{phs_control_panel}, they automatically apply
 #' to all data components on the page:
 #' \itemize{
 #'   \item \code{phs_table()} -- Rows filtered before display
@@ -117,7 +116,7 @@ PHS_FILTER_ALL_SENTINEL <- "__phs_all__"
 #' )
 #' }
 #'
-#' @seealso \code{\link{phs_filter_panel}()}, \code{\link{phs_page}()}
+#' @seealso \code{\link{phs_control_panel}()}, \code{\link{phs_page}()}
 #'
 #' @export
 phs_filter_select <- function(id, column, label,
@@ -125,7 +124,8 @@ phs_filter_select <- function(id, column, label,
                               data = NULL,
                               selected = NULL,
                               multiple = FALSE,
-                              all_option = "All") {
+                              all_option = "All",
+                              optional = FALSE) {
   validate_string(id, "id")
   validate_string(column, "column")
   validate_string(label, "label")
@@ -179,7 +179,8 @@ phs_filter_select <- function(id, column, label,
       choices = choices,
       selected = selected,
       multiple = multiple,
-      all_option = all_option
+      all_option = all_option,
+      optional = isTRUE(optional)
     ),
     class = c("phs_filter_select", "phs_filter", "phs_descriptor")
   )
@@ -231,7 +232,7 @@ phs_filter_select <- function(id, column, label,
 #' @export
 phs_filter_range <- function(id, column, label,
                              min, max, value = c(min, max),
-                             step = 1) {
+                             step = 1, optional = FALSE) {
   validate_string(id, "id")
   validate_string(column, "column")
   validate_string(label, "label")
@@ -255,7 +256,8 @@ phs_filter_range <- function(id, column, label,
       min = min,
       max = max,
       value = value,
-      step = step
+      step = step,
+      optional = isTRUE(optional)
     ),
     class = c("phs_filter_range", "phs_filter", "phs_descriptor")
   )
@@ -304,7 +306,8 @@ phs_filter_range <- function(id, column, label,
 #' @export
 phs_filter_date_range <- function(id, column, label,
                                    start, end,
-                                   value = c(start, end)) {
+                                   value = c(start, end),
+                                   optional = FALSE) {
   validate_string(id, "id")
   validate_string(column, "column")
   validate_string(label, "label")
@@ -334,58 +337,10 @@ phs_filter_date_range <- function(id, column, label,
       label = label,
       start = start,
       end = end,
-      value = value
+      value = value,
+      optional = isTRUE(optional)
     ),
     class = c("phs_filter_date_range", "phs_filter", "phs_descriptor")
-  )
-}
-
-
-# ==============================================================================
-# phs_filter_checkbox_group
-# ==============================================================================
-
-#' Checkbox Group Filter
-#'
-#' @description
-#' Creates a checkbox group filter for multiple selection.
-#'
-#' @param id Character. Filter input ID.
-#' @param column Character. Data column name to filter on.
-#' @param label Character. Filter label.
-#' @param choices Character vector or named list. Filter options.
-#' @param selected Character vector or \code{NULL}. Default selections.
-#'   Default: all choices.
-#'
-#' @return A \code{phs_filter_checkbox_group} descriptor.
-#'
-#' @examples
-#' \dontrun{
-#' phs_filter_checkbox_group(
-#'   id = "specialties",
-#'   column = "Specialty",
-#'   label = "Specialties",
-#'   choices = c("Cardiology", "Oncology", "Orthopaedics", "General Medicine"),
-#'   selected = c("Cardiology", "Oncology")  # Pre-select some
-#' )
-#' }
-#'
-#' @export
-phs_filter_checkbox_group <- function(id, column, label,
-                                       choices, selected = choices) {
-  validate_string(id, "id")
-  validate_string(column, "column")
-  validate_string(label, "label")
-
-  structure(
-    list(
-      id = id,
-      column = column,
-      label = label,
-      choices = choices,
-      selected = selected
-    ),
-    class = c("phs_filter_checkbox_group", "phs_filter", "phs_descriptor")
   )
 }
 
@@ -455,7 +410,8 @@ phs_filter_checkbox_group <- function(id, column, label,
 #'
 #' @export
 phs_filter_custom <- function(id, label, ui, filter_func,
-                               column = NULL, default_value = FALSE) {
+                               column = NULL, default_value = FALSE,
+                               optional = FALSE, summary_fn = NULL) {
   validate_string(id, "id")
   validate_string(label, "label")
   if (!is.null(column)) validate_string(column, "column")
@@ -468,6 +424,10 @@ phs_filter_custom <- function(id, label, ui, filter_func,
     stop("filter_func must be a function", call. = FALSE)
   }
 
+  if (!is.null(summary_fn) && !is.function(summary_fn)) {
+    stop("summary_fn must be a function or NULL", call. = FALSE)
+  }
+
   structure(
     list(
       id = id,
@@ -475,8 +435,102 @@ phs_filter_custom <- function(id, label, ui, filter_func,
       label = label,
       ui = ui,
       filter_func = filter_func,
-      default_value = default_value
+      default_value = default_value,
+      optional = isTRUE(optional),
+      summary_fn = summary_fn
     ),
     class = c("phs_filter_custom", "phs_filter", "phs_descriptor")
+  )
+}
+
+
+# ==============================================================================
+# phs_switch
+# ==============================================================================
+
+#' Switch Control
+#'
+#' @description
+#' Creates a segmented switch control for toggling between named options —
+#' for example switching between "Counts" and "Rates" metrics. Unlike
+#' filters, a switch does not remove rows from data; it signals a change in
+#' \emph{how} data is displayed.
+#'
+#' Switch values are stored in \code{session$userData} under a key derived
+#' from the page scope and switch ID. Use \code{\link{get_switch_value}()} to
+#' read the current value inside \code{render_func} or custom server code.
+#'
+#' A \code{phs_switch} is placed inside \code{\link{phs_control_panel}()},
+#' alongside any filter descriptors.
+#'
+#' @param id Character. Switch input ID (unique within page).
+#' @param label Character. Label displayed above the switch buttons.
+#' @param choices Named or unnamed character vector of option values.
+#'   When named, names are shown to users and values are stored/returned
+#'   by \code{get_switch_value()}.
+#' @param selected Character or \code{NULL}. Default selected value.
+#'   When \code{NULL} the first choice is selected.
+#' @param optional Logical. Whether the switch is hidden until the user
+#'   adds it via the "+ Add filter" menu. Default: \code{FALSE}.
+#'
+#' @return A \code{phs_switch} descriptor object.
+#'
+#' @examples
+#' \dontrun{
+#' # Toggle between display metrics in a control panel
+#' phs_control_panel(
+#'   phs_filter_select("board", "Board", "NHS Board", choices = boards),
+#'   phs_switch(
+#'     id       = "metric",
+#'     label    = "View by",
+#'     choices  = c("Counts" = "counts", "Rates" = "rates"),
+#'     selected = "counts"
+#'   )
+#' )
+#'
+#' # Read the switch value inside a chart render function
+#' phs_chart(
+#'   render_func = function(data) {
+#'     metric <- get_switch_value("metric") %||% "counts"
+#'     col    <- if (metric == "counts") "Admissions" else "Rate"
+#'     barplot(data[[col]], names.arg = data[["Year"]])
+#'   },
+#'   data = hospital_data
+#' )
+#' }
+#'
+#' @seealso \code{\link{phs_control_panel}()}, \code{\link{get_switch_value}()}
+#'
+#' @export
+phs_switch <- function(id, label, choices, selected = NULL, optional = FALSE) {
+  validate_string(id, "id")
+  validate_string(label, "label")
+
+  if (!is.character(choices) || length(choices) == 0L) {
+    stop("'choices' must be a non-empty character vector", call. = FALSE)
+  }
+
+  choice_values <- if (is.null(names(choices))) choices else unname(choices)
+
+  if (!is.null(selected)) {
+    if (!selected %in% choice_values) {
+      stop(
+        sprintf("'selected' ('%s') must be one of the provided choices", selected),
+        call. = FALSE
+      )
+    }
+  } else {
+    selected <- choice_values[[1L]]
+  }
+
+  structure(
+    list(
+      id       = id,
+      label    = label,
+      choices  = choices,
+      selected = selected,
+      optional = isTRUE(optional)
+    ),
+    class = c("phs_switch", "phs_descriptor")
   )
 }

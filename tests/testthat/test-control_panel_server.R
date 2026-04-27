@@ -125,6 +125,48 @@ test_that("clear_filter input resets only the targeted filter", {
   })
 })
 
+test_that("global filter survives panel materialise + setInputs", {
+  # Smoke test for the global-filter path through materialise.phs_control_panel:
+  # constructs a panel with a global filter passed via context$global_items,
+  # runs the panel server in testServer, drives both the global and a
+  # page filter input, and asserts no error.
+  #
+  # COVERAGE LIMIT: testServer uses a permissive input-mock, so this test
+  # cannot detect the specific class of bug where shiny::bindEvent receives
+  # input[[fid]] as a pre-evaluated value rather than an unevaluated
+  # expression. That bug surfaces only in a live Shiny session (the input
+  # ReactiveValues object enforces "outside reactive consumer" reads). We
+  # rely on browser verification for that path; this test guards against
+  # broader regressions in the global-filter setup.
+
+  global_filter <- phs_filter_select(
+    "region", "region", "Region", c("North", "South"),
+    multiple = TRUE, all_option = NULL
+  )
+  panel <- phs_control_panel(
+    phs_filter_select("board", "Board", "Board", c("A", "B"),
+                      multiple = TRUE, all_option = NULL),
+    mode = "instant"
+  )
+
+  result <- materialise(panel, ns = shiny::NS("p"),
+                        context = list(
+                          page_id      = "p",
+                          scope        = "page",
+                          global_items = list(global_filter)
+                        ))
+
+  expect_no_error({
+    shiny::testServer(result$server, {
+      session$userData$nav_rv           <- shiny::reactive("p")
+      session$userData$global_filter_rv <- shiny::reactiveValues()
+      session$setInputs(region = c("North"))
+      session$setInputs(board  = "A")
+    })
+  })
+})
+
+
 test_that("optional filter add/remove flips its userData spec on/off", {
   panel <- phs_control_panel(
     phs_filter_select("extra", "Extra", "Extra", c("A", "B"),

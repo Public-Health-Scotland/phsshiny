@@ -1,13 +1,329 @@
-# materialise_filters.R — always-visible control panel materialisation
+# materialise_layout.R - structural arrangement materialise methods
 #
-# Single rendering path: all inputs always visible.
-# Chips are intentionally absent: the inputs themselves show current state.
-# Batch mode: dynamic "Apply filters" button appears when changes are pending.
-# Switches: phs_switch items render as segmented button-group controls and are
-#           excluded from filter batch/reset logic.
+# Layout descriptors don't render their own widgets - they iterate child
+# descriptors (via materialise()) and arrange the results using bslib
+# layout primitives or PHS structural classes.
+#
+# Methods in this file:
+#   materialise.phs_section         flow / columns / grid arrangement of children
+#   materialise.phs_page            binds page-wide context, materialises
+#                                   controls + children, glues into a tab pane
+#   materialise.phs_topic           wraps phs_page children for navbar dropdown
+#   materialise.phs_control_panel   container for filter and switch descriptors;
+#                                   owns the panel-server lifecycle. Batch-mode
+#                                   reactive plumbing lives in utils_filter_batch.R.
+
+# ==============================================================================
+# phs_section -> heading + layout container
+# ==============================================================================
+
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_section <- function(x, ns = shiny::NS(NULL),
+                                    context = list(), ...) {
+  # Materialise all children
+  children_results <- lapply(seq_along(x$children), function(i) {
+    child_context <- utils::modifyList(context, list(
+      section_index = context$section_index %||% 1L,
+      item_index = i
+    ))
+    materialise(x$children[[i]], ns = ns, context = child_context)
+  })
+
+  child_uis <- lapply(children_results, function(r) r$ui)
+
+  # Apply layout
+  section_content <- switch(
+    x$layout,
+    "columns" = {
+      # Use Bootstrap's native grid system for reliable responsive behavior
+      # Determine Bootstrap column classes based on desired column count
+      col_classes <- if (x$columns == 4) {
+        # 4->2->1 responsive: lg=3 cols (12/4), md=2 cols (12/6), sm=1 col (12/12)
+        "col-12 col-md-6 col-lg-3"
+      } else if (x$columns == 3) {
+        # 3->2->1 responsive: lg=3 cols (12/4), md=2 cols (12/6), sm=1 col (12/12)
+        "col-12 col-md-6 col-lg-4"
+      } else if (x$columns == 2) {
+        # 2->1 responsive: md=2 cols (12/6), sm=1 col (12/12)
+        "col-12 col-md-6"
+      } else {
+        # Single column
+        "col-12"
+      }
+
+      # Wrap each child in a Bootstrap grid column
+      wrapped_children <- lapply(child_uis, function(child) {
+        htmltools::tags$div(class = col_classes, child)
+      })
+
+      # Return Bootstrap row container
+      htmltools::tags$div(
+        class = "row g-3", # g-3 = gap of 1rem (16px) between columns
+        !!!wrapped_children
+      )
+    },
+    "grid" = {
+      col_width <- paste0(
+        round(100 / x$columns, 2), "%"
+      )
+      do.call(
+        bslib::layout_column_wrap,
+        c(list(width = col_width), child_uis)
+      )
+    },
+    # "flow" (default): vertical stack
+    htmltools::tagList(!!!child_uis)
+  )
+
+  # Description
+  description_ui <- if (!is.null(x$description)) {
+    htmltools::tags$p(class = "phs-section-description", x$description)
+  } else {
+    NULL
+  }
+
+  # KPI-only sections get warm strip background
+  all_kpis <- all(vapply(x$children, function(child) {
+    inherits(child, "phs_kpi")
+  }, logical(1))) && length(x$children) > 0
+
+  if (all_kpis) {
+    section_content <- htmltools::tags$div(
+      class = "phs-kpi-strip", section_content
+    )
+  }
+
+  ui <- htmltools::tags$section(
+    class = "phs-section",
+    htmltools::tags$h2(class = "phs-section-heading", x$title),
+    description_ui,
+    htmltools::tags$hr(class = "phs-section-separator", `aria-hidden` = "true"),
+    section_content
+  )
+
+  # Compose child server functions
+  combined_server <- compose_servers(children_results)
+
+  list(ui = ui, server = combined_server)
+}
 
 
+# ==============================================================================
+# phs_page -> bslib::nav_panel
+# ==============================================================================
 
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_page <- function(x, ns = shiny::NS(NULL),
+                                 context = list(), ...) {
+  page_id <- x$id %||% generate_nav_id(
+    x$title, parent = context$parent_id
+  )
+  page_ns <- shiny::NS(page_id)
+
+  # ── Resolve the effective control panel descriptor ──────────────────────────
+  # `x$controls` may be:
+  #   NULL     → smart default: render an implicit panel iff the app declares
+  #              global_controls, so global filters always have UI to manage.
+  #   FALSE    → opt out: never render a panel on this page. Warn if global
+  #              filters exist, because hidden filters still mutate the data
+  #              consumed by components on this page.
+  #   phs_control_panel(...) → use as-is.
+  globals_declared <- !is.null(context$global_controls) &&
+    length(context$global_controls) > 0
+
+  effective_controls <- if (inherits(x$controls, "phs_control_panel")) {
+    x$controls
+  } else if (isFALSE(x$controls)) {
+    if (globals_declared && page_has_filtered_components(x)) {
+      warning(
+        sprintf(
+          paste0(
+            "Page \"%s\" contains data that is being changed by a global ",
+            "filter but the control panel is deactivated \u2014 users will ",
+            "not be able to see or edit it."
+          ),
+          x$title
+        ),
+        call. = FALSE
+      )
+    }
+    NULL
+  } else if (is.null(x$controls) && globals_declared) {
+    phs_control_panel()  # implicit panel; globals injected below
+  } else {
+    NULL
+  }
+
+  # Materialise control panel if we resolved one
+  filter_panel_result <- NULL
+  if (!is.null(effective_controls)) {
+    # Build panel context: optionally inject global filter descriptors
+    panel_context <- c(context, list(
+      component_type = "filter_panel",
+      page_id        = page_id
+    ))
+    # Inject global items when panel opts in (global_controls = TRUE, default)
+    # and the app has defined global controls
+    if (!isFALSE(effective_controls$global_controls) && globals_declared) {
+      panel_context$global_items <- context$global_controls
+    }
+    filter_panel_result <- materialise(
+      effective_controls,
+      ns      = page_ns,
+      context = panel_context
+    )
+  }
+
+  # Collect page-level filter descriptors for passing to components
+  # (global filter descriptors are passed separately via session$userData)
+  filter_descriptors <- if (!is.null(effective_controls)) {
+    effective_controls$items
+  } else {
+    list()
+  }
+
+  # Materialise all children
+  children_results <- lapply(seq_along(x$children), function(i) {
+    child_context <- list(
+      page_index = context$page_index %||% 1L,
+      section_index = i,
+      item_index = 1L,
+      config = context$config,
+      has_about_data_page = context$has_about_data_page,
+      has_filters = !is.null(effective_controls),
+      page_id = page_id,  # Pass page_id for filter application
+      filter_descriptors = filter_descriptors  # Pass for component captions
+    )
+    materialise(x$children[[i]], ns = page_ns, context = child_context)
+  })
+
+  child_uis <- lapply(children_results, function(r) r$ui)
+
+  # Build the nav_panel
+  icon_el <- if (!is.null(x$icon)) {
+    bsicons::bs_icon(x$icon)
+  } else {
+    NULL
+  }
+
+  # Create page heading (H1)
+  # NULL = use title, FALSE = suppress, character = use that text
+  heading_text <- if (!isFALSE(x$heading)) {
+    if (!is.null(x$heading)) x$heading else x$title
+  } else {
+    NULL
+  }
+
+  # Build page content: H1 heading + optional filter bar + sections.
+  # When the filter panel has a collapsible toggle, the toggle button is placed
+  # in a flex row alongside the H1 (phs-page-heading-row) so it sits at the
+  # right end of the heading line rather than below it.  The toggle button is
+  # hidden by CSS on desktop and revealed by the JS ResizeObserver when the
+  # panel width is narrow.  filter_panel_result$toggle is NULL for non-
+  # collapsible panels (single-item), in which case the H1 renders standalone.
+  heading_ui <- if (!is.null(heading_text)) {
+    toggle_for_heading <- if (!is.null(filter_panel_result)) filter_panel_result$toggle else NULL
+    if (!is.null(toggle_for_heading)) {
+      htmltools::tags$div(
+        class = "phs-page-heading-row",
+        htmltools::tags$h1(class = "phs-page-heading", heading_text),
+        toggle_for_heading
+      )
+    } else {
+      htmltools::tags$h1(class = "phs-page-heading", heading_text)
+    }
+  } else {
+    NULL
+  }
+
+  if (!is.null(filter_panel_result)) {
+    page_content <- htmltools::tags$main(
+      id    = paste0("main-content-", page_id),
+      class = "phs-main-content",
+      role  = "main",
+      heading_ui,
+      filter_panel_result$ui,
+      htmltools::tagList(child_uis)
+    )
+  } else {
+    page_content <- htmltools::tags$main(
+      id    = paste0("main-content-", page_id),
+      class = "phs-main-content",
+      role  = "main",
+      heading_ui,
+      htmltools::tagList(child_uis)
+    )
+  }
+
+  page_ui <- bslib::nav_panel(
+    title = x$title,
+    value = page_id,
+    icon = icon_el,
+    page_content
+  )
+
+  # Compose server functions (children + filter panel)
+  all_servers <- children_results
+  if (!is.null(filter_panel_result$server)) {
+    all_servers <- c(list(list(server = filter_panel_result$server)), all_servers)
+  }
+
+  combined_server <- compose_servers(all_servers)
+
+  list(ui = page_ui, server = combined_server, page_id = page_id)
+}
+
+
+# ==============================================================================
+# phs_topic -> bslib::nav_menu (dropdown of child nav_panels)
+# ==============================================================================
+
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_topic <- function(x, ns = shiny::NS(NULL),
+                                  context = list(), ...) {
+  topic_id <- x$id %||% generate_nav_id(x$title)
+
+  # Materialise child pages with parent context for hierarchical IDs
+  children_results <- lapply(seq_along(x$children), function(i) {
+    child_context <- utils::modifyList(context, list(
+      page_index = paste0(context$page_index %||% 1L, "_", i),
+      parent_id = topic_id
+    ))
+    materialise(x$children[[i]], ns = ns, context = child_context)
+  })
+
+  # Build nav_menu containing child nav_panels
+  icon_el <- if (!is.null(x$icon)) {
+    bsicons::bs_icon(x$icon)
+  } else {
+    NULL
+  }
+
+  topic_ui <- do.call(
+    bslib::nav_menu,
+    c(
+      list(title = x$title, icon = icon_el, value = topic_id),
+      lapply(children_results, function(r) r$ui)
+    )
+  )
+
+  # Don't compose child servers - return them individually so each can be
+  # wrapped in its own moduleServer() with the correct page_id
+  # This prevents namespace mismatches where child page UI uses page_id
+  # but server runs in topic_id module context
+  list(
+    ui = topic_ui,
+    server = NULL,  # No server for topic itself
+    page_id = topic_id,
+    child_pages = children_results  # Return children for individual wrapping
+  )
+}
 
 # ==============================================================================
 # materialise.phs_control_panel — always-visible inputs + action buttons
@@ -413,21 +729,32 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
 
         # Instant mode only: write directly to global_filter_rv on input change.
         # In batch mode, global filters are committed to global_filter_rv via Apply.
+        # NB: shiny::bindEvent() captures its `...` arguments as UNEVALUATED
+        # expressions, so the input[[...]] reads must appear as direct
+        # arguments (not pre-collected into a list) to avoid evaluating
+        # them outside a reactive context.
         if (!batch_mode) {
-          input_triggers <- if (inherits(filter, "phs_filter_range")) {
-            list(input[[paste0(fid, "_min")]], input[[paste0(fid, "_max")]])
+          if (inherits(filter, "phs_filter_range")) {
+            shiny::observe({
+              nav_rv <- session$userData$nav_rv
+              if (is.null(nav_rv) || nav_rv() != page_id) return()
+              rv <- session$userData$global_filter_rv
+              if (is.null(rv)) return()
+              rv[[fid]] <- build_filter_spec(filter, read_filter_input(input, filter))
+            }) |> shiny::bindEvent(
+              input[[paste0(fid, "_min")]],
+              input[[paste0(fid, "_max")]],
+              ignoreInit = TRUE
+            )
           } else {
-            list(input[[fid]])
+            shiny::observe({
+              nav_rv <- session$userData$nav_rv
+              if (is.null(nav_rv) || nav_rv() != page_id) return()
+              rv <- session$userData$global_filter_rv
+              if (is.null(rv)) return()
+              rv[[fid]] <- build_filter_spec(filter, read_filter_input(input, filter))
+            }) |> shiny::bindEvent(input[[fid]], ignoreInit = TRUE)
           }
-          obs <- shiny::observe({
-            nav_rv <- session$userData$nav_rv
-            if (is.null(nav_rv) || nav_rv() != page_id) return()
-            rv <- session$userData$global_filter_rv
-            if (is.null(rv)) return()
-            rv[[fid]] <- build_filter_spec(filter, read_filter_input(input, filter))
-          })
-          do.call(shiny::bindEvent,
-                  c(list(obs), input_triggers, list(ignoreInit = TRUE)))
         }
 
         # Restore this page's input from committed global_filter_rv on nav.
@@ -593,320 +920,3 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   list(ui = ui, server = server, toggle = toggle_btn)
 }
 
-
-# ==============================================================================
-# Individual filter materialise methods
-# ==============================================================================
-
-#' @rdname materialise
-#' @keywords internal
-#' @export
-materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
-                                           context = list(), ...) {
-  sentinel <- PHS_FILTER_ALL_SENTINEL
-
-  # Build choices as a named list for build_tree_html.
-  # Named vector/list: names are display labels, values are option values.
-  # Unnamed:           value == label.
-  choices_list <- if (!is.null(names(x$choices))) {
-    as.list(x$choices)          # preserves name→value mapping
-  } else {
-    stats::setNames(as.list(x$choices), x$choices)
-  }
-
-  # Prepend the "All" option as the first leaf.
-  if (!is.null(x$all_option)) {
-    choices_list <- c(
-      stats::setNames(list(sentinel), x$all_option),
-      choices_list
-    )
-  }
-
-  selected_vals <- if (!is.null(x$selected)) as.character(x$selected) else character(0L)
-
-  tree_html <- build_tree_html(
-    choices_list, ns(x$id), selected_vals,
-    depth = 0L, max_expand = 1L
-  )
-
-  placeholder <- "Select\u2026"
-
-  container_attrs <- list(
-    class            = "phs-tree-select",
-    id               = ns(x$id),
-    `data-input-id`  = ns(x$id),
-    `data-placeholder` = placeholder
-  )
-  if (!x$multiple) {
-    container_attrs[["data-max-select"]] <- "1"
-  }
-  if (!is.null(x$all_option)) {
-    container_attrs[["data-has-all-option"]] <- "true"
-    container_attrs[["data-all-sentinel"]]   <- sentinel
-  }
-
-  label_id <- ns(paste0(x$id, "_label"))
-
-  tree_select_ui <- do.call(htmltools::tags$div, c(container_attrs, list(
-    htmltools::tags$button(
-      class             = "phs-tree-select-trigger form-select",
-      type              = "button",
-      `aria-haspopup`   = "tree",
-      `aria-expanded`   = "false",
-      `aria-labelledby` = label_id,
-      htmltools::tags$span(class = "phs-tree-select-display", placeholder)
-    ),
-    htmltools::tags$div(
-      class        = "phs-tree-select-panel",
-      hidden       = NA,
-      `aria-label` = paste(x$label, "options"),
-      htmltools::tags$div(
-        class                  = "phs-tree-select-tree",
-        role                   = "tree",
-        `aria-multiselectable` = if (x$multiple) "true" else "false",
-        `aria-labelledby`      = label_id,
-        tree_html
-      )
-    )
-  )))
-
-  ui <- htmltools::tags$div(
-    class = "shiny-input-container",
-    htmltools::tags$label(
-      id    = label_id,
-      class = "control-label",
-      `for` = ns(x$id),
-      x$label
-    ),
-    tree_select_ui
-  )
-
-  fkey <- make_filter_key(x$id, context)
-
-  server <- function(input, output, session) {
-    # Server-side fallback: restore sentinel when all items are cleared.
-    # The JS capture handler in phs-filter-panel.js handles mutual exclusion
-    # (sentinel ↔ non-sentinel) without a round-trip; this observer only
-    # catches the edge case where the user clears everything via keyboard.
-    if (!is.null(x$all_option) && x$multiple) {
-      shiny::observeEvent(input[[x$id]], {
-        val <- input[[x$id]]
-        if (is.null(val) || length(val) == 0L) {
-          session$sendInputMessage(x$id, list(value = list(sentinel)))
-        }
-      }, ignoreNULL = FALSE)
-    }
-
-    session$userData[[fkey]] <- shiny::reactive({
-      build_filter_spec(x, input[[x$id]])
-    })
-  }
-
-  list(ui = ui, server = server)
-}
-
-
-#' @rdname materialise
-#' @keywords internal
-#' @export
-materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
-                                          context = list(), ...) {
-  min_id <- paste0(x$id, "_min")
-  max_id <- paste0(x$id, "_max")
-
-  # Two numeric inputs with en-dash separator, styled to match dateRangeInput.
-  # Valid bounds are shown inline in the label "(min – max)" so the input row
-  # stays flush with adjacent inputs (no below-controls hint div needed).
-  ui <- htmltools::tags$div(
-    class = "phs-range-input",
-    htmltools::tags$label(
-      class = "control-label",
-      `for` = ns(min_id),
-      paste0(x$label, " (", x$min, "\u2013", x$max, ")")
-    ),
-    htmltools::tags$div(
-      class = "phs-range-controls",
-      shiny::numericInput(
-        ns(min_id), label = NULL,
-        value = x$value[1], min = x$min, max = x$max, step = x$step %||% 1
-      ),
-      htmltools::tags$span(class = "phs-range-sep", "\u2013"),
-      shiny::numericInput(
-        ns(max_id), label = NULL,
-        value = x$value[2], min = x$min, max = x$max, step = x$step %||% 1
-      )
-    )
-  )
-
-  fkey <- make_filter_key(x$id, context)
-
-  server <- function(input, output, session) {
-    # Clamp max when min goes above it; clamp min when max goes below it.
-    # ignoreInit = TRUE prevents corrections firing on load.
-    shiny::observeEvent(input[[min_id]], {
-      val_min <- input[[min_id]]
-      val_max <- shiny::isolate(input[[max_id]])
-      if (is.null(val_min) || is.na(val_min)) return()
-      # Enforce lower bound
-      if (val_min < x$min) {
-        shiny::updateNumericInput(session, min_id, value = x$min)
-        return()
-      }
-      # Clamp max when min exceeds it
-      if (!is.null(val_max) && !is.na(val_max) && val_min > val_max) {
-        shiny::updateNumericInput(session, max_id, value = val_min)
-      }
-    }, ignoreNULL = TRUE, ignoreInit = TRUE)
-
-    shiny::observeEvent(input[[max_id]], {
-      val_max <- input[[max_id]]
-      val_min <- shiny::isolate(input[[min_id]])
-      if (is.null(val_max) || is.na(val_max)) return()
-      # Enforce upper bound
-      if (val_max > x$max) {
-        shiny::updateNumericInput(session, max_id, value = x$max)
-        return()
-      }
-      # Clamp min when max goes below it
-      if (!is.null(val_min) && !is.na(val_min) && val_max < val_min) {
-        shiny::updateNumericInput(session, min_id, value = val_max)
-      }
-    }, ignoreNULL = TRUE, ignoreInit = TRUE)
-
-    session$userData[[fkey]] <- shiny::reactive({
-      val_min <- input[[min_id]]
-      val_max <- input[[max_id]]
-      if (is.null(val_min) || is.null(val_max) || is.na(val_min) || is.na(val_max)) {
-        return(NULL)
-      }
-      build_filter_spec(x, c(val_min, val_max))
-    })
-  }
-
-  list(ui = ui, server = server)
-}
-
-
-#' @rdname materialise
-#' @keywords internal
-#' @export
-materialise.phs_filter_date_range <- function(x, ns = shiny::NS(NULL),
-                                               context = list(), ...) {
-  ui <- shiny::dateRangeInput(
-    inputId   = ns(x$id),
-    label     = x$label,
-    start     = x$value[1],
-    end       = x$value[2],
-    min       = x$start,
-    max       = x$end,
-    separator = "\u2013"
-  )
-
-  fkey <- make_filter_key(x$id, context)
-
-  server <- function(input, output, session) {
-    session$userData[[fkey]] <- shiny::reactive({
-      build_filter_spec(x, input[[x$id]])
-    })
-  }
-
-  list(ui = ui, server = server)
-}
-
-
-#' @rdname materialise
-#' @keywords internal
-#' @export
-materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
-                                           context = list(), ...) {
-  ui <- if (is.function(x$ui)) x$ui(ns) else x$ui
-
-  fkey <- make_filter_key(x$id, context)
-
-  server <- function(input, output, session) {
-    session$userData[[fkey]] <- shiny::reactive({
-      build_filter_spec(x, input[[x$id]])
-    })
-  }
-
-  list(ui = ui, server = server)
-}
-
-
-# ==============================================================================
-# materialise.phs_switch — segmented button-group control
-# ==============================================================================
-
-#' @rdname materialise
-#' @keywords internal
-#' @export
-materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
-                                    context = list(), ...) {
-  scope        <- context$scope %||% "page"
-  switch_key   <- paste0(
-    context$switch_prefix %||% paste0(context$page_id %||% "global", "_switch_"),
-    x$id
-  )
-
-  choice_labels <- if (!is.null(names(x$choices))) names(x$choices) else x$choices
-  choice_values <- if (!is.null(names(x$choices))) unname(x$choices) else x$choices
-
-  # Build Bootstrap 5 btn-check segmented control.
-  # The outer div carries the phs-switch-control class so JS can manage the
-  # active state (input:checked is inside its own label — CSS can't style the
-  # parent label from a child :checked, so JS adds .phs-switch-active).
-  btn_items <- lapply(seq_along(choice_values), function(i) {
-    val      <- choice_values[[i]]
-    lab      <- choice_labels[[i]]
-    input_id <- ns(paste0(x$id, "_opt_", i))
-    is_sel   <- identical(val, x$selected)
-    htmltools::tagList(
-      htmltools::tags$input(
-        type         = "radio",
-        class        = "btn-check",
-        name         = ns(x$id),
-        id           = input_id,
-        value        = val,
-        autocomplete = "off",
-        `data-phs-switch-input` = ns(x$id),
-        checked      = if (is_sel) "" else NULL
-      ),
-      htmltools::tags$label(
-        class = paste("btn btn-outline-secondary phs-switch-option",
-                      if (is_sel) "phs-switch-active" else ""),
-        `for` = input_id,
-        lab
-      )
-    )
-  })
-
-  ui <- htmltools::tags$div(
-    class = "phs-switch-control",
-    htmltools::tags$label(
-      class = "form-label phs-switch-label",
-      `for` = ns(x$id),
-      x$label
-    ),
-    htmltools::tags$div(
-      class        = "btn-group btn-group-sm phs-switch-group",
-      role         = "group",
-      `aria-label` = x$label,
-      `data-phs-switch` = ns(x$id),
-      btn_items
-    )
-  )
-
-  server <- function(input, output, session) {
-    # Register a reactive in session$userData so render functions can
-    # read the current switch value via get_switch_value(id).
-    # The JS handler in phs-filter-panel.js fires
-    #   Shiny.setInputValue("{ns(x$id)}", value, {priority: "event"})
-    # when a btn-check radio changes.  Inside moduleServer(page_id, ...),
-    # input[[x$id]] (bare) maps to the full HTML id ns(x$id), so they match.
-    session$userData[[switch_key]] <- shiny::reactive({
-      input[[x$id]] %||% x$selected
-    })
-  }
-
-  list(ui = ui, server = server)
-}

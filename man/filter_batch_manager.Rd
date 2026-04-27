@@ -47,7 +47,7 @@ The \code{staged_rv} \code{reactiveValues} so the panel server
 Encapsulates everything that's specific to batch-mode filter behaviour
 (\code{phs_control_panel(mode = "batch")}). In batch mode the user can
 adjust filter inputs without those changes immediately propagating to
-data components - changes are STAGED in a server-side reactive store
+data components - changes are staged in a server-side reactive store
 and only commit on click of the "Apply filters" button. While there are
 un-committed changes, a Shiny custom message tells the client-side JS
 to reveal the Apply button.

@@ -7,91 +7,6 @@
 #           excluded from filter batch/reset logic.
 
 
-# ==============================================================================
-# Internal helpers
-# ==============================================================================
-
-# TRUE when the filter value represents "no filter" (all data passes through).
-filter_is_at_default <- function(filter, val) {
-  if (is.null(val) || length(val) == 0L) return(TRUE)
-
-  if (inherits(filter, "phs_filter_select")) {
-    if (!is.null(filter$all_option)) return(PHS_FILTER_ALL_SENTINEL %in% val)
-    return(setequal(val, filter$selected))
-  }
-  if (inherits(filter, "phs_filter_range")) {
-    return(val[1] <= filter$min && val[2] >= filter$max)
-  }
-  if (inherits(filter, "phs_filter_date_range")) {
-    return(as.Date(val[1]) <= filter$start && as.Date(val[2]) >= filter$end)
-  }
-  if (inherits(filter, "phs_filter_custom")) {
-    return(identical(val, filter$default_value) || identical(val, FALSE))
-  }
-  FALSE
-}
-
-
-# Build a filter spec, or NULL when the value is at the default state.
-build_filter_spec <- function(filter, val) {
-  if (filter_is_at_default(filter, val)) return(NULL)
-
-  if (inherits(filter, "phs_filter_select")) {
-    list(id = filter$id, column = filter$column,
-         operator = if (filter$multiple) "%in%" else "==", value = val)
-  } else if (inherits(filter, "phs_filter_range")) {
-    list(id = filter$id, column = filter$column, operator = "between", value = val)
-  } else if (inherits(filter, "phs_filter_date_range")) {
-    if (length(val) != 2L) return(NULL)
-    list(id = filter$id, column = filter$column, operator = "date_between", value = val)
-  } else if (inherits(filter, "phs_filter_custom")) {
-    list(id = filter$id, column = filter$column, operator = "custom",
-         value = val, filter_func = filter$filter_func)
-  } else {
-    NULL
-  }
-}
-
-
-# Get the descriptor's default input value.
-get_default_input_value <- function(filter) {
-  if (inherits(filter, "phs_filter_select"))     return(filter$selected)
-  if (inherits(filter, "phs_filter_range"))      return(filter$value)
-  if (inherits(filter, "phs_filter_date_range")) return(filter$value)
-  if (inherits(filter, "phs_filter_custom"))     return(filter$default_value %||% FALSE)
-  NULL
-}
-
-
-# Reset a single filter input to its default (or a supplied value).
-# IDs are bare inside moduleServer — no namespace prefix needed.
-reset_single_filter <- function(session, filter, val = NULL) {
-  fid <- filter$id
-  if (is.null(val)) val <- get_default_input_value(filter)
-
-  if (inherits(filter, "phs_filter_select")) {
-    # Tree-select uses the custom Shiny input binding; reset via sendInputMessage.
-    # Values must be a JSON array so wrap in list(); NULL means no value.
-    reset_val <- if (is.null(val) || length(val) == 0L) list() else as.list(as.character(val))
-    session$sendInputMessage(fid, list(value = reset_val))
-  } else if (inherits(filter, "phs_filter_range")) {
-    shiny::updateNumericInput(session, paste0(fid, "_min"), value = val[1])
-    shiny::updateNumericInput(session, paste0(fid, "_max"), value = val[2])
-  } else if (inherits(filter, "phs_filter_date_range")) {
-    shiny::updateDateRangeInput(session, fid, start = val[1], end = val[2])
-  } else if (inherits(filter, "phs_filter_custom")) {
-    dv <- val %||% filter$default_value %||% FALSE
-    if (is.logical(dv) && length(dv) == 1L) {
-      shiny::updateCheckboxInput(session, fid, value = dv)
-    } else if (is.numeric(dv)) {
-      shiny::updateNumericInput(session, fid, value = dv)
-    } else if (is.character(dv) && length(dv) == 1L) {
-      shiny::updateTextInput(session, fid, value = dv)
-    } else if (is.character(dv)) {
-      shiny::updateSelectInput(session, fid, selected = dv)
-    }
-  }
-}
 
 
 # ==============================================================================
@@ -411,17 +326,15 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
 
   # ── Server ───────────────────────────────────────────────────────────────────
   server <- function(input, output, session) {
-    staged_rv       <- shiny::reactiveValues()
+    # Universal reactive state owned by the panel server. added_rv tracks
+    # which optional filters have been added via the edit-filters menu;
+    # last_applied_rv stores the most recent applied raw input value (used
+    # by reset handlers below to revert to the post-apply value, which in
+    # instant mode equals the descriptor default).
     added_rv        <- shiny::reactiveValues()
     last_applied_rv <- shiny::reactiveValues()
-
-    for (f in page_filter_items) {
+    for (f in c(page_filter_items, global_filter_items)) {
       last_applied_rv[[f$id]] <- get_default_input_value(f)
-      if (batch_mode) staged_rv[[f$id]] <- NULL
-    }
-    for (f in global_filter_items) {
-      last_applied_rv[[f$id]] <- get_default_input_value(f)
-      if (batch_mode) staged_rv[[f$id]] <- NULL
     }
     for (f in page_filter_items) {
       if (isTRUE(f$optional)) added_rv[[f$id]] <- FALSE
@@ -430,100 +343,91 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     # Run individual item servers (registers initial session$userData reactives).
     # NOTE: for global filter items, these servers write session$userData[["global_filter_*"]]
     # with a reactive reading from the local namespaced input. Those writes are
-    # intentionally overridden below so the key always reads from global_filter_rv.
+    # intentionally overridden below so the key always reads from the
+    # authoritative source (staged_rv in batch mode; global_filter_rv otherwise).
     for (srv in item_servers) srv(input, output, session)
 
-    # ── Override session$userData for batch/optional page filters ──────────────
-    for (f in page_filter_items) {
-      local({
-        filter <- f
-        fid    <- filter$id
-        fkey   <- paste0(filter_prefix, fid)
-        is_opt <- isTRUE(filter$optional)
-
-        if (batch_mode) {
-          session$userData[[fkey]] <- shiny::reactive({
-            if (is_opt && !isTRUE(added_rv[[fid]])) return(NULL)
-            staged_rv[[fid]]
-          })
-        } else if (is_opt) {
+    # ── Mode-specific session$userData wiring ─────────────────────────────────
+    # Batch mode delegates everything that touches staged values, the Apply
+    # observer, and the unsaved indicator to filter_batch_manager. In instant
+    # mode there's no staging; the panel server only needs to gate optional
+    # page filters by added_rv and re-route global keys to read from
+    # global_filter_rv (the cross-page source of truth).
+    staged_rv <- if (batch_mode) {
+      filter_batch_manager(
+        input               = input,
+        session             = session,
+        ns                  = ns,
+        page_filter_items   = page_filter_items,
+        global_filter_items = global_filter_items,
+        added_rv            = added_rv,
+        last_applied_rv     = last_applied_rv,
+        filter_prefix       = filter_prefix
+      )
+    } else {
+      # Instant mode: gate optional page filters by added_rv. A non-optional
+      # page filter doesn't need an override - the individual filter server
+      # already registered the right session$userData reactive reading
+      # input directly.
+      for (f in page_filter_items) {
+        if (!isTRUE(f$optional)) next
+        local({
+          filter <- f
+          fid    <- filter$id
+          fkey   <- paste0(filter_prefix, fid)
           session$userData[[fkey]] <- shiny::reactive({
             if (!isTRUE(added_rv[[fid]])) return(NULL)
-            if (inherits(filter, "phs_filter_range")) {
-              build_filter_spec(filter, c(input[[paste0(fid, "_min")]],
-                                          input[[paste0(fid, "_max")]]))
-            } else {
-              build_filter_spec(filter, input[[fid]])
-            }
+            build_filter_spec(filter, read_filter_input(input, filter))
           })
-        }
-      })
-    }
-
-    # ── Re-establish session$userData for global filters ─────────────────────────
-    # Individual filter servers (run above) overwrite session$userData[["global_filter_*"]]
-    # with a reactive reading from the local namespaced input. Re-override here so
-    # every page reads from the authoritative source:
-    #   • instant mode → global_filter_rv (written by nav-gated write observers)
-    #   • batch mode   → staged_rv (committed only on Apply; same semantics as page filters)
-    if (length(global_filter_items) > 0) {
+        })
+      }
+      # Global filters: every page reads from the authoritative cross-page
+      # store global_filter_rv, not from its own namespaced input.
       for (f in global_filter_items) {
         local({
           fid  <- f$id
           fkey <- paste0("global_filter_", fid)
-          if (batch_mode) {
-            session$userData[[fkey]] <- shiny::reactive({ staged_rv[[fid]] })
-          } else {
-            session$userData[[fkey]] <- shiny::reactive({
-              rv <- session$userData$global_filter_rv
-              if (is.null(rv)) return(NULL)
-              rv[[fid]]
-            })
-          }
+          session$userData[[fkey]] <- shiny::reactive({
+            rv <- session$userData$global_filter_rv
+            if (is.null(rv)) return(NULL)
+            rv[[fid]]
+          })
         })
       }
+      NULL
     }
 
     # ── Global filter handling: nav-gated writes + restore on nav ──────────────
     # Each page has its own namespaced copies of the global filter inputs.
     # Instant mode:  the ACTIVE page writes to global_filter_rv on each input change.
     # Batch mode:    writes to global_filter_rv are deferred to Apply (same as page
-    #                filters); staged_rv holds the uncommitted state for filtering.
+    #                filters); the batch manager owns staged_rv during the wait.
     # Restore:       on navigation TO this page, inputs sync from global_filter_rv
     #                (committed state). In batch mode, staged_rv is also synced to
     #                the committed state so unapplied changes from the previous visit
     #                are discarded.
     for (f in global_filter_items) {
       local({
-        filter  <- f
-        fid     <- filter$id
+        filter <- f
+        fid    <- filter$id
 
         # Instant mode only: write directly to global_filter_rv on input change.
         # In batch mode, global filters are committed to global_filter_rv via Apply.
         if (!batch_mode) {
-          if (inherits(filter, "phs_filter_range")) {
-            shiny::observe({
-              nav_rv <- session$userData$nav_rv
-              if (is.null(nav_rv) || nav_rv() != page_id) return()
-              rv <- session$userData$global_filter_rv
-              if (is.null(rv)) return()
-              rv[[fid]] <- build_filter_spec(
-                filter, c(input[[paste0(fid, "_min")]], input[[paste0(fid, "_max")]])
-              )
-            }) |> shiny::bindEvent(
-              input[[paste0(fid, "_min")]],
-              input[[paste0(fid, "_max")]],
-              ignoreInit = TRUE
-            )
+          input_triggers <- if (inherits(filter, "phs_filter_range")) {
+            list(input[[paste0(fid, "_min")]], input[[paste0(fid, "_max")]])
           } else {
-            shiny::observe({
-              nav_rv <- session$userData$nav_rv
-              if (is.null(nav_rv) || nav_rv() != page_id) return()
-              rv <- session$userData$global_filter_rv
-              if (is.null(rv)) return()
-              rv[[fid]] <- build_filter_spec(filter, input[[fid]])
-            }) |> shiny::bindEvent(input[[fid]], ignoreInit = TRUE)
+            list(input[[fid]])
           }
+          obs <- shiny::observe({
+            nav_rv <- session$userData$nav_rv
+            if (is.null(nav_rv) || nav_rv() != page_id) return()
+            rv <- session$userData$global_filter_rv
+            if (is.null(rv)) return()
+            rv[[fid]] <- build_filter_spec(filter, read_filter_input(input, filter))
+          })
+          do.call(shiny::bindEvent,
+                  c(list(obs), input_triggers, list(ignoreInit = TRUE)))
         }
 
         # Restore this page's input from committed global_filter_rv on nav.
@@ -547,63 +451,13 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
       })
     }
 
-    # Store component-scoped filter descriptors in session$userData
+    # Store component-scoped filter descriptors in session$userData so
+    # apply_component_filters() can find them on the consumer side.
     if (scope == "component") {
       comp_id <- context$component_id
       session$userData[[paste0(comp_id, "_filter_descriptors")]] <- page_filter_items
       session$userData[[paste0(comp_id, "_filter_ids")]] <-
         vapply(page_filter_items, `[[`, character(1), "id")
-    }
-
-    # ── Batch mode: Apply / unsaved indicator ──────────────────────────────────
-    if (batch_mode) {
-      shiny::observeEvent(input[["apply_filters"]], {
-        for (f in page_filter_items) {
-          if (isTRUE(f$optional) && !isTRUE(added_rv[[f$id]])) next
-          val <- if (inherits(f, "phs_filter_range")) {
-            c(input[[paste0(f$id, "_min")]], input[[paste0(f$id, "_max")]])
-          } else {
-            input[[f$id]]
-          }
-          staged_rv[[f$id]] <- build_filter_spec(f, val)
-          last_applied_rv[[f$id]] <- val
-        }
-        # Commit global filter values to shared rv on Apply
-        rv <- session$userData$global_filter_rv
-        for (f in global_filter_items) {
-          val <- if (inherits(f, "phs_filter_range")) {
-            c(input[[paste0(f$id, "_min")]], input[[paste0(f$id, "_max")]])
-          } else {
-            input[[f$id]]
-          }
-          spec <- build_filter_spec(f, val)
-          staged_rv[[f$id]]       <- spec
-          last_applied_rv[[f$id]] <- val
-          if (!is.null(rv)) rv[[f$id]] <- spec
-        }
-      }, ignoreNULL = TRUE)
-
-      shiny::observe({
-        all_filter_items <- c(page_filter_items, global_filter_items)
-        has_unsaved <- any(vapply(all_filter_items, function(f) {
-          if (isTRUE(f$optional) &&
-              f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
-              !isTRUE(added_rv[[f$id]])) return(FALSE)
-          current <- tryCatch({
-            val <- if (inherits(f, "phs_filter_range")) {
-              c(input[[paste0(f$id, "_min")]], input[[paste0(f$id, "_max")]])
-            } else {
-              input[[f$id]]
-            }
-            build_filter_spec(f, val)
-          }, error = function(e) NULL)
-          !identical(current, staged_rv[[f$id]])
-        }, logical(1)))
-        session$sendCustomMessage("phs_filter_apply", list(
-          btn_id = ns("apply_filters"),
-          show   = has_unsaved
-        ))
-      })
     }
 
     # ── Reset all filters ──────────────────────────────────────────────────────
@@ -645,11 +499,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
           if (isTRUE(f$optional) &&
               f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
               !isTRUE(added_rv[[f$id]])) return(FALSE)
-          val <- if (inherits(f, "phs_filter_range")) {
-            c(input[[paste0(f$id, "_min")]], input[[paste0(f$id, "_max")]])
-          } else {
-            input[[f$id]]
-          }
+          val  <- read_filter_input(input, f)
           spec <- tryCatch(build_filter_spec(f, val), error = function(e) NULL)
           is_active <- !is.null(spec)
           session$sendCustomMessage("phs_filter_single_active", list(
@@ -715,11 +565,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         if (isTRUE(f$optional) &&
             f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
             !isTRUE(added_rv[[f$id]])) next
-        val <- if (inherits(f, "phs_filter_range")) {
-          c(input[[paste0(f$id, "_min")]], input[[paste0(f$id, "_max")]])
-        } else {
-          input[[f$id]]
-        }
+        val  <- read_filter_input(input, f)
         spec <- tryCatch(build_filter_spec(f, val), error = function(e) NULL)
         if (!is.null(spec)) {
           val_text <- if (length(val) == 2 &&
@@ -835,10 +681,7 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
     tree_select_ui
   )
 
-  fkey <- paste0(
-    context$filter_prefix %||% paste0(context$page_id %||% "global", "_filter_"),
-    x$id
-  )
+  fkey <- make_filter_key(x$id, context)
 
   server <- function(input, output, session) {
     # Server-side fallback: restore sentinel when all items are cleared.
@@ -895,10 +738,7 @@ materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
     )
   )
 
-  fkey <- paste0(
-    context$filter_prefix %||% paste0(context$page_id %||% "global", "_filter_"),
-    x$id
-  )
+  fkey <- make_filter_key(x$id, context)
 
   server <- function(input, output, session) {
     # Clamp max when min goes above it; clamp min when max goes below it.
@@ -962,10 +802,7 @@ materialise.phs_filter_date_range <- function(x, ns = shiny::NS(NULL),
     separator = "\u2013"
   )
 
-  fkey <- paste0(
-    context$filter_prefix %||% paste0(context$page_id %||% "global", "_filter_"),
-    x$id
-  )
+  fkey <- make_filter_key(x$id, context)
 
   server <- function(input, output, session) {
     session$userData[[fkey]] <- shiny::reactive({
@@ -984,10 +821,7 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
                                            context = list(), ...) {
   ui <- if (is.function(x$ui)) x$ui(ns) else x$ui
 
-  fkey <- paste0(
-    context$filter_prefix %||% paste0(context$page_id %||% "global", "_filter_"),
-    x$id
-  )
+  fkey <- make_filter_key(x$id, context)
 
   server <- function(input, output, session) {
     session$userData[[fkey]] <- shiny::reactive({

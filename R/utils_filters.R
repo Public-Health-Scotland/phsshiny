@@ -9,6 +9,247 @@
 NULL
 
 
+#' Build the \code{session$userData} key for a filter
+#'
+#' @description
+#' All filter values are stored on \code{session$userData} under a key of
+#' the form \code{<prefix><id>}. The prefix encodes the scope:
+#' \itemize{
+#'   \item Page-scoped filters: \code{"<page_id>_filter_"}
+#'   \item Component-scoped filters: \code{"<component_id>_filter_"}
+#'   \item Global filters: \code{"global_filter_"}
+#' }
+#'
+#' The control panel materialiser sets \code{context$filter_prefix} to the
+#' resolved prefix so descendant filter materialisers don't have to recompute
+#' it. When that context is missing (legacy callers, isolated tests) we fall
+#' back to \code{<page_id>_filter_}, defaulting to \code{global_filter_}
+#' if no \code{page_id} is set either.
+#'
+#' Centralising the format here means a future scope change (e.g. a new
+#' \code{section_filter_} prefix) only edits one site.
+#'
+#' @param id Character. The filter id (without prefix).
+#' @param context Materialise context list. Read keys: \code{filter_prefix},
+#'   \code{page_id}.
+#'
+#' @return Character. The full \code{session$userData} key.
+#' @keywords internal
+make_filter_key <- function(id, context) {
+  prefix <- context$filter_prefix %||%
+    paste0(context$page_id %||% "global", "_filter_")
+  paste0(prefix, id)
+}
+
+
+#' Build the server function for a filter-aware data component
+#'
+#' @description
+#' Factory that returns the \code{function(input, output, session)} server
+#' body shared by every data-rendering component (\code{phs_kpi},
+#' \code{phs_table}, \code{phs_chart}). Each component used to inline the
+#' same five-step scaffold:
+#' \enumerate{
+#'   \item Stash the page id on \code{session$userData} so
+#'         \code{phs_get_data()} and \code{get_active_filters()} can find it
+#'         from \code{phs_custom()} server bodies on the same page.
+#'   \item Run the component's inline control-panel module (when present),
+#'         which registers the panel's filter / switch reactives.
+#'   \item Build a filtered-data reactive via
+#'         \code{make_filtered_reactive(x$data, x$filters, context_comp)}.
+#'   \item Wire a filter-caption \code{renderUI} when the component opts
+#'         into any filters and supplies a \code{caption_id}.
+#'   \item Run the type-specific render body (DT::renderDT,
+#'         plotly::renderPlotly, shiny::renderText, ...).
+#' }
+#' Steps 1 - 4 are identical across the three callers. This factory owns
+#' them; the caller supplies step 5 via the \code{render_body} callback.
+#'
+#' @param x The descriptor (\code{phs_kpi}, \code{phs_table}, \code{phs_chart}).
+#'   Must carry \code{$data}, \code{$filters}, \code{$page_id} as relevant.
+#' @param component_id Character. The bare component id (no namespace prefix)
+#'   used to scope the inline panel module. Same id is passed to
+#'   \code{shiny::moduleServer()}.
+#' @param context_comp The materialise context list, augmented with
+#'   \code{component_id} when an inline panel exists. Read keys: \code{page_id},
+#'   \code{filter_descriptors}.
+#' @param panel_result The materialised inline control panel (a
+#'   \code{list(ui, server)}), or \code{NULL} when no panel is attached.
+#' @param caption_id Character or \code{NULL}. Bare output id for the
+#'   filter-state caption block. Pass \code{NULL} to skip caption wiring
+#'   (used by KPIs which don't render a caption).
+#' @param render_body Function with signature
+#'   \code{function(input, output, session, get_data)}. \code{get_data} is
+#'   either a reactive returning the filtered data frame, or \code{NULL} when
+#'   the descriptor has no \code{$data} (e.g. plot-only chart).
+#'
+#' @return A \code{function(input, output, session)} ready to attach to the
+#'   materialised result.
+#' @keywords internal
+build_data_component_server <- function(x,
+                                        component_id,
+                                        context_comp,
+                                        panel_result,
+                                        caption_id = NULL,
+                                        render_body) {
+  function(input, output, session) {
+    # Page id surface: lets phs_custom() server functions on the same page
+    # call phs_get_data() / get_active_filters() without needing the
+    # internal key format.
+    if (!is.null(session)) {
+      session$userData[["phs_page_id"]] <- context_comp$page_id
+    }
+
+    # Inline control panel: run in a nested module scoped to this component
+    # so its inputs are namespaced under {parent_ns}/{component_id}.
+    # session$userData is shared across module levels, so the panel's filter
+    # reactives are visible to the outer page server.
+    if (!is.null(panel_result) && !is.null(panel_result$server)) {
+      shiny::moduleServer(component_id, panel_result$server)
+    }
+
+    # Filtered-data reactive. NULL when the descriptor opts out of data
+    # (e.g. a chart whose render_func draws from a fixed source). The
+    # factory inside make_filtered_reactive already handles
+    # functions / data frames / NULL data inputs.
+    get_data <- if (!is.null(x$data)) {
+      make_filtered_reactive(x$data, x$filters, context_comp)(session)
+    } else {
+      NULL
+    }
+
+    # Filter caption: visible summary of which filters are active. Wired
+    # here only when the caller passed both a caption slot id AND the
+    # component opts into the filter system. The renderUI is forced to
+    # update even when its tab is hidden so a freshly-revealed tab shows
+    # the current state immediately.
+    if (!is.null(caption_id) && !is.null(x$filters)) {
+      caption_r <- build_component_filter_caption(
+        session            = session,
+        page_id            = context_comp$page_id,
+        component_filters  = x$filters,
+        filter_descriptors = context_comp$filter_descriptors %||% list(),
+        data_r             = get_data
+      )
+      output[[caption_id]] <- shiny::renderUI({ caption_r() })
+      if (inherits(output, "shinyoutput")) {
+        shiny::outputOptions(output, caption_id, suspendWhenHidden = FALSE)
+      }
+    }
+
+    # Type-specific rendering: caller decides which renderXxx to use and
+    # which output ids to populate. Receives the get_data reactive (may be
+    # NULL for data-less components) so it can guard render bodies.
+    render_body(input, output, session, get_data)
+  }
+}
+
+
+# ==============================================================================
+# Filter descriptor predicates and spec construction
+# ==============================================================================
+# Pure functions over filter descriptors and raw input values. No reactive
+# context, no Shiny session - safe to call from any layer (materialisers,
+# tests, batch managers).
+
+# TRUE when the filter value represents "no filter" (all data passes through).
+filter_is_at_default <- function(filter, val) {
+  if (is.null(val) || length(val) == 0L) return(TRUE)
+
+  if (inherits(filter, "phs_filter_select")) {
+    if (!is.null(filter$all_option)) return(PHS_FILTER_ALL_SENTINEL %in% val)
+    return(setequal(val, filter$selected))
+  }
+  if (inherits(filter, "phs_filter_range")) {
+    return(val[1] <= filter$min && val[2] >= filter$max)
+  }
+  if (inherits(filter, "phs_filter_date_range")) {
+    return(as.Date(val[1]) <= filter$start && as.Date(val[2]) >= filter$end)
+  }
+  if (inherits(filter, "phs_filter_custom")) {
+    return(identical(val, filter$default_value) || identical(val, FALSE))
+  }
+  FALSE
+}
+
+
+# Build a filter spec, or NULL when the value is at the default state.
+build_filter_spec <- function(filter, val) {
+  if (filter_is_at_default(filter, val)) return(NULL)
+
+  if (inherits(filter, "phs_filter_select")) {
+    list(id = filter$id, column = filter$column,
+         operator = if (filter$multiple) "%in%" else "==", value = val)
+  } else if (inherits(filter, "phs_filter_range")) {
+    list(id = filter$id, column = filter$column, operator = "between", value = val)
+  } else if (inherits(filter, "phs_filter_date_range")) {
+    if (length(val) != 2L) return(NULL)
+    list(id = filter$id, column = filter$column, operator = "date_between", value = val)
+  } else if (inherits(filter, "phs_filter_custom")) {
+    list(id = filter$id, column = filter$column, operator = "custom",
+         value = val, filter_func = filter$filter_func)
+  } else {
+    NULL
+  }
+}
+
+
+# Get the descriptor's default input value.
+get_default_input_value <- function(filter) {
+  if (inherits(filter, "phs_filter_select"))     return(filter$selected)
+  if (inherits(filter, "phs_filter_range"))      return(filter$value)
+  if (inherits(filter, "phs_filter_date_range")) return(filter$value)
+  if (inherits(filter, "phs_filter_custom"))     return(filter$default_value %||% FALSE)
+  NULL
+}
+
+
+# Read the current raw input value for a filter, accounting for type-shape:
+# - phs_filter_range stores as two inputs: <id>_min and <id>_max
+# - all other filters store under their bare id
+# Returns NULL when the filter has no current value.
+read_filter_input <- function(input, filter) {
+  fid <- filter$id
+  if (inherits(filter, "phs_filter_range")) {
+    c(input[[paste0(fid, "_min")]], input[[paste0(fid, "_max")]])
+  } else {
+    input[[fid]]
+  }
+}
+
+
+# Reset a single filter input to its default (or a supplied value).
+# IDs are bare inside moduleServer - no namespace prefix needed.
+reset_single_filter <- function(session, filter, val = NULL) {
+  fid <- filter$id
+  if (is.null(val)) val <- get_default_input_value(filter)
+
+  if (inherits(filter, "phs_filter_select")) {
+    # All select filters render via the .phs-tree-select custom binding
+    # (regardless of choices shape - flat / grouped / tree all unify on it).
+    # The binding expects a JSON array under `value`; NULL means no value.
+    reset_val <- if (is.null(val) || length(val) == 0L) list() else as.list(as.character(val))
+    session$sendInputMessage(fid, list(value = reset_val))
+  } else if (inherits(filter, "phs_filter_range")) {
+    shiny::updateNumericInput(session, paste0(fid, "_min"), value = val[1])
+    shiny::updateNumericInput(session, paste0(fid, "_max"), value = val[2])
+  } else if (inherits(filter, "phs_filter_date_range")) {
+    shiny::updateDateRangeInput(session, fid, start = val[1], end = val[2])
+  } else if (inherits(filter, "phs_filter_custom")) {
+    dv <- val %||% filter$default_value %||% FALSE
+    if (is.logical(dv) && length(dv) == 1L) {
+      shiny::updateCheckboxInput(session, fid, value = dv)
+    } else if (is.numeric(dv)) {
+      shiny::updateNumericInput(session, fid, value = dv)
+    } else if (is.character(dv) && length(dv) == 1L) {
+      shiny::updateTextInput(session, fid, value = dv)
+    } else if (is.character(dv)) {
+      shiny::updateSelectInput(session, fid, selected = dv)
+    }
+  }
+}
+
+
 # Extract the raw input value from a filter spec (or the descriptor default).
 # Used by init observers in materialise_filters.R to restore global filter
 # inputs when the user navigates to a page.

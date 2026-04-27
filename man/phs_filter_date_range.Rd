@@ -27,6 +27,9 @@ phs_filter_date_range(
 
 \item{value}{Date vector of length 2 or \code{NULL}. Default range.
 Default: \code{c(start, end)}.}
+
+\item{optional}{Logical. Whether the filter is hidden until the user adds
+it via the panel's "Edit filters" affordance. Default: \code{FALSE}.}
 }
 \value{
 A \code{phs_filter_date_range} descriptor.

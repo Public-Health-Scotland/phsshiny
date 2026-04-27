@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_inputs.R
 \name{phs_input_date_range}
 \alias{phs_input_date_range}
-\title{Core date range descriptor}
+\title{Date range input}
 \usage{
 phs_input_date_range(
   label,
@@ -11,7 +11,10 @@ phs_input_date_range(
   end = NULL,
   min = NULL,
   max = NULL,
-  help_text = NULL
+  rules = NULL,
+  help_text = NULL,
+  width = NULL,
+  visible_when = NULL
 )
 }
 \arguments{
@@ -27,12 +30,17 @@ phs_input_date_range(
 
 \item{max}{Date, character, or \code{NULL}. Latest selectable.}
 
+\item{rules}{List of validation rules or \code{NULL}. Default: \code{NULL}.}
+
 \item{help_text}{Character or \code{NULL}. Help text.}
+
+\item{width}{Character or \code{NULL}. CSS width override.}
+
+\item{visible_when}{Function or \code{NULL}. Conditional visibility.}
 }
 \value{
 A \code{phs_input_date_range} descriptor.
 }
 \description{
-Core date range descriptor
+Date range input
 }
-\keyword{internal}

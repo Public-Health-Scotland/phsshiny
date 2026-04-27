@@ -56,7 +56,7 @@ phs_page("Summary",
 phs_page("Dashboard",
   controls = phs_control_panel(
     phs_filter_select("board", column = "Board", label = "NHS Board",
-      choices = c("Lothian", "GGC"))
+      choices = c("Borders", "Fife"))
   ),
   phs_section("Filtered Data",
     phs_table(data)  # Automatically filtered

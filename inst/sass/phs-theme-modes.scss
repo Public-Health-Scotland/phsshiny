@@ -203,6 +203,9 @@
   // Bootstrap highlight colours
   --bs-highlight-bg: #{$phs-green-10};
 
+  // Bootstrap focus ring — magenta to match the PHS focus identity.
+  --bs-focus-ring-color: #{rgba($phs-magenta, 0.25)};
+
   // Navbar CSS custom properties
   --bslib-navbar-light-bg: #ffffff;
   --bslib-navbar-light-color: #{$foreground};
@@ -390,6 +393,9 @@
 
   // Bootstrap highlight colours
   --bs-highlight-bg: #{rgba($phs-green-80, 0.2)};
+
+  // Bootstrap focus ring (dark mode) — lighter magenta tint
+  --bs-focus-ring-color: #{rgba($phs-magenta-50, 0.3)};
 
   // Navbar
   --bslib-navbar-dark-bg: #1a1a2e;

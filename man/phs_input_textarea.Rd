@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_inputs.R
 \name{phs_input_textarea}
 \alias{phs_input_textarea}
-\title{Core textarea input descriptor}
+\title{Textarea input}
 \usage{
 phs_input_textarea(
   label,
@@ -10,7 +10,10 @@ phs_input_textarea(
   value = "",
   placeholder = NULL,
   rows = 4L,
-  help_text = NULL
+  rules = NULL,
+  help_text = NULL,
+  width = NULL,
+  visible_when = NULL
 )
 }
 \arguments{
@@ -24,12 +27,18 @@ phs_input_textarea(
 
 \item{rows}{Integer. Visible rows. Default: \code{4L}.}
 
+\item{rules}{List of validation rules or \code{NULL}. Default: \code{NULL}.}
+
 \item{help_text}{Character or \code{NULL}. Help text.}
+
+\item{width}{Character or \code{NULL}. CSS width override.}
+
+\item{visible_when}{Function or \code{NULL}. Conditional visibility.}
 }
 \value{
 A \code{phs_input_textarea} descriptor.
 }
 \description{
-Core textarea input descriptor
+Creates a multi-line text input descriptor. If a \code{max_length()} rule
+is supplied, the materialised widget includes a live character counter.
 }
-\keyword{internal}

@@ -7,12 +7,16 @@
 resolve_choices(choices)
 }
 \arguments{
-\item{choices}{Character vector, named list, or \code{NULL}.}
+\item{choices}{Character vector, named list of atomics, or \code{NULL}.}
 }
 \value{
 A list with \code{labels} and \code{values} character vectors.
 }
 \description{
-Resolve a character vector / named list of choices into (label, value) pairs
+Flattens the "flat" shape of choices (atomic vector or named list of
+atomics) into parallel \code{labels} / \code{values} character vectors.
+Tree-shape (nested list) choices are not supported here - the caller
+should detect tree mode via \code{detect_select_mode()} and pass the
+nested list directly to \code{build_tree_html()}.
 }
 \keyword{internal}

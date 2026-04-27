@@ -46,10 +46,10 @@ NULL
 #'
 #' @examples
 #' \dontrun{
-#' phs_text_input("name", "Name", rules = list(required()))
+#' phs_input_text("name", "Name", rules = list(required()))
 #'
 #' # Conditional: only required when type is "external"
-#' phs_text_input("url", "URL", rules = list(
+#' phs_input_text("url", "URL", rules = list(
 #'   required(when = function(all_values) all_values$type == "external")
 #' ))
 #' }
@@ -226,7 +226,7 @@ max_value <- function(value, message = NULL) {
 #'
 #' @examples
 #' \dontrun{
-#' phs_text_input("title", "Title", rules = list(
+#' phs_input_text("title", "Title", rules = list(
 #'   custom(function(value, all_values) {
 #'     if (nchar(value) > 0 && !grepl("^[A-Z]", value)) {
 #'       "Must start with an uppercase letter"

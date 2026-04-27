@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_inputs.R
 \name{phs_input_date}
 \alias{phs_input_date}
-\title{Core single date descriptor}
+\title{Single date input}
 \usage{
 phs_input_date(
   label,
@@ -10,7 +10,10 @@ phs_input_date(
   value = NULL,
   min = NULL,
   max = NULL,
-  help_text = NULL
+  rules = NULL,
+  help_text = NULL,
+  width = NULL,
+  visible_when = NULL
 )
 }
 \arguments{
@@ -24,12 +27,17 @@ phs_input_date(
 
 \item{max}{Date, character, or \code{NULL}. Latest selectable date.}
 
+\item{rules}{List of validation rules or \code{NULL}. Default: \code{NULL}.}
+
 \item{help_text}{Character or \code{NULL}. Help text.}
+
+\item{width}{Character or \code{NULL}. CSS width override.}
+
+\item{visible_when}{Function or \code{NULL}. Conditional visibility.}
 }
 \value{
 A \code{phs_input_date} descriptor.
 }
 \description{
-Core single date descriptor
+Single date input
 }
-\keyword{internal}

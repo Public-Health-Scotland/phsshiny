@@ -23,6 +23,39 @@ test_that("phs_filter_select creates valid descriptor", {
   expect_equal(filter$all_option, "All")
 })
 
+test_that("filter descriptors inherit from their primitive input classes", {
+  # Class-chain delegation — filters extend phs_input_* primitives so that
+  # inherits() checks, S3 dispatch and shared helpers recognise them as
+  # inputs. See R/phs_filters.R.
+  sel <- phs_filter_select("board", "Board", "Board", choices = c("A", "B"))
+  expect_true(inherits(sel, "phs_input_select"))
+  expect_true(inherits(sel, "phs_input"))
+  expect_true(inherits(sel, "phs_filter"))
+
+  rng <- phs_filter_range("year", "Year", "Year", min = 2000, max = 2024)
+  expect_true(inherits(rng, "phs_input_range"))
+  expect_true(inherits(rng, "phs_input"))
+  expect_true(inherits(rng, "phs_filter"))
+
+  dr <- phs_filter_date_range(
+    "d", "Date", "Date",
+    start = "2020-01-01", end = "2024-12-31"
+  )
+  expect_true(inherits(dr, "phs_input_date_range"))
+  expect_true(inherits(dr, "phs_input"))
+  expect_true(inherits(dr, "phs_filter"))
+
+  # Custom filter has no primitive equivalent — intentionally does not
+  # extend phs_input.
+  cust <- phs_filter_custom(
+    "c", "Custom",
+    ui = function(ns) shiny::checkboxInput(ns("c"), "ok", FALSE),
+    filter_func = function(df, v) df
+  )
+  expect_false(inherits(cust, "phs_input"))
+  expect_true(inherits(cust, "phs_filter"))
+})
+
 test_that("phs_filter_select validates inputs", {
   expect_error(
     phs_filter_select(

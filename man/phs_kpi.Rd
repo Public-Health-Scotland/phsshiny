@@ -69,6 +69,11 @@ page filters apply to this KPI's data:
   \item \code{NULL}: Disable all filters for this KPI
 }
 Only applicable for data-driven KPIs.}
+
+\item{controls}{Optional \code{\link{phs_control_panel}()} descriptor that
+scopes a control panel to this KPI alone. Defaults to \code{NULL} (the
+KPI inherits page- and app-level controls per the \code{controls}
+argument).}
 }
 \value{
 An object of class \code{c("phs_kpi", "phs_content")}.

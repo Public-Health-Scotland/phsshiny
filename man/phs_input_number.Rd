@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_inputs.R
 \name{phs_input_number}
 \alias{phs_input_number}
-\title{Core numeric input descriptor}
+\title{Numeric input}
 \usage{
 phs_input_number(
   label,
@@ -11,7 +11,10 @@ phs_input_number(
   min = NULL,
   max = NULL,
   step = 1,
-  help_text = NULL
+  rules = NULL,
+  help_text = NULL,
+  width = NULL,
+  visible_when = NULL
 )
 }
 \arguments{
@@ -27,12 +30,17 @@ phs_input_number(
 
 \item{step}{Numeric. Step increment. Default: \code{1}.}
 
+\item{rules}{List of validation rules or \code{NULL}. Default: \code{NULL}.}
+
 \item{help_text}{Character or \code{NULL}. Help text.}
+
+\item{width}{Character or \code{NULL}. CSS width override.}
+
+\item{visible_when}{Function or \code{NULL}. Conditional visibility.}
 }
 \value{
 A \code{phs_input_number} descriptor.
 }
 \description{
-Core numeric input descriptor
+Numeric input
 }
-\keyword{internal}

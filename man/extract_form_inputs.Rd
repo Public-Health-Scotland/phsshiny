@@ -10,10 +10,10 @@ extract_form_inputs(children)
 \item{children}{List of form descriptors.}
 }
 \value{
-Flat list of \code{phs_form_input} descriptors.
+Flat list of \code{phs_input} descriptors.
 }
 \description{
-Recursively collects all \code{phs_form_input} descriptors from a form's
+Recursively collects all \code{phs_input} descriptors from a form's
 children, including those nested inside sections, steps, and composites.
 }
 \keyword{internal}

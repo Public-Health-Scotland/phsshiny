@@ -8,7 +8,7 @@
 test_that("phs_form creates correct S3 class", {
   form <- phs_form(
     id = "test",
-    phs_text_input("Name")
+    phs_input_text("Name")
   )
   expect_s3_class(form, "phs_form")
   expect_s3_class(form, "phs_content")
@@ -20,7 +20,7 @@ test_that("phs_form stores all properties", {
 
   form <- phs_form(
     id = "myform",
-    phs_text_input("Name"),
+    phs_input_text("Name"),
     on_submit = on_sub,
     validation = validation,
     auto_save = TRUE,
@@ -41,14 +41,14 @@ test_that("phs_form stores all properties", {
 test_that("phs_form accepts multiple children types", {
   form <- phs_form(
     id = "test",
-    phs_text_input("Name"),
+    phs_input_text("Name"),
     phs_form_section("Details",
-      phs_textarea_input("Description")
+      phs_input_textarea("Description")
     ),
     phs_form_actions(submit = "Go")
   )
   expect_length(form$children, 3)
-  expect_s3_class(form$children[[1]], "phs_form_input")
+  expect_s3_class(form$children[[1]], "phs_input")
   expect_s3_class(form$children[[2]], "phs_form_section")
   expect_s3_class(form$children[[3]], "phs_form_actions")
 })
@@ -56,7 +56,7 @@ test_that("phs_form accepts multiple children types", {
 test_that("phs_form auto-injects phs_form_actions when not provided", {
   form <- phs_form(
     id = "test",
-    phs_text_input("Name")
+    phs_input_text("Name")
   )
   # Should have 2 children: the input + auto-injected actions
   has_actions <- any(vapply(form$children, inherits, logical(1), "phs_form_actions"))
@@ -66,7 +66,7 @@ test_that("phs_form auto-injects phs_form_actions when not provided", {
 test_that("phs_form does not duplicate actions when already provided", {
   form <- phs_form(
     id = "test",
-    phs_text_input("Name"),
+    phs_input_text("Name"),
     phs_form_actions(submit = "Go")
   )
   action_count <- sum(vapply(form$children, inherits, logical(1), "phs_form_actions"))
@@ -76,7 +76,7 @@ test_that("phs_form does not duplicate actions when already provided", {
 test_that("phs_form accepts phs_action as on_submit", {
   form <- phs_form(
     id = "test",
-    phs_text_input("Name"),
+    phs_input_text("Name"),
     on_submit = phs_action(
       api_call = list(method = "POST", endpoint = "/test")
     )
@@ -87,31 +87,31 @@ test_that("phs_form accepts phs_action as on_submit", {
 test_that("phs_form accepts function-valued fields", {
   form <- phs_form(
     id = "test",
-    phs_text_input("Name", value = function(session) "loaded")
+    phs_input_text("Name", value = function(session) "loaded")
   )
   # The function is stored in the child's value
   expect_true(is.function(form$children[[1]]$value))
 })
 
 test_that("phs_form rejects non-string id", {
-  expect_error(phs_form(id = 123, phs_text_input("X")), "id")
-  expect_error(phs_form(id = NULL, phs_text_input("X")), "id")
+  expect_error(phs_form(id = 123, phs_input_text("X")), "id")
+  expect_error(phs_form(id = NULL, phs_input_text("X")), "id")
 })
 
 test_that("phs_form rejects invalid on_submit", {
   expect_error(
-    phs_form(id = "test", phs_text_input("X"), on_submit = "bad"),
+    phs_form(id = "test", phs_input_text("X"), on_submit = "bad"),
     "on_submit"
   )
 })
 
 test_that("phs_form rejects invalid validation", {
   expect_error(
-    phs_form(id = "test", phs_text_input("X"), validation = "bad"),
+    phs_form(id = "test", phs_input_text("X"), validation = "bad"),
     "validation"
   )
   expect_error(
-    phs_form(id = "test", phs_text_input("X"), validation = list("not a function")),
+    phs_form(id = "test", phs_input_text("X"), validation = list("not a function")),
     "validation"
   )
 })
@@ -120,18 +120,18 @@ test_that("phs_form rejects invalid children", {
   # Unnamed positional wrong type — class-mismatch message
   expect_error(
     phs_form(id = "test", "not a descriptor"),
-    "phs_form_input"
+    "phs_input"
   )
   expect_error(
     phs_form(id = "test", phs_text("markdown")),
-    "phs_form_input"
+    "phs_input"
   )
 })
 
 test_that("phs_form gives actionable error for mistyped parameter names", {
   # Named atomic child → specific message identifying the argument name
   err <- tryCatch(
-    phs_form(id = "test", success_messagdee = "oops", phs_text_input("X")),
+    phs_form(id = "test", success_messagdee = "oops", phs_input_text("X")),
     error = function(e) conditionMessage(e)
   )
   expect_match(err, "unrecognised argument name")
@@ -149,7 +149,7 @@ test_that("phs_form gives actionable error for mistyped parameter names", {
 
 test_that("phs_form_section creates correct S3 class", {
   section <- phs_form_section("Contact",
-    phs_text_input("Email")
+    phs_input_text("Email")
   )
   expect_s3_class(section, "phs_form_section")
   expect_s3_class(section, "phs_descriptor")
@@ -157,7 +157,7 @@ test_that("phs_form_section creates correct S3 class", {
 
 test_that("phs_form_section stores properties", {
   section <- phs_form_section("Contact",
-    phs_text_input("Email"),
+    phs_input_text("Email"),
     description = "Enter your contact details"
   )
   expect_equal(section$title, "Contact")
@@ -176,7 +176,7 @@ test_that("phs_form_section rejects non-string title", {
 
 test_that("phs_form_step creates correct S3 class", {
   step <- phs_form_step("Step 1",
-    phs_text_input("Name")
+    phs_input_text("Name")
   )
   expect_s3_class(step, "phs_form_step")
   expect_s3_class(step, "phs_descriptor")
@@ -184,7 +184,7 @@ test_that("phs_form_step creates correct S3 class", {
 
 test_that("phs_form_step stores all properties", {
   step <- phs_form_step("Details",
-    phs_text_input("Name"),
+    phs_input_text("Name"),
     description = "Fill in the details",
     icon = "pencil"
   )

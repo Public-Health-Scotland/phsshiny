@@ -44,6 +44,11 @@ Default: \code{FALSE}.}
   \item \code{c("filter1", "filter2")}: Apply only specified filters
   \item \code{NULL}: Disable all filters for this table
 }}
+
+\item{controls}{Optional \code{\link{phs_control_panel}()} descriptor that
+scopes a control panel to this table alone. Defaults to \code{NULL} (the
+table inherits page- and app-level controls per the \code{controls}
+argument).}
 }
 \value{
 An object of class \code{c("phs_table", "phs_content")}.

@@ -31,7 +31,7 @@ collect_form_values <- function(input, children, ns = identity) {
     if (inherits(child, "phs_composite_input")) {
       # Composite: nested values under the composite id
       values[[child$id]] <- collect_form_values(input, child$children, ns = ns)
-    } else if (inherits(child, "phs_form_input")) {
+    } else if (inherits(child, "phs_input")) {
       values[[child$id]] <- input[[ns(child$id)]]
     } else if (inherits(child, c("phs_form_section", "phs_form_step"))) {
       # Sections/steps: flatten children into parent scope
@@ -102,7 +102,7 @@ validate_form_fields <- function(values, children) {
           errors[[child$id]] <- composite_error
         }
       }
-    } else if (inherits(child, "phs_form_input")) {
+    } else if (inherits(child, "phs_input")) {
       error <- validate_single_field(
         child$id, values[[child$id]], child$rules, values
       )
@@ -124,7 +124,7 @@ validate_form_fields <- function(values, children) {
 
 #' Get the default/empty value for an input type
 #'
-#' @param descriptor A \code{phs_form_input} descriptor.
+#' @param descriptor A \code{phs_input} descriptor.
 #' @return The type-appropriate default value.
 #' @keywords internal
 get_input_default <- function(descriptor) {
@@ -158,7 +158,7 @@ update_form_inputs <- function(session, ns, values, children) {
       sub_values <- values[[child$id]]
       if (is.null(sub_values)) sub_values <- list()
       update_form_inputs(session, ns, sub_values, child$children)
-    } else if (inherits(child, "phs_form_input")) {
+    } else if (inherits(child, "phs_input")) {
       value <- if (!is.null(values[[child$id]])) {
         values[[child$id]]
       } else {
@@ -218,7 +218,7 @@ resolve_function_values <- function(session, ns, children) {
   for (child in children) {
     if (inherits(child, "phs_composite_input")) {
       resolve_function_values(session, ns, child$children)
-    } else if (inherits(child, "phs_form_input")) {
+    } else if (inherits(child, "phs_input")) {
       if (is.function(child$value)) {
         resolved <- child$value(session)
         update_single_input(session, ns(child$id), child, resolved)
@@ -392,11 +392,11 @@ build_error_summary <- function(errors, ns = identity, children = NULL) {
 #' Extract all input descriptors from a form descriptor tree
 #'
 #' @description
-#' Recursively collects all \code{phs_form_input} descriptors from a form's
+#' Recursively collects all \code{phs_input} descriptors from a form's
 #' children, including those nested inside sections, steps, and composites.
 #'
 #' @param children List of form descriptors.
-#' @return Flat list of \code{phs_form_input} descriptors.
+#' @return Flat list of \code{phs_input} descriptors.
 #' @keywords internal
 extract_form_inputs <- function(children) {
   inputs <- list()
@@ -404,7 +404,7 @@ extract_form_inputs <- function(children) {
   for (child in children) {
     if (inherits(child, "phs_composite_input")) {
       inputs <- c(inputs, list(child), extract_form_inputs(child$children))
-    } else if (inherits(child, "phs_form_input")) {
+    } else if (inherits(child, "phs_input")) {
       inputs <- c(inputs, list(child))
     } else if (inherits(child, c("phs_form_section", "phs_form_step"))) {
       inputs <- c(inputs, extract_form_inputs(child$children))

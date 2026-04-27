@@ -8,7 +8,7 @@
 test_that("materialise.phs_form returns ui and server", {
   form <- phs_form(
     id = "test",
-    phs_text_input("Name"),
+    phs_input_text("Name"),
     phs_form_actions(submit = "Go")
   )
   result <- materialise(form)
@@ -22,7 +22,7 @@ test_that("materialise.phs_form returns ui and server", {
 test_that("materialise.phs_form generates form tag with novalidate", {
   form <- phs_form(
     id = "simple",
-    phs_text_input("Name")
+    phs_input_text("Name")
   )
   result <- materialise(form)
   html <- as.character(result$ui)
@@ -35,7 +35,7 @@ test_that("materialise.phs_form includes title and description when set", {
     id = "titled",
     title = "Registration",
     description = "Register your product",
-    phs_text_input("Name")
+    phs_input_text("Name")
   )
   result <- materialise(form)
   html <- as.character(result$ui)
@@ -45,11 +45,11 @@ test_that("materialise.phs_form includes title and description when set", {
 
 
 # ==============================================================================
-# materialise.phs_text_input
+# materialise.phs_input_text
 # ==============================================================================
 
-test_that("materialise.phs_text_input returns ui with label and input", {
-  input <- phs_text_input("Full Name", help_text = "Your legal name")
+test_that("materialise.phs_input_text returns ui with label and input", {
+  input <- phs_input_text("Full Name", help_text = "Your legal name")
   result <- materialise(input)
   html <- as.character(result$ui)
 
@@ -59,32 +59,32 @@ test_that("materialise.phs_text_input returns ui with label and input", {
   expect_match(html, "Your legal name")
 })
 
-test_that("materialise.phs_text_input shows required asterisk", {
-  input <- phs_text_input("Name", rules = list(required()))
+test_that("materialise.phs_input_text shows required asterisk", {
+  input <- phs_input_text("Name", rules = list(required()))
   result <- materialise(input)
   html <- as.character(result$ui)
   expect_match(html, "phs-form-required")
 })
 
-test_that("materialise.phs_text_input has no server", {
-  input <- phs_text_input("Name")
+test_that("materialise.phs_input_text has no server", {
+  input <- phs_input_text("Name")
   result <- materialise(input)
   expect_null(result$server)
 })
 
 
 # ==============================================================================
-# materialise.phs_textarea_input
+# materialise.phs_input_textarea
 # ==============================================================================
 
-test_that("materialise.phs_textarea_input returns ui", {
-  input <- phs_textarea_input("Description", rows = 5)
+test_that("materialise.phs_input_textarea returns ui", {
+  input <- phs_input_textarea("Description", rows = 5)
   result <- materialise(input)
   expect_true(inherits(result$ui, "shiny.tag") || inherits(result$ui, "shiny.tag.list"))
 })
 
-test_that("materialise.phs_textarea_input includes character count for max_length", {
-  input <- phs_textarea_input("Description", rules = list(max_length(500)))
+test_that("materialise.phs_input_textarea includes character count for max_length", {
+  input <- phs_input_textarea("Description", rules = list(max_length(500)))
   result <- materialise(input)
   html <- as.character(result$ui)
   expect_match(html, "phs-form-char-count")
@@ -93,11 +93,11 @@ test_that("materialise.phs_textarea_input includes character count for max_lengt
 
 
 # ==============================================================================
-# materialise.phs_select_input
+# materialise.phs_input_select
 # ==============================================================================
 
-test_that("materialise.phs_select_input renders choices", {
-  input <- phs_select_input("Type", choices = c("A", "B", "C"))
+test_that("materialise.phs_input_select renders choices", {
+  input <- phs_input_select("Type", choices = c("A", "B", "C"))
   result <- materialise(input)
   html <- as.character(result$ui)
   expect_match(html, "Type")
@@ -105,11 +105,11 @@ test_that("materialise.phs_select_input renders choices", {
 
 
 # ==============================================================================
-# materialise.phs_checkbox_input
+# materialise.phs_input_checkbox
 # ==============================================================================
 
-test_that("materialise.phs_checkbox_input renders", {
-  input <- phs_checkbox_input("I agree")
+test_that("materialise.phs_input_checkbox renders", {
+  input <- phs_input_checkbox("I agree")
   result <- materialise(input)
   html <- as.character(result$ui)
   expect_match(html, "I agree")
@@ -117,22 +117,22 @@ test_that("materialise.phs_checkbox_input renders", {
 
 
 # ==============================================================================
-# materialise.phs_date_input
+# materialise.phs_input_date
 # ==============================================================================
 
-test_that("materialise.phs_date_input renders", {
-  input <- phs_date_input("Date of Birth")
+test_that("materialise.phs_input_date renders", {
+  input <- phs_input_date("Date of Birth")
   result <- materialise(input)
   expect_true(inherits(result$ui, "shiny.tag") || inherits(result$ui, "shiny.tag.list"))
 })
 
 
 # ==============================================================================
-# materialise.phs_number_input
+# materialise.phs_input_number
 # ==============================================================================
 
-test_that("materialise.phs_number_input renders", {
-  input <- phs_number_input("Age", min = 0, max = 120)
+test_that("materialise.phs_input_number renders", {
+  input <- phs_input_number("Age", min = 0, max = 120)
   result <- materialise(input)
   expect_true(inherits(result$ui, "shiny.tag") || inherits(result$ui, "shiny.tag.list"))
 })
@@ -144,7 +144,7 @@ test_that("materialise.phs_number_input renders", {
 
 test_that("materialise.phs_form_section renders as fieldset", {
   section <- phs_form_section("Contact",
-    phs_text_input("Email"),
+    phs_input_text("Email"),
     description = "Your contact info"
   )
   result <- materialise(section)
@@ -191,7 +191,7 @@ test_that("materialise.phs_form_actions does not render cancel button", {
 
 test_that("materialise.phs_form_step renders children", {
   step <- phs_form_step("Details",
-    phs_text_input("Name"),
+    phs_input_text("Name"),
     description = "Fill in your details"
   )
   result <- materialise(step)
@@ -205,15 +205,15 @@ test_that("materialise.phs_form_step renders children", {
 # ==============================================================================
 
 test_that("build_form_input_wrapper creates correct wrapper class and id", {
-  input <- phs_text_input("Name", id = "name")
+  input <- phs_input_text("Name", id = "name")
   result <- materialise(input)
   html <- as.character(result$ui)
-  expect_match(html, 'class="phs-form-field"')
+  expect_match(html, 'class="phs-input-field phs-form-field"')
   expect_match(html, 'id="name-field"')
 })
 
 test_that("build_form_input_wrapper adds data-rules for client validation", {
-  input <- phs_text_input("Name", rules = list(required(), max_length(200)))
+  input <- phs_input_text("Name", rules = list(required(), max_length(200)))
   result <- materialise(input)
   html <- as.character(result$ui)
   expect_match(html, "data-rules")
@@ -222,7 +222,7 @@ test_that("build_form_input_wrapper adds data-rules for client validation", {
 })
 
 test_that("build_form_input_wrapper omits data-rules when no client rules", {
-  input <- phs_text_input("Name", rules = list(
+  input <- phs_input_text("Name", rules = list(
     custom(function(value, all_values) NULL)
   ))
   result <- materialise(input)
@@ -231,7 +231,7 @@ test_that("build_form_input_wrapper omits data-rules when no client rules", {
 })
 
 test_that("build_form_input_wrapper creates aria-describedby", {
-  input <- phs_text_input("Name", help_text = "Enter your name")
+  input <- phs_input_text("Name", help_text = "Enter your name")
   result <- materialise(input)
   html <- as.character(result$ui)
   expect_match(html, "phs-form-help")
@@ -239,8 +239,8 @@ test_that("build_form_input_wrapper creates aria-describedby", {
 })
 
 test_that("build_form_input_wrapper marks required fields", {
-  input_req <- phs_text_input("Name", rules = list(required()))
-  input_opt <- phs_text_input("Name")
+  input_req <- phs_input_text("Name", rules = list(required()))
+  input_opt <- phs_input_text("Name")
 
   html_req <- as.character(materialise(input_req)$ui)
   html_opt <- as.character(materialise(input_opt)$ui)
@@ -257,8 +257,8 @@ test_that("build_form_input_wrapper marks required fields", {
 test_that("collect_form_values extracts flat values", {
   input <- list(name = "Alice", age = 30)
   children <- list(
-    phs_text_input("Name"),
-    phs_number_input("Age")
+    phs_input_text("Name"),
+    phs_input_number("Age")
   )
   values <- collect_form_values(input, children)
   expect_equal(values$name, "Alice")
@@ -269,8 +269,8 @@ test_that("collect_form_values handles sections", {
   input <- list(name = "Alice", email = "a@b.com")
   children <- list(
     phs_form_section("Contact",
-      phs_text_input("Name"),
-      phs_text_input("Email")
+      phs_input_text("Name"),
+      phs_input_text("Email")
     )
   )
   values <- collect_form_values(input, children)
@@ -285,14 +285,14 @@ test_that("collect_form_values handles sections", {
 
 test_that("validate_form returns empty list for valid form", {
   values <- list(name = "Alice")
-  children <- list(phs_text_input("Name", rules = list(required())))
+  children <- list(phs_input_text("Name", rules = list(required())))
   errors <- validate_form(values, children)
   expect_length(errors, 0)
 })
 
 test_that("validate_form returns errors for invalid form", {
   values <- list(name = "")
-  children <- list(phs_text_input("Name", rules = list(required())))
+  children <- list(phs_input_text("Name", rules = list(required())))
   errors <- validate_form(values, children)
   expect_true("name" %in% names(errors))
 })
@@ -300,8 +300,8 @@ test_that("validate_form returns errors for invalid form", {
 test_that("validate_form runs cross-field validation", {
   values <- list(start = 10, end = 5)
   children <- list(
-    phs_number_input("Start"),
-    phs_number_input("End")
+    phs_input_number("Start"),
+    phs_input_number("End")
   )
   cross_rules <- list(function(all_values) {
     if (all_values$end < all_values$start) {
@@ -319,10 +319,10 @@ test_that("validate_form runs cross-field validation", {
 
 test_that("extract_form_inputs finds all inputs", {
   children <- list(
-    phs_text_input("A"),
+    phs_input_text("A"),
     phs_form_section("S",
-      phs_text_input("B"),
-      phs_textarea_input("C")
+      phs_input_text("B"),
+      phs_input_textarea("C")
     ),
     phs_form_actions()
   )
@@ -334,10 +334,10 @@ test_that("extract_form_inputs finds all inputs", {
 test_that("extract_form_inputs handles steps", {
   children <- list(
     phs_form_step("Step 1",
-      phs_text_input("Name")
+      phs_input_text("Name")
     ),
     phs_form_step("Step 2",
-      phs_textarea_input("Desc")
+      phs_input_textarea("Desc")
     )
   )
   inputs <- extract_form_inputs(children)
@@ -372,7 +372,7 @@ test_that("build_error_summary singular for one error", {
 
 test_that("build_error_summary uses namespaced field IDs", {
   ns <- shiny::NS("form1")
-  children <- list(phs_text_input("Name"))
+  children <- list(phs_input_text("Name"))
   errors <- list(name = "Required")
   summary <- build_error_summary(errors, ns = ns, children = children)
   html <- as.character(summary)
@@ -386,9 +386,9 @@ test_that("build_error_summary uses namespaced field IDs", {
 # ==============================================================================
 
 test_that("get_input_default returns correct defaults", {
-  expect_equal(get_input_default(phs_text_input("X")), "")
-  expect_equal(get_input_default(phs_textarea_input("X")), "")
-  expect_equal(get_input_default(phs_select_input("X", choices = c("A"))), character(0))
-  expect_equal(get_input_default(phs_checkbox_input("X")), FALSE)
-  expect_equal(get_input_default(phs_date_input("X")), character(0))
+  expect_equal(get_input_default(phs_input_text("X")), "")
+  expect_equal(get_input_default(phs_input_textarea("X")), "")
+  expect_equal(get_input_default(phs_input_select("X", choices = c("A"))), character(0))
+  expect_equal(get_input_default(phs_input_checkbox("X")), FALSE)
+  expect_equal(get_input_default(phs_input_date("X")), character(0))
 })

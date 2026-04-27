@@ -29,6 +29,9 @@ phs_filter_range(
 \item{value}{Numeric vector of length 2. Default range. Default: \code{c(min, max)}.}
 
 \item{step}{Numeric. Step size. Default: \code{1}.}
+
+\item{optional}{Logical. Whether the filter is hidden until the user adds
+it via the panel's "Edit filters" affordance. Default: \code{FALSE}.}
 }
 \value{
 A \code{phs_filter_range} descriptor.

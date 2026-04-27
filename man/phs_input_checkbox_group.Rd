@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_inputs.R
 \name{phs_input_checkbox_group}
 \alias{phs_input_checkbox_group}
-\title{Core checkbox group descriptor}
+\title{Checkbox group}
 \usage{
 phs_input_checkbox_group(
   label,
@@ -11,7 +11,10 @@ phs_input_checkbox_group(
   selected = NULL,
   inline = FALSE,
   show_select_all = FALSE,
-  help_text = NULL
+  rules = NULL,
+  help_text = NULL,
+  width = NULL,
+  visible_when = NULL
 )
 }
 \arguments{
@@ -22,8 +25,7 @@ phs_input_checkbox_group(
 \item{choices}{Character vector or named list. Options. Names are shown
 as labels; values are stored.}
 
-\item{selected}{Character vector or \code{NULL}. Pre-selected choices.
-Default: all choices selected (matches filter default-state semantics).}
+\item{selected}{Character vector or \code{NULL}. Pre-selected choices.}
 
 \item{inline}{Logical. Render horizontally when \code{TRUE}.
 Default: \code{FALSE}.}
@@ -31,12 +33,17 @@ Default: \code{FALSE}.}
 \item{show_select_all}{Logical. Render "Select all" / "Deselect all"
 buttons. Default: \code{FALSE}.}
 
+\item{rules}{List of validation rules or \code{NULL}. Default: \code{NULL}.}
+
 \item{help_text}{Character or \code{NULL}. Help text.}
+
+\item{width}{Character or \code{NULL}. CSS width override.}
+
+\item{visible_when}{Function or \code{NULL}. Conditional visibility.}
 }
 \value{
 A \code{phs_input_checkbox_group} descriptor.
 }
 \description{
-Core checkbox group descriptor
+Checkbox group
 }
-\keyword{internal}

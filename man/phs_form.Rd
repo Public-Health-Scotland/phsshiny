@@ -19,7 +19,7 @@ phs_form(
 \arguments{
 \item{id}{Character. Unique form identifier.}
 
-\item{...}{Form children: \code{phs_form_input} descriptors,
+\item{...}{Form children: \code{phs_input} descriptors,
 \code{phs_form_section()}, \code{phs_form_step()}, or
 \code{phs_form_actions()}.}
 
@@ -59,11 +59,11 @@ Forms are content-level descriptors that can be placed inside
 # Simple form with callback submission
 phs_form(
   id = "register",
-  phs_text_input("Product Title",
+  phs_input_text("Product Title",
     rules = list(required(), max_length(200))),
-  phs_select_input("Product Type",
+  phs_input_select("Product Type",
     choices = c("Dashboard", "Report", "API")),
-  phs_textarea_input("Description",
+  phs_input_textarea("Description",
     rules = list(required(), max_length(500))),
   phs_form_actions(submit = "Register"),
   on_submit = function(values, action) {
@@ -74,7 +74,7 @@ phs_form(
 # Dynamic field value (function called on form load)
 phs_form(
   id = "edit",
-  phs_text_input("Title",
+  phs_input_text("Title",
     value = function(session) get_product_title(session)),
   on_submit = function(values, action) { ... }
 )
@@ -83,12 +83,12 @@ phs_form(
 phs_form(
   id = "register",
   phs_form_step("Type",
-    phs_select_input("Product Type",
+    phs_input_select("Product Type",
       choices = c("Dashboard", "Report"))
   ),
   phs_form_step("Details",
-    phs_text_input("Title", rules = list(required())),
-    phs_textarea_input("Description")
+    phs_input_text("Title", rules = list(required())),
+    phs_input_textarea("Description")
   ),
   on_submit = function(values, action) { ... }
 )

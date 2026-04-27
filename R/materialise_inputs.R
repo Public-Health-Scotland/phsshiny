@@ -37,15 +37,44 @@ materialise.phs_input_text <- function(x, ns = shiny::NS(NULL),
 #' @export
 materialise.phs_input_textarea <- function(x, ns = shiny::NS(NULL),
                                            context = list(), ...) {
+  static_value <- if (is.function(x$value)) "" else x$value %||% ""
+
   inner <- shiny::textAreaInput(
     inputId = ns(x$id),
     label = NULL,
-    value = x$value %||% "",
+    value = static_value,
     placeholder = x$placeholder,
     rows = x$rows,
     width = "100%"
   )
-  list(ui = build_input_wrapper(x, ns, inner), server = NULL)
+
+  # A max_length() rule drives a live "n / N" counter beneath the field.
+  # phs-form.js reads data-max / data-input to tick the counter on input.
+  max_len <- NULL
+  if (!is.null(x$rules)) {
+    for (rule in x$rules) {
+      if (identical(rule$type, "max_length")) {
+        max_len <- rule$value
+        break
+      }
+    }
+  }
+
+  inner_with_counter <- if (!is.null(max_len)) {
+    htmltools::tagList(
+      inner,
+      htmltools::tags$div(
+        class        = "phs-form-char-count",
+        `data-max`   = max_len,
+        `data-input` = ns(x$id),
+        sprintf("0 / %d", max_len)
+      )
+    )
+  } else {
+    inner
+  }
+
+  list(ui = build_input_wrapper(x, ns, inner_with_counter), server = NULL)
 }
 
 
@@ -163,34 +192,108 @@ materialise.phs_input_checkbox_group <- function(x, ns = shiny::NS(NULL),
 #' @export
 materialise.phs_input_select <- function(x, ns = shiny::NS(NULL),
                                          context = list(), ...) {
-  resolved <- resolve_choices(x$choices)
-  choices_named <- stats::setNames(resolved$values, resolved$labels)
+  # Single rendering path: every select shape (flat / grouped / tree) flows
+  # through materialise_select_tree, which delegates to build_tree_select_inner
+  # for choice-shape normalisation.
+  materialise_select_tree(x, ns)
+}
 
-  if (!is.null(x$all_option) && isTRUE(x$multiple)) {
-    # Prepend the synthetic "all" sentinel. Consumers that care about
-    # treating "all" as "no filter applied" look for this constant.
-    sentinel <- PHS_FILTER_ALL_SENTINEL
-    choices_named <- c(stats::setNames(sentinel, x$all_option), choices_named)
+
+# Tree-select custom component -------------------------------------------------
+# Renders the `.phs-tree-select` control: a trigger button + dropdown panel
+# containing a role="tree" of nested checkboxes. Client-side binding in
+# inst/www/js/phs-select-input.js.
+
+materialise_select_tree <- function(x, ns) {
+  label_id <- paste0(ns(x$id), "-label")
+
+  # When max_select is set on a multi-select and the analyst supplied no help
+  # text, surface progress as "N / M selected".
+  if (isTRUE(x$multiple) && !is.null(x$max_select) &&
+      (is.null(x$help_text) || !nzchar(x$help_text))) {
+    x$help_text <- sprintf("0 / %d selected", x$max_select)
+    x$max_select_counter <- TRUE
   }
 
-  inner <- shiny::selectizeInput(
-    inputId = ns(x$id),
-    label = NULL,
-    choices = choices_named,
-    selected = x$selected,
-    multiple = x$multiple,
-    width = "100%",
-    options = list(
-      placeholder = x$placeholder %||% "Select\u2026",
-      plugins = if (isTRUE(x$multiple)) list("remove_button") else list()
-    )
-  )
+  inner <- build_tree_select_inner(x, ns, label_id)
 
+  # Tree-select's external label is the button's accessible name (via
+  # aria-labelledby).
   list(
-    ui = build_input_wrapper(x, ns, inner,
-                             slot_classes = "phs-input-field--select"),
+    ui = build_tree_select_wrapper(x, ns, inner, label_id),
     server = NULL
   )
+}
+
+
+# Tree-select wrapper. Mirrors build_input_wrapper so tree-select inputs share every 
+# affordance with other inputs. The single divergence: the <label> here carries 
+# `id=label_id` (no `for`) because the inner trigger is a <button> wired via 
+# aria-labelledby. A `for=input_id` would be a dead reference 
+# (no <input id=input_id> exists).
+build_tree_select_wrapper <- function(descriptor, ns, inner, label_id) {
+  input_id <- ns(descriptor$id)
+  help_id  <- paste0(input_id, "-help")
+  error_id <- paste0(input_id, "-error")
+  has_help <- !is.null(descriptor$help_text) && nzchar(descriptor$help_text)
+
+  described_by <- paste(c(if (has_help) help_id, error_id), collapse = " ")
+
+  is_required <- FALSE
+  if (!is.null(descriptor$rules)) {
+    is_required <- any(vapply(descriptor$rules, function(r) {
+      identical(r$type, "required") && is.null(r$when)
+    }, logical(1)))
+  }
+
+  data_rules <- if (!is.null(descriptor$rules)) {
+    rules_to_client_json(descriptor$rules)
+  } else {
+    NULL
+  }
+
+  wrapper_attrs <- list(
+    id = paste0(input_id, "-field"),
+    class = "phs-input-field phs-form-field phs-input-field--select phs-input-field--tree",
+    `data-field-id` = descriptor$id,
+    `data-input-id` = descriptor$id
+  )
+  if (!is.null(data_rules)) {
+    wrapper_attrs[["data-rules"]] <- data_rules
+  }
+
+  field <- do.call(htmltools::tags$div, c(wrapper_attrs, list(
+    htmltools::tags$label(
+      id    = label_id,
+      class = "phs-input-label phs-form-label",
+      descriptor$label,
+      if (is_required) {
+        htmltools::tags$span(
+          class         = "phs-form-required",
+          `aria-hidden` = "true",
+          " *"
+        )
+      }
+    ),
+
+    if (has_help) {
+      htmltools::tags$div(
+        id    = help_id,
+        class = "phs-input-help phs-form-help",
+        descriptor$help_text
+      )
+    },
+
+    attach_aria_describedby(inner, described_by),
+
+    htmltools::tags$div(
+      id    = error_id,
+      class = "phs-input-error phs-form-field-error",
+      role  = "alert"
+    )
+  )))
+
+  wrap_conditional_visibility(field, descriptor, ns)
 }
 
 

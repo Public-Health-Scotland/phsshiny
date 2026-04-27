@@ -35,6 +35,13 @@ Used for documentation purposes. Default: \code{NULL}.}
 Filters" is clicked. Should match the initial value in your \code{ui}
 function — e.g. \code{FALSE} for a checkbox, \code{""} for a text input.
 Default: \code{FALSE}.}
+
+\item{optional}{Logical. Whether the filter is hidden until the user adds
+it via the panel's "Edit filters" affordance. Default: \code{FALSE}.}
+
+\item{summary_fn}{Function or \code{NULL}. Called as \code{summary_fn(value)}
+to render the active-filter summary chip. Returns a character string. When
+\code{NULL}, the filter contributes no summary chip.}
 }
 \value{
 A \code{phs_filter_custom} descriptor.

@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_inputs.R
 \name{phs_input_range}
 \alias{phs_input_range}
-\title{Core numeric range slider descriptor}
+\title{Numeric range slider}
 \usage{
 phs_input_range(
   label,
@@ -11,7 +11,10 @@ phs_input_range(
   min,
   max,
   step = NULL,
-  help_text = NULL
+  rules = NULL,
+  help_text = NULL,
+  width = NULL,
+  visible_when = NULL
 )
 }
 \arguments{
@@ -29,12 +32,17 @@ phs_input_range(
 \item{step}{Numeric or \code{NULL}. Step increment. Default \code{NULL}
 (Shiny picks a sensible default).}
 
+\item{rules}{List of validation rules or \code{NULL}. Default: \code{NULL}.}
+
 \item{help_text}{Character or \code{NULL}. Help text.}
+
+\item{width}{Character or \code{NULL}. CSS width override.}
+
+\item{visible_when}{Function or \code{NULL}. Conditional visibility.}
 }
 \value{
 A \code{phs_input_range} descriptor.
 }
 \description{
-Core numeric range slider descriptor
+Numeric range slider
 }
-\keyword{internal}

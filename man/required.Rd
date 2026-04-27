@@ -23,10 +23,10 @@ Creates a validation rule that requires a non-empty value.
 }
 \examples{
 \dontrun{
-phs_text_input("name", "Name", rules = list(required()))
+phs_input_text("name", "Name", rules = list(required()))
 
 # Conditional: only required when type is "external"
-phs_text_input("url", "URL", rules = list(
+phs_input_text("url", "URL", rules = list(
   required(when = function(all_values) all_values$type == "external")
 ))
 }

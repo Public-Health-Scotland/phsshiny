@@ -23,8 +23,8 @@ with a legend.
 \examples{
 \dontrun{
 phs_form_section("Contact details",
-  phs_text_input("email", "Email", rules = list(required(), email())),
-  phs_text_input("phone", "Phone"),
+  phs_input_text("email", "Email", rules = list(required(), email())),
+  phs_input_text("phone", "Phone"),
   description = "Who should we contact about this?"
 )
 }

@@ -162,56 +162,44 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
       kpi_card
     }
 
-    # Server function for data-driven KPI
-    server_func <- function(input, output, session) {
-      if (!is.null(session)) session$userData[["phs_page_id"]] <- context$page_id
-
-      # Component panel (if present): run in nested module
-      if (!is.null(panel_result$server)) {
-        shiny::moduleServer(kpi_id, panel_result$server)
-      }
-
-      # Get data with both page and component filters applied
-      get_data <- make_filtered_reactive(x$data, x$filters, context_comp)(session)
-
-      # Compute and render KPI value - use bare ID, moduleServer will namespace it
-      output[[kpi_id]] <- shiny::renderText({
-        df <- get_data()
-
-        # Check that column exists
-        if (!x$column %in% names(df)) {
-          return("\u2014")  # Em dash for missing column
-        }
-
-        # Get column data
-        col_data <- df[[x$column]]
-
-        # Compute aggregation
-        value <- tryCatch(
-          {
+    # Server: scaffolding (page_id stash, panel module, filtered-data reactive) is delegated 
+    # to build_data_component_server; this callback only owns the KPI-specific 
+    # aggregation + format step.
+    server_func <- build_data_component_server(
+      x            = x,
+      component_id = kpi_id,
+      context_comp = context_comp,
+      panel_result = panel_result,
+      caption_id   = NULL,  # KPIs don't render a filter caption
+      render_body  = function(input, output, session, get_data) {
+        output[[kpi_id]] <- shiny::renderText({
+          df <- get_data()
+          if (!x$column %in% names(df)) {
+            return("\u2014")  # em dash for missing column
+          }
+          col_data <- df[[x$column]]
+          value <- tryCatch(
             switch(
               x$agg,
-              sum = sum(col_data, na.rm = TRUE),
-              mean = mean(col_data, na.rm = TRUE),
+              sum   = sum(col_data, na.rm = TRUE),
+              mean  = mean(col_data, na.rm = TRUE),
               count = length(col_data),
-              max = max(col_data, na.rm = TRUE),
-              min = min(col_data, na.rm = TRUE),
-              NA  # Unknown aggregation
-            )
-          },
-          error = function(e) {
-            warning(
-              sprintf("KPI '%s' computation failed: %s", x$title, e$message),
-              call. = FALSE
-            )
-            NA
-          }
-        )
-
-        # Format value
-        format_kpi_value(value, x$format)
-      })
-    }
+              max   = max(col_data, na.rm = TRUE),
+              min   = min(col_data, na.rm = TRUE),
+              NA  # unknown aggregation
+            ),
+            error = function(e) {
+              warning(
+                sprintf("KPI '%s' computation failed: %s", x$title, e$message),
+                call. = FALSE
+              )
+              NA
+            }
+          )
+          format_kpi_value(value, x$format)
+        })
+      }
+    )
 
     list(ui = ui, server = server_func)
   } else {
@@ -379,72 +367,48 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
     )
   )
 
-  # Server function - closes over the descriptor data
-  server_func <- function(input, output, session) {
-    if (!is.null(session)) session$userData[["phs_page_id"]] <- context$page_id
+  # Server: scaffolding (page_id stash, panel module, filtered-data
+  # reactive, filter caption) is delegated to build_data_component_server;
+  # this callback owns the DT-specific render plus the optional CSV
+  # download handler.
+  server_func <- build_data_component_server(
+    x            = x,
+    component_id = table_id,
+    context_comp = context_comp,
+    panel_result = panel_result,
+    caption_id   = caption_id,
+    render_body  = function(input, output, session, get_data) {
+      output[[table_id]] <- DT::renderDT({
+        data_value <- get_data()
+        DT::datatable(
+          data_value,
+          options   = build_dt_options(data_value, x$page_length, x$searchable),
+          class     = "table phs-data-table",
+          rownames  = FALSE,
+          escape    = FALSE,
+          selection = "none"
+        )
+      })
 
-    # Component panel: run in its own nested module so inputs are correctly
-    # scoped to the composed namespace (page_id + table_id).
-    # session$userData is shared across all module levels, so switch/filter
-    # reactives written here are visible to the outer server context.
-    if (!is.null(panel_result$server)) {
-      shiny::moduleServer(table_id, panel_result$server)
-    }
-
-    # Get data with both page filters and component filters applied
-    get_data <- make_filtered_reactive(x$data, x$filters, context_comp)(session)
-
-    # Filter caption: updates reactively as filters change
-    # Uses bare caption_id — moduleServer adds page_id prefix automatically
-    if (!is.null(x$filters)) {
-      caption_r <- build_component_filter_caption(
-        session           = session,
-        page_id           = context$page_id,
-        component_filters = x$filters,
-        filter_descriptors = context$filter_descriptors %||% list(),
-        data_r            = get_data
-      )
-      output[[caption_id]] <- shiny::renderUI({ caption_r() })
-      if (inherits(output, "shinyoutput")) {
-        shiny::outputOptions(output, caption_id, suspendWhenHidden = FALSE)
+      # CSV export: only registered when download = TRUE on the descriptor.
+      if (isTRUE(x$download)) {
+        output[[paste0(table_id, "_download")]] <- shiny::downloadHandler(
+          filename = function() {
+            fname <- if (!is.null(x$caption)) {
+              # Sanitise: drop any character that isn't a safe filename token.
+              gsub("[^A-Za-z0-9_-]", "_", x$caption)
+            } else {
+              "data"
+            }
+            paste0(fname, "_", format(Sys.Date(), "%Y%m%d"), ".csv")
+          },
+          content = function(file) {
+            utils::write.csv(get_data(), file, row.names = FALSE)
+          }
+        )
       }
     }
-
-    # Use bare ID - moduleServer will namespace it automatically
-    output[[table_id]] <- DT::renderDT({
-      data_value <- get_data()
-
-      DT::datatable(
-        data_value,
-        options = build_dt_options(data_value, x$page_length, x$searchable),
-        class = "table phs-data-table",
-        rownames = FALSE,
-        escape = FALSE,
-        selection = "none"
-      )
-    })
-
-    # Download handler for CSV export
-    if (isTRUE(x$download)) {
-      # Use bare ID - moduleServer will namespace it automatically
-      output[[paste0(table_id, "_download")]] <- shiny::downloadHandler(
-        filename = function() {
-          # Use caption for filename, or default to "data"
-          fname <- if (!is.null(x$caption)) {
-            # Clean filename: remove special characters
-            gsub("[^A-Za-z0-9_-]", "_", x$caption)
-          } else {
-            "data"
-          }
-          paste0(fname, "_", format(Sys.Date(), "%Y%m%d"), ".csv")
-        },
-        content = function(file) {
-          data_value <- get_data()  # Use reactive (filtered) data
-          utils::write.csv(data_value, file, row.names = FALSE)
-        }
-      )
-    }
-  }
+  )
 
   list(ui = card_ui, server = server_func)
 }
@@ -703,209 +667,164 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
   }
 
   # Server function
-  server_func <- function(input, output, session) {
-    # Expose page_id so phs_get_data() and get_active_filters() work in
-    # phs_custom() server functions on the same page without needing the
-    # internal key format.
-    if (!is.null(session)) session$userData[["phs_page_id"]] <- context$page_id
+  # Server: scaffolding (page_id stash, panel module, filtered-data
+  # reactive, filter caption) is delegated to build_data_component_server.
+  # The render_body owns chart rendering + optional data-tab table +
+  # optional PNG/CSV download handlers. get_data is NULL when x$data is
+  # NULL (a chart with a self-contained render_func and no filter binding).
+  render_func_has_data_param <- "data" %in% names(formals(x$render_func))
 
-    # Component panel: run in nested module (shares session$userData with page)
-    if (!is.null(panel_result$server)) {
-      shiny::moduleServer(chart_id, panel_result$server)
-    }
-
-    # Get data with both page and component filters applied
-    get_data <- if (!is.null(x$data)) {
-      make_filtered_reactive(x$data, x$filters, context_comp)(session)
-    } else {
-      NULL
-    }
-
-    # Filter caption: updates reactively as filters change
-    if (!is.null(x$filters)) {
-      chart_caption_r <- build_component_filter_caption(
-        session            = session,
-        page_id            = context$page_id,
-        component_filters  = x$filters,
-        filter_descriptors = context$filter_descriptors %||% list(),
-        data_r             = get_data
-      )
-      output[[chart_caption_id]] <- shiny::renderUI({ chart_caption_r() })
-      if (inherits(output, "shinyoutput")) {
-        shiny::outputOptions(output, chart_caption_id, suspendWhenHidden = FALSE)
-      }
-    }
-
-    # Render chart - use bare ID, moduleServer will namespace it
-    # Only pass filtered data when render_func has a parameter named 'data'.
-    # Checking by name prevents silently passing a dataframe to functions that
-    # accept varargs or unrelated optional parameters.
-    render_func_has_data_param <- "data" %in% names(formals(x$render_func))
-
-    if (x$type == "plotly") {
-      output[[chart_id]] <- plotly::renderPlotly({
+  server_func <- build_data_component_server(
+    x            = x,
+    component_id = chart_id,
+    context_comp = context_comp,
+    panel_result = panel_result,
+    caption_id   = chart_caption_id,
+    render_body  = function(input, output, session, get_data) {
+      # Helper: invoke render_func with filtered data when possible. We pass
+      # data only when both (a) get_data is wired and (b) render_func has a
+      # `data` parameter — checking by name prevents silently feeding a
+      # dataframe to functions that accept varargs or unrelated args.
+      call_render <- function() {
         if (!is.null(get_data) && render_func_has_data_param) {
-          data_value <- get_data()
-          shiny::validate(
-            shiny::need(
-              nrow(data_value) > 0,
-              "No data matches the current filters."
-            )
-          )
-          x$render_func(data_value)
+          x$render_func(get_data())
         } else {
           x$render_func()
         }
-      })
-    } else {
-      output[[chart_id]] <- shiny::renderPlot(
-        {
-          if (!is.null(get_data) && render_func_has_data_param) {
-            data_value <- get_data()
-            shiny::validate(
-              shiny::need(
-                nrow(data_value) > 0,
-                "No data matches the current filters."
-              )
-            )
-            x$render_func(data_value)
-          } else {
-            x$render_func()
-          }
-        },
-        alt = x$alt_text %||% ""
-      )
-    }
+      }
 
-    # Render data table if enabled - use bare ID
-    if (!is.null(x$data) && isTRUE(x$show_data_tab)) {
-      output[[paste0(chart_id, "_data")]] <- DT::renderDT({
-        # Use filtered data
-        data_value <- get_data()
-
-        DT::datatable(
-          data_value,
-          options = build_dt_options(data_value, page_length = 10L),
-          class = "table phs-data-table",
-          rownames = FALSE,
-          selection = "none"
-        )
-      })
-    }
-
-    # Download handler for chart export - use bare ID
-    if (isTRUE(x$download)) {
-      output[[paste0(chart_id, "_download")]] <- shiny::downloadHandler(
-        filename = function() {
-          # Use title for filename, or default to "chart"
-          fname <- if (!is.null(x$title)) {
-            # Clean filename: remove special characters
-            gsub("[^A-Za-z0-9_-]", "_", x$title)
-          } else {
-            "chart"
-          }
-          paste0(fname, "_", format(Sys.Date(), "%Y%m%d"), ".png")
-        },
-        content = function(file) {
-          if (x$type == "plotly") {
-            # For plotly, attempt to use webshot2 or show helpful message
-            if (requireNamespace("webshot2", quietly = TRUE)) {
-              tryCatch({
-                # Use webshot2 to capture plotly - pass filtered data
-                temp_html <- tempfile(fileext = ".html")
-                plotly_obj <- if (!is.null(get_data) && render_func_has_data_param) {
-                  x$render_func(get_data())
-                } else {
-                  x$render_func()
-                }
-                htmlwidgets::saveWidget(plotly_obj, temp_html)
-                webshot2::webshot(temp_html, file, vwidth = 1200, vheight = 600)
-                unlink(temp_html)
-              }, error = function(e) {
-                # Fallback if webshot2 fails
-                grDevices::png(file, width = 1200, height = 600, res = 96)
-                plot.new()
-                text(0.5, 0.5,
-                     "Unable to export plotly chart.\nPlease use browser screenshot.",
-                     cex = 1.2)
-                grDevices::dev.off()
-              })
-            } else {
-              # No webshot2 available
-              grDevices::png(file, width = 1200, height = 600, res = 96)
-              plot.new()
-              text(0.5, 0.5,
-                   "Install 'webshot2' package for plotly export.",
-                   cex = 1.2)
-              grDevices::dev.off()
-            }
-          } else {
-            # For static plots, re-execute render function
-            # This handles both base R plots and ggplot2/grid graphics
-
-            # Return an informative PNG if filters produced no data
-            if (!is.null(get_data) && render_func_has_data_param) {
-              if (nrow(get_data()) == 0) {
-                grDevices::png(file, width = 1200, height = 600, res = 96,
-                               bg = "white")
-                graphics::plot.new()
-                graphics::text(0.5, 0.5, "No data matches the current filters.",
-                               cex = 1.2)
-                grDevices::dev.off()
-                return(invisible(NULL))
-              }
-            }
-
-            grDevices::png(file, width = 1200, height = 600, res = 96,
-                           bg = "white")
-            tryCatch(
-              {
-                # Pass filtered data only if render_func accepts it
-                result <- if (!is.null(get_data) && render_func_has_data_param) {
-                  x$render_func(get_data())
-                } else {
-                  x$render_func()
-                }
-                # If result is a ggplot object, print it explicitly
-                if (inherits(result, "ggplot")) {
-                  print(result)
-                } else if (inherits(result, c("grob", "gTree"))) {
-                  # If it's a grid object, draw it
-                  grid::grid.draw(result)
-                }
-                # For base R plots, the function already draws to the device
-              },
-              error = function(e) {
-                plot.new()
-                text(0.5, 0.5, paste("Error exporting chart:", e$message),
-                     cex = 1.2)
-              }
-            )
-            grDevices::dev.off()
-          }
+      # Validation block reused by both renderers.
+      validate_data <- function() {
+        if (!is.null(get_data) && render_func_has_data_param) {
+          shiny::validate(shiny::need(
+            nrow(get_data()) > 0,
+            "No data matches the current filters."
+          ))
         }
-      )
+      }
 
-      # Add table download handler for data tab - use bare ID
+      if (x$type == "plotly") {
+        output[[chart_id]] <- plotly::renderPlotly({
+          validate_data()
+          call_render()
+        })
+      } else {
+        output[[chart_id]] <- shiny::renderPlot(
+          {
+            validate_data()
+            call_render()
+          },
+          alt = x$alt_text %||% ""
+        )
+      }
+
+      # Data tab: shows the filtered data alongside the chart when show_data_tab = TRUE.
       if (!is.null(x$data) && isTRUE(x$show_data_tab)) {
-        output[[paste0(chart_id, "_download_table")]] <- shiny::downloadHandler(
+        output[[paste0(chart_id, "_data")]] <- DT::renderDT({
+          DT::datatable(
+            get_data(),
+            options   = build_dt_options(get_data(), page_length = 10L),
+            class     = "table phs-data-table",
+            rownames  = FALSE,
+            selection = "none"
+          )
+        })
+      }
+
+      # PNG download: re-runs render_func into a PNG device. Plotly takes
+      # a different path because plotly objects are htmlwidgets, not base
+      # graphics — webshot2 captures them when available; otherwise we
+      # write a placeholder PNG explaining the missing dependency.
+      if (isTRUE(x$download)) {
+        output[[paste0(chart_id, "_download")]] <- shiny::downloadHandler(
           filename = function() {
             fname <- if (!is.null(x$title)) {
               gsub("[^A-Za-z0-9_-]", "_", x$title)
             } else {
-              "chart_data"
+              "chart"
             }
-            paste0(fname, "_", format(Sys.Date(), "%Y%m%d"), ".csv")
+            paste0(fname, "_", format(Sys.Date(), "%Y%m%d"), ".png")
           },
           content = function(file) {
-            # Use filtered data
-            data_value <- get_data()
-            utils::write.csv(data_value, file, row.names = FALSE)
+            if (x$type == "plotly") {
+              if (requireNamespace("webshot2", quietly = TRUE)) {
+                tryCatch({
+                  temp_html <- tempfile(fileext = ".html")
+                  htmlwidgets::saveWidget(call_render(), temp_html)
+                  webshot2::webshot(temp_html, file,
+                                    vwidth = 1200, vheight = 600)
+                  unlink(temp_html)
+                }, error = function(e) {
+                  grDevices::png(file, width = 1200, height = 600, res = 96)
+                  plot.new()
+                  text(0.5, 0.5,
+                       "Unable to export plotly chart.\nPlease use browser screenshot.",
+                       cex = 1.2)
+                  grDevices::dev.off()
+                })
+              } else {
+                grDevices::png(file, width = 1200, height = 600, res = 96)
+                plot.new()
+                text(0.5, 0.5,
+                     "Install 'webshot2' package for plotly export.",
+                     cex = 1.2)
+                grDevices::dev.off()
+              }
+            } else {
+              # Static plots: empty filter result becomes a "no data" PNG
+              # so the user gets something rather than a broken download.
+              if (!is.null(get_data) && render_func_has_data_param &&
+                  nrow(get_data()) == 0) {
+                grDevices::png(file, width = 1200, height = 600, res = 96,
+                               bg = "white")
+                graphics::plot.new()
+                graphics::text(0.5, 0.5,
+                               "No data matches the current filters.",
+                               cex = 1.2)
+                grDevices::dev.off()
+                return(invisible(NULL))
+              }
+
+              grDevices::png(file, width = 1200, height = 600, res = 96,
+                             bg = "white")
+              tryCatch({
+                result <- call_render()
+                # ggplot needs explicit print to commit to the device;
+                # base R draws as a side effect of the render call.
+                if (inherits(result, "ggplot")) {
+                  print(result)
+                } else if (inherits(result, c("grob", "gTree"))) {
+                  grid::grid.draw(result)
+                }
+              }, error = function(e) {
+                plot.new()
+                text(0.5, 0.5, paste("Error exporting chart:", e$message),
+                     cex = 1.2)
+              })
+              grDevices::dev.off()
+            }
           }
         )
+
+        # CSV download for the data tab.
+        if (!is.null(x$data) && isTRUE(x$show_data_tab)) {
+          output[[paste0(chart_id, "_download_table")]] <- shiny::downloadHandler(
+            filename = function() {
+              fname <- if (!is.null(x$title)) {
+                gsub("[^A-Za-z0-9_-]", "_", x$title)
+              } else {
+                "chart_data"
+              }
+              paste0(fname, "_", format(Sys.Date(), "%Y%m%d"), ".csv")
+            },
+            content = function(file) {
+              utils::write.csv(get_data(), file, row.names = FALSE)
+            }
+          )
+        }
       }
     }
-  }
+  )
 
   # Attach tab-download dependency if tabbed chart has downloads
   if (!is.null(x$data) && isTRUE(x$show_data_tab) && isTRUE(x$download)) {

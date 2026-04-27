@@ -19,12 +19,6 @@
 \alias{materialise.phs_filter_custom}
 \alias{materialise.phs_switch}
 \alias{materialise.phs_form}
-\alias{materialise.phs_text_input}
-\alias{materialise.phs_textarea_input}
-\alias{materialise.phs_select_input}
-\alias{materialise.phs_checkbox_input}
-\alias{materialise.phs_date_input}
-\alias{materialise.phs_number_input}
 \alias{materialise.phs_composite_input}
 \alias{materialise.phs_form_section}
 \alias{materialise.phs_form_step}
@@ -73,18 +67,6 @@ materialise(x, ns = shiny::NS(NULL), context = list(), ...)
 \method{materialise}{phs_switch}(x, ns = shiny::NS(NULL), context = list(), ...)
 
 \method{materialise}{phs_form}(x, ns = shiny::NS(NULL), context = list(), ...)
-
-\method{materialise}{phs_text_input}(x, ns = shiny::NS(NULL), context = list(), ...)
-
-\method{materialise}{phs_textarea_input}(x, ns = shiny::NS(NULL), context = list(), ...)
-
-\method{materialise}{phs_select_input}(x, ns = shiny::NS(NULL), context = list(), ...)
-
-\method{materialise}{phs_checkbox_input}(x, ns = shiny::NS(NULL), context = list(), ...)
-
-\method{materialise}{phs_date_input}(x, ns = shiny::NS(NULL), context = list(), ...)
-
-\method{materialise}{phs_number_input}(x, ns = shiny::NS(NULL), context = list(), ...)
 
 \method{materialise}{phs_composite_input}(x, ns = shiny::NS(NULL), context = list(), ...)
 

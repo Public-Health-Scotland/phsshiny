@@ -76,6 +76,9 @@ PHS_FILTER_ALL_SENTINEL <- "__phs_all__"
 #' @param all_option Character or \code{NULL}. Label for an "All" item added
 #'   at the top of the choices list. Selecting it means no filter is applied.
 #'   Mutually exclusive with all other options. Default: \code{"All"}.
+#' @param optional Logical. Whether the filter is hidden until the user adds
+#'   it via the panel's "Edit filters" affordance. Default: \code{FALSE}
+#'   (always visible).
 #'
 #' @return A \code{phs_filter_select} descriptor.
 #'
@@ -182,7 +185,8 @@ phs_filter_select <- function(id, column, label,
       all_option = all_option,
       optional = isTRUE(optional)
     ),
-    class = c("phs_filter_select", "phs_filter", "phs_descriptor")
+    class = c("phs_filter_select", "phs_input_select",
+              "phs_filter", "phs_input", "phs_descriptor")
   )
 }
 
@@ -203,6 +207,8 @@ phs_filter_select <- function(id, column, label,
 #' @param max Numeric. Maximum value.
 #' @param value Numeric vector of length 2. Default range. Default: \code{c(min, max)}.
 #' @param step Numeric. Step size. Default: \code{1}.
+#' @param optional Logical. Whether the filter is hidden until the user adds
+#'   it via the panel's "Edit filters" affordance. Default: \code{FALSE}.
 #'
 #' @return A \code{phs_filter_range} descriptor.
 #'
@@ -259,7 +265,8 @@ phs_filter_range <- function(id, column, label,
       step = step,
       optional = isTRUE(optional)
     ),
-    class = c("phs_filter_range", "phs_filter", "phs_descriptor")
+    class = c("phs_filter_range", "phs_input_range",
+              "phs_filter", "phs_input", "phs_descriptor")
   )
 }
 
@@ -280,6 +287,8 @@ phs_filter_range <- function(id, column, label,
 #' @param end Date or character. End date (coerced to Date if character).
 #' @param value Date vector of length 2 or \code{NULL}. Default range.
 #'   Default: \code{c(start, end)}.
+#' @param optional Logical. Whether the filter is hidden until the user adds
+#'   it via the panel's "Edit filters" affordance. Default: \code{FALSE}.
 #'
 #' @return A \code{phs_filter_date_range} descriptor.
 #'
@@ -340,7 +349,8 @@ phs_filter_date_range <- function(id, column, label,
       value = value,
       optional = isTRUE(optional)
     ),
-    class = c("phs_filter_date_range", "phs_filter", "phs_descriptor")
+    class = c("phs_filter_date_range", "phs_input_date_range",
+              "phs_filter", "phs_input", "phs_descriptor")
   )
 }
 
@@ -370,6 +380,11 @@ phs_filter_date_range <- function(id, column, label,
 #'   Filters" is clicked. Should match the initial value in your \code{ui}
 #'   function — e.g. \code{FALSE} for a checkbox, \code{""} for a text input.
 #'   Default: \code{FALSE}.
+#' @param optional Logical. Whether the filter is hidden until the user adds
+#'   it via the panel's "Edit filters" affordance. Default: \code{FALSE}.
+#' @param summary_fn Function or \code{NULL}. Called as \code{summary_fn(value)}
+#'   to render the active-filter summary chip. Returns a character string. When
+#'   \code{NULL}, the filter contributes no summary chip.
 #'
 #' @return A \code{phs_filter_custom} descriptor.
 #'

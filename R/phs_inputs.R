@@ -1,69 +1,81 @@
 #' Core Input Descriptors
 #'
 #' @description
-#' Declarative descriptors for the core input primitives shared by the form
-#' and filter systems. These are inert S3 objects (plain lists with a class)
-#' carrying no Shiny dependencies.
+#' Declarative descriptors for the core input primitives. These are inert
+#' S3 objects (plain lists with a class) that carry no Shiny dependencies
+#' and double as the building blocks for \code{\link{phs_form}()} bodies,
+#' \code{\link{phs_modal}()} bodies, and filter/control panels.
 #'
-#' Core inputs intentionally expose only the essentials needed to render an
-#' accessible, labelled input control:
+#' Every primitive accepts a uniform set of concerns:
 #' \itemize{
-#'   \item label, id, value/selected, choices, min/max/step, help_text
-#'   \item optional custom CSS width
+#'   \item \strong{identity} -- \code{label}, \code{id} (auto-generated from
+#'         label when \code{NULL})
+#'   \item \strong{value / choices} -- type-appropriate initial state
+#'   \item \strong{affordances} -- \code{help_text}, \code{placeholder},
+#'         \code{width} where applicable
+#'   \item \strong{validation} -- optional \code{rules} list (see
+#'         \code{\link{required}()}, \code{\link{max_length}()}, etc.).
+#'         Rules drive client-side blur validation and a required-asterisk in
+#'         the label.
+#'   \item \strong{conditional visibility} -- optional \code{visible_when}
+#'         function. Receives the current form values and returns
+#'         \code{TRUE}/\code{FALSE}.
 #' }
 #'
-#' Form-specific concerns (validation rules, conditional visibility,
-#' character counts, error summary wiring) live on top of core inputs in
-#' \code{phs_form_*_input()} wrappers. Filter-specific concerns (column
-#' binding, default-state detection, chip summaries) live on top of core
-#' inputs in \code{phs_filter_*()} wrappers.
+#' Filter-specific concerns (column binding, default-state detection, chip
+#' summaries) live on top of core inputs in \code{phs_filter_*()} wrappers.
 #'
 #' @section Input Types:
 #' \itemize{
 #'   \item \strong{phs_input_text} -- Single-line text
-#'   \item \strong{phs_input_textarea} -- Multi-line text
+#'   \item \strong{phs_input_textarea} -- Multi-line text (with char counter
+#'         when a \code{max_length()} rule is present)
 #'   \item \strong{phs_input_number} -- Numeric scalar
 #'   \item \strong{phs_input_checkbox} -- Single checkbox (boolean)
 #'   \item \strong{phs_input_checkbox_group} -- Multiple checkboxes
-#'   \item \strong{phs_input_select} -- Dropdown, single or multi
+#'   \item \strong{phs_input_select} -- Dropdown (flat, grouped, or tree) with
+#'         optional search box and \code{max_select} limit
 #'   \item \strong{phs_input_date} -- Single date picker
 #'   \item \strong{phs_input_date_range} -- Two-date range picker
 #'   \item \strong{phs_input_range} -- Numeric range slider (two handles)
 #' }
 #'
 #' @name core-inputs
-#' @keywords internal
 NULL
 
 
 # - Main functions ----
 
-#' Core text input descriptor
+#' Text input
 #'
-#' @description
-#' Creates a single-line text input descriptor. The primitive wrapped by
-#' form and filter constructors that need a text field.
+#' Creates a single-line text input descriptor.
 #'
 #' @param label Character. Input label shown to users.
 #' @param id Character or \code{NULL}. Input id (unique within its panel).
 #'   Auto-generated from \code{label} when \code{NULL}.
 #' @param value Character. Default value. Default: \code{""}.
 #' @param placeholder Character or \code{NULL}. Placeholder text.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text rendered below the
 #'   label, linked via \code{aria-describedby}.
-#' @param width Character or \code{NULL}. CSS width override. Default:
-#'   \code{NULL} (\code{100\%}).
+#' @param width Character or \code{NULL}. CSS width override (e.g.
+#'   \code{"50\%"}). Default: \code{NULL} (\code{100\%}).
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
+#'   Receives the current form values and returns \code{TRUE}/\code{FALSE}.
 #'
 #' @return A \code{phs_input_text} descriptor.
-#' @keywords internal
+#' @export
 phs_input_text <- function(label, id = NULL, value = "", placeholder = NULL,
-                           help_text = NULL, width = NULL) {
+                           rules = NULL, help_text = NULL, width = NULL,
+                           visible_when = NULL) {
   validate_string(label, "label")
   if (is.null(id)) id <- generate_form_id(label)
   validate_string(id, "id")
   validate_string(placeholder, "placeholder", allow_null = TRUE)
   validate_string(help_text, "help_text", allow_null = TRUE)
   validate_string(width, "width", allow_null = TRUE)
+  validate_rules(rules)
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   structure(
     list(
@@ -71,8 +83,10 @@ phs_input_text <- function(label, id = NULL, value = "", placeholder = NULL,
       label = label,
       value = value,
       placeholder = placeholder,
+      rules = rules,
       help_text = help_text,
       width = width,
+      visible_when = visible_when,
       input_type = "text"
     ),
     class = c("phs_input_text", "phs_input")
@@ -80,26 +94,36 @@ phs_input_text <- function(label, id = NULL, value = "", placeholder = NULL,
 }
 
 
-#' Core textarea input descriptor
+#' Textarea input
+#'
+#' Creates a multi-line text input descriptor. If a \code{max_length()} rule
+#' is supplied, the materialised widget includes a live character counter.
 #'
 #' @param label Character. Input label.
 #' @param id Character or \code{NULL}. Input id.
 #' @param value Character. Default value.
 #' @param placeholder Character or \code{NULL}. Placeholder text.
 #' @param rows Integer. Visible rows. Default: \code{4L}.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
+#' @param width Character or \code{NULL}. CSS width override.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_textarea} descriptor.
-#' @keywords internal
+#' @export
 phs_input_textarea <- function(label, id = NULL, value = "",
-                               placeholder = NULL, rows = 4L,
-                               help_text = NULL) {
+                               placeholder = NULL, rows = 4L, rules = NULL,
+                               help_text = NULL, width = NULL,
+                               visible_when = NULL) {
   validate_string(label, "label")
   if (is.null(id)) id <- generate_form_id(label)
   validate_string(id, "id")
   validate_string(placeholder, "placeholder", allow_null = TRUE)
   validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_string(width, "width", allow_null = TRUE)
   validate_numeric(rows, "rows", min = 1)
+  validate_rules(rules)
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   structure(
     list(
@@ -108,7 +132,10 @@ phs_input_textarea <- function(label, id = NULL, value = "",
       value = value,
       placeholder = placeholder,
       rows = as.integer(rows),
+      rules = rules,
       help_text = help_text,
+      width = width,
+      visible_when = visible_when,
       input_type = "textarea"
     ),
     class = c("phs_input_textarea", "phs_input")
@@ -116,7 +143,7 @@ phs_input_textarea <- function(label, id = NULL, value = "",
 }
 
 
-#' Core numeric input descriptor
+#' Numeric input
 #'
 #' @param label Character. Input label.
 #' @param id Character or \code{NULL}. Input id.
@@ -124,20 +151,28 @@ phs_input_textarea <- function(label, id = NULL, value = "",
 #' @param min Numeric or \code{NULL}. Minimum.
 #' @param max Numeric or \code{NULL}. Maximum.
 #' @param step Numeric. Step increment. Default: \code{1}.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
+#' @param width Character or \code{NULL}. CSS width override.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_number} descriptor.
-#' @keywords internal
+#' @export
 phs_input_number <- function(label, id = NULL, value = NULL, min = NULL,
-                             max = NULL, step = 1, help_text = NULL) {
+                             max = NULL, step = 1, rules = NULL,
+                             help_text = NULL, width = NULL,
+                             visible_when = NULL) {
   validate_string(label, "label")
   if (is.null(id)) id <- generate_form_id(label)
   validate_string(id, "id")
-  validate_numeric(value, "value", allow_null = TRUE)
+  if (!is.function(value)) validate_numeric(value, "value", allow_null = TRUE)
   validate_numeric(min, "min", allow_null = TRUE)
   validate_numeric(max, "max", allow_null = TRUE)
   validate_numeric(step, "step", min = 0)
   validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_string(width, "width", allow_null = TRUE)
+  validate_rules(rules)
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   structure(
     list(
@@ -147,7 +182,10 @@ phs_input_number <- function(label, id = NULL, value = NULL, min = NULL,
       min = min,
       max = max,
       step = step,
+      rules = rules,
       help_text = help_text,
+      width = width,
+      visible_when = visible_when,
       input_type = "number"
     ),
     class = c("phs_input_number", "phs_input")
@@ -155,29 +193,39 @@ phs_input_number <- function(label, id = NULL, value = NULL, min = NULL,
 }
 
 
-#' Core single checkbox descriptor
+#' Single checkbox
 #'
 #' @param label Character. Input label.
 #' @param id Character or \code{NULL}. Input id.
 #' @param value Logical. Default state. Default: \code{FALSE}.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
+#' @param width Character or \code{NULL}. CSS width override.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_checkbox} descriptor.
-#' @keywords internal
-phs_input_checkbox <- function(label, id = NULL, value = FALSE,
-                               help_text = NULL) {
+#' @export
+phs_input_checkbox <- function(label, id = NULL, value = FALSE, rules = NULL,
+                               help_text = NULL, width = NULL,
+                               visible_when = NULL) {
   validate_string(label, "label")
   if (is.null(id)) id <- generate_form_id(label)
   validate_string(id, "id")
   validate_logical(value, "value")
   validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_string(width, "width", allow_null = TRUE)
+  validate_rules(rules)
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   structure(
     list(
       id = id,
       label = label,
       value = value,
+      rules = rules,
       help_text = help_text,
+      width = width,
+      visible_when = visible_when,
       input_type = "checkbox"
     ),
     class = c("phs_input_checkbox", "phs_input")
@@ -185,32 +233,38 @@ phs_input_checkbox <- function(label, id = NULL, value = FALSE,
 }
 
 
-#' Core checkbox group descriptor
+#' Checkbox group
 #'
 #' @param label Character. Input label.
 #' @param id Character or \code{NULL}. Input id.
 #' @param choices Character vector or named list. Options. Names are shown
 #'   as labels; values are stored.
 #' @param selected Character vector or \code{NULL}. Pre-selected choices.
-#'   Default: all choices selected (matches filter default-state semantics).
 #' @param inline Logical. Render horizontally when \code{TRUE}.
 #'   Default: \code{FALSE}.
 #' @param show_select_all Logical. Render "Select all" / "Deselect all"
 #'   buttons. Default: \code{FALSE}.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
+#' @param width Character or \code{NULL}. CSS width override.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_checkbox_group} descriptor.
-#' @keywords internal
+#' @export
 phs_input_checkbox_group <- function(label, id = NULL, choices = NULL,
                                      selected = NULL, inline = FALSE,
-                                     show_select_all = FALSE,
-                                     help_text = NULL) {
+                                     show_select_all = FALSE, rules = NULL,
+                                     help_text = NULL, width = NULL,
+                                     visible_when = NULL) {
   validate_string(label, "label")
   if (is.null(id)) id <- generate_form_id(label)
   validate_string(id, "id")
   validate_logical(inline, "inline")
   validate_logical(show_select_all, "show_select_all")
   validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_string(width, "width", allow_null = TRUE)
+  validate_rules(rules)
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   if (!is.null(choices) && !is.character(choices) && !is.list(choices)) {
     stop("'choices' must be a character vector, a named list, or NULL",
@@ -225,7 +279,10 @@ phs_input_checkbox_group <- function(label, id = NULL, choices = NULL,
       selected = selected,
       inline = inline,
       show_select_all = show_select_all,
+      rules = rules,
       help_text = help_text,
+      width = width,
+      visible_when = visible_when,
       input_type = "checkbox_group"
     ),
     class = c("phs_input_checkbox_group", "phs_input")
@@ -233,46 +290,90 @@ phs_input_checkbox_group <- function(label, id = NULL, choices = NULL,
 }
 
 
-#' Core select (dropdown) descriptor
+#' Select (dropdown) input
 #'
 #' @description
-#' Flat selectize dropdown supporting single or multi selection. For
-#' hierarchical / tree-style selects, use the form-specific
-#' \code{phs_select_input()} which layers a tree UI on top.
+#' Unified select primitive supporting three rendering modes, chosen
+#' implicitly from the shape of \code{choices}:
+#' \itemize{
+#'   \item \strong{flat} -- atomic vector (named or unnamed). Renders as a
+#'         flat selectize dropdown.
+#'   \item \strong{grouped} -- named list whose elements are atomic vectors.
+#'         Renders as selectize with \code{<optgroup>} headings.
+#'   \item \strong{tree} -- nested list with at least one list-valued element.
+#'         Renders as the \code{.phs-tree-select} custom component with
+#'         collapsible branches.
+#' }
+#'
+#' See \code{\link{detect_select_mode}} for the detection rule.
 #'
 #' @param label Character. Input label.
 #' @param id Character or \code{NULL}. Input id.
-#' @param choices Character vector or named list.
+#' @param choices Character vector, named list of atomics, or nested list.
 #' @param selected Character vector or \code{NULL}. Pre-selected values.
 #' @param multiple Logical. Allow multiple selection. Default: \code{FALSE}.
 #' @param placeholder Character or \code{NULL}. Placeholder shown when nothing
 #'   is selected.
 #' @param all_option Character or \code{NULL}. Label for a synthetic
 #'   "select all" sentinel shown at the top of the dropdown (multi only).
-#'   When selected, consumers interpret it as "no filter applied".
+#'   When selected, consumers interpret it as "no filter applied". Silently
+#'   ignored on single-select; the constructor still accepts the argument so
+#'   that filter subclasses can pass it through.
+#' @param search Logical. Show a search box inside the tree-select dropdown.
+#'   Ignored for flat and grouped modes (selectize has its own built-in search).
+#'   Default: \code{TRUE}.
+#' @param expand_level Integer. Number of hierarchy levels expanded on load
+#'   in tree mode. Ignored for flat and grouped modes. Default: \code{1L}.
+#' @param max_select Integer or \code{NULL}. Maximum number of items the user
+#'   may select. \code{NULL} (default) means no limit. When set, the widget
+#'   displays a \code{"X / N selected"} progress counter and disables further
+#'   selection once the limit is reached.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
+#' @param width Character or \code{NULL}. CSS width override.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_select} descriptor.
-#' @keywords internal
+#' @export
 phs_input_select <- function(label, id = NULL, choices = NULL, selected = NULL,
-                             multiple = FALSE, placeholder = NULL,
-                             all_option = NULL, help_text = NULL) {
+                             multiple, placeholder = NULL,
+                             all_option = NULL, search = TRUE,
+                             expand_level = 1L, max_select = NULL,
+                             rules = NULL, help_text = NULL, width = NULL,
+                             visible_when = NULL) {
   validate_string(label, "label")
   if (is.null(id)) id <- generate_form_id(label)
   validate_string(id, "id")
+  # Tree-shape choices are inherently multi-select (parent-child propagation
+  # only makes sense when more than one leaf can be chosen). Default to
+  # multiple = TRUE when the caller hasn't been explicit and the shape is a
+  # tree; otherwise default to FALSE as with any other dropdown.
+  if (missing(multiple)) {
+    multiple <- identical(detect_select_mode(choices), "tree")
+  }
   validate_logical(multiple, "multiple")
   validate_string(placeholder, "placeholder", allow_null = TRUE)
   validate_string(all_option, "all_option", allow_null = TRUE)
+  validate_logical(search, "search")
+  validate_numeric(as.numeric(expand_level), "expand_level", min = 0)
   validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_string(width, "width", allow_null = TRUE)
+  validate_rules(rules)
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   if (!is.null(choices) && !is.character(choices) && !is.list(choices)) {
-    stop("'choices' must be a character vector, a named list, or NULL",
+    stop("'choices' must be a character vector, a list, or NULL",
          call. = FALSE)
   }
 
-  if (!is.null(all_option) && !multiple) {
-    stop("'all_option' is only meaningful when multiple = TRUE", call. = FALSE)
+  if (!is.null(max_select)) {
+    validate_numeric(as.numeric(max_select), "max_select", min = 1)
+    max_select <- as.integer(max_select)
   }
+
+  # all_option is meaningful on multi-select only. On single-select we
+  # silently drop it so filter subclasses can pass it through uniformly.
+  if (!isTRUE(multiple)) all_option <- NULL
 
   structure(
     list(
@@ -283,7 +384,13 @@ phs_input_select <- function(label, id = NULL, choices = NULL, selected = NULL,
       multiple = multiple,
       placeholder = placeholder,
       all_option = all_option,
+      search = search,
+      expand_level = as.integer(expand_level),
+      max_select = max_select,
+      rules = rules,
       help_text = help_text,
+      width = width,
+      visible_when = visible_when,
       input_type = "select"
     ),
     class = c("phs_input_select", "phs_input")
@@ -291,23 +398,30 @@ phs_input_select <- function(label, id = NULL, choices = NULL, selected = NULL,
 }
 
 
-#' Core single date descriptor
+#' Single date input
 #'
 #' @param label Character. Input label.
 #' @param id Character or \code{NULL}. Input id.
 #' @param value Date, character, or \code{NULL}. Default date.
 #' @param min Date, character, or \code{NULL}. Earliest selectable date.
 #' @param max Date, character, or \code{NULL}. Latest selectable date.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
+#' @param width Character or \code{NULL}. CSS width override.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_date} descriptor.
-#' @keywords internal
+#' @export
 phs_input_date <- function(label, id = NULL, value = NULL, min = NULL,
-                           max = NULL, help_text = NULL) {
+                           max = NULL, rules = NULL, help_text = NULL,
+                           width = NULL, visible_when = NULL) {
   validate_string(label, "label")
   if (is.null(id)) id <- generate_form_id(label)
   validate_string(id, "id")
   validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_string(width, "width", allow_null = TRUE)
+  validate_rules(rules)
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   if (!is.null(value)) value <- as.Date(value)
   if (!is.null(min))   min   <- as.Date(min)
@@ -320,7 +434,10 @@ phs_input_date <- function(label, id = NULL, value = NULL, min = NULL,
       value = value,
       min = min,
       max = max,
+      rules = rules,
       help_text = help_text,
+      width = width,
+      visible_when = visible_when,
       input_type = "date"
     ),
     class = c("phs_input_date", "phs_input")
@@ -328,7 +445,7 @@ phs_input_date <- function(label, id = NULL, value = NULL, min = NULL,
 }
 
 
-#' Core date range descriptor
+#' Date range input
 #'
 #' @param label Character. Input label.
 #' @param id Character or \code{NULL}. Input id.
@@ -336,16 +453,24 @@ phs_input_date <- function(label, id = NULL, value = NULL, min = NULL,
 #' @param end Date, character, or \code{NULL}. End of range.
 #' @param min Date, character, or \code{NULL}. Earliest selectable.
 #' @param max Date, character, or \code{NULL}. Latest selectable.
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
+#' @param width Character or \code{NULL}. CSS width override.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_date_range} descriptor.
-#' @keywords internal
+#' @export
 phs_input_date_range <- function(label, id = NULL, start = NULL, end = NULL,
-                                 min = NULL, max = NULL, help_text = NULL) {
+                                 min = NULL, max = NULL, rules = NULL,
+                                 help_text = NULL, width = NULL,
+                                 visible_when = NULL) {
   validate_string(label, "label")
   if (is.null(id)) id <- generate_form_id(label)
   validate_string(id, "id")
   validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_string(width, "width", allow_null = TRUE)
+  validate_rules(rules)
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   if (!is.null(start)) start <- as.Date(start)
   if (!is.null(end))   end   <- as.Date(end)
@@ -360,7 +485,10 @@ phs_input_date_range <- function(label, id = NULL, start = NULL, end = NULL,
       end = end,
       min = min,
       max = max,
+      rules = rules,
       help_text = help_text,
+      width = width,
+      visible_when = visible_when,
       input_type = "date_range"
     ),
     class = c("phs_input_date_range", "phs_input")
@@ -368,7 +496,7 @@ phs_input_date_range <- function(label, id = NULL, start = NULL, end = NULL,
 }
 
 
-#' Core numeric range slider descriptor
+#' Numeric range slider
 #'
 #' @param label Character. Input label.
 #' @param id Character or \code{NULL}. Input id.
@@ -378,12 +506,16 @@ phs_input_date_range <- function(label, id = NULL, start = NULL, end = NULL,
 #' @param max Numeric. Slider maximum.
 #' @param step Numeric or \code{NULL}. Step increment. Default \code{NULL}
 #'   (Shiny picks a sensible default).
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
+#' @param width Character or \code{NULL}. CSS width override.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_range} descriptor.
-#' @keywords internal
+#' @export
 phs_input_range <- function(label, id = NULL, value = NULL, min, max,
-                            step = NULL, help_text = NULL) {
+                            step = NULL, rules = NULL, help_text = NULL,
+                            width = NULL, visible_when = NULL) {
   validate_string(label, "label")
   if (is.null(id)) id <- generate_form_id(label)
   validate_string(id, "id")
@@ -391,6 +523,9 @@ phs_input_range <- function(label, id = NULL, value = NULL, min, max,
   validate_numeric(max, "max")
   if (!is.null(step)) validate_numeric(step, "step", min = 0)
   validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_string(width, "width", allow_null = TRUE)
+  validate_rules(rules)
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   if (is.null(value)) value <- c(min, max)
   if (length(value) != 2L || !is.numeric(value)) {
@@ -405,7 +540,10 @@ phs_input_range <- function(label, id = NULL, value = NULL, min, max,
       min = min,
       max = max,
       step = step,
+      rules = rules,
       help_text = help_text,
+      width = width,
+      visible_when = visible_when,
       input_type = "range"
     ),
     class = c("phs_input_range", "phs_input")

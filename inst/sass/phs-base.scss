@@ -104,11 +104,37 @@ $headings-color: $heading-color !default;
 $headings-font-weight: 600 !default;
 
 // Focus
-$focus-ring-width: 3px !default;
+//
+// Single source of truth for the focus ring.
+// Line, not shadow: a 2px solid outline sits on the element's border
+// edge with `outline-offset: 0` so neighbouring elements never clip the
+// ring. Browsers follow `border-radius` for outlines, so rounded corners
+// trace correctly without per-component fixes.
+$focus-ring-width: 2px !default;
 $focus-ring-opacity: 1 !default;
 $focus-ring-color: $focus-ring-color !default;
 $focus-ring-blur: 0 !default;
-$focus-ring-box-shadow: 0 0 0 $focus-ring-width $focus-ring-color !default;
+$focus-ring-box-shadow: none !default;
+
+@mixin phs-focus-ring {
+  outline: $focus-ring-width solid var(--phs-color-focus-ring, #{$focus-ring-color});
+  outline-offset: 0;
+  box-shadow: none;
+}
+
+// Menu items (dropdown rows, select options) use a background + text-colour
+// swap as their focus affordance instead of an outline ring. This matches
+// the hover state so keyboard navigation through a list feels identical to mouse hover, 
+// and avoids stacking an outline on top of a highlighted row.
+//
+// Contrast: surface-hover (purple-10) against white surface combined with
+// the primary text-colour change exceeds WCAG 2.4.13's 3:1 indicator-state
+// contrast requirement.
+@mixin phs-menu-item-focus {
+  outline: none;
+  background-color: var(--phs-color-surface-hover);
+  color: var(--phs-color-primary);
+}
 
 // Components
 $component-active-bg: $primary !default;
@@ -142,15 +168,15 @@ $btn-border-radius: $border-radius !default;
 $btn-border-radius-sm: $border-radius-sm !default;
 $btn-border-radius-lg: $border-radius-lg !default;
 $btn-box-shadow: none !default;
-$btn-focus-box-shadow: $focus-ring-box-shadow !default;
+$btn-focus-box-shadow: none !default;
 $btn-active-box-shadow: none !default;
 
 // Forms
 $input-bg: #ffffff !default;
 $input-border-color: $border-color !default;
 $input-border-radius: $border-radius !default;
-$input-focus-border-color: $primary !default;
-$input-focus-box-shadow: $focus-ring-box-shadow !default;
+$input-focus-border-color: $border-color !default;
+$input-focus-box-shadow: none !default;
 $input-color: $body-color !default;
 
 // Navbar
@@ -187,7 +213,7 @@ $dropdown-link-active-bg: $primary !default;
 $pagination-color: $link-color !default;
 $pagination-bg: #ffffff !default;
 $pagination-border-color: $border-color !default;
-$pagination-focus-box-shadow: $focus-ring-box-shadow !default;
+$pagination-focus-box-shadow: none !default;
 $pagination-hover-color: $link-hover-color !default;
 $pagination-hover-bg: $surface-color !default;
 $pagination-hover-border-color: $border-color !default;
@@ -311,8 +337,30 @@ body {
 
 // Focus indicators (WCAG 2.4.7 - focus visible)
 *:focus-visible {
-  outline: 3px solid var(--phs-color-focus-ring);
-  outline-offset: 1px;
+  @include phs-focus-ring;
+}
+
+// Bootstrap ships per-component `:focus-visible` rules (e.g.
+// `.btn:focus-visible { outline: 0; box-shadow: var(--bs-btn-focus-box-shadow) }`,
+// `.nav-link:focus-visible { box-shadow: 0 0 0 .25rem rgba(primary, .25) }`)
+// at class-level specificity (1,1). The universal `:focus-visible` rule
+// above is pseudo-only (0,1), so Bootstrap wins on specificity and the
+// affected elements get a Bootstrap-coloured box-shadow ring instead of
+// our magenta line. Re-apply the central mixin at matching specificity
+// so these elements stay in lockstep with everything else. Source order
+// (this rule lands after Bootstrap via bs_add_rules()) settles the tie.
+.btn:focus-visible,
+.btn-link:focus-visible,
+.btn-check:focus-visible + .btn,
+.nav-link:focus-visible,
+.nav-tabs > li > a:focus-visible,
+.nav-pills > li > a:focus-visible,
+:where(ul.nav.navbar-nav > li) > a:focus-visible,
+.page-link:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible {
+  @include phs-focus-ring;
 }
 
 // Reduced motion support (WCAG 2.3.3 - animation from interactions)

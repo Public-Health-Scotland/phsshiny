@@ -7,7 +7,7 @@
 get_input_default(descriptor)
 }
 \arguments{
-\item{descriptor}{A \code{phs_form_input} descriptor.}
+\item{descriptor}{A \code{phs_input} descriptor.}
 }
 \value{
 The type-appropriate default value.

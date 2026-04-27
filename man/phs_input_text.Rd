@@ -2,15 +2,17 @@
 % Please edit documentation in R/phs_inputs.R
 \name{phs_input_text}
 \alias{phs_input_text}
-\title{Core text input descriptor}
+\title{Text input}
 \usage{
 phs_input_text(
   label,
   id = NULL,
   value = "",
   placeholder = NULL,
+  rules = NULL,
   help_text = NULL,
-  width = NULL
+  width = NULL,
+  visible_when = NULL
 )
 }
 \arguments{
@@ -23,17 +25,20 @@ Auto-generated from \code{label} when \code{NULL}.}
 
 \item{placeholder}{Character or \code{NULL}. Placeholder text.}
 
+\item{rules}{List of validation rules or \code{NULL}. Default: \code{NULL}.}
+
 \item{help_text}{Character or \code{NULL}. Help text rendered below the
 label, linked via \code{aria-describedby}.}
 
-\item{width}{Character or \code{NULL}. CSS width override. Default:
-\code{NULL} (\code{100\%}).}
+\item{width}{Character or \code{NULL}. CSS width override (e.g.
+\code{"50\%"}). Default: \code{NULL} (\code{100\%}).}
+
+\item{visible_when}{Function or \code{NULL}. Conditional visibility.
+Receives the current form values and returns \code{TRUE}/\code{FALSE}.}
 }
 \value{
 A \code{phs_input_text} descriptor.
 }
 \description{
-Creates a single-line text input descriptor. The primitive wrapped by
-form and filter constructors that need a text field.
+Creates a single-line text input descriptor.
 }
-\keyword{internal}

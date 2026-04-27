@@ -128,10 +128,6 @@
     color: var(--phs-color-primary);
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--phs-color-focus-ring);
-    outline-offset: 2px;
-  }
 
   svg {
     width: 14px;
@@ -270,12 +266,6 @@
       font-size: 0.875rem;
       margin-left: map-get($phs-spacing-scale, 2); // 8px
       width: 300px;
-
-      &:focus {
-        outline: 2px solid var(--phs-color-focus-ring);
-        outline-offset: 2px;
-        border-color: var(--phs-color-primary);
-      }
     }
   }
 

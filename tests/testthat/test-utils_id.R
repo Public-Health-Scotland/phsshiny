@@ -175,3 +175,22 @@ test_that("validate_page_ids returns IDs invisibly on success", {
   expect_type(out, "character")
   expect_setequal(out, c("home", "summary"))
 })
+
+
+# ==============================================================================
+# generate_form_id
+# ==============================================================================
+
+test_that("generate_form_id converts label to snake_case", {
+  expect_equal(generate_form_id("Product Title"), "product_title")
+  expect_equal(generate_form_id("Contact Email Address"), "contact_email_address")
+})
+
+test_that("generate_form_id strips special characters", {
+  expect_equal(generate_form_id("What's your name?"), "whats_your_name")
+  expect_equal(generate_form_id("Field (optional)"), "field_optional")
+})
+
+test_that("generate_form_id collapses multiple spaces/underscores", {
+  expect_equal(generate_form_id("Too   many   spaces"), "too_many_spaces")
+})

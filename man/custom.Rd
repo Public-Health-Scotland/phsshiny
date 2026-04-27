@@ -21,7 +21,7 @@ receives the field value and all form values, and should return
 }
 \examples{
 \dontrun{
-phs_text_input("title", "Title", rules = list(
+phs_input_text("title", "Title", rules = list(
   custom(function(value, all_values) {
     if (nchar(value) > 0 && !grepl("^[A-Z]", value)) {
       "Must start with an uppercase letter"

@@ -122,10 +122,6 @@ body {
     color: var(--phs-color-primary);
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--phs-color-focus-ring);
-    outline-offset: 2px;
-  }
 }
 
 // Active nav item - DESKTOP style (underline indicator)
@@ -242,9 +238,14 @@ body {
   color: var(--phs-color-fg);
   transition: background-color 0.2s ease;
 
-  &:hover {
-    background-color: var(--phs-color-surface-hover);
-    color: var(--phs-color-primary);
+  // Hover, mouse-focus, and keyboard-focus all share the menu-item highlight
+  // so the visual treatment is identical regardless of input modality. The
+  // mixin suppresses the universal outline so the bg/text colour pair is
+  // the sole indicator (sufficient for WCAG 2.4.13).
+  &:hover,
+  &:focus,
+  &:focus-visible {
+    @include phs-menu-item-focus;
   }
 
   &.active,

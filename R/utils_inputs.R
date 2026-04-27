@@ -47,23 +47,57 @@ build_input_wrapper <- function(descriptor, ns, inner,
     described_extra
   )
 
-  classes <- c("phs-input-field", slot_classes)
+  # Detect an unconditional required rule (no `when` clause) so the label
+  # can flag the field with a visual + screen-reader-aware asterisk.
+  is_required <- FALSE
+  if (!is.null(descriptor$rules)) {
+    is_required <- any(vapply(descriptor$rules, function(r) {
+      identical(r$type, "required") && is.null(r$when)
+    }, logical(1)))
+  }
 
-  htmltools::tags$div(
+  # Client-side rule JSON is attached to the outer field div so
+  # phs-form.js can run blur-time validation locally.
+  data_rules <- if (!is.null(descriptor$rules)) {
+    rules_to_client_json(descriptor$rules)
+  } else {
+    NULL
+  }
+
+  # Both classes are co-applied: `phs-input-field` carries the consolidated
+  # SCSS styling (see inst/sass/components/_inputs.scss), `phs-form-field`
+  # is kept for phs-form-validation.js which toggles `--error` at runtime
+  # and targets character counters / tree-select integration by that class.
+  classes <- c("phs-input-field", "phs-form-field", slot_classes)
+
+  wrapper_attrs <- list(
     id = paste0(input_id, "-field"),
     class = paste(classes, collapse = " "),
-    `data-input-id` = descriptor$id,
+    `data-field-id` = descriptor$id,
+    `data-input-id` = descriptor$id
+  )
+  if (!is.null(data_rules)) {
+    wrapper_attrs[["data-rules"]] <- data_rules
+  }
 
+  field <- do.call(htmltools::tags$div, c(wrapper_attrs, list(
     htmltools::tags$label(
       `for` = input_id,
-      class = "phs-input-label",
-      descriptor$label
+      class = "phs-input-label phs-form-label",
+      descriptor$label,
+      if (is_required) {
+        htmltools::tags$span(
+          class = "phs-form-required",
+          `aria-hidden` = "true",
+          " *"
+        )
+      }
     ),
 
     if (has_help) {
       htmltools::tags$div(
         id = help_id,
-        class = "phs-input-help",
+        class = "phs-input-help phs-form-help",
         descriptor$help_text
       )
     },
@@ -72,9 +106,36 @@ build_input_wrapper <- function(descriptor, ns, inner,
 
     htmltools::tags$div(
       id = error_id,
-      class = "phs-input-error",
+      class = "phs-input-error phs-form-field-error",
       role = "alert"
     )
+  )))
+
+  wrap_conditional_visibility(field, descriptor, ns)
+}
+
+
+#' Wrap an input in a conditional-visibility container
+#'
+#' @description
+#' When \code{descriptor$visible_when} is a function, wraps the input in a
+#' div whose \code{display} is toggled by the form module's visibility
+#' observer. The container carries \code{data-field-id} so client-side code
+#' and server observers can locate it. If \code{visible_when} is
+#' \code{NULL}, the input is returned unchanged (no overhead).
+#'
+#' @param ui The input UI.
+#' @param descriptor The input descriptor.
+#' @param ns Namespace function.
+#' @keywords internal
+wrap_conditional_visibility <- function(ui, descriptor, ns) {
+  if (is.null(descriptor$visible_when)) return(ui)
+
+  htmltools::tags$div(
+    id = paste0(ns(descriptor$id), "-container"),
+    class = "phs-form-conditional",
+    `data-field-id` = descriptor$id,
+    ui
   )
 }
 
@@ -98,10 +159,22 @@ build_input_wrapper <- function(descriptor, ns, inner,
 #' @return The tag with \code{aria-describedby} set.
 #' @keywords internal
 attach_aria_describedby <- function(tag, described_by) {
-  if (!inherits(tag, "shiny.tag") && !inherits(tag, "shiny.tag.list")) {
+  if (is.null(described_by) || !nzchar(described_by)) return(tag)
+
+  # Tag lists have no attribs slot; apply the attribute to the first child
+  # tag (by convention the input control itself, with auxiliary nodes such
+  # as a char counter appearing after it).
+  if (inherits(tag, "shiny.tag.list") || (is.list(tag) && !inherits(tag, "shiny.tag"))) {
+    for (i in seq_along(tag)) {
+      if (inherits(tag[[i]], "shiny.tag") || inherits(tag[[i]], "shiny.tag.list")) {
+        tag[[i]] <- attach_aria_describedby(tag[[i]], described_by)
+        return(tag)
+      }
+    }
     return(tag)
   }
-  if (is.null(described_by) || !nzchar(described_by)) return(tag)
+
+  if (!inherits(tag, "shiny.tag")) return(tag)
 
   existing <- tag$attribs[["aria-describedby"]]
   if (!is.null(existing) && nzchar(existing)) {
@@ -114,7 +187,14 @@ attach_aria_describedby <- function(tag, described_by) {
 
 #' Resolve a character vector / named list of choices into (label, value) pairs
 #'
-#' @param choices Character vector, named list, or \code{NULL}.
+#' @description
+#' Flattens the "flat" shape of choices (atomic vector or named list of
+#' atomics) into parallel \code{labels} / \code{values} character vectors.
+#' Tree-shape (nested list) choices are not supported here - the caller
+#' should detect tree mode via \code{detect_select_mode()} and pass the
+#' nested list directly to \code{build_tree_html()}.
+#'
+#' @param choices Character vector, named list of atomics, or \code{NULL}.
 #' @return A list with \code{labels} and \code{values} character vectors.
 #' @keywords internal
 resolve_choices <- function(choices) {
@@ -123,10 +203,9 @@ resolve_choices <- function(choices) {
   }
 
   if (is.list(choices)) {
-    # Named list: name = label, element = value (or nested list — flattened
-    # to its element if scalar)
     values <- vapply(choices, function(x) {
-      if (is.list(x)) stop("Nested choices are not supported by core inputs",
+      if (is.list(x)) stop("Nested choices are not supported by resolve_choices; ",
+                           "use detect_select_mode() to branch on tree shape",
                            call. = FALSE)
       as.character(x)[[1L]]
     }, character(1))
@@ -135,7 +214,6 @@ resolve_choices <- function(choices) {
     return(list(labels = unname(labels), values = unname(values)))
   }
 
-  # Character vector: named or unnamed
   nms <- names(choices)
   if (is.null(nms)) {
     labels <- as.character(choices)
@@ -145,4 +223,277 @@ resolve_choices <- function(choices) {
     values <- as.character(choices)
   }
   list(labels = unname(labels), values = unname(values))
+}
+
+
+#' Detect the rendering mode of a \code{phs_input_select} choices object
+#'
+#' @description
+#' The unified select primitive supports three rendering modes, selected
+#' implicitly from the shape of \code{choices}:
+#' \itemize{
+#'   \item \strong{flat} — atomic vector (e.g. \code{c("A", "B")}) or named
+#'         atomic vector (\code{c(A = "a", B = "b")}). Rendered as a single
+#'         flat selectize dropdown.
+#'   \item \strong{grouped} — named list whose elements are atomic vectors
+#'         (e.g. \code{list(East = c("Fife", "Lothian"),
+#'         South = c("Ayrshire", "Borders"))}). Rendered as a selectize dropdown with
+#'         \code{<optgroup>} children.
+#'   \item \strong{tree} — nested list with at least one list-valued element
+#'         (e.g. \code{list(East = c("Fife", "Lothian"))}). Rendered
+#'         as the \code{.phs-tree-select} custom component.
+#' }
+#'
+#' \code{NULL} or empty choices resolve to \code{"flat"} (the empty dropdown).
+#'
+#' @param choices Character vector, list, or \code{NULL}.
+#' @return One of \code{"flat"}, \code{"grouped"}, or \code{"tree"}.
+#' @keywords internal
+detect_select_mode <- function(choices) {
+  if (is.null(choices) || length(choices) == 0L) return("flat")
+  if (!is.list(choices)) return("flat")
+  if (any(vapply(choices, is.list, logical(1)))) return("tree")
+  "grouped"
+}
+
+
+#' Count leaf options in a select-choices structure
+#'
+#' @description
+#' Recursively counts atomic (leaf) entries in a flat / grouped / tree
+#' choices object. Used by \code{build_tree_select_inner()} to decide
+#' whether the in-panel search input is worth showing.
+#'
+#' @param choices Character vector, named list of atomics, nested list,
+#'   or \code{NULL}.
+#' @return Integer count of leaves.
+#' @keywords internal
+count_tree_leaves <- function(choices) {
+  if (is.null(choices) || length(choices) == 0L) return(0L)
+  if (!is.list(choices)) return(length(choices))
+  sum(vapply(choices, function(v) {
+    if (is.list(v)) count_tree_leaves(v) else length(v)
+  }, integer(1)))
+}
+
+
+#' Build tree-select HTML for the \code{phs-tree-select} custom component
+#'
+#' @description
+#' Renders a nested list of choices as a hierarchical tree of
+#' \code{<li role="treeitem">} nodes, suitable for the
+#' \code{.phs-tree-select} custom component. Branch nodes (list-valued
+#' elements) render as collapsible groups with a checkbox for
+#' select-all-descendants; leaf nodes (atomic-valued elements) render as
+#' single checkable options.
+#'
+#' Shared by the unified \code{materialise.phs_input_select} (tree mode) and
+#' the legacy form \code{materialise.phs_input_select}. Kept as a pure HTML
+#' builder: no Shiny, no namespace injection.
+#'
+#' @param tree Nested list. List-valued elements are branches; atomic
+#'   elements are leaves. Names become display labels.
+#' @param input_id Fully-qualified input id (used for accessible ids /
+#'   associations, not for Shiny input registration).
+#' @param selected Character vector of pre-selected leaf values.
+#' @param depth Integer. Current depth level (0 for the top call).
+#' @param max_expand Integer. Maximum depth to auto-expand. Nodes at
+#'   greater depth render collapsed.
+#'
+#' @return An htmltools \code{tagList} of \code{<li>} tree nodes.
+#' @keywords internal
+build_tree_html <- function(tree, input_id, selected, depth = 0,
+                            max_expand = 1) {
+  tree_names <- names(tree)
+
+  items <- lapply(seq_along(tree), function(i) {
+    value <- tree[[i]]
+    label <- if (!is.null(tree_names) && nzchar(tree_names[i])) {
+      tree_names[i]
+    } else if (is.character(value)) {
+      value
+    } else {
+      paste0("Item ", i)
+    }
+
+    if (is.list(value) && length(value) > 0) {
+      is_expanded <- depth < max_expand
+      htmltools::tags$li(
+        class = "phs-tree-node phs-tree-branch",
+        role = "treeitem",
+        `aria-expanded` = tolower(is_expanded),
+        htmltools::tags$span(
+          class = "phs-tree-toggle",
+          bsicons::bs_icon("chevron-down")
+        ),
+        htmltools::tags$label(
+          class = "phs-tree-label",
+          htmltools::tags$input(
+            type = "checkbox",
+            class = "phs-tree-checkbox",
+            value = label
+          ),
+          label
+        ),
+        htmltools::tags$ul(
+          class = "phs-tree-children",
+          role = "group",
+          style = if (!is_expanded) "display: none;" else NULL,
+          build_tree_html(value, input_id, selected, depth + 1, max_expand)
+        )
+      )
+    } else {
+      leaf_value <- if (is.character(value)) value else label
+      is_checked <- leaf_value %in% selected
+      htmltools::tags$li(
+        class = "phs-tree-node phs-tree-leaf",
+        role = "treeitem",
+        htmltools::tags$label(
+          class = "phs-tree-label",
+          htmltools::tags$input(
+            type = "checkbox",
+            class = "phs-tree-checkbox",
+            value = leaf_value,
+            checked = if (is_checked) NA else NULL
+          ),
+          label
+        )
+      )
+    }
+  })
+
+  htmltools::tagList(items)
+}
+
+
+#' Build the inner \code{.phs-tree-select} component
+#'
+#' @description
+#' Constructs the branded select-with-tree control: a trigger \code{<button>}
+#' plus a hidden panel containing a \code{role="tree"} checkbox hierarchy.
+#' Shared by the primitive \code{materialise.phs_input_select} (tree mode) and
+#' the filter \code{materialise.phs_filter_select} so both render the same
+#' component; each caller wraps this inner tag in its own label/error stack.
+#'
+#' @param x A select descriptor carrying \code{id}, \code{label}, \code{choices},
+#'   \code{selected}, \code{multiple}, optional \code{all_option},
+#'   \code{placeholder}, \code{search}, \code{expand_level}, \code{max_select}.
+#'   Accepts both \code{phs_input_select} (tree mode) and
+#'   \code{phs_filter_select}. Missing tree-specific fields default to: no
+#'   search box, expand first level only, no selection limit.
+#' @param ns Namespace function.
+#' @param label_id Id of the external \code{<label>} element, wired to the
+#'   trigger button and tree via \code{aria-labelledby}.
+#'
+#' @return An htmltools \code{<div>} containing the full tree-select control.
+#' @keywords internal
+build_tree_select_inner <- function(x, ns, label_id) {
+  sentinel <- PHS_FILTER_ALL_SENTINEL
+  choices  <- x$choices %||% list()
+
+  # Normalise the choice shape into a uniform list-of-(leaf or sub-list) tree
+  # so build_tree_html can iterate without reasoning about shape.
+  #
+  # Three input shapes:
+  #   flat    -> atomic vector       e.g. c("A","B")
+  #   grouped -> list of atomics     e.g. list(N = c("L","B"), S = "A")
+  #   tree    -> nested list         e.g. list(N = list("L","B"))
+  #
+  # After normalisation each element is either a single-character leaf or a
+  # named list of children. build_tree_html's branch test (is.list(value))
+  # then suffices.
+  mode <- detect_select_mode(x$choices)
+
+  # Step 1: top-level vector -> named list of leaves.
+  if (!is.list(choices)) {
+    choices <- if (!is.null(names(choices))) {
+      as.list(choices)
+    } else {
+      stats::setNames(as.list(choices), as.character(choices))
+    }
+  }
+
+  # Step 2: grouped shape -> convert each atomic-vector branch into a
+  # named list of leaves. Without this, an atomic vector at depth 1 hits
+  # build_tree_html's leaf path with `value` of length > 1, which errors
+  # on `is_checked` / leaf-value resolution.
+  if (identical(mode, "grouped")) {
+    choices <- lapply(choices, function(v) {
+      if (is.list(v)) return(v)
+      vc  <- as.character(v)
+      nms <- names(v)
+      if (is.null(nms)) nms <- vc
+      nms[!nzchar(nms)] <- vc[!nzchar(nms)]
+      stats::setNames(as.list(unname(vc)), nms)
+    })
+  }
+
+  if (!is.null(x$all_option) && isTRUE(x$multiple)) {
+    choices <- c(stats::setNames(list(sentinel), x$all_option), choices)
+  }
+
+  selected_vals <- if (!is.null(x$selected)) as.character(x$selected) else character(0L)
+  max_expand    <- as.integer(x$expand_level %||% 1L)
+  tree_html     <- build_tree_html(choices, ns(x$id), selected_vals,
+                                   depth = 0L, max_expand = max_expand)
+
+  placeholder <- x$placeholder %||% "Select\u2026"
+
+  # Search box auto-suppression: short lists don't need a filter \u2014 the
+  # checklist is already scannable. The threshold (5 leaves) keeps the
+  # affordance for genuinely long lists (health boards, specialties)
+  # without cluttering small selects (e.g. a 4-item Product Type).
+  # An analyst passing `search = FALSE` always wins (forced-hide); the
+  # default `search = TRUE` becomes "show iff list is long enough".
+  show_search <- isTRUE(x$search) && count_tree_leaves(choices) > 5L
+
+  container_attrs <- list(
+    class              = "phs-tree-select",
+    id                 = ns(x$id),
+    `data-input-id`    = ns(x$id),
+    `data-placeholder` = placeholder
+  )
+  if (!isTRUE(x$multiple)) {
+    container_attrs[["data-max-select"]] <- "1"
+  } else if (!is.null(x$max_select)) {
+    container_attrs[["data-max-select"]] <- as.character(x$max_select)
+    if (isTRUE(x$max_select_counter)) {
+      container_attrs[["data-max-select-counter"]] <- "true"
+    }
+  }
+  if (!is.null(x$all_option) && isTRUE(x$multiple)) {
+    container_attrs[["data-has-all-option"]] <- "true"
+    container_attrs[["data-all-sentinel"]]   <- sentinel
+  }
+
+  do.call(htmltools::tags$div, c(container_attrs, list(
+    htmltools::tags$button(
+      class             = "phs-tree-select-trigger form-select",
+      type              = "button",
+      `aria-haspopup`   = "tree",
+      `aria-expanded`   = "false",
+      `aria-labelledby` = label_id,
+      htmltools::tags$span(class = "phs-tree-select-display", placeholder)
+    ),
+    htmltools::tags$div(
+      class        = "phs-tree-select-panel",
+      hidden       = NA,
+      `aria-label` = paste(x$label, "options"),
+      if (show_search) {
+        htmltools::tags$input(
+          type         = "text",
+          class        = "phs-tree-select-search form-control form-control-sm",
+          placeholder  = "Search\u2026",
+          `aria-label` = paste("Search", x$label)
+        )
+      },
+      htmltools::tags$div(
+        class                  = "phs-tree-select-tree",
+        role                   = "tree",
+        `aria-multiselectable` = if (isTRUE(x$multiple)) "true" else "false",
+        `aria-labelledby`      = label_id,
+        tree_html
+      )
+    )
+  )))
 }

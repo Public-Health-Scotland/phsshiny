@@ -225,11 +225,11 @@ test_that("phs_input_select: multiple defaults to FALSE", {
   expect_false(x$multiple)
 })
 
-test_that("phs_input_select: all_option rejected for single-select", {
-  expect_error(
-    phs_input_select("Region", choices = c("A", "B"), all_option = "All"),
-    "all_option"
-  )
+test_that("phs_input_select: all_option silently ignored on single-select", {
+  # Filter subclasses pass all_option through unconditionally; the primitive
+  # accepts the argument but only acts on it when multiple = TRUE.
+  x <- phs_input_select("Region", choices = c("A", "B"), all_option = "All")
+  expect_null(x$all_option)
 })
 
 test_that("phs_input_select: all_option accepted for multi-select", {
@@ -243,6 +243,85 @@ test_that("phs_input_select: materialise includes phs-input-field--select class"
   result <- materialise(x, ns = shiny::NS(NULL))
   html <- as.character(result$ui)
   expect_match(html, "phs-input-field--select")
+})
+
+
+# ==============================================================================
+# phs_input_select: implicit mode detection (flat / grouped / tree)
+# ==============================================================================
+
+test_that("detect_select_mode: flat for atomic vector", {
+  expect_equal(phsshiny:::detect_select_mode(c("A", "B")), "flat")
+  expect_equal(phsshiny:::detect_select_mode(c(A = "a", B = "b")), "flat")
+})
+
+test_that("detect_select_mode: flat for NULL and empty", {
+  expect_equal(phsshiny:::detect_select_mode(NULL), "flat")
+  expect_equal(phsshiny:::detect_select_mode(list()), "flat")
+  expect_equal(phsshiny:::detect_select_mode(character(0)), "flat")
+})
+
+test_that("detect_select_mode: grouped for named list of atomics", {
+  groups <- list(North = c("Lothian", "Borders"), South = c("Ayrshire"))
+  expect_equal(phsshiny:::detect_select_mode(groups), "grouped")
+})
+
+test_that("detect_select_mode: tree when any element is a list", {
+  tree <- list(North = list("Lothian", "Borders"))
+  expect_equal(phsshiny:::detect_select_mode(tree), "tree")
+
+  # Mixed shape still counts as tree (any list element triggers it)
+  mixed <- list(North = list("Lothian"), South = c("Ayrshire"))
+  expect_equal(phsshiny:::detect_select_mode(mixed), "tree")
+})
+
+test_that("phs_input_select: grouped choices render as tree-select with branch labels", {
+  groups <- list(North = c("Lothian", "Borders"), South = c("Ayrshire"))
+  x <- phs_input_select("Region", choices = groups)
+  html <- as.character(materialise(x, ns = shiny::NS(NULL))$ui)
+  # Every shape renders through the unified tree-select component; grouped
+  # becomes one-level branches inside the checklist.
+  expect_match(html, "phs-input-field--select")
+  expect_match(html, "phs-tree-select")
+  expect_match(html, "North")
+  expect_match(html, "South")
+})
+
+test_that("phs_input_select: tree choices render .phs-tree-select container", {
+  tree <- list(
+    "Mental Health" = list("Anxiety", "Depression"),
+    "Physical" = list("Chronic Disease")
+  )
+  x <- phs_input_select("Condition", choices = tree, multiple = TRUE)
+  html <- as.character(materialise(x, ns = shiny::NS(NULL))$ui)
+  expect_match(html, "phs-tree-select")
+  expect_match(html, "phs-input-field--tree")
+  expect_match(html, "Anxiety")
+  expect_match(html, "role=\"tree\"")
+})
+
+test_that("phs_input_select: tree mode uses aria-labelledby on trigger", {
+  tree <- list(Group = list("A", "B"))
+  x <- phs_input_select("Choose", id = "cat", choices = tree, multiple = TRUE)
+  html <- as.character(materialise(x, ns = shiny::NS(NULL))$ui)
+  expect_match(html, "aria-labelledby=\"cat-label\"")
+})
+
+test_that("phs_input_select: tree mode with all_option prepends sentinel leaf", {
+  tree <- list(Group = list("A", "B"))
+  x <- phs_input_select("Choose", choices = tree,
+                        multiple = TRUE, all_option = "All items")
+  html <- as.character(materialise(x, ns = shiny::NS(NULL))$ui)
+  expect_match(html, "All items")
+  expect_match(html, "data-has-all-option=\"true\"")
+})
+
+test_that("phs_input_select: grouped mode with all_option injects sentinel", {
+  groups <- list(North = c("Lothian"), South = c("Ayrshire"))
+  x <- phs_input_select("Region", choices = groups,
+                        multiple = TRUE, all_option = "All regions")
+  html <- as.character(materialise(x, ns = shiny::NS(NULL))$ui)
+  expect_match(html, "All regions")
 })
 
 
@@ -414,4 +493,60 @@ test_that("build_input_wrapper: no help div when help_text is NULL", {
   w <- build_input_wrapper(x, shiny::NS(NULL), inner)
   html <- as.character(w)
   expect_false(grepl("phs-input-help", html))
+})
+
+
+# ==============================================================================
+# phs_composite_input
+# ==============================================================================
+
+test_that("phs_composite_input creates correct S3 class", {
+  input <- phs_composite_input("Address",
+    phs_input_text("Line 1"),
+    phs_input_text("Line 2")
+  )
+  expect_s3_class(input, "phs_composite_input")
+  expect_s3_class(input, "phs_input")
+})
+
+test_that("phs_composite_input auto-generates id", {
+  input <- phs_composite_input("Postal Address",
+    phs_input_text("Line 1")
+  )
+  expect_equal(input$id, "postal_address")
+})
+
+test_that("phs_composite_input stores layout options", {
+  input <- phs_composite_input("Address",
+    phs_input_text("L1"),
+    phs_input_text("L2"),
+    layout = "columns",
+    columns = 2
+  )
+  expect_equal(input$layout, "columns")
+  expect_equal(input$columns, 2)
+  expect_length(input$children, 2)
+})
+
+
+# ==============================================================================
+# visible_when parameter
+# ==============================================================================
+
+test_that("visible_when accepts NULL (default)", {
+  input <- phs_input_text("X")
+  expect_null(input$visible_when)
+})
+
+test_that("visible_when accepts a function", {
+  vw <- function(all_values) all_values$type == "other"
+  input <- phs_input_text("X", visible_when = vw)
+  expect_identical(input$visible_when, vw)
+})
+
+test_that("visible_when rejects non-function", {
+  expect_error(
+    phs_input_text("X", visible_when = "bad"),
+    "visible_when"
+  )
 })

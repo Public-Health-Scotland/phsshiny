@@ -47,6 +47,10 @@ first choice for single-select.}
 \item{all_option}{Character or \code{NULL}. Label for an "All" item added
 at the top of the choices list. Selecting it means no filter is applied.
 Mutually exclusive with all other options. Default: \code{"All"}.}
+
+\item{optional}{Logical. Whether the filter is hidden until the user adds
+it via the panel's "Edit filters" affordance. Default: \code{FALSE}
+(always visible).}
 }
 \value{
 A \code{phs_filter_select} descriptor.

@@ -378,6 +378,10 @@ phs_section <- function(title, ..., description = NULL,
 #'     \item \code{NULL}: Disable all filters for this KPI
 #'   }
 #'   Only applicable for data-driven KPIs.
+#' @param controls Optional \code{\link{phs_control_panel}()} descriptor that
+#'   scopes a control panel to this KPI alone. Defaults to \code{NULL} (the
+#'   KPI inherits page- and app-level controls per the \code{controls}
+#'   argument).
 #'
 #' @return An object of class \code{c("phs_kpi", "phs_content")}.
 #'
@@ -570,6 +574,10 @@ phs_kpi <- function(title, value = NULL, subtitle = NULL, trend = NULL,
 #'     \item \code{c("filter1", "filter2")}: Apply only specified filters
 #'     \item \code{NULL}: Disable all filters for this table
 #'   }
+#' @param controls Optional \code{\link{phs_control_panel}()} descriptor that
+#'   scopes a control panel to this table alone. Defaults to \code{NULL} (the
+#'   table inherits page- and app-level controls per the \code{controls}
+#'   argument).
 #'
 #' @return An object of class \code{c("phs_table", "phs_content")}.
 #'
@@ -693,6 +701,10 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #'   Only applicable when \code{data} is provided. Filter application occurs
 #'   before the \code{render_func} is called, so the render function receives
 #'   pre-filtered data.
+#' @param controls Optional \code{\link{phs_control_panel}()} descriptor that
+#'   scopes a control panel to this chart alone. Defaults to \code{NULL} (the
+#'   chart inherits page- and app-level controls per the \code{controls}
+#'   argument).
 #'
 #' @return An object of class \code{c("phs_chart", "phs_content")}.
 #'

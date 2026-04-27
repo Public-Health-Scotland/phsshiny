@@ -267,11 +267,8 @@
       checkedLeaves[i].checked = false;
     }
 
-    // Re-sync all branch indeterminate / checked states
-    var branches = container.querySelectorAll(".phs-tree-branch");
-    branches.forEach(function (branch) {
-      updateParentState(branch);
-    });
+    // Re-sync all branch indeterminate / checked states from the leaves up.
+    initParentStates(container);
   }
 
   /**

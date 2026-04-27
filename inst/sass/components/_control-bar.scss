@@ -110,11 +110,7 @@ $phs-ctrl-height: 2.375rem;
     color: darken($phs-purple, 10%);
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--phs-color-focus-ring, #{$phs-magenta});
-    outline-offset: 2px;
-    border-radius: 3px;
-  }
+  // Focus styling comes from the universal `*:focus-visible` rule.
 
   // Left cluster: label + active-count badge
   .phs-control-toggle-label {
@@ -428,17 +424,7 @@ $phs-ctrl-height: 2.375rem;
     background-color: var(--phs-color-surface, #ffffff);
     font-size: $phs-font-size-base;
     border-radius: 3px;
-
-    // Use outline rather than box-shadow: outline is never clipped by
-    // overflow:hidden on parent containers (e.g. .phs-range-controls).
-    // :focus-visible limits the ring to keyboard navigation — mouse clicks
-    // do not trigger it, preventing spurious outlines on click-to-open.
-    &:focus-visible {
-      border-color: var(--phs-color-primary, #{$phs-purple});
-      box-shadow: none;
-      outline: 2px solid var(--phs-color-primary, #{$phs-purple});
-      outline-offset: 2px;
-    }
+    // Focus ring delivered by the universal `*:focus-visible` rule.
   }
 
   // Tree-select trigger inherits form-select appearance; match the ctrl-height.
@@ -448,20 +434,19 @@ $phs-ctrl-height: 2.375rem;
     border-radius: 3px;
     border-color: var(--phs-color-border, #{$grey-medium});
     background-color: var(--phs-color-surface, #ffffff);
-
-    // :focus-visible only — tree-select moves focus inside panel on open,
-    // so the trigger itself only needs a ring for keyboard-only navigation.
-    &:focus-visible {
-      border-color: var(--phs-color-primary, #{$phs-purple});
-      box-shadow: none;
-      outline: 2px solid var(--phs-color-primary, #{$phs-purple});
-      outline-offset: 2px;
-    }
+    // Focus ring delivered by the universal `*:focus-visible` rule.
   }
 
-  // Date range input: style the input-group-text separator and border to match
-  // the panel's colour tokens (Shiny's default uses Bootstrap's link-blue).
+  // Date range input — visual parity with .phs-range-controls (numeric
+  // range). Without intervention each .form-control inside .input-daterange
+  // would receive its own outline ring via the universal :focus-visible
+  // rule, producing the "split" focus the user reported (one half ringed,
+  // the other not). Instead we draw ONE ring on the wrapper via
+  // :focus-within, and suppress the per-input ring so the two date fields
+  // and the separator read as a single connected control.
   .input-daterange {
+    border-radius: 3px;
+
     .input-group-text {
       height: $phs-ctrl-height;
       background-color: var(--phs-color-surface-variant, #{$grey-light});
@@ -472,10 +457,17 @@ $phs-ctrl-height: 2.375rem;
 
     input.form-control {
       border-color: var(--phs-color-border, #{$grey-medium});
+
+      // Suppress per-input ring — the wrapper handles focus visibility.
+      // :focus-visible has the same specificity as the universal rule,
+      // and source order (this rule comes later in the cascade) wins.
+      &:focus-visible {
+        outline: none;
+      }
     }
 
-    &:focus-within .input-group-text {
-      border-color: var(--phs-color-primary, #{$phs-purple});
+    &:focus-within {
+      @include phs-focus-ring;
     }
   }
 
@@ -516,100 +508,18 @@ $phs-ctrl-height: 2.375rem;
       background-color: transparent;
     }
 
-    &:focus-visible {
-      outline: 2px solid var(--phs-color-focus-ring, #{$phs-magenta});
-      outline-offset: 2px;
-    }
+    // Focus styling comes from the universal `*:focus-visible` rule.
   }
 
-  // ── Selectize ──────────────────────────────────────────────────────────────
-  // Height is locked to one row; the "+N more" badge (injected by JS) shows
-  // the overflow count. The dropdown (closeAfterSelect = FALSE) stays open so
-  // users can see and toggle all items without the panel growing.
-  .selectize-input {
-    height: $phs-ctrl-height;
-    max-height: $phs-ctrl-height;
-    overflow: hidden;
-    white-space: nowrap;
-    display: flex !important;
-    align-items: center;
-    flex-wrap: nowrap;
-    gap: 2px;
-    border-color: var(--phs-color-border, #{$grey-medium});
-    background-color: var(--phs-color-surface, #ffffff);
-    font-size: $phs-font-size-base;
-    border-radius: 3px;
-    padding: 0 0.5rem;
-    box-sizing: border-box;
-
-    &.focus {
-      border-color: var(--phs-color-primary, #{$phs-purple});
-      box-shadow: 0 0 0 0.2rem rgba($phs-purple, 0.25);
-    }
-
-    // Selected-item tags
-    .item {
-      background-color: $phs-purple-10;
-      color: var(--phs-color-primary, #{$phs-purple});
-      border: 1px solid $phs-purple-30;
-      border-radius: 2px;
-      font-size: 1rem;
-      white-space: nowrap;
-      flex-shrink: 0;
-      padding: 0 4px;
-      line-height: 1.6;
-
-      // Hide overflow items — JS badge shows count
-      &.phs-selectize-hidden {
-        display: none !important;
-      }
-
-      // Remove button (from remove_button plugin)
-      .remove {
-        color: var(--phs-color-primary, #{$phs-purple});
-        opacity: 0.7;
-        margin-left: 2px;
-
-        &:hover {
-          opacity: 1;
-          color: var(--phs-color-danger, #{$phs-rust});
-        }
-      }
-    }
-
-    // "+N more" count badge injected by JS
-    .phs-selectize-count {
-      font-size: 1rem;
-      color: var(--phs-color-primary, #{$phs-purple});
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-
-    // Placeholder and free text input field
-    input[type="text"] {
-      min-width: 40px;
-      height: auto;
-      border: none;
-      background: transparent;
-      font-size: $phs-font-size-base;
-    }
-  }
-
-  // Remove the default caret so it doesn't conflict with our layout
-  .selectize-input.dropdown-active::before {
-    display: none;
-  }
-
-  .selectize-dropdown {
-    border: 1px solid var(--phs-color-border, #{$grey-medium});
-    border-radius: 3px;
-    font-size: $phs-font-size-base;
-    z-index: 1050 !important;
-  }
+  // Selectize is no longer emitted by phs_filter_select — every filter
+  // select now renders through the unified .phs-tree-select checklist
+  // component, so the selectize-specific layout rules that used to live
+  // here (height clamp, "+N more" badge, focus ring on .input-active,
+  // etc.) have been removed. Tree-select styling is in _inputs.scss.
 
   // Enforce 1rem minimum for Bootstrap utility classes that default smaller.
-  // Bootstrap's btn-sm uses ~0.875rem; datepicker and selectize counts can also
-  // fall below the 1rem minimum required by PHS accessibility standards.
+  // Bootstrap's btn-sm uses ~0.875rem and would otherwise fall below the
+  // 1rem minimum required by PHS accessibility standards.
   .btn-sm {
     font-size: 1rem;
   }
@@ -631,7 +541,7 @@ $phs-ctrl-height: 2.375rem;
 
   // Connected input-group pattern: border wraps both fields and the separator,
   // matching the visual appearance of Shiny's dateRangeInput.
-  // overflow:hidden is intentionally absent — it clips the :focus-within outline.
+  // overflow:hidden is intentionally absent — it would clip the focus ring.
   // Corner rounding is applied to the first and last child inputs instead.
   .phs-range-controls {
     display: flex;
@@ -640,9 +550,7 @@ $phs-ctrl-height: 2.375rem;
     border-radius: 3px;
 
     &:focus-within {
-      border-color: var(--phs-color-primary, #{$phs-purple});
-      outline: 2px solid var(--phs-color-primary, #{$phs-purple});
-      outline-offset: 2px;
+      @include phs-focus-ring;
     }
 
     .shiny-input-container {
@@ -793,9 +701,9 @@ $phs-ctrl-height: 2.375rem;
         color: var(--phs-color-primary, #{$phs-purple});
       }
 
+      // Focus ring delivered by the universal `*:focus-visible` rule.
+      // Lift z-index so the ring renders above the adjoining segmented buttons.
       &:focus-visible {
-        outline: 2px solid var(--phs-color-focus-ring, #{$phs-magenta});
-        outline-offset: 2px;
         z-index: 1;
       }
     }
@@ -863,7 +771,6 @@ $phs-ctrl-height: 2.375rem;
 
       .phs-filter-edit-item {
         border-color: var(--phs-color-danger, #{$phs-rust});
-        color: var(--phs-color-danger, #{$phs-rust});
 
         &:hover {
           background-color: var(--phs-color-danger, #{$phs-rust});

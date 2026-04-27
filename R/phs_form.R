@@ -39,7 +39,7 @@ NULL
 #' \code{phs_section()} or \code{phs_page()}.
 #'
 #' @param id Character. Unique form identifier.
-#' @param ... Form children: \code{phs_form_input} descriptors,
+#' @param ... Form children: \code{phs_input} descriptors,
 #'   \code{phs_form_section()}, \code{phs_form_step()}, or
 #'   \code{phs_form_actions()}.
 #' @param on_submit Function or \code{phs_action} descriptor. Submission
@@ -66,11 +66,11 @@ NULL
 #' # Simple form with callback submission
 #' phs_form(
 #'   id = "register",
-#'   phs_text_input("Product Title",
+#'   phs_input_text("Product Title",
 #'     rules = list(required(), max_length(200))),
-#'   phs_select_input("Product Type",
+#'   phs_input_select("Product Type",
 #'     choices = c("Dashboard", "Report", "API")),
-#'   phs_textarea_input("Description",
+#'   phs_input_textarea("Description",
 #'     rules = list(required(), max_length(500))),
 #'   phs_form_actions(submit = "Register"),
 #'   on_submit = function(values, action) {
@@ -81,7 +81,7 @@ NULL
 #' # Dynamic field value (function called on form load)
 #' phs_form(
 #'   id = "edit",
-#'   phs_text_input("Title",
+#'   phs_input_text("Title",
 #'     value = function(session) get_product_title(session)),
 #'   on_submit = function(values, action) { ... }
 #' )
@@ -90,12 +90,12 @@ NULL
 #' phs_form(
 #'   id = "register",
 #'   phs_form_step("Type",
-#'     phs_select_input("Product Type",
+#'     phs_input_select("Product Type",
 #'       choices = c("Dashboard", "Report"))
 #'   ),
 #'   phs_form_step("Details",
-#'     phs_text_input("Title", rules = list(required())),
-#'     phs_textarea_input("Description")
+#'     phs_input_text("Title", rules = list(required())),
+#'     phs_input_textarea("Description")
 #'   ),
 #'   on_submit = function(values, action) { ... }
 #' )
@@ -138,7 +138,7 @@ phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
   check_children(
     children,
     caller        = "phs_form",
-    valid_classes = c("phs_form_input", "phs_form_section",
+    valid_classes = c("phs_input", "phs_form_section",
                       "phs_form_step", "phs_form_actions"),
     known_params  = c("id", "on_submit", "validation", "auto_save",
                       "title", "description", "success_title", "success_message")
@@ -186,8 +186,8 @@ phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
 #' @examples
 #' \dontrun{
 #' phs_form_section("Contact details",
-#'   phs_text_input("email", "Email", rules = list(required(), email())),
-#'   phs_text_input("phone", "Phone"),
+#'   phs_input_text("email", "Email", rules = list(required(), email())),
+#'   phs_input_text("phone", "Phone"),
 #'   description = "Who should we contact about this?"
 #' )
 #' }
@@ -201,7 +201,7 @@ phs_form_section <- function(title, ..., description = NULL) {
   check_children(
     children,
     caller        = "phs_form_section",
-    valid_classes = "phs_form_input",
+    valid_classes = "phs_input",
     known_params  = c("title", "description")
   )
 
@@ -244,7 +244,7 @@ phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
   check_children(
     children,
     caller        = "phs_form_step",
-    valid_classes = "phs_form_input",
+    valid_classes = "phs_input",
     known_params  = c("title", "description", "icon")
   )
 
@@ -383,5 +383,82 @@ phs_action <- function(api_call = NULL, on_success = NULL,
       navigate = navigate
     ),
     class = c("phs_action", "phs_descriptor")
+  )
+}
+
+
+# ==============================================================================
+# phs_composite_input
+# ==============================================================================
+
+#' Composite Input
+#'
+#' @description
+#' A grouped descriptor that renders multiple input sub-fields as a single
+#' visual unit (a labelled fieldset). Values are collected as a named list
+#' keyed by the composite id. Children must be core input descriptors
+#' (\code{phs_input_*}).
+#'
+#' @param label Character. Group label displayed above the sub-fields.
+#' @param ... \code{phs_input_*} descriptors for the sub-fields.
+#' @param id Character or \code{NULL}. Composite id. Auto-generated from
+#'   \code{label} when \code{NULL}.
+#' @param layout Character. Sub-field layout: \code{"flow"} (vertical stack)
+#'   or \code{"columns"} (side-by-side). Default: \code{"columns"}.
+#' @param columns Integer (1-4). Number of columns when \code{layout =
+#'   "columns"}. Default: \code{2L}.
+#' @param rules List of validation rules or \code{NULL}. Composite-level
+#'   (cross-field) validation.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
+#'
+#' @return A \code{phs_composite_input} descriptor.
+#'
+#' @examples
+#' \dontrun{
+#' phs_composite_input("Refresh schedule",
+#'   phs_input_select("Frequency",
+#'     choices = c("Daily", "Weekly", "Monthly")),
+#'   phs_input_select("Day",
+#'     choices = c("Monday", "Tuesday", "Wednesday")),
+#'   phs_input_text("Time", placeholder = "HH:MM"),
+#'   layout = "columns", columns = 3
+#' )
+#' }
+#'
+#' @export
+phs_composite_input <- function(label, ..., id = NULL, layout = "columns",
+                                columns = 2L, rules = NULL,
+                                visible_when = NULL) {
+  validate_string(label, "label")
+  if (is.null(id)) id <- generate_form_id(label)
+  validate_string(id, "id")
+  validate_choice(layout, "layout", choices = c("flow", "columns"))
+  validate_numeric(columns, "columns", min = 1, max = 4)
+  validate_rules(rules)
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
+
+  children <- list(...)
+  for (i in seq_along(children)) {
+    if (!inherits(children[[i]], "phs_input")) {
+      stop(
+        sprintf("All children of phs_composite_input must be phs_input descriptors, but child %d is '%s'",
+                i, paste(class(children[[i]]), collapse = "/")),
+        call. = FALSE
+      )
+    }
+  }
+
+  structure(
+    list(
+      id = id,
+      label = label,
+      children = children,
+      layout = layout,
+      columns = as.integer(columns),
+      rules = rules,
+      visible_when = visible_when,
+      input_type = "composite"
+    ),
+    class = c("phs_composite_input", "phs_input")
   )
 }

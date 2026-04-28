@@ -1,0 +1,98 @@
+name: 🐞 Bug
+description: Create a report about something not working as you would expect
+title: "Bug - "
+labels: ["Bug"]
+type: "Bug"
+body:
+- type: markdown
+  attributes:
+    value: |
+      Thanks for taking the time to fill out this bug report and helping to make this project better!
+- type: checkboxes
+  attributes:
+    label: Has an issue already been raised for this bug?
+    description: Please search to see if an issue already exists for the bug you encountered.
+    options:
+    - label: I have searched the existing issues and found no issues related to this bug
+      required: true
+- type: textarea
+  attributes:
+    label: What happened?
+    description: A clear and concise description of the bug/unexpected behaviour
+    placeholder: |
+      **Expected behaviour:**
+      
+      **Actual behaviour:**
+      
+  validations:
+    required: true
+- type: textarea
+  attributes:
+    label: Minimal reproducible example
+    description: Minimal code or steps to reproduce the behaviour.
+    placeholder: |
+      ```r
+      # Minimal code to reproduce the issue
+      library(phsshiny)
+
+      # Your code here
+      ```
+      
+      1. In this environment...
+      1. With this config...
+      1. Run '...'
+      1. See error...
+  validations:
+    required: false
+- type: textarea
+  attributes:
+    label: Technical details
+    description: |
+      examples:
+        - System/device: [Posit Workbench RStudio, Desktop RStudio, Posit Connect Cloud]
+        - Package version: [0.1.0]
+        - R version: [4.3.1]
+    value: |
+        - System/device: 
+        - Package version: 
+        - R version: 
+    render: markdown
+  validations:
+    required: false
+- type: dropdown
+  attributes:
+    label: What browsers are you seeing the problem on?
+    multiple: true
+    options:
+      - Chrome
+      - Edge (Microsoft)
+      - Firefox
+      - Safari
+      - Other
+- type: textarea
+  attributes:
+    label: Relevant errors or log output
+    description: Please copy and paste any relevant errors or log output. This will be automatically formatted into code, so no need for backticks.
+    render: shell
+- type: upload
+  attributes:
+    label: Upload screenshots
+    description: If applicable, add screenshots to help explain your problem.
+  validations:
+    required: false
+- type: textarea
+  attributes:
+    label: Anything else?
+    description: |
+      Links? References? Anything that will give us more context about the issue you are encountering.
+  validations:
+    required: false
+- type: checkboxes
+  attributes:
+    label: Confirmation
+    description: Some final details about this issue
+    options:
+      - label: I've checked the documentation and README
+        required: true
+      - label: This bug affects accessibility or security
+      - label: I'm willing to test or code review the changes

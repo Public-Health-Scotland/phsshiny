@@ -124,14 +124,14 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
   )
   page_ns <- shiny::NS(page_id)
 
-  # ── Resolve the effective control panel descriptor ──────────────────────────
+  # -- Resolve the effective control panel descriptor --------------------------
   # `x$controls` may be:
-  #   NULL     → smart default: render an implicit panel iff the app declares
+  #   NULL     -> smart default: render an implicit panel iff the app declares
   #              global_controls, so global filters always have UI to manage.
-  #   FALSE    → opt out: never render a panel on this page. Warn if global
+  #   FALSE    -> opt out: never render a panel on this page. Warn if global
   #              filters exist, because hidden filters still mutate the data
   #              consumed by components on this page.
-  #   phs_control_panel(...) → use as-is.
+  #   phs_control_panel(...) -> use as-is.
   globals_declared <- !is.null(context$global_controls) &&
     length(context$global_controls) > 0
 
@@ -326,7 +326,7 @@ materialise.phs_topic <- function(x, ns = shiny::NS(NULL),
 }
 
 # ==============================================================================
-# materialise.phs_control_panel — always-visible inputs + action buttons
+# materialise.phs_control_panel - always-visible inputs + action buttons
 # ==============================================================================
 
 #' @rdname materialise
@@ -394,7 +394,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   # Panel aria-label: the panel always holds controls (filters + switches).
   panel_label <- "Page controls"
 
-  # ── Helper to wrap a filter item with a clear button ────────────────────────
+  # -- Helper to wrap a filter item with a clear button ------------------------
   wrap_filter_item <- function(f, ui) {
     if (inherits(f, "phs_switch")) return(ui)
     clear_btn <- htmltools::tags$button(
@@ -414,7 +414,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  # ── Build input item tags (with optional wrappers) ───────────────────────────
+  # -- Build input item tags (with optional wrappers) ---------------------------
   # For global items: no optional wrapper (they use a different visibility path)
   global_input_items <- lapply(seq_along(global_items), function(i) {
     f  <- global_items[[i]]
@@ -439,10 +439,10 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   })
 
   # Global filters always appear first, followed by page-level filters.
-  # No group labels in the panel — filters render as a flat inline list.
+  # No group labels in the panel - filters render as a flat inline list.
   input_items <- c(global_input_items, page_input_items)
 
-  # ── Actions: Apply (batch) + Edit filters (optional) + Reset ────────────────
+  # -- Actions: Apply (batch) + Edit filters (optional) + Reset ----------------
   has_filters <- length(filter_items) > 0
 
   # Build grouped optional filter rows for the edit-filters dropdown
@@ -504,7 +504,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         `data-bs-toggle`     = "dropdown",
         `data-bs-auto-close` = "outside",
         `aria-expanded`      = "false",
-        `aria-label`         = "Edit filters — choose which filters to show",
+        `aria-label`         = "Edit filters \u2014 choose which filters to show",
         bsicons::bs_icon("sliders"), " Edit filters"
       ),
       htmltools::tags$ul(
@@ -563,7 +563,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     NULL
   }
 
-  # ── Full UI ──────────────────────────────────────────────────────────────────
+  # -- Full UI ------------------------------------------------------------------
   body_id            <- ns("control_body")
   has_multiple_items <- length(all_items) > 1
 
@@ -640,7 +640,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     phs_control_panel_dependency()
   )
 
-  # ── Server ───────────────────────────────────────────────────────────────────
+  # -- Server -------------------------------------------------------------------
   server <- function(input, output, session) {
     # Universal reactive state owned by the panel server. added_rv tracks
     # which optional filters have been added via the edit-filters menu;
@@ -663,7 +663,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     # authoritative source (staged_rv in batch mode; global_filter_rv otherwise).
     for (srv in item_servers) srv(input, output, session)
 
-    # ── Mode-specific session$userData wiring ─────────────────────────────────
+    # -- Mode-specific session$userData wiring ---------------------------------
     # Batch mode delegates everything that touches staged values, the Apply
     # observer, and the unsaved indicator to filter_batch_manager. In instant
     # mode there's no staging; the panel server only needs to gate optional
@@ -713,7 +713,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
       NULL
     }
 
-    # ── Global filter handling: nav-gated writes + restore on nav ──────────────
+    # -- Global filter handling: nav-gated writes + restore on nav --------------
     # Each page has its own namespaced copies of the global filter inputs.
     # Instant mode:  the ACTIVE page writes to global_filter_rv on each input change.
     # Batch mode:    writes to global_filter_rv are deferred to Apply (same as page
@@ -787,7 +787,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         vapply(page_filter_items, `[[`, character(1), "id")
     }
 
-    # ── Reset all filters ──────────────────────────────────────────────────────
+    # -- Reset all filters ------------------------------------------------------
     if (has_filters) {
       shiny::observeEvent(input[["do_reset"]], {
         for (f in filter_items) {
@@ -859,7 +859,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
       }, ignoreNULL = TRUE, ignoreInit = TRUE)
     }
 
-    # ── Optional filter: toggle via "Edit filters" panel ──────────────────────
+    # -- Optional filter: toggle via "Edit filters" panel ----------------------
     optional_page_ids <- vapply(optional_page_items, `[[`, character(1), "id")
     shiny::observeEvent(input[["edit_filter"]], {
       evt    <- input[["edit_filter"]]
@@ -885,7 +885,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
       }
     }, ignoreNULL = TRUE, ignoreInit = TRUE)
 
-    # ── ARIA live announcer ────────────────────────────────────────────────────
+    # -- ARIA live announcer ----------------------------------------------------
     shiny::observe({
       parts <- character(0)
       for (f in filter_items) {

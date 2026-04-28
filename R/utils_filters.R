@@ -353,7 +353,7 @@ apply_page_filters <- function(df, session, filters = NULL, page_id = NULL) {
       error = function(e) {
         warning(
           sprintf(
-            "Filter '%s' not applied to component — column '%s' not in dataset: %s",
+            "Filter '%s' not applied to component \u2014 column '%s' not in dataset: %s",
             filter_spec$id,
             filter_spec$column %||% "(unknown)",
             e$message
@@ -523,7 +523,7 @@ get_active_filters <- function(session, page_id = NULL) {
 #'
 #' @description
 #' Returns the \code{session$userData} keys for all active filters in scope
-#' order: global → page → section. Used by filter bars to collect parent-scope
+#' order: global -> page -> section. Used by filter bars to collect parent-scope
 #' context when building modal header summaries.
 #'
 #' @param session Shiny session object.
@@ -602,7 +602,7 @@ apply_component_filters <- function(df, session, component_id) {
       error = function(e) {
         warning(
           sprintf(
-            "Component filter '%s' not applied — column '%s' not found: %s",
+            "Component filter '%s' not applied \u2014 column '%s' not found: %s",
             filter_spec$id %||% key,
             filter_spec$column %||% "(unknown)",
             e$message
@@ -694,7 +694,7 @@ make_filtered_reactive <- function(data, filters, context) {
 #'
 #' @examples
 #' \dontrun{
-#' # Inside phs_custom() — wire up a plotly chart to page filters
+#' # Inside phs_custom() - wire up a plotly chart to page filters
 #' phs_custom(
 #'   ui = function(ns) plotly::plotlyOutput(ns("my_chart")),
 #'   server = function(input, output, session) {
@@ -749,7 +749,7 @@ phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
 #'
 #' @examples
 #' \dontrun{
-#' # Inside a chart render function — read a "metric" switch
+#' # Inside a chart render function - read a "metric" switch
 #' phs_chart(
 #'   render_func = function(data) {
 #'     metric <- get_switch_value("metric") %||% "counts"
@@ -796,7 +796,7 @@ build_filter_description_reactive <- function(session, page_id,
   shiny::reactive({
     page_prefix <- paste0(page_id, "_filter_")
 
-    # Build id→label from page AND global descriptors so that global filter
+    # Build id->label from page AND global descriptors so that global filter
     # values show their human-readable label rather than the raw filter ID.
     global_descs <- session$userData$global_filter_descriptors %||% list()
     all_descs    <- c(global_descs, filter_descriptors)
@@ -829,7 +829,7 @@ build_filter_description_reactive <- function(session, page_id,
       # Sort list values for deterministic display; range/date values keep order.
       sorted_val <- if (length(val) == 2 &&
                         (inherits(val, "Date") || is.numeric(val))) {
-        val  # range — preserve min/max order
+        val  # range - preserve min/max order
       } else {
         sort(as.character(val))
       }
@@ -876,7 +876,7 @@ build_filter_description_reactive <- function(session, page_id,
 #'
 #' Covers both global and page-scoped active filters. If a filter targets a
 #' column absent from this component's data, a "not applied" disclosure is
-#' included (governance requirement — active filters must always be disclosed).
+#' included (governance requirement - active filters must always be disclosed).
 #'
 #' @param session Shiny session object.
 #' @param page_id Character. The page ID.
@@ -915,7 +915,7 @@ build_component_filter_caption <- function(session, page_id,
     #     filter panel; the key is unique so there is no cross-page conflict).
     #   - Page descriptors: use the context-provided parameter directly.
     #     session$userData$page_filter_descriptors is intentionally NOT used here
-    #     because session$userData is shared across all module sessions — every
+    #     because session$userData is shared across all module sessions - every
     #     page's filter panel server overwrites that key at startup, so the value
     #     read at reactive evaluation time may belong to a different page.
     global_descs <- session$userData$global_filter_descriptors %||% list()
@@ -962,7 +962,7 @@ build_component_filter_caption <- function(session, page_id,
       }
 
       val <- spec$value
-      # Exhaustive — no truncation; range/date values joined with en-dash;
+      # Exhaustive - no truncation; range/date values joined with en-dash;
       # list values sorted alphabetically for deterministic display order.
       val_text <- if (length(val) == 2 &&
                       (inherits(val, "Date") || (is.numeric(val) &&

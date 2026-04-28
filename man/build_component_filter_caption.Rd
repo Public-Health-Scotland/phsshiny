@@ -37,6 +37,6 @@ component title to inform users how the data is being filtered.
 
 Covers both global and page-scoped active filters. If a filter targets a
 column absent from this component's data, a "not applied" disclosure is
-included (governance requirement — active filters must always be disclosed).
+included (governance requirement - active filters must always be disclosed).
 }
 \keyword{internal}

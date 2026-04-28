@@ -310,7 +310,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  # Filter caption output — rendered reactively so it updates with filter state
+  # Filter caption output - rendered reactively so it updates with filter state
   caption_id <- paste0(table_id, "_caption")
   caption_ui <- shiny::uiOutput(ns(caption_id))
 
@@ -528,7 +528,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  # Filter caption output — rendered reactively so it updates with filter state
+  # Filter caption output - rendered reactively so it updates with filter state
   chart_caption_id <- paste0(chart_id, "_caption")
   chart_caption_ui <- shiny::uiOutput(ns(chart_caption_id))
 
@@ -652,7 +652,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     render_body  = function(input, output, session, get_data) {
       # Helper: invoke render_func with filtered data when possible. We pass
       # data only when both (a) get_data is wired and (b) render_func has a
-      # `data` parameter — checking by name prevents silently feeding a
+      # `data` parameter - checking by name prevents silently feeding a
       # dataframe to functions that accept varargs or unrelated args.
       call_render <- function() {
         if (!is.null(get_data) && render_func_has_data_param) {
@@ -702,7 +702,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
 
       # PNG download: re-runs render_func into a PNG device. Plotly takes
       # a different path because plotly objects are htmlwidgets, not base
-      # graphics — webshot2 captures them when available; otherwise we
+      # graphics - webshot2 captures them when available; otherwise we
       # write a placeholder PNG explaining the missing dependency.
       if (isTRUE(x$download)) {
         output[[paste0(chart_id, "_download")]] <- shiny::downloadHandler(
@@ -863,7 +863,7 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
   # Named vector/list: names are display labels, values are option values.
   # Unnamed:           value == label.
   choices_list <- if (!is.null(names(x$choices))) {
-    as.list(x$choices)          # preserves name→value mapping
+    as.list(x$choices)          # preserves name->value mapping
   } else {
     stats::setNames(as.list(x$choices), x$choices)
   }
@@ -940,7 +940,7 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
   server <- function(input, output, session) {
     # Server-side fallback: restore sentinel when all items are cleared.
     # The JS capture handler in phs-filter-panel.js handles mutual exclusion
-    # (sentinel ↔ non-sentinel) without a round-trip; this observer only
+    # (sentinel <-> non-sentinel) without a round-trip; this observer only
     # catches the edge case where the user clears everything via keyboard.
     if (!is.null(x$all_option) && x$multiple) {
       shiny::observeEvent(input[[x$id]], {
@@ -969,7 +969,7 @@ materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
   max_id <- paste0(x$id, "_max")
 
   # Two numeric inputs with en-dash separator, styled to match dateRangeInput.
-  # Valid bounds are shown inline in the label "(min – max)" so the input row
+  # Valid bounds are shown inline in the label "(min - max)" so the input row
   # stays flush with adjacent inputs (no below-controls hint div needed).
   ui <- htmltools::tags$div(
     class = "phs-range-input",
@@ -1088,7 +1088,7 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
 
 
 # ==============================================================================
-# materialise.phs_switch — segmented button-group control
+# materialise.phs_switch - segmented button-group control
 # ==============================================================================
 
 #' @rdname materialise
@@ -1107,7 +1107,7 @@ materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
 
   # Build Bootstrap 5 btn-check segmented control.
   # The outer div carries the phs-switch-control class so JS can manage the
-  # active state (input:checked is inside its own label — CSS can't style the
+  # active state (input:checked is inside its own label - CSS can't style the
   # parent label from a child :checked, so JS adds .phs-switch-active).
   btn_items <- lapply(seq_along(choice_values), function(i) {
     val      <- choice_values[[i]]

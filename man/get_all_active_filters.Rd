@@ -19,7 +19,7 @@ Character vector of \code{session$userData} keys.
 }
 \description{
 Returns the \code{session$userData} keys for all active filters in scope
-order: global → page → section. Used by filter bars to collect parent-scope
+order: global -> page -> section. Used by filter bars to collect parent-scope
 context when building modal header summaries.
 }
 \keyword{internal}

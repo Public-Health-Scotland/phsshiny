@@ -1,0 +1,527 @@
+// PHS Form System — Container, sections, actions, and multi-step layout
+//
+// Form components follow the same design token system as all other components.
+// CSS custom properties provide automatic light/dark mode support.
+//
+// Structure:
+//   form.phs-form
+//     div.phs-form-header (optional: title + description)
+//     div.phs-form-error-summary[role="alert"] (validation errors)
+//     fieldset.phs-form-section (visual grouping)
+//     div.phs-form-actions (submit/cancel/reset bar)
+//
+// Multi-step:
+//   form.phs-form.phs-form--multi-step
+//     nav.phs-form-steps (step indicator)
+//     div.phs-form-step-panel[data-step] (one per step)
+//     div.phs-form-step-nav (prev/next buttons)
+//     div.phs-form-actions (final submit)
+
+// ==============================================================================
+// Form container
+// ==============================================================================
+
+.phs-form {
+  margin-bottom: map-get($phs-spacing-scale, 6); // 24px
+}
+
+// ==============================================================================
+// Form header (title + description)
+// ==============================================================================
+
+.phs-form-header {
+  margin-bottom: map-get($phs-spacing-scale, 6); // 24px
+}
+
+.phs-form-title {
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--phs-color-fg, #333333);
+  margin: 0 0 map-get($phs-spacing-scale, 2) 0; // 0 0 8px 0
+}
+
+.phs-form-description {
+  font-size: 0.9375rem;
+  color: var(--phs-color-text-muted, #666666);
+  margin: 0;
+  line-height: 1.5;
+}
+
+// ==============================================================================
+// Error summary (shown at top of form on validation failure)
+// ==============================================================================
+
+.phs-form-error-summary {
+  background-color: var(--phs-color-danger-bg, #{$phs-rust-10});
+  border: 1px solid var(--phs-color-danger-border, #{$phs-rust-50});
+  border-left: 4px solid var(--phs-color-danger, #{$phs-rust});
+  border-radius: 4px;
+  padding: map-get($phs-spacing-scale, 4); // 16px
+  margin-bottom: map-get($phs-spacing-scale, 6); // 24px
+
+  &:empty {
+    display: none;
+  }
+
+  .phs-form-error-summary-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--phs-color-danger, #{$phs-rust});
+    margin: 0 0 map-get($phs-spacing-scale, 2) 0; // 0 0 8px 0
+  }
+
+  .phs-form-error-summary-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    li {
+      margin-bottom: map-get($phs-spacing-scale, 1); // 4px
+    }
+
+    a {
+      color: var(--phs-color-danger, #{$phs-rust});
+      text-decoration: underline;
+      font-size: 0.875rem;
+
+      &:hover {
+        color: var(--phs-color-danger, #{$phs-rust});
+        text-decoration: none;
+      }
+
+    }
+  }
+}
+
+// ==============================================================================
+// Form sections (fieldset grouping)
+// ==============================================================================
+
+.phs-form-content {
+  // Responsive width wrapper injected by R around field sections only.
+  // Structural elements (step indicator, action buttons, separators) are
+  // siblings of this div — never inside it — so they remain full width.
+  width: 100%; // mobile-first: full width below md
+
+  @include media-breakpoint-up(md) {
+    width: 75%;
+  }
+
+  @include media-breakpoint-up(lg) {
+    width: 50%;
+  }
+}
+
+.phs-form-section {
+  border: none;
+  padding: 0;
+  margin: 0 0 map-get($phs-spacing-scale, 6) 0; // 0 0 24px 0
+
+  .phs-form-section-legend {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--phs-color-fg, #333333);
+    padding: 0;
+    margin-bottom: map-get($phs-spacing-scale, 2); // 8px
+    border-bottom: 2px solid var(--phs-color-border, #cccccc);
+    padding-bottom: map-get($phs-spacing-scale, 2); // 8px
+    width: 100%;
+  }
+
+  .phs-form-section-description {
+    font-size: 0.875rem;
+    color: var(--phs-color-text-muted, #666666);
+    margin-bottom: map-get($phs-spacing-scale, 4); // 16px
+  }
+}
+
+// ==============================================================================
+// Input controls — base styling (scoped to .phs-form so filters don't inherit)
+// ==============================================================================
+
+.phs-form {
+  .form-control,
+  .form-select {
+    border-color: var(--phs-color-border, #cccccc);
+    background-color: var(--phs-color-surface, #ffffff);
+    color: var(--phs-color-fg, #333333);
+    font-size: 0.9375rem;
+    padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 3); // 8px 12px
+    border-radius: 4px;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, background-color 0.15s ease-in-out;
+
+    &::placeholder {
+      color: var(--phs-color-text-muted, #666666);
+      opacity: 0.6;
+    }
+
+    &:disabled,
+    &[readonly] {
+      background-color: var(--phs-color-surface-variant, #f5f5f5);
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+  }
+
+  .form-group {
+    margin-bottom: 0;
+  }
+
+  textarea.form-control {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  // Checkbox inputs (within forms)
+  .form-check {
+    margin-bottom: map-get($phs-spacing-scale, 2); // 8px
+    padding-left: 1.75rem;
+  }
+
+  .form-check-input {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.1875rem;
+    border-color: var(--phs-color-border, #cccccc);
+
+    &:checked {
+      background-color: var(--phs-color-primary, #{$primary});
+      border-color: var(--phs-color-primary, #{$primary});
+    }
+
+  }
+
+  .form-check-label {
+    font-weight: normal;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+
+  // Inline checkbox layout
+  .phs-form-checkbox-group--inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: map-get($phs-spacing-scale, 4); // 16px
+  }
+}
+
+// ==============================================================================
+// Form actions (submit/cancel/reset button bar)
+// ==============================================================================
+
+.phs-form-actions {
+  display: flex;
+  gap: map-get($phs-spacing-scale, 3); // 12px
+  padding-top: map-get($phs-spacing-scale, 6); // 24px
+  border-top: 1px solid var(--phs-color-border, #cccccc);
+  margin-top: map-get($phs-spacing-scale, 6); // 24px
+
+  &--left {
+    justify-content: flex-start;
+  }
+
+  &--center {
+    justify-content: center;
+  }
+
+  &--right {
+    justify-content: flex-end;
+  }
+
+  .btn {
+    min-width: 120px;
+
+    @media (max-width: 767px) {
+      min-width: 80px;
+      font-size: 0.875rem;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+  }
+}
+
+// ==============================================================================
+// Multi-step form
+// ==============================================================================
+
+.phs-form--multi-step {
+  // Width controlled by parent container
+}
+
+// Step indicator nav (progress tracker)
+.phs-form-step-indicator {
+  margin: map-get($phs-spacing-scale, 4) 0; // 16px top and bottom
+}
+
+.phs-form-steps {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phs-form-step-item {
+  // Column layout: circle on top, label below — centres content horizontally
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  position: relative;
+  padding-top: map-get($phs-spacing-scale, 1); // 4px space above circle for focus ring
+  cursor: pointer;
+  user-select: none;
+
+  // Connector line from the centre of this circle to the centre of the next.
+  // left: 50% starts at this item's midpoint; width: 100% reaches the midpoint
+  // of the next equal-width flex item.
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: calc(#{map-get($phs-spacing-scale, 1)} + 15px); // 4px padding + half of 32px circle - 1px
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background-color: var(--phs-color-border, #cccccc);
+    transition: background-color 0.2s;
+    z-index: 0;
+  }
+
+  // Colour the connector when the *next* step has been reached.
+  // Using :has() here because the connector semantically belongs to the gap
+  // between this step and the next — not to this step's own completion state.
+  // Without this, navigating backward greys-out the connector behind you while
+  // incorrectly colouring the connector ahead of the now-completed step.
+  &:has(+ .phs-form-step-item--active)::after,
+  &:has(+ .phs-form-step-item--completed)::after {
+    background-color: var(--phs-color-primary, #{$primary});
+  }
+
+
+  // Future steps are not clickable
+  &:not(.phs-form-step-item--active):not(.phs-form-step-item--completed) {
+    cursor: default;
+  }
+}
+
+.phs-form-step-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 600;
+  flex-shrink: 0;
+  border: 2px solid var(--phs-color-border, #cccccc);
+  background-color: var(--phs-color-surface, #ffffff);
+  color: var(--phs-color-text-muted, #666666);
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  // Sit above the connector line
+  position: relative;
+  z-index: 1;
+
+  .phs-form-step-item--active & {
+    border-color: var(--phs-color-primary, #{$primary});
+    background-color: var(--phs-color-primary, #{$primary});
+    color: #ffffff;
+  }
+
+  .phs-form-step-item--completed & {
+    border-color: var(--phs-color-primary, #{$primary});
+    background-color: var(--phs-color-primary, #{$primary});
+    color: #ffffff;
+  }
+}
+
+.phs-form-step-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--phs-color-text-muted, #666666);
+  margin-top: map-get($phs-spacing-scale, 1); // 4px gap below circle
+  text-align: center;
+  white-space: nowrap;
+
+  .phs-form-step-item--active & {
+    color: var(--phs-color-fg, #333333);
+    font-weight: 600;
+  }
+
+  .phs-form-step-item--completed & {
+    color: var(--phs-color-fg, #333333);
+  }
+
+  // On small screens: hide text, rely on marker + tooltip (title attr)
+  @media (max-width: 575px) {
+    // Use sr-only pattern: hidden but accessible
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+// Step panels
+.phs-form-step-panel {
+  display: none;
+
+  &.phs-form-step-panel--active {
+    display: block;
+  }
+}
+
+// Integrated step navigation bar (Reset | spacer | Previous + Next/Submit)
+.phs-form-step-nav {
+  display: flex;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 3); // 12px
+  margin-top: map-get($phs-spacing-scale, 6); // 24px
+  padding-top: map-get($phs-spacing-scale, 4); // 16px
+  border-top: 1px solid var(--phs-color-border, #cccccc);
+
+  .btn {
+    min-width: 120px;
+
+    @media (max-width: 767px) {
+      min-width: 80px;
+      font-size: 0.875rem;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+  }
+}
+
+// Spacer pushes nav buttons to the right
+.phs-form-step-nav-spacer {
+  flex: 1;
+}
+
+// ==============================================================================
+// Required field indicator
+// ==============================================================================
+
+.phs-form-required {
+  color: var(--phs-color-danger, #{$phs-rust});
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+// ==============================================================================
+// Submitting state
+// ==============================================================================
+
+.phs-form--submitting {
+  pointer-events: none;
+  opacity: 0.7;
+
+  .phs-form-btn-submit {
+    cursor: wait;
+
+    // Inline spinner appended via CSS ::after pseudo-element
+    &::after {
+      content: "";
+      display: inline-block;
+      width: 0.875rem;
+      height: 0.875rem;
+      margin-left: map-get($phs-spacing-scale, 2); // 8px
+      vertical-align: middle;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: phs-spin 0.75s linear infinite;
+    }
+  }
+}
+
+@keyframes phs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ==============================================================================
+// Review mode (form shown read-only after "Review form" from success view)
+// ==============================================================================
+
+// Hide action buttons so the form cannot be accidentally resubmitted
+.phs-form--review .phs-form-btn-submit,
+.phs-form--review .phs-form-btn-reset {
+  display: none;
+}
+
+// Review banner: always in DOM, shown via review mode class
+.phs-form-review-banner {
+  display: none;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 3); // 12px
+  padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4); // 12px 16px
+  margin-bottom: map-get($phs-spacing-scale, 4); // 16px
+  background-color: var(--phs-color-info-subtle, #{rgba($phs-teal, 0.1)});
+  border-left: 4px solid var(--phs-color-info, #{$phs-teal});
+  border-radius: 0 4px 4px 0;
+  color: var(--phs-color-fg);
+  font-size: 0.9375rem;
+}
+
+.phs-form--review .phs-form-review-banner {
+  display: flex;
+}
+
+// ==============================================================================
+// Success view (replaces form after successful submission)
+// ==============================================================================
+
+// Wrapper toggled by JS — inline display:none on the element; JS sets to ""
+.phs-form-success-wrapper {
+  // display controlled entirely by JS inline style.
+  // No width constraint — the success view is centred by its own internal
+  // flex layout and should occupy the full container width.
+}
+
+.phs-form-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: map-get($phs-spacing-scale, 12) map-get($phs-spacing-scale, 8); // 48px 32px
+  gap: map-get($phs-spacing-scale, 4); // 16px
+}
+
+.phs-form-success-icon {
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--phs-color-success, #{$phs-green});
+}
+
+.phs-form-success-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--phs-color-fg);
+  margin: 0;
+
+  &:focus {
+    outline: none; // programmatic focus only (tabindex="-1")
+  }
+}
+
+.phs-form-success-message {
+  color: var(--phs-color-text-muted);
+  max-width: 40ch;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.phs-form-success-actions {
+  display: flex;
+  gap: map-get($phs-spacing-scale, 3); // 12px
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: map-get($phs-spacing-scale, 2); // 8px
+}

@@ -4,7 +4,15 @@
 \alias{phs_filter_date_range}
 \title{Date Range Filter}
 \usage{
-phs_filter_date_range(id, column, label, start, end, value = c(start, end))
+phs_filter_date_range(
+  id,
+  column,
+  label,
+  start,
+  end,
+  value = c(start, end),
+  optional = FALSE
+)
 }
 \arguments{
 \item{id}{Character. Filter input ID.}
@@ -19,6 +27,9 @@ phs_filter_date_range(id, column, label, start, end, value = c(start, end))
 
 \item{value}{Date vector of length 2 or \code{NULL}. Default range.
 Default: \code{c(start, end)}.}
+
+\item{optional}{Logical. Whether the filter is hidden until the user adds
+it via the panel's "Edit filters" affordance. Default: \code{FALSE}.}
 }
 \value{
 A \code{phs_filter_date_range} descriptor.

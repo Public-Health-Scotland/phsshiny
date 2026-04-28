@@ -265,6 +265,70 @@ test_that("get_active_filters returns expected structure", {
   expect_equal(names(formals(get_active_filters)), c("session", "page_id"))
 })
 
+test_that("get_all_active_filters has correct signature", {
+  expect_true(is.function(get_all_active_filters))
+  expect_equal(
+    names(formals(get_all_active_filters)),
+    c("session", "page_id", "section_id")
+  )
+})
+
+test_that("apply_page_filters returns df unchanged when no filter keys present", {
+  df <- data.frame(Board = c("A", "B"), Value = 1:2)
+  # Mock session with no filter keys
+  mock_session <- list(userData = list(other_key = 1))
+  result <- apply_page_filters(df, mock_session, page_id = "page1")
+  expect_equal(result, df)
+})
+
+test_that("apply_page_filters applies page-scoped filter keys", {
+  df <- data.frame(Board = c("A", "B", "A"), Value = 1:3)
+
+  filter_spec <- list(id = "board", column = "Board", operator = "==", value = "A")
+  mock_session <- list(
+    userData = list(
+      page1_filter_board = function() filter_spec
+    )
+  )
+
+  result <- apply_page_filters(df, mock_session, page_id = "page1")
+  expect_equal(nrow(result), 2)
+  expect_true(all(result$Board == "A"))
+})
+
+test_that("apply_page_filters applies global filter keys before page keys", {
+  df <- data.frame(Board = c("A", "B", "A"), Year = c(2020, 2020, 2021))
+
+  global_spec <- list(id = "board", column = "Board", operator = "==", value = "A")
+  page_spec   <- list(id = "year", column = "Year", operator = "==", value = 2021)
+
+  mock_session <- list(
+    userData = list(
+      global_filter_board = function() global_spec,
+      page1_filter_year   = function() page_spec
+    )
+  )
+
+  result <- apply_page_filters(df, mock_session, page_id = "page1")
+  # Global filters Board == "A", page filter Year == 2021: only row 3 matches
+  expect_equal(nrow(result), 1)
+  expect_equal(result$Board, "A")
+  expect_equal(result$Year, 2021)
+})
+
+test_that("apply_page_filters skips NULL filter reactives (inactive/all-selected)", {
+  df <- data.frame(Board = c("A", "B", "A"), Value = 1:3)
+
+  mock_session <- list(
+    userData = list(
+      global_filter_board = function() NULL  # NULL means "All" — no filter
+    )
+  )
+
+  result <- apply_page_filters(df, mock_session, page_id = "page1")
+  expect_equal(nrow(result), 3)  # Unchanged
+})
+
 test_that("make_filtered_reactive returns a function", {
   df <- data.frame(x = 1:5)
   result <- make_filtered_reactive(df, filters = "all", context = list())
@@ -277,4 +341,51 @@ test_that("make_filtered_reactive handles NULL filters (opt-out)", {
 
   result <- make_filtered_reactive(df, filters = NULL, context = list())
   expect_true(is.function(result))
+})
+
+
+# ==============================================================================
+# spec_to_input_value
+# ==============================================================================
+
+test_that("spec_to_input_value returns default when spec is NULL", {
+  f <- phs_filter_select("board", "Board", "Board", c("A", "B"),
+                          selected = "A", all_option = NULL)
+  result <- spec_to_input_value(NULL, f)
+  expect_equal(result, "A")  # Default is filter$selected
+})
+
+test_that("spec_to_input_value extracts value from select spec", {
+  f    <- phs_filter_select("board", "Board", "Board", c("A", "B"),
+                             multiple = TRUE, all_option = NULL)
+  spec <- list(id = "board", column = "Board", operator = "%in%", value = c("A"))
+  expect_equal(spec_to_input_value(spec, f), c("A"))
+})
+
+test_that("spec_to_input_value extracts value from range spec", {
+  f    <- phs_filter_range("year", "Year", "Year", min = 2020, max = 2024,
+                            value = c(2020, 2024))
+  spec <- list(id = "year", column = "Year", operator = "between", value = c(2021, 2023))
+  expect_equal(spec_to_input_value(spec, f), c(2021, 2023))
+})
+
+test_that("spec_to_input_value extracts value from date_range spec", {
+  f    <- phs_filter_date_range("dt", "Date", "Date",
+                                 start = as.Date("2020-01-01"),
+                                 end   = as.Date("2024-12-31"),
+                                 value = c(as.Date("2020-01-01"), as.Date("2024-12-31")))
+  spec <- list(id = "dt", column = "Date", operator = "date_between",
+               value = c(as.Date("2021-06-01"), as.Date("2022-06-01")))
+  result <- spec_to_input_value(spec, f)
+  expect_equal(result, c(as.Date("2021-06-01"), as.Date("2022-06-01")))
+})
+
+test_that("spec_to_input_value returns descriptor default for unknown class", {
+  f        <- phs_filter_select("x", "X", "X", c("A", "B"), selected = "A",
+                                 all_option = NULL)
+  class(f) <- "unknown_class"  # Force unknown class
+  spec     <- list(value = "B")
+  # Falls through to get_default_input_value which will return NULL for unknown class
+  result   <- spec_to_input_value(spec, f)
+  expect_null(result)
 })

@@ -4,7 +4,16 @@
 \alias{phs_filter_range}
 \title{Range Filter}
 \usage{
-phs_filter_range(id, column, label, min, max, value = c(min, max), step = 1)
+phs_filter_range(
+  id,
+  column,
+  label,
+  min,
+  max,
+  value = c(min, max),
+  step = 1,
+  optional = FALSE
+)
 }
 \arguments{
 \item{id}{Character. Filter input ID.}
@@ -20,6 +29,9 @@ phs_filter_range(id, column, label, min, max, value = c(min, max), step = 1)
 \item{value}{Numeric vector of length 2. Default range. Default: \code{c(min, max)}.}
 
 \item{step}{Numeric. Step size. Default: \code{1}.}
+
+\item{optional}{Logical. Whether the filter is hidden until the user adds
+it via the panel's "Edit filters" affordance. Default: \code{FALSE}.}
 }
 \value{
 A \code{phs_filter_range} descriptor.

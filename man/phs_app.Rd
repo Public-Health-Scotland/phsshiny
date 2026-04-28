@@ -10,6 +10,7 @@ phs_app(
   subtitle = NULL,
   home_page = NULL,
   pages = list(),
+  global_controls = NULL,
   metadata = list(),
   config = NULL,
   theme_mode = TRUE,
@@ -35,6 +36,14 @@ Required for publications; optional for data explorers.}
 \code{\link{phs_topic}()} descriptors. The content pages of the
 application. About and compliance pages (accessibility, privacy,
 data, statistics) are added automatically.}
+
+\item{global_controls}{A \code{list()} of filter and switch descriptors
+(\code{\link{phs_filter_select}}, \code{\link{phs_filter_range}}, etc.),
+or \code{NULL}. Global filters apply to every component on every page that
+includes a \code{\link{phs_control_panel}()} (unless the panel sets
+\code{global_controls = FALSE} or a component opts out with
+\code{filters = NULL}). Global filter values persist across page navigation.
+Default: \code{NULL}.}
 
 \item{metadata}{Named list. Publication metadata used for about pages,
 compliance pages, and the footer. Expected keys:

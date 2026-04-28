@@ -140,9 +140,9 @@ test_that("phs_data_explorer handles multi-page with varied content", {
           phs_kpi("Metric B", 567)
         )
       ),
-      phs_page("Data",
+      phs_page("Surveillance",
         phs_section("Tables",
-          phs_table(data.frame(x = 1:3, y = 4:6), caption = "Data")
+          phs_table(data.frame(x = 1:3, y = 4:6), caption = "Surveillance data")
         )
       ),
       phs_page("Charts",
@@ -169,18 +169,16 @@ test_that("build_data_explorer_app returns shiny.appobj", {
 })
 
 test_that("build_data_explorer_app works with filter panel", {
-  # Use filter panel with filter descriptors
-  panel <- phs_filter_panel(
-    filters = list(
-      phs_filter_select("x", column = "X", label = "X", choices = c("A", "B"))
-    ),
+  # Use phs_control_panel with filter descriptors
+  panel <- phs_control_panel(
+    phs_filter_select("x", column = "X", label = "X", choices = c("A", "B")),
     title = "Filters"
   )
   app <- build_data_explorer_app(
     title = "Test",
     pages = list(
       phs_page("Home",
-        filters = panel,
+        controls = panel,
         phs_text("Hello")
       )
     )
@@ -192,7 +190,7 @@ test_that("build_data_explorer_app composes server functions", {
   app <- build_data_explorer_app(
     title = "Test",
     pages = list(
-      phs_page("Data",
+      phs_page("Summary",
         phs_section("S1",
           phs_table(data.frame(a = 1), caption = "T1"),
           phs_chart(function() plot(1:5), title = "C1")

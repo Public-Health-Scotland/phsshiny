@@ -44,27 +44,29 @@ about_app_page <- function(config = NULL, metadata = list()) {
 
   if (template_path != "" && file.exists(template_path)) {
     md_content <- paste(
-      readLines(template_path, warn = FALSE),
+      readLines(template_path, warn = FALSE, encoding = "UTF-8"),
       collapse = "\n"
     )
+    Encoding(md_content) <- "UTF-8"
     md_content <- gsub(
-      "{{app_title}}", app_title, md_content, fixed = TRUE
+      "{{app_title}}", app_title, md_content, fixed = TRUE, useBytes = TRUE
     )
     md_content <- gsub(
       "{{app_description}}",
       description %||% "No description provided.",
-      md_content, fixed = TRUE
+      md_content, fixed = TRUE, useBytes = TRUE
     )
     md_content <- gsub(
       "{{contact_name}}",
       contact$name %||% "",
-      md_content, fixed = TRUE
+      md_content, fixed = TRUE, useBytes = TRUE
     )
     md_content <- gsub(
       "{{contact_email}}",
       contact$email %||% "",
-      md_content, fixed = TRUE
+      md_content, fixed = TRUE, useBytes = TRUE
     )
+    Encoding(md_content) <- "UTF-8"
   } else {
     # Fallback: generate content inline
     parts <- paste0("# About ", app_title, "\n\n")
@@ -212,15 +214,17 @@ about_statistics_page <- function(metadata = list()) {
 
   if (template_path != "" && file.exists(template_path)) {
     md_content <- paste(
-      readLines(template_path, warn = FALSE),
+      readLines(template_path, warn = FALSE, encoding = "UTF-8"),
       collapse = "\n"
     )
+    Encoding(md_content) <- "UTF-8"
     md_content <- gsub(
-      "{{app_title}}", app_title, md_content, fixed = TRUE
+      "{{app_title}}", app_title, md_content, fixed = TRUE, useBytes = TRUE
     )
     md_content <- gsub(
-      "{{statistics_description}}", stats_desc, md_content, fixed = TRUE
+      "{{statistics_description}}", stats_desc, md_content, fixed = TRUE, useBytes = TRUE
     )
+    Encoding(md_content) <- "UTF-8"
   } else {
     md_content <- paste0(
       "# About the Statistics\n\n",

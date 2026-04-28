@@ -37,6 +37,13 @@
 #'   as a path to a YAML file.
 #' @param theme_mode Logical. Enable the light/dark/auto theme toggle.
 #'   Default: \code{TRUE}.
+#' @param global_controls A \code{list()} of filter and switch descriptors
+#'   (\code{\link{phs_filter_select}}, \code{\link{phs_filter_range}}, etc.),
+#'   or \code{NULL}. Global filters apply to every component on every page that
+#'   includes a \code{\link{phs_control_panel}()} (unless the panel sets
+#'   \code{global_controls = FALSE} or a component opts out with
+#'   \code{filters = NULL}). Global filter values persist across page navigation.
+#'   Default: \code{NULL}.
 #' @param banner A \code{\link{phs_banner}()} object or \code{NULL}.
 #'   Optional application-wide banner displayed between navbar and header
 #'   for notifying users about app status (test, beta, prerelease, etc.).
@@ -81,6 +88,7 @@
 #' @export
 phs_app <- function(type = "publication", title, subtitle = NULL,
                     home_page = NULL, pages = list(),
+                    global_controls = NULL,
                     metadata = list(), config = NULL,
                     theme_mode = TRUE, banner = NULL, ...) {
   # Validate inputs
@@ -91,6 +99,27 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
   validate_string(title, "title")
   validate_string(subtitle, "subtitle", allow_null = TRUE)
   validate_logical(theme_mode, "theme_mode")
+
+  # Validate global_controls: must be a list of filter/switch descriptors
+  if (!is.null(global_controls)) {
+    assert_that(
+      is.list(global_controls),
+      "global_controls must be a list of filter/switch descriptors or NULL."
+    )
+    for (i in seq_along(global_controls)) {
+      assert_that(
+        inherits(global_controls[[i]], "phs_filter") ||
+          inherits(global_controls[[i]], "phs_switch"),
+        sprintf(
+          paste0(
+            "global_controls item %d must be a filter or switch descriptor ",
+            "(phs_filter_select(), phs_filter_range(), etc.), not '%s'."
+          ),
+          i, paste(class(global_controls[[i]]), collapse = "/")
+        )
+      )
+    }
+  }
 
   # Validate banner (must be phs_banner object or NULL)
   if (!is.null(banner) && !inherits(banner, "phs_banner")) {
@@ -137,6 +166,7 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
       subtitle = subtitle,
       home_page = home_page,
       pages = pages,
+      global_controls = global_controls,
       metadata = metadata,
       config = app_config,
       theme_mode = theme_mode,
@@ -148,6 +178,7 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
       subtitle = subtitle,
       home_page = home_page,
       pages = pages,
+      global_controls = global_controls,
       metadata = metadata,
       config = app_config,
       theme_mode = theme_mode,
@@ -205,6 +236,7 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
 #' @export
 phs_publication <- function(title, subtitle = NULL,
                             home_page, pages = list(),
+                            global_controls = NULL,
                             metadata = list(), config = NULL,
                             theme_mode = TRUE, banner = NULL, ...) {
   phs_app(
@@ -213,6 +245,7 @@ phs_publication <- function(title, subtitle = NULL,
     subtitle = subtitle,
     home_page = home_page,
     pages = pages,
+    global_controls = global_controls,
     metadata = metadata,
     config = config,
     theme_mode = theme_mode,

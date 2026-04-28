@@ -17,16 +17,14 @@ test_that("app with filters builds successfully with moduleServer fix", {
       phs_page(
         "Test",
         id = "test_page",
-        filters = phs_filter_panel(
-          filters = list(
-            phs_filter_select(
-              id = "category",
-              column = "Category",
-              label = "Category",
-              choices = c("A", "B", "C"),
-              multiple = TRUE,
-              all_option = "All"
-            )
+        controls = phs_control_panel(
+          phs_filter_select(
+            id = "category",
+            column = "Category",
+            label = "Category",
+            choices = c("A", "B", "C"),
+            multiple = TRUE,
+            all_option = "All"
           )
         ),
         phs_section(
@@ -155,15 +153,13 @@ test_that("build_app_core wraps page servers in moduleServer", {
       phs_page(
         "Filtered Page",
         id = "page1",
-        filters = phs_filter_panel(
-          filters = list(
-            phs_filter_select(
-              id = "test_filter",
-              column = "Value",
-              label = "Value",
-              choices = 1:10,
-              multiple = TRUE
-            )
+        controls = phs_control_panel(
+          phs_filter_select(
+            id = "test_filter",
+            column = "Value",
+            label = "Value",
+            choices = 1:10,
+            multiple = TRUE
           )
         ),
         phs_section("Content", phs_text("Test"))
@@ -176,6 +172,67 @@ test_that("build_app_core wraps page servers in moduleServer", {
 
   # The server function should exist
   expect_true(is.function(app$serverFuncSource()))
+})
+
+test_that("phs_app accepts global_controls as a plain list of filter descriptors", {
+  app <- phs_app(
+    type = "publication",
+    title = "Global Controls Test",
+    home_page = phs_home_page(),
+    global_controls = list(
+      phs_filter_select(
+        id = "region",
+        column = "Region",
+        label = "Region",
+        choices = c("East", "West"),
+        multiple = TRUE,
+        all_option = "All regions"
+      ),
+      phs_filter_range(
+        id = "year",
+        column = "Year",
+        label = "Year",
+        min = 2020, max = 2024
+      )
+    )
+  )
+  expect_s3_class(app, "shiny.appobj")
+})
+
+test_that("phs_app rejects global_controls with non-filter items", {
+  expect_error(
+    phs_app(
+      type = "publication",
+      title = "Bad Global Controls",
+      home_page = phs_home_page(),
+      global_controls = list(
+        phs_filter_select("f1", "Col", "Label", c("A", "B")),
+        "not a filter"  # Should trigger error
+      )
+    ),
+    "filter or switch descriptor"
+  )
+})
+
+test_that("phs_app rejects global_controls as phs_control_panel", {
+  expect_error(
+    phs_app(
+      type = "publication",
+      title = "Bad Global Controls",
+      home_page = phs_home_page(),
+      global_controls = phs_control_panel(
+        phs_filter_select("f1", "Col", "Label", c("A", "B"))
+      )
+    ),
+    "filter or switch descriptor"
+  )
+})
+
+test_that("phs_page no longer accepts global_controls parameter (fails child validation)", {
+  expect_error(
+    phs_page("Test", global_controls = FALSE, phs_text("Content")),
+    "content descriptor"
+  )
 })
 
 test_that("multiple select filter handles multiple values without coercion warning", {
@@ -207,9 +264,7 @@ test_that("multiple select filter handles multiple values without coercion warni
     pages = list(
       phs_page(
         "Test",
-        filters = phs_filter_panel(
-          filters = list(filter)
-        ),
+        controls = phs_control_panel(items = list(filter)),
         phs_section("Content", phs_text("Test"))
       )
     )

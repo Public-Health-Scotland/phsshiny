@@ -14,7 +14,13 @@
 @import 'components/banner';
 @import 'components/main-content';
 @import 'components/footer';
-@import 'components/filter-accordion';
+@import 'components/control-bar';
+
+// Core input primitives (shared by forms + filters)
+@import 'components/inputs';
+
+// Form components
+@import 'components/forms';
 
 // Content components
 @import 'components/sections';
@@ -22,6 +28,9 @@
 @import 'components/text-block';
 @import 'components/tables';
 @import 'components/cards';
+
+// Feedback components
+@import 'components/modal';
 
 // Utility components
 @import 'components/compliance';

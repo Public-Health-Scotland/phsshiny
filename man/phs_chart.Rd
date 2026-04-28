@@ -15,7 +15,8 @@ phs_chart(
   show_data_tab = FALSE,
   download = TRUE,
   metadata = NULL,
-  filters = "all"
+  filters = "all",
+  controls = NULL
 )
 }
 \arguments{
@@ -67,6 +68,11 @@ chart's data:
 Only applicable when \code{data} is provided. Filter application occurs
 before the \code{render_func} is called, so the render function receives
 pre-filtered data.}
+
+\item{controls}{Optional \code{\link{phs_control_panel}()} descriptor that
+scopes a control panel to this chart alone. Defaults to \code{NULL} (the
+chart inherits page- and app-level controls per the \code{controls}
+argument).}
 }
 \value{
 An object of class \code{c("phs_chart", "phs_content")}.

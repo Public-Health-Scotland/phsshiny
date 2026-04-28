@@ -88,7 +88,7 @@ test_that("phs_publication is equivalent to phs_app(type='publication')", {
   app <- phs_publication(
     title = "Test",
     home_page = phs_home_page(phs_text("Welcome")),
-    pages = list(phs_page("Data", phs_text("Hi")))
+    pages = list(phs_page("Summary", phs_text("Hi")))
   )
   expect_s3_class(app, "shiny.appobj")
 })
@@ -137,7 +137,7 @@ test_that("phs_app passes config overrides", {
     type = "publication",
     title = "Test",
     home_page = phs_home_page(phs_text("Welcome")),
-    pages = list(phs_page("Data", phs_text("Hi"))),
+    pages = list(phs_page("Summary", phs_text("Hi"))),
     config = list(
       compliance = list(
         accessibility_statement = list(enabled = FALSE),
@@ -161,7 +161,7 @@ test_that("phs_app accepts metadata", {
     type = "publication",
     title = "Test",
     home_page = phs_home_page(phs_text("Welcome")),
-    pages = list(phs_page("Data", phs_text("Hi"))),
+    pages = list(phs_page("Summary", phs_text("Hi"))),
     metadata = list(
       contact = list(name = "Test Team", email = "test@phs.scot"),
       publication_date = "2024-01-01"
@@ -180,7 +180,7 @@ test_that("phs_app works with theme_mode disabled", {
     type = "publication",
     title = "Test",
     home_page = phs_home_page(phs_text("Welcome")),
-    pages = list(phs_page("Data", phs_text("Hi"))),
+    pages = list(phs_page("Summary", phs_text("Hi"))),
     theme_mode = FALSE
   )
   expect_s3_class(app, "shiny.appobj")

@@ -6,8 +6,7 @@
 
 .phs-section-heading {
   color: var(--phs-color-text-heading);
-  font-weight: 700;
-  font-size: 1.5rem;
+  font-weight: 600;
   margin-bottom: map-get($phs-spacing-scale, 2); // 8px
   padding-bottom: 0;
   border-bottom: none;
@@ -16,7 +15,7 @@
 
 .phs-section-description {
   color: var(--phs-color-text-muted);
-  font-size: 0.875rem;
+  font-size: 1rem;
   margin-bottom: map-get($phs-spacing-scale, 4); // 16px
   max-width: 75ch;
 }

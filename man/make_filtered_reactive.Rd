@@ -12,7 +12,8 @@ make_filtered_reactive(data, filters, context)
 \item{filters}{\code{"all"} (apply all page filters), \code{NULL}
 (disable filtering), or character vector of specific filter IDs.}
 
-\item{context}{Materialisation context containing \code{page_id}.}
+\item{context}{Materialisation context containing \code{page_id} and
+optionally \code{component_id} (set when the component has an inline panel).}
 }
 \value{
 A function that, when called inside a Shiny server with
@@ -23,5 +24,9 @@ A function that, when called inside a Shiny server with
 Factory function that creates a Shiny reactive for filtered data.
 Used by \code{materialise.phs_table()}, \code{materialise.phs_chart()},
 and \code{materialise.phs_kpi()} to avoid code duplication.
+
+Applies filters in order: page/global filters first (controlled by the
+\code{filters} argument), then component-level filters from the component's
+own inline panel (when \code{context$component_id} is set).
 }
 \keyword{internal}

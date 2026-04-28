@@ -42,6 +42,14 @@ visual unit (a labelled fieldset). Values are collected as a named list
 keyed by the composite id. Children must be core input descriptors
 (\code{phs_input_*}).
 }
+\section{Lifecycle}{
+
+\strong{Experimental.} Form rendering and client-side validation are
+stable. The submission back-end (server-side validation, uploads, multi-step
+state retention) is still under active development. Forms are suitable
+for prototypes but not testing or production.
+}
+
 \examples{
 \dontrun{
 phs_composite_input("Refresh schedule",

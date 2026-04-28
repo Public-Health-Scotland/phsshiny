@@ -22,6 +22,12 @@
 #' renders as a multi-step wizard with step indicator, next/previous navigation,
 #' and per-step validation.
 #'
+#' @section Lifecycle:
+#' \strong{Experimental.} Form rendering and client-side validation are
+#' stable. The submission back-end (server-side validation, uploads, multi-step
+#' state retention) is still under active development. Forms are suitable
+#' for prototypes but not testing or production. 
+#'
 #' @name form-descriptors
 #' @keywords internal
 NULL
@@ -101,6 +107,7 @@ NULL
 #' )
 #' }
 #'
+#' @inheritSection form-descriptors Lifecycle
 #' @export
 phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
                      auto_save = FALSE, title = NULL,
@@ -192,6 +199,7 @@ phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
 #' )
 #' }
 #'
+#' @inheritSection form-descriptors Lifecycle
 #' @export
 phs_form_section <- function(title, ..., description = NULL) {
   validate_string(title, "title")
@@ -234,6 +242,7 @@ phs_form_section <- function(title, ..., description = NULL) {
 #'
 #' @return A \code{phs_form_step} descriptor.
 #'
+#' @inheritSection form-descriptors Lifecycle
 #' @export
 phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
   validate_string(title, "title")
@@ -296,6 +305,7 @@ phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
 #' )
 #' }
 #'
+#' @inheritSection form-descriptors Lifecycle
 #' @export
 phs_form_actions <- function(submit = TRUE, reset = NULL,
                              submit_icon = NULL, align = "right") {
@@ -425,6 +435,7 @@ phs_action <- function(api_call = NULL, on_success = NULL,
 #' )
 #' }
 #'
+#' @inheritSection form-descriptors Lifecycle
 #' @export
 phs_composite_input <- function(label, ..., id = NULL, layout = "columns",
                                 columns = 2L, rules = NULL,

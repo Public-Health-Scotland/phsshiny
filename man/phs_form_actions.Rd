@@ -32,6 +32,14 @@ A \code{phs_form_actions} descriptor.
 Defines the action button bar at the bottom of a form. At minimum,
 includes a submit button. Optionally includes cancel and reset buttons.
 }
+\section{Lifecycle}{
+
+\strong{Experimental.} Form rendering and client-side validation are
+stable. The submission back-end (server-side validation, uploads, multi-step
+state retention) is still under active development. Forms are suitable
+for prototypes but not testing or production.
+}
+
 \examples{
 \dontrun{
 # Default submit button

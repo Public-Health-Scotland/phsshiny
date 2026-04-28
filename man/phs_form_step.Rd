@@ -23,3 +23,11 @@ Defines a step in a multi-step form wizard. Steps are shown one at a time
 with a progress indicator. Fields in all steps are always present in the
 DOM (just hidden) so values are preserved across steps.
 }
+\section{Lifecycle}{
+
+\strong{Experimental.} Form rendering and client-side validation are
+stable. The submission back-end (server-side validation, uploads, multi-step
+state retention) is still under active development. Forms are suitable
+for prototypes but not testing or production.
+}
+

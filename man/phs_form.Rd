@@ -54,6 +54,14 @@ Defines a form container with inputs, validation, and submission handling.
 Forms are content-level descriptors that can be placed inside
 \code{phs_section()} or \code{phs_page()}.
 }
+\section{Lifecycle}{
+
+\strong{Experimental.} Form rendering and client-side validation are
+stable. The submission back-end (server-side validation, uploads, multi-step
+state retention) is still under active development. Forms are suitable
+for prototypes but not testing or production.
+}
+
 \examples{
 \dontrun{
 # Simple form with callback submission

@@ -20,6 +20,14 @@ A \code{phs_form_section} descriptor.
 Visual grouping of related fields within a form. Renders as a fieldset
 with a legend.
 }
+\section{Lifecycle}{
+
+\strong{Experimental.} Form rendering and client-side validation are
+stable. The submission back-end (server-side validation, uploads, multi-step
+state retention) is still under active development. Forms are suitable
+for prototypes but not testing or production.
+}
+
 \examples{
 \dontrun{
 phs_form_section("Contact details",

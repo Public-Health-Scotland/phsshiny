@@ -29,4 +29,12 @@ renders as a multi-step wizard with step indicator, next/previous navigation,
 and per-step validation.
 }
 
+\section{Lifecycle}{
+
+\strong{Experimental.} Form rendering and client-side validation are
+stable. The submission back-end (server-side validation, uploads, multi-step
+state retention) is still under active development. Forms are suitable
+for prototypes but not testing or production.
+}
+
 \keyword{internal}

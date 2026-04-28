@@ -11,7 +11,7 @@
   font-weight: 500;
   display: flex;
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     top: $navbar-height-mobile;
   }
 
@@ -20,7 +20,7 @@
     margin: 0 auto;
     padding: 0 map-get($phs-spacing-scale, 8); // 32px horizontal
 
-    @include media-breakpoint-down(md) {
+    @include media-breakpoint-down(lg) {
       padding: 0 map-get($phs-spacing-scale, 4); // 16px horizontal on mobile
     }
   }
@@ -67,7 +67,7 @@
 .phs-banner.shrunk {
   top: $navbar-height-scrolled;
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     top: $navbar-height-mobile-scrolled;
   }
 }

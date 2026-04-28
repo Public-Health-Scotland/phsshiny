@@ -827,7 +827,7 @@ materialise.phs_section <- function(x, ns = shiny::NS(NULL),
     class = "phs-section",
     htmltools::tags$h2(class = "phs-section-heading", x$title),
     description_ui,
-    htmltools::tags$hr(class = "phs-section-separator"),
+    htmltools::tags$hr(class = "phs-section-separator", `aria-hidden` = "true"),
     section_content
   )
 

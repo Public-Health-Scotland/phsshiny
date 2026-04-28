@@ -99,18 +99,12 @@ build_app_core <- function(title, subtitle = NULL,
   about_page_index <- length(content_pages)
 
   # Section 1: Theme mode selector (FIRST)
+  # The selector includes its own label span (aria-labelledby) — no separate
+  # label nav_item needed. One nav_item avoids the double-announcement that
+  # occurred when the label and selector were in separate <li> elements.
   if (theme_mode) {
     more_items <- c(more_items, list(
-      # Label
-      bslib::nav_item(
-        htmltools::tags$div(
-          class = "phs-theme-mode-label",
-          "Select theme:"
-        )
-      ),
-      # Selector
       bslib::nav_item(phs_theme_mode_selector()),
-      # Separator
       bslib::nav_item(htmltools::tags$hr())
     ))
   }
@@ -294,6 +288,13 @@ build_app_core <- function(title, subtitle = NULL,
     )
   }
 
+  # Skip link
+  skip_link <- htmltools::tags$a(
+    href = "#main-content",
+    class = "skip-to-main",
+    "Skip to main content"
+  )
+
   # Build page_navbar arguments
   navbar_args <- list(
     title = navbar_brand,
@@ -303,11 +304,6 @@ build_app_core <- function(title, subtitle = NULL,
     fillable = FALSE,
     lang = "en",
     header = htmltools::tagList(
-      htmltools::tags$a(
-        href = "#main-content",
-        class = "skip-to-main visually-hidden-focusable",
-        "Skip to main content"
-      ),
       banner_ui,     # Optional banner: directly below navbar, above header
       app_header_ui  # Persistent app header
     ),
@@ -319,6 +315,18 @@ build_app_core <- function(title, subtitle = NULL,
     bslib::page_navbar,
     c(navbar_args, nav_items)
   )
+
+  # Skip link must be prepended to <body> BEFORE the <nav> so it is the first
+  # focusable element in tab order (WCAG 2.4.1 Bypass Blocks, Level A).
+  # Inserting before .navbar (the first element inside body) is reliable.
+  ui <- htmltools::tagQuery(ui)$find(".navbar")$before(skip_link)$allTags()
+
+  # Add aria-label to the main <nav> element so screen readers announce the
+  # navigation landmark on page load (WCAG 2.4.6 Headings and Labels).
+  ui <- htmltools::tagQuery(ui)$
+    find("nav.navbar")$
+    addAttrs(`aria-label` = "Main")$
+    allTags()
 
   # Attach dependencies
   deps <- list(

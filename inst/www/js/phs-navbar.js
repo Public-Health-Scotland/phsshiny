@@ -6,7 +6,8 @@
  * - Click outside to close
  * - Click nav link to close
  * - Escape key to close
- * - ARIA attributes for accessibility
+ *
+ * Corrects the ARIA semantics of bslib's page_navbar() output
  */
 (function() {
   'use strict';
@@ -40,7 +41,7 @@
     sentinel.style.top = '0';
     sentinel.style.width = '100%';
     sentinel.style.height = '1px';
-    
+
     document.body.appendChild(sentinel);
 
     observer.observe(sentinel);
@@ -62,29 +63,37 @@
   }
 
   /**
-   * Prevent dropdowns from auto-opening when navigating to pages inside them.
-   * bslib adds .show class directly (doesn't fire Bootstrap events), so we need
-   * to watch the DOM for class changes using MutationObserver.
+   * Prevent dropdowns from auto-opening when bslib programmatically adds .show
+   * to a dropdown-menu during tab activation (e.g. when the router navigates to
+   * a page inside a nav_menu, or on page load with a hash pointing to such a page).
+   *
+   * Strategy: track which toggle the user explicitly clicked. Only that toggle's
+   * dropdown is permitted to open. The flag is cleared in a setTimeout macrotask
+   * inside the MutationObserver's allowed branch — macrotasks run after all pending
+   * microtasks (including MutationObserver), so the flag is never cleared before
+   * the observer validates the mutation. Any further .show additions after that
+   * point are programmatic (bslib re-adding for an "active child" indicator) and
+   * are blocked.
+   *
+   * Programmatic closes use direct classList manipulation only. Calling
+   * Bootstrap.Dropdown.hide() fires hide.bs.dropdown / hidden.bs.dropdown, which
+   * can interleave with an in-progress tab switch and cause routing instability.
    */
   function preventAutoOpenDropdowns(navbar) {
     var userClickedToggle = null;
-    var clickTimestamp = 0;
 
-    // Track user-initiated dropdown opens (mouse, keyboard, touch)
+    // Record which toggle element the user just activated (mouse, keyboard, touch).
     function markUserInteraction(toggle) {
       if (toggle && toggle.closest('.navbar')) {
         userClickedToggle = toggle;
-        clickTimestamp = Date.now();
       }
     }
 
-    // Track mouse clicks
     document.addEventListener('mousedown', function(e) {
       var toggle = e.target.closest('.dropdown-toggle');
       if (toggle) markUserInteraction(toggle);
     }, true);
 
-    // Track keyboard navigation (Enter and Space keys)
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Enter' || e.key === ' ') {
         var toggle = e.target.closest('.dropdown-toggle');
@@ -92,98 +101,72 @@
       }
     }, true);
 
-    // Track touch events for mobile
     document.addEventListener('touchstart', function(e) {
       var toggle = e.target.closest('.dropdown-toggle');
       if (toggle) markUserInteraction(toggle);
     }, true);
 
-    // Watch for .show class being added to dropdown menus using MutationObserver
+    // Watch for .show class being added to dropdown menus using MutationObserver.
     var observer = new MutationObserver(function(mutations) {
       mutations.forEach(function(mutation) {
         if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
           var element = mutation.target;
 
-          // Check if this is a dropdown menu that just got .show class
-          if (element.classList.contains('dropdown-menu') &&
-              element.classList.contains('show') &&
-              element.closest('.navbar')) {
+          if (!element.classList.contains('dropdown-menu') ||
+              !element.classList.contains('show') ||
+              !element.closest('.navbar')) return;
 
-            // Find the toggle for this dropdown
-            var dropdown = element.closest('.dropdown');
-            var toggle = dropdown ? dropdown.querySelector('.dropdown-toggle') : null;
+          var dropdown = element.closest('.dropdown');
+          var toggle = dropdown ? dropdown.querySelector('.dropdown-toggle') : null;
 
-            // Check if user interacted with this specific toggle recently (within 500ms)
-            // Increased from 200ms to give more time for click events to propagate
-            var isRecentUserClick = toggle === userClickedToggle &&
-                                   (Date.now() - clickTimestamp) < 500;
-
-            // Also check if dropdown is in desktop mode (not collapsed mobile navbar)
-            // In desktop mode, dropdowns should be allowed to open
-            var isDesktopMode = !isMobileView();
-
-            if (!isRecentUserClick && !isDesktopMode) {
-              // Auto-opened dropdown in mobile collapsed navbar - close it immediately
-              element.classList.remove('show');
-              if (dropdown) {
-                dropdown.classList.remove('show');
-              }
-
-              // Also close via Bootstrap API if instance exists
-              if (toggle && typeof bootstrap !== 'undefined' && bootstrap.Dropdown) {
-                var bsDropdown = bootstrap.Dropdown.getInstance(toggle);
-                if (bsDropdown) {
-                  bsDropdown.hide();
-                }
-              }
-            } else {
-              // User-initiated dropdown OR desktop mode - allow it to stay open
-              setTimeout(function() {
-                userClickedToggle = null;
-              }, 250);
-            }
+          if (toggle !== userClickedToggle) {
+            // Programmatic open — remove .show via direct class manipulation.
+            // Do NOT call Bootstrap.Dropdown.hide() here: that fires
+            // hide.bs.dropdown and hidden.bs.dropdown, which can interfere with
+            // an ongoing tab switch (routing instability).
+            element.classList.remove('show');
+            if (dropdown) dropdown.classList.remove('show');
+          } else {
+            // User-initiated open — allow. Reset the flag in a setTimeout
+            // macrotask so it fires AFTER this MutationObserver callback (a
+            // microtask) completes.
+            //
+            // Why not shown.bs.dropdown? Bootstrap dispatches that event
+            // synchronously (dispatchEvent) as part of its open sequence, so
+            // it runs BEFORE MutationObserver microtasks. Resetting
+            // userClickedToggle there clears the flag before this callback
+            // runs — the observer then sees toggle !== null and removes .show,
+            // making the dropdown appear completely unresponsive.
+            //
+            // setTimeout(fn, 0) is a macrotask; macrotasks always run after
+            // all pending microtasks, guaranteeing the flag is cleared only
+            // after the observer has finished processing this mutation.
+            setTimeout(function() {
+              userClickedToggle = null;
+            }, 0);
           }
         } else if (mutation.type === 'childList') {
-          // New nodes added - check if any are dropdown menus and observe them
+          // Observe any dropdown menus added to the DOM dynamically.
           mutation.addedNodes.forEach(function(node) {
-            if (node.nodeType === 1) { // Element node
-              // Check if the node itself is a dropdown menu
-              if (node.classList && node.classList.contains('dropdown-menu')) {
-                observer.observe(node, {
-                  attributes: true,
-                  attributeFilter: ['class']
-                });
-              }
-              // Check if the node contains dropdown menus
-              if (node.querySelectorAll) {
-                var newMenus = node.querySelectorAll('.dropdown-menu');
-                newMenus.forEach(function(menu) {
-                  observer.observe(menu, {
-                    attributes: true,
-                    attributeFilter: ['class']
-                  });
-                });
-              }
+            if (node.nodeType !== 1) return;
+            if (node.classList && node.classList.contains('dropdown-menu')) {
+              observer.observe(node, { attributes: true, attributeFilter: ['class'] });
+            }
+            if (node.querySelectorAll) {
+              node.querySelectorAll('.dropdown-menu').forEach(function(menu) {
+                observer.observe(menu, { attributes: true, attributeFilter: ['class'] });
+              });
             }
           });
         }
       });
     });
 
-    // Observe all existing dropdown menus
-    var dropdownMenus = navbar.querySelectorAll('.dropdown-menu');
-    dropdownMenus.forEach(function(menu) {
-      observer.observe(menu, {
-        attributes: true,
-        attributeFilter: ['class']
-      });
+    navbar.querySelectorAll('.dropdown-menu').forEach(function(menu) {
+      observer.observe(menu, { attributes: true, attributeFilter: ['class'] });
     });
 
-    // Also observe the navbar for new dropdowns being added (handles dynamic content)
-    observer.observe(navbar, {
-      childList: true,
-      subtree: true
-    });
+    observer.observe(navbar, { childList: true, subtree: true });
   }
 
   function updateCollapsePosition() {
@@ -208,6 +191,325 @@
     navbar.style.setProperty('--phs-navbar-height', navbarHeight + 'px');
   }
 
+  /**
+   * Move keyboard focus to the H1 heading of the newly-active page.
+   *
+   * Called only from genuine user-navigation events (click listener, shown.bs.tab).
+   * NOT called from shiny:inputchanged to avoid triggering on the initial binding
+   * event or URL hash restore on reload.
+   *
+   * Checks window.__phsSuppressFocusMove (set by phs-router.js) before acting.
+   * This suppresses focus movement for the initial hash restore on page load while
+   * still allowing it for back/forward button navigation.
+   *
+   * WCAG 2.4.3: keyboard users must receive focus at the new page content after SPA
+   * navigation so they do not have to hunt for where the content changed.
+   */
+  function moveFocusToActivePage() {
+    if (window.__phsSuppressFocusMove) {
+      window.__phsSuppressFocusMove = false;
+      return;
+    }
+    requestAnimationFrame(function() {
+      var activePane = document.querySelector('.tab-pane.show.active');
+      if (!activePane) return;
+      var heading = activePane.querySelector(
+        'h1, [role="heading"]'
+      );
+      if (!heading) return;
+      // tabindex="-1" makes the heading programmatically focusable without
+      // inserting it into the Tab order (screen readers still discover it via
+      // document structure traversal).
+      heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: false });
+    });
+  }
+
+/**
+ * Override bslib's tablist ARIA pattern with proper navigation semantics.
+ *
+ * bslib's page_navbar() generates Bootstrap tab components which produce
+ * role="tablist" / role="tab" / role="tabpanel" ARIA attributes. For a
+ * primary navigation bar these are semantically incorrect — navigation
+ * should use a navigation landmark with standard link semantics.
+ *
+ * Bootstrap's tab.js only manages tabindex on [role="tab"] elements.
+ * By removing role="tab", Bootstrap will never re-apply tabindex="-1" on
+ * inactive links, so our one-time tabindex="0" assignment is permanent.
+ *
+ * Bootstrap's data-bs-toggle="tab" and Shiny's .shiny-tab-input are left
+ * intact so visual pane switching and server-side input tracking work as
+ * before.
+ */
+  /**
+   * Strip bslib's tablist ARIA attributes from the navbar.
+   *
+   * Called both during initial setup (initAccessibleNavbar) and after every
+   * tab switch (shown.bs.tab) to undo any re-application by Shiny's bslib
+   * binding or Bootstrap's Tab plugin.
+   *
+   * Separating this from initAccessibleNavbar avoids duplicating the cleanup
+   * logic in the shown.bs.tab handler. The MutationObserver (set up once in
+   * initAccessibleNavbar) provides reactive guards between events; this
+   * function provides the bulk cleanup.
+   */
+  function cleanupAriaAttributes(navUl) {
+    // Remove tablist role from the <ul>
+    navUl.removeAttribute('role');
+
+    // Remove role="presentation" from top-level <li> items
+    navUl.querySelectorAll(':scope > li').forEach(function(li) {
+      li.removeAttribute('role');
+    });
+
+    // Fix top-level nav links: remove tab semantics, ensure Tab-key reachable
+    navUl.querySelectorAll(':scope > li > a.nav-link').forEach(function(link) {
+      link.removeAttribute('role');
+      link.removeAttribute('aria-selected');
+      link.setAttribute('tabindex', '0');
+      if (link.classList.contains('dropdown-toggle')) {
+        link.setAttribute('aria-haspopup', 'true');
+      }
+    });
+
+    navUl.querySelectorAll('.dropdown-menu').forEach(function(item) {
+      item.setAttribute('role', 'menu');
+      item.querySelectorAll('.dropdown-item').forEach(function(link) {
+        link.setAttribute('role', 'menuitem');
+      });
+    });
+
+    // Fix dropdown items that bslib marks with role="tab"
+    navUl.querySelectorAll(
+      '.dropdown-menu .dropdown-item[role="tab"]'
+    ).forEach(function(item) {
+      item.removeAttribute('role');
+      item.removeAttribute('aria-selected');
+    });
+  }
+
+  function initAccessibleNavbar() {
+    var NAV_ID = 'phs-nav';
+    var navUl = document.getElementById(NAV_ID);
+    if (!navUl) return;
+
+    // ── Repeatable cleanup (also called after every tab switch) ──────────
+    cleanupAriaAttributes(navUl);
+
+    // ── One-time setup (only needed at init, not after tab switches) ─────
+
+    // Mark the currently active link with aria-current="page".
+    // This replaces aria-selected as the correct indicator for navigation.
+    var activeLink = navUl.querySelector('a.active[data-value]');
+    if (activeLink) {
+      activeLink.setAttribute('aria-current', 'page');
+    }
+
+    // Remove tabpanel roles from content panes.
+    // Each pane wraps a <main role="main"> element which already provides
+    // the content landmark. The outer .tab-pane div doesn't need an ARIA role.
+    document.querySelectorAll('.tab-pane').forEach(function(pane) {
+      pane.removeAttribute('role');
+      pane.removeAttribute('aria-labelledby');
+    });
+
+    // Add aria-label to each dropdown menu so screen readers identify which
+    // submenu has been entered. Without it, NVDA/JAWS announce only
+    // "level 2, list X items" with no indication of which dropdown.
+    navUl.querySelectorAll('.dropdown').forEach(function(dropdown) {
+      var toggle = dropdown.querySelector('.dropdown-toggle');
+      var menu = dropdown.querySelector('.dropdown-menu');
+      if (toggle && menu && !menu.getAttribute('aria-label')) {
+        menu.setAttribute('aria-label', toggle.textContent.trim());
+      }
+    });
+
+    // Mark the <li> that bslib's nav_item() wraps around .phs-theme-mode-selector
+    // as role="none" (presentational). bslib adds the <li class="nav-item"> wrapper,
+    // which some screen readers count as a separate list item — giving 11 instead of
+    // 10 in the More menu. role="none" makes the <li> transparent to ARIA counting;
+    // the toggle button itself is the meaningful interactive item.
+    navUl.querySelectorAll(
+      '.dropdown-menu .phs-theme-mode-selector'
+    ).forEach(function(sel) {
+      var li = sel.parentElement;
+      if (li && li.tagName === 'LI') {
+        li.setAttribute('role', 'none');
+      }
+    });
+
+    // Hide decorative <hr> dividers in dropdown menus from the accessibility tree.
+    // bslib renders nav_item(tags$hr()) as <li class="bslib-nav-item"><hr></li>
+    // with no ARIA attributes. Screen readers count them as list items, inflating
+    // the announced count in the More menu (expected 8, announced as 9–10 because
+    // two <hr> dividers are counted: theme + HR + 2 about + HR + 5 compliance = 10).
+    navUl.querySelectorAll('.dropdown-menu > li').forEach(function(li) {
+      if (li.children.length === 1 && li.children[0].tagName === 'HR') {
+        li.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    // ── Reactive guard: MutationObserver ─────────────────────────────────
+    // Permanently guard against post-init re-application of tablist attributes.
+    //
+    // Shiny's bslib binding or Bootstrap's Tab plugin may re-apply role="tab" and
+    // tabindex="-1" on inactive links after shiny:sessioninitialized (e.g. during
+    // the first server round-trip). Rather than tracing every code path that might
+    // cause this, a MutationObserver on each link immediately corrects any reversion.
+    var attrObserver = new MutationObserver(function(mutations) {
+      mutations.forEach(function(mutation) {
+        var el = mutation.target;
+        // Top-level nav links: restore tabindex to 0 if Bootstrap reverts it
+        if (mutation.attributeName === 'tabindex' && el.getAttribute('tabindex') === '-1') {
+          el.setAttribute('tabindex', '0');
+        }
+        // All observed elements: strip role="tab" if re-applied
+        if (mutation.attributeName === 'role' && el.getAttribute('role') === 'tab') {
+          el.removeAttribute('role');
+        }
+        // Top-level nav <li>: strip role="presentation" if bslib re-applies it.
+        // The tablist-pattern role is invalid without a role="tablist" parent;
+        // its presence causes AT to flatten child dropdown menus into the outer
+        // nav list, inflating the announced item count when a dropdown opens.
+        if (mutation.attributeName === 'role' &&
+            el.tagName === 'LI' &&
+            el.parentElement === navUl &&
+            el.getAttribute('role') === 'presentation') {
+          el.removeAttribute('role');
+        }
+        // Dropdown items: strip aria-selected if re-applied (only valid on
+        // role="tab" or role="option", both of which we have removed)
+        if (mutation.attributeName === 'aria-selected' && el.matches('.dropdown-item')) {
+          el.removeAttribute('aria-selected');
+        }
+      });
+    });
+    navUl.querySelectorAll(':scope > li > a.nav-link').forEach(function(link) {
+      attrObserver.observe(link, { attributes: true, attributeFilter: ['tabindex', 'role'] });
+    });
+    // Also guard the nav ul itself against role="tablist" being re-added
+    attrObserver.observe(navUl, { attributes: true, attributeFilter: ['role'] });
+
+    // Guard top-level <li> items against role="presentation" being re-applied
+    navUl.querySelectorAll(':scope > li').forEach(function(li) {
+      attrObserver.observe(li, { attributes: true, attributeFilter: ['role'] });
+    });
+
+    // Guard dropdown items against bslib re-applying role="tab" after navigation.
+    navUl.querySelectorAll('.dropdown-menu .dropdown-item').forEach(function(item) {
+      attrObserver.observe(item, {
+        attributes: true,
+        attributeFilter: ['role', 'aria-selected']
+      });
+    });
+
+    // ── Navigation event listeners ───────────────────────────────────────
+
+    /**
+     * Sync the .active class on dropdown toggles after every tab navigation.
+     *
+     * Shiny's tabset binding handles user-click tab switches by manipulating CSS
+     * classes directly, bypassing Bootstrap's Tab plugin. This means Bootstrap
+     * never adds .active to the parent dropdown toggle when a child page becomes
+     * active. This helper both adds and removes .active as appropriate:
+     *
+     * - If the newly active link is inside a dropdown, that dropdown's toggle
+     *   gains .active (the .nav-link.active SCSS rule provides the visual
+     *   highlight — .dropdown-toggle also has class nav-link, so the rule
+     *   matches without any CSS change).
+     * - All other dropdown toggles have .active removed.
+     *
+     * Called after every tab switch (user-click via the navUl click listener
+     * and server-initiated via the shown.bs.tab listener).
+     */
+    function syncDropdownToggleActive(activeLink) {
+      var isInsideDropdown = !!(activeLink && activeLink.closest('.dropdown-menu'));
+      navUl.querySelectorAll('.dropdown').forEach(function(dropdown) {
+        var toggle = dropdown.querySelector('.dropdown-toggle');
+        if (!toggle) return;
+        if (isInsideDropdown && dropdown.contains(activeLink)) {
+          // Active page is a child of this dropdown — highlight the toggle.
+          toggle.classList.add('active');
+          dropdown.classList.add('active');
+        } else {
+          toggle.classList.remove('active');
+          dropdown.classList.remove('active');
+        }
+      });
+    }
+
+    // Keep aria-current in sync with the active tab on every navigation.
+    //
+    // shiny:inputchanged for NAV_ID fires reliably for all tab changes —
+    // user clicks, bslib::nav_select(), and the initial URL hash restore.
+    // Relying solely on shown.bs.tab + click listeners is fragile for the
+    // hash-restore path because shown.bs.tab may or may not fire depending
+    // on bslib's client-side implementation of the nav-select message handler.
+    $(document).on('shiny:inputchanged', function(e) {
+      if (e.name !== NAV_ID) return;
+      var newPageId = e.value;
+
+      // Remove aria-current from all nav links
+      navUl.querySelectorAll('a[aria-current]').forEach(function(l) {
+        l.removeAttribute('aria-current');
+      });
+
+      // Set aria-current on the newly-active link (skip dropdown toggles —
+      // those are menus, not the actual destination page)
+      var link = navUl.querySelector('a[data-value="' + newPageId + '"]');
+      if (link && !link.matches('.dropdown-toggle')) {
+        link.setAttribute('aria-current', 'page');
+      }
+
+      // Sync dropdown toggle .active states
+      syncDropdownToggleActive(link);
+    });
+
+    // Update aria-current on user-initiated navigation (direct click).
+    //
+    // Shiny's tabset binding intercepts [data-bs-toggle="tab"] clicks and handles
+    // the tab switch itself (directly manipulating CSS classes). This prevents
+    // Bootstrap's show/hide sequence from completing, so shown.bs.tab never fires
+    // for user clicks. A click listener gives reliable, immediate aria-current
+    // tracking for all user-initiated navigation.
+    navUl.addEventListener('click', function(e) {
+      var link = e.target.closest('a[data-value]');
+      // Skip dropdown toggles — clicking them opens the menu, not a page
+      if (!link || link.matches('.dropdown-toggle')) return;
+      setTimeout(function() {
+        navUl.querySelectorAll('a[aria-current]').forEach(function(l) {
+          l.removeAttribute('aria-current');
+        });
+        link.setAttribute('aria-current', 'page');
+        syncDropdownToggleActive(link);
+      }, 0);
+      // Move focus to the new page's H1 (WCAG 2.4.3).
+      // requestAnimationFrame inside moveFocusToActivePage() waits for the tab
+      // pane to become active before searching for the heading.
+      moveFocusToActivePage();
+    });
+
+    // Also handle server-initiated navigation (bslib nav_select()) which calls
+    // Bootstrap's Tab API directly and DOES fire shown.bs.tab.
+    // setTimeout defers cleanup until after Shiny's binding has also processed
+    // the event (Shiny's listener fires synchronously before ours).
+    navUl.addEventListener('shown.bs.tab', function(e) {
+      var newLink = e.target;
+      setTimeout(function() {
+        // Re-run shared cleanup in case Shiny's binding re-applied role/tabindex
+        cleanupAriaAttributes(navUl);
+        navUl.querySelectorAll('a[aria-current]').forEach(function(l) {
+          l.removeAttribute('aria-current');
+        });
+        if (newLink) newLink.setAttribute('aria-current', 'page');
+        syncDropdownToggleActive(newLink);
+        // Move focus to the new page's H1 for server-initiated navigation
+        // (back/forward button, bslib nav_select() calls). The suppressFocusMove
+        // flag prevents this from firing during the initial URL hash restore.
+        moveFocusToActivePage();
+      }, 0);
+    });
+  }
 
   function init() {
     var navbar = document.querySelector('.navbar');
@@ -261,15 +563,18 @@
       }
     });
 
-    // Close on nav link click (but NOT dropdown toggles)
+    // Close on nav link click (but NOT dropdown toggles or theme selector buttons).
+    // Theme selector buttons are .dropdown-item elements but should not close the
+    // navbar — the user needs the navbar open to interact with the theme sub-panel.
     collapse.addEventListener('click', function(e) {
       // Close if clicking:
       // 1. A nav-link that is NOT a dropdown toggle
-      // 2. A dropdown-item (menu item within dropdown)
+      // 2. A dropdown-item that is NOT inside the theme mode selector
       if ((e.target.matches('.nav-link') &&
            !e.target.matches('.dropdown-toggle') &&
            !e.target.closest('.dropdown-toggle')) ||
-          e.target.matches('.dropdown-item')) {
+          (e.target.matches('.dropdown-item') &&
+           !e.target.closest('.phs-theme-mode-selector'))) {
         closeNavbar();
       }
     });
@@ -287,10 +592,31 @@
     // be explicitly opening them.
   }
 
-  // Initialize when DOM is ready
+  // Initialize mobile UX when DOM is ready (backdrop, collapse, scroll shrink)
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
     init();
   }
+
+  // Fix ARIA semantics after all Shiny/bslib client-side bindings have run.
+  //
+  // initAccessibleNavbar() must run AFTER bslib's tabset binding initialises
+  // (which happens during shiny:sessioninitialized, not DOMContentLoaded). The
+  // tabset binding re-applies role="tab", aria-selected, and roving tabindex,
+  // so calling during init() would be overwritten. shiny:sessioninitialized
+  // guarantees all bindings — including bslib's — are complete.
+  //
+  // setTimeout(fn, 0) defers the call by one event-loop tick. Shiny's post-init
+  // flush cycle (first server round-trip that sends initial input values back to
+  // the client) may re-apply tablist attributes synchronously within the same
+  // tick as shiny:sessioninitialized. Deferring ensures we run after that flush.
+  // The MutationObserver set up inside initAccessibleNavbar() then guards
+  // permanently against any subsequent re-application.
+  //
+  // jQuery ($) is available here because Shiny includes it as a dependency
+  // before any user JS files are loaded.
+  $(document).on('shiny:sessioninitialized', function() {
+    setTimeout(initAccessibleNavbar, 0);
+  });
 })();

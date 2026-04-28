@@ -14,16 +14,15 @@ All filters store their state in the session.
 
 \itemize{
   \item \strong{phs_filter_select} -- Dropdown selection (single or multiple)
-  \item \strong{phs_filter_range} -- Numeric range slider
+  \item \strong{phs_filter_range} -- Numeric range (min/max number inputs)
   \item \strong{phs_filter_date_range} -- Date range picker
-  \item \strong{phs_filter_checkbox_group} -- Multiple checkbox selection
   \item \strong{phs_filter_custom} -- Custom filter with user-defined logic
 }
 }
 
 \section{Automatic Binding}{
 
-When filters are defined in a \code{phs_filter_panel}, they automatically apply
+When filters are defined in a \code{phs_control_panel}, they automatically apply
 to all data components on the page:
 \itemize{
   \item \code{phs_table()} -- Rows filtered before display

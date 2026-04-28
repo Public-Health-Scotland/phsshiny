@@ -12,7 +12,8 @@ phs_filter_select(
   data = NULL,
   selected = NULL,
   multiple = FALSE,
-  all_option = "All"
+  all_option = "All",
+  optional = FALSE
 )
 }
 \arguments{
@@ -46,6 +47,10 @@ first choice for single-select.}
 \item{all_option}{Character or \code{NULL}. Label for an "All" item added
 at the top of the choices list. Selecting it means no filter is applied.
 Mutually exclusive with all other options. Default: \code{"All"}.}
+
+\item{optional}{Logical. Whether the filter is hidden until the user adds
+it via the panel's "Edit filters" affordance. Default: \code{FALSE}
+(always visible).}
 }
 \value{
 A \code{phs_filter_select} descriptor.
@@ -96,5 +101,5 @@ phs_filter_select(
 
 }
 \seealso{
-\code{\link{phs_filter_panel}()}, \code{\link{phs_page}()}
+\code{\link{phs_control_panel}()}, \code{\link{phs_page}()}
 }

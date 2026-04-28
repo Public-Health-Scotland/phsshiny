@@ -24,6 +24,7 @@
 build_publication_app <- function(title, subtitle = NULL,
                                   home_page = NULL,
                                   pages = list(),
+                                  global_controls = NULL,
                                   metadata = list(),
                                   config = list(),
                                   theme_mode = TRUE,
@@ -31,6 +32,7 @@ build_publication_app <- function(title, subtitle = NULL,
   build_app_core(
     title = title, subtitle = subtitle,
     home_page = home_page, pages = pages,
+    global_controls = global_controls,
     metadata = metadata, config = config,
     theme_mode = theme_mode, banner = banner,
     ...

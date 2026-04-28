@@ -70,7 +70,6 @@
 }
 
 .phs-app-date {
-  font-size: 0.875rem;
   color: var(--phs-color-text-muted);
   // Hidden on non-home pages; shown when router adds --home class
   display: none;
@@ -85,14 +84,16 @@
 // ==============================================================================
 
 .phs-page-heading {
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   color: var(--phs-color-text-heading);
+}
 
-  @include media-breakpoint-down(lg) {
-    font-size: 1.5rem;
-  }
+// When the page heading is inside a phs-page-heading-row flex container, the h1
+// margin-bottom is reset to zero so the row's own margin provides the spacing.
+// This avoids double spacing when the heading is standalone vs. inside a row.
+.phs-page-heading-row {
+  margin-bottom: 1rem; // matches Bootstrap's default h1 margin-bottom
 }
 
 // ==============================================================================
@@ -109,7 +110,6 @@
   background-color: var(--phs-color-primary);
   color: var(--phs-color-status-primary-fg);
   border-radius: 4px;
-  font-size: 0.875rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;

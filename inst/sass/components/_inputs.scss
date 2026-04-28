@@ -1,0 +1,407 @@
+// PHS Core Inputs — shared primitives for the form and filter systems
+//
+// Every core input (rendered by materialise.phs_input_*) produces:
+//   div.phs-input-field.phs-form-field
+//     label.phs-input-label.phs-form-label
+//     div.phs-input-help.phs-form-help  (optional)
+//     <control>                          (Shiny input)
+//     div.phs-input-error.phs-form-field-error (populated on validation
+//                                               failure, hidden otherwise)
+//
+// Both class pairs are co-applied at render time so legacy `phs-form-*`
+// JS selectors (validation, character counter, tree-select integration)
+// and the unified `phs-input-*` selectors resolve to the same element.
+//
+// Visual tokens reuse CSS custom properties from phs-theme-modes.scss so
+// all colours respect light/dark/auto theme modes.
+
+// ==============================================================================
+// Field wrapper
+// ==============================================================================
+
+.phs-input-field {
+  display: block;
+  margin-bottom: map-get($phs-spacing-scale, 4); // 16px
+
+  // When nested inside the filter accordion the margin is handled by the
+  // accordion grid — collapse here so we don't double up.
+  .phs-filter-body & {
+    margin-bottom: 0;
+  }
+}
+
+// ==============================================================================
+// Label
+// ==============================================================================
+
+.phs-input-label {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--phs-color-fg, #333333);
+  margin-bottom: map-get($phs-spacing-scale, 1); // 4px
+
+  .phs-input-required {
+    color: var(--phs-color-danger, #{$phs-rust});
+    font-weight: 700;
+    margin-left: 2px;
+  }
+}
+
+// ==============================================================================
+// Help text
+// ==============================================================================
+
+.phs-input-help {
+  font-size: 0.8125rem;
+  color: var(--phs-color-text-muted, #666666);
+  margin-top: map-get($phs-spacing-scale, 1); // 4px
+  margin-bottom: map-get($phs-spacing-scale, 1);
+  line-height: 1.4;
+}
+
+// ==============================================================================
+// Error container
+// ==============================================================================
+
+.phs-input-error {
+  min-height: 0;
+  color: var(--phs-color-danger, #{$phs-rust});
+  font-size: 0.8125rem;
+  margin-top: map-get($phs-spacing-scale, 1);
+  line-height: 1.4;
+
+  // Empty error containers must not occupy vertical space so legitimate
+  // inputs don't visually gap-shift.
+  &:empty {
+    display: none;
+  }
+}
+
+// Error state is toggled at runtime by phs-form-validation.js which adds
+// `.phs-form-field--error` to the wrapper. The matching `.phs-input-field--error`
+// selector is retained for callers that use the unified class directly.
+.phs-input-field--error,
+.phs-form-field--error {
+  .form-control,
+  .form-select {
+    border-color: var(--phs-color-danger, #{$phs-rust}) !important;
+  }
+
+  .phs-input-label,
+  .phs-form-label {
+    color: var(--phs-color-danger, #{$phs-rust});
+  }
+}
+
+// ==============================================================================
+// Checkbox specialisation
+// ==============================================================================
+
+.phs-input-field--checkbox {
+  // Single checkbox renders its own inline <label> from shiny::checkboxInput;
+  // the wrapper therefore has no outer .phs-input-label. Re-introduce the
+  // standard vertical rhythm so inline checkboxes align with other fields.
+  .shiny-input-container {
+    margin-bottom: 0;
+  }
+
+  .checkbox > label {
+    display: inline-flex;
+    align-items: center;
+    gap: map-get($phs-spacing-scale, 2);
+    font-weight: 500;
+  }
+}
+
+// ==============================================================================
+// Checkbox group specialisation
+// ==============================================================================
+
+.phs-input-field--checkbox-group {
+  .shiny-options-group .checkbox {
+    margin-bottom: map-get($phs-spacing-scale, 1);
+  }
+
+  // Select all / Deselect all affordance row
+  .phs-input-checkbox-actions {
+    display: flex;
+    gap: map-get($phs-spacing-scale, 2);
+    margin-bottom: map-get($phs-spacing-scale, 1);
+
+    .btn-link {
+      padding: 0;
+      font-size: 0.8125rem;
+      text-decoration: underline;
+    }
+  }
+}
+
+// ==============================================================================
+// Select specialisation
+// ==============================================================================
+//
+// Every phs_input_select renders through the .phs-tree-select checklist
+// component (see "Tree select" section further down). The wrapper class
+// .phs-input-field--select is preserved for slot identification but the
+// contents are always the tree-select trigger button + dropdown panel,
+// not a Shiny selectize widget.
+
+// ==============================================================================
+// Date / date range specialisation
+// ==============================================================================
+
+.phs-input-field--date,
+.phs-input-field--date-range {
+  .shiny-date-input,
+  .shiny-date-range-input {
+    width: 100%;
+  }
+
+  .input-group .form-control {
+    background-color: var(--phs-color-surface, #ffffff);
+  }
+}
+
+// ==============================================================================
+// Range slider specialisation
+// ==============================================================================
+
+.phs-input-field--range {
+  // irs = ionRangeSlider, used internally by shiny::sliderInput
+  .irs--shiny {
+    .irs-bar,
+    .irs-from,
+    .irs-to,
+    .irs-single {
+      background-color: var(--phs-color-primary, #{$phs-purple});
+    }
+
+    .irs-handle {
+      border-color: var(--phs-color-primary, #{$phs-purple});
+    }
+
+    // ionRangeSlider hides the underlying <input type="range"> off-screen
+    // and renders custom DOM, so :focus-visible on the input doesn't reach
+    // the visible handles. Use :focus-within on the container to project
+    // the central magenta ring whenever the hidden input has focus.
+    &:focus-within {
+      @include phs-focus-ring;
+    }
+  }
+}
+
+// ==============================================================================
+// Character counter (textarea max_length)
+// ==============================================================================
+
+.phs-form-char-count {
+  font-size: 0.75rem;
+  color: var(--phs-color-text-muted, #666666);
+  text-align: left;
+  margin-top: map-get($phs-spacing-scale, 1); // 4px
+  font-variant-numeric: tabular-nums; // Prevent layout shift as digits change
+
+  &.phs-form-char-count--over {
+    color: var(--phs-color-danger, #{$phs-rust});
+    font-weight: 600;
+  }
+}
+
+// ==============================================================================
+// Tree select (hierarchical multi-select, collapsed dropdown)
+// ==============================================================================
+
+// Container: relative so the panel positions against it.
+.phs-tree-select {
+  position: relative;
+  width: 100%;
+}
+
+// Trigger button: inherits form-select Bootstrap appearance (border, caret)
+.phs-tree-select-trigger {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background-color: var(--phs-color-surface, #ffffff);
+  color: var(--phs-color-fg, #333333);
+}
+
+.phs-tree-select-display {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--phs-color-fg, #333333);
+  font-size: 0.9375rem;
+}
+
+// Error state on the tree-select trigger
+.phs-input-field--error .phs-tree-select-trigger,
+.phs-form-field--error .phs-tree-select-trigger {
+  border-color: var(--phs-color-danger, #{$phs-rust}) !important;
+}
+
+// Dropdown panel: positioned below trigger.
+// overflow-y: auto is on an inner wrapper so the sticky search bar works
+// correctly.
+.phs-tree-select-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background-color: var(--phs-color-surface, #ffffff);
+  border: 1px solid var(--phs-color-border, #cccccc);
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: map-get($phs-spacing-scale, 2); // 8px
+
+  &[hidden] {
+    display: none;
+  }
+
+  // Search: sticky at top of panel with solid background so tree items
+  // scroll behind it without bleeding through
+  .phs-tree-select-search {
+    position: sticky;
+    z-index: 2;
+    background-color: var(--phs-color-surface, #ffffff);
+    margin-bottom: 0.5rem;
+    padding: map-get($phs-spacing-scale, 2);
+    border-bottom: 1px solid var(--phs-color-border, #cccccc);
+  }
+
+  // Scrollable tree content below search
+  .phs-tree-select-tree {
+    max-height: 250px;
+    overflow-y: auto;
+  }
+}
+
+// Tree items inside panel
+.phs-tree-select-tree {
+  ul {
+    list-style: none;
+    padding-left: map-get($phs-spacing-scale, 4); // 16px indent for nested levels
+    margin: 0;
+  }
+
+  > ul {
+    padding-left: 0; // top-level has no indent
+  }
+
+  li {
+    margin: map-get($phs-spacing-scale, 1); // 4px
+    padding-left: 3px;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: map-get($phs-spacing-scale, 2); // 8px
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: normal;
+    padding: 2px map-get($phs-spacing-scale, 2);
+    border-radius: 2px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  // Expand/collapse toggle
+  .phs-tree-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--phs-color-text-muted, #666666);
+    font-size: 0.75rem;
+    padding: 0;
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+
+    &:hover {
+      color: var(--phs-color-primary, #{$primary});
+    }
+  }
+
+  // Branch node: toggle + label on same line
+  .phs-tree-branch > .phs-tree-label {
+    display: inline-flex;
+  }
+
+  // Row highlight: hover (mouse) and focus (roving-tabindex keyboard nav)
+  // share the menu-item bg + primary-text affordance, matching the navbar
+  // dropdown-item and selectize option pattern. Outline is suppressed by
+  // the mixin because the bg/text colour delta is the focus indicator and
+  // a separate outline would visually compete with it.
+  .phs-tree-node:hover > .phs-tree-label,
+  .phs-tree-node:focus > .phs-tree-label,
+  .phs-tree-label:hover {
+    @include phs-menu-item-focus;
+  }
+
+  // Suppress the default outline on the <li> itself — the row highlight
+  // above is the focus indicator, and the universal *:focus-visible rule
+  // in phs-base.scss would otherwise add a competing magenta outline.
+  .phs-tree-node:focus {
+    outline: none;
+  }
+
+  // Search match highlight
+  .phs-tree-search-match > .phs-tree-label {
+    font-weight: 600;
+  }
+
+  // Disabled leaf (max_select limit reached) — dim but keep label readable
+  .phs-tree-leaf--disabled > .phs-tree-label {
+    opacity: 0.45;
+    cursor: not-allowed;
+
+    input[type="checkbox"] {
+      cursor: not-allowed;
+    }
+  }
+}
+
+// ==============================================================================
+// Composite input (grouped sub-fields)
+// ==============================================================================
+
+.phs-composite-input {
+  border: 1px solid var(--phs-color-border, #cccccc);
+  border-radius: 4px;
+  padding: map-get($phs-spacing-scale, 4); // 16px
+  background-color: var(--phs-color-surface-variant, #f5f5f5);
+
+  .phs-input-field {
+    margin-bottom: map-get($phs-spacing-scale, 3); // 12px
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// ==============================================================================
+// Conditional visibility (animated)
+// ==============================================================================
+
+.phs-form-conditional {
+  transition: opacity 0.2s ease-in-out;
+
+  &[style*="display: none"] {
+    opacity: 0;
+  }
+}

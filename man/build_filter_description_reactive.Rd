@@ -11,14 +11,14 @@ build_filter_description_reactive(session, page_id, filter_descriptors)
 
 \item{page_id}{Character. The page ID.}
 
-\item{filter_descriptors}{List of filter descriptor objects.}
+\item{filter_descriptors}{List of filter descriptor objects (page-level).}
 }
 \value{
 A reactive that returns an HTML tag describing the active filters,
   or \code{NULL} if no filters are active.
 }
 \description{
-Generates a human-readable description of active filters for display
-on the page. Shows which filters are applied and their current values.
+Generates a human-readable description of all active filters for display
+on the page. Covers both global-scope and page-scope filters.
 }
 \keyword{internal}

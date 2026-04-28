@@ -25,11 +25,15 @@
 build_app_core <- function(title, subtitle = NULL,
                            home_page = NULL,
                            pages = list(),
+                           global_controls = NULL,
                            metadata = list(),
                            config = list(),
                            theme_mode = TRUE,
                            banner = NULL,
+                           routes = list(),
                            ...) {
+  if (!is.list(routes)) stop("`routes` must be a list of phs_route descriptors", call. = FALSE)
+
   # ==========================================================================
   # Step 1: Assemble content pages (home + user pages)
   # ==========================================================================
@@ -65,12 +69,20 @@ build_app_core <- function(title, subtitle = NULL,
     materialise(
       content_pages[[i]],
       context = list(
-        page_index = i,
-        config = config,
-        has_about_data_page = has_about_data_page
+        page_index          = i,
+        config              = config,
+        has_about_data_page = has_about_data_page,
+        global_controls     = global_controls  # plain list of control descriptors (e.g. filters)
       )
     )
   })
+
+  # Validate page IDs immediately after materialisation, before the UI is
+  # assembled. IDs are only known at this point because auto-generation
+  # (generate_nav_id) runs during materialise(). Stops with a clear error on:
+  #   - duplicate IDs (two pages share a URL → second is unreachable)
+  #   - reserved ID conflicts (user page shadows a compliance page)
+  validate_page_ids(page_results)
 
   content_uis <- lapply(page_results, function(r) r$ui)
 
@@ -197,7 +209,7 @@ build_app_core <- function(title, subtitle = NULL,
       # Keep track of page_id for system pages too
       system_page_servers <- c(system_page_servers, list(result))
     }
-
+    
     sections_with_content <- unique(c(sections_with_content, spec$section))
   }
 
@@ -297,15 +309,15 @@ build_app_core <- function(title, subtitle = NULL,
 
   # Build page_navbar arguments
   navbar_args <- list(
-    title = navbar_brand,
-    window_title = title,  # Use app title for browser window/tab title
-    id = NAV_ID,
-    theme = phs_theme(),
-    fillable = FALSE,
-    lang = "en",
-    header = htmltools::tagList(
-      banner_ui,     # Optional banner: directly below navbar, above header
-      app_header_ui  # Persistent app header
+    title        = navbar_brand,
+    window_title = title,
+    id           = NAV_ID,
+    theme        = phs_theme(),
+    fillable     = FALSE,
+    lang         = "en",
+    header       = htmltools::tagList(
+      banner_ui,     # Optional banner: directly below navbar
+      app_header_ui  # Persistent app header (title, subtitle, date)
     ),
     footer = footer
   )
@@ -331,7 +343,9 @@ build_app_core <- function(title, subtitle = NULL,
   # Attach dependencies
   deps <- list(
     phs_router_dependency(),
-    phs_navbar_dependency()
+    phs_navbar_dependency(),
+    phs_form_validation_dependency(),
+    phs_select_input_dependency()
   )
 
   # Add theme mode dependency if enabled
@@ -354,6 +368,45 @@ build_app_core <- function(title, subtitle = NULL,
     shiny::observeEvent(input[[NAV_GOTO_INPUT]], {
       bslib::nav_select(NAV_ID, input[[NAV_GOTO_INPUT]])
     })
+
+    # Route params reactive — available to any server function via session$userData
+    route_params_rv <- shiny::reactiveValues(params = list(), query = list())
+    shiny::observeEvent(input[[ROUTE_PARAMS_INPUT]], {
+      msg <- input[[ROUTE_PARAMS_INPUT]]
+      route_params_rv$params <- if (!is.null(msg$params)) msg$params else list()
+      route_params_rv$query  <- if (!is.null(msg$query))  msg$query  else list()
+    }, ignoreNULL = TRUE, ignoreInit = TRUE)
+    session$userData$route_params <- shiny::reactive({
+      list(params = route_params_rv$params, query = route_params_rv$query)
+    })
+
+    # Expose the nav input as a reactive in userData so module servers can read
+    # it without relying on session$rootScope() (which is Shiny ≥ 1.8 only).
+    session$userData$nav_rv <- shiny::reactive(input[[NAV_ID]])
+
+    # Set up shared reactiveValues for global filter state.
+    # Each page that includes global filters materialises its own copies of the
+    # inputs, but all write to this single store (gated by active nav tab) so
+    # values persist across page navigation. session$userData[["global_filter_*"]]
+    # reactives read from here — the consumer side (apply_page_filters etc.) is
+    # unchanged.
+    if (!is.null(global_controls) && length(global_controls) > 0) {
+      global_filter_rv <- shiny::reactiveValues()
+      session$userData$global_filter_rv          <- global_filter_rv
+      session$userData$global_filter_descriptors <- global_controls
+      session$userData$global_filter_ids <- vapply(
+        Filter(function(f) !inherits(f, "phs_switch"), global_controls),
+        `[[`, character(1), "id"
+      )
+      for (f in global_controls) {
+        local({
+          fid  <- f$id
+          fkey <- paste0("global_filter_", fid)
+          global_filter_rv[[fid]] <- NULL  # NULL = no active filter (default state)
+          session$userData[[fkey]] <- shiny::reactive({ global_filter_rv[[fid]] })
+        })
+      }
+    }
 
     # Wrap each content page server in moduleServer() for proper namespace scoping
     # This ensures that filter inputs (created with ns("filter_id")) can be read

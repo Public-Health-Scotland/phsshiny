@@ -123,7 +123,7 @@ test_that("build_publication_app handles multi-page with varied content", {
           phs_text("Some analysis text.")
         )
       ),
-      phs_page("Data",
+      phs_page("Surveillance",
         phs_section("Tables",
           phs_table(data.frame(x = 1:3, y = 4:6), caption = "Test Data")
         )
@@ -156,7 +156,7 @@ test_that("build_publication_app auto-generates metadata page from tables", {
   app <- build_publication_app(
     title = "Test",
     pages = list(
-      phs_page("Data",
+      phs_page("Summary",
         phs_section("Tables",
           phs_table(
             data.frame(x = 1),

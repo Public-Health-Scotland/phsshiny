@@ -23,6 +23,39 @@ test_that("phs_filter_select creates valid descriptor", {
   expect_equal(filter$all_option, "All")
 })
 
+test_that("filter descriptors inherit from their primitive input classes", {
+  # Class-chain delegation — filters extend phs_input_* primitives so that
+  # inherits() checks, S3 dispatch and shared helpers recognise them as
+  # inputs. See R/phs_filters.R.
+  sel <- phs_filter_select("board", "Board", "Board", choices = c("A", "B"))
+  expect_true(inherits(sel, "phs_input_select"))
+  expect_true(inherits(sel, "phs_input"))
+  expect_true(inherits(sel, "phs_filter"))
+
+  rng <- phs_filter_range("year", "Year", "Year", min = 2000, max = 2024)
+  expect_true(inherits(rng, "phs_input_range"))
+  expect_true(inherits(rng, "phs_input"))
+  expect_true(inherits(rng, "phs_filter"))
+
+  dr <- phs_filter_date_range(
+    "d", "Date", "Date",
+    start = "2020-01-01", end = "2024-12-31"
+  )
+  expect_true(inherits(dr, "phs_input_date_range"))
+  expect_true(inherits(dr, "phs_input"))
+  expect_true(inherits(dr, "phs_filter"))
+
+  # Custom filter has no primitive equivalent — intentionally does not
+  # extend phs_input.
+  cust <- phs_filter_custom(
+    "c", "Custom",
+    ui = function(ns) shiny::checkboxInput(ns("c"), "ok", FALSE),
+    filter_func = function(df, v) df
+  )
+  expect_false(inherits(cust, "phs_input"))
+  expect_true(inherits(cust, "phs_filter"))
+})
+
 test_that("phs_filter_select validates inputs", {
   expect_error(
     phs_filter_select(
@@ -215,48 +248,24 @@ test_that("phs_filter_date_range validates date inputs", {
   )
 })
 
-test_that("phs_filter_checkbox_group creates valid descriptor", {
-  filter <- phs_filter_checkbox_group(
+test_that("phs_filter_select multi-select replaces checkbox_group pattern", {
+  filter <- phs_filter_select(
     id = "quarters",
     column = "Quarter",
     label = "Quarters",
     choices = c("Q1", "Q2", "Q3", "Q4"),
-    selected = c("Q1", "Q2")
+    selected = c("Q1", "Q2"),
+    multiple = TRUE,
+    all_option = NULL
   )
 
-  expect_s3_class(filter, c("phs_filter_checkbox_group", "phs_filter", "phs_descriptor"))
+  expect_s3_class(filter, c("phs_filter_select", "phs_filter", "phs_descriptor"))
   expect_equal(filter$id, "quarters")
   expect_equal(filter$column, "Quarter")
   expect_equal(filter$choices, c("Q1", "Q2", "Q3", "Q4"))
   expect_equal(filter$selected, c("Q1", "Q2"))
-})
-
-test_that("phs_filter_checkbox_group validates inputs", {
-  # Note: The function doesn't validate minimum length or selected values
-  # It trusts the user to provide valid inputs
-  # We can test that it accepts various valid inputs
-
-  # Single choice is technically valid (though unusual)
-  expect_s3_class(
-    phs_filter_checkbox_group(
-      id = "quarter",
-      column = "Quarter",
-      label = "Quarter",
-      choices = "Q1"
-    ),
-    "phs_filter_checkbox_group"
-  )
-
-  # Multiple choices
-  expect_s3_class(
-    phs_filter_checkbox_group(
-      id = "quarters",
-      column = "Quarter",
-      label = "Quarters",
-      choices = c("Q1", "Q2", "Q3")
-    ),
-    "phs_filter_checkbox_group"
-  )
+  expect_true(filter$multiple)
+  expect_null(filter$all_option)
 })
 
 test_that("phs_filter_custom creates valid descriptor", {

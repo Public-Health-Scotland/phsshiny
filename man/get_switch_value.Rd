@@ -26,7 +26,7 @@ function. The switch must have been declared in the same page's
 }
 \examples{
 \dontrun{
-# Inside a chart render function — read a "metric" switch
+# Inside a chart render function - read a "metric" switch
 phs_chart(
   render_func = function(data) {
     metric <- get_switch_value("metric") \%||\% "counts"

@@ -39,7 +39,7 @@ in most cases.
 }
 \examples{
 \dontrun{
-# Inside phs_custom() — wire up a plotly chart to page filters
+# Inside phs_custom() - wire up a plotly chart to page filters
 phs_custom(
   ui = function(ns) plotly::plotlyOutput(ns("my_chart")),
   server = function(input, output, session) {

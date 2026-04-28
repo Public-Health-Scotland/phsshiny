@@ -7,15 +7,15 @@
 phs_theme_mode_selector(id = "phs_theme_mode", name = id)
 }
 \arguments{
-\item{id}{Character string. The input ID for the selector (used for \code{id}
-attributes; must be unique if multiple selectors exist). Default: "phs_theme_mode".}
+\item{id}{Character string. Base ID for the selector. Used to derive the
+options-panel ID (\code{phs-theme-options-<id>}) referenced by
+\code{aria-controls} on the toggle button. Default: "phs_theme_mode".}
 
-\item{name}{Character string. The \code{name} attribute for the radio group.
-Use the same \code{name} for multiple selectors so they stay in sync.
-Default: same as \code{id}.}
+\item{name}{Character string. Kept for API compatibility; not used
+internally. Default: same as \code{id}.}
 }
 \value{
-A Shiny UI element containing the segmented control.
+A Shiny UI element containing the theme mode buttons.
 }
 \description{
 Creates a segmented button control for selecting the display mode.

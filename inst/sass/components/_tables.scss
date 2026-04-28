@@ -125,7 +125,7 @@
   color: var(--phs-color-fg);
 
   &:hover {
-    background-color: var(--phs-color-surface-variant);
+    background-color: var(--phs-color-surface-hover);
     border-color: var(--phs-color-primary);
     color: var(--phs-color-primary);
   }
@@ -182,7 +182,7 @@
 
         &:hover {
           color: var(--phs-color-primary) !important;
-          background-color: var(--phs-color-surface-variant) !important;
+          background-color: var(--phs-color-surface-hover) !important;
         }
 
         &::after {
@@ -220,7 +220,7 @@
       }
 
       &:hover {
-        background-color: var(--phs-color-surface-variant) !important;
+        background-color: var(--phs-color-surface-hover) !important;
       }
     }
 
@@ -308,7 +308,7 @@
       text-decoration: none;
 
       &:hover:not(.disabled) {
-        background-color: var(--phs-color-surface-variant);
+        background-color: var(--phs-color-surface-hover);
         border-color: var(--phs-color-primary);
         color: var(--phs-color-primary) !important;
       }

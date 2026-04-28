@@ -6,7 +6,7 @@ body {
   padding-top: $navbar-height;
   transition: padding-top 0.3s ease-in-out;
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     padding-top: $navbar-height-mobile;
   }
 
@@ -14,7 +14,7 @@ body {
   &.shrunk {
     padding-top: $navbar-height-scrolled;
 
-    @include media-breakpoint-down(md) {
+    @include media-breakpoint-down(lg) {
       padding-top: $navbar-height-mobile-scrolled;
     }
   }
@@ -24,7 +24,7 @@ body {
   padding-bottom: $navbar-height - $navbar-height-scrolled;
   transition: padding-bottom 0.3s ease-in-out;
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     padding-bottom: $navbar-height-mobile - $navbar-height-mobile-scrolled;
   }
 }
@@ -45,7 +45,7 @@ body {
   border-bottom: 1px solid var(--phs-color-navbar-border);
 
   // Container inside navbar - constrain max width and use flexbox for alignment
-  .navbar > .container-fluid {
+  .container-fluid {
     max-width: $phs-max-width; // 1200px
     width: 100%;
     height: 100%;
@@ -79,7 +79,7 @@ body {
     margin: map-get($phs-spacing-scale, 8); // 32px
     transition: all 0.3s ease-in-out;
   }
-  
+
   // Shrunk navbar height
   &.shrunk {
     height: $navbar-height-scrolled;
@@ -90,7 +90,7 @@ body {
     }
   }
 
-  @include media-breakpoint-down(md) {
+  @include media-breakpoint-down(lg) {
     height: $navbar-height-mobile;
     overflow: visible; // Allow collapse to extend beyond navbar
 
@@ -129,14 +129,17 @@ body {
 }
 
 // Active nav item - DESKTOP style (underline indicator)
-.navbar-nav .nav-link.active {
+// .active is set by Bootstrap; aria-current="page" is set by package JS.
+// Both selectors are kept in sync so the visual state is always correct.
+.navbar-nav .nav-link.active,
+.navbar-nav .nav-link[aria-current="page"] {
   color: var(--phs-color-primary);
   border-bottom: 3px solid var(--phs-color-primary);
   font-weight: 600;
 }
 
 // Collapsible/mobile navbar styles
-@include media-breakpoint-down(md) {
+@include media-breakpoint-down(lg) {
 
   // Backdrop overlay when navbar is expanded
   // (positioned below navbar, updated dynamically by JavaScript)
@@ -205,13 +208,14 @@ body {
 
     // Hover state - background color like dropdown
     &:hover {
-      background-color: var(--phs-color-surface-variant);
+      background-color: var(--phs-color-surface-hover);
       color: var(--phs-color-primary);
     }
   }
 
   // Active indicator in mobile - background color (match dropdown)
-  .navbar-nav .nav-link.active {
+  .navbar-nav .nav-link.active,
+  .navbar-nav .nav-link[aria-current="page"] {
     background-color: var(--phs-color-primary);
     color: var(--phs-color-status-primary-fg);
     border-bottom: none; // No underline in mobile
@@ -239,11 +243,12 @@ body {
   transition: background-color 0.2s ease;
 
   &:hover {
-    background-color: var(--phs-color-surface-variant);
+    background-color: var(--phs-color-surface-hover);
     color: var(--phs-color-primary);
   }
 
-  &.active {
+  &.active,
+  &[aria-current="page"] {
     background-color: var(--phs-color-primary);
     color: var(--phs-color-status-primary-fg);
   }
@@ -257,7 +262,7 @@ body {
 
 // Center dropdowns in mobile collapsed navbar
 // ONLY apply when navbar is actually collapsed (mobile menu is open)
-@include media-breakpoint-down(md) {
+@include media-breakpoint-down(lg) {
   .navbar-collapse.show .dropdown-menu {
     position: static !important;
     transform: none !important;
@@ -276,17 +281,58 @@ body {
   }
 }
 
-.phs-theme-mode-label {
-  text-align: center;
-  padding: 0.5rem 1.5rem 0.25rem;
-  font-weight: 600;
-  font-size: 0.75rem;
-  color: var(--phs-color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+// Theme mode selector — toggle button + collapsible options panel.
+//
+// Structure:
+//   .phs-theme-mode-selector
+//     button.dropdown-item[data-phs-theme-toggle]   ← toggle (shows "Theme  Light")
+//     div.phs-theme-options.d-none[role="group"]     ← panel (hidden by default)
+//       button.dropdown-item.ps-4[role="menuitemradio"]  ← Light / Dark / Auto
+//
+// JS (phs-theme-mode.js) manages:
+//   - aria-expanded on the toggle button
+//   - d-none on the options panel
+//   - aria-checked on each option button
+//   - .phs-theme-current-label text content
+
+// Selector wrapper — inherits dropdown-menu layout automatically.
+.phs-theme-mode-selector {
+  // intentionally unstyled
 }
 
-.phs-theme-mode-selector {
-  display: flex;
-  justify-content: center;
+// Secondary label inside the toggle button showing the current mode (e.g. "Light").
+// JS updates textContent on every mode change via syncThemeCurrentLabel().
+.phs-theme-current-label {
+  font-size: 1rem;
+  color: var(--phs-color-text-muted);
+}
+
+button[data-phs-theme-toggle] .phs-theme-caret {
+  font-size: 0.6rem;
+}
+
+// Options sub-panel: left-border indent cue to visually group with toggle.
+.phs-theme-options {
+  margin: 0 1.25rem;
+  background-color: var(--phs-color-surface-variant);
+
+  .dropdown-item {
+    padding: 0.5rem 1.5rem;
+  }
+}
+
+// Visual active state for the currently selected theme option.
+// Mirrors the active page-link style: PHS purple background with white text.
+// aria-checked="true" is managed by syncThemeButtons() in phs-theme-mode.js.
+// CSS custom properties automatically adapt in dark mode (phs-theme-modes.scss
+// redefines --phs-color-primary and --phs-color-primary-dark for dark themes).
+.dropdown-item[role="menuitem"][aria-checked="true"] {
+  background-color: var(--phs-color-primary);
+  color: white;
+  font-weight: 600;
+
+  &:hover {
+    background-color: var(--phs-color-primary-dark);
+    color: white;
+  }
 }

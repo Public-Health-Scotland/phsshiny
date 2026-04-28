@@ -30,6 +30,20 @@
   // Flag to suppress hash updates during programmatic navigation
   var suppressHashUpdate = false;
 
+  // The home tab always uses a clean URL (no hash fragment).
+  // Matches PAGE_ID_HOME = "home" in R/route_constants.R.
+  // Using a constant avoids relying on defaultTab, which is captured at
+  // shiny:connected and may be null if bslib's tabset binding has not yet
+  // run its first DOM mutation.
+  var HOME_TAB_ID = "home";
+
+  // Flag to suppress focus movement for the initial URL hash restore.
+  // Set to true before navigateToHash() is called on page load so that
+  // phs-navbar.js does not move focus to the H1 before the user has interacted.
+  // Exposed on window so phs-navbar.js can read and reset it.
+  // Back/forward button navigation does NOT set this flag — it is user-initiated.
+  window.__phsSuppressFocusMove = false;
+
   // =========================================================================
   // Hash parsing and building
   // =========================================================================
@@ -58,8 +72,8 @@
     if (!pageId || suppressHashUpdate) return;
 
     var newUrl;
-    if (pageId === defaultTab) {
-      // Default tab: clean URL
+    if (pageId === HOME_TAB_ID) {
+      // Home tab: clean URL (no hash fragment)
       newUrl = window.location.pathname;
     } else {
       newUrl = window.location.pathname + "#" + pageId;
@@ -132,7 +146,27 @@
         setHashForPage(event.value);
         updateSkipLink(event.value);
         updateHeaderForPage(event.value);
+        // Focus management is handled in phs-navbar.js, triggered from the click
+        // listener and shown.bs.tab listener — not here. Calling it on every
+        // shiny:inputchanged would move focus on the initial binding event and on
+        // URL hash restore, both of which are not user-initiated navigation.
       }
+    });
+  }
+
+  /**
+   * Update the URL hash immediately when the user clicks a nav link.
+   *
+   * Belt-and-suspenders alongside observeNavChanges(): fires synchronously on
+   * click without going through Shiny's async event system. The second call
+   * from shiny:inputchanged is a no-op (URL is already correct).
+   */
+  function observeNavClicks() {
+    document.addEventListener("click", function (e) {
+      var link = e.target.closest("#" + NAV_ID + " a[data-value]");
+      // Dropdown toggles open the menu — they do not navigate to a page.
+      if (!link || link.matches(".dropdown-toggle")) return;
+      setHashForPage(link.getAttribute("data-value"));
     });
   }
 
@@ -145,13 +179,18 @@
   $(document).on("shiny:connected", function () {
     defaultTab = getActiveTab();
     observeNavChanges();
+    observeNavClicks();
 
     // Set initial skip link and header state for the active page
     updateSkipLink(defaultTab);
     updateHeaderForPage(defaultTab);
 
-    // If the URL already has a hash, navigate to that page
+    // If the URL already has a hash, navigate to that page.
+    // Suppress focus movement for this initial hash restore — it is a URL
+    // state restoration, not a user navigation. phs-navbar.js reads and
+    // resets window.__phsSuppressFocusMove inside moveFocusToActivePage().
     if (parseHash()) {
+      window.__phsSuppressFocusMove = true;
       setTimeout(function () {
         navigateToHash();
       }, 100);

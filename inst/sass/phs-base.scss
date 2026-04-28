@@ -270,23 +270,26 @@ body {
 // Skip to main content link (WCAG 2.4.1 - bypass blocks)
 .skip-to-main {
   position: absolute;
+  top: -9999px;
   left: -9999px;
-  top: auto;
-  z-index: 999;
+  z-index: 9999; // Above navbar (1030) and dropdowns (1050)
   overflow: hidden;
+  background-color: var(--phs-color-primary);
+  color: var(--phs-color-status-primary-fg);
+  text-decoration: none;
+  border-radius: 4px;
+  padding: 0.5rem 1rem;
+  white-space: nowrap;
+  outline: 3px solid var(--phs-color-status-primary-fg);
+  outline-offset: 2px;
 
-  &:focus {
-    position: static;
-    width: auto;
-    height: auto;
+  &:focus,
+  &:focus-visible {
+    position: fixed; // Overlays the fixed navbar
+    top: 8px;
     left: 50%;
     transform: translateX(-50%);
-    top: 1rem;
-    padding: 0.5rem 1rem;
-    background-color: var(--phs-color-primary);
-    color: var(--phs-color-status-primary-fg);
-    text-decoration: none;
-    border-radius: 4px;
+    overflow: visible;
   }
 }
 
@@ -308,13 +311,72 @@ body {
   }
 }
 
+// Forced colors / Windows High Contrast Mode (WCAG 1.4.3 Contrast Minimum)
+// CSS custom properties and SCSS-compiled colors are ignored in forced-colors mode.
+// Restore focus rings and borders using system color keywords.
+@media (forced-colors: active) {
+  *:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .skip-to-main {
+    background-color: ButtonFace;
+    color: ButtonText;
+    border: 2px solid ButtonText;
+
+    &:focus,
+    &:focus-visible {
+      outline: 3px solid Highlight;
+    }
+  }
+
+  .navbar-nav .nav-link {
+    color: ButtonText;
+    forced-color-adjust: auto;
+
+    &.active {
+      border-bottom-color: Highlight;
+      color: Highlight;
+    }
+  }
+
+  .phs-theme-mode-selector [role="menuitemradio"] {
+    border: 2px solid ButtonText;
+    color: ButtonText;
+    background-color: ButtonFace;
+
+    &:hover,
+    &:focus-visible {
+      border-color: Highlight;
+      color: Highlight;
+    }
+  }
+
+  .phs-theme-mode-selector [role="menuitemradio"][aria-checked="true"] {
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+}
+
 // ===========================================================================
 // ADDITIONAL STYLES - Additional branded elements
 // ===========================================================================
 
+$navbar-height: 160px;
+$navbar-height-scrolled: 105px;
+$navbar-height-mobile: 145px;
+$navbar-height-mobile-scrolled: 90px;
+
 // Sticky footer layout
 html {
   height: 100%;
+  scroll-padding-top: var(--navbar-height); // Account for fixed navbar when using skip link
+
+  @include media-breakpoint-down(lg) {
+    scroll-padding-top: var(--navbar-height-mobile);
+  }
 }
 
 body {
@@ -328,11 +390,6 @@ body {
 .navbar {
   flex: 0 0 auto;
 }
-
-$navbar-height: 160px;
-$navbar-height-scrolled: 105px;
-$navbar-height-mobile: 145px;
-$navbar-height-mobile-scrolled: 90px;
 
 // Main content area should grow to push footer down
 body > .container-fluid {

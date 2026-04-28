@@ -487,7 +487,7 @@ build_yaml_structure <- function(parsed, meta = NULL) {
         website = "https://www.publichealthscotland.scot",
         github = "https://github.com/Public-Health-Scotland"
       ),
-      version = "0.0.0.9000"
+      version = as.character(utils::packageVersion("phsshiny"))
     )
   }
 

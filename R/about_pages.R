@@ -112,7 +112,7 @@ about_app_page <- function(config = NULL, metadata = list()) {
 #'   \code{data_sources}, \code{data_updated}, and
 #'   \code{update_frequency} fields.
 #'
-#' @return A \code{phs_page} descriptor with \code{id = "data"}, or
+#' @return A \code{phs_page} descriptor with \code{id = "about-data"}, or
 #'   \code{NULL} if no data information exists.
 #'
 #' @keywords internal

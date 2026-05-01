@@ -88,7 +88,7 @@ test_that("table with metadata shows link when about_data page exists", {
   ui_html <- as.character(result$ui)
   expect_match(ui_html, "phs-internal-link")
   expect_match(ui_html, "About this data")
-  expect_match(ui_html, "data-phs-link-to=\"data\"")
+  expect_match(ui_html, "data-phs-link-to=\"about-data\"")
 })
 
 test_that("table with metadata hides link when about_data page absent", {

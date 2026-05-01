@@ -11,7 +11,7 @@ phs_internal_link(label, target_id, class = NULL)
 
 \item{target_id}{Character. Navigation ID of the target page.
 Use the page's nav ID (e.g., \code{"accessibility"},
-\code{"vaccine-uptake/flu"}, \code{"data"}).}
+\code{"vaccine-uptake/flu"}, \code{"about-data"}).}
 
 \item{class}{Character or \code{NULL}. Additional CSS classes.}
 }
@@ -32,7 +32,7 @@ phs_internal_link("View accessibility statement", "accessibility")
 phs_internal_link("See flu data", "vaccination-uptake/flu")
 
 # Link to the "About the data" page
-phs_internal_link("About this data", "data")
+phs_internal_link("About this data", "about-data")
 }
 
 }

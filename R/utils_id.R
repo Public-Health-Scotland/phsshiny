@@ -81,7 +81,7 @@ generate_form_id <- function(label) {
 #'     link or the browser Back button.
 #'   \item **Reserved ID conflicts** — a user-defined page uses an ID that is
 #'     reserved for an auto-generated compliance or system page (e.g.
-#'     \code{"data"}, \code{"accessibility"}, \code{"privacy"}). The
+#'     \code{"about-data"}, \code{"accessibility"}, \code{"privacy"}). The
 #'     compliance page will silently shadow the user page or vice-versa.
 #' }
 #'

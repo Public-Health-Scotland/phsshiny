@@ -101,13 +101,23 @@ test_that("validate_page_ids errors on duplicate page IDs", {
 test_that("validate_page_ids errors on reserved ID conflict", {
   results <- list(
     make_page_result("home"),
-    make_page_result("data")   # collides with PAGE_ID_DATA
+    make_page_result("about-data")
   )
   expect_error(
     validate_page_ids(results),
     regexp = "conflict.*reserved",
     fixed = FALSE
   )
+})
+
+test_that("validate_page_ids allows 'data' as a consumer page ID", {
+  # PAGE_ID_DATA was renamed from "data" to "about-data" so the bare "data"
+  # slug is now free for users (e.g. an interactive data-access page).
+  results <- list(
+    make_page_result("home"),
+    make_page_result("data")
+  )
+  expect_invisible(validate_page_ids(results))
 })
 
 test_that("validate_page_ids allows home ID (reserved but intentional)", {
@@ -121,7 +131,7 @@ test_that("validate_page_ids allows home ID (reserved but intentional)", {
 
 test_that("validate_page_ids checks all reserved compliance IDs", {
   reserved <- c(
-    "about", "data", "statistics", "metadata",
+    "about", "about-data", "statistics", "metadata",
     "accessibility", "privacy", "cookies", "terms", "contact"
   )
   for (id in reserved) {

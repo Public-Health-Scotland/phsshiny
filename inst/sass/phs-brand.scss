@@ -68,10 +68,35 @@ $phs-rust-50: #e39c8c;
 $phs-rust-30: #eec4ba;
 $phs-rust-10: #f9ebe8;
 
+// AAA dark variants for body text on white (≥7:1 contrast).
+$phs-aaa-purple:  #30277c;
+$phs-aaa-magenta: #883a81;
+$phs-aaa-blue:    #005aa3;
+$phs-aaa-green:   #006631;
+$phs-aaa-rust:    #934106;
+
+// Tonal variants introduced as companions to brand purple 
+// for use in brand gradient.
+$phs-indigo:      #1f3a8e;
+$phs-plum:        #6b2a6e;
+
+// Semantic warning amber. 
+// PHS brand palette has no colour that reads unambiguously as caution 
+// (rust = danger, magenta = brand-secondary, teal = too cool). 
+// Reserved for the warning role only — do not use as decorative or chart colour.
+$phs-amber:       #e08b1f;
+$phs-amber-80:    #e6a24c;
+$phs-amber-50:    #f0c58f;
+$phs-amber-30:    #f5d8a8;
+$phs-amber-10:    #fbefd8;
+$phs-aaa-amber:   #7d4f12;
+
 // Greys
 $grey-light: #f5f5f5;
 $grey-medium: #cccccc;
 $grey-dark: #666666;
+$phs-ink: #1b1b1b;
+$phs-canvas: #fafafb;
 
 // Semantic colour mappings (core brand tokens)
 $primary: $phs-purple;
@@ -79,7 +104,7 @@ $secondary: $phs-magenta;
 $tertiary: $phs-blue;
 $success: $phs-green;
 $info: $phs-teal;
-$warning: $phs-magenta;
+$warning: $phs-amber;
 $danger: $phs-rust;
 
 $background: #ffffff;
@@ -132,7 +157,34 @@ $font-family-monospace: "Source Code Pro";
 // ============================================================================
 
 $phs-max-width: 1290px;
+$phs-content-narrow: 760px;
 $phs-content-padding: map-get($phs-spacing-scale, 4); // 16px
+
+// ============================================================================
+// DESIGN TOKENS - Gradients
+// ============================================================================
+// Used sparingly: hero blocks, KPI accent strips, data-viz accents.
+
+// Signature gradient — three stops in the same luminance using brand colours.
+$phs-grad-spark: linear-gradient(135deg, $phs-indigo 0%, $phs-purple 50%, $phs-plum 100%);
+
+// Main palette colour self-tint
+$phs-grad-purple:  linear-gradient(135deg, $phs-purple 0%, $phs-purple-80 100%);
+$phs-grad-magenta: linear-gradient(135deg, $phs-magenta 0%, $phs-magenta-80 100%);
+$phs-grad-blue:    linear-gradient(135deg, $phs-blue 0%, $phs-blue-80 100%);
+$phs-grad-green:   linear-gradient(135deg, $phs-green 0%, $phs-green-80 100%);
+
+// Pairings to bridge two related themes
+$phs-grad-purple-magenta: linear-gradient(135deg, $phs-purple 0%, $phs-magenta 100%);
+$phs-grad-purple-blue:    linear-gradient(135deg, $phs-purple 0%, $phs-blue 100%);
+$phs-grad-blue-green:     linear-gradient(135deg, $phs-blue 0%, $phs-green 100%);
+
+// ============================================================================
+// DESIGN TOKENS - Letter spacing
+// ============================================================================
+$phs-ls-tight: -0.01em;
+$phs-ls-normal: 0;
+$phs-ls-wide: 0.02em;
 
 // Note: Breakpoint handling uses Bootstrap's built-in system
 // Available mixins: media-breakpoint-up(), media-breakpoint-down(),

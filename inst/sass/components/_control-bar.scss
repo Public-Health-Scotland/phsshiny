@@ -129,7 +129,7 @@ $phs-ctrl-height: 2.375rem;
     padding: 0 0.3rem;
     background-color: var(--phs-color-primary, #{$phs-purple});
     color: #ffffff;
-    font-size: 0.75rem;
+    font-size: 1rem;
     font-weight: 700;
     line-height: 1;
     border-radius: 999px;
@@ -498,7 +498,7 @@ $phs-ctrl-height: 2.375rem;
     border: none;
     background: transparent;
     color: var(--phs-color-text-muted, #{$grey-dark});
-    font-size: 0.875rem;
+    font-size: 1rem;
     line-height: 1;
     border-radius: 3px;
     cursor: pointer;
@@ -736,10 +736,9 @@ $phs-ctrl-height: 2.375rem;
 
 // Heading rows inside the Edit filters dropdown
 .phs-edit-filter-group-heading {
-  font-size: 0.6875rem;
+  font-size: 1rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   color: var(--phs-color-text-muted, #{$grey-dark});
   padding: map-get($phs-spacing-scale, 1) map-get($phs-spacing-scale, 2);
   margin-top: map-get($phs-spacing-scale, 1);

@@ -114,10 +114,13 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
       `aria-label` = paste("KPI:", x$title),
       htmltools::tags$div(class = "phs-kpi-label", x$title),
       htmltools::tags$div(
-        class = "phs-kpi-value",
-        shiny::textOutput(namespaced_id, inline = TRUE)
+        class = "phs-kpi-row",
+        htmltools::tags$div(
+          class = "phs-kpi-value",
+          shiny::textOutput(namespaced_id, inline = TRUE)
+        ),
+        trend_ui
       ),
-      trend_ui,
       subtitle_ui
     )
 
@@ -178,8 +181,11 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
       role = "group",
       `aria-label` = paste("KPI:", x$title),
       htmltools::tags$div(class = "phs-kpi-label", x$title),
-      htmltools::tags$div(class = "phs-kpi-value", x$value),
-      trend_ui,
+      htmltools::tags$div(
+        class = "phs-kpi-row",
+        htmltools::tags$div(class = "phs-kpi-value", x$value),
+        trend_ui
+      ),
       subtitle_ui
     )
 

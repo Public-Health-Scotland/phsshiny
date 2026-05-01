@@ -36,7 +36,7 @@
 
 .phs-input-label {
   display: block;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--phs-color-fg, #333333);
   margin-bottom: map-get($phs-spacing-scale, 1); // 4px
@@ -53,7 +53,7 @@
 // ==============================================================================
 
 .phs-input-help {
-  font-size: 0.8125rem;
+  font-size: 1rem;
   color: var(--phs-color-text-muted, #666666);
   margin-top: map-get($phs-spacing-scale, 1); // 4px
   margin-bottom: map-get($phs-spacing-scale, 1);
@@ -67,7 +67,7 @@
 .phs-input-error {
   min-height: 0;
   color: var(--phs-color-danger, #{$phs-rust});
-  font-size: 0.8125rem;
+  font-size: 1rem;
   margin-top: map-get($phs-spacing-scale, 1);
   line-height: 1.4;
 
@@ -131,7 +131,7 @@
 
     .btn-link {
       padding: 0;
-      font-size: 0.8125rem;
+      font-size: 1rem;
       text-decoration: underline;
     }
   }
@@ -196,7 +196,7 @@
 // ==============================================================================
 
 .phs-form-char-count {
-  font-size: 0.75rem;
+  font-size: 1rem;
   color: var(--phs-color-text-muted, #666666);
   text-align: left;
   margin-top: map-get($phs-spacing-scale, 1); // 4px
@@ -233,7 +233,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--phs-color-fg, #333333);
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 // Error state on the tree-select trigger
@@ -302,7 +302,7 @@
     align-items: center;
     gap: map-get($phs-spacing-scale, 2); // 8px
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: 1rem;
     font-weight: normal;
     padding: 2px map-get($phs-spacing-scale, 2);
     border-radius: 2px;
@@ -326,7 +326,7 @@
     background: none;
     cursor: pointer;
     color: var(--phs-color-text-muted, #666666);
-    font-size: 0.75rem;
+    font-size: 1rem;
     padding: 0;
     flex-shrink: 0;
     transition: transform 0.15s ease;

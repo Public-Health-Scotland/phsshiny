@@ -61,7 +61,7 @@ test_that("about_data_page returns phs_page with data_sources", {
     metadata = list(data_sources = c("SMR01", "SMR04"))
   )
   expect_s3_class(result, "phs_page")
-  expect_equal(result$id, "data")
+  expect_equal(result$id, "about-data")
 })
 
 test_that("about_data_page returns phs_page with update info", {
@@ -73,7 +73,7 @@ test_that("about_data_page returns phs_page with update info", {
     )
   )
   expect_s3_class(result, "phs_page")
-  expect_equal(result$id, "data")
+  expect_equal(result$id, "about-data")
 })
 
 test_that("about_data_page extracts table metadata from pages", {
@@ -90,7 +90,7 @@ test_that("about_data_page extracts table metadata from pages", {
   )
   result <- about_data_page(pages = pages, metadata = list())
   expect_s3_class(result, "phs_page")
-  expect_equal(result$id, "data")
+  expect_equal(result$id, "about-data")
 })
 
 test_that("about_data_page traverses phs_topic children", {
@@ -110,7 +110,7 @@ test_that("about_data_page traverses phs_topic children", {
   )
   result <- about_data_page(pages = pages, metadata = list())
   expect_s3_class(result, "phs_page")
-  expect_equal(result$id, "data")
+  expect_equal(result$id, "about-data")
 })
 
 test_that("about_data_page has icon 'database'", {

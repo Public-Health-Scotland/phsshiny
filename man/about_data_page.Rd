@@ -15,7 +15,7 @@ from the application (used to extract table metadata).}
 \code{update_frequency} fields.}
 }
 \value{
-A \code{phs_page} descriptor with \code{id = "data"}, or
+A \code{phs_page} descriptor with \code{id = "about-data"}, or
   \code{NULL} if no data information exists.
 }
 \description{

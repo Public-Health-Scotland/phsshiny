@@ -86,7 +86,6 @@
 .phs-kpi-strip {
   background-color: var(--phs-color-surface-variant);
   padding: map-get($phs-spacing-scale, 6) 0;
-  margin: 0 -(map-get($phs-spacing-scale, 4)) map-get($phs-spacing-scale, 6) -(map-get($phs-spacing-scale, 4));
   padding-left: map-get($phs-spacing-scale, 4);
   padding-right: map-get($phs-spacing-scale, 4);
 }

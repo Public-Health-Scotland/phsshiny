@@ -52,7 +52,7 @@
     font-size: 1rem;
     line-height: 1.5;
     color: var(--phs-color-text-muted);
-    margin: 0;
+    margin: 0 0 map-get($phs-spacing-scale, 2) 0;
   }
 }
 
@@ -83,6 +83,7 @@
   align-items: center;
   gap: map-get($phs-spacing-scale, 4); // 16px
   width: 100%;
+  padding: 0 map-get($phs-spacing-scale, 4);
 
   @include media-breakpoint-down(sm) {
     flex-direction: column;
@@ -182,8 +183,7 @@
         &::after {
           position: absolute;
           right: map-get($phs-spacing-scale, 3); // 12px
-          top: 50%;
-          transform: translateY(-50%);
+          top: 55% !important;
           opacity: 0.3;
           font-size: 1rem;
           content: "\2195"; // ↕
@@ -285,12 +285,8 @@
 
     .paginate_button {
       display: inline-block;
-      padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 3); // 8px 12px
-      margin: 0 map-get($phs-spacing-scale, 1); // 0 4px
-      border: 1px solid var(--phs-color-border);
-      border-radius: 4px;
+      margin: 0 2px;
       background-color: transparent;
-      color: var(--phs-color-fg) !important;
       cursor: pointer;
       transition: all 0.2s ease;
       text-decoration: none;
@@ -316,6 +312,11 @@
         opacity: 0.4;
         cursor: not-allowed;
         color: var(--phs-color-text-muted) !important;
+      }
+
+      a {
+        padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 4);
+        border: none;
       }
     }
   }

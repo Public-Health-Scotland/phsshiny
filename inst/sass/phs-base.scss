@@ -433,14 +433,42 @@ $navbar-height-scrolled: 105px;
 $navbar-height-mobile: 145px;
 $navbar-height-mobile-scrolled: 90px;
 
+// Expose the navbar height as a CSS custom property so anything that scrolls
+// (skip-link, in-page anchor jumps, programmatic scrollIntoView) lands
+// content below the fixed navbar instead of behind it. The value tracks
+// the navbar's shrink-on-scroll state via the `body.shrunk` class and the
+// lg breakpoint.
+//
+// `--phs-banner-height` is set by phs-navbar.js (syncBannerHeight) and
+// defaults to 0 for apps with no banner. `scroll-padding-top` sums the two
+// plus a small breathing room so the eyebrow above the H1 isn't flush
+// against the banner after a skip-link jump.
+:root {
+  --phs-navbar-height: #{$navbar-height};
+  --phs-banner-height: 0px;
+  --phs-scroll-headroom: #{map-get($phs-spacing-scale, 4)}; // 16px breathing room
+}
+
+@include media-breakpoint-down(lg) {
+  :root {
+    --phs-navbar-height: #{$navbar-height-mobile};
+  }
+}
+
+body.shrunk {
+  --phs-navbar-height: #{$navbar-height-scrolled};
+
+  @include media-breakpoint-down(lg) {
+    --phs-navbar-height: #{$navbar-height-mobile-scrolled};
+  }
+}
+
 // Sticky footer layout
 html {
   height: 100%;
-  scroll-padding-top: var(--navbar-height); // Account for fixed navbar when using skip link
-
-  @include media-breakpoint-down(lg) {
-    scroll-padding-top: var(--navbar-height-mobile);
-  }
+  scroll-padding-top: calc(
+    var(--phs-navbar-height) + var(--phs-banner-height) + var(--phs-scroll-headroom)
+  );
 }
 
 body {

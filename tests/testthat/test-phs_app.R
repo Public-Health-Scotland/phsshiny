@@ -116,11 +116,24 @@ test_that("phs_app data_explorer type works without home_page", {
   expect_s3_class(app, "shiny.appobj")
 })
 
-test_that("phs_app data_explorer type works with home_page", {
+test_that("phs_app data_explorer type rejects home_page", {
+  # Cross-mode-strict validation: data explorers are dashboard-style apps
+  # and reject the publication-style home header at the app entry point.
+  expect_error(
+    phs_app(
+      type = "data_explorer",
+      title = "Test Explorer",
+      home_page = phs_home_page(phs_text("Welcome")),
+      pages = list(phs_page("Summary", phs_text("Hi")))
+    ),
+    "does not accept a home_page"
+  )
+})
+
+test_that("phs_app data_explorer type works without home_page", {
   app <- phs_app(
     type = "data_explorer",
     title = "Test Explorer",
-    home_page = phs_home_page(phs_text("Welcome")),
     pages = list(phs_page("Summary", phs_text("Hi")))
   )
   expect_s3_class(app, "shiny.appobj")

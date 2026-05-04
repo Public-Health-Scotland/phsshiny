@@ -75,6 +75,18 @@ test_that("phs_official_stats_in_dev respects a consumer-supplied banner", {
   expect_identical(result$banner, custom)
 })
 
+test_that("phs_accredited_official_stats accepts banners (e.g. PRA)", {
+  custom <- phs_banner(type = "prerelease", message = "Pre-release access.")
+  result <- capture_publication_call(function() {
+    phs_accredited_official_stats(
+      title = "Test app",
+      home_page = test_home(),
+      banner = custom
+    )
+  })
+  expect_identical(result$banner, custom)
+})
+
 test_that("subtypes reject consumer-supplied metadata$publication_type", {
   expect_error(
     phs_accredited_official_stats(

@@ -15,6 +15,7 @@ build_app_core(
   theme_mode = TRUE,
   banner = NULL,
   routes = list(),
+  app_type = NULL,
   ...
 )
 }

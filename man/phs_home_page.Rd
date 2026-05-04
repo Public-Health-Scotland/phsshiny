@@ -4,7 +4,7 @@
 \alias{phs_home_page}
 \title{Create a home page descriptor}
 \usage{
-phs_home_page(..., title = "Home", icon = "house")
+phs_home_page(..., title = "Home", icon = "house", controls = FALSE)
 }
 \arguments{
 \item{...}{Content descriptors (\code{phs_section}, \code{phs_kpi},
@@ -14,6 +14,14 @@ phs_home_page(..., title = "Home", icon = "house")
 \code{"Home"}.}
 
 \item{icon}{Character. Bootstrap icon name. Default: \code{"house"}.}
+
+\item{controls}{Either a \code{\link{phs_control_panel}()} descriptor,
+\code{NULL}, or \code{FALSE}. The home page defaults to \code{FALSE}
+(no control panel) — landing pages typically present static narrative
+plus headline KPIs that don't take filters. Pass an explicit
+\code{phs_control_panel(...)} when the home page hosts data
+components that should respond to filters, or \code{NULL} to opt
+into the implicit-panel smart default that other pages use.}
 }
 \value{
 A \code{phs_page} descriptor with \code{id = "home"}.

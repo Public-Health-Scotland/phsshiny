@@ -52,10 +52,10 @@ NULL
 #' @param id Character or \code{NULL}. A custom identifier for the page.
 #'   Auto-generated from position if \code{NULL}. Must be a valid HTML ID.
 #'   Default: \code{NULL}.
-#' @param heading Character, \code{NULL}, or \code{FALSE}. Controls the
-#'   \code{<h1>} heading displayed at the top of the page content area.
-#'   \code{NULL} (default) uses \code{title}. A string overrides the heading
-#'   text. \code{FALSE} suppresses the H1 entirely.
+#' @param subtitle Character or \code{NULL}. Optional short context line
+#'   rendered below the page H1 in the per-page header. Used sparingly to
+#'   give a page extra framing (e.g. "Quarterly admissions view") that
+#'   doesn't fit in the page title alone. Default: \code{NULL} (no subtitle).
 #' @param controls Either a \code{\link{phs_control_panel}()} descriptor,
 #'   \code{NULL} (default), or \code{FALSE}. The default (\code{NULL}) renders
 #'   an implicit control panel iff the app declares \code{global_controls},
@@ -92,17 +92,13 @@ NULL
 #' @seealso \code{\link{phs_control_panel}()}, \code{\link{phs_section}()}, \code{\link{phs_app}()}
 #'
 #' @export
-phs_page <- function(title, ..., icon = NULL, id = NULL, heading = NULL,
+phs_page <- function(title, ..., icon = NULL, id = NULL, subtitle = NULL,
                      controls = NULL) {
   validate_string(title, "title")
   validate_string(icon, "icon", allow_null = TRUE)
+  validate_string(subtitle, "subtitle", allow_null = TRUE)
   if (!is.null(id)) {
     validate_html_id(id, "id")
-  }
-
-  # Validate heading: NULL, FALSE, or a character string
-  if (!is.null(heading) && !isFALSE(heading)) {
-    validate_string(heading, "heading")
   }
 
   # Validate controls: NULL (smart default), FALSE (opt out), or a descriptor.
@@ -142,7 +138,7 @@ phs_page <- function(title, ..., icon = NULL, id = NULL, heading = NULL,
       children = children,
       icon     = icon,
       id       = id,
-      heading  = heading,
+      subtitle = subtitle,
       controls = controls
     ),
     class = c("phs_page", "phs_content")
@@ -241,6 +237,13 @@ phs_topic <- function(title, ..., icon = NULL, id = NULL) {
 #' @param title Character. Title for the home page tab label. Default:
 #'   \code{"Home"}.
 #' @param icon Character. Bootstrap icon name. Default: \code{"house"}.
+#' @param controls Either a \code{\link{phs_control_panel}()} descriptor,
+#'   \code{NULL}, or \code{FALSE}. The home page defaults to \code{FALSE}
+#'   (no control panel) — landing pages typically present static narrative
+#'   plus headline KPIs that don't take filters. Pass an explicit
+#'   \code{phs_control_panel(...)} when the home page hosts data
+#'   components that should respond to filters, or \code{NULL} to opt
+#'   into the implicit-panel smart default that other pages use.
 #'
 #' @return A \code{phs_page} descriptor with \code{id = "home"}.
 #'
@@ -260,8 +263,9 @@ phs_topic <- function(title, ..., icon = NULL, id = NULL) {
 #' @seealso \code{\link{phs_page}()}, \code{\link{phs_publication}()}
 #'
 #' @export
-phs_home_page <- function(..., title = "Home", icon = "house") {
-  phs_page(title, ..., icon = icon, id = PAGE_ID_HOME)
+phs_home_page <- function(..., title = "Home", icon = "house",
+                          controls = FALSE) {
+  phs_page(title, ..., icon = icon, id = PAGE_ID_HOME, controls = controls)
 }
 
 

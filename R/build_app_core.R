@@ -31,6 +31,7 @@ build_app_core <- function(title, subtitle = NULL,
                            theme_mode = TRUE,
                            banner = NULL,
                            routes = list(),
+                           app_type = NULL,
                            ...) {
   if (!is.list(routes)) stop("`routes` must be a list of phs_route descriptors", call. = FALSE)
 
@@ -62,18 +63,33 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 3: Materialise content pages
+  # Step 3: Build core app context + materialise content pages
   # ==========================================================================
+  # The base_context carries app-level data into per-page materialise calls.
+  # Pages own their own headers and read app-level context from this single source.
+
+  home_page_id <- if (!is.null(home_page)) {
+    home_page$id %||% PAGE_ID_HOME
+  } else {
+    NULL
+  }
+
+  base_context <- list(
+    config              = config,
+    has_about_data_page = has_about_data_page,
+    global_controls     = global_controls,
+    app_title           = title,
+    app_subtitle        = subtitle,
+    app_meta            = metadata,
+    app_type            = app_type,
+    publication_subtype = metadata$publication_subtype,
+    home_page_id        = home_page_id
+  )
 
   page_results <- lapply(seq_along(content_pages), function(i) {
     materialise(
       content_pages[[i]],
-      context = list(
-        page_index          = i,
-        config              = config,
-        has_about_data_page = has_about_data_page,
-        global_controls     = global_controls  # plain list of control descriptors (e.g. filters)
-      )
+      context = utils::modifyList(base_context, list(page_index = i))
     )
   })
 
@@ -198,11 +214,17 @@ build_app_core <- function(title, subtitle = NULL,
       more_items <- c(more_items, list(bslib::nav_item(htmltools::tags$hr())))
     }
 
-    # Materialise
+    # System pages (about / compliance) opt out of the control panel.
+    pg$controls <- FALSE
+
+    # System pages share the same base_context and per-page header chrome
     about_page_index <- about_page_index + 1L
     result <- materialise(
       pg,
-      context = list(page_index = about_page_index, config = config)
+      context = utils::modifyList(
+        base_context,
+        list(page_index = about_page_index)
+      )
     )
     more_items <- c(more_items, list(result$ui))
     if (!is.null(result$server)) {
@@ -222,10 +244,10 @@ build_app_core <- function(title, subtitle = NULL,
   )
 
   # ==========================================================================
-  # Step 5a: Build banner and persistent app header
+  # Step 5a: Build banner
   # ==========================================================================
-  # Order in navbar header slot: skip link → banner → app header → page content
-  # Banner sits above the persistent header, directly below the navbar.
+  # Banner sits directly below the navbar across all pages. Page-level
+  # headers are emitted per-page inside their nav_panel content.
 
   banner_ui <- NULL
 
@@ -241,23 +263,6 @@ build_app_core <- function(title, subtitle = NULL,
       dismissible = phs_config_get("app.banner.dismissible") %||% FALSE
     )
   }
-
-  # Determine home tab ID for the persistent header's JS class toggle
-  home_tab_id <- if (!is.null(home_page)) {
-    home_page$id %||% PAGE_ID_HOME
-  } else {
-    PAGE_ID_HOME
-  }
-
-  app_header_ui <- phs_app_header_internal(
-    title = title,
-    subtitle = subtitle,
-    publication_date = metadata$publication_date,
-    publication_type = metadata$publication_type,
-    badge_type = metadata$badge_type %||% "text",
-    badge_image = metadata$badge_image,
-    home_tab_id = home_tab_id
-  )
 
   # ==========================================================================
   # Step 6: Build footer
@@ -300,9 +305,11 @@ build_app_core <- function(title, subtitle = NULL,
     )
   }
 
-  # Skip link
+  # Skip link targets the home tab's <main> as the safe non-JS fallback.
+  # When JS is available, phs-navbar.js intercepts, prevents the URL change,
+  # and moves focus to the active page's H1.
   skip_link <- htmltools::tags$a(
-    href = "#main-content",
+    href = paste0("#main-content-", PAGE_ID_HOME),
     class = "skip-to-main",
     "Skip to main content"
   )
@@ -315,10 +322,7 @@ build_app_core <- function(title, subtitle = NULL,
     theme        = phs_theme(),
     fillable     = FALSE,
     lang         = "en",
-    header       = htmltools::tagList(
-      banner_ui,     # Optional banner: directly below navbar
-      app_header_ui  # Persistent app header (title, subtitle, date)
-    ),
+    header       = banner_ui,  # Optional banner: directly below navbar
     footer = footer
   )
 

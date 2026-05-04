@@ -265,3 +265,70 @@ format_kpi_value <- function(value, format = "number") {
     as.character(value)
   )
 }
+
+
+#' Load a compliance / about markdown template
+#'
+#' @description
+#' Reads a markdown template, applies \code{{{placeholder}}} substitutions,
+#' and splits it into a page title (the first \code{# Heading} line) and
+#' the remaining body. The template's H1 is the editorial source of truth
+#' for what the page is called - it lives in the markdown so a maintainer
+#' can edit page wording in one place. The first \code{# Heading} line is 
+#' consumed as the title and stripped from the body to avoid a duplicate H1.
+#'
+#' @param path Character. Absolute path to a markdown template (typically
+#'   from \code{system.file("templates", "x.md", package = "phsshiny")}).
+#' @param substitutions Named list of \code{{{placeholder}}} replacements.
+#' @param fallback_title Character. Used when the template is missing.
+#' @param fallback_body Character. Used when the template is missing.
+#'
+#' @return A list with \code{title} (character) and \code{body} (character).
+#'
+#' @keywords internal
+load_compliance_template <- function(path,
+                                     substitutions = list(),
+                                     fallback_title,
+                                     fallback_body) {
+  if (is.null(path) || path == "" || !file.exists(path)) {
+    return(list(title = fallback_title, body = fallback_body))
+  }
+
+  raw <- paste(
+    readLines(path, warn = FALSE, encoding = "UTF-8"),
+    collapse = "\n"
+  )
+  Encoding(raw) <- "UTF-8"
+
+  for (key in names(substitutions)) {
+    raw <- gsub(
+      paste0("{{", key, "}}"),
+      substitutions[[key]] %||% "",
+      raw, fixed = TRUE, useBytes = TRUE
+    )
+  }
+  Encoding(raw) <- "UTF-8"
+
+  # Extract first `# Heading` line; strip it from the body.
+  lines <- strsplit(raw, "\n", fixed = TRUE)[[1]]
+  h1_idx <- which(grepl("^#\\s+\\S", lines) & !grepl("^##", lines))[1]
+
+  if (is.na(h1_idx)) {
+    # No top-level H1 found - keep the whole body, fall back to the
+    # supplied title. This is permissive: editors who change the
+    # template structure won't get a hard error, just lose the
+    # source-of-truth title.
+    return(list(title = fallback_title, body = raw))
+  }
+
+  title <- sub("^#\\s+", "", lines[[h1_idx]])
+  # Drop the H1 line and any immediately-following blank lines so the
+  # body doesn't start with leading whitespace.
+  body_lines <- lines[-h1_idx]
+  while (length(body_lines) > 0 && !nzchar(trimws(body_lines[[1]]))) {
+    body_lines <- body_lines[-1]
+  }
+  body <- paste(body_lines, collapse = "\n")
+
+  list(title = title, body = body)
+}

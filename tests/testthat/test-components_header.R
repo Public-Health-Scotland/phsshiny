@@ -1,0 +1,342 @@
+# Tests for the per-page header renderers + subtype badge dispatch.
+
+# ------------------------------------------------------------------------------
+# phs_subtype_badge
+# ------------------------------------------------------------------------------
+
+test_that("phs_subtype_badge renders the OSR mark for accredited subtype", {
+  badge <- phs_subtype_badge("accredited_official_stats", NULL)
+  expect_s3_class(badge, "shiny.tag")
+  html <- as.character(badge)
+  expect_match(html, "phs-page-header__badge--osr")
+  # SVG is inlined directly so the badge is screen-reader-labelled via
+  # role + aria-label rather than via a referenced <img alt>.
+  expect_match(html, 'role="img"')
+  expect_match(html, "Accredited official statistics")
+  expect_match(html, "<svg", fixed = TRUE)
+})
+
+test_that("phs_subtype_badge renders a pill for official_stats", {
+  badge <- phs_subtype_badge("official_stats", NULL)
+  expect_s3_class(badge, "shiny.tag")
+  html <- as.character(badge)
+  expect_match(html, "phs-page-header__badge--pill")
+  expect_match(html, "Official statistics")
+  expect_no_match(html, "osr-aos-logo")
+})
+
+test_that("phs_subtype_badge renders the in-dev pill for official_stats_in_dev", {
+  badge <- phs_subtype_badge("official_stats_in_dev", NULL)
+  html <- as.character(badge)
+  expect_match(html, "phs-page-header__badge--in-dev")
+  expect_match(html, "Official statistics in development")
+})
+
+test_that("phs_subtype_badge falls back to a generic pill for free-text type", {
+  badge <- phs_subtype_badge(NULL, "Annual report")
+  html <- as.character(badge)
+  expect_match(html, "phs-page-header__badge--pill")
+  expect_match(html, "Annual report")
+})
+
+test_that("phs_subtype_badge returns NULL when both subtype and type are absent", {
+  expect_null(phs_subtype_badge(NULL, NULL))
+})
+
+# ------------------------------------------------------------------------------
+# phs_home_header_internal
+# ------------------------------------------------------------------------------
+
+test_that("phs_home_header_internal renders the full Spark home variant", {
+  ctx <- list(
+    app_title = "Test publication",
+    app_subtitle = "Quarterly release",
+    app_meta = list(
+      publication_info = "Hospital activity · Quarterly",
+      publication_date = "2026-03-14",
+      next_update = "2026-06-13",
+      publication_type = "Accredited official statistics"
+    ),
+    publication_subtype = "accredited_official_stats"
+  )
+  header <- phs_home_header_internal(ctx)
+  html <- as.character(header)
+  expect_match(html, "phs-page-header phs-page-header--home")
+  # The H1 lives inside a title-row so the badge can flex-align to it
+  # alone rather than centring on the whole text block.
+  expect_match(html, "phs-page-header__title-row")
+  expect_match(html, "phs-page-header__title")
+  expect_match(html, "Test publication")
+  expect_match(html, "Hospital activity")
+  expect_match(html, "phs-page-header__lede")
+  expect_match(html, "Quarterly release")
+  expect_match(html, "phs-page-header__meta")
+  # Date is reformatted to "DD Month YYYY"
+  expect_match(html, "14 March 2026")
+  expect_match(html, "13 June 2026")
+  # OSR badge for accredited subtype
+  expect_match(html, "phs-page-header__badge--osr")
+})
+
+test_that("phs_home_header_internal renders without subtype-specific chrome when unset", {
+  ctx <- list(
+    app_title = "Generic dashboard",
+    app_subtitle = NULL,
+    app_meta = list(),
+    publication_subtype = NULL
+  )
+  header <- phs_home_header_internal(ctx)
+  html <- as.character(header)
+  expect_match(html, "phs-page-header--home")
+  # No badge when neither subtype nor publication_type is supplied
+  expect_no_match(html, "phs-page-header__badge")
+})
+
+test_that("phs_home_header_internal hides meta-strip when all values are NULL", {
+  ctx <- list(
+    app_title = "Test",
+    app_subtitle = NULL,
+    app_meta = list(),
+    publication_subtype = NULL
+  )
+  html <- as.character(phs_home_header_internal(ctx))
+  expect_no_match(html, "phs-page-header__meta\\b")
+})
+
+test_that("phs_home_header_internal renders eyebrow only when publication_info set", {
+  ctx_no_eb <- list(
+    app_title = "Test", app_subtitle = NULL, app_meta = list()
+  )
+  expect_no_match(
+    as.character(phs_home_header_internal(ctx_no_eb)),
+    "phs-page-header__eyebrow"
+  )
+  ctx_eb <- list(
+    app_title = "Test", app_subtitle = NULL,
+    app_meta = list(publication_info = "Maternity statistics")
+  )
+  expect_match(
+    as.character(phs_home_header_internal(ctx_eb)),
+    "Maternity statistics"
+  )
+})
+
+# ------------------------------------------------------------------------------
+# phs_page_header_internal — compact per-page header (eyebrow + H1 + badge)
+# ------------------------------------------------------------------------------
+
+test_that("phs_page_header_internal renders eyebrow with app title + page H1", {
+  ctx <- list(
+    app_title = "Hospital Activity",
+    app_meta = list(publication_type = "Annual report"),
+    publication_subtype = NULL
+  )
+  page <- list(title = "Trends")
+  header <- phs_page_header_internal(ctx, page)
+  html <- as.character(header)
+  expect_match(html, "phs-page-header phs-page-header--page")
+  # Eyebrow shows the app title (since the navbar carries only the logo).
+  expect_match(html, "phs-page-header__eyebrow")
+  expect_match(html, "Hospital Activity")
+  # The compact page variant wraps [eyebrow + H1] in a __text block alongside
+  # the badge, so the badge centres against the combined text rather than
+  # the H1 alone. This gives the OSR mark space to sit at its 80px
+  # accessibility floor without overpowering the H1.
+  expect_match(html, "phs-page-header__title-row")
+  expect_match(html, "phs-page-header__text")
+  expect_match(html, "phs-page-header__title--compact")
+  expect_match(html, ">Trends<", fixed = TRUE)
+})
+
+test_that("phs_page_header_internal carries the OSR badge on non-home pages", {
+  ctx <- list(
+    app_title = "Cancer Stats",
+    app_meta = list(publication_type = "Accredited official statistics"),
+    publication_subtype = "accredited_official_stats"
+  )
+  header <- phs_page_header_internal(ctx, list(title = "Trends"))
+  html <- as.character(header)
+  expect_match(html, "phs-page-header__badge--osr")
+})
+
+test_that("phs_dashboard_header_internal returns NULL (PR1 stub)", {
+  expect_null(phs_dashboard_header_internal(list(), list()))
+})
+
+# ------------------------------------------------------------------------------
+# format_publication_date
+# ------------------------------------------------------------------------------
+
+test_that("format_publication_date formats ISO dates as long-form", {
+  expect_equal(format_publication_date("2026-03-14"), "14 March 2026")
+})
+
+test_that("format_publication_date returns NULL for NULL or empty input", {
+  expect_null(format_publication_date(NULL))
+  expect_null(format_publication_date(""))
+})
+
+test_that("format_publication_date passes through unparseable strings", {
+  # Falls back to the original on parse failure rather than erroring.
+  expect_equal(format_publication_date("not-a-date"), "not-a-date")
+})
+
+# ------------------------------------------------------------------------------
+# DOM placement: home header lives inside the home nav_panel, not globally
+# ------------------------------------------------------------------------------
+
+test_that("home page header is rendered inside the home page materialise", {
+  # Materialise a home page directly with a publication-like context. The
+  # home header should appear as a sibling of <main> inside the panel UI.
+  home <- phs_home_page(phs_text("Welcome"))
+  ctx <- list(
+    page_index = 1L,
+    config = list(),
+    has_about_data_page = FALSE,
+    global_controls = NULL,
+    app_title = "Refactor smoke test",
+    app_subtitle = "Sentence-case lede",
+    app_meta = list(
+      publication_info = "Test",
+      publication_date = "2026-03-14",
+      publication_type = "Annual report"
+    ),
+    publication_subtype = NULL,
+    home_page_id = "home"
+  )
+  result <- materialise(home, context = ctx)
+  html <- as.character(htmltools::renderTags(result$ui)$html)
+  # The new per-page header class is present, marked as the home variant.
+  expect_match(html, "phs-page-header--home")
+  expect_match(html, "Refactor smoke test")
+  expect_match(html, "Sentence-case lede")
+  # The legacy global header class must NOT appear.
+  expect_no_match(html, "phs-app-header")
+  # The page <main> sibling is still emitted.
+  expect_match(html, "phs-main-content")
+})
+
+test_that("non-home page renders the compact per-page header above main", {
+  page <- phs_page("Summary", phs_text("Hi"), id = "summary")
+  ctx <- list(
+    page_index = 2L,
+    config = list(),
+    has_about_data_page = FALSE,
+    global_controls = NULL,
+    app_title = "Test app",
+    app_subtitle = NULL,
+    app_meta = list(publication_type = "Annual report"),
+    publication_subtype = NULL,
+    home_page_id = "home"
+  )
+  result <- materialise(page, context = ctx)
+  html <- as.character(htmltools::renderTags(result$ui)$html)
+  # Compact page-variant header is present; home-only chrome is not.
+  expect_match(html, "phs-page-header phs-page-header--page")
+  expect_no_match(html, "phs-page-header--home")
+  # H1 lives in the header (compact variant), not duplicated inside <main>.
+  expect_match(html, "phs-page-header__title--compact")
+  # Eyebrow shows the app title.
+  expect_match(html, "Test app")
+  # The page <main> is still emitted.
+  expect_match(html, "phs-main-content")
+})
+
+# ------------------------------------------------------------------------------
+# Architectural invariants: <header> inside <main>, exactly one <h1> per page,
+# control-panel toggle is rendered when the panel has multiple items.
+# ------------------------------------------------------------------------------
+
+extract_panel_html <- function(page, context) {
+  res <- materialise(page, context = context)
+  paste(unlist(htmltools::renderTags(res$ui)$html), collapse = "")
+}
+
+test_that("the per-page <header> sits inside <main>, not as a sibling", {
+  # Home page
+  home <- phs_home_page(phs_text("Welcome"))
+  ctx_home <- list(
+    page_index = 1L, config = list(), has_about_data_page = FALSE,
+    global_controls = NULL,
+    app_title = "Test", app_subtitle = "Lede",
+    app_meta = list(publication_info = "Eyebrow"),
+    publication_subtype = NULL, home_page_id = "home"
+  )
+  html <- extract_panel_html(home, ctx_home)
+  # The <header class="phs-page-header"> is positioned after the opening
+  # <main ... > tag, so the <header>'s start index must exceed <main>'s.
+  main_open <- regexpr('<main[^>]*"phs-main-content"', html)[1]
+  header_open <- regexpr('<header[^>]*"phs-page-header', html)[1]
+  expect_true(main_open > 0)
+  expect_true(header_open > main_open,
+              info = "<header> must appear inside (after) the opening <main>")
+
+  # Content page
+  content <- phs_page("Trends", phs_text("Body"), id = "trends")
+  ctx_content <- modifyList(ctx_home, list(home_page_id = "home"))
+  html2 <- extract_panel_html(content, ctx_content)
+  main_open2 <- regexpr('<main[^>]*"phs-main-content"', html2)[1]
+  header_open2 <- regexpr('<header[^>]*"phs-page-header', html2)[1]
+  expect_true(main_open2 > 0)
+  expect_true(header_open2 > main_open2)
+})
+
+test_that("each materialised page renders exactly one <h1>", {
+  # Home
+  home <- phs_home_page(phs_text("Welcome"))
+  html_home <- extract_panel_html(home, list(
+    page_index = 1L, config = list(), has_about_data_page = FALSE,
+    global_controls = NULL,
+    app_title = "Test", app_subtitle = "Lede",
+    app_meta = list(publication_info = "Eyebrow"),
+    publication_subtype = NULL, home_page_id = "home"
+  ))
+  expect_equal(length(gregexpr("<h1\\b", html_home)[[1]]), 1)
+
+  # Content page
+  content <- phs_page("Trends", phs_text("Body"), id = "trends")
+  html_content <- extract_panel_html(content, list(
+    page_index = 2L, config = list(), has_about_data_page = FALSE,
+    global_controls = NULL,
+    app_title = "Test", app_subtitle = NULL, app_meta = list(),
+    publication_subtype = NULL, home_page_id = "home"
+  ))
+  expect_equal(length(gregexpr("<h1\\b", html_content)[[1]]), 1)
+})
+
+test_that("control panel renders the collapse toggle as its leading child", {
+  page <- phs_page(
+    "Filtered",
+    controls = phs_control_panel(
+      phs_filter_select("a", "x", "A", choices = c("one", "two")),
+      phs_filter_select("b", "y", "B", choices = c("alpha", "beta"))
+    ),
+    phs_text("Body")
+  )
+  html <- extract_panel_html(page, list(
+    page_index = 1L, config = list(), has_about_data_page = FALSE,
+    global_controls = NULL,
+    app_title = "Test", app_subtitle = NULL, app_meta = list(),
+    publication_subtype = NULL, home_page_id = "home"
+  ))
+  expect_match(html, "phs-control-toggle", fixed = TRUE)
+  # The toggle sits inside .phs-control-panel — find both tokens and
+  # confirm the toggle appears after the panel container opens.
+  panel_open <- regexpr("phs-control-panel", html)[1]
+  toggle_open <- regexpr("phs-control-toggle", html)[1]
+  expect_true(panel_open > 0 && toggle_open > panel_open)
+})
+
+test_that("phs_page subtitle renders inside the page header text block", {
+  page <- phs_page("Trends", phs_text("Body"),
+                   subtitle = "Quarterly admissions view",
+                   id = "trends")
+  html <- extract_panel_html(page, list(
+    page_index = 1L, config = list(), has_about_data_page = FALSE,
+    global_controls = NULL,
+    app_title = "Test", app_subtitle = NULL, app_meta = list(),
+    publication_subtype = NULL, home_page_id = "home"
+  ))
+  expect_match(html, "phs-page-header__subtitle")
+  expect_match(html, "Quarterly admissions view", fixed = TRUE)
+})

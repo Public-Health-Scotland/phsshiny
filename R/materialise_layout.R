@@ -99,7 +99,6 @@ materialise.phs_section <- function(x, ns = shiny::NS(NULL),
     class = "phs-section",
     htmltools::tags$h2(class = "phs-section-heading", x$title),
     description_ui,
-    htmltools::tags$hr(class = "phs-section-separator", `aria-hidden` = "true"),
     section_content
   )
 
@@ -210,60 +209,46 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
     NULL
   }
 
-  # Create page heading (H1)
-  # NULL = use title, FALSE = suppress, character = use that text
-  heading_text <- if (!isFALSE(x$heading)) {
-    if (!is.null(x$heading)) x$heading else x$title
+  # The per-page <header> is the introductory content for <main> - the page's 
+  # H1 sits in <header>, there is one H1 per page (WCAG 1.3.1).
+  #
+  # Two header variants:
+  #   * Home page - full publication header (eyebrow with publication info
+  #     + display H1 + right-aligned subtype badge + lede + meta-strip).
+  #   * Non-home page - compact header (app-title eyebrow + standard H1
+  #     + optional page-level subtitle + right-aligned subtype badge).
+  is_home <- !is.null(context$home_page_id) &&
+    identical(page_id, context$home_page_id)
+  page_header_ui <- if (is_home) {
+    phs_home_header_internal(context)
   } else {
-    NULL
+    phs_page_header_internal(context, x)
   }
 
-  # Build page content: H1 heading + optional filter bar + sections.
-  # When the filter panel has a collapsible toggle, the toggle button is placed
-  # in a flex row alongside the H1 (phs-page-heading-row) so it sits at the
-  # right end of the heading line rather than below it.  The toggle button is
-  # hidden by CSS on desktop and revealed by the JS ResizeObserver when the
-  # panel width is narrow.  filter_panel_result$toggle is NULL for non-
-  # collapsible panels (single-item), in which case the H1 renders standalone.
-  heading_ui <- if (!is.null(heading_text)) {
-    toggle_for_heading <- if (!is.null(filter_panel_result)) filter_panel_result$toggle else NULL
-    if (!is.null(toggle_for_heading)) {
-      htmltools::tags$div(
-        class = "phs-page-heading-row",
-        htmltools::tags$h1(class = "phs-page-heading", heading_text),
-        toggle_for_heading
-      )
-    } else {
-      htmltools::tags$h1(class = "phs-page-heading", heading_text)
-    }
-  } else {
-    NULL
-  }
+  # The control panel sits between the header and the section children
+  main_children <- c(
+    list(page_header_ui),
+    if (!is.null(filter_panel_result)) list(filter_panel_result$ui) else list(),
+    child_uis
+  )
 
-  if (!is.null(filter_panel_result)) {
-    page_content <- htmltools::tags$main(
-      id    = paste0("main-content-", page_id),
-      class = "phs-main-content",
-      role  = "main",
-      heading_ui,
-      filter_panel_result$ui,
-      htmltools::tagList(child_uis)
+  main_content <- do.call(
+    htmltools::tags$main,
+    c(
+      list(
+        id    = paste0("main-content-", page_id),
+        class = "phs-main-content",
+        role  = "main"
+      ),
+      main_children
     )
-  } else {
-    page_content <- htmltools::tags$main(
-      id    = paste0("main-content-", page_id),
-      class = "phs-main-content",
-      role  = "main",
-      heading_ui,
-      htmltools::tagList(child_uis)
-    )
-  }
+  )
 
   page_ui <- bslib::nav_panel(
     title = x$title,
     value = page_id,
     icon = icon_el,
-    page_content
+    main_content
   )
 
   # Compose server functions (children + filter panel)
@@ -616,9 +601,8 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     if (has_multiple_items) "phs-control-panel--collapsible" else NULL
   )
 
-  # toggle_btn is returned separately so the page materialiser can place it
-  # alongside the page <h1> heading rather than inside the control panel.
-  # The panel div no longer contains the toggle button.
+  # The toggle button is the panel's leading child so the panel is
+  # self-contained - no external slot is needed in the page materialiser.
   ui <- htmltools::tagList(
     htmltools::tags$div(
       class               = panel_class,
@@ -627,6 +611,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
       role                = "region",
       `aria-label`        = panel_label,
 
+      toggle_btn,
       control_body,
 
       htmltools::tags$div(
@@ -914,9 +899,5 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     })
   }
 
-  # toggle is returned separately so the page materialiser can place it
-  # alongside the page heading. NULL when the panel has only one item
-  # (non-collapsible) and no toggle button is needed.
-  list(ui = ui, server = server, toggle = toggle_btn)
+  list(ui = ui, server = server)
 }
-

@@ -382,13 +382,10 @@ $(document).on('shiny:connected', function () {
   // ============================================================================
   // 9. Mobile control panel collapse
   // ============================================================================
-  // The toggle button lives in .phs-page-heading-row alongside the page H1
-  // (outside .phs-control-panel), so CSS @container cannot control its
-  // visibility.  JS is the SOLE mechanism: a ResizeObserver on each
-  // .phs-control-panel measures the panel's own rendered width (not the
-  // viewport) and adds/removes .phs-toggle-visible on the toggle button at the
-  // same 767px threshold as the @container rules that switch the inputs layout.
-  // The .phs-toggle-count badge is kept in sync by the section 8 handler.
+  // The toggle button is the leading child of .phs-control-panel, with the
+  // CSS @container rule on _control-bar.scss handling its visibility. JS adds 
+  // .phs-toggle-visible. The .phs-toggle-count badge is kept in sync by
+  // the section 8 handler.
 
   var CTRL_MOBILE_BP = 767;
 
@@ -401,8 +398,6 @@ $(document).on('shiny:connected', function () {
         $btn.attr('aria-expanded', 'false');
         $body.data('phs-collapse-init', true);
       }
-      // Toggle button lives in the heading row (outside the panel container),
-      // so CSS @container cannot show it.  JS adds/removes phs-toggle-visible.
       $btn.addClass('phs-toggle-visible');
     } else {
       // Wide panel: body always visible; clear init so next narrow visit
@@ -415,8 +410,6 @@ $(document).on('shiny:connected', function () {
   }
 
   // Attach a ResizeObserver to each panel that has a collapse toggle.
-  // The toggle button now lives in the heading row (outside .phs-control-panel),
-  // so we locate the panel via the body element it controls, not via btn.closest().
   // ResizeObserver fires once immediately on observe() with the current size,
   // so no separate initial measurement is needed.
   $('[data-phs-collapse-target]').each(function () {

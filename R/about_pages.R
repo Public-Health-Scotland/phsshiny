@@ -36,64 +36,41 @@ about_app_page <- function(config = NULL, metadata = list()) {
     return(NULL)
   }
 
-  # Try template first
-  template_path <- system.file(
-    "templates", "about-app.md",
-    package = "phsshiny"
+  fallback_parts <- character(0)
+  if (!is.null(description)) {
+    fallback_parts <- c(fallback_parts, paste0(description, "\n"))
+  }
+  if (!is.null(contact)) {
+    fallback_parts <- c(fallback_parts, "## Contact\n")
+    if (!is.null(contact$name)) {
+      fallback_parts <- c(fallback_parts, paste0("**Team:** ", contact$name, "\n"))
+    }
+    if (!is.null(contact$email)) {
+      fallback_parts <- c(
+        fallback_parts,
+        paste0(
+          "**Email:** [", contact$email, "](mailto:", contact$email, ")\n"
+        )
+      )
+    }
+  }
+  fallback_body <- paste(fallback_parts, collapse = "\n")
+
+  parsed <- load_compliance_template(
+    path = system.file("templates", "about-app.md", package = "phsshiny"),
+    substitutions = list(
+      app_title = app_title,
+      app_description = description %||% "No description provided.",
+      contact_name = contact$name %||% "",
+      contact_email = contact$email %||% ""
+    ),
+    fallback_title = paste("About", app_title),
+    fallback_body = fallback_body
   )
 
-  if (template_path != "" && file.exists(template_path)) {
-    md_content <- paste(
-      readLines(template_path, warn = FALSE, encoding = "UTF-8"),
-      collapse = "\n"
-    )
-    Encoding(md_content) <- "UTF-8"
-    md_content <- gsub(
-      "{{app_title}}", app_title, md_content, fixed = TRUE, useBytes = TRUE
-    )
-    md_content <- gsub(
-      "{{app_description}}",
-      description %||% "No description provided.",
-      md_content, fixed = TRUE, useBytes = TRUE
-    )
-    md_content <- gsub(
-      "{{contact_name}}",
-      contact$name %||% "",
-      md_content, fixed = TRUE, useBytes = TRUE
-    )
-    md_content <- gsub(
-      "{{contact_email}}",
-      contact$email %||% "",
-      md_content, fixed = TRUE, useBytes = TRUE
-    )
-    Encoding(md_content) <- "UTF-8"
-  } else {
-    # Fallback: generate content inline
-    parts <- paste0("# About ", app_title, "\n\n")
-
-    if (!is.null(description)) {
-      parts <- paste0(parts, description, "\n\n")
-    }
-
-    if (!is.null(contact)) {
-      parts <- paste0(parts, "## Contact\n\n")
-      if (!is.null(contact$name)) {
-        parts <- paste0(parts, "**Team:** ", contact$name, "\n\n")
-      }
-      if (!is.null(contact$email)) {
-        parts <- paste0(
-          parts, "**Email:** [", contact$email, "](mailto:",
-          contact$email, ")\n\n"
-        )
-      }
-    }
-
-    md_content <- parts
-  }
-
   phs_page(
-    "About this app",
-    phs_text(md_content),
+    parsed$title,
+    phs_text(parsed$body),
     icon = "info-circle",
     id = PAGE_ID_ABOUT
   )
@@ -206,36 +183,24 @@ about_statistics_page <- function(metadata = list()) {
     return(NULL)
   }
 
-  # Try template first
-  template_path <- system.file(
-    "templates", "about-statistics.md",
-    package = "phsshiny"
+  fallback_body <- paste0(
+    "## Statistical methods\n\n",
+    stats_desc
   )
 
-  if (template_path != "" && file.exists(template_path)) {
-    md_content <- paste(
-      readLines(template_path, warn = FALSE, encoding = "UTF-8"),
-      collapse = "\n"
-    )
-    Encoding(md_content) <- "UTF-8"
-    md_content <- gsub(
-      "{{app_title}}", app_title, md_content, fixed = TRUE, useBytes = TRUE
-    )
-    md_content <- gsub(
-      "{{statistics_description}}", stats_desc, md_content, fixed = TRUE, useBytes = TRUE
-    )
-    Encoding(md_content) <- "UTF-8"
-  } else {
-    md_content <- paste0(
-      "# About the Statistics\n\n",
-      "## Statistical Methods\n\n",
-      stats_desc
-    )
-  }
+  parsed <- load_compliance_template(
+    path = system.file("templates", "about-statistics.md", package = "phsshiny"),
+    substitutions = list(
+      app_title = app_title,
+      statistics_description = stats_desc
+    ),
+    fallback_title = "About the statistics",
+    fallback_body = fallback_body
+  )
 
   phs_page(
-    "About the statistics",
-    phs_text(md_content),
+    parsed$title,
+    phs_text(parsed$body),
     icon = "calculator",
     id = PAGE_ID_STATISTICS
   )

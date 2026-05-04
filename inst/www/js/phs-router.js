@@ -181,22 +181,6 @@
   }
 
   /**
-   * Toggle the persistent app header between home and non-home states.
-   * The --home modifier class shows the subtitle and date (home page only).
-   * The data-home-tab attribute on the header element stores the home page ID.
-   */
-  function updateHeaderForPage(pageId) {
-    var header = document.querySelector('.phs-app-header');
-    if (!header) return;
-    var homeTabId = header.getAttribute('data-home-tab') || 'home';
-    if (pageId === homeTabId) {
-      header.classList.add('phs-app-header--home');
-    } else {
-      header.classList.remove('phs-app-header--home');
-    }
-  }
-
-  /**
    * Replace bslib-generated tab hrefs with human-readable PHS route URLs.
    *
    * bslib generates hrefs like "#tab-3095-3" so Bootstrap can locate the tab
@@ -239,12 +223,7 @@
     $(document).on("shiny:inputchanged", function (event) {
       if (event.name === NAV_ID) {
         setHashForPage(event.value);
-        updateSkipLink(event.value);
-        updateHeaderForPage(event.value);
-        // Focus management is handled in phs-navbar.js, triggered from the click
-        // listener and shown.bs.tab listener — not here. Calling it on every
-        // shiny:inputchanged would move focus on the initial binding event and on
-        // URL hash restore, both of which are not user-initiated navigation.
+        updateSkipLink(event.value);      
       }
     });
   }
@@ -292,9 +271,8 @@
     observeNavClicks();
     updateNavHrefs();
 
-    // Set initial skip link and header state for the active page
+    // Set initial skip link for the active page
     updateSkipLink(defaultTab);
-    updateHeaderForPage(defaultTab);
 
     // Normalise the URL immediately on connect.
     // shiny:inputchanged is unreliable for the initial tab binding (it may not

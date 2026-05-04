@@ -35,6 +35,7 @@ build_data_explorer_app <- function(title, subtitle = NULL,
     global_controls = global_controls,
     metadata = metadata, config = config,
     theme_mode = theme_mode, banner = banner,
+    app_type = "data_explorer",
     ...
   )
 }

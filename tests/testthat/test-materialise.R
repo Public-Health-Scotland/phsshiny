@@ -421,11 +421,13 @@ test_that("materialise.phs_section has no description by default", {
   expect_false(grepl("phs-section-description", html))
 })
 
-test_that("materialise.phs_section renders separator", {
+test_that("materialise.phs_section omits the decorative separator", {
+  # The visual <hr class="phs-section-separator"> was removed - 
+  # section heading + spacing carry the visual separation.
   section <- phs_section("KPIs", phs_kpi("A", 1))
   result <- materialise(section)
   html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("phs-section-separator", html))
+  expect_false(grepl("phs-section-separator", html))
 })
 
 test_that("materialise.phs_section wraps KPI-only sections in strip", {

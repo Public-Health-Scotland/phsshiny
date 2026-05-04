@@ -133,6 +133,17 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
       "Publications require a home_page. Use phs_home_page() or phs_page()."
     )
   }
+  if (type == "data_explorer") {
+    # Data explorers are dashboard-style apps - the home page chrome is 
+    # publication-specific and rejected up front.
+    assert_that(
+      is.null(home_page),
+      paste0(
+        "phs_data_explorer() does not accept a home_page. ",
+        "Use phs_publication() if you need a home page."
+      )
+    )
+  }
   if (!is.null(home_page)) {
     assert_that(
       inherits(home_page, "phs_page"),

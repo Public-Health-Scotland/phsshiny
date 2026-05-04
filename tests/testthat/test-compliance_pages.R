@@ -8,7 +8,9 @@
 test_that("compliance_accessibility_page returns phs_page", {
   page <- compliance_accessibility_page()
   expect_s3_class(page, "phs_page")
-  expect_equal(page$title, "Accessibility")
+  # Title sourced from the markdown template's `# Heading` line so that
+  # editorial maintainers have a single source of truth for page wording.
+  expect_equal(page$title, "Accessibility statement")
 })
 
 test_that("compliance_accessibility_page has accessibility icon", {
@@ -50,7 +52,7 @@ test_that("compliance_accessibility_page uses config email", {
 test_that("compliance_privacy_page returns phs_page", {
   page <- compliance_privacy_page()
   expect_s3_class(page, "phs_page")
-  expect_equal(page$title, "Privacy")
+  expect_equal(page$title, "Privacy notice")
 })
 
 test_that("compliance_privacy_page has shield icon", {
@@ -183,7 +185,7 @@ test_that("compliance_cookies_page contains cookies information", {
 test_that("compliance_terms_page returns phs_page", {
   page <- compliance_terms_page()
   expect_s3_class(page, "phs_page")
-  expect_equal(page$title, "Terms and Conditions")
+  expect_equal(page$title, "Terms and conditions")
 })
 
 test_that("compliance_terms_page has file-text icon", {
@@ -214,7 +216,7 @@ test_that("compliance_terms_page contains terms information", {
 test_that("compliance_contact_page returns phs_page", {
   page <- compliance_contact_page()
   expect_s3_class(page, "phs_page")
-  expect_equal(page$title, "Contact")
+  expect_equal(page$title, "Contact us")
 })
 
 test_that("compliance_contact_page has envelope icon", {

@@ -4,7 +4,7 @@
 \alias{phs_page}
 \title{Create a page descriptor}
 \usage{
-phs_page(title, ..., icon = NULL, id = NULL, heading = NULL, controls = NULL)
+phs_page(title, ..., icon = NULL, id = NULL, subtitle = NULL, controls = NULL)
 }
 \arguments{
 \item{title}{Character. Page title displayed in the navigation tab.}
@@ -21,10 +21,10 @@ Default: \code{NULL}.}
 Auto-generated from position if \code{NULL}. Must be a valid HTML ID.
 Default: \code{NULL}.}
 
-\item{heading}{Character, \code{NULL}, or \code{FALSE}. Controls the
-\code{<h1>} heading displayed at the top of the page content area.
-\code{NULL} (default) uses \code{title}. A string overrides the heading
-text. \code{FALSE} suppresses the H1 entirely.}
+\item{subtitle}{Character or \code{NULL}. Optional short context line
+rendered below the page H1 in the per-page header. Used sparingly to
+give a page extra framing (e.g. "Quarterly admissions view") that
+doesn't fit in the page title alone. Default: \code{NULL} (no subtitle).}
 
 \item{controls}{Either a \code{\link{phs_control_panel}()} descriptor,
 \code{NULL} (default), or \code{FALSE}. The default (\code{NULL}) renders

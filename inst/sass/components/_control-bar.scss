@@ -79,19 +79,15 @@ $phs-ctrl-height: 2.375rem;
 // ==============================================================================
 // Collapse toggle button
 // ==============================================================================
-// Rendered by R when a collapsible control panel exists (multiple items).
-// Placed by the page materialiser in .phs-page-heading-row beside the page H1.
-// Hidden by default (display:none); JS adds .phs-toggle-visible when the
-// ResizeObserver reports the panel width ≤767px.  CSS @container cannot reach
-// this element because it is outside the .phs-control-panel container root.
+// Rendered as the leading child of .phs-control-panel when the panel has multiple 
+// items, visible only on narrow widths
 
 .phs-control-toggle {
-  display: none; // Revealed via .phs-toggle-visible by JS ResizeObserver
+  display: none; // Revealed at narrow panel widths via @container query below
 
   align-items: center;
   justify-content: space-between;
   gap: map-get($phs-spacing-scale, 2);
-  // Fit content rather than full width — button should only be as wide as it needs
   width: auto;
   padding: 0.375rem 0.75rem;
   background-color: transparent;
@@ -109,8 +105,6 @@ $phs-ctrl-height: 2.375rem;
     border-color: darken($phs-purple, 10%);
     color: darken($phs-purple, 10%);
   }
-
-  // Focus styling comes from the universal `*:focus-visible` rule.
 
   // Left cluster: label + active-count badge
   .phs-control-toggle-label {
@@ -152,41 +146,16 @@ $phs-ctrl-height: 2.375rem;
   &[aria-expanded="true"] .phs-control-toggle-icon {
     transform: rotate(180deg);
   }
+}
 
-  // JS adds this class when the panel ResizeObserver fires ≤767px.
-  &.phs-toggle-visible {
+@container (max-width: 767px) {
+  .phs-control-toggle {
     display: flex;
   }
 }
 
-
-// ==============================================================================
-// Page heading row — H1 + collapse toggle on the same flex line
-// ==============================================================================
-// Rendered by the page materialiser when a collapsible control panel exists.
-// On desktop: only the H1 is visible (toggle is display:none).
-// On narrow panels: JS reveals the toggle; it sits right-aligned beside the H1.
-// align-items: flex-end puts the toggle at the level of the last line of a
-// potentially multi-line H1 title.
-
-.phs-page-heading-row {
+.phs-control-toggle.phs-toggle-visible {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: map-get($phs-spacing-scale, 4);
-
-  // H1 inside the row: prevent it from growing past its natural width so the
-  // toggle has space without being pushed off the row by a wide heading.
-  .phs-page-heading {
-    flex: 1 1 0;
-    min-width: 0;   // Allow long headings to truncate/wrap rather than overflow
-    margin-bottom: 0; // Spacing handled by the heading row's own margin
-  }
-
-  // Toggle button: stays at its natural width; no growing into the heading area.
-  .phs-control-toggle {
-    flex-shrink: 0;
-  }
 }
 
 

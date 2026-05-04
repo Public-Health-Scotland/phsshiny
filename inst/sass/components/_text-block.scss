@@ -8,6 +8,18 @@
     color: var(--phs-color-text-heading);
   }
 
+  h2 {
+    margin: map-get($phs-spacing-scale, 8) 0 map-get($phs-spacing-scale, 4) 0;
+  }
+
+  h3 {
+    margin: map-get($phs-spacing-scale, 6) 0 map-get($phs-spacing-scale, 4) 0;
+  }
+
+  h4 {
+    margin: map-get($phs-spacing-scale, 5) 0 map-get($phs-spacing-scale, 4) 0;
+  }
+
   a {
     color: var(--phs-color-link);
 

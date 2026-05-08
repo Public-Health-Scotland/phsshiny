@@ -1,0 +1,74 @@
+// Dashboard - phs_dashboard layout container, 12-column grid + tighter spacing
+//
+// All dashboard-mode styling lives in this single file, scoped under the
+// `.phs-dashboard` ancestor. Components retain their default appearance
+// outside a dashboard; inside one, this file shrinks the typography/spacing.
+
+// -----------------------------------------------------------------------------
+// Dashboard grid - 12-column CSS grid for section placement
+// -----------------------------------------------------------------------------
+
+.phs-dashboard__grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: map-get($phs-spacing-scale, 4);
+
+  > .phs-section[data-span] {
+    grid-column: span var(--phs-span, 12);
+    margin-bottom: map-get($phs-spacing-scale, 2);
+    min-width: 0;
+  }
+
+  // Below md, every span collapses to 12
+  @include media-breakpoint-down(md) {
+    > .phs-section[data-span] {
+      grid-column: span 12;
+    }
+  }
+}
+
+// Cards inside a dashboard section must fill 100% of the grid cell
+.phs-dashboard .phs-chart-container,
+.phs-dashboard .phs-table-card,
+.phs-dashboard .phs-section .card {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+// -----------------------------------------------------------------------------
+// Dashboard rhythm - tighten when inside a .phs-dashboard ancestor
+// -----------------------------------------------------------------------------
+
+// Dashboards scan-read rather than long-form-read, so headings shrink and
+// gaps close to bring related content visually together.
+
+.phs-dashboard {
+  .phs-section-heading {
+    font-size: 1.25rem;
+    margin-top: 0;
+    margin-bottom: map-get($phs-spacing-scale, 2);
+  }
+
+  .phs-section-description {
+    margin-bottom: map-get($phs-spacing-scale, 2);
+  }
+
+  .phs-chart-title,
+  .phs-table-title {
+    font-size: 1.15rem;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Headerless layout-only section - tighten margins
+// -----------------------------------------------------------------------------
+
+.phs-section--headerless {
+  > .phs-section-heading {
+    display: none; // safety - heading is omitted at materialise time anyway
+  }
+}
+
+.phs-dashboard .phs-section--headerless {
+  margin-top: 0;
+}

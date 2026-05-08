@@ -170,6 +170,30 @@ phs_tab_download_dependency <- function() {
 }
 
 
+#' htmlDependency for Chart Controls Disclosure JS
+#'
+#' @description
+#' Provides the toggle handler for the chart card's collapsible Controls
+#' disclosure. Implements the W3C ARIA "disclosure" pattern: a
+#' \code{<button aria-expanded aria-controls>} trigger paired with a
+#' sibling \code{<div role="region" hidden>} panel. Uses event
+#' delegation on \code{document} so the script is loaded once for the
+#' whole app even when many charts have collapsible controls.
+#'
+#' @return An \code{htmltools::htmlDependency} for the chart-controls script.
+#' @keywords internal
+phs_chart_controls_dependency <- function() {
+  htmltools::htmlDependency(
+    name    = "phs-chart-controls",
+    version = as.character(utils::packageVersion("phsshiny")),
+    package = "phsshiny",
+    src     = "www/js",
+    script  = "phs-chart-controls.js",
+    all_files = FALSE
+  )
+}
+
+
 #' Build DT options for PHS data tables
 #'
 #' @description

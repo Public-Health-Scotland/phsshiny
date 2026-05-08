@@ -42,7 +42,21 @@ body {
 
   // Override bslib CSS custom properties with PHS navbar colors
   background-color: var(--phs-color-navbar-bg) !important;
-  border-bottom: 1px solid var(--phs-color-navbar-border);
+
+  // PHS brand colour bar at the bottom of the navbar
+  border-bottom: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: $phs-navbar-brand-bar-height;
+    background: var(--phs-color-primary) !important;
+    pointer-events: none;
+    transition: background 0.2s ease;
+  }
 
   // Container inside navbar - constrain max width and use flexbox for alignment
   .container-fluid {
@@ -227,7 +241,7 @@ body {
 // Dropdown menu styling
 .dropdown-menu {
   border: 1px solid var(--phs-color-border);
-  border-radius: 4px;
+  border-radius: var(--border-radius);
   z-index: 1050; // Ensure dropdowns show above everything else
   padding: 1rem;
 }
@@ -336,4 +350,12 @@ button[data-phs-theme-toggle] .phs-theme-caret {
     background-color: var(--phs-color-primary-dark);
     color: white;
   }
+}
+
+// ----------------------------------------------------------------------------
+// Brand bar: dashboard override
+// ----------------------------------------------------------------------------
+//
+body:has(.tab-pane.active main.phs-dashboard) .navbar::after {
+  background: var(--phs-grad-spark) !important;
 }

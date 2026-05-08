@@ -33,48 +33,29 @@ materialise.phs_section <- function(x, ns = shiny::NS(NULL),
 
   child_uis <- lapply(children_results, function(r) r$ui)
 
-  # Apply layout
-  section_content <- switch(
-    x$layout,
-    "columns" = {
-      # Use Bootstrap's native grid system for reliable responsive behavior
-      # Determine Bootstrap column classes based on desired column count
-      col_classes <- if (x$columns == 4) {
-        # 4->2->1 responsive: lg=3 cols (12/4), md=2 cols (12/6), sm=1 col (12/12)
-        "col-12 col-md-6 col-lg-3"
-      } else if (x$columns == 3) {
-        # 3->2->1 responsive: lg=3 cols (12/4), md=2 cols (12/6), sm=1 col (12/12)
-        "col-12 col-md-6 col-lg-4"
-      } else if (x$columns == 2) {
-        # 2->1 responsive: md=2 cols (12/6), sm=1 col (12/12)
-        "col-12 col-md-6"
-      } else {
-        # Single column
-        "col-12"
-      }
+  # Apply the section's child-flow layout:
+  #
+  #   "rows"    -> a single vertical stack, `columns` is ignored
+  #   "columns" -> columns, wrap row-first (left-to-right). The
+  #                `columns` parameter sets the visual column count.
+  #   "grid"    -> auto-fit: tracks adapt to viewport via `auto-fit`.
+  #
+  # `data-columns` carries the column count; SCSS has the standardised 
+  # responsive collapse. Overrides are out of scope for consistency.
+  layout_style <- "--phs-flow: row;"
 
-      # Wrap each child in a Bootstrap grid column
-      wrapped_children <- lapply(child_uis, function(child) {
-        htmltools::tags$div(class = col_classes, child)
-      })
+  layout_classes <- paste0(
+    "phs-section__layout phs-section__layout--", x$layout
+  )
 
-      # Return Bootstrap row container
-      htmltools::tags$div(
-        class = "row g-3", # g-3 = gap of 1rem (16px) between columns
-        !!!wrapped_children
-      )
-    },
-    "grid" = {
-      col_width <- paste0(
-        round(100 / x$columns, 2), "%"
-      )
-      do.call(
-        bslib::layout_column_wrap,
-        c(list(width = col_width), child_uis)
-      )
-    },
-    # "flow" (default): vertical stack
-    htmltools::tagList(!!!child_uis)
+  effective_cols <- if (x$layout == "rows") 1L else x$columns
+
+  section_content <- htmltools::tags$div(
+    class          = layout_classes,
+    `data-columns` = effective_cols,
+    `data-layout`  = x$layout,
+    style          = layout_style,
+    !!!child_uis
   )
 
   # Description
@@ -95,11 +76,34 @@ materialise.phs_section <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  ui <- htmltools::tags$section(
-    class = "phs-section",
-    htmltools::tags$h2(class = "phs-section-heading", x$title),
-    description_ui,
-    section_content
+  # Dashboard-grid placement
+  on_grid <- isTRUE(context$on_dashboard_grid)
+  span <- if (on_grid) (x$span %||% 12L) else NULL
+
+  classes <- "phs-section"
+  if (is.null(x$title) && is.null(x$description)) {
+    classes <- paste(classes, "phs-section--headerless")
+  }
+
+  section_attrs <- list(class = classes)
+  if (!is.null(span)) {
+    section_attrs$`data-span` <- span
+    section_attrs$style       <- paste0("--phs-span: ", span, ";")
+  }
+
+  # Heading is omitted when title is NULL for layout-only sections
+  heading_ui <- if (!is.null(x$title)) {
+    htmltools::tags$h2(class = "phs-section-heading", x$title)
+  } else {
+    NULL
+  }
+
+  ui <- do.call(
+    htmltools::tags$section,
+    c(
+      section_attrs,
+      list(heading_ui, description_ui, section_content)
+    )
   )
 
   # Compose child server functions

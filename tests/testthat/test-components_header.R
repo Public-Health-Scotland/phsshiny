@@ -159,8 +159,30 @@ test_that("phs_page_header_internal carries the OSR badge on non-home pages", {
   expect_match(html, "phs-page-header__badge--osr")
 })
 
-test_that("phs_dashboard_header_internal returns NULL (PR1 stub)", {
-  expect_null(phs_dashboard_header_internal(list(), list()))
+test_that("phs_dashboard_header_internal reuses the page-header chrome", {
+  # Dashboards use the same header anatomy as content pages so navigating
+  # between page-mode and dashboard-mode tabs does not visually shift the
+  # header content.
+  page <- list(title = "Surveillance", id = "surveillance",
+               subtitle = "Q4 2025")
+  ctx  <- list(app_title = "Hospital Activity Explorer")
+  header <- phs_dashboard_header_internal(ctx, page)
+  expect_s3_class(header, "shiny.tag")
+  html <- as.character(header)
+  expect_match(html, "phs-page-header--page", fixed = TRUE)
+  expect_false(grepl("phs-page-header--dashboard", html, fixed = TRUE))
+  expect_match(html, "Surveillance", fixed = TRUE)
+  expect_match(html, "Hospital Activity Explorer", fixed = TRUE)
+  expect_match(html, "Q4 2025", fixed = TRUE)
+  h1s <- regmatches(html, gregexpr("<h1\\b[^>]*>", html))[[1]]
+  expect_length(h1s, 1)
+})
+
+test_that("phs_dashboard_header_internal omits subtitle when not provided", {
+  page <- list(title = "Surveillance", id = "surveillance")
+  ctx  <- list(app_title = "Explorer")
+  html <- as.character(phs_dashboard_header_internal(ctx, page))
+  expect_false(grepl("phs-page-header__subtitle", html, fixed = TRUE))
 })
 
 # ------------------------------------------------------------------------------

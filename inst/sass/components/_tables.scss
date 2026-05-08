@@ -40,11 +40,10 @@
 
   .phs-chart-title,
   .phs-table-title {
-    font-size: 1.5rem; // ~24px - prominent but fits in card
-    font-weight: 700;
-    line-height: 1.3;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.5;
     color: var(--phs-color-text-heading);
-    margin: 0 0 map-get($phs-spacing-scale, 2) 0; // 8px bottom
   }
 
   .phs-chart-subtitle,
@@ -53,6 +52,196 @@
     line-height: 1.5;
     color: var(--phs-color-text-muted);
     margin: 0 0 map-get($phs-spacing-scale, 2) 0;
+  }
+}
+
+// ----------------------------------------------------------------------------
+// CHART + TABLE
+// ----------------------------------------------------------------------------
+//
+
+// Header title block
+
+.card .phs-chart-filter-panel,
+.card .phs-table-filter-panel {
+  // Filter panel slot - bslib renders this as a card_header; we strip
+  // the default header padding (class="p-0" on the slot) and let the
+  // control-panel descriptor bring its own padding/layout from
+  // _control-bar.scss. A bottom border separates the filter row from
+  // the rest of the card.
+  border-bottom: 1px solid var(--phs-color-border);
+}
+
+// Control panel - chart-level filters container
+
+.card .phs-chart-filter-caption,
+.card .phs-table-filter-caption {
+  padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
+
+  &:has(.phs-chart-caption-slot:empty),
+  &:has(.phs-table-caption-slot:empty),
+  &:not(:has(.phs-content-metadata, .phs-filter-caption, p, div *)) {
+    padding: 0;
+  }
+}
+
+// Action row
+.card .phs-chart-actions {
+  padding: 0 map-get($phs-spacing-scale, 4);
+  margin-bottom: map-get($phs-spacing-scale, 3);
+
+  .phs-chart-actions__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: map-get($phs-spacing-scale, 4);
+  }
+
+  .phs-chart-actions__spacer {
+    flex: 1 1 auto;
+  }
+
+  .phs-chart-actions__downloads {
+    flex: 0 0 auto;
+    display: flex;
+    gap: map-get($phs-spacing-scale, 3);
+    align-items: center;
+  }
+}
+
+// Chart/Data toggle inside the actions row
+.card .phs-chart-actions .phs-chart-nav-tabs {
+  flex: 0 0 auto;
+  display: inline-flex;
+  border: 1px solid var(--phs-color-border);
+  border-radius: var(--border-radius-lg);
+  padding: 0;
+  margin: 0;
+
+  .nav-item { margin: 0; }
+
+  .nav-link {
+    border: none;
+    border-bottom: none;
+    border-radius: 0;
+    padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    transition: background-color 0.12s ease, color 0.12s ease;
+    // Inactive tab is transparent, the container's background shows
+    color: var(--phs-color-fg);
+    background-color: transparent;
+
+    &:hover {
+      background-color: var(--phs-color-surface-hover);
+      color: var(--phs-color-primary);
+      border-bottom: none;
+    }
+
+    &.active {
+      color: #fff;
+      background-color: var(--phs-color-primary);
+      border-bottom: none;
+      font-weight: 500;
+    }
+  }
+
+  // Outer-corner rounding on the first / last tab
+  > .nav-item:first-child > .nav-link {
+    border-top-left-radius: 3px;
+    border-bottom-left-radius: 3px;
+  }
+  > .nav-item:last-child > .nav-link {
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 3px;
+  }
+}
+
+// ------------------------------------------------------------------------
+// COLLAPSIBLE CONTROLS — ARIA disclosure pattern
+// ------------------------------------------------------------------------
+
+// Trigger button
+.phs-chart-controls-trigger {
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 2);
+  padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 3);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  cursor: pointer;
+  align-self: flex-end;
+  margin-right: map-get($phs-spacing-scale, 2);
+}
+
+.phs-chart-controls-trigger__chevron {
+  display: inline-flex;
+  align-items: center;
+  transition: transform 0.18s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.phs-chart-controls-trigger[aria-expanded="true"] .phs-chart-controls-trigger__chevron {
+  transform: rotate(180deg);
+}
+
+// Disclosure panel
+.phs-chart-controls-panel {
+  &:not([hidden]) {
+    padding: map-get($phs-spacing-scale, 1) map-get($phs-spacing-scale, 3);
+  }
+
+  > .phs-chart-controls-panel__filters {
+    margin-bottom: map-get($phs-spacing-scale, 4);
+  }
+
+  // Actions row inside the panels keep the same style as inline
+  .phs-chart-actions {
+    padding: 0;
+    margin-top: 0;
+  }
+}
+
+// Header row
+.card .phs-chart-header .phs-chart-header__row,
+.card .phs-table-header .phs-table-header__row {
+  display: flex;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 4);
+}
+
+.card .phs-chart-header .phs-chart-header__text,
+.card .phs-table-header .phs-table-header__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+// Right-aligned actions
+.card .phs-table-header .phs-table-header__actions {
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 3);
+}
+
+// Filter caption
+.card .phs-chart-caption-slot,
+.card .phs-table-caption-slot {
+  margin-top: map-get($phs-spacing-scale, 2);
+
+  // The caption slot should collapse when empty - some Shiny outputs
+  // render an empty wrapper element, so :has() and :empty are used together
+  &:empty,
+  &:not(:has(*)) {
+    margin-top: 0;
   }
 }
 
@@ -65,11 +254,40 @@
   color: var(--phs-color-text-muted);
   font-size: 1rem;
   line-height: 1.5;
+  margin-top: map-get($phs-spacing-scale, 3);
 
   small {
     color: inherit;
     font-size: inherit;
   }
+}
+
+
+// ============================================================================
+// TABLE FOOTER - Metadata (left) + "About this data" link (right)
+// ============================================================================
+
+.phs-table-footer__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: map-get($phs-spacing-scale, 4);
+  width: 100%;
+
+  @include media-breakpoint-down(sm) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: map-get($phs-spacing-scale, 2);
+  }
+}
+
+.phs-table-footer__metadata {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.phs-table-footer__link {
+  flex: 0 0 auto;
 }
 
 
@@ -113,22 +331,23 @@
 .phs-download-btn {
   font-size: 1rem;
   font-weight: 500;
-  padding: 6px 12px;
-  border-radius: 4px;
+  padding: 9px 12px;
+  border-radius: var(--border-radius-lg);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  transition: all 0.2s ease;
+  gap: map-get($phs-spacing-scale, 1);
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+              color 0.2s ease;
   border: 1px solid var(--phs-color-border);
   background-color: transparent;
   color: var(--phs-color-fg);
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
     background-color: var(--phs-color-surface-hover);
     border-color: var(--phs-color-primary);
     color: var(--phs-color-primary);
   }
-
 
   svg {
     width: 14px;
@@ -190,16 +409,14 @@
         }
       }
 
-      &.sorting_asc::after {
+      &.sorting::before {
         content: "\2191"; // ↑
         opacity: 1;
-        color: var(--phs-color-primary);
       }
 
-      &.sorting_desc::after {
+      &.sorting::after {
         content: "\2193"; // ↓
         opacity: 1;
-        color: var(--phs-color-primary);
       }
     }
   }
@@ -219,7 +436,6 @@
     }
 
     td {
-      padding: map-get($phs-spacing-scale, 4) !important; // 16px
       border: none !important;
       color: var(--phs-color-fg);
       vertical-align: middle;
@@ -261,7 +477,7 @@
 
     input[type="search"] {
       border: 1px solid var(--phs-color-border);
-      border-radius: 4px;
+      border-radius: var(border-radius);
       padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 3); // 8px 12px
       font-size: 1rem;
       margin-left: map-get($phs-spacing-scale, 2); // 8px

@@ -413,8 +413,9 @@ phs_action <- function(api_call = NULL, on_success = NULL,
 #' @param ... \code{phs_input_*} descriptors for the sub-fields.
 #' @param id Character or \code{NULL}. Composite id. Auto-generated from
 #'   \code{label} when \code{NULL}.
-#' @param layout Character. Sub-field layout: \code{"flow"} (vertical stack)
-#'   or \code{"columns"} (side-by-side). Default: \code{"columns"}.
+#' @param layout Character. Sub-field layout: \code{"rows"} (vertical stack -
+#'   each child becomes a row) or \code{"columns"} (side-by-side - each
+#'   child becomes a column). Default: \code{"columns"}.
 #' @param columns Integer (1-4). Number of columns when \code{layout =
 #'   "columns"}. Default: \code{2L}.
 #' @param rules List of validation rules or \code{NULL}. Composite-level
@@ -443,7 +444,7 @@ phs_composite_input <- function(label, ..., id = NULL, layout = "columns",
   validate_string(label, "label")
   if (is.null(id)) id <- generate_form_id(label)
   validate_string(id, "id")
-  validate_choice(layout, "layout", choices = c("flow", "columns"))
+  validate_choice(layout, "layout", choices = c("rows", "columns"))
   validate_numeric(columns, "columns", min = 1, max = 4)
   validate_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")

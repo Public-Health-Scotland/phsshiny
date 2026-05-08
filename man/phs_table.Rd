@@ -20,18 +20,27 @@ phs_table(
 \item{data}{A \code{data.frame}, or a function returning a
 \code{data.frame} (for reactive data that depends on user inputs).}
 
-\item{caption}{Character or \code{NULL}. Table title displayed prominently
-above the table.}
+\item{caption}{Character or \code{NULL}. Table title displayed in the
+card header, alongside the optional download button.}
 
 \item{subtitle}{Character or \code{NULL}. Subtitle providing additional
 context, displayed below the caption in smaller, muted text.}
 
-\item{download}{Logical. Show CSV/Excel download buttons. Default:
-\code{TRUE}.}
+\item{download}{Logical. Show a CSV download button in the card
+header (right-aligned opposite the caption). Default: \code{TRUE}.}
 
-\item{metadata}{Named list or \code{NULL}. Metadata about this table
-(e.g., \code{list(source = "SMR01", data_period = "2024")}).
-Displayed in the footer and used to auto-generate the data dictionary page.}
+\item{metadata}{Named list or \code{NULL}. Source / period / notes
+metadata for this table (e.g.,
+\code{list(source = "SMR01", data_period = "2024-2026")}). Rendered as
+a small caption in the card footer; well-known keys (\code{source},
+\code{data_period}, \code{update_frequency}, \code{notes},
+\code{model}, \code{coverage}) get human-friendly labels, and
+anything else is title-cased automatically. When the host app has
+an "About data" page enabled (see
+\code{\link{phs_data_explorer}()} / \code{\link{phs_publication}()}
+compliance config), an "About this data" link is shown opposite
+the metadata caption so readers can navigate to the metadata page. 
+Default: \code{NULL} (no footer rendered).}
 
 \item{page_length}{Integer. Number of rows per page. Default: 10.}
 
@@ -55,9 +64,10 @@ An object of class \code{c("phs_table", "phs_content")}.
 }
 \description{
 Defines a data table rendered via \pkg{DT}. Accepts either a static
-\code{data.frame} or a function returning one (for reactive data). Tables
-can include download buttons, captions, and metadata that is used to
-auto-generate a data dictionary page.
+\code{data.frame} or a function returning one (for reactive data).
+Tables render inside a card with the optional caption + download
+button in the header, the table body in the middle, and a metadata
+caption + "About this data" link (when applicable) in the footer.
 }
 \examples{
 \dontrun{

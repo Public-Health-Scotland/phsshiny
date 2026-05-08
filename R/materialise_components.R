@@ -232,113 +232,110 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
     NULL
   }
 
-  # Build metadata footer
-  metadata_footer <- build_metadata_footer(x$metadata)
+  # Table card structure (top to bottom):
+  #   1. HEADER          - caption + subtitle on the left, optional CSV
+  #                        download button right-aligned. Mirrors the
+  #                        chart card's "title-left, action-right" header.
+  #   2. FILTER PANEL    - rendered as its own card_header slot when the
+  #                        table has component-scoped controls.
+  #   3. FILTER CAPTION  - "Filters applied: ..." reactive caption row;
+  #                        empty (zero height) when no filters active.
+  #   4. BODY            - the DT output.
+  #   5. FOOTER          - source/metadata caption left, "About this
+  #                        data" link right (when the app has an about-
+  #                        data page). Omitted entirely when neither
+  #                        is available.
+ 
+  has_table_title <- !is.null(x$caption) || !is.null(x$subtitle)
+  has_filters     <- !is.null(panel_result)
+  has_download    <- isTRUE(x$download)
+  title_el     <- if (!is.null(x$caption))
+    htmltools::tags$div(class = "phs-table-title", x$caption)
+  subtitle_el  <- if (!is.null(x$subtitle))
+    htmltools::tags$div(class = "phs-table-subtitle", x$subtitle)
+  text_block <- htmltools::tags$div(
+    class = "phs-table-header__text",
+    title_el,
+    subtitle_el
+  )
 
-  # Build card footer with download button, data link, and metadata
-  card_footer <- NULL
-  if (isTRUE(x$download) || !is.null(metadata_footer) ||
-      (!is.null(x$metadata) && isTRUE(context$has_about_data_page))) {
-    footer_content <- list()
-
-    # Left side: metadata
-    if (!is.null(metadata_footer)) {
-      footer_content$metadata <- metadata_footer
-    }
-
-    # Right side: download button + "About this data" link
-    right_side_items <- htmltools::tagList()
-
-    # Add "About this data" link if metadata present and page exists
-    if (!is.null(x$metadata) && length(x$metadata) > 0) {
-      if (isTRUE(context$has_about_data_page)) {
-        right_side_items <- htmltools::tagAppendChild(
-          right_side_items,
-          phs_internal_link("About this data", PAGE_ID_DATA)
-        )
-      }
-    }
-
-    # Add download button (CSV for tables)
-    if (isTRUE(x$download)) {
-      download_id <- paste0(namespaced_id, "_download")
-      right_side_items <- htmltools::tagAppendChild(
-        right_side_items,
-        build_download_button(
-          download_id,
-          label = "Download CSV",
-          icon_name = "download"
-        )
+  # Download button in the header
+  download_button <- if (has_download) {
+    htmltools::tags$div(
+      class = "phs-table-header__actions",
+      build_download_button(
+        paste0(namespaced_id, "_download"),
+        label = "Download CSV", icon_name = "download"
       )
-    }
-
-    # Combine right side items
-    if (length(right_side_items) > 0) {
-      footer_content$right <- htmltools::tags$div(
-        style = "display: flex; align-items: center; gap: 16px;",
-        right_side_items
-      )
-    }
-
-    # Build footer layout
-    if (length(footer_content) == 1) {
-      card_footer <- bslib::card_footer(footer_content[[1]])
-    } else {
-      card_footer <- bslib::card_footer(
-        htmltools::tags$div(
-          class = "phs-card-footer-layout",
-          htmltools::tags$div(
-            class = "phs-card-footer-left",
-            footer_content$metadata
-          ),
-          htmltools::tags$div(
-            class = "phs-card-footer-right",
-            footer_content$right
-          )
-        )
-      )
-    }
+    )
   }
 
-  # Build card header with title/subtitle INSIDE the card
-  card_header_content <- NULL
-  if (!is.null(x$caption) || !is.null(x$subtitle)) {
-    title_el <- if (!is.null(x$caption)) {
-      htmltools::tags$div(class = "phs-table-title", x$caption)
-    }
-    subtitle_el <- if (!is.null(x$subtitle)) {
-      htmltools::tags$div(class = "phs-table-subtitle", x$subtitle)
-    }
-    card_header_content <- bslib::card_header(
+  # Header renders whenever there's a title OR a download to show
+  card_header_content <- if (has_table_title || has_download) {
+    bslib::card_header(
       class = "phs-table-header",
-      title_el,
-      subtitle_el
+      htmltools::tags$div(
+        class = "phs-table-header__row",
+        text_block,        # NULL-safe: empty div if no title (rare)
+        download_button    # NULL when download = FALSE
+      )
     )
+  }
+
+  # Footer right slot ("About this data" link)
+  about_data_link <- if (!is.null(x$metadata) && length(x$metadata) > 0L &&
+                         isTRUE(context$has_about_data_page)) {
+    phs_internal_link("About this data", PAGE_ID_DATA,
+                      class = "phs-table-footer__about-link")
   }
 
   # Filter caption output - rendered reactively so it updates with filter state
   caption_id <- paste0(table_id, "_caption")
-  caption_ui <- shiny::uiOutput(ns(caption_id))
+  caption_ui <- shiny::uiOutput(
+    ns(caption_id),
+    class = "phs-table-caption-slot"
+  )
 
-  # Component panel goes in its own card_header so bslib treats it as a
-  # card-slot element and preserves DOM order without auto-wrapping.
-  # The panel renders above the table content and is visually integrated
-  # into the card header area (transparent background, bottom border only).
+  # Footer: source / metadata caption on the left, optional "About this
+  # data" link on the right
+  metadata_footer <- build_metadata_footer(x$metadata)
+  card_footer <- if (!is.null(metadata_footer) || !is.null(about_data_link)) {
+    bslib::card_footer(
+      class = "phs-table-footer",
+      htmltools::tags$div(
+        class = "phs-table-footer__row",
+        htmltools::tags$div(
+          class = "phs-table-footer__metadata",
+          metadata_footer  # NULL is dropped by htmltools, leaving an empty slot
+        ),
+        if (!is.null(about_data_link)) {
+          htmltools::tags$div(
+            class = "phs-table-footer__link",
+            about_data_link
+          )
+        }
+      )
+    )
+  }
+
   card_ui <- htmltools::div(
     class = "phs-table-container",
     bslib::card(
       full_screen = FALSE,
       fill = FALSE,
       height = NULL,
-      card_header_content,
-      if (!is.null(panel_result)) bslib::card_header(class = "p-0", panel_result$ui),
+      card_header_content,                                # title
+      if (has_filters)                                    # control panel
+        bslib::card_header(class = "phs-table-filter-panel p-0",
+                           panel_result$ui),
+      bslib::card_header(class = "phs-table-filter-caption p-0",
+                         caption_ui),                     # "Filters applied:"
       bslib::card_body(
         class = "p-0",
         fillable = FALSE,
-        caption_ui,
         htmltools::div(class = "phs-table-body", DT::DTOutput(namespaced_id))
       ),
-      card_footer
+      card_footer                                         # metadata
     )
   )
 
@@ -441,114 +438,77 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     output_el <- shiny::plotOutput(namespaced_id, height = x$height)
   }
 
-  # Build metadata footer
-  metadata_footer <- build_metadata_footer(x$metadata)
+  # Three rows of chart-card chrome, each with one job:
+  #
+  #   1. HEADER  - identity (title + subtitle) on the left, chart-level
+  #                control panel filters on the right.
+  #   2. ACTIONS - Chart/Data tabs on the left (tabbed charts only),
+  #                download button(s) on the right.
+  #   3. BODY    - the chart output (or Chart/Data tab panes when tabbed).
+  #   4. FOOTER  - metadata.
 
-  # Build footer with download buttons and metadata
-  # For tabbed charts, we need both image and table download buttons
-  card_footer <- NULL
-  if (isTRUE(x$download) || !is.null(metadata_footer)) {
-    footer_content <- list()
+  has_title    <- !is.null(x$title) || !is.null(x$subtitle)
+  is_tabbed    <- !is.null(x$data) && isTRUE(x$show_data_tab)
+  has_filters  <- !is.null(panel_result)
+  title_el     <- if (!is.null(x$title))
+    htmltools::tags$div(class = "phs-chart-title", x$title)
+  subtitle_el  <- if (!is.null(x$subtitle))
+    htmltools::tags$div(class = "phs-chart-subtitle", x$subtitle)
+  text_block <- htmltools::tags$div(
+    class = "phs-chart-header__text",
+    title_el,
+    subtitle_el
+  )
 
-    # Left side: metadata
-    if (!is.null(metadata_footer)) {
-      footer_content$metadata <- metadata_footer
-    }
-
-    # Right side: download buttons
-    if (isTRUE(x$download)) {
-      if (!is.null(x$data) && isTRUE(x$show_data_tab)) {
-        # Both download buttons, controlled by tab visibility
-        download_id_image <- paste0(namespaced_id, "_download")
-        download_id_table <- paste0(namespaced_id, "_download_table")
-
-        footer_content$download <- htmltools::tagList(
-          # Image download - shown on Chart tab
-          htmltools::tags$div(
-            id = paste0(namespaced_id, "_btn_image"),
-            class = "phs-download-container",
-            `data-phs-download-chart` = TRUE,
-            build_download_button(
-              download_id_image,
-              label = "Export image",
-              icon_name = "image"
-            )
-          ),
-          # Table download - shown on Data tab
-          htmltools::tags$div(
-            id = paste0(namespaced_id, "_btn_table"),
-            class = "phs-download-container",
-            `data-phs-download-data` = TRUE,
-            style = "display: none;",  # Hidden by default
-            build_download_button(
-              download_id_table,
-              label = "Download table",
-              icon_name = "download"
-            )
-          )
-        )
-      } else {
-        # Single download button
-        download_id <- paste0(namespaced_id, "_download")
-        footer_content$download <- build_download_button(
-          download_id,
-          label = "Export image",
-          icon_name = "image"
-        )
-      }
-    }
-
-    # Build footer layout
-    if (length(footer_content) == 1) {
-      card_footer <- bslib::card_footer(footer_content[[1]])
-    } else {
-      card_footer <- bslib::card_footer(
-        htmltools::tags$div(
-          class = "phs-card-footer-layout",
-          htmltools::tags$div(
-            class = "phs-card-footer-left",
-            footer_content$metadata
-          ),
-          htmltools::tags$div(
-            class = "phs-card-footer-right",
-            footer_content$download
-          )
-        )
-      )
-    }
+  # Per-chart `collapsible_controls`
+  collapsible <- if (!is.null(x$collapsible_controls)) {
+    isTRUE(x$collapsible_controls)
+  } else {
+    isTRUE(context$compact_charts)
   }
 
-  # Build card header with title/subtitle INSIDE the card
-  card_header_content <- NULL
-  if (!is.null(x$title) || !is.null(x$subtitle)) {
-    title_el <- if (!is.null(x$title)) {
-      htmltools::tags$div(class = "phs-chart-title", x$title)
-    }
-    subtitle_el <- if (!is.null(x$subtitle)) {
-      htmltools::tags$div(class = "phs-chart-subtitle", x$subtitle)
-    }
-    card_header_content <- bslib::card_header(
-      class = "phs-chart-header",
-      title_el,
-      subtitle_el
+  # Stable IDs for the ARIA disclosure pattern
+  controls_panel_id   <- paste0(namespaced_id, "_controls_panel")
+  controls_trigger_id <- paste0(namespaced_id, "_controls_trigger")
+
+  # Header - title and "Controls" trigger button
+  has_collapsible_content <- collapsible &&
+    (has_filters || is_tabbed || isTRUE(x$download))
+  controls_trigger <- if (has_collapsible_content) {
+    htmltools::tags$button(
+      type             = "button",
+      id               = controls_trigger_id,
+      class            = "phs-chart-controls-trigger btn btn-outline-primary",
+      `aria-expanded`  = "false",
+      `aria-controls`  = controls_panel_id,
+      htmltools::tags$span(
+        class = "phs-chart-controls-trigger__label",
+        "Controls"
+      ),
+      htmltools::tags$span(
+        class         = "phs-chart-controls-trigger__chevron",
+        `aria-hidden` = "true",
+        bsicons::bs_icon("chevron-down")
+      )
     )
   }
 
-  # Filter caption output - rendered reactively so it updates with filter state
-  chart_caption_id <- paste0(chart_id, "_caption")
-  chart_caption_ui <- shiny::uiOutput(ns(chart_caption_id))
+  card_header_content <- if (has_title || !is.null(controls_trigger)) {
+    bslib::card_header(
+      class = "phs-chart-header",
+      htmltools::tags$div(
+        class = "phs-chart-header__row",
+        text_block,
+        controls_trigger  # NULL when not collapsible; flex layout drops it
+      )
+    )
+  }
 
-  # Build card - tabbed if data tab enabled, standard card otherwise
-  if (!is.null(x$data) && isTRUE(x$show_data_tab)) {
-    # Tabbed chart: single bslib::card() with the component panel between the
-    # card header (title) and the tab navigation, ensuring controls always sit
-    # above the Chart / Data switch rather than below it.
-    # Bootstrap 5 native tabs (data-bs-toggle) are used so the component panel
-    # can be placed as a direct child of the card, before the tab nav.
-    tab_chart_id <- paste0(namespaced_id, "_tab_chart")
-    tab_data_id  <- paste0(namespaced_id, "_tab_data")
-
-    tab_nav <- htmltools::tags$ul(
+  # Build the Chart/Data tabs
+  tab_chart_id <- paste0(namespaced_id, "_tab_chart")
+  tab_data_id  <- paste0(namespaced_id, "_tab_data")
+  tab_nav <- if (is_tabbed) {
+    htmltools::tags$ul(
       class = "nav nav-tabs phs-chart-nav-tabs",
       role  = "tablist",
       htmltools::tags$li(
@@ -580,8 +540,67 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         )
       )
     )
+  }
 
-    tab_content <- htmltools::tags$div(
+  # Build the download buttons
+  download_buttons <- if (isTRUE(x$download)) {
+    if (is_tabbed) {
+      download_id_image <- paste0(namespaced_id, "_download")
+      download_id_table <- paste0(namespaced_id, "_download_table")
+      htmltools::tagList(
+        htmltools::tags$div(
+          id = paste0(namespaced_id, "_btn_image"),
+          class = "phs-download-container",
+          `data-phs-download-chart` = TRUE,
+          build_download_button(download_id_image,
+            label = "Export image", icon_name = "image")
+        ),
+        htmltools::tags$div(
+          id = paste0(namespaced_id, "_btn_table"),
+          class = "phs-download-container",
+          `data-phs-download-data` = TRUE,
+          style = "display: none;",
+          build_download_button(paste0(namespaced_id, "_download_table"),
+            label = "Download table", icon_name = "download")
+        )
+      )
+    } else {
+      build_download_button(
+        paste0(namespaced_id, "_download"),
+        label = "Export image", icon_name = "image"
+      )
+    }
+  }
+
+  # Filter caption output
+  chart_caption_id <- paste0(chart_id, "_caption")
+  chart_caption_ui <- shiny::uiOutput(
+    ns(chart_caption_id),
+    class = "phs-chart-caption-slot"
+  )
+
+  # Action row: tabs (left) + download (right)
+  actions_ui <- if (is_tabbed || isTRUE(x$download)) {
+    htmltools::tags$div(
+      class = "phs-chart-actions",
+      htmltools::tags$div(
+        class = "phs-chart-actions__row",
+        # Left slot - tabs or empty spacer for right-alignment
+        if (is_tabbed) tab_nav else htmltools::tags$div(class = "phs-chart-actions__spacer"),
+        # Right slot - download buttons (may be NULL)
+        if (!is.null(download_buttons)) {
+          htmltools::tags$div(
+            class = "phs-chart-actions__downloads",
+            download_buttons
+          )
+        }
+      )
+    )
+  }
+
+  # Body content: tabbed pane structure or plain chart output
+  body_content <- if (is_tabbed) {
+    htmltools::tags$div(
       class = "tab-content phs-chart-tab-content",
       htmltools::tags$div(
         class             = "tab-pane fade show active phs-chart-body",
@@ -598,48 +617,81 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         DT::DTOutput(paste0(namespaced_id, "_data"))
       )
     )
-
-    # Component panel in its own card_header so bslib treats it as a card-slot
-    # element (no auto-wrapping). Tab nav and content share a single card_body.
-    card_ui <- htmltools::div(
-      class = "phs-chart-container",
-      `data-phs-tab-download` = TRUE,
-      bslib::card(
-        full_screen = FALSE,
-        fill        = FALSE,
-        height      = NULL,
-        card_header_content,
-        if (!is.null(panel_result)) bslib::card_header(class = "p-0", panel_result$ui),
-        bslib::card_body(
-          class    = "p-0",
-          fillable = FALSE,
-          chart_caption_ui,
-          tab_nav,
-          tab_content
-        ),
-        card_footer
-      )
-    )
   } else {
-    # Component panel in its own card_header; output in card_body.
-    card_ui <- htmltools::div(
-      class = "phs-chart-container",
-      bslib::card(
-        full_screen = FALSE,
-        fill = FALSE,
-        height = NULL,
-        card_header_content,
-        if (!is.null(panel_result)) bslib::card_header(class = "p-0", panel_result$ui),
-        bslib::card_body(
-          class = "p-0",
-          fillable = FALSE,
-          chart_caption_ui,
-          htmltools::div(class = "phs-chart-output-wrapper", output_el)
-        ),
-        card_footer
+    htmltools::div(class = "phs-chart-output-wrapper", output_el)
+  }
+
+  # Footer - metadata
+  metadata_footer <- build_metadata_footer(x$metadata)
+  card_footer <- if (!is.null(metadata_footer)) {
+    bslib::card_footer(class = "phs-chart-footer", metadata_footer)
+  }
+
+  # The ARIA disclosure panel
+  build_controls_panel <- function() {
+    inner <- htmltools::tagList()
+    if (has_filters) {
+      inner <- htmltools::tagAppendChild(
+        inner,
+        htmltools::tags$div(class = "phs-chart-controls-panel__filters",
+                            panel_result$ui)
+      )
+    }
+    if (!is.null(actions_ui)) {
+      inner <- htmltools::tagAppendChild(inner, actions_ui)
+    }
+    if (length(inner) == 0L) return(NULL)
+
+    bslib::card_header(
+      class = "phs-chart-controls-panel-slot p-0",
+      htmltools::tags$div(
+        id            = controls_panel_id,
+        class         = "phs-chart-controls-panel",
+        role          = "region",
+        `aria-labelledby` = controls_trigger_id,
+        hidden        = NA,
+        inner
       )
     )
   }
+
+  card_ui <- htmltools::div(
+    class = "phs-chart-container",
+    `data-phs-tab-download` = if (is_tabbed) TRUE,
+    bslib::card(
+      full_screen = FALSE,
+      fill        = FALSE,
+      height      = NULL,
+      # Visual flow top-to-bottom:
+      #   title row (with Controls trigger right-aligned when collapsible)
+      #   -> [collapsed: hidden ARIA panel | inline: filter panel slot]
+      #   -> "filters applied" caption (always visible)
+      #   -> [inline: actions row inside body | collapsed]
+      #   -> chart content
+      #   -> metadata footer
+      #
+      # The caption stays outside the collapsible panel for governance:
+      # users must be able to see what the data is currently filtered by
+      # even when the control widgets are hidden.
+      card_header_content,
+      if (collapsible) {
+        build_controls_panel()
+      } else if (has_filters) {
+        # Inline rendering (default): filter panel as its own slot.
+        bslib::card_header(class = "phs-chart-filter-panel p-0",
+                           panel_result$ui)
+      },
+      bslib::card_header(class = "phs-chart-filter-caption p-0",
+                         chart_caption_ui),               # "Filters applied:"
+      bslib::card_body(
+        class    = "p-0",
+        fillable = FALSE,
+        if (!collapsible) actions_ui,
+        body_content
+      ),
+      card_footer
+    )
+  )
 
   # Server function
   # Server: scaffolding (page_id stash, panel module, filtered-data
@@ -806,6 +858,15 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     card_ui <- htmltools::attachDependencies(
       card_ui,
       phs_tab_download_dependency(),
+      append = TRUE
+    )
+  }
+
+  # Attach the chart-controls disclosure for Controls dropdown
+  if (has_collapsible_content) {
+    card_ui <- htmltools::attachDependencies(
+      card_ui,
+      phs_chart_controls_dependency(),
       append = TRUE
     )
   }

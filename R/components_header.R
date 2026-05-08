@@ -159,14 +159,29 @@ phs_page_header_internal <- function(context, page) {
 }
 
 
-#' Render a dashboard-page header (stub)
+#' Render a dashboard-page header (delegates to phs_page_header_internal)
 #'
-#' Dashboards in \code{phs_data_explorer} apps will get a compact header
-#' Stubbed here and returns NULL so dashboard pages render.
+#' Dashboards reuse the page-header. Using the same renderer for both
+#' \code{phs_page} and \code{phs_dashboard} meaning the eyebrow, H1, and
+#' subtype badge all land in identical positions when the user
+#' navigates between page-mode and dashboard-mode tabs. The brand
+#' identity lives at the navbar/page boundary (a gradient bar in
+#' \code{_navbar.scss}).
+#'
+#' Kept as a named function (rather than calling
+#' \code{phs_page_header_internal} directly from
+#' \code{materialise.phs_dashboard}) so future divergence - for example,
+#' to support a dashboard-specific summary slot - has an obvious extension
+#' point without touching the materialise method.
+#'
+#' @param context Build context. Reads \code{app_title} (eyebrow) and
+#'   \code{publication_subtype} (subtype badge dispatch).
+#' @param page The materialised dashboard descriptor. Reads \code{title}
+#'   and \code{subtitle}.
 #'
 #' @keywords internal
 phs_dashboard_header_internal <- function(context, page) {
-  NULL
+  phs_page_header_internal(context, page)
 }
 
 

@@ -22,8 +22,9 @@ phs_composite_input(
 \item{id}{Character or \code{NULL}. Composite id. Auto-generated from
 \code{label} when \code{NULL}.}
 
-\item{layout}{Character. Sub-field layout: \code{"flow"} (vertical stack)
-or \code{"columns"} (side-by-side). Default: \code{"columns"}.}
+\item{layout}{Character. Sub-field layout: \code{"rows"} (vertical stack -
+each child becomes a row) or \code{"columns"} (side-by-side - each
+child becomes a column). Default: \code{"columns"}.}
 
 \item{columns}{Integer (1-4). Number of columns when \code{layout =
 "columns"}. Default: \code{2L}.}

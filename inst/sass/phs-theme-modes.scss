@@ -54,6 +54,15 @@
   --phs-content-max: #{$phs-max-width};
   --phs-content-narrow: #{$phs-content-narrow};
 
+  // Border radius tokens. Defined here as CSS custom properties - maps
+  // directly to the SASS variables declared in phs-base.scss
+  --border-radius:    #{$border-radius};       // 2px - default
+  --border-radius-lg: #{$border-radius-lg};    // 4px - prominent surfaces
+  --border-radius-sm: #{$border-radius-sm};    // 2px - subtle (badges, inputs)
+  --phs-radius:       var(--border-radius);
+  --phs-radius-lg:    var(--border-radius-lg);
+  --phs-radius-sm:    var(--border-radius-sm);
+
   // Gradients
   --phs-grad-spark: #{$phs-grad-spark};
   --phs-grad-purple: #{$phs-grad-purple};
@@ -244,6 +253,18 @@
   --bslib-card-box-shadow: none;
   --bslib-card-border: 1px solid #{$border-color};
 
+  // Border radius
+  --bs-border-radius:      #{$border-radius};
+  --bs-border-radius-sm:   #{$border-radius-sm};
+  --bs-border-radius-lg:   #{$border-radius-lg};
+  --bs-border-radius-xl:   #{$border-radius-xl};
+  --bs-border-radius-xxl:  #{$border-radius-xl};
+  --bs-border-radius-2xl:  #{$border-radius-xl};
+  --bs-border-radius-pill: #{$border-radius-pill};
+
+  --bs-btn-border-radius:    #{$border-radius};
+  --bs-btn-border-radius-sm: #{$border-radius-sm};
+  --bs-btn-border-radius-lg: #{$border-radius-lg};
 }
 
 // ============================================================================

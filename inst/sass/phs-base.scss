@@ -118,7 +118,7 @@ $focus-ring-box-shadow: none !default;
 
 @mixin phs-focus-ring {
   outline: $focus-ring-width solid var(--phs-color-focus-ring, #{$focus-ring-color});
-  outline-offset: 0;
+  outline-offset: 1px;
   box-shadow: none;
 }
 
@@ -319,11 +319,10 @@ body {
   background-color: var(--phs-color-primary);
   color: var(--phs-color-status-primary-fg);
   text-decoration: none;
-  border-radius: 4px;
+  border-radius: 2px;
   padding: 0.5rem 1rem;
   white-space: nowrap;
   outline: 3px solid var(--phs-color-status-primary-fg);
-  outline-offset: 2px;
 
   &:focus,
   &:focus-visible {
@@ -432,6 +431,9 @@ $navbar-height: 160px;
 $navbar-height-scrolled: 105px;
 $navbar-height-mobile: 145px;
 $navbar-height-mobile-scrolled: 90px;
+
+// PHS brand colour bar at the inside-bottom of the navbar
+$phs-navbar-brand-bar-height: 6px;
 
 // Expose the navbar height as a CSS custom property so anything that scrolls
 // (skip-link, in-page anchor jumps, programmatic scrollIntoView) lands

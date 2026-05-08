@@ -12,6 +12,25 @@
   height: auto;
 }
 
+// ----------------------------------------------------------------------------
+// FOCUS-RING CONTAINMENT
+// ----------------------------------------------------------------------------
+//
+// The global focus-ring (defined in `phs-base.scss`) renders OUTSIDE,
+// so any ancestor with `overflow: hidden` will clip it. The bslib's card 
+// chrome (`.bslib-card`, `.card-header`, `.card-body`, `.card-footer`) ships 
+// with `overflow: hidden`. We override to `overflow: visible` here. The 
+// risk/trade-off is that tall internal content could extend past the card's 
+// edge — but `_cards.scss` already neutralises overflow on those scroll
+// containers.
+.card,
+.bslib-card,
+.card .card-header,
+.card .card-body,
+.card .card-footer {
+  overflow: visible !important;
+}
+
 // Non-tabbed chart output wrapper — provides breathing room around the plot
 // inside the p-0 card_body.  Tabbed charts get padding via .tab-pane rules.
 .phs-chart-output-wrapper {
@@ -54,6 +73,7 @@
     display: block !important;
     border-bottom: none;
     padding: 0;
+    margin-bottom: map-get($phs-spacing-scale, 1);
   }
 
   .bslib-gap-spacing {
@@ -69,10 +89,9 @@
     padding: 0;
 
     .tab-pane {
-      padding: map-get($phs-spacing-scale, 4);
+      padding: 0 map-get($phs-spacing-scale, 2);
     }
-
-    // No padding for DT tables in tab panes
+    
     .tab-pane:has(.dataTables_wrapper) {
       .html-fill-container > .html-fill-item {
         min-height: auto;
@@ -112,6 +131,6 @@
   .card-footer {
     border: none;
     padding: 0;
-    margin: 0;
+    margin: 0 map-get($phs-spacing-scale, 2);
   }
 }

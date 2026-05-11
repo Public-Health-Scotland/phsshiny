@@ -238,7 +238,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
   #                        chart card's "title-left, action-right" header.
   #   2. FILTER PANEL    - rendered as its own card_header slot when the
   #                        table has component-scoped controls.
-  #   3. FILTER CAPTION  - "Filters applied: ..." reactive caption row;
+  #   3. FILTER CAPTION  - "Filtered by: ..." reactive caption row;
   #                        empty (zero height) when no filters active.
   #   4. BODY            - the DT output.
   #   5. FOOTER          - source/metadata caption left, "About this
@@ -329,7 +329,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
         bslib::card_header(class = "phs-table-filter-panel p-0",
                            panel_result$ui),
       bslib::card_header(class = "phs-table-filter-caption p-0",
-                         caption_ui),                     # "Filters applied:"
+                         caption_ui),                     # "Filtered by:"
       bslib::card_body(
         class = "p-0",
         fillable = FALSE,
@@ -682,7 +682,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
                            panel_result$ui)
       },
       bslib::card_header(class = "phs-chart-filter-caption p-0",
-                         chart_caption_ui),               # "Filters applied:"
+                         chart_caption_ui),               # "Filtered by:"
       bslib::card_body(
         class    = "p-0",
         fillable = FALSE,

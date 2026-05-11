@@ -909,96 +909,6 @@ get_switch_value <- function(id, session = shiny::getDefaultReactiveDomain()) {
 }
 
 
-#' Build Active Filter Description
-#'
-#' @description
-#' Generates a human-readable description of all active filters for display
-#' on the page. Covers both global-scope and page-scope filters.
-#'
-#' @param session Shiny session object.
-#' @param page_id Character. The page ID.
-#' @param filter_descriptors List of filter descriptor objects (page-level).
-#'
-#' @return A reactive that returns an HTML tag describing the active filters,
-#'   or \code{NULL} if no filters are active.
-#'
-#' @keywords internal
-build_filter_description_reactive <- function(session, page_id,
-                                               filter_descriptors) {
-  shiny::reactive({
-    page_prefix <- paste0(page_id, "_filter_")
-
-    # Build id->label from page AND global descriptors so that global filter
-    # values show their human-readable label rather than the raw filter ID.
-    global_descs <- session$userData$global_filter_descriptors %||% list()
-    all_descs    <- c(global_descs, filter_descriptors)
-    desc_map     <- if (length(all_descs) > 0) {
-      stats::setNames(
-        vapply(all_descs, `[[`, character(1), "label"),
-        vapply(all_descs, `[[`, character(1), "id")
-      )
-    } else {
-      character(0)
-    }
-
-    all_keys    <- names(session$userData)
-    global_keys <- grep("^global_filter_", all_keys, value = TRUE)
-    page_keys   <- grep(paste0("^", page_prefix), all_keys, value = TRUE)
-
-    parts <- character(0)
-
-    for (key in c(global_keys, page_keys)) {
-      filter_reactive <- session$userData[[key]]
-      if (!is.function(filter_reactive)) next
-
-      spec <- tryCatch(filter_reactive(), error = function(e) NULL)
-      if (is.null(spec)) next  # "All" / inactive
-
-      filter_id <- spec$id
-      label     <- desc_map[[filter_id]] %||% filter_id
-      val       <- spec$value
-
-      # Sort list values for deterministic display; range/date values keep order.
-      sorted_val <- if (length(val) == 2 &&
-                        (inherits(val, "Date") || is.numeric(val))) {
-        val  # range - preserve min/max order
-      } else {
-        sort(as.character(val))
-      }
-      val_text <- if (length(sorted_val) > 3) {
-        paste0(
-          paste(sorted_val[1:3], collapse = ", "),
-          sprintf(" (+%d more)", length(sorted_val) - 3)
-        )
-      } else if (length(sorted_val) > 1) {
-        paste(sorted_val, collapse = ", ")
-      } else {
-        as.character(sorted_val)
-      }
-
-      parts <- c(parts, paste0(label, ": ", val_text))
-    }
-
-    if (length(parts) == 0) return(NULL)
-
-    htmltools::tags$div(
-      class = "phs-filter-description",
-      role = "status",
-      `aria-live` = "polite",
-      htmltools::tags$span(
-        class = "phs-filter-description-label",
-        bsicons::bs_icon("funnel-fill"),
-        " Filtered by: "
-      ),
-      htmltools::tags$span(
-        class = "phs-filter-description-values",
-        paste(parts, collapse = " | ")
-      )
-    )
-  })
-}
-
-
 #' Build Filter Caption for Components
 #'
 #' @description
@@ -1134,7 +1044,7 @@ build_component_filter_caption <- function(session, page_id,
         htmltools::tags$span(
           class = "phs-filter-caption-active",
           bsicons::bs_icon("funnel"),
-          paste0(" Filters applied: ", caption_text)
+          paste0(" Filtered by: ", caption_text)
         )
       ))
     }

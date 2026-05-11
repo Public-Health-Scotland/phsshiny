@@ -492,3 +492,128 @@ test_that("find_filter_keys silently skips scopes whose required id is missing",
                          page_id = NULL)
   expect_setequal(names(km), "year")
 })
+
+
+# ============================================================================
+# build_component_filter_caption — component-scope inclusion (Bug 3 fix)
+# ============================================================================
+# Component-scoped filters (those declared on a chart's own
+# `controls = phs_control_panel(...)`) is included in caption builder
+
+build_component_filter_caption <- phsshiny:::build_component_filter_caption
+
+# Build a session whose userData mimics what materialise.phs_control_panel
+# writes after a page render with global + page + component panels:
+#  - global_filter_<id>            (reactive returning a spec)
+#  - <page_id>_filter_<id>         (reactive returning a spec)
+#  - <component_id>_filter_<id>    (reactive returning a spec)
+#  - global_filter_descriptors     (list of descriptors, NOT a reactive)
+make_caption_session <- function(global = list(), page = list(),
+                                 component = list(),
+                                 component_id = NULL,
+                                 global_descs = list(),
+                                 component_descs = NULL) {
+  ud <- new.env(parent = emptyenv())
+
+  install_filter <- function(prefix, specs) {
+    for (id in names(specs)) {
+      local({
+        spec <- specs[[id]]
+        spec$id <- id
+        ud[[paste0(prefix, id)]] <- function() spec
+      })
+    }
+  }
+  install_filter("global_filter_", global)
+  install_filter(paste0("p1_filter_"), page)
+  if (!is.null(component_id)) {
+    install_filter(paste0(component_id, "_filter_"), component)
+    if (!is.null(component_descs)) {
+      ud[[paste0(component_id, "_filter_descriptors")]] <- component_descs
+    }
+  }
+  ud$global_filter_descriptors <- global_descs
+
+  list(userData = ud)
+}
+
+test_that("caption includes a component-scoped filter when component_id is set", {
+  # Mirrors the example dashboard's trend_chart: global Year filter +
+  # chart-level admissions filter. Caption must show both.
+  global_year_desc <- phs_filter_select("year", "Year", "Year",
+                                         choices = c("2024", "2025"),
+                                         selected = "2024", multiple = TRUE,
+                                         all_option = NULL)
+  comp_admissions_desc <- phs_filter_range("admissions", "Admissions",
+                                            "Admissions",
+                                            min = 0, max = 10000,
+                                            value = c(1000, 5000))
+
+  sess <- make_caption_session(
+    global          = list(year = list(column = "Year",
+                                       operator = "%in%",
+                                       value = "2024")),
+    component       = list(admissions = list(column = "Admissions",
+                                              operator = "between",
+                                              value = c(1000, 5000))),
+    component_id    = "comp_x",
+    global_descs    = list(global_year_desc),
+    component_descs = list(comp_admissions_desc)
+  )
+
+  shiny::isolate({
+    caption_r <- build_component_filter_caption(
+      session                      = sess,
+      page_id                      = "p1",
+      component_filters            = "all",
+      filter_descriptors           = list(),
+      component_id                 = "comp_x",
+      component_filter_descriptors = list(comp_admissions_desc)
+    )
+    html <- as.character(caption_r())
+    expect_match(html, "Year: 2024", fixed = TRUE)
+    expect_match(html, "Admissions: 1000 – 5000", fixed = TRUE)
+  })
+})
+
+test_that("caption does NOT duplicate when same id appears in multiple scopes", {
+  year_desc <- phs_filter_select("year", "Year", "Year",
+                                  choices = c("2024", "2025"),
+                                  selected = "2024", multiple = TRUE,
+                                  all_option = NULL)
+  sess <- make_caption_session(
+    global       = list(year = list(column = "Year", operator = "%in%",
+                                    value = "2024")),
+    page         = list(year = list(column = "Year", operator = "%in%",
+                                    value = "2024")),
+    global_descs = list(year_desc)
+  )
+  shiny::isolate({
+    caption_r <- build_component_filter_caption(
+      session            = sess,
+      page_id            = "p1",
+      component_filters  = "all",
+      filter_descriptors = list(year_desc)
+    )
+    html <- as.character(caption_r())
+    expect_match(html, "Filtered by: Year: 2024", fixed = TRUE)
+    expect_no_match(html, "Year: 2024 | Year: 2024", fixed = TRUE)
+  })
+})
+
+test_that("caption returns NULL when component_filters is NULL", {
+  # `phs_table(filters = NULL)` opts out entirely - no caption at all.
+  sess <- make_caption_session(
+    global = list(year = list(column = "Year", operator = "%in%",
+                              value = "2024"))
+  )
+  shiny::isolate({
+    caption_r <- build_component_filter_caption(
+      session            = sess,
+      page_id            = "p1",
+      component_filters  = NULL,
+      filter_descriptors = list()
+    )
+    expect_null(caption_r())
+  })
+})

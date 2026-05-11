@@ -1,0 +1,22 @@
+# meta/phs-app-history.yml
+#
+# Records app / code releases. Used by phsshiny to render a "Release
+# history" table on the about-app page (newest entries first).
+#
+# Location: this file lives at `meta/phs-app-history.yml`, sibling
+# directory of the app's `app.R`. Commit it to git as part of the
+# app's governance record.
+#
+# Manage entries via:
+#   phsshiny::phs_create_app_release(version = "1.0.0", date = "2026-05-11")
+#   phsshiny::phs_read_app_history()
+#
+# `schema_version` must be set so phsshiny can refuse to read files
+# written for a future version of the schema.
+
+schema_version: 1
+
+releases:
+  - version: "0.1.0"
+    date: 2026-05-10
+    notes: "Initial release."

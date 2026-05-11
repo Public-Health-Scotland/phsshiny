@@ -427,8 +427,7 @@ build_tree_html <- function(tree, input_id, selected, depth = 0,
 #' @return An htmltools \code{<div>} containing the full tree-select control.
 #' @keywords internal
 build_tree_select_inner <- function(x, ns, label_id) {
-  sentinel <- PHS_FILTER_ALL_SENTINEL
-  choices  <- x$choices %||% list()
+  choices <- x$choices %||% list()
 
   # Normalise the choice shape into a uniform list-of-(leaf or sub-list) tree
   # so build_tree_html can iterate without reasoning about shape.
@@ -467,8 +466,12 @@ build_tree_select_inner <- function(x, ns, label_id) {
     })
   }
 
+  # Multi-select with all_option: wrap the existing choices under a tree
+  # branch named after the all_option label. Native phs-tree-select
+  # parent <-> children semantics handle the "branch checked = all leaves
+  # checked = no filter" interaction; no sentinel value is required.
   if (!is.null(x$all_option) && isTRUE(x$multiple)) {
-    choices <- c(stats::setNames(list(sentinel), x$all_option), choices)
+    choices <- stats::setNames(list(choices), x$all_option)
   }
 
   selected_vals <- if (!is.null(x$selected)) as.character(x$selected) else character(0L)
@@ -516,11 +519,6 @@ build_tree_select_inner <- function(x, ns, label_id) {
       container_attrs[["data-max-select-counter"]] <- "true"
     }
   }
-  if (!is.null(x$all_option) && isTRUE(x$multiple)) {
-    container_attrs[["data-has-all-option"]] <- "true"
-    container_attrs[["data-all-sentinel"]]   <- sentinel
-  }
-
   do.call(htmltools::tags$div, c(container_attrs, list(
     htmltools::tags$button(
       class             = "phs-tree-select-trigger form-select",

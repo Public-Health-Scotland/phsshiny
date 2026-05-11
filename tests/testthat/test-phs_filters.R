@@ -8,7 +8,7 @@ test_that("phs_filter_select creates valid descriptor", {
     label = "NHS Board",
     choices = c("Lothian", "GGC"),
     selected = "Lothian",
-    multiple = FALSE,
+    multiple = TRUE,
     all_option = "All"
   )
 
@@ -16,10 +16,10 @@ test_that("phs_filter_select creates valid descriptor", {
   expect_equal(filter$id, "board")
   expect_equal(filter$column, "Board")
   expect_equal(filter$label, "NHS Board")
-  # Choices stored clean (all_option sentinel added at materialise time)
+  # Choices stored clean (the "All" tree branch is added at materialise time)
   expect_equal(filter$choices, c("Lothian", "GGC"))
   expect_equal(filter$selected, "Lothian")
-  expect_false(filter$multiple)
+  expect_true(filter$multiple)
   expect_equal(filter$all_option, "All")
 })
 
@@ -110,16 +110,16 @@ test_that("phs_filter_select without all_option defaults selected to first choic
   expect_null(filter$all_option)
 })
 
-test_that("phs_filter_select with all_option defaults selected to sentinel", {
+test_that("phs_filter_select single-select silently drops all_option", {
   filter <- phs_filter_select(
     id = "board",
     column = "Board",
     label = "Board",
     choices = c("Lothian", "GGC"),
-    all_option = "All Boards"
+    all_option = "All Boards"  # ignored: multiple defaults to FALSE
   )
-  # Default selected is the all_option sentinel (means "no filter")
-  expect_equal(filter$selected, phsshiny:::PHS_FILTER_ALL_SENTINEL)
+  expect_null(filter$all_option)
+  expect_equal(filter$selected, "Lothian")  # first choice, single-select
 })
 
 test_that("phs_filter_select supports multiple selection", {
@@ -150,7 +150,7 @@ test_that("phs_filter_select multi-select without all_option defaults to all cho
   expect_equal(filter$selected, c("A", "B", "C"))
 })
 
-test_that("phs_filter_select multi-select with all_option defaults to sentinel", {
+test_that("phs_filter_select multi-select with all_option defaults to all choices", {
   filter <- phs_filter_select(
     id = "boards",
     column = "Board",
@@ -160,7 +160,8 @@ test_that("phs_filter_select multi-select with all_option defaults to sentinel",
     # all_option = "All" by default
   )
 
-  expect_equal(filter$selected, phsshiny:::PHS_FILTER_ALL_SENTINEL)
+  expect_equal(filter$all_option, "All")
+  expect_equal(filter$selected, c("A", "B", "C"))
 })
 
 test_that("phs_filter_range creates valid descriptor", {

@@ -282,8 +282,23 @@ filter_is_no_filter <- function(filter, val) {
   if (is.null(val) || length(val) == 0L) return(TRUE)
 
   if (inherits(filter, "phs_filter_select")) {
-    if (!is.null(filter$all_option)) return(PHS_FILTER_ALL_SENTINEL %in% val)
-    return(setequal(val, filter$choices))
+    # No-filter semantics for select filters: "every choice is selected"
+    # for multi-select (no rows excluded). Whether the descriptor has an
+    # all_option or not is irrelevant - the all_option is now a tree-branch 
+    # label paired with the same set of children; 
+    # branch-checked = all-children-checked, which evaluates the same way.
+    #
+    # Single-select cannot reach a no-filter state by design (the user
+    # must always pick exactly one value, and there is no "all" leaf),
+    # so returns FALSE for single-select. The Clear button still hides 
+    # correctly..
+    if (!isTRUE(filter$multiple)) return(FALSE)
+    choice_values <- if (is.null(names(filter$choices))) {
+      filter$choices
+    } else {
+      unname(filter$choices)
+    }
+    return(setequal(as.character(val), as.character(choice_values)))
   }
   if (inherits(filter, "phs_filter_range")) {
     return(val[1] <= filter$min && val[2] >= filter$max)

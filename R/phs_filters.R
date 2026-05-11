@@ -383,9 +383,32 @@ phs_filter_date_range <- function(id, column, label,
 #' Custom Filter
 #'
 #' @description
-#' Creates a custom filter with user-defined UI and filter logic.
-#' This is an escape hatch for domain-specific filtering that doesn't
-#' fit the standard patterns (select, range, date, checkbox).
+#' Creates a custom filter with user-defined UI and filter logic. This is an
+#' escape hatch for domain-specific filtering that doesn't fit the standard
+#' patterns (select, range, date).
+#'
+#' @section Reset behaviour:
+#' Pressing the per-filter Clear button or the main Reset button restores
+#' the filter input to its declared default. For most cases the framework
+#' figures out which Shiny \code{updateXxxInput()} to call from the shape of
+#' \code{default_value} — these types are auto-handled:
+#'
+#' \itemize{
+#'   \item Logical scalar (\code{TRUE} / \code{FALSE}) -> \code{updateCheckboxInput()}
+#'   \item Numeric (any length) -> \code{updateNumericInput()} on the first element
+#'   \item Character scalar -> \code{updateTextInput()}
+#'   \item Character vector (length > 1) -> \code{updateSelectInput(selected = ...)}
+#' }
+#'
+#' If your \code{default_value} doesn't match any of these (e.g. a Date, a
+#' \code{POSIXct}, a custom S4 object, a list), supply an explicit
+#' \code{reset_func}. It receives the Shiny \code{session} and the value to
+#' reset to and is responsible for whichever \code{updateXxxInput()} call
+#' fits the input you rendered in \code{ui}.
+#'
+#' Without \code{reset_func}, an unrecognised default-value type produces a
+#' one-time warning at materialise time and the reset is not used for
+#' that filter — the warning states which filter needs a \code{reset_func}.
 #'
 #' @param id Character. Filter input ID.
 #' @param label Character. Filter label.
@@ -397,10 +420,17 @@ phs_filter_date_range <- function(id, column, label,
 #'   returns filtered dataframe.
 #' @param column Character or \code{NULL}. Data column name (optional).
 #'   Used for documentation purposes. Default: \code{NULL}.
-#' @param default_value The value the filter input resets to when "Reset All
-#'   Filters" is clicked. Should match the initial value in your \code{ui}
+#' @param default_value The value the filter input resets to when Clear or
+#'   Reset is pressed. Should match the initial value in your \code{ui}
 #'   function — e.g. \code{FALSE} for a checkbox, \code{""} for a text input.
-#'   Default: \code{FALSE}.
+#'   Default: \code{FALSE}. See \emph{Reset behaviour} for the auto-handled
+#'   types.
+#' @param reset_func Function or \code{NULL}. Optional explicit reset
+#'   handler with signature \code{function(session, value)}. Called when the
+#'   filter is reset; should call the appropriate Shiny
+#'   \code{updateXxxInput()}. Supply this when \code{default_value} is a type
+#'   the heuristic doesn't auto-handle (Date, POSIXct, factor, list, ...).
+#'   Default: \code{NULL} (use the heuristic).
 #' @param optional Logical. Whether the filter is hidden until the user adds
 #'   it via the panel's "Edit filters" affordance. Default: \code{FALSE}.
 #' @param summary_fn Function or \code{NULL}. Called as \code{summary_fn(value)}
@@ -411,42 +441,45 @@ phs_filter_date_range <- function(id, column, label,
 #'
 #' @examples
 #' \dontrun{
-#' # Checkbox filter (default_value = FALSE resets the checkbox on "Reset All")
+#' # Checkbox filter — default_value = FALSE is auto-handled.
 #' phs_filter_custom(
 #'   id = "high_readmissions",
 #'   label = "High Readmission Rate Only",
 #'   default_value = FALSE,
 #'   ui = function(ns) {
-#'     shiny::checkboxInput(
-#'       ns("high_readmissions"),
-#'       "Show only high readmission rates (>10%)",
-#'       value = FALSE
-#'     )
+#'     shiny::checkboxInput(ns("high_readmissions"),
+#'                          "Show only high readmission rates (>10%)",
+#'                          value = FALSE)
 #'   },
 #'   filter_func = function(df, value) {
 #'     if (isTRUE(value)) df[df$ReadmissionRate > 10, ] else df
 #'   }
 #' )
 #'
-#' # Text search filter (default_value = "" resets the text box on "Reset All")
+#' # Date filter — default_value is a Date, which the heuristic doesn't
+#' # auto-handle, so supply reset_func explicitly.
 #' phs_filter_custom(
-#'   id = "search",
-#'   label = "Search",
-#'   default_value = "",
+#'   id = "since",
+#'   label = "Since",
+#'   default_value = as.Date("2020-01-01"),
 #'   ui = function(ns) {
-#'     shiny::textInput(ns("search"), "Search patient name", "")
+#'     shiny::dateInput(ns("since"), "Since",
+#'                      value = as.Date("2020-01-01"))
 #'   },
 #'   filter_func = function(df, value) {
-#'     if (is.null(value) || value == "") return(df)
-#'     df[grepl(value, df$Patient_Name, ignore.case = TRUE), ]
+#'     if (is.null(value)) return(df)
+#'     df[df$AdmissionDate >= value, ]
 #'   },
-#'   column = "Patient_Name"
+#'   reset_func = function(session, value) {
+#'     shiny::updateDateInput(session, "since", value = value)
+#'   }
 #' )
 #' }
 #'
 #' @export
 phs_filter_custom <- function(id, label, ui, filter_func,
                                column = NULL, default_value = FALSE,
+                               reset_func = NULL,
                                optional = FALSE, summary_fn = NULL) {
   validate_string(id, "id")
   validate_string(label, "label")
@@ -458,6 +491,10 @@ phs_filter_custom <- function(id, label, ui, filter_func,
 
   if (!is.function(filter_func)) {
     stop("filter_func must be a function", call. = FALSE)
+  }
+
+  if (!is.null(reset_func) && !is.function(reset_func)) {
+    stop("reset_func must be a function or NULL", call. = FALSE)
   }
 
   if (!is.null(summary_fn) && !is.function(summary_fn)) {
@@ -472,6 +509,7 @@ phs_filter_custom <- function(id, label, ui, filter_func,
       ui = ui,
       filter_func = filter_func,
       default_value = default_value,
+      reset_func = reset_func,
       optional = isTRUE(optional),
       summary_fn = summary_fn
     ),

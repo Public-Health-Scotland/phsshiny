@@ -27,4 +27,9 @@ NULL
   # This ensures updated SCSS files are read when using devtools::load_all()
   phs_theme_env$parsed_scss <- NULL
   phs_theme_env$theme_cache <- NULL
+
+  # Suppress bslib built-in contrast checks as not used within package
+  if (is.null(getOption("bslib.color_contrast_warnings"))) {
+    options(bslib.color_contrast_warnings = FALSE)
+  }
 }

@@ -34,7 +34,7 @@
 #' @param compact_charts Logical. When \code{TRUE}, every
 #'   \code{\link{phs_chart}} on this dashboard collapses its filter panel,
 #'   Chart/Data toggle and download button(s) into a "Controls" dropdown
-#'   that's closed by default. The "Filters applied:" caption stays
+#'   that's closed by default. The "Filtered by:" caption stays
 #'   visible at all times for governance / transparency. Individual
 #'   charts can override with \code{phs_chart(collapsible_controls = ...)}.
 #'   Use this to recover vertical space on dashboards where charts share

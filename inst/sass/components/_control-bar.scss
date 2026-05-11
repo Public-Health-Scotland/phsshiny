@@ -824,29 +824,3 @@ body > .selectize-dropdown {
 }
 
 
-// ==============================================================================
-// Filter description bar (page-level summary)
-// ==============================================================================
-
-.phs-filter-description {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: map-get($phs-spacing-scale, 2);
-  font-size: $phs-font-size-base;
-  color: var(--phs-color-text-muted, #{$grey-dark});
-  padding: map-get($phs-spacing-scale, 1) 0;
-}
-
-.phs-filter-description-label {
-  font-weight: 600;
-  color: var(--phs-color-fg, #{$phs-dark-grey});
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: map-get($phs-spacing-scale, 1);
-}
-
-.phs-filter-description-values {
-  color: var(--phs-color-text-muted, #{$grey-dark});
-}

@@ -876,7 +876,7 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #' @param collapsible_controls Logical or \code{NULL}. When \code{TRUE},
 #'   the chart's filter panel, Chart/Data toggle and download button(s)
 #'   collapse into a "Controls" disclosure that is closed by default.
-#'   The "Filters applied:" caption stays visible at all times for
+#'   The "Filtered by:" caption stays visible at all times for
 #'   governance. When \code{FALSE}, controls always render inline. 
 #'   When \code{NULL} (default), the chart inherits the parent 
 #'   \code{\link{phs_dashboard}(compact_charts = ...)} setting -

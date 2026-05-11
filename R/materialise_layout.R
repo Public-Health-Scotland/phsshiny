@@ -901,7 +901,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         }
       }
       msg <- if (length(parts) == 0) "No filters active"
-             else paste("Filters applied:", paste(parts, collapse = "; "))
+             else paste("Filtered by:", paste(parts, collapse = "; "))
       session$sendCustomMessage("phs_filter_announce", list(
         announcer_id = ns("filter_announcer"),
         text         = msg

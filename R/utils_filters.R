@@ -42,6 +42,102 @@ make_filter_key <- function(id, context) {
 }
 
 
+#' Find filter keys in \code{session$userData} for a set of scopes
+#'
+#' @description
+#' Single source of truth for "which filter keys are visible at this point?".
+#' Used by \code{apply_page_filters()}, \code{apply_component_filters()},
+#' and \code{build_component_filter_caption()} so they all see the same
+#' set of keys and don't disagree ordering, scope rules, or deduplication.
+#'
+#' Returns a named character vector mapping bare filter id -> full
+#' \code{session$userData} key. The mapping is deduplicated by id: if a
+#' filter id appears in more than one scope (e.g. a page-scoped filter
+#' shadows a global filter, or a component-scoped filter shadows the
+#' page filter of the same name), the more-local scope wins.
+#'
+#' Scope precedence (most-local first, which is also the precedence order
+#' for shadowing): \code{component} -> \code{page} -> \code{global}.
+#'
+#' Keys returned are also filtered to those that resolve to a callable
+#' reactive - other \code{session$userData} entries (reactiveValues
+#' containers, plain lists, ids vectors) that happen to share the prefix
+#' are silently skipped, preventing \code{global_filter_descriptors} /
+#' \code{global_filter_rv} false positives.
+#'
+#' @param session Shiny session object.
+#' @param scopes Character vector. Subset of \code{c("global", "page", "component")}.
+#'   Order is irrelevant; precedence is fixed (component > page > global).
+#' @param page_id Character or \code{NULL}. Required when \code{"page"} is in
+#'   \code{scopes}.
+#' @param component_id Character or \code{NULL}. Required when
+#'   \code{"component"} is in \code{scopes}.
+#'
+#' @return Named character vector: names are bare filter ids, values are
+#'   the full \code{session$userData} keys. Empty vector when nothing
+#'   matches.
+#' @keywords internal
+find_filter_keys <- function(session,
+                             scopes = c("global", "page", "component"),
+                             page_id = NULL, component_id = NULL) {
+  scopes <- match.arg(scopes, several.ok = TRUE)
+  all_keys <- names(session$userData)
+
+  # Build the candidate (id, key) list scope by scope, local-first so
+  # that deduplication keeps the right entry per id. Each prefix
+  # uses startsWith() rather than grep() to avoid regex-special-character
+  # pitfalls in user-supplied page / component ids.
+  candidates <- list()
+
+  if ("component" %in% scopes && !is.null(component_id) && nzchar(component_id)) {
+    prefix <- paste0(component_id, "_filter_")
+    keys   <- all_keys[startsWith(all_keys, prefix)]
+    if (length(keys) > 0L) {
+      candidates <- c(candidates, list(stats::setNames(
+        keys, substr(keys, nchar(prefix) + 1L, nchar(keys))
+      )))
+    }
+  }
+
+  if ("page" %in% scopes && !is.null(page_id) && nzchar(page_id)) {
+    prefix <- paste0(page_id, "_filter_")
+    keys   <- all_keys[startsWith(all_keys, prefix)]
+    if (length(keys) > 0L) {
+      candidates <- c(candidates, list(stats::setNames(
+        keys, substr(keys, nchar(prefix) + 1L, nchar(keys))
+      )))
+    }
+  }
+
+  if ("global" %in% scopes) {
+    prefix <- "global_filter_"
+    keys   <- all_keys[startsWith(all_keys, prefix)]
+    if (length(keys) > 0L) {
+      candidates <- c(candidates, list(stats::setNames(
+        keys, substr(keys, nchar(prefix) + 1L, nchar(keys))
+      )))
+    }
+  }
+
+  if (length(candidates) == 0L) return(character(0))
+
+  combined <- unlist(candidates)
+
+  # Drop any entries whose value isn't a callable reactive. Catches
+  # `global_filter_descriptors` (a list), `global_filter_rv`
+  # (reactiveValues), `global_filter_ids` (character vector) and
+  # similar non-filter siblings that happen to start with the prefix.
+  callable <- vapply(combined, function(key) {
+    is.function(session$userData[[key]])
+  }, logical(1))
+  combined <- combined[callable]
+
+  # Dedup by id (= name): first occurrence wins, and because we appended
+  # in most-local-first order, the most local scope keeps its slot.
+  combined[!duplicated(names(combined))]
+}
+
+
 #' Build the server function for a filter-aware data component
 #'
 #' @description
@@ -124,12 +220,24 @@ build_data_component_server <- function(x,
     # update even when its tab is hidden so a freshly-revealed tab shows
     # the current state immediately.
     if (!is.null(caption_id) && !is.null(x$filters)) {
+      # Component-scoped panel (when present) registers its descriptors
+      # under <component_id>_filter_descriptors in session$userData via
+      # materialise.phs_control_panel(scope = "component").
+      comp_descs <- if (!is.null(context_comp$component_id)) {
+        session$userData[[
+          paste0(context_comp$component_id, "_filter_descriptors")
+        ]]
+      } else {
+        NULL
+      }
       caption_r <- build_component_filter_caption(
-        session            = session,
-        page_id            = context_comp$page_id,
-        component_filters  = x$filters,
-        filter_descriptors = context_comp$filter_descriptors %||% list(),
-        data_r             = get_data
+        session                      = session,
+        page_id                      = context_comp$page_id,
+        component_filters            = x$filters,
+        filter_descriptors           = context_comp$filter_descriptors %||% list(),
+        data_r                       = get_data,
+        component_id                 = context_comp$component_id,
+        component_filter_descriptors = comp_descs
       )
       output[[caption_id]] <- shiny::renderUI({ caption_r() })
       if (inherits(output, "shinyoutput")) {
@@ -151,14 +259,31 @@ build_data_component_server <- function(x,
 # Pure functions over filter descriptors and raw input values. No reactive
 # context, no Shiny session - safe to call from any layer (materialisers,
 # tests, batch managers).
+#
+# The two functions below answer different questions:
+#
+#   filter_is_no_filter() -  "does this value mean no rows are excluded?"
+#   filter_value_equals_default() - "does this value match the default?"
+#
+# These can disagree: a select filter declared with `selected = 2025` and
+# `all_option = "All"` represents "Year = 2025" is the default. A filter
+# (no_filter == FALSE) but the user has nothing to clear back to a
+# more-default state (value_equals_default == TRUE), so the Clear button
+# stays hidden.
 
-# TRUE when the filter value represents "no filter" (all data passes through).
-filter_is_at_default <- function(filter, val) {
+# TRUE when the filter value represents "no rows excluded" (the data
+# passes through unchanged).
+#
+# For range / date_range we deliberately treat "value spans the whole
+# descriptor range" as no-filter, even when the user dragged the handle
+# rather than clicking Reset - dragging both handles to the extremes is
+# the same outcome: every row is in range.
+filter_is_no_filter <- function(filter, val) {
   if (is.null(val) || length(val) == 0L) return(TRUE)
 
   if (inherits(filter, "phs_filter_select")) {
     if (!is.null(filter$all_option)) return(PHS_FILTER_ALL_SENTINEL %in% val)
-    return(setequal(val, filter$selected))
+    return(setequal(val, filter$choices))
   }
   if (inherits(filter, "phs_filter_range")) {
     return(val[1] <= filter$min && val[2] >= filter$max)
@@ -167,15 +292,54 @@ filter_is_at_default <- function(filter, val) {
     return(as.Date(val[1]) <= filter$start && as.Date(val[2]) >= filter$end)
   }
   if (inherits(filter, "phs_filter_custom")) {
-    return(identical(val, filter$default_value) || identical(val, FALSE))
+    # No FALSE-as-default fallback: a phs_filter_custom whose default_value
+    # is genuinely something other than FALSE (e.g. "" for a text input,
+    # 0 for a numeric, c() for a multi-select) is at default only when
+    # input identical to default_value. Filter authors who want FALSE-as-
+    # default should declare it explicitly.
+    return(identical(val, filter$default_value))
   }
   FALSE
 }
 
 
-# Build a filter spec, or NULL when the value is at the default state.
+# TRUE when the filter input value matches the descriptor's documented
+# default - i.e. the value the user would land on after pressing Clear /
+# Reset. Drives Clear-button visibility on a per-filter basis.
+#
+# The select-with-all-option case is the one that diverges from
+# filter_is_no_filter: a non-sentinel `selected = ...` is the descriptor
+# default for that filter, even though it does restrict the data. Range,
+# date_range and custom share the no_filter semantics because their
+# documented default IS the no-filter state by construction.
+filter_value_equals_default <- function(filter, val) {
+  if (inherits(filter, "phs_filter_select")) {
+    default <- filter$selected
+    if (is.null(default)) return(is.null(val) || length(val) == 0L)
+    return(setequal(as.character(val), as.character(default)))
+  }
+  if (inherits(filter, "phs_filter_range")) {
+    if (is.null(val) || length(val) != 2L) return(FALSE)
+    default <- filter$value
+    return(isTRUE(all.equal(val[1], default[1])) &&
+           isTRUE(all.equal(val[2], default[2])))
+  }
+  if (inherits(filter, "phs_filter_date_range")) {
+    if (is.null(val) || length(val) != 2L) return(FALSE)
+    default <- filter$value
+    return(identical(as.Date(val[1]), as.Date(default[1])) &&
+           identical(as.Date(val[2]), as.Date(default[2])))
+  }
+  if (inherits(filter, "phs_filter_custom")) {
+    return(identical(val, filter$default_value))
+  }
+  FALSE
+}
+
+
+# Build a filter spec, or NULL when the filter is not restricting rows
 build_filter_spec <- function(filter, val) {
-  if (filter_is_at_default(filter, val)) return(NULL)
+  if (filter_is_no_filter(filter, val)) return(NULL)
 
   if (inherits(filter, "phs_filter_select")) {
     list(id = filter$id, column = filter$column,
@@ -284,53 +448,26 @@ spec_to_input_value <- function(spec, filter) {
 #'
 #' @keywords internal
 apply_page_filters <- function(df, session, filters = NULL, page_id = NULL) {
-  if (is.null(df) || !is.data.frame(df)) {
-    return(df)
-  }
+  if (is.null(df) || !is.data.frame(df)) return(df)
+  if (nrow(df) == 0L)                    return(df)
 
-  if (nrow(df) == 0) {
-    return(df)  # Empty dataframe, nothing to filter
-  }
+  # Source-of-truth scope walk: global + page, deduplicated by id so a
+  # page-scoped filter shadows a like-named global filter rather than
+  # both being applied. When `filters` is NULL all visible ids participate;
+  # otherwise the intersection with the requested set is taken.
+  key_map <- find_filter_keys(session,
+                              scopes  = c("global", "page"),
+                              page_id = page_id)
+  if (length(key_map) == 0L) return(df)
 
-  all_keys <- names(session$userData)
-
-  # Collect keys in scope order: global first, then page
-  # This ensures global constraints are applied before page constraints
-  global_keys <- all_keys[startsWith(all_keys, "global_filter_")]
-
-  page_prefix <- if (!is.null(page_id)) {
-    paste0(page_id, "_filter_")
-  } else {
-    "filter_"  # Fallback for backward compatibility
-  }
-  page_keys <- all_keys[startsWith(all_keys, page_prefix)]
-
-  filter_keys <- c(global_keys, page_keys)
-
-  if (length(filter_keys) == 0) {
-    return(df)  # No filters active
-  }
-
-  # Filter to requested filter IDs only (check both global and page prefixes)
   if (!is.null(filters)) {
-    requested_keys <- c(
-      paste0("global_filter_", filters),
-      paste0(page_prefix, filters)
-    )
-    filter_keys <- intersect(filter_keys, requested_keys)
-
-    if (length(filter_keys) == 0) {
-      return(df)  # None of the requested filters are active
-    }
+    key_map <- key_map[names(key_map) %in% filters]
+    if (length(key_map) == 0L) return(df)
   }
 
-  # Apply each filter sequentially (additive AND logic)
-  for (key in filter_keys) {
+  # Apply each filter sequentially (additive AND logic).
+  for (key in key_map) {
     filter_reactive <- session$userData[[key]]
-
-    if (!is.function(filter_reactive)) {
-      next  # Skip non-reactive entries
-    }
 
     filter_spec <- tryCatch(
       filter_reactive(),
@@ -343,11 +480,8 @@ apply_page_filters <- function(df, session, filters = NULL, page_id = NULL) {
       }
     )
 
-    if (is.null(filter_spec)) {
-      next  # Filter disabled (NULL = "All" selected) or errored
-    }
+    if (is.null(filter_spec)) next
 
-    # Apply this filter, skipping gracefully if column is absent
     df <- tryCatch(
       apply_single_filter(df, filter_spec),
       error = function(e) {
@@ -575,15 +709,13 @@ apply_component_filters <- function(df, session, component_id) {
   if (is.null(df) || !is.data.frame(df)) return(df)
   if (nrow(df) == 0L)                    return(df)
 
-  prefix    <- paste0(component_id, "_filter_")
-  all_keys  <- names(session$userData)
-  comp_keys <- all_keys[startsWith(all_keys, prefix)]
+  key_map <- find_filter_keys(session,
+                              scopes       = "component",
+                              component_id = component_id)
+  if (length(key_map) == 0L) return(df)
 
-  if (length(comp_keys) == 0L) return(df)
-
-  for (key in comp_keys) {
+  for (key in key_map) {
     filter_reactive <- session$userData[[key]]
-    if (!is.function(filter_reactive)) next
 
     filter_spec <- tryCatch(
       filter_reactive(),
@@ -874,9 +1006,16 @@ build_filter_description_reactive <- function(session, page_id,
 #' specific data component (table, chart, or KPI). Displayed below the
 #' component title to inform users how the data is being filtered.
 #'
-#' Covers both global and page-scoped active filters. If a filter targets a
-#' column absent from this component's data, a "not applied" disclosure is
-#' included (governance requirement - active filters must always be disclosed).
+#' Covers global, page-scoped AND component-scoped active filters. If a
+#' filter targets a column absent from this component's data, a "not
+#' applied" disclosure is included (governance requirement - active
+#' filters must always be disclosed).
+#'
+#' Filter ids are deduplicated across scopes via
+#' \code{\link{find_filter_keys}()}: when the same id appears in more
+#' than one scope (e.g. a page filter shadows a global filter of the
+#' same name), the more-local scope wins. This eliminates the
+#' historical "Year: ... | Year: ..." duplication bug.
 #'
 #' @param session Shiny session object.
 #' @param page_id Character. The page ID.
@@ -886,6 +1025,12 @@ build_filter_description_reactive <- function(session, page_id,
 #' @param data_r Optional reactive or function returning the current data frame.
 #'   When provided, column-missing "not applied" disclosures are generated.
 #'   Default: \code{NULL} (no column-missing checks).
+#' @param component_id Character or \code{NULL}. When set, component-scoped
+#'   filters under \code{<component_id>_filter_*} keys are included in the
+#'   caption alongside global / page filters. Default: \code{NULL}.
+#' @param component_filter_descriptors List or \code{NULL}. Descriptor
+#'   objects for the component-scoped panel, used to look up labels for
+#'   component-scoped filter ids. Default: \code{NULL}.
 #'
 #' @return A reactive that returns an HTML tag, or \code{NULL} if no
 #'   caption is needed.
@@ -894,36 +1039,41 @@ build_filter_description_reactive <- function(session, page_id,
 build_component_filter_caption <- function(session, page_id,
                                             component_filters,
                                             filter_descriptors,
-                                            data_r = NULL) {
+                                            data_r = NULL,
+                                            component_id = NULL,
+                                            component_filter_descriptors = NULL) {
   shiny::reactive({
     if (is.null(component_filters)) return(NULL)
 
-    # Collect all in-scope userData keys (global first, then page)
-    all_keys    <- names(session$userData)
-    global_keys <- grep("^global_filter_", all_keys, value = TRUE)
-    page_prefix <- paste0(page_id, "_filter_")
-    page_keys   <- grep(paste0("^", page_prefix), all_keys, value = TRUE)
-
-    key_map <- stats::setNames(
-      c(global_keys, page_keys),
-      c(sub("^global_filter_", "", global_keys),
-        sub(paste0("^", page_prefix), "", page_keys))
-    )
+    # Collect in-scope userData keys via the helper. Deduplication
+    # by id is done by find_filter_keys() (component > page > global
+    # precedence) so the caption can never iterate the same filter
+    # twice.
+    key_map <- find_filter_keys(session,
+                                scopes       = c("global", "page", "component"),
+                                page_id      = page_id,
+                                component_id = component_id)
 
     # Descriptor lookup:
-    #   - Global descriptors: read from session$userData (set once by the global
-    #     filter panel; the key is unique so there is no cross-page conflict).
-    #   - Page descriptors: use the context-provided parameter directly.
-    #     session$userData$page_filter_descriptors is intentionally NOT used here
-    #     because session$userData is shared across all module sessions - every
-    #     page's filter panel server overwrites that key at startup, so the value
-    #     read at reactive evaluation time may belong to a different page.
-    global_descs <- session$userData$global_filter_descriptors %||% list()
-    all_descs    <- c(global_descs, filter_descriptors)
-    desc_map     <- stats::setNames(
-      all_descs,
-      vapply(all_descs, `[[`, character(1), "id")
-    )
+    #   - Global descriptors:    read from session$userData$global_filter_descriptors,
+    #                            set once by build_app_core. Visible to every page.
+    #   - Page descriptors:      passed in via filter_descriptors. session$userData
+    #                            is intentionally NOT used as a lookup source here
+    #                            because it's shared across all page module sessions -
+    #                            another page's panel server may have overwritten it
+    #                            before this reactive runs.
+    #   - Component descriptors: passed in via component_filter_descriptors so the
+    #                            caption can label component-scoped filters with their
+    #                            human-readable label rather than the bare id.
+    global_descs    <- session$userData$global_filter_descriptors %||% list()
+    component_descs <- component_filter_descriptors %||% list()
+    all_descs       <- c(global_descs, filter_descriptors, component_descs)
+    desc_map        <- if (length(all_descs) > 0L) {
+      stats::setNames(all_descs,
+                      vapply(all_descs, `[[`, character(1), "id"))
+    } else {
+      list()
+    }
 
     all_filter_ids <- names(key_map)
     if (!identical(component_filters, "all")) {

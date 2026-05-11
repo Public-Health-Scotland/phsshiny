@@ -9,7 +9,9 @@ build_component_filter_caption(
   page_id,
   component_filters,
   filter_descriptors,
-  data_r = NULL
+  data_r = NULL,
+  component_id = NULL,
+  component_filter_descriptors = NULL
 )
 }
 \arguments{
@@ -25,6 +27,14 @@ of specific filter IDs applied to this component.}
 \item{data_r}{Optional reactive or function returning the current data frame.
 When provided, column-missing "not applied" disclosures are generated.
 Default: \code{NULL} (no column-missing checks).}
+
+\item{component_id}{Character or \code{NULL}. When set, component-scoped
+filters under \code{<component_id>_filter_*} keys are included in the
+caption alongside global / page filters. Default: \code{NULL}.}
+
+\item{component_filter_descriptors}{List or \code{NULL}. Descriptor
+objects for the component-scoped panel, used to look up labels for
+component-scoped filter ids. Default: \code{NULL}.}
 }
 \value{
 A reactive that returns an HTML tag, or \code{NULL} if no
@@ -35,8 +45,15 @@ Generates a mandatory caption showing which filters are applied to a
 specific data component (table, chart, or KPI). Displayed below the
 component title to inform users how the data is being filtered.
 
-Covers both global and page-scoped active filters. If a filter targets a
-column absent from this component's data, a "not applied" disclosure is
-included (governance requirement - active filters must always be disclosed).
+Covers global, page-scoped AND component-scoped active filters. If a
+filter targets a column absent from this component's data, a "not
+applied" disclosure is included (governance requirement - active
+filters must always be disclosed).
+
+Filter ids are deduplicated across scopes via
+\code{\link{find_filter_keys}()}: when the same id appears in more
+than one scope (e.g. a page filter shadows a global filter of the
+same name), the more-local scope wins. This eliminates the
+historical "Year: ... | Year: ..." duplication bug.
 }
 \keyword{internal}

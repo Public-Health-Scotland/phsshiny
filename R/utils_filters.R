@@ -415,17 +415,57 @@ reset_single_filter <- function(session, filter, val = NULL) {
   } else if (inherits(filter, "phs_filter_date_range")) {
     shiny::updateDateRangeInput(session, fid, start = val[1], end = val[2])
   } else if (inherits(filter, "phs_filter_custom")) {
-    dv <- val %||% filter$default_value %||% FALSE
-    if (is.logical(dv) && length(dv) == 1L) {
-      shiny::updateCheckboxInput(session, fid, value = dv)
-    } else if (is.numeric(dv)) {
-      shiny::updateNumericInput(session, fid, value = dv)
-    } else if (is.character(dv) && length(dv) == 1L) {
-      shiny::updateTextInput(session, fid, value = dv)
-    } else if (is.character(dv)) {
-      shiny::updateSelectInput(session, fid, selected = dv)
-    }
+    reset_phs_filter_custom(session, filter, val)
   }
+}
+
+
+# Reset a phs_filter_custom input to a value. Two paths:
+#
+#   1. Declare an explicit reset_func
+#   2. Fall back to a type-shape heuristic that handles the
+#      common cases:
+#         logical scalar   -> updateCheckboxInput
+#         numeric          -> updateNumericInput (first element)
+#         character scalar -> updateTextInput
+#         character vector -> updateSelectInput(selected = ...)
+#
+# When the heuristic cannot match (e.g. a Date / POSIXct / factor / list
+# default), the materialise.phs_filter_custom server emits a one-time
+# warning at startup pointing the consumer at reset_func; this function
+# silently returns without resetting in that case (matches historical
+# behaviour for unrecognised types).
+reset_phs_filter_custom <- function(session, filter, val) {
+  fid <- filter$id
+
+  if (is.function(filter$reset_func)) {
+    filter$reset_func(session, val)
+    return(invisible(NULL))
+  }
+
+  dv <- val %||% filter$default_value %||% FALSE
+  if (is.logical(dv) && length(dv) == 1L) {
+    shiny::updateCheckboxInput(session, fid, value = dv)
+  } else if (is.numeric(dv)) {
+    shiny::updateNumericInput(session, fid, value = dv)
+  } else if (is.character(dv) && length(dv) == 1L) {
+    shiny::updateTextInput(session, fid, value = dv)
+  } else if (is.character(dv)) {
+    shiny::updateSelectInput(session, fid, selected = dv)
+  }
+  # else: silent - the materialise-time warning has already fired.
+
+  invisible(NULL)
+}
+
+
+# Decide whether a phs_filter_custom's default_value can be auto-handled
+custom_filter_default_is_auto_handled <- function(default_value) {
+  if (is.null(default_value)) return(TRUE)        # falls back to FALSE
+  if (is.logical(default_value) && length(default_value) == 1L) return(TRUE)
+  if (is.numeric(default_value)) return(TRUE)
+  if (is.character(default_value)) return(TRUE)   # scalar OR vector
+  FALSE
 }
 
 

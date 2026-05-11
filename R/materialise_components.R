@@ -1146,6 +1146,28 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
 
   fkey <- make_filter_key(x$id, context)
 
+  # Reset behaviour - the default-value in reset_phs_filter_custom
+  # auto-handles logical scalar / numeric / character scalar / character
+  # vector. Anything else (Date, POSIXct, factor, list, S4 object) needs
+  # an explicit reset_func to be reset correctly. Warning at materialise
+  # time so the consumer notices their filter won't be reset.
+  if (is.null(x$reset_func) &&
+      !custom_filter_default_is_auto_handled(x$default_value)) {
+    warning(
+      sprintf(
+        paste0(
+          "phs_filter_custom('%s'): default_value is of type '%s' which the ",
+          "reset heuristic doesn't auto-handle. Pressing Clear / Reset will ",
+          "be a no-op for this filter. Supply `reset_func = function(session, ",
+          "value) { ... }` calling the appropriate Shiny update*Input() to ",
+          "fix this."
+        ),
+        x$id, paste(class(x$default_value), collapse = "/")
+      ),
+      call. = FALSE
+    )
+  }
+
   server <- function(input, output, session) {
     session$userData[[fkey]] <- shiny::reactive({
       build_filter_spec(x, input[[x$id]])

@@ -327,3 +327,122 @@ test_that("phs_filter_custom column is optional", {
 
   expect_null(filter$column)
 })
+
+
+# ==============================================================================
+# phs_filter_custom: reset_func + heuristic
+# ==============================================================================
+# The reset path for phs_filter_custom auto-handles the four common
+# default-value shapes (logical scalar, numeric, character scalar,
+# character vector) via a type-shape heuristic. Anything else needs an
+# explicit reset_func; the descriptor refuses non-function reset_func
+# and the materialiser warns at startup when neither path is set up.
+
+test_that("phs_filter_custom: reset_func defaults to NULL", {
+  f <- phs_filter_custom("c", "C", ui = function(ns) shiny::div(),
+                          filter_func = function(d, v) d)
+  expect_null(f$reset_func)
+})
+
+test_that("phs_filter_custom: reset_func accepts a function", {
+  rf <- function(session, value) {
+    shiny::updateDateInput(session, "c", value = value)
+  }
+  f <- phs_filter_custom("c", "C", ui = function(ns) shiny::div(),
+                          filter_func = function(d, v) d,
+                          default_value = as.Date("2020-01-01"),
+                          reset_func    = rf)
+  expect_identical(f$reset_func, rf)
+})
+
+test_that("phs_filter_custom: reset_func rejects non-function", {
+  expect_error(
+    phs_filter_custom("c", "C", ui = function(ns) shiny::div(),
+                       filter_func = function(d, v) d,
+                       reset_func  = "not a function"),
+    "must be a function"
+  )
+})
+
+test_that("custom_filter_default_is_auto_handled accepts the four heuristic shapes", {
+  is_auto <- phsshiny:::custom_filter_default_is_auto_handled
+
+  # Logical scalar
+  expect_true(is_auto(FALSE))
+  expect_true(is_auto(TRUE))
+
+  # Numeric (any length)
+  expect_true(is_auto(0))
+  expect_true(is_auto(c(1, 2, 3)))
+
+  # Character (scalar OR vector)
+  expect_true(is_auto(""))
+  expect_true(is_auto(c("A", "B")))
+
+  # NULL (treated as FALSE downstream, so still auto-handled)
+  expect_true(is_auto(NULL))
+
+  # Anything else: NOT auto-handled
+  expect_false(is_auto(as.Date("2020-01-01")))
+  expect_false(is_auto(as.POSIXct("2020-01-01")))
+  expect_false(is_auto(factor("a")))
+  expect_false(is_auto(list(a = 1)))
+  expect_false(is_auto(c(TRUE, FALSE)))   # logical vector ≠ logical scalar
+})
+
+test_that("materialise.phs_filter_custom warns when default isn't auto-handled and no reset_func", {
+  # Date default + no reset_func -> heuristic can't reset, warning fires
+  f_bad <- phs_filter_custom(
+    id            = "since",
+    label         = "Since",
+    ui            = function(ns) shiny::dateInput(ns("since"), "Since",
+                                                   value = as.Date("2020-01-01")),
+    filter_func   = function(df, value) df,
+    default_value = as.Date("2020-01-01")
+  )
+  expect_warning(materialise(f_bad), "reset heuristic doesn't auto-handle")
+
+  # Same descriptor but with reset_func: no warning.
+  f_good <- phs_filter_custom(
+    id            = "since",
+    label         = "Since",
+    ui            = function(ns) shiny::dateInput(ns("since"), "Since",
+                                                   value = as.Date("2020-01-01")),
+    filter_func   = function(df, value) df,
+    default_value = as.Date("2020-01-01"),
+    reset_func    = function(session, value) {
+      shiny::updateDateInput(session, "since", value = value)
+    }
+  )
+  expect_no_warning(materialise(f_good))
+
+  # Auto-handled default (FALSE) should not warn either.
+  f_ok <- phs_filter_custom(
+    id            = "x",
+    label         = "X",
+    ui            = function(ns) shiny::checkboxInput(ns("x"), "X", FALSE),
+    filter_func   = function(df, value) df,
+    default_value = FALSE
+  )
+  expect_no_warning(materialise(f_ok))
+})
+
+test_that("reset_phs_filter_custom routes through reset_func when supplied", {
+  # Capture invocations into a local list — exercising the routing without
+  # needing a real Shiny session. The contract is just "if reset_func is
+  # set, call it with (session, value) and return invisibly".
+  invocations <- list()
+  rf <- function(session, value) {
+    invocations[[length(invocations) + 1L]] <<- list(session = session,
+                                                     value   = value)
+  }
+  f <- phs_filter_custom("c", "C", ui = function(ns) shiny::div(),
+                          filter_func   = function(d, v) d,
+                          default_value = as.Date("2020-01-01"),
+                          reset_func    = rf)
+  fake_session <- list(stub = TRUE)
+  phsshiny:::reset_phs_filter_custom(fake_session, f, as.Date("2020-01-01"))
+  expect_length(invocations, 1L)
+  expect_identical(invocations[[1L]]$session, fake_session)
+  expect_equal(invocations[[1L]]$value, as.Date("2020-01-01"))
+})

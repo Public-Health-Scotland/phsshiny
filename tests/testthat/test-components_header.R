@@ -121,6 +121,94 @@ test_that("phs_home_header_internal renders eyebrow only when publication_info s
   )
 })
 
+
+# ------------------------------------------------------------------------------
+# build_header_meta_strip — resolution from current_data_release vs metadata
+# ------------------------------------------------------------------------------
+# The home-header meta-strip prefers fields from the resolved
+# `current_data_release` over the descriptor's `metadata` so consumers
+# can commit YAML refreshes without touching their app.R on every
+# release. The tests below pin the per-field resolution rule.
+
+build_header_meta_strip <- phsshiny:::build_header_meta_strip
+
+test_that("build_header_meta_strip uses current_data_release when present", {
+  meta <- list(
+    publication_date = "2020-01-01",   # should be ignored
+    period_covered   = "Old period",
+    next_update      = "2020-06-01"
+  )
+  current <- list(
+    date           = "2026-05-10",
+    period_covered = "Q1 2026",
+    next_update    = "2026-08-12"
+  )
+  html <- as.character(build_header_meta_strip(meta, current))
+  # Formatted via format_publication_date (e.g. "10 May 2026").
+  expect_match(html, "10 May 2026", fixed = TRUE)
+  expect_match(html, "Q1 2026", fixed = TRUE)
+  expect_match(html, "12 August 2026", fixed = TRUE)
+  # The 2020 fallback values are NOT present.
+  expect_no_match(html, "Old period", fixed = TRUE)
+  expect_no_match(html, "2020", fixed = TRUE)
+})
+
+test_that("build_header_meta_strip falls back to metadata when state field is missing", {
+  # State file has no entries (or no current entry) -> use metadata.
+  meta <- list(
+    publication_date = "2024-06-15",
+    period_covered   = "Annual 2024",
+    next_update      = "2025-06-15"
+  )
+  html <- as.character(build_header_meta_strip(meta, NULL))
+  expect_match(html, "15 June 2024", fixed = TRUE)
+  expect_match(html, "Annual 2024",  fixed = TRUE)
+  expect_match(html, "15 June 2025", fixed = TRUE)
+})
+
+test_that("build_header_meta_strip mixes per-field: state-file date + metadata period", {
+  # Realistic case - the state file fills in date / next_update, and the
+  # consumer hand-writes period_covered as a free-text label in metadata
+  # (older app that hasn't migrated period_covered into the YAML).
+  meta <- list(period_covered = "Annual 2024")
+  current <- list(date = "2026-05-10", next_update = "2026-08-12")
+  html <- as.character(build_header_meta_strip(meta, current))
+  expect_match(html, "10 May 2026", fixed = TRUE)
+  expect_match(html, "Annual 2024", fixed = TRUE)
+  expect_match(html, "12 August 2026", fixed = TRUE)
+})
+
+test_that("build_header_meta_strip returns NULL when no values at all", {
+  expect_null(build_header_meta_strip(list(), NULL))
+  expect_null(build_header_meta_strip(list(), list()))
+})
+
+test_that("build_header_meta_strip skips per-field empties without dropping the strip", {
+  # period_covered empty -> only the two date entries appear.
+  meta <- list()
+  current <- list(date = "2026-05-10", next_update = "2026-08-12")
+  html <- as.character(build_header_meta_strip(meta, current))
+  expect_match(html, "10 May 2026", fixed = TRUE)
+  expect_match(html, "12 August 2026", fixed = TRUE)
+  expect_no_match(html, "Period covered", fixed = TRUE)
+})
+
+test_that("phs_home_header_internal threads context$current_data_release", {
+  # Integration test: the context plumbing reaches build_header_meta_strip.
+  ctx <- list(
+    app_title = "Test",
+    app_meta  = list(publication_date = "2020-01-01"),  # ignored
+    current_data_release = list(
+      date           = "2026-05-10",
+      period_covered = "Q1 2026"
+    )
+  )
+  html <- as.character(phs_home_header_internal(ctx))
+  expect_match(html, "10 May 2026", fixed = TRUE)
+  expect_match(html, "Q1 2026", fixed = TRUE)
+  expect_no_match(html, "2020", fixed = TRUE)
+})
+
 # ------------------------------------------------------------------------------
 # phs_page_header_internal — compact per-page header (eyebrow + H1 + badge)
 # ------------------------------------------------------------------------------

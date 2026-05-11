@@ -10,7 +10,7 @@ phs_home_header_internal(context)
 \item{context}{Build context list. Reads:
 \code{app_title}, \code{app_subtitle}, \code{app_meta}
 (with \code{publication_info}, \code{publication_date}, etc.),
-\code{publication_subtype}.}
+\code{publication_subtype}, \code{current_data_release}.}
 }
 \value{
 An \code{htmltools} \code{<header>} tag.
@@ -24,7 +24,11 @@ Full publication-mode header for the home page. Slots:
     Right and centred aligned against the H1.
   \item \strong{lede}: \code{subtitle}.
   \item \strong{meta-strip}: publication date / period covered / next
-    update in a labelled row separated by hairlines.
+    update in a labelled row separated by hairlines. Sourced from
+    \code{context$current_data_release} (resolved from
+    \code{meta/phs-data-history.yml}) when present, falling back to
+    \code{meta$publication_date} / \code{period_covered} /
+    \code{next_update} per field. See \code{build_header_meta_strip}.
 }
 }
 \keyword{internal}

@@ -24,13 +24,17 @@ NULL
 #'     Right and centred aligned against the H1.
 #'   \item \strong{lede}: \code{subtitle}.
 #'   \item \strong{meta-strip}: publication date / period covered / next
-#'     update in a labelled row separated by hairlines.
+#'     update in a labelled row separated by hairlines. Sourced from
+#'     \code{context$current_data_release} (resolved from
+#'     \code{meta/phs-data-history.yml}) when present, falling back to
+#'     \code{meta$publication_date} / \code{period_covered} /
+#'     \code{next_update} per field. See \code{build_header_meta_strip}.
 #' }
 #'
 #' @param context Build context list. Reads:
 #'   \code{app_title}, \code{app_subtitle}, \code{app_meta}
 #'   (with \code{publication_info}, \code{publication_date}, etc.),
-#'   \code{publication_subtype}.
+#'   \code{publication_subtype}, \code{current_data_release}.
 #'
 #' @return An \code{htmltools} \code{<header>} tag.
 #'
@@ -62,7 +66,10 @@ phs_home_header_internal <- function(context) {
     NULL
   }
 
-  meta_strip <- build_header_meta_strip(meta)
+  meta_strip <- build_header_meta_strip(
+    meta,
+    current_data_release = context$current_data_release
+  )
 
   badge <- phs_subtype_badge(subtype, meta$publication_type)
 
@@ -240,19 +247,69 @@ phs_subtype_badge <- function(subtype, publication_type = NULL) {
 
 #' Build the home-header meta-strip
 #'
+#' @description
 #' Renders the labelled row of publication date / period covered / next
-#' update. Each entry is hidden when its value is NULL, so the strip
-#' degrades gracefully when metadata is partial.
+#' update. Each entry is hidden when its value is empty so the strip
+#' degrades gracefully when only some fields are supplied.
+#'
+#' Resolution order, per field:
+#' \enumerate{
+#'   \item \code{current_data_release} (resolved from
+#'         \code{meta/phs-data-history.yml} - the latest entry whose
+#'         date is on-or-before today; see
+#'         \code{resolve_current_data_release}).
+#'   \item \code{meta} (the descriptor's \code{metadata} list).
+#' }
+#'
+#' The state-file value wins when both are present so consumers can
+#' commit a YAML refresh without touching the descriptor's metadata
+#' on every release. Apps that have no state file fall back to the
+#' \code{metadata$publication_date} / \code{period_covered} /
+#' \code{next_update} fields.
+#'
+#' Field mapping (state-file -> meta):
+#' \tabular{ll}{
+#'   \code{current_data_release$date}           \tab \code{meta$publication_date} \cr
+#'   \code{current_data_release$period_covered} \tab \code{meta$period_covered}   \cr
+#'   \code{current_data_release$next_update}    \tab \code{meta$next_update}      \cr
+#' }
+#'
+#' @param meta Named list. App-level metadata (typically
+#'   \code{context$app_meta}).
+#' @param current_data_release Named list or \code{NULL}. The current
+#'   data-release entry, typically \code{context$current_data_release}.
 #'
 #' @keywords internal
-build_header_meta_strip <- function(meta) {
+build_header_meta_strip <- function(meta, current_data_release = NULL) {
+  current_data_release <- current_data_release %||% list()
+
+  # Per-field resolution: state-file value wins, metadata is fallback.
+  # `coalesce_field()` keeps the resolution rule in one place so adding
+  # a new field is a single edit (and the future "data quality"
+  # surfacing reuses the same idea).
+  coalesce_field <- function(state_field, meta_field) {
+    state_val <- current_data_release[[state_field]]
+    if (!is.null(state_val) && nzchar(as.character(state_val))) {
+      return(as.character(state_val))
+    }
+    meta_val <- meta[[meta_field]]
+    if (!is.null(meta_val) && nzchar(as.character(meta_val))) {
+      return(as.character(meta_val))
+    }
+    NULL
+  }
+
   entries <- list(
     list(label = "Publication date:",
-         value = format_publication_date(meta$publication_date)),
+         value = format_publication_date(
+           coalesce_field("date", "publication_date")
+         )),
     list(label = "Period covered:",
-         value = meta$period_covered),
+         value = coalesce_field("period_covered", "period_covered")),
     list(label = "Next update:",
-         value = format_publication_date(meta$next_update))
+         value = format_publication_date(
+           coalesce_field("next_update", "next_update")
+         ))
   )
   entries <- Filter(function(e) !is.null(e$value) && nzchar(e$value), entries)
   if (length(entries) == 0) return(NULL)

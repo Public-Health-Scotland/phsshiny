@@ -45,39 +45,15 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 2: Pre-check which system pages will exist
+  # Step 2: Read publication-state files
   # ==========================================================================
-  # Determine this before materialising content pages so that
-  # has_about_data_page can be passed in context (used by
-  # materialise.phs_table to conditionally show "About this data" links).
-
-  about_data_enabled <- phs_config_get(
-    "compliance.about_data.enabled", config = config
-  )
-
-  data_pg <- NULL
-  has_about_data_page <- FALSE
-  if (isTRUE(about_data_enabled)) {
-    data_pg <- about_data_page(pages, metadata)
-    has_about_data_page <- !is.null(data_pg)
-  }
-
-  # ==========================================================================
-  # Step 3: Build core app context + materialise content pages
-  # ==========================================================================
-  # The base_context carries app-level data into per-page materialise calls.
-  # Pages own their own headers and read app-level context from this single source.
-
-  home_page_id <- if (!is.null(home_page)) {
-    home_page$id %||% PAGE_ID_HOME
-  } else {
-    NULL
-  }
-
-  # Read state files at build time. Both calls are tolerant of missing
-  # files (return empty list); only malformed YAML or schema mismatches
-  # are flagged. The reads happen once here and the results flow through
-  # `base_context` into every page / component materialise.
+  # State files (meta/phs-app-history.yml, meta/phs-data-history.yml) are
+  # read once here. Both reads are tolerant of missing files and return
+  # an empty list; only malformed YAML or schema mismatches raise.
+  #
+  # The reads happen before the system-page pre-check below so a non-
+  # empty history is itself a sufficient reason to render the about-data
+  # page even when the consumer hasn't supplied any data metadata.
   app_release_history  <- phs_read_app_history()
   data_release_history <- phs_read_data_history()
   current_data_release <- resolve_current_data_release(data_release_history)
@@ -94,6 +70,39 @@ build_app_core <- function(title, subtitle = NULL,
       "or setting `options(phsshiny.suppress_state_file_warnings = TRUE)`.",
       call. = FALSE
     )
+  }
+
+  # ==========================================================================
+  # Step 3: Pre-check which system pages will exist
+  # ==========================================================================
+  # Determine this before materialising content pages so that
+  # has_about_data_page can be passed in context (used by
+  # materialise.phs_table to conditionally show "About this data" links).
+  # The about-data page now also takes the data-release history so the
+  # "Update history" section is included when the file exists.
+
+  about_data_enabled <- phs_config_get(
+    "compliance.about_data.enabled", config = config
+  )
+
+  data_pg <- NULL
+  has_about_data_page <- FALSE
+  if (isTRUE(about_data_enabled)) {
+    data_pg <- about_data_page(pages, metadata,
+                                data_release_history = data_release_history)
+    has_about_data_page <- !is.null(data_pg)
+  }
+
+  # ==========================================================================
+  # Step 4: Build core app context + materialise content pages
+  # ==========================================================================
+  # The base_context carries app-level data into per-page materialise calls.
+  # Pages own their own headers and read app-level context from this single source.
+
+  home_page_id <- if (!is.null(home_page)) {
+    home_page$id %||% PAGE_ID_HOME
+  } else {
+    NULL
   }
 
   base_context <- list(
@@ -145,7 +154,7 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 4: Build combined "More" dropdown (theme mode + about + compliance)
+  # Step 5: Build combined "More" dropdown (theme mode + about + compliance)
   # ==========================================================================
 
   more_items <- list()
@@ -164,16 +173,20 @@ build_app_core <- function(title, subtitle = NULL,
 
   # Section 2: About pages
   # Define system pages as config-driven list: each entry has a config key,
-
   # a generator function, and a section label (for separator logic).
+  # The closures capture the histories so they're available without
+  # threading through every generator's signature.
   about_pages <- list(
     list(
       key = "compliance.about_app.enabled",
-      gen = function() about_app_page(config, metadata),
+      gen = function() {
+        about_app_page(config, metadata,
+                        app_release_history = app_release_history)
+      },
       section = "about"
     ),
     list(
-      key = NULL,  # Pre-checked in Step 2
+      key = NULL,  # Pre-checked in Step 3
       page = data_pg,  # May be NULL if disabled
       enabled = has_about_data_page,
       section = "about"

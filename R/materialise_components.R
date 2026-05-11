@@ -945,9 +945,15 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
 
   selected_vals <- if (!is.null(x$selected)) as.character(x$selected) else character(0L)
 
+  # Single-select renders the leaves as `<li role="option">` rows
+  # (mode = "single"); multi-select keeps the existing checkbox tree.
+  # The trigger button + dropdown panel + search chrome is shared so
+  # padding / sizing / colours stay identical between the two modes.
+  tree_mode <- if (isTRUE(x$multiple)) "multi" else "single"
   tree_html <- build_tree_html(
     choices_list, ns(x$id), selected_vals,
-    depth = 0L, max_expand = 1L
+    depth = 0L, max_expand = 1L,
+    mode  = tree_mode
   )
 
   placeholder <- "Select\u2026"
@@ -956,9 +962,14 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
     class            = "phs-tree-select",
     id               = ns(x$id),
     `data-input-id`  = ns(x$id),
-    `data-placeholder` = placeholder
+    `data-placeholder` = placeholder,
+    `data-mode`      = tree_mode
   )
   if (!x$multiple) {
+    # data-max-select is retained so the multi-select cap-enforcement code
+    # path can see this is single-select; the JS click handler for
+    # role="option" doesn't need the cap but downstream consumers (forms, 
+    # third-party CSS) may key off it. Default to "1" for single-select.
     container_attrs[["data-max-select"]] <- "1"
   }
   if (!is.null(x$all_option)) {
@@ -967,12 +978,20 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
   }
 
   label_id <- ns(paste0(x$id, "_label"))
+  tree_role <- if (identical(tree_mode, "single")) "listbox" else "tree"
+  multiselectable_attr <- if (identical(tree_mode, "single")) {
+    NULL 
+  } else if (x$multiple) {
+    "true"
+  } else {
+    "false"
+  }
 
   tree_select_ui <- do.call(htmltools::tags$div, c(container_attrs, list(
     htmltools::tags$button(
       class             = "phs-tree-select-trigger form-select",
       type              = "button",
-      `aria-haspopup`   = "tree",
+      `aria-haspopup`   = tree_role,
       `aria-expanded`   = "false",
       `aria-labelledby` = label_id,
       htmltools::tags$span(class = "phs-tree-select-display", placeholder)
@@ -983,8 +1002,8 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
       `aria-label` = paste(x$label, "options"),
       htmltools::tags$div(
         class                  = "phs-tree-select-tree",
-        role                   = "tree",
-        `aria-multiselectable` = if (x$multiple) "true" else "false",
+        role                   = tree_role,
+        `aria-multiselectable` = multiselectable_attr,
         `aria-labelledby`      = label_id,
         tree_html
       )

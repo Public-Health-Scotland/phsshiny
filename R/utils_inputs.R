@@ -281,11 +281,23 @@ count_tree_leaves <- function(choices) {
 #'
 #' @description
 #' Renders a nested list of choices as a hierarchical tree of
-#' \code{<li role="treeitem">} nodes, suitable for the
-#' \code{.phs-tree-select} custom component. Branch nodes (list-valued
-#' elements) render as collapsible groups with a checkbox for
-#' select-all-descendants; leaf nodes (atomic-valued elements) render as
-#' single checkable options.
+#' \code{<li>} nodes, suitable for the \code{.phs-tree-select} custom
+#' component. Two render modes:
+#'
+#' \describe{
+#'   \item{\code{mode = "multi"} (default)}{Multi-select. Branches render as
+#'     collapsible groups with a checkbox for select-all-descendants; leaves
+#'     render as checkable options. Native multi-select semantics.}
+#'   \item{\code{mode = "single"}}{Single-select. Leaves render as
+#'     \code{role="option"} rows with \code{aria-selected} (no checkbox glyph).
+#'     Click-to-select replaces the current selection (mutual exclusion is
+#'     native to the listbox role). The chrome (trigger button + dropdown
+#'     panel + search) is shared with \code{"multi"} so the visual
+#'     padding / sizing / colours don't drift between the two modes.
+#'     Single-select expects a flat (non-hierarchical) choice list -
+#'     branches are not supported in this mode and are rendered as
+#'     a non-interactive heading (informational only).}
+#' }
 #'
 #' Shared by the unified \code{materialise.phs_input_select} (tree mode) and
 #' the legacy form \code{materialise.phs_input_select}. Kept as a pure HTML
@@ -295,15 +307,20 @@ count_tree_leaves <- function(choices) {
 #'   elements are leaves. Names become display labels.
 #' @param input_id Fully-qualified input id (used for accessible ids /
 #'   associations, not for Shiny input registration).
-#' @param selected Character vector of pre-selected leaf values.
+#' @param selected Character vector of pre-selected leaf values. For
+#'   \code{mode = "single"} only the first value is honoured (a single-
+#'   select can hold one selection).
 #' @param depth Integer. Current depth level (0 for the top call).
 #' @param max_expand Integer. Maximum depth to auto-expand. Nodes at
 #'   greater depth render collapsed.
+#' @param mode Character. \code{"multi"} (default) or \code{"single"}.
 #'
 #' @return An htmltools \code{tagList} of \code{<li>} tree nodes.
 #' @keywords internal
 build_tree_html <- function(tree, input_id, selected, depth = 0,
-                            max_expand = 1) {
+                            max_expand = 1,
+                            mode = c("multi", "single")) {
+  mode       <- match.arg(mode)
   tree_names <- names(tree)
 
   items <- lapply(seq_along(tree), function(i) {
@@ -317,7 +334,23 @@ build_tree_html <- function(tree, input_id, selected, depth = 0,
     }
 
     if (is.list(value) && length(value) > 0) {
+      # Multi-select: standard checkbox-with-children
+      # Single-select: render the label without a checkbox and skip children
       is_expanded <- depth < max_expand
+      branch_label <- if (identical(mode, "single")) {
+        htmltools::tags$span(class = "phs-tree-label phs-tree-label--heading",
+                             label)
+      } else {
+        htmltools::tags$label(
+          class = "phs-tree-label",
+          htmltools::tags$input(
+            type  = "checkbox",
+            class = "phs-tree-checkbox",
+            value = label
+          ),
+          label
+        )
+      }
       htmltools::tags$li(
         class = "phs-tree-node phs-tree-branch",
         role = "treeitem",
@@ -326,39 +359,45 @@ build_tree_html <- function(tree, input_id, selected, depth = 0,
           class = "phs-tree-toggle",
           bsicons::bs_icon("chevron-down")
         ),
-        htmltools::tags$label(
-          class = "phs-tree-label",
-          htmltools::tags$input(
-            type = "checkbox",
-            class = "phs-tree-checkbox",
-            value = label
-          ),
-          label
-        ),
+        branch_label,
         htmltools::tags$ul(
           class = "phs-tree-children",
           role = "group",
           style = if (!is_expanded) "display: none;" else NULL,
-          build_tree_html(value, input_id, selected, depth + 1, max_expand)
+          build_tree_html(value, input_id, selected, depth + 1,
+                          max_expand, mode = mode)
         )
       )
     } else {
       leaf_value <- if (is.character(value)) value else label
-      is_checked <- leaf_value %in% selected
-      htmltools::tags$li(
-        class = "phs-tree-node phs-tree-leaf",
-        role = "treeitem",
-        htmltools::tags$label(
-          class = "phs-tree-label",
-          htmltools::tags$input(
-            type = "checkbox",
-            class = "phs-tree-checkbox",
-            value = leaf_value,
-            checked = if (is_checked) NA else NULL
-          ),
-          label
+
+      if (identical(mode, "single")) {
+        is_selected <- length(selected) > 0L &&
+          identical(as.character(leaf_value), as.character(selected[[1L]]))
+        htmltools::tags$li(
+          class            = "phs-tree-node phs-tree-leaf phs-tree-leaf--option",
+          role             = "option",
+          `data-value`     = leaf_value,
+          `aria-selected`  = if (is_selected) "true" else "false",
+          htmltools::tags$span(class = "phs-tree-label", label)
         )
-      )
+      } else {
+        is_checked <- leaf_value %in% selected
+        htmltools::tags$li(
+          class = "phs-tree-node phs-tree-leaf",
+          role = "treeitem",
+          htmltools::tags$label(
+            class = "phs-tree-label",
+            htmltools::tags$input(
+              type = "checkbox",
+              class = "phs-tree-checkbox",
+              value = leaf_value,
+              checked = if (is_checked) NA else NULL
+            ),
+            label
+          )
+        )
+      }
     }
   })
 
@@ -434,8 +473,10 @@ build_tree_select_inner <- function(x, ns, label_id) {
 
   selected_vals <- if (!is.null(x$selected)) as.character(x$selected) else character(0L)
   max_expand    <- as.integer(x$expand_level %||% 1L)
+  tree_mode     <- if (isTRUE(x$multiple)) "multi" else "single"
   tree_html     <- build_tree_html(choices, ns(x$id), selected_vals,
-                                   depth = 0L, max_expand = max_expand)
+                                   depth = 0L, max_expand = max_expand,
+                                   mode  = tree_mode)
 
   placeholder <- x$placeholder %||% "Select\u2026"
 
@@ -447,11 +488,25 @@ build_tree_select_inner <- function(x, ns, label_id) {
   # default `search = TRUE` becomes "show iff list is long enough".
   show_search <- isTRUE(x$search) && count_tree_leaves(choices) > 5L
 
+  # Single-select uses listbox semantics (each leaf is role="option");
+  # multi-select keeps tree semantics. The outer chrome 
+  # (trigger + panel + search) is shared so visual sizing / spacing stays 
+  # identical between modes.
+  tree_role <- if (identical(tree_mode, "single")) "listbox" else "tree"
+  multiselectable_attr <- if (identical(tree_mode, "single")) {
+    NULL
+  } else if (isTRUE(x$multiple)) {
+    "true"
+  } else {
+    "false"
+  }
+
   container_attrs <- list(
     class              = "phs-tree-select",
     id                 = ns(x$id),
     `data-input-id`    = ns(x$id),
-    `data-placeholder` = placeholder
+    `data-placeholder` = placeholder,
+    `data-mode`        = tree_mode
   )
   if (!isTRUE(x$multiple)) {
     container_attrs[["data-max-select"]] <- "1"
@@ -470,7 +525,7 @@ build_tree_select_inner <- function(x, ns, label_id) {
     htmltools::tags$button(
       class             = "phs-tree-select-trigger form-select",
       type              = "button",
-      `aria-haspopup`   = "tree",
+      `aria-haspopup`   = tree_role,
       `aria-expanded`   = "false",
       `aria-labelledby` = label_id,
       htmltools::tags$span(class = "phs-tree-select-display", placeholder)
@@ -489,8 +544,8 @@ build_tree_select_inner <- function(x, ns, label_id) {
       },
       htmltools::tags$div(
         class                  = "phs-tree-select-tree",
-        role                   = "tree",
-        `aria-multiselectable` = if (isTRUE(x$multiple)) "true" else "false",
+        role                   = tree_role,
+        `aria-multiselectable` = multiselectable_attr,
         `aria-labelledby`      = label_id,
         tree_html
       )

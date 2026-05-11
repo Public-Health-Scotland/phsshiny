@@ -373,6 +373,42 @@
       cursor: not-allowed;
     }
   }
+
+  // Single-select option — flat clickable rows.
+  //
+  // Sizing / spacing / hover treatment is shared with multi-select tree
+  // leaves (the rules above), so that switching `multiple = TRUE` to
+  // `multiple = FALSE` doesn't change padding, line-height, or row
+  // height.
+  .phs-tree-leaf--option {
+    cursor: pointer;
+
+    > .phs-tree-label {
+      display: block;
+      width: 100%;
+    }
+
+    &[aria-selected="true"] > .phs-tree-label {
+      background-color: var(--phs-color-surface-hover);
+      color: var(--phs-color-primary);
+      font-weight: 600;
+      border-left: 3px solid var(--phs-color-primary);
+      padding-left: calc(#{map-get($phs-spacing-scale, 3)} - 3px);
+    }
+
+    &[aria-selected="false"] > .phs-tree-label {
+      border-left: 3px solid transparent;
+      padding-left: calc(#{map-get($phs-spacing-scale, 3)} - 3px);
+    }
+  }
+
+  .phs-tree-label--heading {
+    display: block;
+    width: 100%;
+    font-weight: 600;
+    color: var(--phs-color-text-muted);
+    cursor: default;
+  }
 }
 
 // ==============================================================================

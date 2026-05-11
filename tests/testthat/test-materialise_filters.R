@@ -292,3 +292,68 @@ test_that("round-trip build → spec_to_input → build is stable for range", {
   spec2 <- build_filter_spec(f, val)
   expect_equal(spec1, spec2)
 })
+
+
+# ==============================================================================
+# Single-select rendering: flat clickable listbox
+# ==============================================================================
+# Single-select (`multiple = FALSE`) renders as `<li role="option">` rows
+# with `aria-selected`, instead of checkbox-tree leaves. The trigger /
+# panel / search chrome is shared with multi-select so visual sizing
+# doesn't drift. See phs-select-input.js for the click/keyboard handler
+# that maintains the listbox "exactly one selected" contract.
+
+build_tree_html <- phsshiny:::build_tree_html
+
+test_that("build_tree_html(mode = 'single') renders leaves as role='option'", {
+  html <- as.character(htmltools::tagList(
+    build_tree_html(list(A = "A", B = "B"), input_id = "x",
+                    selected = "A", mode = "single")
+  ))
+  expect_match(html, 'role="option"')
+  expect_match(html, 'data-value="A"')
+  expect_match(html, 'aria-selected="true"')
+  # Exactly one option selected (the listbox contract)
+  expect_equal(length(gregexpr('aria-selected="true"', html, fixed = TRUE)[[1]]), 1L)
+  # No checkbox markup in single mode
+  expect_no_match(html, "phs-tree-checkbox", fixed = TRUE)
+})
+
+test_that("build_tree_html(mode = 'multi') still renders checkbox leaves", {
+  html <- as.character(htmltools::tagList(
+    build_tree_html(list(A = "A", B = "B"), input_id = "x",
+                    selected = "A", mode = "multi")
+  ))
+  expect_match(html, "phs-tree-checkbox", fixed = TRUE)
+  expect_match(html, 'value="A" checked')
+  expect_no_match(html, 'role="option"', fixed = TRUE)
+})
+
+test_that("materialise.phs_filter_select(multiple = FALSE) emits listbox markup", {
+  f <- phs_filter_select("region", "Region", "Region",
+                          choices = c("North", "South", "East"),
+                          selected = "South",
+                          multiple = FALSE, all_option = NULL)
+  result <- materialise(f, ns = shiny::NS("p1"))
+  html <- as.character(result$ui)
+  # Container reports its mode so the JS binding can branch on it.
+  expect_match(html, 'data-mode="single"', fixed = TRUE)
+  # The tree wrapper uses listbox semantics in single mode.
+  expect_match(html, 'role="listbox"', fixed = TRUE)
+  # The pre-selected option carries aria-selected="true".
+  expect_match(html, 'data-value="South"[^>]*aria-selected="true"')
+  # Other options carry aria-selected="false".
+  expect_match(html, 'data-value="North"[^>]*aria-selected="false"')
+})
+
+test_that("materialise.phs_filter_select(multiple = TRUE) keeps tree+checkbox markup", {
+  f <- phs_filter_select("region", "Region", "Region",
+                          choices = c("North", "South", "East"),
+                          multiple = TRUE, all_option = NULL)
+  result <- materialise(f, ns = shiny::NS("p1"))
+  html <- as.character(result$ui)
+  expect_match(html, 'data-mode="multi"', fixed = TRUE)
+  expect_match(html, 'role="tree"', fixed = TRUE)
+  expect_match(html, "phs-tree-checkbox", fixed = TRUE)
+  expect_no_match(html, 'role="option"', fixed = TRUE)
+})

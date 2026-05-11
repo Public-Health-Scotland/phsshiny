@@ -810,23 +810,29 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         ))
       }, ignoreNULL = TRUE)
 
+      # Per-filter Clear button + Reset button visibility.
+      #
+      # Both buttons gate on `filter_value_equals_default(f, val)`
       shiny::observe({
-        any_active <- any(vapply(filter_items, function(f) {
+        any_clearable <- any(vapply(filter_items, function(f) {
+          # Optional page filters that haven't been added don't add a Clear 
+          # button or data filtering.
           if (isTRUE(f$optional) &&
               f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
               !isTRUE(added_rv[[f$id]])) return(FALSE)
-          val  <- read_filter_input(input, f)
-          spec <- tryCatch(build_filter_spec(f, val), error = function(e) NULL)
-          is_active <- !is.null(spec)
+          val          <- read_filter_input(input, f)
+          at_default   <- tryCatch(filter_value_equals_default(f, val),
+                                   error = function(e) FALSE)
+          show_clear   <- !at_default
           session$sendCustomMessage("phs_filter_single_active", list(
             btn_filter_id = ns(f$id),
-            active        = is_active
+            active        = show_clear
           ))
-          is_active
+          show_clear
         }, logical(1)))
         session$sendCustomMessage("phs_filter_reset_visibility", list(
           group_id = ns("filter_reset_group"),
-          show     = any_active
+          show     = any_clearable
         ))
       })
 

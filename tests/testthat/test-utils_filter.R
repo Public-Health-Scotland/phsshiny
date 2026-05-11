@@ -389,3 +389,106 @@ test_that("spec_to_input_value returns descriptor default for unknown class", {
   result   <- spec_to_input_value(spec, f)
   expect_null(result)
 })
+
+
+# ============================================================================
+# find_filter_keys — single source of truth for scope-aware key lookups
+# ============================================================================
+
+find_filter_keys <- phsshiny:::find_filter_keys
+
+# Build a lightweight session stub. session$userData has to behave like
+# an environment that names() can list.
+make_session_with_keys <- function(keys) {
+  ud <- new.env(parent = emptyenv())
+  for (nm in keys) {
+    # All values are functions — find_filter_keys filters by is.function().
+    # Capture nm by force to avoid closure aliasing.
+    local({
+      key <- nm
+      assign(key, function() list(id = sub(".*_filter_", "", key),
+                                  column = "X", operator = "==", value = "v"),
+             envir = ud)
+    })
+  }
+  list(userData = ud)
+}
+
+test_that("find_filter_keys returns global, page and component scopes", {
+  sess <- make_session_with_keys(c(
+    "global_filter_year",
+    "surveillance_filter_board",
+    "comp_p1s2c1_filter_admissions"
+  ))
+  km <- find_filter_keys(sess,
+                         scopes       = c("global", "page", "component"),
+                         page_id      = "surveillance",
+                         component_id = "comp_p1s2c1")
+  expect_setequal(names(km), c("year", "board", "admissions"))
+  expect_equal(km[["year"]],       "global_filter_year")
+  expect_equal(km[["board"]],      "surveillance_filter_board")
+  expect_equal(km[["admissions"]], "comp_p1s2c1_filter_admissions")
+})
+
+test_that("find_filter_keys dedups by id - more-local scope wins", {
+  # The historical bug: same id under both global_ and <page>_ prefixes
+  # produced two iterations and "Year: ... | Year: ..." in the caption.
+  sess <- make_session_with_keys(c(
+    "global_filter_year",
+    "surveillance_filter_year"  # duplicate id, page scope
+  ))
+  km <- find_filter_keys(sess,
+                         scopes  = c("global", "page"),
+                         page_id = "surveillance")
+  expect_equal(length(km), 1L)
+  expect_equal(names(km), "year")
+  # Page scope is more local than global, so it wins the dedup.
+  expect_equal(km[["year"]], "surveillance_filter_year")
+})
+
+test_that("find_filter_keys: component scope shadows page and global", {
+  sess <- make_session_with_keys(c(
+    "global_filter_year",
+    "surveillance_filter_year",
+    "comp_x_filter_year"
+  ))
+  km <- find_filter_keys(sess,
+                         scopes       = c("global", "page", "component"),
+                         page_id      = "surveillance",
+                         component_id = "comp_x")
+  expect_equal(length(km), 1L)
+  expect_equal(km[["year"]], "comp_x_filter_year")
+})
+
+test_that("find_filter_keys ignores non-callable userData entries that share the prefix", {
+  # session$userData$global_filter_descriptors (a list),
+  # global_filter_rv (reactiveValues), global_filter_ids (character)
+  # all start with "global_filter_" but aren't filter reactives. They
+  # must NOT show up in the key map.
+  ud <- new.env(parent = emptyenv())
+  ud$global_filter_year        <- function() list(id = "year")
+  ud$global_filter_descriptors <- list(year = "stub")
+  ud$global_filter_ids         <- c("year")
+  sess <- list(userData = ud)
+  km <- find_filter_keys(sess, scopes = "global")
+  expect_equal(names(km), "year")
+})
+
+test_that("find_filter_keys returns empty when no candidate keys exist", {
+  sess <- make_session_with_keys(character())
+  expect_length(find_filter_keys(sess, scopes = "global"), 0L)
+  expect_length(find_filter_keys(sess,
+                                 scopes  = c("global", "page"),
+                                 page_id = "p1"), 0L)
+})
+
+test_that("find_filter_keys silently skips scopes whose required id is missing", {
+  sess <- make_session_with_keys(c("global_filter_year",
+                                   "p1_filter_board"))
+  # Asking for "page" scope without page_id is a no-op (rather than
+  # an error) - keeps the helper safe to call from generic code paths.
+  km <- find_filter_keys(sess,
+                         scopes  = c("global", "page"),
+                         page_id = NULL)
+  expect_setequal(names(km), "year")
+})

@@ -209,10 +209,50 @@
   }
 
   // ==========================================================================
+  // Single-select option helpers
+  // ==========================================================================
+  // Clicking a single-select option moves aria-selected from the
+  // currently-selected option to the new one.
+
+  function selectSingleOption(container, option) {
+    if (!option || !container) return;
+    var current = container.querySelectorAll(
+      '.phs-tree-leaf--option[aria-selected="true"]'
+    );
+    for (var i = 0; i < current.length; i++) {
+      current[i].setAttribute("aria-selected", "false");
+    }
+    option.setAttribute("aria-selected", "true");
+    updateTriggerDisplay(container);
+  }
+
+  function clearAllOptions(container) {
+    var all = container.querySelectorAll(".phs-tree-leaf--option");
+    for (var i = 0; i < all.length; i++) {
+      all[i].setAttribute("aria-selected", "false");
+    }
+  }
+
+
+  // ==========================================================================
+  // Mode helpers
+  // ==========================================================================
+
+  function isSingleMode(container) {
+    return container.dataset.mode === "single";
+  }
+
+  // ==========================================================================
   // Value collection
   // ==========================================================================
 
   function getSelectedValues(container) {
+    if (isSingleMode(container)) {
+      var sel = container.querySelector(
+        '.phs-tree-leaf--option[aria-selected="true"]'
+      );
+      return sel ? [sel.dataset.value] : null;
+    }
     var checked = container.querySelectorAll(
       ".phs-tree-leaf .phs-tree-checkbox:checked"
     );
@@ -232,15 +272,35 @@
 
     if (!values || values.length === 0) {
       displayEl.textContent = container.dataset.placeholder || "Select\u2026";
-    } else if (values.length === 1) {
-      // Always show the label for a single selection (clearer than "1 / N selected")
-      var cb = container.querySelector(
-        '.phs-tree-leaf .phs-tree-checkbox[value="' + CSS.escape(values[0]) + '"]'
-      );
-      var labelEl = cb ? cb.closest(".phs-tree-label") : null;
-      displayEl.textContent = labelEl ? labelEl.textContent.trim() : values[0];
-    } else if (hasLimit) {
-      // Multiple selected with a limit: show progress
+      return;
+    }
+
+    if (values.length === 1) {
+      // Always show the label for a single selection (clearer than
+      // "1 / N selected"). Source differs by mode:
+      //   single mode -> <li role="option" data-value> rows; the label
+      //                  is the inner span text.
+      //   multi mode  -> <input type="checkbox"> elements; the label
+      //                  is the parent .phs-tree-label text.
+      var labelText;
+      if (isSingleMode(container)) {
+        var opt = container.querySelector(
+          '.phs-tree-leaf--option[data-value="' + CSS.escape(values[0]) + '"]'
+        );
+        var optLabel = opt ? opt.querySelector(".phs-tree-label") : null;
+        labelText = optLabel ? optLabel.textContent.trim() : values[0];
+      } else {
+        var cb = container.querySelector(
+          '.phs-tree-leaf .phs-tree-checkbox[value="' + CSS.escape(values[0]) + '"]'
+        );
+        var cbLabel = cb ? cb.closest(".phs-tree-label") : null;
+        labelText = cbLabel ? cbLabel.textContent.trim() : values[0];
+      }
+      displayEl.textContent = labelText;
+      return;
+    }
+
+    if (hasLimit) {
       displayEl.textContent = values.length + " / " + maxSelect + " selected";
     } else {
       displayEl.textContent = values.length + " items selected";
@@ -250,10 +310,13 @@
   /**
    * If a max_select limit is set and the current selection exceeds it,
    * uncheck leaf checkboxes from the end until the count is within limit,
-   * then re-sync parent states.
+   * then re-sync parent states. Multi-select only - single-select uses
+   * native listbox mutual exclusion (selectSingleOption) and never has
+   * an over-limit state to enforce.
    * @param {HTMLElement} container
    */
   function enforceMaxSelect(container) {
+    if (isSingleMode(container)) return;
     var maxSelect = parseInt(container.dataset.maxSelect, 10);
     if (isNaN(maxSelect)) return;
 
@@ -278,6 +341,7 @@
    * @param {HTMLElement} container
    */
   function updateCheckboxStates(container) {
+    if (isSingleMode(container)) return;     // no checkboxes to manage
     var maxSelect = parseInt(container.dataset.maxSelect, 10);
     if (isNaN(maxSelect)) return;
 
@@ -419,12 +483,22 @@
         case "Enter":
         case " ":
           e.preventDefault();
-          var cb = focused.querySelector(
-            ":scope > .phs-tree-label > .phs-tree-checkbox"
-          );
-          if (cb) {
-            cb.checked = !cb.checked;
-            cb.dispatchEvent(new Event("change", { bubbles: true }));
+          if (focused.classList.contains("phs-tree-leaf--option")) {
+            // Single-select listbox: keyboard activation matches click
+            // semantics (select + close panel + return focus to trigger).
+            selectSingleOption(container, focused);
+            notifyShiny(container);
+            closePanel(container, trigger, panel);
+            if (trigger) trigger.focus();
+          } else {
+            // Multi-select: toggle the leaf / branch checkbox in place.
+            var cb = focused.querySelector(
+              ":scope > .phs-tree-label > .phs-tree-checkbox"
+            );
+            if (cb) {
+              cb.checked = !cb.checked;
+              cb.dispatchEvent(new Event("change", { bubbles: true }));
+            }
           }
           break;
 
@@ -530,9 +604,23 @@
         }
         return;
       }
+
+      // Single-select option click deselects the previous one and closes,
+      // multi-select stays open by design so the user can pick multiple
+      // values without re-opening.
+      var option = e.target.closest(".phs-tree-leaf--option");
+      if (option && container.contains(option)) {
+        selectSingleOption(container, option);
+        notifyShiny(container);
+        closePanel(container, trigger, panel);
+        if (trigger) trigger.focus();
+        e.preventDefault();
+      }
     });
 
-    // Checkbox change: propagate, enforce limit, update states, notify Shiny
+    // Multi-select checkbox change: propagate, enforce limit, update
+    // states, notify Shiny. Single-select doesn't render checkboxes,
+    // so this listener is a no-op in that mode.
     container.addEventListener("change", function (e) {
       if (!e.target.classList.contains("phs-tree-checkbox")) return;
 
@@ -577,6 +665,7 @@
   }
 
   function initParentStates(container) {
+    if (isSingleMode(container)) return;
     var branches = container.querySelectorAll(".phs-tree-branch");
     for (var i = branches.length - 1; i >= 0; i--) {
       var branch = branches[i];
@@ -640,6 +729,19 @@
       },
 
       setValue: function (el, value) {
+        if (isSingleMode(el)) {
+          clearAllOptions(el);
+          if (value && value.length) {
+            var first = Array.isArray(value) ? value[0] : value;
+            var match = el.querySelector(
+              '.phs-tree-leaf--option[data-value="' + CSS.escape(String(first)) + '"]'
+            );
+            if (match) match.setAttribute("aria-selected", "true");
+          }
+          updateTriggerDisplay(el);
+          return;
+        }
+
         var allCbs = el.querySelectorAll(".phs-tree-checkbox");
         for (var i = 0; i < allCbs.length; i++) {
           allCbs[i].checked = false;

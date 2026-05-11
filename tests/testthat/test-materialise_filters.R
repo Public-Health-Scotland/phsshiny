@@ -28,13 +28,21 @@ test_that("filter_is_no_filter: NULL and zero-length values are no-filter", {
   expect_true(filter_is_no_filter(f, character(0)))
 })
 
-test_that("filter_is_no_filter: select with all_option treats sentinel as no-filter", {
+test_that("filter_is_no_filter: select with all_option is structural, not sentinel-based", {
+  # The "All" option is now a tree-branch label rendered above the
+  # leaves; selecting it sets every child checkbox. The no-filter state
+  # is therefore "every leaf checked" - no sentinel value is involved.
+  # The predicate evaluates the same way as the no-all-option case for
+  # the same reason: identical inputs always produce identical specs.
   f <- phs_filter_select("x", "X", "X", c("A", "B"),
                           multiple = TRUE, all_option = "All")
-  sentinel <- phsshiny:::PHS_FILTER_ALL_SENTINEL
-  expect_true(filter_is_no_filter(f, sentinel))
-  expect_true(filter_is_no_filter(f, c(sentinel, "A")))
-  expect_false(filter_is_no_filter(f, "A"))
+  expect_true(filter_is_no_filter(f, c("A", "B")))    # every leaf checked
+  expect_true(filter_is_no_filter(f, c("B", "A")))    # set equality
+  expect_false(filter_is_no_filter(f, "A"))           # one leaf unchecked
+
+  # Empty value is also no-filter (handled by the NULL / zero-length
+  # short-circuit in filter_is_no_filter, regardless of all_option).
+  expect_true(filter_is_no_filter(f, character(0)))
 })
 
 test_that("filter_is_no_filter: multi-select without all_option requires every choice", {
@@ -93,17 +101,16 @@ test_that("filter_is_no_filter: custom requires identity to default_value (no FA
 # ==============================================================================
 
 test_that("filter_value_equals_default: select reflects descriptor's `selected`", {
-  # The fix for the Year-filter Clear button bug. With a non-sentinel
-  # `selected = "2025"`, value_equals_default("2025") is TRUE (no Clear
-  # to show) even though filter_is_no_filter("2025") is FALSE (the
-  # filter does restrict the data).
+  # The fix for the Year-filter Clear button bug. The descriptor declares
+  # `selected = "B"`; pressing Clear can only restore "B", so the Clear
+  # button must hide when val == "B" - even though "B" is not the no-
+  # filter state (filter_is_no_filter("B") is FALSE; the filter does
+  # restrict the data to col == "B").
   f <- phs_filter_select("x", "X", "X", c("A", "B", "C"),
-                          selected = "B", multiple = FALSE, all_option = "All")
+                          selected = "B", multiple = FALSE, all_option = NULL)
   expect_true(filter_value_equals_default(f, "B"))
   expect_false(filter_value_equals_default(f, "A"))
-  expect_false(filter_value_equals_default(f,
-    phsshiny:::PHS_FILTER_ALL_SENTINEL
-  ))
+  expect_false(filter_value_equals_default(f, "C"))
 })
 
 test_that("filter_value_equals_default: multi-select compares as sets", {
@@ -147,14 +154,10 @@ test_that("filter_value_equals_default: custom is identical-to-default", {
 
 
 # ==============================================================================
-# Predicates DIVERGE for select-with-non-sentinel-default — the bug case
+# Predicates DIVERGE for select with a non-default selected — the Clear-button bug
 # ==============================================================================
 
-test_that("predicates disagree on select with non-sentinel `selected`", {
-  # This is the entire point of the predicate split. A user declares
-  # `phs_filter_select(..., selected = "2025", all_option = "All")`.
-  # The default state IS a filter (Year = 2025) but pressing Clear can
-  # only restore "2025" so the Clear button must hide.
+test_that("predicates disagree on select with a partial `selected`", {
   f <- phs_filter_select("yr", "Year", "Year", c("2024", "2025", "2026"),
                           selected = "2025",
                           multiple = TRUE, all_option = "All")
@@ -356,4 +359,56 @@ test_that("materialise.phs_filter_select(multiple = TRUE) keeps tree+checkbox ma
   expect_match(html, 'role="tree"', fixed = TRUE)
   expect_match(html, "phs-tree-checkbox", fixed = TRUE)
   expect_no_match(html, 'role="option"', fixed = TRUE)
+})
+
+
+# ==============================================================================
+# "All" option as tree branch (sentinel removed)
+# ==============================================================================
+# Multi-select with all_option renders the "All" label as a tree branch 
+# wrapping the choices, rather than prepending a leaf.
+
+test_that("multi-select with all_option renders the All label as a tree branch", {
+  f <- phs_filter_select("region", "Region", "Region",
+                          choices = c("North", "South", "East"),
+                          multiple = TRUE, all_option = "All Regions")
+  result <- materialise(f, ns = shiny::NS("p1"))
+  html <- as.character(result$ui)
+
+  # The All label sits on a tree-branch node, not on a leaf.
+  expect_match(html, "phs-tree-branch", fixed = TRUE)
+  expect_match(html, "All Regions")
+
+  # No sentinel value, no sentinel attributes.
+  expect_no_match(html, "__phs_all__", fixed = TRUE)
+  expect_no_match(html, "data-has-all-option", fixed = TRUE)
+  expect_no_match(html, "data-all-sentinel", fixed = TRUE)
+
+  # All three real choices remain rendered (as leaves under the branch).
+  expect_match(html, "North")
+  expect_match(html, "South")
+  expect_match(html, "East")
+  # Each renders with the leaf checkbox value (not as a sentinel placeholder).
+  expect_match(html, 'value="North"', fixed = TRUE)
+  expect_match(html, 'value="South"', fixed = TRUE)
+  expect_match(html, 'value="East"',  fixed = TRUE)
+})
+
+test_that("default all_option is silently dropped on single-select", {
+  # The constructor strips all_option when multiple = FALSE so that a
+  # consumer flipping `multiple` from TRUE to FALSE doesn't see an
+  # unexpected listbox option appear with the "All" label.
+  f <- phs_filter_select("region", "Region", "Region",
+                          choices = c("North", "South"),
+                          multiple = FALSE)  # all_option = "All" by default
+  expect_null(f$all_option)
+  expect_equal(f$selected, "North")  # falls back to first choice
+})
+
+test_that("multi-select with all_option defaults selected to every choice", {
+  f <- phs_filter_select("region", "Region", "Region",
+                          choices = c("North", "South", "East"),
+                          multiple = TRUE, all_option = "All Regions")
+  expect_equal(f$selected, c("North", "South", "East"))
+  expect_true(filter_is_no_filter(f, f$selected))
 })

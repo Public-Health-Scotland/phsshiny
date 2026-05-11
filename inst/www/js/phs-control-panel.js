@@ -10,7 +10,8 @@
 //   7. Switch control: update active class and fire Shiny.setInputValue on radio change.
 //   8. Per-filter clear button: show/hide based on active state from server.
 //   9. Mobile control panel collapse: toggle inputs visibility at ≤575px.
-//  10. Tree-select all-option mutual exclusion (capture phase).
+//
+// Tree-select all-option (the "All" label is a tree-branch wrapping the choices).
 
 $(document).on('shiny:connected', function () {
 
@@ -459,40 +460,5 @@ $(document).on('shiny:connected', function () {
     }
   });
 
-
-  // ============================================================================
-  // 10. Tree-select all-option mutual exclusion (capture phase)
-  // ============================================================================
-  // Runs before phs-select-input.js notifyShiny so the corrected checkbox
-  // state is what Shiny receives.
-  // data-has-all-option marks filter selects that have a sentinel "All" value.
-  // data-all-sentinel holds the sentinel string (__phs_all__).
-  // Capture phase (addEventListener third arg = true) ensures we run before
-  // jQuery bubble-phase handlers on the container.
-
-  document.addEventListener('change', function (e) {
-    var cb = e.target;
-    if (!cb.classList || !cb.classList.contains('phs-tree-checkbox')) return;
-
-    var container = cb.closest('.phs-tree-select[data-has-all-option]');
-    if (!container) return;
-
-    var sentinel = container.getAttribute('data-all-sentinel');
-    if (!sentinel) return;
-
-    if (cb.checked && cb.value === sentinel) {
-      // "All" just checked — uncheck every other leaf checkbox
-      var leafCbs = container.querySelectorAll('.phs-tree-leaf .phs-tree-checkbox');
-      for (var i = 0; i < leafCbs.length; i++) {
-        if (leafCbs[i] !== cb) leafCbs[i].checked = false;
-      }
-    } else if (cb.checked && cb.value !== sentinel) {
-      // Non-sentinel checked — uncheck the sentinel leaf
-      var sentinelCb = container.querySelector(
-        '.phs-tree-leaf .phs-tree-checkbox[value="' + sentinel + '"]'
-      );
-      if (sentinelCb) sentinelCb.checked = false;
-    }
-  }, true);
 
 });

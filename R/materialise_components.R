@@ -924,8 +924,6 @@ materialise.phs_text <- function(x, ns = shiny::NS(NULL),
 #' @export
 materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
                                            context = list(), ...) {
-  sentinel <- PHS_FILTER_ALL_SENTINEL
-
   # Build choices as a named list for build_tree_html.
   # Named vector/list: names are display labels, values are option values.
   # Unnamed:           value == label.
@@ -935,19 +933,17 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
     stats::setNames(as.list(x$choices), x$choices)
   }
 
-  # Prepend the "All" option as the first leaf.
-  if (!is.null(x$all_option)) {
-    choices_list <- c(
-      stats::setNames(list(sentinel), x$all_option),
-      choices_list
-    )
+  # Multi-select with all_option: wrap the choices under a tree branch
+  # named after the all_option label.
+  if (!is.null(x$all_option) && isTRUE(x$multiple)) {
+    choices_list <- stats::setNames(list(choices_list), x$all_option)
   }
 
   selected_vals <- if (!is.null(x$selected)) as.character(x$selected) else character(0L)
 
   # Single-select renders the leaves as `<li role="option">` rows
-  # (mode = "single"); multi-select keeps the existing checkbox tree.
-  # The trigger button + dropdown panel + search chrome is shared so
+  # (mode = "single"); multi-select keeps the checkbox tree. The
+  # trigger button + dropdown panel + search chrome is shared so
   # padding / sizing / colours stay identical between the two modes.
   tree_mode <- if (isTRUE(x$multiple)) "multi" else "single"
   tree_html <- build_tree_html(
@@ -968,19 +964,15 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
   if (!x$multiple) {
     # data-max-select is retained so the multi-select cap-enforcement code
     # path can see this is single-select; the JS click handler for
-    # role="option" doesn't need the cap but downstream consumers (forms, 
+    # role="option" doesn't need the cap but downstream consumers (forms,
     # third-party CSS) may key off it. Default to "1" for single-select.
     container_attrs[["data-max-select"]] <- "1"
-  }
-  if (!is.null(x$all_option)) {
-    container_attrs[["data-has-all-option"]] <- "true"
-    container_attrs[["data-all-sentinel"]]   <- sentinel
   }
 
   label_id <- ns(paste0(x$id, "_label"))
   tree_role <- if (identical(tree_mode, "single")) "listbox" else "tree"
   multiselectable_attr <- if (identical(tree_mode, "single")) {
-    NULL 
+    NULL
   } else if (x$multiple) {
     "true"
   } else {
@@ -1024,18 +1016,9 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
   fkey <- make_filter_key(x$id, context)
 
   server <- function(input, output, session) {
-    # Server-side fallback: restore sentinel when all items are cleared.
-    # The JS capture handler in phs-filter-panel.js handles mutual exclusion
-    # (sentinel <-> non-sentinel) without a round-trip; this observer only
-    # catches the edge case where the user clears everything via keyboard.
-    if (!is.null(x$all_option) && x$multiple) {
-      shiny::observeEvent(input[[x$id]], {
-        val <- input[[x$id]]
-        if (is.null(val) || length(val) == 0L) {
-          session$sendInputMessage(x$id, list(value = list(sentinel)))
-        }
-      }, ignoreNULL = FALSE)
-    }
+    # The "no filter" is filter_is_no_filter() which returns TRUE for
+    # a NULL / empty value, so the spec correctly resolves to NULL even
+    # when no leaves are checked.
 
     session$userData[[fkey]] <- shiny::reactive({
       build_filter_spec(x, input[[x$id]])

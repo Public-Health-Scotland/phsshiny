@@ -307,13 +307,14 @@ test_that("phs_input_select: tree mode uses aria-labelledby on trigger", {
   expect_match(html, "aria-labelledby=\"cat-label\"")
 })
 
-test_that("phs_input_select: tree mode with all_option prepends sentinel leaf", {
+test_that("phs_input_select: tree mode with all_option wraps choices under a branch", {
   tree <- list(Group = list("A", "B"))
   x <- phs_input_select("Choose", choices = tree,
                         multiple = TRUE, all_option = "All items")
   html <- as.character(materialise(x, ns = shiny::NS(NULL))$ui)
   expect_match(html, "All items")
-  expect_match(html, "data-has-all-option=\"true\"")
+  expect_no_match(html, "data-has-all-option", fixed = TRUE)
+  expect_no_match(html, "__phs_all__", fixed = TRUE)
 })
 
 test_that("phs_input_select: grouped mode with all_option injects sentinel", {

@@ -314,11 +314,12 @@ phs_input_checkbox_group <- function(label, id = NULL, choices = NULL,
 #' @param multiple Logical. Allow multiple selection. Default: \code{FALSE}.
 #' @param placeholder Character or \code{NULL}. Placeholder shown when nothing
 #'   is selected.
-#' @param all_option Character or \code{NULL}. Label for a synthetic
-#'   "select all" sentinel shown at the top of the dropdown (multi only).
-#'   When selected, consumers interpret it as "no filter applied". Silently
-#'   ignored on single-select; the constructor still accepts the argument so
-#'   that filter subclasses can pass it through.
+#' @param all_option Character or \code{NULL}. Multi-select only. Label
+#'   for an "All" tree branch wrapping the choices: native parent <->
+#'   children checkbox propagation handles the "branch checked = all
+#'   leaves checked = no filter" interaction. Silently ignored on
+#'   single-select; the constructor still accepts the argument so that
+#'   filter subclasses can pass it through unchanged.
 #' @param search Logical. Show a search box inside the tree-select dropdown.
 #'   Ignored for flat and grouped modes (selectize has its own built-in search).
 #'   Default: \code{TRUE}.

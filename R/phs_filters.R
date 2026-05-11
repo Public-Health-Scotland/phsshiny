@@ -40,18 +40,25 @@ NULL
 # phs_filter_select
 # ==============================================================================
 
-# Internal sentinel value used as the stored value for all_option choices.
-# This must not clash with real data values.
-PHS_FILTER_ALL_SENTINEL <- "__phs_all__"
-
 #' Select Filter
 #'
 #' @description
-#' Creates a select/dropdown filter that matches values in a data column.
-#' Supports single or multiple selection. When \code{all_option} is provided
-#' it appears as the first item in the dropdown: selecting it clears any
-#' other selection (no filter applied), and selecting any other item
-#' automatically deselects the \code{all_option}.
+#' Creates a select / dropdown filter that matches values in a data column.
+#' Supports single or multiple selection.
+#'
+#' For multi-select with \code{all_option}, the "All" label is rendered as a
+#' \strong{tree branch} wrapping the choices as children. Native tree-checkbox
+#' semantics handle the parent <-> descendants linking - clicking the "All"
+#' branch checks every leaf, unchecking any leaf flips the branch to an
+#' indeterminate state. When every leaf is checked, the filter applies no
+#' restriction.
+#'
+#' For single-select, \code{all_option} is silently ignored - a single-select
+#' filter is exclusionary by definition (the user must pick exactly one
+#' value), so a generic "show everything" option doesn't fit. Use
+#' \code{multiple = TRUE} if you need an "all" affordance, or
+#' \code{\link{phs_switch}()} when the need is to toggle options (an 
+#' aggregation / faceting concern, not a filter concern).
 #'
 #' @param id Character. Filter input ID (unique within page). Used in URL
 #'   query parameters and for opting in/out of filters.
@@ -67,15 +74,19 @@ PHS_FILTER_ALL_SENTINEL <- "__phs_all__"
 #' @param data Data frame or \code{NULL}. When \code{choices} is \code{NULL},
 #'   unique sorted values from \code{data[[column]]} are used as choices.
 #'   Ignored when \code{choices} is provided.
-#' @param selected Character or \code{NULL}. Default selection(s). When
-#'   \code{NULL} and \code{all_option} is provided, the \code{all_option} is
-#'   selected by default (no filter applied). When \code{NULL} and there is no
-#'   \code{all_option}, defaults to all choices for multiple-select or the
-#'   first choice for single-select.
+#' @param selected Character or \code{NULL}. Default selection(s).
+#'   When \code{NULL}:
+#'   \itemize{
+#'     \item Multi-select: defaults to all choices (no rows excluded).
+#'     \item Single-select: defaults to the first choice.
+#'   }
+#'   Supplying an explicit \code{selected} sets the documented default for
+#'   the per-filter Clear button - pressing Clear restores this value.
 #' @param multiple Logical. Allow multiple selections? Default: \code{FALSE}.
-#' @param all_option Character or \code{NULL}. Label for an "All" item added
-#'   at the top of the choices list. Selecting it means no filter is applied.
-#'   Mutually exclusive with all other options. Default: \code{"All"}.
+#' @param all_option Character or \code{NULL}. Multi-select only. Label for
+#'   an "All" branch wrapping the choices: selecting it checks every leaf
+#'   (which equals "no filter applied"). Silently ignored for single-select.
+#'   Default: \code{"All"}.
 #' @param optional Logical. Whether the filter is hidden until the user adds
 #'   it via the panel's "Edit filters" affordance. Default: \code{FALSE}
 #'   (always visible).
@@ -92,22 +103,25 @@ PHS_FILTER_ALL_SENTINEL <- "__phs_all__"
 #'   data = hospital_data  # choices derived from unique(hospital_data$Board)
 #' )
 #'
-#' # Explicit choices with "All" option (default)
+#' # Multi-select with "All" branch (the default for multiple = TRUE).
+#' # Selecting "All boards" checks every child; unchecking any leaf marks
+#' # the branch indeterminate. With every leaf checked, no rows are excluded.
 #' phs_filter_select(
 #'   id = "board",
 #'   column = "Board",
 #'   label = "NHS Board",
-#'   choices = c("NHS Lothian", "NHS GGC", "NHS Tayside"),
-#'   all_option = "All Boards"
+#'   choices = c("NHS Ayrshire and Arran", "NHS Borders", "NHS Shetland"),
+#'   multiple = TRUE,
+#'   all_option = "All boards"
 #' )
 #'
-#' # Multi-select: all_option clears others; selecting others clears all_option
+#' # Single-select: pick exactly one value. all_option is ignored here
 #' phs_filter_select(
-#'   id = "specialty",
-#'   column = "Specialty",
-#'   label = "Specialties",
-#'   choices = c("Cardiology", "Oncology", "Orthopaedics"),
-#'   multiple = TRUE
+#'   id = "metric",
+#'   column = "Metric",
+#'   label = "Metric",
+#'   choices = c("Admissions", "Bed days", "Length of stay"),
+#'   selected = "Admissions"
 #' )
 #'
 #' # Named choices (display label vs stored value)
@@ -119,7 +133,8 @@ PHS_FILTER_ALL_SENTINEL <- "__phs_all__"
 #' )
 #' }
 #'
-#' @seealso \code{\link{phs_control_panel}()}, \code{\link{phs_page}()}
+#' @seealso \code{\link{phs_control_panel}()}, \code{\link{phs_page}()},
+#'   \code{\link{phs_switch}()} for view-mode toggles (aggregation / facet).
 #'
 #' @export
 phs_filter_select <- function(id, column, label,
@@ -136,6 +151,13 @@ phs_filter_select <- function(id, column, label,
 
   if (!is.null(all_option)) {
     validate_string(all_option, "all_option")
+  }
+
+  # all_option is multi-select-only. Silently dropping (rather than erroring) 
+  # keeps the default `all_option = "All"` from being intrusive when the 
+  # user flips `multiple` from TRUE to FALSE.
+  if (!isTRUE(multiple) && !is.null(all_option)) {
+    all_option <- NULL
   }
 
   # Auto-derive choices from data if not supplied
@@ -162,16 +184,15 @@ phs_filter_select <- function(id, column, label,
   # Get raw choice values (strip names)
   choice_values <- if (is.null(names(choices))) choices else unname(choices)
 
-  # Determine default selected value
+  # Determine default selected value.
+  #
+  # Multi-select default = every choice selected. With the "All" branch
+  # rendering, that's also the no-filter state.
+  #
+  # Single-select default = first choice. Single-select cannot be empty
+  # at the input level, and there is no "all" affordance.
   if (is.null(selected)) {
-    if (!is.null(all_option)) {
-      # all_option selected by default = no filtering
-      selected <- PHS_FILTER_ALL_SENTINEL
-    } else if (multiple) {
-      selected <- choice_values
-    } else {
-      selected <- choice_values[[1L]]
-    }
+    selected <- if (multiple) choice_values else choice_values[[1L]]
   }
 
   structure(

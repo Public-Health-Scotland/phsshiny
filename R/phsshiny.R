@@ -32,4 +32,9 @@ NULL
   if (is.null(getOption("bslib.color_contrast_warnings"))) {
     options(bslib.color_contrast_warnings = FALSE)
   }
+
+  # Register state-file schemas
+  register_builtin_state_schemas()
+
+  invisible()
 }

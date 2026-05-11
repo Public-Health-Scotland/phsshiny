@@ -74,6 +74,28 @@ build_app_core <- function(title, subtitle = NULL,
     NULL
   }
 
+  # Read state files at build time. Both calls are tolerant of missing
+  # files (return empty list); only malformed YAML or schema mismatches
+  # are flagged. The reads happen once here and the results flow through
+  # `base_context` into every page / component materialise.
+  app_release_history  <- phs_read_app_history()
+  data_release_history <- phs_read_data_history()
+  current_data_release <- resolve_current_data_release(data_release_history)
+
+  # Soft warning: a publication subtype implies data governance, but the
+  # data-history file was missing.
+  if (!is.null(metadata$publication_subtype) &&
+      length(data_release_history) == 0L &&
+      is.null(getOption("phsshiny.suppress_state_file_warnings"))) {
+    warning(
+      "Publication subtype is set but `meta/phs-data-history.yml` was not found. ",
+      "The header meta-strip will fall back to `metadata$publication_date`. ",
+      "Suppress this warning by adding the file (see `phs_create_data_release`) ",
+      "or setting `options(phsshiny.suppress_state_file_warnings = TRUE)`.",
+      call. = FALSE
+    )
+  }
+
   base_context <- list(
     config              = config,
     has_about_data_page = has_about_data_page,
@@ -83,7 +105,10 @@ build_app_core <- function(title, subtitle = NULL,
     app_meta            = metadata,
     app_type            = app_type,
     publication_subtype = metadata$publication_subtype,
-    home_page_id        = home_page_id
+    home_page_id        = home_page_id,
+    app_release_history  = app_release_history,
+    data_release_history = data_release_history,
+    current_data_release = current_data_release
   )
 
   page_results <- lapply(seq_along(content_pages), function(i) {

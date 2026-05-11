@@ -9,11 +9,36 @@
 #'
 #' @section Filter Types:
 #' \itemize{
-#'   \item \strong{phs_filter_select} -- Dropdown selection (single or multiple)
-#'   \item \strong{phs_filter_range} -- Numeric range (min/max number inputs)
-#'   \item \strong{phs_filter_date_range} -- Date range picker
-#'   \item \strong{phs_filter_custom} -- Custom filter with user-defined logic
+#'   \item \strong{phs_filter_select} -- Dropdown selection. Single-select
+#'     renders as a flat clickable listbox; multi-select renders as a
+#'     checkbox tree (with an optional "All" branch wrapping the choices).
+#'   \item \strong{phs_filter_range} -- Numeric range (min/max number inputs).
+#'     Inactive when the range spans the full declared min/max.
+#'   \item \strong{phs_filter_date_range} -- Date range picker. Inactive when
+#'     the dates span the full declared start/end.
+#'   \item \strong{phs_filter_custom} -- Custom filter with user-defined UI
+#'     and \code{filter_func}; an optional \code{reset_func} owns the
+#'     reset behaviour for non-trivial input types.
 #' }
+#'
+#' @section Default values and Clear / Reset semantics:
+#' Every descriptor has a \emph{documented default} that the per-filter Clear
+#' button restores to: \code{selected} for select, \code{value} for range
+#' / date_range, \code{default_value} for custom. Two distinct ideas behind
+#' the filter UI:
+#'
+#' \itemize{
+#'   \item \emph{No filter applied} -- the value doesn't restrict any rows.
+#'     For multi-select this is "every choice selected"; for range / date
+#'     range it's "value spans the full declared bounds"; for custom it's
+#'     \code{identical(value, default_value)}.
+#'   \item \emph{Value equals default} -- the input matches the documented
+#'     default and Clear has nothing to revert to. Drives Clear / Reset
+#'     button visibility on a per-filter basis.
+#' }
+#'
+#' These can disagree: \code{phs_filter_select(..., selected = "2024")}
+#' represents a filter (not no-filter) but Clear can only restore "2024".
 #'
 #' @section Automatic Binding:
 #' When filters are defined in a \code{phs_control_panel}, they automatically apply
@@ -30,6 +55,15 @@
 #' phs_table(data, filters = c("board", "year"))  # Apply specific filters
 #' phs_table(data, filters = NULL)  # Disable all filters
 #' }
+#'
+#' @section Filter Captions:
+#' Every data component shows a "Filtered by: ..." caption listing the
+#' active filters at all times (governance / transparency). Captions cover
+#' \strong{global, page-scoped, and component-scoped} filters - a chart with
+#' its own \code{controls = phs_control_panel(...)} discloses every filter
+#' that touched its data. Filter ids are deduplicated across scopes (most-
+#' local wins) so a like-named filter never appears twice in the same
+#' caption.
 #'
 #' @name filters
 #' @keywords internal

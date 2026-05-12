@@ -1,38 +1,19 @@
-// PHS Base Styling
+// PHS base styling
 //
-// Application layer: Bootstrap variable overrides and Shiny-specific styles.
-// Uses design tokens from phs-brand.scss to completely override Bootstrap's
-//    default styling.
-//
-// Structure:
-// 1. Bootstrap variable overrides - applied before Bootstrap compilation
-//    Maps PHS brand tokens to Bootstrap variables to ensure consistent theming
-// 2. Application-specific styles - Shiny layout and behaviour
-// 3. Accessibility foundation - WCAG compliance (skip links, focus, contrast,
-//    reduced motion)
-// 4. Layout helpers - sticky footer, container overrides
-//
-// Purpose:
-// - Translate PHS brand tokens into Bootstrap's variable system
-// - Override Bootstrap defaults with PHS branding
-// - Add application-specific styles and accessibility features
-//
-// Note: Design tokens from phs-brand.scss are available as Sass variables
-// Note: Theme-specific CSS properties are defined in phs-theme-modes.scss
+// Bootstrap variable overrides, Shiny layout shims, accessibility
+// foundation (skip links, focus rings, reduced motion). The brand
+// tokens from `phs-brand.scss` are available as Sass variables here.
 
 // ============================================================================
-// BOOTSTRAP CONFIGURATION
+// Bootstrap configuration
 // ============================================================================
-// Enable Bootstrap's CSS custom properties for theme switching
+
 $enable-cssvars: true !default;
 $enable-dark-mode: true !default;
 
-// ============================================================================
-// BOOTSTRAP VARIABLE OVERRIDES
-// ============================================================================
-// These variables override Bootstrap's defaults before Bootstrap is compiled
-
-// Colour system - map PHS brand colours to Bootstrap semantic colours
+// Map PHS brand colours onto Bootstrap's semantic colour variables.
+// Applied before Bootstrap compilation so utility classes inherit
+// the PHS palette automatically.
 $primary: $phs-purple !default;
 $secondary: $phs-magenta !default;
 $success: $phs-green !default;
@@ -289,7 +270,7 @@ $accordion-button-active-bg: $surface-color !default;
 $accordion-button-active-color: $primary !default;
 
 // ============================================================================
-// CUSTOM PHS VARIABLES
+// Custom PHS variables
 // ============================================================================
 // These are application-specific variables used by phs-theme-modes.scss
 // to create CSS custom properties. Not Bootstrap variables.
@@ -297,7 +278,7 @@ $accordion-button-active-color: $primary !default;
 $card-radius: 2px;
 
 // ============================================================================
-// APPLICATION-SPECIFIC STYLES
+// Application-specific
 // ============================================================================
 
 body {
@@ -306,7 +287,7 @@ body {
 }
 
 // ============================================================================
-// ACCESSIBILITY - Targetted changes
+// Accessibility
 // ============================================================================
 
 // Skip to main content link (WCAG 2.4.1 - bypass blocks)
@@ -424,7 +405,7 @@ body {
 }
 
 // ===========================================================================
-// ADDITIONAL STYLES - Additional branded elements
+// Additional styles
 // ===========================================================================
 
 $navbar-height: 160px;

@@ -32,7 +32,7 @@ data sources, update schedules, and table-level metadata. When
 sourced from \code{meta/phs-data-history.yml} is appended.
 
 A non-empty data-release history is enough to produce the page on its
-own — apps that only commit \code{phs-data-history.yml} but no
+own - apps that only commit \code{phs-data-history.yml} but no
 \code{metadata$data_sources} / \code{data_updated} fields still get
 an about-data page populated from the file.
 }

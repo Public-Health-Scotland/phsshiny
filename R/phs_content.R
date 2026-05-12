@@ -259,7 +259,7 @@ phs_topic <- function(title, ..., icon = NULL, id = NULL) {
 #' @param icon Character. Bootstrap icon name. Default: \code{"house"}.
 #' @param controls Either a \code{\link{phs_control_panel}()} descriptor,
 #'   \code{NULL}, or \code{FALSE}. The home page defaults to \code{FALSE}
-#'   (no control panel) — landing pages typically present static narrative
+#'   (no control panel) - landing pages typically present static narrative
 #'   plus headline KPIs that don't take filters. Pass an explicit
 #'   \code{phs_control_panel(...)} when the home page hosts data
 #'   components that should respond to filters, or \code{NULL} to opt
@@ -1145,7 +1145,7 @@ phs_custom <- function(ui, server = NULL) {
 #'   Alternatively, pass a list via the \code{filters} named argument.
 #' @param items \code{NULL} (default) or a \code{list()} of filter/switch
 #'   descriptors. Cannot be combined with \code{...} items.
-#' @param mode Character. \code{"instant"} (default — values apply as the user
+#' @param mode Character. \code{"instant"} (default - values apply as the user
 #'   changes them) or \code{"batch"} (changes are staged; an Apply button
 #'   appears when there are pending changes). Use \code{"batch"} for expensive
 #'   computations or remote data sources.

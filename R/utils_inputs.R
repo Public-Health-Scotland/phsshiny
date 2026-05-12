@@ -148,7 +148,7 @@ wrap_conditional_visibility <- function(ui, descriptor, ns) {
 #' \code{<div class="shiny-date-input">...}) the attribute is applied to
 #' the inner control element. Otherwise it's applied to the tag itself.
 #'
-#' This is conservative on purpose — we never blindly mutate every
+#' This is conservative on purpose - we never blindly mutate every
 #' descendant. If an input cannot be described via the top-level attribute,
 #' the wrapper still links label/help/error via ids, which is sufficient
 #' for assistive tech in practice.
@@ -232,14 +232,14 @@ resolve_choices <- function(choices) {
 #' The unified select primitive supports three rendering modes, selected
 #' implicitly from the shape of \code{choices}:
 #' \itemize{
-#'   \item \strong{flat} — atomic vector (e.g. \code{c("A", "B")}) or named
+#'   \item \strong{flat} - atomic vector (e.g. \code{c("A", "B")}) or named
 #'         atomic vector (\code{c(A = "a", B = "b")}). Rendered as a single
 #'         flat selectize dropdown.
-#'   \item \strong{grouped} — named list whose elements are atomic vectors
+#'   \item \strong{grouped} - named list whose elements are atomic vectors
 #'         (e.g. \code{list(East = c("Fife", "Lothian"),
 #'         South = c("Ayrshire", "Borders"))}). Rendered as a selectize dropdown with
 #'         \code{<optgroup>} children.
-#'   \item \strong{tree} — nested list with at least one list-valued element
+#'   \item \strong{tree} - nested list with at least one list-valued element
 #'         (e.g. \code{list(East = c("Fife", "Lothian"))}). Rendered
 #'         as the \code{.phs-tree-select} custom component.
 #' }
@@ -487,7 +487,7 @@ build_tree_select_inner <- function(x, ns, label_id) {
   # checklist is already scannable. The threshold (5 leaves) keeps the
   # affordance for genuinely long lists (health boards, specialties)
   # without cluttering small selects (e.g. a 4-item Product Type).
-  # An analyst passing `search = FALSE` always wins (forced-hide); the
+  # An app producer passing `search = FALSE` always wins (forced-hide); the
   # default `search = TRUE` becomes "show iff list is long enough".
   show_search <- isTRUE(x$search) && count_tree_leaves(choices) > 5L
 

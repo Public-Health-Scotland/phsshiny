@@ -20,10 +20,10 @@ Checks all page IDs in the materialised page results for two problems
 that would break URL-based routing:
 
 \enumerate{
-  \item **Duplicate IDs** — two pages share the same ID and therefore the
+  \item **Duplicate IDs** - two pages share the same ID and therefore the
     same URL. Only the first page in the list will be reachable via direct
     link or the browser Back button.
-  \item **Reserved ID conflicts** — a user-defined page uses an ID that is
+  \item **Reserved ID conflicts** - a user-defined page uses an ID that is
     reserved for an auto-generated compliance or system page (e.g.
     \code{"about-data"}, \code{"accessibility"}, \code{"privacy"}). The
     compliance page will silently shadow the user page or vice-versa.

@@ -1,25 +1,13 @@
-// PHS Theme Modes
+// PHS theme modes
 //
-// Light and dark mode support via CSS custom properties.
-// Converts Sass design tokens from phs-brand.scss into runtime CSS custom
-//    properties.
-//
-// Structure:
-// - :root - light mode CSS custom properties (default)
-// - @mixin phs-dark-mode-colors - dark mode color overrides
-// - [data-bs-theme="dark"] - dark mode application
-// - @media (prefers-color-scheme: dark) - system preference support
-//
-// JavaScript (phs-theme-mode.js) manages:
-// - Light/Dark/Auto mode selection
-// - data-bs-theme attribute updates
-// - localStorage persistence
-//
-// Note: Only two visual modes exist (light/dark).
-//       Auto mode detects system preference and applies light or dark.
+// Promotes Sass design tokens from `phs-brand.scss` into runtime CSS
+// custom properties so theme mode (light / dark / auto) can switch
+// without recompilation. Mode selection and `localStorage` persistence
+// are handled in `phs-theme-mode.js`. Auto mode resolves to light or
+// dark via `prefers-color-scheme`.
 
 // ============================================================================
-// LIGHT MODE (Default) - CSS custom properties
+// Light mode (default)
 // ============================================================================
 
 :root {
@@ -46,7 +34,7 @@
   --phs-color-danger-fg: #{$phs-aaa-rust};
   --phs-color-link-aaa: #{$phs-aaa-blue};
 
-  // Spark canvas + ink (off-white app surface; deepest text / footer ground)
+  // Canvas + ink (off-white app surface; deepest text / footer ground)
   --phs-color-canvas: #{$phs-canvas};
   --phs-color-ink: #{$phs-ink};
 
@@ -179,7 +167,7 @@
   --phs-close-btn-filter: none;
 
   // ============================================================================
-  // BOOTSTRAP CSS CUSTOM PROPERTY OVERRIDES
+  // Bootstrap CSS custom property overrides
   // ============================================================================
   // Map Bootstrap's native CSS custom properties to PHS design tokens
   // This makes Bootstrap components automatically use PHS colours
@@ -268,7 +256,7 @@
 }
 
 // ============================================================================
-// DARK MODE - Mixin definition
+// Dark mode mixin
 // ============================================================================
 
 @mixin phs-dark-mode-colors {
@@ -389,9 +377,9 @@
   --phs-close-btn-filter: invert(1) grayscale(100%) brightness(200%);
 
   // ============================================================================
-  // BOOTSTRAP CSS CUSTOM PROPERTY OVERRIDES (DARK MODE)
+  // Bootstrap custom-property overrides (dark mode)
   // ============================================================================
-  // Map Bootstrap's native CSS custom properties to PHS design tokens for dark mode
+  // Map Bootstrap's native CSS custom properties onto PHS dark-mode tokens.
 
   // Bootstrap semantic colors (lighter for dark mode)
   --bs-primary: #{$phs-purple-50};
@@ -467,7 +455,7 @@
 }
 
 // ============================================================================
-// DARK MODE - Single styling path
+// Dark mode — single styling path
 // ============================================================================
 // Only two modes with styling: light (:root) and dark ([data-bs-theme="dark"]).
 // Auto mode is handled in JS: it detects prefers-color-scheme and sets

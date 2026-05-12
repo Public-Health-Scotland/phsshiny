@@ -7,7 +7,7 @@
 #' header below the navbar.
 #'
 #' This is an internal component used by app template builders, not called
-#'   by developers of apps directly.
+#'   by app producers directly.
 #'
 #' @param theme_mode Logical. Whether the app includes theme mode switching.
 #'   Default: \code{TRUE}.

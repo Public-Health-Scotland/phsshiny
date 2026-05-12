@@ -41,7 +41,7 @@ For tests and unusual environments two escape hatches exist:
 
 \section{Architecture}{
 
-Every state file is described by a \emph{schema} — a small object
+Every state file is described by a \emph{schema} - a small object
 that knows the file's filename, the YAML key under which entries
 live ("collection key"), the field that uniquely identifies an
 entry ("entry key"), and the required / optional fields per entry.
@@ -60,8 +60,8 @@ cleanly onto deployment-pipeline scripts. The namespace includes:
 
 \itemize{
   \item \code{phs_create_<thing>_release(...)}
-  \item \code{phs_read_<thing>_history(path = NULL)} — list (newest first)
-  \item \code{phs_read_<thing>_release(key, path = NULL)} — single entry by key
+  \item \code{phs_read_<thing>_history(path = NULL)} - list (newest first)
+  \item \code{phs_read_<thing>_release(key, path = NULL)} - single entry by key
 }
 }
 

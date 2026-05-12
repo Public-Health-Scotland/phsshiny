@@ -35,7 +35,7 @@
 #' }
 #'
 #' @section Architecture:
-#' Every state file is described by a \emph{schema} — a small object
+#' Every state file is described by a \emph{schema} - a small object
 #' that knows the file's filename, the YAML key under which entries
 #' live ("collection key"), the field that uniquely identifies an
 #' entry ("entry key"), and the required / optional fields per entry.
@@ -52,8 +52,8 @@
 #'
 #' \itemize{
 #'   \item \code{phs_create_<thing>_release(...)}
-#'   \item \code{phs_read_<thing>_history(path = NULL)} — list (newest first)
-#'   \item \code{phs_read_<thing>_release(key, path = NULL)} — single entry by key
+#'   \item \code{phs_read_<thing>_history(path = NULL)} - list (newest first)
+#'   \item \code{phs_read_<thing>_release(key, path = NULL)} - single entry by key
 #' }
 #'
 #' @name publication-state
@@ -130,7 +130,7 @@ new_state_schema <- function(name,
 #' Register / look up / clear a state-file schema
 #'
 #' @description
-#' \code{register_state_schema()} is idempotent — re-registering an
+#' \code{register_state_schema()} is idempotent - re-registering an
 #' existing name overwrites it. Tests use \code{unregister_state_schema()}
 #' to clean up after themselves; production code never calls it.
 #'
@@ -179,7 +179,7 @@ unregister_state_schema <- function(name) {
 #      (find_state_file, read_state_file, write_state_entry). The
 #      public CRUD functions also accept `path` so tests don't need
 #      to set the option globally.
-#   2. getOption("phsshiny.<schema_name>_file") — typically used by
+#   2. getOption("phsshiny.<schema_name>_file") - typically used by
 #      tests to redirect a single file without touching the working
 #      directory.
 #
@@ -265,7 +265,7 @@ parse_state_yaml <- function(text) {
 #' }
 #'
 #' Returns the validated, normalised list of entries (collection
-#' contents only — top-level wrapping is stripped). Each entry is a
+#' contents only - top-level wrapping is stripped). Each entry is a
 #' plain named list with required fields populated and optional fields
 #' carried through.
 #'
@@ -468,7 +468,7 @@ write_state_entry <- function(schema, entry, path = NULL) {
 
   # Atomic write: serialise to a tempfile in the same directory as the
   # target, then rename. If the rename fails the partial file is the
-  # tempfile — the next read still returns the prior contents.
+  # tempfile - the next read still returns the prior contents.
   tmp <- tempfile(tmpdir = dirname(out_path), fileext = ".yml.tmp")
   on.exit(unlink(tmp), add = TRUE)
   yaml::write_yaml(payload, tmp, indent = 2)

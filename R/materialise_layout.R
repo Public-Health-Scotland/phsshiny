@@ -971,7 +971,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
             f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
             !isTRUE(added_rv[[f$id]])) next
         val  <- read_filter_input(input, f)
-        # Surface the failure via warning() so developers see it during testing
+        # Surface the failure via warning() so app producers see it during testing
         # rather than silently announcing "No filters active".
         spec <- tryCatch(
           build_filter_spec(f, val),

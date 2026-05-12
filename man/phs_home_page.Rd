@@ -17,7 +17,7 @@ phs_home_page(..., title = "Home", icon = "house", controls = FALSE)
 
 \item{controls}{Either a \code{\link{phs_control_panel}()} descriptor,
 \code{NULL}, or \code{FALSE}. The home page defaults to \code{FALSE}
-(no control panel) — landing pages typically present static narrative
+(no control panel) - landing pages typically present static narrative
 plus headline KPIs that don't take filters. Pass an explicit
 \code{phs_control_panel(...)} when the home page hosts data
 components that should respond to filters, or \code{NULL} to opt

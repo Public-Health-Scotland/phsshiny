@@ -25,7 +25,7 @@ adds it via the "+ Add filter" menu. Default: \code{FALSE}.}
 A \code{phs_switch} descriptor object.
 }
 \description{
-Creates a segmented switch control for toggling between named options —
+Creates a segmented switch control for toggling between named options -
 for example switching between "Counts" and "Rates" metrics. Unlike
 filters, a switch does not remove rows from data; it signals a change in
 \emph{how} data is displayed.

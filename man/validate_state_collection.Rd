@@ -23,7 +23,7 @@ Hard-fails on:
 }
 
 Returns the validated, normalised list of entries (collection
-contents only — top-level wrapping is stripped). Each entry is a
+contents only - top-level wrapping is stripped). Each entry is a
 plain named list with required fields populated and optional fields
 carried through.
 }

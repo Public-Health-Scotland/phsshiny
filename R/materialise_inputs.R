@@ -5,7 +5,7 @@
 #' tags. Each method returns a \code{list(ui, server)} pair, matching the
 #' contract of every other \code{materialise()} method in phsshiny.
 #'
-#' Core inputs do not produce server-side observers themselves — they are
+#' Core inputs do not produce server-side observers themselves - they are
 #' passive controls with no validation, conditional visibility, or
 #' cross-field logic. The \code{server} slot is therefore \code{NULL} for
 #' every core input. Consumers (forms, filters) attach their own observers
@@ -145,7 +145,7 @@ materialise.phs_input_checkbox_group <- function(x, ns = shiny::NS(NULL),
   resolved <- resolve_choices(x$choices)
   choices_named <- stats::setNames(resolved$values, resolved$labels)
 
-  # Default to "all selected" if caller didn't specify — matches the
+  # Default to "all selected" if caller didn't specify - matches the
   # filter-system default-state semantics.
   selected <- x$selected
   if (is.null(selected)) selected <- resolved$values
@@ -207,8 +207,8 @@ materialise.phs_input_select <- function(x, ns = shiny::NS(NULL),
 materialise_select_tree <- function(x, ns) {
   label_id <- paste0(ns(x$id), "-label")
 
-  # When max_select is set on a multi-select and the analyst supplied no help
-  # text, surface progress as "N / M selected".
+  # When max_select is set on a multi-select and the app producer supplied no 
+  # help text, surface progress as "N / M selected".
   if (isTRUE(x$multiple) && !is.null(x$max_select) &&
       (is.null(x$help_text) || !nzchar(x$help_text))) {
     x$help_text <- sprintf("0 / %d selected", x$max_select)

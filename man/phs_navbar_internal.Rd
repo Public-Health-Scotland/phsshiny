@@ -31,6 +31,6 @@ variant). Application title and subtitle are displayed in the publication
 header below the navbar.
 
 This is an internal component used by app template builders, not called
-  by developers of apps directly.
+  by app producers directly.
 }
 \keyword{internal}

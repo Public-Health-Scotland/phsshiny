@@ -115,7 +115,7 @@ history_entries_to_df <- function(entries, columns) {
       # DT renders NA as the literal string "NA" by default which looks
       # unprofessional in the about pages. Empty string is the standard
       # CSV / display convention for "this field doesn't apply" and
-      # round-trips through download → re-parse to NA via read.csv's
+      # round-trips through download -> re-parse to NA via read.csv's
       # default na.strings = "NA" (so consumers re-parsing the CSV
       # don't accidentally read "" as a literal value).
       if (is.null(val) || length(val) == 0L) return("")
@@ -268,7 +268,7 @@ about_app_page <- function(config = NULL, metadata = list(),
 #' sourced from \code{meta/phs-data-history.yml} is appended.
 #'
 #' A non-empty data-release history is enough to produce the page on its
-#' own — apps that only commit \code{phs-data-history.yml} but no
+#' own - apps that only commit \code{phs-data-history.yml} but no
 #' \code{metadata$data_sources} / \code{data_updated} fields still get
 #' an about-data page populated from the file.
 #'

@@ -3,7 +3,7 @@
 #' @description
 #' Generates unique, deterministic HTML IDs for content elements based on
 #' their position in the page hierarchy. This ensures stable IDs without
-#' requiring analysts to provide them manually.
+#' requiring app producers to provide them manually.
 #'
 #' @param page_index Integer. 1-based position of the page in the app.
 #' @param section_index Integer or \code{NULL}. 1-based position of the
@@ -76,10 +76,10 @@ generate_form_id <- function(label) {
 #' that would break URL-based routing:
 #'
 #' \enumerate{
-#'   \item **Duplicate IDs** — two pages share the same ID and therefore the
+#'   \item **Duplicate IDs** - two pages share the same ID and therefore the
 #'     same URL. Only the first page in the list will be reachable via direct
 #'     link or the browser Back button.
-#'   \item **Reserved ID conflicts** — a user-defined page uses an ID that is
+#'   \item **Reserved ID conflicts** - a user-defined page uses an ID that is
 #'     reserved for an auto-generated compliance or system page (e.g.
 #'     \code{"about-data"}, \code{"accessibility"}, \code{"privacy"}). The
 #'     compliance page will silently shadow the user page or vice-versa.
@@ -129,7 +129,7 @@ validate_page_ids <- function(page_results) {
   }
 
   # ── Reserved ID check ──────────────────────────────────────────────────────
-  # PAGE_ID_HOME ("home") is intentionally used by phs_home_page() — exclude it.
+  # PAGE_ID_HOME ("home") is intentionally used by phs_home_page() - exclude it.
   # All other route constants are auto-generated system pages that would
   # conflict with any user page sharing the same ID.
   reserved_ids <- c(
@@ -138,7 +138,7 @@ validate_page_ids <- function(page_results) {
     PAGE_ID_TERMS, PAGE_ID_CONTACT
   )
 
-  # Only check non-home IDs — home is always the home page.
+  # Only check non-home IDs - home is always the home page.
   user_ids <- all_ids[all_ids != PAGE_ID_HOME]
   conflicts <- intersect(user_ids, reserved_ids)
   if (length(conflicts) > 0) {

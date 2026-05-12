@@ -133,15 +133,14 @@
   // =========================================================================
 
   /**
-   * Update the URL hash for page navigation.
-   * Home tab uses /# (no path segment); other pages use #/page-id.
+   * Update the URL hash for page navigation. Home uses `/#`, other pages
+   * use `#/page-id`.
    *
-   * On initial load the URL is a clean pathname with no hash. Normalising
-   * "/" → "/#" is a URL state correction, not real navigation. We use
-   * replaceState in that case so no ghost entry is added to browser history
-   * (otherwise the user would need two Back presses to leave the app).
-   * For all subsequent navigations — including returning to home from another
-   * page — we use pushState so the Back button works as expected.
+   * Initial load lands on a clean pathname with no hash. Normalising
+   * `/` → `/#` is a state correction, not real navigation, so it uses
+   * replaceState — pushState here would add a ghost entry and force the
+   * user to press Back twice to leave the app. All later navigations
+   * use pushState so Back works as expected.
    */
   function setHashForPage(pageId) {
     if (!pageId || suppressHashUpdate) return;
@@ -214,9 +213,10 @@
     }, { priority: "event" });
 
     if (parsed.section) {
-      // Defer scroll so the target page's <section id="..."> is in
-      // the DOM. 300ms is a balance between "feels instant" and 
-      // "the page actually rendered" - further testing to be completed.
+      // Defer the scroll so the target page's <section id="..."> has
+      // entered the DOM after the tab switch. 300ms balances "feels
+      // instant" against "page has rendered" — a skeleton-frame pattern
+      // is the planned replacement once charts/tables support it.
       window.setTimeout(function () {
         scrollToSection(parsed.section);
       }, 300);

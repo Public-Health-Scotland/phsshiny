@@ -73,6 +73,13 @@ NULL
 #'   \code{phs_control_panel()}. Pass \code{FALSE} to suppress the panel on
 #'   this page even when global filters exist; a warning is emitted if data
 #'   components would still be affected by those hidden filters.
+#' @param toc Logical. When \code{TRUE}, renders a sticky table-of-contents
+#'   sidebar on the right listing every top-level \code{\link{phs_section}}
+#'   with a non-empty title. Each link scrolls to the corresponding section
+#'   anchor and the active section is highlighted. On small viewports the sidebar
+#'   collapses to a \code{<details>} accordion above the main content.
+#'   Nested sections (sub-sections within a section) are NOT included in the
+#'   TOC. Default: \code{FALSE}.
 #'
 #' @return An object of class \code{c("phs_page", "phs_content")}.
 #'
@@ -102,10 +109,11 @@ NULL
 #'
 #' @export
 phs_page <- function(title, ..., icon = NULL, id = NULL, subtitle = NULL,
-                     controls = NULL) {
+                     controls = NULL, toc = FALSE) {
   validate_string(title, "title")
   validate_string(icon, "icon", allow_null = TRUE)
   validate_string(subtitle, "subtitle", allow_null = TRUE)
+  validate_logical(toc, "toc")
   if (!is.null(id)) {
     validate_html_id(id, "id")
   }
@@ -148,7 +156,8 @@ phs_page <- function(title, ..., icon = NULL, id = NULL, subtitle = NULL,
       icon     = icon,
       id       = id,
       subtitle = subtitle,
-      controls = controls
+      controls = controls,
+      toc      = isTRUE(toc)
     ),
     class = c("phs_page", "phs_content")
   )

@@ -381,19 +381,16 @@ $(document).on('shiny:connected', function () {
   });
 
   // ============================================================================
-  // 9. Mobile control panel collapse
+  // 9. Control-panel collapse (viewport-based, aligned with TOC + navbar)
   // ============================================================================
-  // The toggle button is the leading child of .phs-control-panel, with the
-  // CSS @container rule on _control-bar.scss handling its visibility. JS adds 
-  // .phs-toggle-visible. The .phs-toggle-count badge is kept in sync by
-  // the section 8 handler.
 
-  var CTRL_MOBILE_BP = 767;
+  var CTRL_NARROW_QUERY = window.matchMedia('(max-width: 991.98px)');
 
-  function applyCollapseForWidth($btn, $body, width) {
-    if (width <= CTRL_MOBILE_BP) {
-      // First time we enter the narrow range: collapse and record init.
-      // Subsequent width changes within the narrow range keep user's state.
+  function applyCollapseForViewport($btn, $body, isNarrow) {
+    if (isNarrow) {
+      // First entry to narrow viewport: collapse and record init flag
+      // so subsequent matchMedia firings inside the narrow band keep
+      // the user's chosen state.
       if (!$body.data('phs-collapse-init')) {
         $body.addClass('phs-inputs-collapsed');
         $btn.attr('aria-expanded', 'false');
@@ -401,8 +398,11 @@ $(document).on('shiny:connected', function () {
       }
       $btn.addClass('phs-toggle-visible');
     } else {
-      // Wide panel: body always visible; clear init so next narrow visit
-      // starts collapsed again.
+      // Wide viewport: body always visible; clear init so next narrow
+      // visit starts collapsed again. Forces expansion regardless of
+      // the user's prior collapse - at wide widths there's no toggle
+      // affordance for them to re-open, so we cannot leave it
+      // collapsed.
       $body.removeClass('phs-inputs-collapsed');
       $btn.attr('aria-expanded', 'true');
       $body.removeData('phs-collapse-init');
@@ -410,38 +410,25 @@ $(document).on('shiny:connected', function () {
     }
   }
 
-  // Attach a ResizeObserver to each panel that has a collapse toggle.
-  // ResizeObserver fires once immediately on observe() with the current size,
-  // so no separate initial measurement is needed.
+  // Wire each collapse-toggle button to a matchMedia listener.
   $('[data-phs-collapse-target]').each(function () {
     var $btn   = $(this);
     var bodyId = $btn.data('phsCollapseTarget');
     var $body  = $('#' + bodyId);
     if (!$body.length) return;
 
-    // Locate the panel from the body (reliable whether toggle is inside or outside it).
-    var $panel = $body.closest('.phs-control-panel');
-    if (!$panel.length) return;
+    // Apply once with the current matchMedia state, then listen for
+    // future threshold crossings.
+    applyCollapseForViewport($btn, $body, CTRL_NARROW_QUERY.matches);
 
-    var panel = $panel[0];
-
-    if (typeof ResizeObserver !== 'undefined') {
-      var ro = new ResizeObserver(function (entries) {
-        var width = entries[0].contentRect.width;
-        applyCollapseForWidth($btn, $body, width);
-      });
-      ro.observe(panel);
-    } else {
-      // Fallback for browsers without ResizeObserver: use window resize with
-      // panel's bounding rect (less accurate but functionally equivalent).
-      applyCollapseForWidth($btn, $body, panel.getBoundingClientRect().width);
-      var fallbackTimer;
-      $(window).on('resize.phsCollapse', function () {
-        clearTimeout(fallbackTimer);
-        fallbackTimer = setTimeout(function () {
-          applyCollapseForWidth($btn, $body, panel.getBoundingClientRect().width);
-        }, 150);
-      });
+    var listener = function (e) {
+      applyCollapseForViewport($btn, $body, e.matches);
+    };
+    if (typeof CTRL_NARROW_QUERY.addEventListener === 'function') {
+      CTRL_NARROW_QUERY.addEventListener('change', listener);
+    } else if (typeof CTRL_NARROW_QUERY.addListener === 'function') {
+      // Safari < 14 fallback.
+      CTRL_NARROW_QUERY.addListener(listener);
     }
   });
 

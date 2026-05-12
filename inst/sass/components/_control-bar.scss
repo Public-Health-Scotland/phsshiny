@@ -824,3 +824,62 @@ body > .selectize-dropdown {
 }
 
 
+// =============================================================================
+// Narrow-viewport accordion: integration with the TOC
+// =============================================================================
+//
+// At narrow viewports (< lg, i.e. < 992px - the same threshold as the
+// TOC accordion and the navbar collapse), the control-panel toggle
+// renders as an accordion alongside the TOC accordion. When both are
+// present they read as a connected pair. These rules are additive 
+// (no overrides of the base `.phs-control-toggle` block). 
+
+@include media-breakpoint-down(lg) {
+
+  // Toggle button- the base rule defines the structural
+  // shape; these overrides adapt the colour palette, padding, hover
+  // treatment, and the expand-state border.
+  .phs-control-toggle {
+    width: 100%;
+    padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
+    background-color: var(--phs-color-surface);
+    border: 1px solid var(--phs-color-border, #{$grey-medium});
+    color: var(--phs-color-fg, #{$phs-dark-grey});
+
+    &:hover {
+      background-color: var(--phs-color-surface);
+      border-color: var(--phs-color-border, #{$grey-medium});
+      color: var(--phs-color-primary, #{$phs-purple});
+      font-weight: 700;
+    }
+
+    &[aria-expanded="true"] {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      border-bottom: none;
+    }
+  }
+
+  .phs-control-toggle-icon {
+    display: inline-flex;
+    align-items: center;
+
+    > svg {
+      width: 1em;
+      height: 1em;
+    }
+  }
+
+  // Content card (expanded state)
+  .phs-control-panel--collapsible .phs-control-body:not(.phs-inputs-collapsed) {
+    background-color: var(--phs-color-surface);
+    border: 1px solid var(--phs-color-border, #{$grey-medium});
+    border-top: none;
+    border-bottom-left-radius: var(--border-radius);
+    border-bottom-right-radius: var(--border-radius);
+    padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
+    margin-top: 0;
+  }
+}
+
+

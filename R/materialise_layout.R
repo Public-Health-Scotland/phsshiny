@@ -206,6 +206,29 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
 
   child_uis <- lapply(children_results, function(r) r$ui)
 
+  # -- Page-level TOC (opt-in via phs_page(toc = TRUE)) -----------------------
+  # Build the TOC sidebar and retrieve the position-keyed anchor IDs.
+  # The IDs are injected onto each titled top-level section's <section>
+  # tag with tagAppendAttributes() so anchor links in the sidebar
+  # resolve to the right element. We do this here rather than threading
+  # IDs through child contexts to keep materialise.phs_section free of
+  # TOC awareness - TOC is a phs_page concern.
+  toc_bundle <- if (isTRUE(x$toc)) {
+    build_toc_from_page(x)
+  } else {
+    list(aside = NULL, section_ids = character(0))
+  }
+
+  if (length(toc_bundle$section_ids) > 0L) {
+    for (pos_str in names(toc_bundle$section_ids)) {
+      i <- as.integer(pos_str)
+      child_uis[[i]] <- htmltools::tagAppendAttributes(
+        child_uis[[i]],
+        id = toc_bundle$section_ids[[pos_str]]
+      )
+    }
+  }
+
   # Build the nav_panel
   icon_el <- if (!is.null(x$icon)) {
     bsicons::bs_icon(x$icon)
@@ -213,7 +236,7 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
     NULL
   }
 
-  # The per-page <header> is the introductory content for <main> - the page's 
+  # The per-page <header> is the introductory content for <main> - the page's
   # H1 sits in <header>, there is one H1 per page (WCAG 1.3.1).
   #
   # Two header variants:
@@ -229,12 +252,28 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
     phs_page_header_internal(context, x)
   }
 
-  # The control panel sits between the header and the section children
-  main_children <- c(
-    list(page_header_ui),
-    if (!is.null(filter_panel_result)) list(filter_panel_result$ui) else list(),
-    child_uis
-  )
+  # Layout shape differs depending on whether the TOC is enabled:
+  #
+  #   Without TOC: page-header sits inside <main> as its introductory
+  #     content (HTML5: <header> can be the first child of <main>).
+  #
+  #   With TOC:    page-header is lifted out of <main> to become a
+  #     direct child of the grid wrapper, so it can span both grid
+  #     columns at wide widths (full-width header above the
+  #     [toc | main] grid row). The <main> then carries only the
+  #     filter panel + section children.
+  if (isTRUE(x$toc) && !is.null(toc_bundle$aside)) {
+    main_children <- c(
+      if (!is.null(filter_panel_result)) list(filter_panel_result$ui) else list(),
+      child_uis
+    )
+  } else {
+    main_children <- c(
+      list(page_header_ui),
+      if (!is.null(filter_panel_result)) list(filter_panel_result$ui) else list(),
+      child_uis
+    )
+  }
 
   main_content <- do.call(
     htmltools::tags$main,
@@ -248,11 +287,33 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
     )
   )
 
+  # When TOC is on, the grid wrapper holds three children:
+  #   1. <header> (spans both columns via grid-template-areas)
+  #   2. <aside class="phs-toc"> (left column)
+  #   3. <main> (right column)
+  # CSS handles the area mapping (`"header header" / "toc main"`).
+  # The IntersectionObserver script (phs-toc.js) is attached as a
+  # sibling htmlDependency so it loads once even when many pages have
+  # TOCs.
+  page_body <- if (!is.null(toc_bundle$aside)) {
+    htmltools::tagList(
+      htmltools::tags$div(
+        class = "phs-page-with-toc",
+        page_header_ui,
+        toc_bundle$aside,
+        main_content
+      ),
+      phs_toc_dependency()
+    )
+  } else {
+    main_content
+  }
+
   page_ui <- bslib::nav_panel(
     title = x$title,
     value = page_id,
     icon = icon_el,
-    main_content
+    page_body
   )
 
   # Compose server functions (children + filter panel)

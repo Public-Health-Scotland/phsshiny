@@ -15,6 +15,12 @@
   --phs-color-bg: #{$bg};
   --phs-color-fg: #{$phs-dark-grey};
 
+  // Foreground for elements sitting on a brand-coloured surface
+  // (buttons, badges, banners). White on light mode; light grey on
+  // dark mode so the contrast against the dimmed brand tones stays
+  // comfortable.
+  --phs-color-on-primary: #ffffff;
+
   // Brand colours
   --phs-color-primary: #{$phs-purple};
   --phs-color-primary-dark: #{darken($phs-purple, 10%)};
@@ -263,6 +269,11 @@
   // Core colours - darker background with purple-grey tint
   --phs-color-bg: #1a1a2e;
   --phs-color-fg: #e8e8e8;
+
+  // Foreground for elements sitting on a brand-coloured surface in
+  // dark mode. The lighter brand tints (purple-50, magenta-50) need a
+  // slightly tinted near-white to keep AAA contrast.
+  --phs-color-on-primary: #f4f4f6;
 
   // Brand colours - use lighter tints for dark mode
   --phs-color-primary: #{$phs-purple-50};

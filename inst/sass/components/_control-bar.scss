@@ -116,7 +116,7 @@ $phs-ctrl-height: 2.375rem;
     height: 1.25rem;
     padding: 0 0.3rem;
     background-color: var(--phs-color-primary, #{$phs-purple});
-    color: #ffffff;
+    color: var(--phs-color-on-primary);
     font-size: 1rem;
     font-weight: 700;
     line-height: 1;
@@ -611,7 +611,7 @@ $phs-ctrl-height: 2.375rem;
   .btn-danger {
     background-color: var(--phs-color-danger, #{$phs-rust});
     border-color: var(--phs-color-danger, #{$phs-rust});
-    color: #ffffff;
+    color: var(--phs-color-on-primary);
 
     &:hover {
       background-color: darken($phs-rust, 8%);
@@ -677,7 +677,7 @@ $phs-ctrl-height: 2.375rem;
     .phs-switch-option.phs-switch-active {
       background-color: var(--phs-color-primary, #{$phs-purple});
       border-color: var(--phs-color-primary, #{$phs-purple});
-      color: #ffffff;
+      color: var(--phs-color-on-primary);
 
       &:hover {
         background-color: darken($phs-purple, 5%);
@@ -738,7 +738,7 @@ $phs-ctrl-height: 2.375rem;
 
         &:hover {
           background-color: var(--phs-color-danger, #{$phs-rust});
-          color: #ffffff;
+          color: var(--phs-color-on-primary);
         }
       }
     }

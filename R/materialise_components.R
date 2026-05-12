@@ -320,10 +320,11 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
 
   card_ui <- htmltools::div(
     class = "phs-table-container",
-    bslib::card(
+    phs_card_internal(
+      variant     = "table",
       full_screen = FALSE,
-      fill = FALSE,
-      height = NULL,
+      fill        = FALSE,
+      height      = NULL,
       card_header_content,                                # title
       if (has_filters)                                    # control panel
         bslib::card_header(class = "phs-table-filter-panel p-0",
@@ -557,9 +558,11 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         ),
         htmltools::tags$div(
           id = paste0(namespaced_id, "_btn_table"),
-          class = "phs-download-container",
+          # `phs-hidden` is a one-line class that owns `display: none`.
+          # Keeps the visibility decision class-based (toggleable via
+          # `toggleClass` in `phs-tab-download.js`) rather than inline.
+          class = "phs-download-container phs-hidden",
           `data-phs-download-data` = TRUE,
-          style = "display: none;",
           build_download_button(paste0(namespaced_id, "_download_table"),
             label = "Download table", icon_name = "download")
         )
@@ -614,7 +617,15 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         id                = tab_data_id,
         role              = "tabpanel",
         `aria-labelledby` = paste0(tab_data_id, "_btn"),
-        DT::DTOutput(paste0(namespaced_id, "_data"))
+        # `.phs-table-body` is the scroll boundary; wrapping the
+        # data-tab DTOutput in it reuses the same wide-table containment
+        # rules that `phs_table` relies on (see `_cards.scss`), so wide
+        # data tables inside a chart card scroll internally instead of
+        # pushing the whole page horizontally.
+        htmltools::tags$div(
+          class = "phs-table-body",
+          DT::DTOutput(paste0(namespaced_id, "_data"))
+        )
       )
     )
   } else {
@@ -658,7 +669,8 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
   card_ui <- htmltools::div(
     class = "phs-chart-container",
     `data-phs-tab-download` = if (is_tabbed) TRUE,
-    bslib::card(
+    phs_card_internal(
+      variant     = "chart",
       full_screen = FALSE,
       fill        = FALSE,
       height      = NULL,

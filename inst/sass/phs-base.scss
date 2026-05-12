@@ -18,10 +18,28 @@ $primary: $phs-purple !default;
 $secondary: $phs-magenta !default;
 $success: $phs-green !default;
 $info: $phs-teal !default;
-$warning: $phs-magenta !default;
+$warning: $phs-amber !default;
 $danger: $phs-rust !default;
 $light: $grey-light !default;
 $dark: $phs-dark-grey !default;
+
+// Bootstrap base palette - alias every named Bootstrap colour onto a
+// PHS token so utility classes (text-bg-info, bg-blue-subtle, etc.)
+// inherit AAA-pass colours instead of Bootstrap's defaults. This
+// resolves the bslib::color_contrast_warnings messages.
+$blue:   $phs-blue    !default;
+$indigo: $phs-indigo  !default;  // Spark companion to brand purple
+$purple: $phs-purple  !default;
+$pink:   $phs-magenta !default;
+$red:    $phs-rust    !default;
+$orange: $phs-amber   !default;
+$yellow: $phs-amber   !default;  // PHS palette has no distinct yellow
+$green:  $phs-green   !default;
+$teal:   $phs-teal    !default;
+$cyan:   $phs-teal    !default;  // PHS palette has no distinct cyan
+$gray:   $grey-dark   !default;
+$black:  $phs-ink     !default;
+$white:  #ffffff  !default;
 
 // Dark mode colour overrides
 $primary-dark: $phs-purple-50 !default;
@@ -480,4 +498,13 @@ body > .container-fluid {
 body > footer,
 .phs-footer {
   flex: 0 0 auto;
+}
+
+// Hidden-state utility. Used by JS toggles (`classList.toggle("phs-hidden")`)
+// in preference to inline `style="display: none"`, so the visibility
+// decision lives in CSS and the materialised HTML stays clean.
+// `!important` defeats any equally-specific layout class that the
+// element might also carry.
+.phs-hidden {
+  display: none !important;
 }

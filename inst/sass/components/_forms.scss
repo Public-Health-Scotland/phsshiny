@@ -326,13 +326,13 @@
   .phs-form-step-item--active & {
     border-color: var(--phs-color-primary, #{$primary});
     background-color: var(--phs-color-primary, #{$primary});
-    color: #ffffff;
+    color: var(--phs-color-on-primary);
   }
 
   .phs-form-step-item--completed & {
     border-color: var(--phs-color-primary, #{$primary});
     background-color: var(--phs-color-primary, #{$primary});
-    color: #ffffff;
+    color: var(--phs-color-on-primary);
   }
 }
 

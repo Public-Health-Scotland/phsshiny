@@ -30,6 +30,20 @@
     if (container) toggleButtons(container);
   });
 
+  // DataTables cannot measure column widths when initialised inside a hidden
+  // container (display:none tab pane). Adjust + redraw whenever a tab is shown.
+  document.addEventListener("shown.bs.tab", function (e) {
+    var targetSel = e.target.getAttribute("data-bs-target");
+    if (!targetSel) return;
+    var pane = document.querySelector(targetSel);
+    if (!pane) return;
+    pane.querySelectorAll("table.dataTable").forEach(function (tbl) {
+      if ($.fn.DataTable.isDataTable(tbl)) {
+        $(tbl).DataTable().columns.adjust().draw(false);
+      }
+    });
+  });
+
   // Initial toggle on DOM ready
   document.addEventListener("DOMContentLoaded", function () {
     document

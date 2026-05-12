@@ -33,10 +33,14 @@
 #'
 #' @param page A \code{phs_page} descriptor (the un-materialised one - we
 #'   only need access to \code{page$children} and each child's title).
+#' @param page_id Page identifier used to derive deterministic IDs for
+#'   the disclosure toggle and nav. Defaults to \code{page$id}; the
+#'   parameter is exposed so the materialiser can pass the resolved
+#'   page id when descriptors omit one.
 #'
 #' @return A list with \code{aside} and \code{section_ids}.
 #' @keywords internal
-build_toc_from_page <- function(page) {
+build_toc_from_page <- function(page, page_id = page$id) {
   # Collect (index, title) for each TITLED top-level section.
   entries <- list()
   for (i in seq_along(page$children)) {
@@ -102,9 +106,14 @@ build_toc_from_page <- function(page) {
   # persists across CSS-only breakpoint changes, which surfaced the
   # "collapse on narrow, resize wider, TOC stays hidden" bug. The
   # disclosure pattern gives us explicit control.
-  unique_suffix    <- paste0(sample(c(letters, 0:9), 6L, TRUE), collapse = "")
-  toc_heading_id   <- paste0("phs-toc-heading-",  unique_suffix)
-  toc_nav_id       <- paste0("phs-toc-nav-",      unique_suffix)
+  # Stable IDs derived from the page slug - deterministic so the
+  # toggle's `aria-controls` always matches the nav's `id`, snapshot
+  # tests are reproducible, and hot-reload doesn't desync the pair.
+  # Falls back to "page" if no id is available (defensive only - the
+  # materialiser always provides one).
+  id_suffix      <- if (is.null(page_id) || !nzchar(page_id)) "page" else page_id
+  toc_heading_id <- paste0("phs-toc-heading-", id_suffix)
+  toc_nav_id     <- paste0("phs-toc-nav-",     id_suffix)
 
   # Default state at narrow viewports is closed. At wide viewports the
   # CSS rule `.phs-toc > .phs-toc__nav { display: block }` force-shows

@@ -14,6 +14,82 @@
 #                                   reactive plumbing lives in utils_filter_batch.R.
 
 # ==============================================================================
+# Shared helpers
+# ==============================================================================
+
+# Resolve the page-level control panel for both phs_page and phs_dashboard.
+#
+# `x$controls` may be one of:
+#   NULL                    smart default - render an implicit panel iff
+#                           `context$global_controls` is set.
+#   FALSE                   opt out - never render a panel. Warns when
+#                           globals exist and would silently mutate the
+#                           data behind this page's components.
+#   phs_control_panel(...)  use as-is.
+#
+# Returns a list:
+#   effective_controls    the resolved descriptor (or NULL)
+#   filter_panel_result   materialise() output for the panel (or NULL)
+#   filter_descriptors    page-scoped filter items, passed downstream
+#                         so child components can build captions
+resolve_page_controls <- function(x, page_id, page_ns, context) {
+  globals_declared <- !is.null(context$global_controls) &&
+    length(context$global_controls) > 0
+
+  effective_controls <- if (inherits(x$controls, "phs_control_panel")) {
+    x$controls
+  } else if (isFALSE(x$controls)) {
+    if (globals_declared && page_has_filtered_components(x)) {
+      warning(
+        sprintf(
+          paste0(
+            "Page \"%s\" contains data that is being changed by a global ",
+            "filter but the control panel is deactivated \u2014 users will ",
+            "not be able to see or edit it."
+          ),
+          x$title
+        ),
+        call. = FALSE
+      )
+    }
+    NULL
+  } else if (is.null(x$controls) && globals_declared) {
+    phs_control_panel()
+  } else {
+    NULL
+  }
+
+  filter_panel_result <- NULL
+  if (!is.null(effective_controls)) {
+    panel_context <- c(context, list(
+      component_type = "filter_panel",
+      page_id        = page_id
+    ))
+    if (!isFALSE(effective_controls$global_controls) && globals_declared) {
+      panel_context$global_items <- context$global_controls
+    }
+    filter_panel_result <- materialise(
+      effective_controls,
+      ns      = page_ns,
+      context = panel_context
+    )
+  }
+
+  filter_descriptors <- if (!is.null(effective_controls)) {
+    effective_controls$items
+  } else {
+    list()
+  }
+
+  list(
+    effective_controls  = effective_controls,
+    filter_panel_result = filter_panel_result,
+    filter_descriptors  = filter_descriptors
+  )
+}
+
+
+# ==============================================================================
 # phs_section -> heading + layout container
 # ==============================================================================
 
@@ -127,67 +203,13 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
   )
   page_ns <- shiny::NS(page_id)
 
-  # -- Resolve the effective control panel descriptor --------------------------
-  # `x$controls` may be:
-  #   NULL     -> smart default: render an implicit panel iff the app declares
-  #              global_controls, so global filters always have UI to manage.
-  #   FALSE    -> opt out: never render a panel on this page. Warn if global
-  #              filters exist, because hidden filters still mutate the data
-  #              consumed by components on this page.
-  #   phs_control_panel(...) -> use as-is.
-  globals_declared <- !is.null(context$global_controls) &&
-    length(context$global_controls) > 0
-
-  effective_controls <- if (inherits(x$controls, "phs_control_panel")) {
-    x$controls
-  } else if (isFALSE(x$controls)) {
-    if (globals_declared && page_has_filtered_components(x)) {
-      warning(
-        sprintf(
-          paste0(
-            "Page \"%s\" contains data that is being changed by a global ",
-            "filter but the control panel is deactivated \u2014 users will ",
-            "not be able to see or edit it."
-          ),
-          x$title
-        ),
-        call. = FALSE
-      )
-    }
-    NULL
-  } else if (is.null(x$controls) && globals_declared) {
-    phs_control_panel()  # implicit panel; globals injected below
-  } else {
-    NULL
-  }
-
-  # Materialise control panel if we resolved one
-  filter_panel_result <- NULL
-  if (!is.null(effective_controls)) {
-    # Build panel context: optionally inject global filter descriptors
-    panel_context <- c(context, list(
-      component_type = "filter_panel",
-      page_id        = page_id
-    ))
-    # Inject global items when panel opts in (global_controls = TRUE, default)
-    # and the app has defined global controls
-    if (!isFALSE(effective_controls$global_controls) && globals_declared) {
-      panel_context$global_items <- context$global_controls
-    }
-    filter_panel_result <- materialise(
-      effective_controls,
-      ns      = page_ns,
-      context = panel_context
-    )
-  }
-
-  # Collect page-level filter descriptors for passing to components
-  # (global filter descriptors are passed separately via session$userData)
-  filter_descriptors <- if (!is.null(effective_controls)) {
-    effective_controls$items
-  } else {
-    list()
-  }
+  # Resolve the effective control panel via the shared helper so
+  # phs_page and phs_dashboard share one source of truth for the
+  # smart-default / FALSE / explicit-panel logic.
+  controls_bundle     <- resolve_page_controls(x, page_id, page_ns, context)
+  effective_controls  <- controls_bundle$effective_controls
+  filter_panel_result <- controls_bundle$filter_panel_result
+  filter_descriptors  <- controls_bundle$filter_descriptors
 
   # Materialise all children
   children_results <- lapply(seq_along(x$children), function(i) {
@@ -214,7 +236,7 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
   # IDs through child contexts to keep materialise.phs_section free of
   # TOC awareness - TOC is a phs_page concern.
   toc_bundle <- if (isTRUE(x$toc)) {
-    build_toc_from_page(x)
+    build_toc_from_page(x, page_id = page_id)
   } else {
     list(aside = NULL, section_ids = character(0))
   }
@@ -949,7 +971,18 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
             f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
             !isTRUE(added_rv[[f$id]])) next
         val  <- read_filter_input(input, f)
-        spec <- tryCatch(build_filter_spec(f, val), error = function(e) NULL)
+        # Surface the failure via warning() so developers see it during testing
+        # rather than silently announcing "No filters active".
+        spec <- tryCatch(
+          build_filter_spec(f, val),
+          error = function(e) {
+            warning(sprintf(
+              "phs_filter_announce: build_filter_spec failed for '%s': %s",
+              f$id, conditionMessage(e)
+            ), call. = FALSE)
+            NULL
+          }
+        )
         if (!is.null(spec)) {
           val_text <- if (length(val) == 2 &&
                           (inherits(val, "Date") || (is.numeric(val) &&

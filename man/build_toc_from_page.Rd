@@ -4,11 +4,16 @@
 \alias{build_toc_from_page}
 \title{Build the page-level TOC sidebar}
 \usage{
-build_toc_from_page(page)
+build_toc_from_page(page, page_id = page$id)
 }
 \arguments{
 \item{page}{A \code{phs_page} descriptor (the un-materialised one - we
 only need access to \code{page$children} and each child's title).}
+
+\item{page_id}{Page identifier used to derive deterministic IDs for
+the disclosure toggle and nav. Defaults to \code{page$id}; the
+parameter is exposed so the materialiser can pass the resolved
+page id when descriptors omit one.}
 }
 \value{
 A list with \code{aside} and \code{section_ids}.

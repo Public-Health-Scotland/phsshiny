@@ -43,7 +43,7 @@ test_that("about_app_page returns phs_page with both description and contact", {
   # Title comes from the markdown template's `# Heading` line. The
   # template uses a generic "About this app" rather than interpolating
   # the app title.
-  expect_equal(result$title, "About My app")
+  expect_equal(result$title, "About the app")
   expect_equal(result$id, "about")
   expect_equal(result$icon, "info-circle")
 })

@@ -1,4 +1,6 @@
-# About {{app_title}}
+# About the app
+
+{{app_title}}
 
 {{app_description}}
 

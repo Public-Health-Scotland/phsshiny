@@ -18,6 +18,7 @@ Imports:
     shiny,
     bslib (>= 0.6.0),
     bsicons,
+    cli,
     DT,
     htmltools,
     htmlwidgets,

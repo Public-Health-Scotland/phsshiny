@@ -1,13 +1,24 @@
 #' Core App Builder
 #'
 #' @description
-#' Internal function that assembles a complete PHS app from content
-#' descriptors. Handles home page prepending, about page generation,
-#' compliance page injection, materialisation, navbar construction with
-#' "More" dropdown, footer construction, and server composition.
+#' Internal pipeline that assembles a complete PHS app from content
+#' descriptors. Both \code{build_publication_app()} and
+#' \code{build_data_explorer_app()} delegate here.
 #'
-#' Both \code{build_publication_app()} and \code{build_data_explorer_app()}
-#' delegate to this function.
+#' The build flow is, in order:
+#' \enumerate{
+#'   \item Assemble content pages (home + user pages)
+#'   \item Read publication-state files
+#'   \item Pre-check which system pages will exist
+#'   \item Build base context and materialise content pages
+#'   \item Build the combined "More" dropdown
+#'   \item Build the navbar brand
+#'   \item Build the banner
+#'   \item Build the footer
+#'   \item Assemble UI
+#'   \item Build server
+#'   \item Return the \code{shiny::shinyApp} object
+#' }
 #'
 #' @param title Character. Application title.
 #' @param subtitle Character or \code{NULL}.
@@ -130,7 +141,7 @@ build_app_core <- function(title, subtitle = NULL,
   # Validate page IDs immediately after materialisation, before the UI is
   # assembled. IDs are only known at this point because auto-generation
   # (generate_nav_id) runs during materialise(). Stops with a clear error on:
-  #   - duplicate IDs (two pages share a URL → second is unreachable)
+  #   - duplicate IDs (two pages share a URL -> second is unreachable)
   #   - reserved ID conflicts (user page shadows a compliance page)
   validate_page_ids(page_results)
 
@@ -161,7 +172,7 @@ build_app_core <- function(title, subtitle = NULL,
   about_page_index <- length(content_pages)
 
   # Section 1: Theme mode selector (FIRST)
-  # The selector includes its own label span (aria-labelledby) — no separate
+  # The selector includes its own label span (aria-labelledby) - no separate
   # label nav_item needed. One nav_item avoids the double-announcement that
   # occurred when the label and selector were in separate <li> elements.
   if (theme_mode) {
@@ -274,7 +285,7 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 5: Build navbar brand (logo only - title/subtitle in header)
+  # Step 6: Build navbar brand (logo only - title/subtitle live in the header)
   # ==========================================================================
 
   navbar_brand <- phs_navbar_internal(
@@ -282,7 +293,7 @@ build_app_core <- function(title, subtitle = NULL,
   )
 
   # ==========================================================================
-  # Step 5a: Build banner
+  # Step 7: Build banner
   # ==========================================================================
   # Banner sits directly below the navbar across all pages. Page-level
   # headers are emitted per-page inside their nav_panel content.
@@ -303,7 +314,7 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 6: Build footer
+  # Step 8: Build footer
   # ==========================================================================
 
   footer <- phs_footer_internal(
@@ -312,7 +323,7 @@ build_app_core <- function(title, subtitle = NULL,
   )
 
   # ==========================================================================
-  # Step 7: Assemble UI
+  # Step 9: Assemble UI
   # ==========================================================================
 
   nav_items <- content_uis
@@ -402,7 +413,7 @@ build_app_core <- function(title, subtitle = NULL,
   )
 
   # ==========================================================================
-  # Step 8: Build server
+  # Step 10: Build server
   # ==========================================================================
 
   server <- function(input, output, session) {
@@ -411,7 +422,7 @@ build_app_core <- function(title, subtitle = NULL,
       bslib::nav_select(NAV_ID, input[[NAV_GOTO_INPUT]])
     })
 
-    # Route params reactive — available to any server function via session$userData
+    # Route params reactive - available to any server function via session$userData
     route_params_rv <- shiny::reactiveValues(params = list(), query = list())
     shiny::observeEvent(input[[ROUTE_PARAMS_INPUT]], {
       msg <- input[[ROUTE_PARAMS_INPUT]]
@@ -423,14 +434,14 @@ build_app_core <- function(title, subtitle = NULL,
     })
 
     # Expose the nav input as a reactive in userData so module servers can read
-    # it without relying on session$rootScope() (which is Shiny ≥ 1.8 only).
+    # it without relying on session$rootScope() (which is Shiny >= 1.8 only).
     session$userData$nav_rv <- shiny::reactive(input[[NAV_ID]])
 
     # Set up shared reactiveValues for global filter state.
     # Each page that includes global filters materialises its own copies of the
     # inputs, but all write to this single store (gated by active nav tab) so
     # values persist across page navigation. session$userData[["global_filter_*"]]
-    # reactives read from here — the consumer side (apply_page_filters etc.) is
+    # reactives read from here - the consumer side (apply_page_filters etc.) is
     # unchanged.
     if (!is.null(global_controls) && length(global_controls) > 0) {
       global_filter_rv <- shiny::reactiveValues()
@@ -474,7 +485,7 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 9: Return app
+  # Step 11: Return app
   # ==========================================================================
 
   shiny::shinyApp(ui = ui, server = server)

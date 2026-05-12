@@ -41,12 +41,23 @@ or \code{NULL}.}
 A \code{shiny::shinyApp} object.
 }
 \description{
-Internal function that assembles a complete PHS app from content
-descriptors. Handles home page prepending, about page generation,
-compliance page injection, materialisation, navbar construction with
-"More" dropdown, footer construction, and server composition.
+Internal pipeline that assembles a complete PHS app from content
+descriptors. Both \code{build_publication_app()} and
+\code{build_data_explorer_app()} delegate here.
 
-Both \code{build_publication_app()} and \code{build_data_explorer_app()}
-delegate to this function.
+The build flow is, in order:
+\enumerate{
+  \item Assemble content pages (home + user pages)
+  \item Read publication-state files
+  \item Pre-check which system pages will exist
+  \item Build base context and materialise content pages
+  \item Build the combined "More" dropdown
+  \item Build the navbar brand
+  \item Build the banner
+  \item Build the footer
+  \item Assemble UI
+  \item Build server
+  \item Return the \code{shiny::shinyApp} object
+}
 }
 \keyword{internal}

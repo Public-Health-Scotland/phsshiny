@@ -747,7 +747,10 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
 
       # Data tab: shows the filtered data alongside the chart when show_data_tab = TRUE.
       if (!is.null(x$data) && isTRUE(x$show_data_tab)) {
-        output[[paste0(chart_id, "_data")]] <- DT::renderDT({
+        data_tab_id <- paste0(chart_id, "_data")
+        # server = FALSE: the data tab shows the same rows as the chart, so 
+        # client-side processing is appropriate and avoids Ajax round-trips.
+        output[[data_tab_id]] <- DT::renderDT(server = FALSE, {
           DT::datatable(
             get_data(),
             options   = build_dt_options(get_data(), page_length = 10L),
@@ -756,6 +759,9 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
             selection = "none"
           )
         })
+        if (inherits(output, "shinyoutput")) {
+          shiny::outputOptions(output, data_tab_id, suspendWhenHidden = FALSE)
+        }
       }
 
       # PNG download: re-runs render_func into a PNG device. Plotly takes

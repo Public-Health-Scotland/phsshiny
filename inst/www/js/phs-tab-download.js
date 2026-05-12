@@ -12,6 +12,7 @@
 (function () {
   "use strict";
 
+  try {
   function toggleButtons(container) {
     var activeTab = container.querySelector(".nav-link.active");
     if (!activeTab) return;
@@ -20,8 +21,8 @@
     var chartBtn = container.querySelector("[data-phs-download-chart]");
     var dataBtn = container.querySelector("[data-phs-download-data]");
 
-    if (chartBtn) chartBtn.style.display = tabText === "Chart" ? "" : "none";
-    if (dataBtn) dataBtn.style.display = tabText === "Data" ? "" : "none";
+    if (chartBtn) chartBtn.classList.toggle("phs-hidden", tabText !== "Chart");
+    if (dataBtn) dataBtn.classList.toggle("phs-hidden", tabText !== "Data");
   }
 
   // Event delegation: listen for Bootstrap tab shown events
@@ -58,5 +59,10 @@
         .querySelectorAll("[data-phs-tab-download]")
         .forEach(toggleButtons);
     });
+  }
+  } catch (_phs_err) {
+    if (window.console && console.error) {
+      console.error('[phsshiny:phs-tab-download] init failed:', _phs_err);
+    }
   }
 })();

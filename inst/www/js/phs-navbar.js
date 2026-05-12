@@ -10,6 +10,7 @@
  * Corrects the ARIA semantics of bslib's page_navbar() output
  */
 (function() {
+  try {
   'use strict';
 
   function updateNavbarOnScroll() {
@@ -670,4 +671,9 @@
   $(document).on('shiny:sessioninitialized', function() {
     setTimeout(initAccessibleNavbar, 0);
   });
+  } catch (_phs_err) {
+    if (window.console && console.error) {
+      console.error('[phsshiny:phs-navbar] init failed:', _phs_err);
+    }
+  }
 })();

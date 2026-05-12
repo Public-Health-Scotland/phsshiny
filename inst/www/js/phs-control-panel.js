@@ -14,6 +14,7 @@
 // Tree-select all-option (the "All" label is a tree-branch wrapping the choices).
 
 $(document).on('shiny:connected', function () {
+  try {
 
   // ============================================================================
   // 1. Date picker orientation — force calendar to open below the input field
@@ -448,5 +449,9 @@ $(document).on('shiny:connected', function () {
     }
   });
 
-
+  } catch (_phs_err) {
+    if (window.console && console.error) {
+      console.error('[phsshiny:phs-control-panel] init failed:', _phs_err);
+    }
+  }
 });

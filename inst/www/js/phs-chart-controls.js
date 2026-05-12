@@ -27,6 +27,7 @@
 (function () {
   "use strict";
 
+  try {
   // Toggle a single chart's controls disclosure.
   function toggleChartControls(trigger) {
     var panelId = trigger.getAttribute("aria-controls");
@@ -68,4 +69,9 @@
     toggleChartControls(trigger);
     trigger.focus();
   });
+  } catch (_phs_err) {
+    if (window.console && console.error) {
+      console.error('[phsshiny:phs-chart-controls] init failed:', _phs_err);
+    }
+  }
 })();

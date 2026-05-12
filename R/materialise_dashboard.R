@@ -21,41 +21,10 @@ materialise.phs_dashboard <- function(x, ns = shiny::NS(NULL),
   )
   page_ns <- shiny::NS(page_id)
 
-  # Same control panel descriptor as phs_page
-  globals_declared <- !is.null(context$global_controls) &&
-    length(context$global_controls) > 0
-
-  effective_controls <- if (inherits(x$controls, "phs_control_panel")) {
-    x$controls
-  } else if (isFALSE(x$controls)) {
-    NULL
-  } else if (is.null(x$controls) && globals_declared) {
-    phs_control_panel()
-  } else {
-    NULL
-  }
-
-  filter_panel_result <- NULL
-  if (!is.null(effective_controls)) {
-    panel_context <- c(context, list(
-      component_type = "filter_panel",
-      page_id        = page_id
-    ))
-    if (!isFALSE(effective_controls$global_controls) && globals_declared) {
-      panel_context$global_items <- context$global_controls
-    }
-    filter_panel_result <- materialise(
-      effective_controls,
-      ns      = page_ns,
-      context = panel_context
-    )
-  }
-
-  filter_descriptors <- if (!is.null(effective_controls)) {
-    effective_controls$items
-  } else {
-    list()
-  }
+  controls_bundle     <- resolve_page_controls(x, page_id, page_ns, context)
+  effective_controls  <- controls_bundle$effective_controls
+  filter_panel_result <- controls_bundle$filter_panel_result
+  filter_descriptors  <- controls_bundle$filter_descriptors
 
   # Materialise children
   children_results <- lapply(seq_along(x$children), function(i) {

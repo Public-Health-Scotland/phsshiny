@@ -4,7 +4,15 @@
 \alias{phs_page}
 \title{Create a page descriptor}
 \usage{
-phs_page(title, ..., icon = NULL, id = NULL, subtitle = NULL, controls = NULL)
+phs_page(
+  title,
+  ...,
+  icon = NULL,
+  id = NULL,
+  subtitle = NULL,
+  controls = NULL,
+  toc = FALSE
+)
 }
 \arguments{
 \item{title}{Character. Page title displayed in the navigation tab.}
@@ -34,6 +42,14 @@ contribute their own filters should pass an explicit
 \code{phs_control_panel()}. Pass \code{FALSE} to suppress the panel on
 this page even when global filters exist; a warning is emitted if data
 components would still be affected by those hidden filters.}
+
+\item{toc}{Logical. When \code{TRUE}, renders a sticky table-of-contents
+sidebar on the right listing every top-level \code{\link{phs_section}}
+with a non-empty title. Each link scrolls to the corresponding section
+anchor and the active section is highlighted. On small viewports the sidebar
+collapses to a \code{<details>} accordion above the main content.
+Nested sections (sub-sections within a section) are NOT included in the
+TOC. Default: \code{FALSE}.}
 }
 \value{
 An object of class \code{c("phs_page", "phs_content")}.

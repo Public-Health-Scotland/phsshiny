@@ -27,6 +27,7 @@
 
 (function () {
   "use strict";
+  try {
   const STORAGE_KEY = "phs-theme-mode";
   const RESOLVED_THEME_ATTR = "data-phs-resolved-theme";
   const VALID_MODES = ["light", "dark", "auto"];
@@ -374,4 +375,9 @@
   };
 
   init();
+  } catch (_phs_err) {
+    if (window.console && console.error) {
+      console.error('[phsshiny:phs-theme-mode] init failed:', _phs_err);
+    }
+  }
 })();

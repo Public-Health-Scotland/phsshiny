@@ -27,6 +27,7 @@
 (function () {
   "use strict";
 
+  try {
   // ==========================================================================
   // Dropdown open / close
   // ==========================================================================
@@ -807,5 +808,10 @@
     $(document).on("shiny:connected", function () {
       setTimeout(initAllTreeSelects, 100);
     });
+  }
+  } catch (_phs_err) {
+    if (window.console && console.error) {
+      console.error('[phsshiny:phs-select-input] init failed:', _phs_err);
+    }
   }
 })();

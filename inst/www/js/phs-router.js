@@ -30,6 +30,7 @@
 (function () {
   "use strict";
 
+  try {
   var NAV_ID = "phs-nav";
   var NAV_GOTO_INPUT = "phs-nav-goto";
   var ROUTE_PARAMS_INPUT = "phs-route-params";
@@ -374,4 +375,9 @@
       }, 100);
     }
   });
+  } catch (_phs_err) {
+    if (window.console && console.error) {
+      console.error('[phsshiny:phs-router] init failed:', _phs_err);
+    }
+  }
 })();

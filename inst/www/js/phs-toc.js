@@ -21,6 +21,7 @@
 (function () {
   "use strict";
 
+  try {
   var WIDE_QUERY = window.matchMedia("(min-width: 992px)");
 
   // Per-TOC observer state.
@@ -310,6 +311,11 @@
       document.addEventListener("DOMContentLoaded", function () { initAllTOCs(); });
     } else {
       initAllTOCs();
+    }
+  }
+  } catch (_phs_err) {
+    if (window.console && console.error) {
+      console.error('[phsshiny:phs-toc] init failed:', _phs_err);
     }
   }
 })();

@@ -1,4 +1,4 @@
-# About the Data
+# About the data
 
 ## Data Sources
 

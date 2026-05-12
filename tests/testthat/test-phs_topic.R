@@ -90,7 +90,7 @@ test_that("materialise.phs_topic generates topic_id from title", {
   expect_equal(result$page_id, "vaccination-uptake")
 })
 
-test_that("materialise.phs_topic uses analyst-provided id", {
+test_that("materialise.phs_topic uses provided id", {
   topic <- phs_topic("Vaccination",
     phs_page("MMR", phs_text("Hello")),
     id = "custom-topic"

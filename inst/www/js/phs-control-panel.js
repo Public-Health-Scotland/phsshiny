@@ -95,17 +95,18 @@ $(document).on('shiny:connected', function () {
     $resetBtn.show().trigger('focus');
   });
 
-  // "Reset filters" danger button — Shiny handles the actual reset server-side;
-  // JS hides the confirm panel after a brief delay (server sends phs_filter_reset_done).
-  // Focus moves to the control-panel region so screen readers pick up the
-  // aria-live announcement on the panel's status element.
+  // "Reset filters" danger button. Shiny handles the actual reset
+  // server-side. JS hides the confirm panel after a brief delay (the
+  // server sends `phs_filter_reset_done`). Focus then moves to the
+  // control-panel region so screen readers pick up the aria-live
+  // announcement on the panel's status element.
   $(document).on('click', '.phs-filter-footer-reset-group .btn-danger', function () {
     var $panel = $(this).closest('.phs-reset-confirm-panel');
     $panel.addClass('d-none');
   });
 
-  // Move focus to the first focusable control inside a panel. Used after
-  // actions that remove the currently-focused button (Apply, Reset, Clear).
+  // Move focus to the first focusable control inside a panel. Called
+  // after Apply, Reset, or Clear removes the previously-focused button.
   function focusFirstControlIn($panel) {
     if (!$panel || !$panel.length) return;
     var $first = $panel.find(

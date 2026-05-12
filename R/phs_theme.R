@@ -55,7 +55,7 @@ phs_theme <- function(
     )
   }
 
-  # Check theme cache — keyed by (preset, brand)
+  # Check theme cache - keyed by (preset, brand)
   # Additional ... args are rare and not cached (force rebuild)
   extra_args <- list(...)
   cache_key <- paste0(preset, "|", brand %||% "default")

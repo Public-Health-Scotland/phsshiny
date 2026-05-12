@@ -47,7 +47,7 @@ test_that("phs_subtype_badge returns NULL when both subtype and type are absent"
 # phs_home_header_internal
 # ------------------------------------------------------------------------------
 
-test_that("phs_home_header_internal renders the full Spark home variant", {
+test_that("phs_home_header_internal renders the gradient variant", {
   ctx <- list(
     app_title = "Test publication",
     app_subtitle = "Quarterly release",

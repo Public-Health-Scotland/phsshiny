@@ -22,7 +22,7 @@ Alternatively, pass a list via the \code{filters} named argument.}
 \item{items}{\code{NULL} (default) or a \code{list()} of filter/switch
 descriptors. Cannot be combined with \code{...} items.}
 
-\item{mode}{Character. \code{"instant"} (default — values apply as the user
+\item{mode}{Character. \code{"instant"} (default - values apply as the user
 changes them) or \code{"batch"} (changes are staged; an Apply button
 appears when there are pending changes). Use \code{"batch"} for expensive
 computations or remote data sources.}

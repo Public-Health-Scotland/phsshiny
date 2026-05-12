@@ -256,28 +256,19 @@ build_data_component_server <- function(x,
 # ==============================================================================
 # Filter descriptor predicates and spec construction
 # ==============================================================================
-# Pure functions over filter descriptors and raw input values. No reactive
-# context, no Shiny session - safe to call from any layer (materialisers,
-# tests, batch managers).
+# Pure helpers - no reactive context, no Shiny session. Safe to call
+# from materialisers, tests, and the batch manager.
 #
-# The two functions below answer different questions:
-#
-#   filter_is_no_filter() -  "does this value mean no rows are excluded?"
-#   filter_value_equals_default() - "does this value match the default?"
-#
-# These can disagree: a select filter declared with `selected = 2025` and
-# `all_option = "All"` represents "Year = 2025" is the default. A filter
-# (no_filter == FALSE) but the user has nothing to clear back to a
-# more-default state (value_equals_default == TRUE), so the Clear button
-# stays hidden.
+# `filter_is_no_filter()` and `filter_value_equals_default()` answer
+# different questions and can disagree. Example: a select filter
+# declared with `selected = 2025` is *not* a no-filter (rows are
+# excluded) but the value still matches the descriptor's default, so
+# the per-filter Clear button stays hidden.
 
-# TRUE when the filter value represents "no rows excluded" (the data
-# passes through unchanged).
-#
-# For range / date_range we deliberately treat "value spans the whole
-# descriptor range" as no-filter, even when the user dragged the handle
-# rather than clicking Reset - dragging both handles to the extremes is
-# the same outcome: every row is in range.
+# `TRUE` when the value would let every row through unchanged.
+# Range / date-range filters report no-filter as soon as the value
+# spans the full descriptor range, regardless of whether the user
+# clicked Reset or dragged the handles to the extremes.
 filter_is_no_filter <- function(filter, val) {
   if (is.null(val) || length(val) == 0L) return(TRUE)
 
@@ -593,8 +584,9 @@ apply_single_filter <- function(df, filter_spec) {
     }
   }
 
-  # Apply filter based on operator
-  # All operators exclude rows where the filter column is NA
+  # Dispatch on operator. Equality (`==`) drops NA rows so app producers
+  # don't have to handle them per-component; membership (`%in%`) lets
+  # NA flow through because `NA %in% x` is `FALSE`.
   switch(
     operator,
 
@@ -1077,8 +1069,8 @@ build_component_filter_caption <- function(session, page_id,
       }
 
       val <- spec$value
-      # Exhaustive - no truncation; range/date values joined with en-dash;
-      # list values sorted alphabetically for deterministic display order.
+      # Exhaustive - no truncation. Range / date values are joined with an
+      # en-dash, list values sorted alphabetically for deterministic display.
       val_text <- if (length(val) == 2 &&
                       (inherits(val, "Date") || (is.numeric(val) &&
                        !identical(spec$operator, "%in%")))) {

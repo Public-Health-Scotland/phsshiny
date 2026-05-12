@@ -55,7 +55,7 @@ materialise.default <- function(x, ns = shiny::NS(NULL),
 }
 
 # ==============================================================================
-# phs_custom -> escape hatch for analyst-supplied UI / server
+# phs_custom -> escape hatch for developer-supplied UI / server
 # ==============================================================================
 #' @rdname materialise
 #' @keywords internal

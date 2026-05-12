@@ -64,7 +64,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
 
   selector <- htmltools::tags$div(
     class = "phs-theme-mode-selector",
-    # Toggle button — shows icon + "Theme" heading + current mode label.
+    # Toggle button - shows icon + "Theme" heading + current mode label.
     # tabindex="-1" matches bslib dropdown items (arrow-key navigation only).
     # aria-expanded / aria-controls are managed by phs-theme-mode.js.
     # e.stopPropagation() in JS keeps the More dropdown open when toggled.
@@ -73,7 +73,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
       class = "dropdown-item d-flex align-items-center justify-content-between",
       tabindex = "-1",
       # aria-label overrides the computed name from text content (which would be
-      # "circle half Theme Light" — concatenating icon title + text children).
+      # "circle half Theme Light" - concatenating icon title + text children).
       # JS updates this via syncThemeCurrentLabel() on every mode change.
       `aria-label` = "Theme mode selection control, currently Light",
       `aria-haspopup` = "menu",
@@ -93,7 +93,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
         bsicons::bs_icon("caret-down-fill", class = "phs-theme-caret")
       )
     ),
-    # Options panel — hidden by default (d-none); revealed when toggle is clicked.
+    # Options panel - hidden by default (d-none); revealed when toggle is clicked.
     # role="group" + aria-label provides a single "Select theme" announcement.
     # tabindex="-1" on each button matches bslib items; Bootstrap's arrow-key
     # handler finds them via .dropdown-item once d-none is removed.

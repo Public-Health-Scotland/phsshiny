@@ -56,7 +56,7 @@ test_that("materialise.phs_page returns page_id in result", {
   expect_equal(result$page_id, "test-page")
 })
 
-test_that("materialise.phs_page uses analyst-provided id", {
+test_that("materialise.phs_page uses provided id", {
   page <- phs_page("Test Page", phs_text("Hello"), id = "custom-id")
   result <- materialise(page, context = list(page_index = 1L))
   expect_equal(result$page_id, "custom-id")

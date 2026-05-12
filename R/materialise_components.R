@@ -4,7 +4,7 @@
 # share this file because they both produce leaf UI (no descendant
 # materialisation):
 #
-#   Data components - rendered by analysts inside phs_section() bodies.
+#   Data components - rendered by app producers inside phs_section() bodies.
 #     They share filter-aware server scaffolding via
 #     build_data_component_server() in utils_filters.R.
 #

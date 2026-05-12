@@ -425,7 +425,7 @@ phs_filter_date_range <- function(id, column, label,
 #' Pressing the per-filter Clear button or the main Reset button restores
 #' the filter input to its declared default. For most cases the framework
 #' figures out which Shiny \code{updateXxxInput()} to call from the shape of
-#' \code{default_value} — these types are auto-handled:
+#' \code{default_value} - these types are auto-handled:
 #'
 #' \itemize{
 #'   \item Logical scalar (\code{TRUE} / \code{FALSE}) -> \code{updateCheckboxInput()}
@@ -442,7 +442,7 @@ phs_filter_date_range <- function(id, column, label,
 #'
 #' Without \code{reset_func}, an unrecognised default-value type produces a
 #' one-time warning at materialise time and the reset is not used for
-#' that filter — the warning states which filter needs a \code{reset_func}.
+#' that filter - the warning states which filter needs a \code{reset_func}.
 #'
 #' @param id Character. Filter input ID.
 #' @param label Character. Filter label.
@@ -456,7 +456,7 @@ phs_filter_date_range <- function(id, column, label,
 #'   Used for documentation purposes. Default: \code{NULL}.
 #' @param default_value The value the filter input resets to when Clear or
 #'   Reset is pressed. Should match the initial value in your \code{ui}
-#'   function — e.g. \code{FALSE} for a checkbox, \code{""} for a text input.
+#'   function - e.g. \code{FALSE} for a checkbox, \code{""} for a text input.
 #'   Default: \code{FALSE}. See \emph{Reset behaviour} for the auto-handled
 #'   types.
 #' @param reset_func Function or \code{NULL}. Optional explicit reset
@@ -475,7 +475,7 @@ phs_filter_date_range <- function(id, column, label,
 #'
 #' @examples
 #' \dontrun{
-#' # Checkbox filter — default_value = FALSE is auto-handled.
+#' # Checkbox filter - default_value = FALSE is auto-handled.
 #' phs_filter_custom(
 #'   id = "high_readmissions",
 #'   label = "High Readmission Rate Only",
@@ -490,7 +490,7 @@ phs_filter_date_range <- function(id, column, label,
 #'   }
 #' )
 #'
-#' # Date filter — default_value is a Date, which the heuristic doesn't
+#' # Date filter - default_value is a Date, which the heuristic doesn't
 #' # auto-handle, so supply reset_func explicitly.
 #' phs_filter_custom(
 #'   id = "since",
@@ -559,7 +559,7 @@ phs_filter_custom <- function(id, label, ui, filter_func,
 #' Switch Control
 #'
 #' @description
-#' Creates a segmented switch control for toggling between named options —
+#' Creates a segmented switch control for toggling between named options -
 #' for example switching between "Counts" and "Rates" metrics. Unlike
 #' filters, a switch does not remove rows from data; it signals a change in
 #' \emph{how} data is displayed.

@@ -18,7 +18,7 @@ unregister_state_schema(name)
 \item{name}{Character (for get / unregister).}
 }
 \description{
-\code{register_state_schema()} is idempotent — re-registering an
+\code{register_state_schema()} is idempotent - re-registering an
 existing name overwrites it. Tests use \code{unregister_state_schema()}
 to clean up after themselves; production code never calls it.
 }

@@ -1,4 +1,4 @@
-// PHS Brand Design Tokens
+// PHS brand design tokens
 //
 // Public Health Scotland brand identity.
 // This file contains brand-level design tokens that define the visual identity.
@@ -13,7 +13,7 @@
 //
 
 // ============================================================================
-// DESIGN TOKENS - Colour palette
+// Colour palette
 // ============================================================================
 
 // PHS brand colours (palette)
@@ -81,9 +81,8 @@ $phs-indigo:      #1f3a8e;
 $phs-plum:        #6b2a6e;
 
 // Semantic warning amber. 
-// PHS brand palette has no colour that reads unambiguously as caution 
-// (rust = danger, magenta = brand-secondary, teal = too cool). 
-// Reserved for the warning role only — do not use as decorative or chart colour.
+// The core PHS palette has no colour that reads unambiguously as caution, 
+// so amber is reserved for the warning role only — never decorative or charts.
 $phs-amber:       #e08b1f;
 $phs-amber-80:    #e6a24c;
 $phs-amber-50:    #f0c58f;
@@ -123,7 +122,7 @@ $link-color: $phs-blue;
 $focus-ring-color: $phs-magenta;
 
 // ============================================================================
-// DESIGN TOKENS - Spacing
+// Spacing
 // ============================================================================
 
 // Spacing scale (4px base unit)
@@ -145,7 +144,7 @@ $phs-spacing-scale: (
 );
 
 // ============================================================================
-// DESIGN TOKENS - Typography
+// Typography
 // ============================================================================
 
 $phs-font-family-base: "Source Sans 3";
@@ -157,7 +156,7 @@ $font-family-heading: "Source Sans 3";
 $font-family-monospace: "Source Code Pro";
 
 // ============================================================================
-// DESIGN TOKENS - Layout
+// Layout
 // ============================================================================
 
 $phs-max-width: 1290px;
@@ -165,9 +164,9 @@ $phs-content-narrow: 760px;
 $phs-content-padding: map-get($phs-spacing-scale, 4); // 16px
 
 // ============================================================================
-// DESIGN TOKENS - Gradients
+// Gradients
 // ============================================================================
-// Used sparingly: hero blocks, KPI accent strips, data-viz accents.
+// Used sparingly — hero blocks, KPI accent strips, data-viz accents.
 
 // Signature gradient — three stops in the same luminance using brand colours.
 $phs-grad-spark: linear-gradient(135deg, $phs-indigo 0%, $phs-purple 50%, $phs-plum 100%);
@@ -184,7 +183,7 @@ $phs-grad-purple-blue:    linear-gradient(135deg, $phs-purple 0%, $phs-blue 100%
 $phs-grad-blue-green:     linear-gradient(135deg, $phs-blue 0%, $phs-green 100%);
 
 // ============================================================================
-// DESIGN TOKENS - Letter spacing
+// Letter spacing
 // ============================================================================
 $phs-ls-tight: -0.01em;
 $phs-ls-normal: 0;
@@ -197,7 +196,7 @@ $phs-ls-wide: 0.02em;
 //    xs: 0, sm: 576px, md: 768px, lg: 992px, xl: 1200px, xxl: 1400px
 
 // ============================================================================
-// DESIGN TOKENS - Accessibility
+// Accessibility
 // ============================================================================
 
 // WCAG AAA contrast requirement

@@ -278,33 +278,12 @@
     );
   }
 
-/**
- * Override bslib's tablist ARIA pattern with proper navigation semantics.
- *
- * bslib's page_navbar() generates Bootstrap tab components which produce
- * role="tablist" / role="tab" / role="tabpanel" ARIA attributes. For a
- * primary navigation bar these are semantically incorrect — navigation
- * should use a navigation landmark with standard link semantics.
- *
- * Bootstrap's tab.js only manages tabindex on [role="tab"] elements.
- * By removing role="tab", Bootstrap will never re-apply tabindex="-1" on
- * inactive links, so our one-time tabindex="0" assignment is permanent.
- *
- * Bootstrap's data-bs-toggle="tab" and Shiny's .shiny-tab-input are left
- * intact so visual pane switching and server-side input tracking work as
- * before.
- */
   /**
    * Strip bslib's tablist ARIA attributes from the navbar.
    *
-   * Called both during initial setup (initAccessibleNavbar) and after every
-   * tab switch (shown.bs.tab) to undo any re-application by Shiny's bslib
-   * binding or Bootstrap's Tab plugin.
-   *
-   * Separating this from initAccessibleNavbar avoids duplicating the cleanup
-   * logic in the shown.bs.tab handler. The MutationObserver (set up once in
-   * initAccessibleNavbar) provides reactive guards between events; this
-   * function provides the bulk cleanup.
+   * Runs at init and again after every tab switch (shown.bs.tab) so any
+   * re-application by bslib or Bootstrap's Tab plugin is reverted. The
+   * MutationObserver in initAccessibleNavbar covers events between switches.
    */
   function cleanupAriaAttributes(navUl) {
     // Remove tablist role from the <ul>
@@ -341,6 +320,20 @@
     });
   }
 
+  /**
+   * Replace bslib's tablist ARIA pattern with proper navigation semantics.
+   *
+   * bslib's page_navbar() emits Bootstrap tab markup (role="tablist" /
+   * role="tab" / role="tabpanel"), which is wrong for a primary nav bar
+   * — that should be a navigation landmark with link semantics.
+   *
+   * Bootstrap's tab.js manages tabindex only on [role="tab"] elements,
+   * stripping the role also stops Bootstrap from re-applying
+   * tabindex="-1" on inactive links, so the one-time tabindex="0"
+   * assignment below is permanent. data-bs-toggle="tab" and the
+   * .shiny-tab-input class are left in place so visual pane switching
+   * and Shiny's input tracking still work.
+   */
   function initAccessibleNavbar() {
     var NAV_ID = 'phs-nav';
     var navUl = document.getElementById(NAV_ID);
@@ -571,9 +564,10 @@
 
     if (!navbar || !collapse) return;
 
-    // Wait for Bootstrap to be loaded before initializing
+    // Defer until Bootstrap's global is available — bsicons / Shiny init
+    // order isn't guaranteed, so a short retry is more reliable than a
+    // DOMContentLoaded race.
     if (typeof bootstrap === 'undefined') {
-      // Bootstrap not loaded yet, retry after a short delay
       setTimeout(init, 50);
       return;
     }
@@ -644,10 +638,6 @@
       }
     });
 
-    // Note: Bootstrap 5's default behavior is that dropdowns do NOT auto-open
-    // when child items become active. They only open when the user clicks the toggle.
-    // If dropdowns are auto-opening on navigation, check for custom code that might
-    // be explicitly opening them.
   }
 
   // Wire the skip-to-main link unconditionally at module load

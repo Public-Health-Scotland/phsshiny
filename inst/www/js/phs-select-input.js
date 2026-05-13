@@ -81,6 +81,45 @@
   }
 
   // ==========================================================================
+  // Single-level enforcement (data-multi-level="true")
+  // ==========================================================================
+  //
+  // When `data-multi-level="true"` is set, the live selection must stay
+  // at a single tree depth. On every freshly-checked item we walk every
+  // currently-checked checkbox; any whose depth differs from the new
+  // item's depth is cleared. Depth is measured by counting ancestor
+  // `.phs-tree-children` lists, which already encode the indent level.
+
+  function nodeDepth(li) {
+    var depth = 0;
+    var parent = li.parentElement;
+    while (parent) {
+      if (parent.classList && parent.classList.contains("phs-tree-children")) {
+        depth++;
+      }
+      parent = parent.parentElement;
+    }
+    return depth;
+  }
+
+  function enforceSingleLevel(container, freshLi) {
+    var freshDepth = nodeDepth(freshLi);
+    var checked = container.querySelectorAll(".phs-tree-checkbox:checked");
+    for (var i = 0; i < checked.length; i++) {
+      var otherLi = checked[i].closest(".phs-tree-node");
+      if (otherLi === freshLi) continue;
+      if (nodeDepth(otherLi) !== freshDepth) {
+        // Clear the wrong-level checkbox and any indeterminate state
+        // on its parents. propagateUp() called later inside the change
+        // handler will roll up the new parent states.
+        checked[i].checked = false;
+        checked[i].indeterminate = false;
+      }
+    }
+  }
+
+
+  // ==========================================================================
   // Checkbox propagation
   // ==========================================================================
 
@@ -175,6 +214,41 @@
         showAncestors(branches[m]);
         showDescendants(branches[m]);
       }
+    }
+
+    // phs-tree-group headings are structural markers, not standalone
+    // matches: when a group's label matches the query, reveal the
+    // group's siblings up to the next group boundary so the user sees
+    // every leaf the group covers. This is the inverse of the branch
+    // "show descendants" rule above — the group's siblings are the
+    // "children" of the group in DOM terms.
+    var groups = treeContainer.querySelectorAll(".phs-tree-group");
+    for (var g = 0; g < groups.length; g++) {
+      var groupLabel = groups[g].querySelector(".phs-tree-label--group");
+      var groupText = groupLabel ? groupLabel.textContent.toLowerCase() : "";
+      if (groupText.indexOf(lowerQuery) !== -1) {
+        groups[g].style.display = "";
+        showAncestors(groups[g]);
+        showGroupChildren(groups[g]);
+      }
+    }
+  }
+
+  // Reveal every descendant of a matched group. Children sit inside
+  // the group's <li> in a `.phs-tree-group-children` sub-list, so a
+  // descendant query covers leaves and any nested branches in one
+  // pass. Nested branches that happen to be collapsed are forced
+  // visible so the group's full reach is shown.
+  function showGroupChildren(groupNode) {
+    var nodes = groupNode.querySelectorAll(".phs-tree-node");
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].style.display = "";
+    }
+    var collapsedChildren = groupNode.querySelectorAll(
+      ".phs-tree-branch > .phs-tree-children[style*='display: none']"
+    );
+    for (var j = 0; j < collapsedChildren.length; j++) {
+      collapsedChildren[j].style.display = "";
     }
   }
 
@@ -385,6 +459,10 @@
   function getVisibleItems(treeDiv) {
     var all = treeDiv.querySelectorAll(".phs-tree-node");
     return Array.prototype.filter.call(all, function (node) {
+      // phs-tree-group nodes are headings (role=presentation), not
+      // interactive — skip them during keyboard navigation so Tab /
+      // Arrow keys land on a selectable item every time.
+      if (node.classList.contains("phs-tree-group")) return false;
       return node.offsetParent !== null;
     });
   }
@@ -627,6 +705,15 @@
 
       var checkbox = e.target;
       var li = checkbox.closest(".phs-tree-node");
+
+      // multi_level: when the newly-checked item sits at a different
+      // depth from the existing selection, clear the previous level
+      // first so the new level starts fresh. Skip on uncheck — the
+      // depth check would otherwise wipe the very item the user is
+      // trying to deselect.
+      if (container.dataset.multiLevel === "true" && checkbox.checked) {
+        enforceSingleLevel(container, li);
+      }
 
       if (li.classList.contains("phs-tree-branch")) {
         propagateDown(li, checkbox.checked);

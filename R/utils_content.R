@@ -144,7 +144,7 @@ build_download_button <- function(download_id, label = "Download",
     download = NA,
     bsicons::bs_icon(icon_name),
     # Spacing between the icon and label is provided by the parent's
-    # `display: inline-flex; gap: ...` in `_tables.scss` — no inline margin.
+    # `display: inline-flex; gap: ...` in `_tables.scss` - no inline margin.
     htmltools::tags$span(label)
   )
 }

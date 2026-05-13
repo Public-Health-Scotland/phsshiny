@@ -23,6 +23,72 @@ test_that("phs_filter_select creates valid descriptor", {
   expect_equal(filter$all_option, "All")
 })
 
+test_that("phs_filter_select stores new tree-select parameters", {
+  filter <- phs_filter_select(
+    id = "board", column = "Board", label = "Board",
+    choices = c("A", "B", "C", "D", "E", "F"),
+    multiple = TRUE,
+    search = FALSE,
+    expand_level = 2L,
+    max_select = 3L,
+    max_select_counter = FALSE,
+    placeholder = "Pick boards"
+  )
+
+  expect_false(filter$search)
+  expect_equal(filter$expand_level, 2L)
+  expect_equal(filter$max_select, 3L)
+  expect_false(filter$max_select_counter)
+  expect_equal(filter$placeholder, "Pick boards")
+})
+
+test_that("phs_filter_select drops multi-select-only params on single-select", {
+  # `max_select` is meaningless without multiple selection. Mirroring how
+  # `all_option` is silently dropped keeps the parameter list clean when
+  # callers flip `multiple` from TRUE to FALSE.
+  filter <- phs_filter_select(
+    id = "metric", column = "Metric", label = "Metric",
+    choices = c("a", "b", "c"),
+    multiple = FALSE,
+    max_select = 5L
+  )
+  expect_null(filter$max_select)
+  expect_null(filter$all_option)
+})
+
+test_that("phs_filter_select renders search input above 5 leaves", {
+  # `build_tree_select_inner()` auto-suppresses the search box for short
+  # lists; the threshold is "more than 5 leaves". This test pins the
+  # behaviour at the filter-rendering boundary.
+  long <- phs_filter_select(
+    id = "x", column = "x", label = "x",
+    choices = c("a", "b", "c", "d", "e", "f"),
+    multiple = TRUE
+  )
+  html <- htmltools::renderTags(materialise(long)$ui)$html
+  expect_match(html, "phs-tree-select-search")
+
+  short <- phs_filter_select(
+    id = "y", column = "y", label = "y",
+    choices = c("a", "b", "c"),
+    multiple = TRUE
+  )
+  html <- htmltools::renderTags(materialise(short)$ui)$html
+  expect_false(grepl("phs-tree-select-search", html, fixed = TRUE))
+})
+
+test_that("phs_filter_select max_select wires data-max-select attribute", {
+  filter <- phs_filter_select(
+    id = "x", column = "x", label = "x",
+    choices = c("a", "b", "c", "d", "e", "f"),
+    multiple = TRUE,
+    max_select = 3L
+  )
+  html <- htmltools::renderTags(materialise(filter)$ui)$html
+  expect_match(html, 'data-max-select="3"')
+  expect_match(html, "data-max-select-counter")
+})
+
 test_that("filter descriptors inherit from their primitive input classes", {
   # Class-chain delegation — filters extend phs_input_* primitives so that
   # inherits() checks, S3 dispatch and shared helpers recognise them as

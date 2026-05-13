@@ -942,83 +942,13 @@ materialise.phs_text <- function(x, ns = shiny::NS(NULL),
 #' @export
 materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
                                            context = list(), ...) {
-  # Build choices as a named list for build_tree_html.
-  # Named vector/list: names are display labels, values are option values.
-  # Unnamed:           value == label.
-  choices_list <- if (!is.null(names(x$choices))) {
-    as.list(x$choices)          # preserves name->value mapping
-  } else {
-    stats::setNames(as.list(x$choices), x$choices)
-  }
-
-  # Multi-select with all_option: wrap the choices under a tree branch
-  # named after the all_option label.
-  if (!is.null(x$all_option) && isTRUE(x$multiple)) {
-    choices_list <- stats::setNames(list(choices_list), x$all_option)
-  }
-
-  selected_vals <- if (!is.null(x$selected)) as.character(x$selected) else character(0L)
-
-  # Single-select renders the leaves as `<li role="option">` rows
-  # (mode = "single"); multi-select keeps the checkbox tree. The
-  # trigger button + dropdown panel + search chrome is shared so
-  # padding / sizing / colours stay identical between the two modes.
-  tree_mode <- if (isTRUE(x$multiple)) "multi" else "single"
-  tree_html <- build_tree_html(
-    choices_list, ns(x$id), selected_vals,
-    depth = 0L, max_expand = 1L,
-    mode  = tree_mode
-  )
-
-  placeholder <- "Select\u2026"
-
-  container_attrs <- list(
-    class            = "phs-tree-select",
-    id               = ns(x$id),
-    `data-input-id`  = ns(x$id),
-    `data-placeholder` = placeholder,
-    `data-mode`      = tree_mode
-  )
-  if (!x$multiple) {
-    # data-max-select is retained so the multi-select cap-enforcement code
-    # path can see this is single-select; the JS click handler for
-    # role="option" doesn't need the cap but downstream consumers (forms,
-    # third-party CSS) may key off it. Default to "1" for single-select.
-    container_attrs[["data-max-select"]] <- "1"
-  }
-
+  # Delegate to the shared tree-select builder so filter and form
+  # rendering stay in lockstep and anything build_tree_select_inner()
+  # reads off the descriptor (search, expand_level, max_select,
+  # max_select_counter, placeholder, all_option) lands here.
+  # See `R/utils_inputs.R::build_tree_select_inner()`.
   label_id <- ns(paste0(x$id, "_label"))
-  tree_role <- if (identical(tree_mode, "single")) "listbox" else "tree"
-  multiselectable_attr <- if (identical(tree_mode, "single")) {
-    NULL
-  } else if (x$multiple) {
-    "true"
-  } else {
-    "false"
-  }
-
-  tree_select_ui <- do.call(htmltools::tags$div, c(container_attrs, list(
-    htmltools::tags$button(
-      class             = "phs-tree-select-trigger form-select",
-      type              = "button",
-      `aria-haspopup`   = tree_role,
-      `aria-expanded`   = "false",
-      `aria-labelledby` = label_id,
-      htmltools::tags$span(class = "phs-tree-select-display", placeholder)
-    ),
-    htmltools::tags$div(
-      class        = "phs-tree-select-panel",
-      hidden       = NA,
-      `aria-label` = paste(x$label, "options"),
-      htmltools::tags$div(
-        class                  = "phs-tree-select-tree",
-        role                   = tree_role,
-        `aria-multiselectable` = multiselectable_attr,
-        `aria-labelledby`      = label_id,
-        tree_html
-      )
-    )
-  )))
+  tree_select_ui <- build_tree_select_inner(x, ns, label_id)
 
   ui <- htmltools::tags$div(
     class = "shiny-input-container",
@@ -1037,7 +967,6 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
     # The "no filter" is filter_is_no_filter() which returns TRUE for
     # a NULL / empty value, so the spec correctly resolves to NULL even
     # when no leaves are checked.
-
     session$userData[[fkey]] <- shiny::reactive({
       build_filter_spec(x, input[[x$id]])
     })

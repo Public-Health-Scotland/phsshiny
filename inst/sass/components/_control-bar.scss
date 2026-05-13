@@ -50,7 +50,7 @@ $phs-ctrl-height: 2.375rem;
     background-color: transparent;
     border-top: none;
     border-left: none;
-    margin-bottom: 0;
+    margin-bottom: map-get($phs-spacing-scale, 1);
 
     // Compact inputs — slightly narrower than page-level panels.
     // Targets .phs-control-inputs children (display:contents makes them
@@ -805,6 +805,7 @@ body > .selectize-dropdown {
   font-size: $phs-font-size-base;
   color: var(--phs-color-text-muted, #{$grey-dark});
   padding: 0 map-get($phs-spacing-scale, 4);
+  margin-bottom: map-get($phs-spacing-scale, 2);
 }
 
 .phs-filter-caption-active {

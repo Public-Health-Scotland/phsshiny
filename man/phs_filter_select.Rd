@@ -13,6 +13,12 @@ phs_filter_select(
   selected = NULL,
   multiple = FALSE,
   all_option = "All",
+  search = TRUE,
+  expand_level = 1L,
+  max_select = NULL,
+  max_select_counter = TRUE,
+  multi_level = FALSE,
+  placeholder = NULL,
   optional = FALSE
 )
 }
@@ -52,6 +58,38 @@ an "All" branch wrapping the choices: selecting it checks every leaf
 (which equals "no filter applied"). Silently ignored for single-select.
 Default: \code{"All"}.}
 
+\item{search}{Logical. Show a search box inside the dropdown panel. The
+box is auto-suppressed for short lists (5 or fewer leaves) so it
+doesn't clutter small filters; set \code{search = FALSE} to force-hide
+it on longer lists. Default: \code{TRUE}.}
+
+\item{expand_level}{Integer. Number of tree-hierarchy levels expanded on
+load. Ignored for flat / grouped choices. Default: \code{1L} (only the
+top level is expanded; deeper branches start collapsed).}
+
+\item{max_select}{Integer or \code{NULL}. Maximum number of items the
+user may select. \code{NULL} (default) means no limit. Multi-select
+only. When set, further selection is blocked once the cap is reached;
+a \code{"X / N selected"} counter is shown if
+\code{max_select_counter = TRUE}.}
+
+\item{max_select_counter}{Logical. Whether to show the
+\code{"X / N selected"} progress counter beside the trigger when
+\code{max_select} is set. Default: \code{TRUE}.}
+
+\item{multi_level}{Logical. Multi-select only. When \code{TRUE},
+the live selection is constrained to a single tree level at a
+time: selecting an item at a different depth clears the existing
+selection and starts a fresh one at the new level. Combined with
+\code{max_select = N} it enforces "N items at the same level"
+(useful for "compare two health boards" or "compare two GP
+practices" but never a mix). Default: \code{FALSE} (selection
+may span any level).}
+
+\item{placeholder}{Character or \code{NULL}. Placeholder shown in the
+trigger button when no value is selected. Default: \code{NULL} (the
+component falls back to the localised default \code{"Select…"}).}
+
 \item{optional}{Logical. Whether the filter is hidden until the user adds
 it via the panel's "Edit filters" affordance. Default: \code{FALSE}
 (always visible).}
@@ -77,6 +115,25 @@ value), so a generic "show everything" option doesn't fit. Use
 \code{\link{phs_switch}()} when the need is to toggle options (an 
 aggregation / faceting concern, not a filter concern).
 }
+\section{Choice shapes}{
+
+\code{choices} accepts three shapes. The shape determines how the
+dropdown renders.
+\describe{
+  \item{Flat}{A character vector, optionally named. Renders as a list
+    of leaves with no nesting. Example: \code{c("A", "B", "C")}.}
+  \item{Grouped}{A named list of character vectors. Group names render
+    as non-selectable branch headings; values become leaves under
+    each branch. Example:
+    \code{list(East = c("Fife", "Lothian"), South = "Borders")}.}
+  \item{Tree}{A nested named list (at least one element is itself a
+    list). Renders as a fully nested tree with collapsible branches.}
+}
+For labelled headings inside a tree (e.g. "Health Boards" and
+"GP Practices" as labels under a "Scotland" parent), wrap children
+in \code{\link{phs_tree_group}()}.
+}
+
 \examples{
 \dontrun{
 # Auto-derive choices from data (unique sorted values of the column)

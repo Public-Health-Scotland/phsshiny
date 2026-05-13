@@ -242,15 +242,20 @@
   border-color: var(--phs-color-danger, #{$phs-rust}) !important;
 }
 
-// Dropdown panel: positioned below trigger.
-// overflow-y: auto is on an inner wrapper so the sticky search bar works
-// correctly.
+// Dropdown panel positioned below the trigger. The panel grows past the
+// trigger's width when content needs more room. `min-width: 100%` keeps 
+// it at least as wide as the trigger, and `max-width: min(720px, 95vw)` 
+// stops a runaway-wide tree from exceeding the viewport. 
+// `overflow-y: auto` is on an inner wrapper so the sticky search bar 
+// still works.
 .phs-tree-select-panel {
   position: absolute;
   top: 100%;
   left: 0;
-  right: 0;
   z-index: 100;
+  min-width: 100%;
+  max-width: calc(min(720px, 95vw));
+  width: max-content;
   background-color: var(--phs-color-surface, #ffffff);
   border: 1px solid var(--phs-color-border, #cccccc);
   border-top: none;
@@ -408,6 +413,42 @@
     font-weight: 600;
     color: var(--phs-color-text-muted);
     cursor: default;
+  }
+
+  // phs_tree_group heading - non-selectable label
+  .phs-tree-group {
+    cursor: default;
+    margin-top: map-get($phs-spacing-scale, 2);
+
+    > .phs-tree-label--group {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--phs-color-text-muted);
+      padding: map-get($phs-spacing-scale, 1) map-get($phs-spacing-scale, 2);
+      border-bottom: 1px solid var(--phs-color-border, #cccccc);
+    }
+
+    // Children of a group - visually indented under the heading
+    > .phs-tree-group-children {
+      list-style: none;
+      padding-left: map-get($phs-spacing-scale, 4); // 16px - matches nested ul
+      margin: 0;
+    }
+  }
+
+  // Toggle alignment for multi-select leaves
+  .phs-tree-leaf:not(.phs-tree-leaf--option) > .phs-tree-label {
+    margin-left: 1.45rem;
+  }
+
+  // Single-row labels - the panel widens to fit or applies ellipses
+  .phs-tree-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
 }
 

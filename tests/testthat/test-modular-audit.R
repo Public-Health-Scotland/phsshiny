@@ -126,6 +126,41 @@ test_that("phs_chart data tab wraps DTOutput in .phs-table-body", {
               label = ".phs-table-body sits inside the data tab-pane")
 })
 
+# --- tree-select rendering parity ------------------------------------------
+# `phs_filter_select` and `phs_input_select` both render through the shared
+# `build_tree_select_inner()` helper so anything the helper supports
+# (search, max_select, max_select_counter, expand_level) lands on both.
+test_that("filter select and input select emit the same tree-select shell", {
+  filt <- phs_filter_select(
+    "x", "x", "x",
+    choices = c("a", "b", "c", "d", "e", "f"),
+    multiple = TRUE
+  )
+  inp <- phs_input_select(
+    "x", id = "x",
+    choices = c("a", "b", "c", "d", "e", "f"),
+    multiple = TRUE
+  )
+
+  filt_html <- htmltools::renderTags(materialise(filt)$ui)$html
+  inp_html  <- htmltools::renderTags(materialise(inp)$ui)$html
+
+  # The shared shell tokens — same trigger button class, same panel class,
+  # same search input class (when applicable). The IDs and label markup
+  # differ between filter and input contexts, which is expected.
+  shared <- c(
+    "phs-tree-select", "phs-tree-select-trigger",
+    "phs-tree-select-panel", "phs-tree-select-tree",
+    "phs-tree-select-search"
+  )
+  for (tok in shared) {
+    expect_match(filt_html, tok,
+                 info = paste0("missing on filter:  ", tok))
+    expect_match(inp_html,  tok,
+                 info = paste0("missing on input:   ", tok))
+  }
+})
+
 # --- bare hex colours -------------------------------------------------------
 test_that("component SCSS uses tokens not bare hex colours", {
   files <- list.files(file.path(scss_dir, "components"),

@@ -71,6 +71,69 @@ NULL
 
 
 # ==============================================================================
+# phs_tree_group — choice-tree helper
+# ==============================================================================
+#
+# A labelled, non-selectable heading inside the `choices` of
+# `phs_filter_select()` or `phs_input_select()`. Lives next to
+# `phs_filter_select` because the filter is its primary consumer.
+
+#' Labelled, non-selectable heading inside a tree-select
+#'
+#' @description
+#' Wraps a set of child choices under a labelled heading inside a
+#' tree-select dropdown. The heading itself carries no checkbox and
+#' cannot be selected.
+#'
+#' Use inside the \code{choices} of \code{\link{phs_filter_select}()}
+#' (or \code{\link[=phs_input_select]{phs_input_select}()}) when you
+#' want to separate a branch's children into named groups.
+#'
+#' @param label Character. The heading text. Validated as a non-empty
+#'   string.
+#' @param ... Child choices: atomic values (treated as leaves), nested
+#'   lists (treated as sub-branches), or further \code{phs_tree_group()}
+#'   objects.
+#'
+#' @return An S3 object inheriting class
+#'   \code{c("phs_tree_group", "phs_choice")}. The tree renderer
+#'   recognises this class and emits a \code{<li class="phs-tree-group">}
+#'   heading row before its children.
+#'
+#' @examples
+#' \dontrun{
+#' # A "Scotland" branch with labelled groups for its two child kinds.
+#' phs_filter_select(
+#'   id = "geography",
+#'   column = "Area",
+#'   label = "Geography",
+#'   choices = list(
+#'     Scotland = list(
+#'       phs_tree_group("Primary care",
+#'         "Dental care", "Disease screening", "Eye care", "General practice"
+#'       ),
+#'       phs_tree_group("Urgent and unscheduled care",
+#'         "Emergency department", "Minor injuries unit", "Single specialty"
+#'       )
+#'     )
+#'   ),
+#'   multiple = TRUE
+#' )
+#' }
+#'
+#' @seealso \code{\link{phs_filter_select}()}
+#' @export
+phs_tree_group <- function(label, ...) {
+  validate_string(label, "label")
+  children <- list(...)
+  structure(
+    list(label = label, children = children),
+    class = c("phs_tree_group", "phs_choice")
+  )
+}
+
+
+# ==============================================================================
 # phs_filter_select
 # ==============================================================================
 
@@ -121,9 +184,52 @@ NULL
 #'   an "All" branch wrapping the choices: selecting it checks every leaf
 #'   (which equals "no filter applied"). Silently ignored for single-select.
 #'   Default: \code{"All"}.
+#' @param search Logical. Show a search box inside the dropdown panel. The
+#'   box is auto-suppressed for short lists (5 or fewer leaves) so it
+#'   doesn't clutter small filters; set \code{search = FALSE} to force-hide
+#'   it on longer lists. Default: \code{TRUE}.
+#' @param expand_level Integer. Number of tree-hierarchy levels expanded on
+#'   load. Ignored for flat / grouped choices. Default: \code{1L} (only the
+#'   top level is expanded; deeper branches start collapsed).
+#' @param max_select Integer or \code{NULL}. Maximum number of items the
+#'   user may select. \code{NULL} (default) means no limit. Multi-select
+#'   only. When set, further selection is blocked once the cap is reached;
+#'   a \code{"X / N selected"} counter is shown if
+#'   \code{max_select_counter = TRUE}.
+#' @param max_select_counter Logical. Whether to show the
+#'   \code{"X / N selected"} progress counter beside the trigger when
+#'   \code{max_select} is set. Default: \code{TRUE}.
+#' @param multi_level Logical. Multi-select only. When \code{TRUE},
+#'   the live selection is constrained to a single tree level at a
+#'   time: selecting an item at a different depth clears the existing
+#'   selection and starts a fresh one at the new level. Combined with
+#'   \code{max_select = N} it enforces "N items at the same level"
+#'   (useful for "compare two health boards" or "compare two GP
+#'   practices" but never a mix). Default: \code{FALSE} (selection
+#'   may span any level).
+#' @param placeholder Character or \code{NULL}. Placeholder shown in the
+#'   trigger button when no value is selected. Default: \code{NULL} (the
+#'   component falls back to the localised default \code{"Select…"}).
 #' @param optional Logical. Whether the filter is hidden until the user adds
 #'   it via the panel's "Edit filters" affordance. Default: \code{FALSE}
 #'   (always visible).
+#'
+#' @section Choice shapes:
+#' \code{choices} accepts three shapes. The shape determines how the
+#' dropdown renders.
+#' \describe{
+#'   \item{Flat}{A character vector, optionally named. Renders as a list
+#'     of leaves with no nesting. Example: \code{c("A", "B", "C")}.}
+#'   \item{Grouped}{A named list of character vectors. Group names render
+#'     as non-selectable branch headings; values become leaves under
+#'     each branch. Example:
+#'     \code{list(East = c("Fife", "Lothian"), South = "Borders")}.}
+#'   \item{Tree}{A nested named list (at least one element is itself a
+#'     list). Renders as a fully nested tree with collapsible branches.}
+#' }
+#' For labelled headings inside a tree (e.g. "Health Boards" and
+#' "GP Practices" as labels under a "Scotland" parent), wrap children
+#' in \code{\link{phs_tree_group}()}.
 #'
 #' @return A \code{phs_filter_select} descriptor.
 #'
@@ -177,21 +283,40 @@ phs_filter_select <- function(id, column, label,
                               selected = NULL,
                               multiple = FALSE,
                               all_option = "All",
+                              search = TRUE,
+                              expand_level = 1L,
+                              max_select = NULL,
+                              max_select_counter = TRUE,
+                              multi_level = FALSE,
+                              placeholder = NULL,
                               optional = FALSE) {
   validate_string(id, "id")
   validate_string(column, "column")
   validate_string(label, "label")
   validate_logical(multiple, "multiple")
+  validate_logical(search, "search")
+  validate_logical(max_select_counter, "max_select_counter")
+  validate_logical(multi_level, "multi_level")
+  validate_numeric(as.numeric(expand_level), "expand_level", min = 0)
+  validate_string(placeholder, "placeholder", allow_null = TRUE)
+
+  if (!is.null(max_select)) {
+    validate_numeric(as.numeric(max_select), "max_select", min = 1)
+    max_select <- as.integer(max_select)
+  }
 
   if (!is.null(all_option)) {
     validate_string(all_option, "all_option")
   }
 
-  # all_option is multi-select-only. Silently dropping (rather than erroring) 
-  # keeps the default `all_option = "All"` from being intrusive when the 
-  # user flips `multiple` from TRUE to FALSE.
-  if (!isTRUE(multiple) && !is.null(all_option)) {
+  # `all_option`, `max_select`, and `multi_level` are multi-select-only
+  # concepts. Silently dropping (rather than erroring) keeps the default
+  # `all_option = "All"` from being intrusive when the caller flips
+  # `multiple` from TRUE to FALSE.
+  if (!isTRUE(multiple)) {
     all_option <- NULL
+    max_select <- NULL
+    multi_level <- FALSE
   }
 
   # Auto-derive choices from data if not supplied
@@ -238,6 +363,12 @@ phs_filter_select <- function(id, column, label,
       selected = selected,
       multiple = multiple,
       all_option = all_option,
+      search = search,
+      expand_level = as.integer(expand_level),
+      max_select = max_select,
+      max_select_counter = max_select_counter,
+      multi_level = isTRUE(multi_level),
+      placeholder = placeholder,
       optional = isTRUE(optional)
     ),
     class = c("phs_filter_select", "phs_input_select",

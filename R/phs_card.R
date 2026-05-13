@@ -8,7 +8,7 @@
 # `phs-card` class to the bslib output so our SCSS can target 
 # `.phs-card .card-header` (specificity 0,2,0) and beat bslib's 
 # `.card .card-header` (specificity 0,2,0 too, but tie goes to the later 
-# author rule — and we ship after bslib in `phsshiny.scss`).
+# author rule - and we ship after bslib in `phsshiny.scss`).
 # Variant classes (`phs-card--chart`, `phs-card--table`) let SCSS scope
 # rules to the right card type without re-introducing the `.phs-chart-*`
 # / `.phs-table-*` selector noise.

@@ -1,4 +1,4 @@
-# Dev mode — a single switch that controls developer-facing diagnostics.
+# Dev mode - a single switch that controls developer-facing diagnostics.
 #
 # Dev mode is off by default in deployed apps and on in interactive
 # sessions. The framework uses it to gate noisy diagnostics that are
@@ -74,7 +74,7 @@ phs_dev_mode_set <- function(enabled) {
 #'
 #' @param ... Arguments forwarded to \code{cli::cli_inform()}.
 #' @param .frequency Forwarded to \code{cli::cli_inform()} (defaults
-#'   to "regularly" — suppresses runaway repeat messages in
+#'   to "regularly" - suppresses runaway repeat messages in
 #'   reactive contexts).
 #' @keywords internal
 phs_dev_inform <- function(..., .frequency = "regularly") {

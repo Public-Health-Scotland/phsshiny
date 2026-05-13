@@ -252,7 +252,11 @@ resolve_choices <- function(choices) {
 detect_select_mode <- function(choices) {
   if (is.null(choices) || length(choices) == 0L) return("flat")
   if (!is.list(choices)) return("flat")
-  if (any(vapply(choices, is.list, logical(1)))) return("tree")
+  # `phs_tree_group` is a list with extra class
+  has_nested <- any(vapply(choices, function(v) {
+    is.list(v) || inherits(v, "phs_tree_group")
+  }, logical(1)))
+  if (has_nested) return("tree")
   "grouped"
 }
 
@@ -272,7 +276,10 @@ count_tree_leaves <- function(choices) {
   if (is.null(choices) || length(choices) == 0L) return(0L)
   if (!is.list(choices)) return(length(choices))
   sum(vapply(choices, function(v) {
-    if (is.list(v)) count_tree_leaves(v) else length(v)
+    # `phs_tree_group` is structural-only, children are leaves
+    if (inherits(v, "phs_tree_group")) count_tree_leaves(v$children)
+    else if (is.list(v))               count_tree_leaves(v)
+    else                               length(v)
   }, integer(1)))
 }
 
@@ -325,6 +332,39 @@ build_tree_html <- function(tree, input_id, selected, depth = 0,
 
   items <- lapply(seq_along(tree), function(i) {
     value <- tree[[i]]
+
+    # `phs_tree_group` is a labelled, non-selectable heading
+    if (inherits(value, "phs_tree_group")) {
+      group_children <- value$children
+      if (is.null(names(group_children))) {
+        group_children <- stats::setNames(
+          group_children,
+          vapply(group_children, function(ch) {
+            if (inherits(ch, "phs_tree_group")) ch$label
+            else if (is.character(ch) && length(ch) == 1L) ch
+            else ""
+          }, character(1))
+        )
+      }
+      child_items <- build_tree_html(
+        group_children, input_id, selected, depth,
+        max_expand, mode = mode
+      )
+      return(htmltools::tags$li(
+        class = "phs-tree-node phs-tree-group",
+        role  = "presentation",
+        htmltools::tags$span(
+          class = "phs-tree-label phs-tree-label--group",
+          value$label
+        ),
+        htmltools::tags$ul(
+          class = "phs-tree-group-children",
+          role  = "presentation",
+          child_items
+        )
+      ))
+    }
+
     label <- if (!is.null(tree_names) && nzchar(tree_names[i])) {
       tree_names[i]
     } else if (is.character(value)) {
@@ -518,6 +558,14 @@ build_tree_select_inner <- function(x, ns, label_id) {
     if (isTRUE(x$max_select_counter)) {
       container_attrs[["data-max-select-counter"]] <- "true"
     }
+  }
+  if (isTRUE(x$multi_level)) {
+    # `data-multi-level` is the client-side switch for level-constrained
+    # selection. The JS handler reads it and, when a freshly-checked
+    # item's depth differs from the current active level, clears every
+    # other selection before honouring the new one. Combined with
+    # `max_select`, the cap is enforced within the active level.
+    container_attrs[["data-multi-level"]] <- "true"
   }
   do.call(htmltools::tags$div, c(container_attrs, list(
     htmltools::tags$button(

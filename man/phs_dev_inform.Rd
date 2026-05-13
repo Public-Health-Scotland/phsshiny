@@ -10,7 +10,7 @@ phs_dev_inform(..., .frequency = "regularly")
 \item{...}{Arguments forwarded to \code{cli::cli_inform()}.}
 
 \item{.frequency}{Forwarded to \code{cli::cli_inform()} (defaults
-to "regularly" — suppresses runaway repeat messages in
+to "regularly" - suppresses runaway repeat messages in
 reactive contexts).}
 }
 \description{

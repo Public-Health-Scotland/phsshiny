@@ -343,11 +343,67 @@ filter_value_equals_default <- function(filter, val) {
 }
 
 
+# Walk a choice tree and return a value - depth map
+value_depths <- function(choices, depth = 1L, acc = list()) {
+  if (is.null(choices) || length(choices) == 0L) return(acc)
+  if (!is.list(choices)) {
+    for (v in as.character(choices)) acc[[v]] <- depth
+    return(acc)
+  }
+  nms <- names(choices)
+  for (i in seq_along(choices)) {
+    el <- choices[[i]]
+    is_named_branch <- !is.null(nms) && nzchar(nms[i])
+    if (inherits(el, "phs_tree_group")) {
+      acc <- value_depths(el$children, depth, acc)
+    } else if (is.list(el) || (is_named_branch && is.atomic(el) && length(el) > 1L)) {
+      # Branches: the branch label itself is selectable, so register
+      # it at the current depth and walk children at depth + 1.
+      if (is_named_branch) acc[[nms[i]]] <- depth
+      acc <- value_depths(el, depth + 1L, acc)
+    } else {
+      key <- if (is_named_branch) nms[i] else as.character(el)
+      acc[[key]] <- depth
+    }
+  }
+  acc
+}
+
+# Keep only the deepest level present in `val`. Used by build_filter_spec()
+# when multi_level is set. Unknown values (not in the choice tree) are
+# kept verbatim so the filter can still fail loudly downstream rather
+# than silently dropping them.
+prune_to_single_level <- function(choices, val) {
+  depths <- value_depths(choices)
+  vchars <- as.character(val)
+  levels <- vapply(vchars, function(v) {
+    d <- depths[[v]]
+    if (is.null(d)) NA_integer_ else as.integer(d)
+  }, integer(1))
+  if (all(is.na(levels))) return(val)
+  target <- max(levels, na.rm = TRUE)
+  keep <- is.na(levels) | levels == target
+  val[keep]
+}
+
+
 # Build a filter spec, or NULL when the filter is not restricting rows
 build_filter_spec <- function(filter, val) {
   if (filter_is_no_filter(filter, val)) return(NULL)
 
   if (inherits(filter, "phs_filter_select")) {
+    # multi_level normalisation - defensive only. The client-side
+    # handler in phs-select-input.js clears wrong-level checkboxes
+    # before the change event commits, but if a malformed payload
+    # ever reached here we'd otherwise emit a spec that mixes levels
+    # (the very thing multi_level is meant to prevent). Walk the
+    # descriptor's choice tree, classify each submitted value by
+    # depth, and keep only the values at the deepest level present.
+    if (isTRUE(filter$multi_level) && isTRUE(filter$multiple) &&
+        length(val) > 1L) {
+      val <- prune_to_single_level(filter$choices, val)
+      if (length(val) == 0L) return(NULL)
+    }
     list(id = filter$id, column = filter$column,
          operator = if (filter$multiple) "%in%" else "==", value = val)
   } else if (inherits(filter, "phs_filter_range")) {

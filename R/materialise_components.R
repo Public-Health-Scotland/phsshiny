@@ -19,7 +19,7 @@
 #
 #       materialise.phs_filter_select       checklist (.phs-tree-select)
 #       materialise.phs_filter_range        connected min/max numeric inputs
-#       materialise.phs_filter_date_range   start/end date inputs
+#       materialise.phs_filter_range_date   start/end date inputs
 #       materialise.phs_filter_custom       arbitrary filter logic + UI
 #       materialise.phs_switch              segmented toggle (display mode)
 
@@ -970,6 +970,15 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
     session$userData[[fkey]] <- shiny::reactive({
       build_filter_spec(x, input[[x$id]])
     })
+    phs_register_slot(
+      fkey,
+      type       = "flat",
+      scope      = .infer_slot_scope(fkey, context),
+      default    = x$selected,
+      input_id   = ns(x$id),
+      input_type = "tree-select",
+      session    = session
+    )
   }
 
   list(ui = ui, server = server)
@@ -1051,6 +1060,16 @@ materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
       }
       build_filter_spec(x, c(val_min, val_max))
     })
+    # Range filter has two numeric inputs rather than a single one, so we
+    # don't expose input_id/input_type for the generic dispatcher; reset
+    # paths go through reset_single_filter().
+    phs_register_slot(
+      fkey,
+      type    = "range",
+      scope   = .infer_slot_scope(fkey, context),
+      default = c(x$min, x$max),
+      session = session
+    )
   }
 
   list(ui = ui, server = server)
@@ -1060,7 +1079,7 @@ materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
 #' @rdname materialise
 #' @keywords internal
 #' @export
-materialise.phs_filter_date_range <- function(x, ns = shiny::NS(NULL),
+materialise.phs_filter_range_date <- function(x, ns = shiny::NS(NULL),
                                                context = list(), ...) {
   ui <- shiny::dateRangeInput(
     inputId   = ns(x$id),
@@ -1078,6 +1097,15 @@ materialise.phs_filter_date_range <- function(x, ns = shiny::NS(NULL),
     session$userData[[fkey]] <- shiny::reactive({
       build_filter_spec(x, input[[x$id]])
     })
+    phs_register_slot(
+      fkey,
+      type       = "range",
+      scope      = .infer_slot_scope(fkey, context),
+      default    = c(x$start, x$end),
+      input_id   = ns(x$id),
+      input_type = "daterange",
+      session    = session
+    )
   }
 
   list(ui = ui, server = server)
@@ -1119,6 +1147,16 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
     session$userData[[fkey]] <- shiny::reactive({
       build_filter_spec(x, input[[x$id]])
     })
+    # Custom slot: the descriptor owns the UI shape and reset semantics
+    # (see x$reset_func / custom_filter_default_is_auto_handled), so no
+    # generic input dispatcher is registered here.
+    phs_register_slot(
+      fkey,
+      type    = "custom",
+      scope   = .infer_slot_scope(fkey, context),
+      default = x$default_value,
+      session = session
+    )
   }
 
   list(ui = ui, server = server)
@@ -1198,6 +1236,17 @@ materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
     session$userData[[switch_key]] <- shiny::reactive({
       input[[x$id]] %||% x$selected
     })
+    # Switches read from a JS-driven Shiny.setInputValue binding (see
+    # phs-control-panel.js), so the generic update dispatcher doesn't apply.
+    # The slot metadata is still useful for selection-listing / future
+    # drill-down hooks.
+    phs_register_slot(
+      switch_key,
+      type    = "flat",
+      scope   = .infer_slot_scope(switch_key, context),
+      default = x$selected,
+      session = session
+    )
   }
 
   list(ui = ui, server = server)

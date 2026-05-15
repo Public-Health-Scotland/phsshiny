@@ -333,7 +333,10 @@ build_tree_html <- function(tree, input_id, selected, depth = 0,
   items <- lapply(seq_along(tree), function(i) {
     value <- tree[[i]]
 
-    # `phs_tree_group` is a labelled, non-selectable heading
+    # `phs_tree_group` is a labelled, non-selectable heading. Wrapping the
+    # heading in a .phs-tree-row keeps the layout primitive consistent
+    # across every node type - a row holds the line of UI (chevron,
+    # label, checkbox), the children <ul> stacks below.
     if (inherits(value, "phs_tree_group")) {
       group_children <- value$children
       if (is.null(names(group_children))) {
@@ -353,9 +356,12 @@ build_tree_html <- function(tree, input_id, selected, depth = 0,
       return(htmltools::tags$li(
         class = "phs-tree-node phs-tree-group",
         role  = "presentation",
-        htmltools::tags$span(
-          class = "phs-tree-label phs-tree-label--group",
-          value$label
+        htmltools::tags$div(
+          class = "phs-tree-row",
+          htmltools::tags$span(
+            class = "phs-tree-label phs-tree-label--group",
+            value$label
+          )
         ),
         htmltools::tags$ul(
           class = "phs-tree-group-children",
@@ -374,32 +380,42 @@ build_tree_html <- function(tree, input_id, selected, depth = 0,
     }
 
     if (is.list(value) && length(value) > 0) {
-      # Multi-select: standard checkbox-with-children
-      # Single-select: render the label without a checkbox and skip children
-      is_expanded <- depth < max_expand
-      branch_label <- if (identical(mode, "single")) {
-        htmltools::tags$span(class = "phs-tree-label phs-tree-label--heading",
-                             label)
+      # Multi-select: chevron + label with checkbox on the right (full-row
+      # click target). Single-select: render as a non-selectable heading
+      # without a chevron - the user picks a leaf, so expand/collapse of
+      # a parent has no semantic meaning and a chevron next to a heading
+      # reads as a misleading affordance.
+      is_single  <- identical(mode, "single")
+      is_expanded <- if (is_single) TRUE else depth < max_expand
+      row_children <- if (is_single) {
+        list(
+          htmltools::tags$span(
+            class = "phs-tree-label phs-tree-label--heading",
+            label
+          )
+        )
       } else {
-        htmltools::tags$label(
-          class = "phs-tree-label",
-          htmltools::tags$input(
-            type  = "checkbox",
-            class = "phs-tree-checkbox",
-            value = label
+        list(
+          htmltools::tags$span(
+            class = "phs-tree-toggle",
+            bsicons::bs_icon("chevron-down")
           ),
-          label
+          htmltools::tags$label(
+            class = "phs-tree-label",
+            htmltools::tags$span(class = "phs-tree-label-text", label),
+            htmltools::tags$input(
+              type  = "checkbox",
+              class = "phs-tree-checkbox",
+              value = label
+            )
+          )
         )
       }
       htmltools::tags$li(
         class = "phs-tree-node phs-tree-branch",
         role = "treeitem",
         `aria-expanded` = tolower(is_expanded),
-        htmltools::tags$span(
-          class = "phs-tree-toggle",
-          bsicons::bs_icon("chevron-down")
-        ),
-        branch_label,
+        htmltools::tags$div(class = "phs-tree-row", row_children),
         htmltools::tags$ul(
           class = "phs-tree-children",
           role = "group",
@@ -419,22 +435,28 @@ build_tree_html <- function(tree, input_id, selected, depth = 0,
           role             = "option",
           `data-value`     = leaf_value,
           `aria-selected`  = if (is_selected) "true" else "false",
-          htmltools::tags$span(class = "phs-tree-label", label)
+          htmltools::tags$div(
+            class = "phs-tree-row",
+            htmltools::tags$span(class = "phs-tree-label", label)
+          )
         )
       } else {
         is_checked <- leaf_value %in% selected
         htmltools::tags$li(
           class = "phs-tree-node phs-tree-leaf",
           role = "treeitem",
-          htmltools::tags$label(
-            class = "phs-tree-label",
-            htmltools::tags$input(
-              type = "checkbox",
-              class = "phs-tree-checkbox",
-              value = leaf_value,
-              checked = if (is_checked) NA else NULL
-            ),
-            label
+          htmltools::tags$div(
+            class = "phs-tree-row",
+            htmltools::tags$label(
+              class = "phs-tree-label",
+              htmltools::tags$span(class = "phs-tree-label-text", label),
+              htmltools::tags$input(
+                type = "checkbox",
+                class = "phs-tree-checkbox",
+                value = leaf_value,
+                checked = if (is_checked) NA else NULL
+              )
+            )
           )
         )
       }

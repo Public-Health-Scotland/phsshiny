@@ -284,17 +284,16 @@ filter_is_no_filter <- function(filter, val) {
     # so returns FALSE for single-select. The Clear button still hides 
     # correctly..
     if (!isTRUE(filter$multiple)) return(FALSE)
-    choice_values <- if (is.null(names(filter$choices))) {
-      filter$choices
-    } else {
-      unname(filter$choices)
-    }
-    return(setequal(as.character(val), as.character(choice_values)))
+    # Use the flat-leaf set so the comparison works for flat, grouped, and
+    # tree-shaped choices uniformly. Without this the as.character() call
+    # on a nested list produces unmatchable rubbish and "all selected"
+    # never registers as no-filter for tree-shape descriptors.
+    return(setequal(as.character(val), .flat_choice_leaves(filter$choices)))
   }
   if (inherits(filter, "phs_filter_range")) {
     return(val[1] <= filter$min && val[2] >= filter$max)
   }
-  if (inherits(filter, "phs_filter_date_range")) {
+  if (inherits(filter, "phs_filter_range_date")) {
     return(as.Date(val[1]) <= filter$start && as.Date(val[2]) >= filter$end)
   }
   if (inherits(filter, "phs_filter_custom")) {
@@ -330,7 +329,7 @@ filter_value_equals_default <- function(filter, val) {
     return(isTRUE(all.equal(val[1], default[1])) &&
            isTRUE(all.equal(val[2], default[2])))
   }
-  if (inherits(filter, "phs_filter_date_range")) {
+  if (inherits(filter, "phs_filter_range_date")) {
     if (is.null(val) || length(val) != 2L) return(FALSE)
     default <- filter$value
     return(identical(as.Date(val[1]), as.Date(default[1])) &&
@@ -408,7 +407,7 @@ build_filter_spec <- function(filter, val) {
          operator = if (filter$multiple) "%in%" else "==", value = val)
   } else if (inherits(filter, "phs_filter_range")) {
     list(id = filter$id, column = filter$column, operator = "between", value = val)
-  } else if (inherits(filter, "phs_filter_date_range")) {
+  } else if (inherits(filter, "phs_filter_range_date")) {
     if (length(val) != 2L) return(NULL)
     list(id = filter$id, column = filter$column, operator = "date_between", value = val)
   } else if (inherits(filter, "phs_filter_custom")) {
@@ -424,7 +423,7 @@ build_filter_spec <- function(filter, val) {
 get_default_input_value <- function(filter) {
   if (inherits(filter, "phs_filter_select"))     return(filter$selected)
   if (inherits(filter, "phs_filter_range"))      return(filter$value)
-  if (inherits(filter, "phs_filter_date_range")) return(filter$value)
+  if (inherits(filter, "phs_filter_range_date")) return(filter$value)
   if (inherits(filter, "phs_filter_custom"))     return(filter$default_value %||% FALSE)
   NULL
 }
@@ -459,7 +458,7 @@ reset_single_filter <- function(session, filter, val = NULL) {
   } else if (inherits(filter, "phs_filter_range")) {
     shiny::updateNumericInput(session, paste0(fid, "_min"), value = val[1])
     shiny::updateNumericInput(session, paste0(fid, "_max"), value = val[2])
-  } else if (inherits(filter, "phs_filter_date_range")) {
+  } else if (inherits(filter, "phs_filter_range_date")) {
     shiny::updateDateRangeInput(session, fid, start = val[1], end = val[2])
   } else if (inherits(filter, "phs_filter_custom")) {
     reset_phs_filter_custom(session, filter, val)
@@ -524,7 +523,7 @@ spec_to_input_value <- function(spec, filter) {
   switch(class(filter)[1],
     phs_filter_select     = spec$value,
     phs_filter_range      = spec$value,
-    phs_filter_date_range = spec$value,
+    phs_filter_range_date = spec$value,
     phs_filter_custom     = spec$value,
     get_default_input_value(filter)
   )

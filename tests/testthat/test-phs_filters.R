@@ -23,22 +23,18 @@ test_that("phs_filter_select creates valid descriptor", {
   expect_equal(filter$all_option, "All")
 })
 
-test_that("phs_filter_select stores new tree-select parameters", {
+test_that("phs_filter_select stores select-mode parameters", {
   filter <- phs_filter_select(
     id = "board", column = "Board", label = "Board",
     choices = c("A", "B", "C", "D", "E", "F"),
     multiple = TRUE,
     search = FALSE,
-    expand_level = 2L,
     max_select = 3L,
-    max_select_counter = FALSE,
     placeholder = "Pick boards"
   )
 
   expect_false(filter$search)
-  expect_equal(filter$expand_level, 2L)
   expect_equal(filter$max_select, 3L)
-  expect_false(filter$max_select_counter)
   expect_equal(filter$placeholder, "Pick boards")
 })
 
@@ -103,11 +99,11 @@ test_that("filter descriptors inherit from their primitive input classes", {
   expect_true(inherits(rng, "phs_input"))
   expect_true(inherits(rng, "phs_filter"))
 
-  dr <- phs_filter_date_range(
+  dr <- phs_filter_range_date(
     "d", "Date", "Date",
     start = "2020-01-01", end = "2024-12-31"
   )
-  expect_true(inherits(dr, "phs_input_date_range"))
+  expect_true(inherits(dr, "phs_input_range_date"))
   expect_true(inherits(dr, "phs_input"))
   expect_true(inherits(dr, "phs_filter"))
 
@@ -279,8 +275,8 @@ test_that("phs_filter_range validates inputs", {
   # This is intentional to allow flexibility
 })
 
-test_that("phs_filter_date_range creates valid descriptor", {
-  filter <- phs_filter_date_range(
+test_that("phs_filter_range_date creates valid descriptor", {
+  filter <- phs_filter_range_date(
     id = "dates",
     column = "Date",
     label = "Date Range",
@@ -289,7 +285,7 @@ test_that("phs_filter_date_range creates valid descriptor", {
     value = c(as.Date("2021-01-01"), as.Date("2023-12-31"))
   )
 
-  expect_s3_class(filter, c("phs_filter_date_range", "phs_filter", "phs_descriptor"))
+  expect_s3_class(filter, c("phs_filter_range_date", "phs_filter", "phs_descriptor"))
   expect_equal(filter$id, "dates")
   expect_equal(filter$column, "Date")
   expect_equal(filter$start, as.Date("2020-01-01"))
@@ -297,13 +293,13 @@ test_that("phs_filter_date_range creates valid descriptor", {
   expect_equal(filter$value, c(as.Date("2021-01-01"), as.Date("2023-12-31")))
 })
 
-test_that("phs_filter_date_range validates date inputs", {
+test_that("phs_filter_range_date validates date inputs", {
   # Note: Date validation happens via inherits() check, not validate_date
   # Character strings are automatically converted to Date by as.Date
   # So we test the actual date range validation instead
 
   expect_error(
-    phs_filter_date_range(
+    phs_filter_range_date(
       id = "dates",
       column = "Date",
       label = "Date",

@@ -73,7 +73,7 @@ test_that("filter_is_no_filter: range / date_range no-filter at full span", {
   expect_true(filter_is_no_filter(f, c(2019, 2025)))    # exceeds bounds = no filter
   expect_false(filter_is_no_filter(f, c(2021, 2024)))
 
-  d <- phs_filter_date_range("d", "D", "D",
+  d <- phs_filter_range_date("d", "D", "D",
                               start = as.Date("2020-01-01"),
                               end   = as.Date("2024-12-31"))
   expect_true(filter_is_no_filter(d,
@@ -131,7 +131,7 @@ test_that("filter_value_equals_default: range / date_range compare to descriptor
                                                              # not the default
   expect_false(filter_value_equals_default(r, c(20, 80)))
 
-  d <- phs_filter_date_range("d", "D", "D",
+  d <- phs_filter_range_date("d", "D", "D",
                               start = as.Date("2020-01-01"),
                               end   = as.Date("2024-12-31"),
                               value = c(as.Date("2021-01-01"),
@@ -203,7 +203,7 @@ test_that("build_filter_spec produces 'between' operator for range filters", {
 })
 
 test_that("build_filter_spec produces 'date_between' operator for date_range filters", {
-  f    <- phs_filter_date_range("d", "D", "D",
+  f    <- phs_filter_range_date("d", "D", "D",
                                  start = as.Date("2020-01-01"),
                                  end   = as.Date("2024-12-31"))
   spec <- build_filter_spec(f, c(as.Date("2021-06-01"), as.Date("2022-06-01")))
@@ -212,7 +212,7 @@ test_that("build_filter_spec produces 'date_between' operator for date_range fil
 })
 
 test_that("build_filter_spec returns NULL when date_range value has wrong arity", {
-  f <- phs_filter_date_range("d", "D", "D",
+  f <- phs_filter_range_date("d", "D", "D",
                               start = as.Date("2020-01-01"),
                               end   = as.Date("2024-12-31"))
   expect_null(build_filter_spec(f, as.Date("2021-06-01")))          # 1 date
@@ -250,7 +250,7 @@ test_that("get_default_input_value reads declared defaults per filter type", {
     c(2021, 2023)
   )
   expect_equal(
-    get_default_input(phs_filter_date_range("d", "D", "D",
+    get_default_input(phs_filter_range_date("d", "D", "D",
                                              start = as.Date("2020-01-01"),
                                              end   = as.Date("2024-12-31"))),
     c(as.Date("2020-01-01"), as.Date("2024-12-31"))

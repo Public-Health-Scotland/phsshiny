@@ -29,13 +29,35 @@
 
   try {
   // ==========================================================================
+  // Input-modality tracking
+  // ==========================================================================
+  //
+  // The panel auto-focuses the first item on open only when the user
+  // accessed via keyboard. Track the most recent input source by
+  // listening for keydown / pointerdown on the document at capture phase.
+
+  var lastInputModality = "mouse";
+  document.addEventListener("keydown", function (e) {
+    // Modifier-only keys don't count as nav input.
+    if (e.key === "Tab" || e.key === "Enter" || e.key === " " ||
+        e.key === "Escape" || e.key.indexOf("Arrow") === 0) {
+      lastInputModality = "keyboard";
+    }
+  }, true);
+  document.addEventListener("mousedown",  function () { lastInputModality = "mouse"; }, true);
+  document.addEventListener("touchstart", function () { lastInputModality = "mouse"; }, true);
+
+  // ==========================================================================
   // Dropdown open / close
   // ==========================================================================
 
   function openPanel(container, trigger, panel) {
     panel.removeAttribute("hidden");
     trigger.setAttribute("aria-expanded", "true");
-    // Focus search or first visible tree item
+
+    // Auto-focus inside the panel only when navigating by keyboard
+    if (lastInputModality !== "keyboard") return;
+
     var search = panel.querySelector(".phs-tree-select-search");
     if (search) {
       search.focus();
@@ -59,10 +81,22 @@
   // Expand / collapse branches
   // ==========================================================================
 
+  // Set the chevron's transform to match aria-expanded. Called from
+  // toggleBranch (user click / keyboard) and showAncestors (search
+  // result expansion) so the visual state never drifts from the
+  // semantic state. chevron-down icon: 0deg = expanded; -90deg = collapsed.
+  function syncToggleRotation(branchLi) {
+    if (!branchLi || !branchLi.classList ||
+        !branchLi.classList.contains("phs-tree-branch")) return;
+    var toggle = branchLi.querySelector(":scope > .phs-tree-row > .phs-tree-toggle");
+    if (!toggle) return;
+    var isExpanded = branchLi.getAttribute("aria-expanded") === "true";
+    toggle.style.transform = isExpanded ? "rotate(0deg)" : "rotate(-90deg)";
+  }
+
   function toggleBranch(branchLi) {
     var isExpanded = branchLi.getAttribute("aria-expanded") === "true";
     var children = branchLi.querySelector(".phs-tree-children");
-    var toggle = branchLi.querySelector(":scope > .phs-tree-toggle");
 
     if (!children) return;
 
@@ -74,10 +108,7 @@
       branchLi.setAttribute("aria-expanded", "true");
     }
 
-    // chevron-down icon: 0deg = ▼ (expanded), -90deg = ► (collapsed)
-    if (toggle) {
-      toggle.style.transform = isExpanded ? "rotate(-90deg)" : "rotate(0deg)";
-    }
+    syncToggleRotation(branchLi);
   }
 
   // ==========================================================================
@@ -141,7 +172,7 @@
     if (!branchLi || !branchLi.classList.contains("phs-tree-branch")) return;
 
     var siblings = parentUl.querySelectorAll(
-      ":scope > .phs-tree-node > .phs-tree-label > .phs-tree-checkbox"
+      ":scope > .phs-tree-node > .phs-tree-row > .phs-tree-label > .phs-tree-checkbox"
     );
 
     var total = siblings.length;
@@ -154,7 +185,7 @@
     }
 
     var parentCheckbox = branchLi.querySelector(
-      ":scope > .phs-tree-label > .phs-tree-checkbox"
+      ":scope > .phs-tree-row > .phs-tree-label > .phs-tree-checkbox"
     );
     if (!parentCheckbox) return;
 
@@ -185,6 +216,13 @@
         nodes[i].style.display = "";
         nodes[i].classList.remove("phs-tree-search-match");
       }
+      // After search clears, every branch's aria-expanded reflects whatever
+      // state it landed in (default or auto-expanded by a previous search).
+      // Resync chevron rotations so they match the semantic state.
+      var branches = treeContainer.querySelectorAll(".phs-tree-branch");
+      for (var b = 0; b < branches.length; b++) {
+        syncToggleRotation(branches[b]);
+      }
       return;
     }
 
@@ -206,7 +244,7 @@
 
     var branches = treeContainer.querySelectorAll(".phs-tree-branch");
     for (var m = 0; m < branches.length; m++) {
-      var branchLabel = branches[m].querySelector(":scope > .phs-tree-label");
+      var branchLabel = branches[m].querySelector(":scope > .phs-tree-row > .phs-tree-label");
       var branchText = branchLabel ? branchLabel.textContent.toLowerCase() : "";
       if (branchText.indexOf(lowerQuery) !== -1) {
         branches[m].style.display = "";
@@ -263,6 +301,10 @@
         var branch = parent.parentElement;
         if (branch && branch.classList.contains("phs-tree-branch")) {
           branch.setAttribute("aria-expanded", "true");
+          // Keep the chevron in sync with the now-expanded state; without
+          // this the chevron stays in its previous (often "collapsed")
+          // rotation while the children are visible, which reads as stale.
+          syncToggleRotation(branch);
         }
       }
       parent = parent.parentElement;
@@ -572,7 +614,7 @@
           } else {
             // Multi-select: toggle the leaf / branch checkbox in place.
             var cb = focused.querySelector(
-              ":scope > .phs-tree-label > .phs-tree-checkbox"
+              ":scope > .phs-tree-row > .phs-tree-label > .phs-tree-checkbox"
             );
             if (cb) {
               cb.checked = !cb.checked;
@@ -633,7 +675,7 @@
     // Chevron init using chevron-down icon:
     //   collapsed → rotate(-90deg) = points right ►
     //   expanded  → rotate(0deg)   = points down  ▼
-    var allBranchToggles = container.querySelectorAll(".phs-tree-branch > .phs-tree-toggle");
+    var allBranchToggles = container.querySelectorAll(".phs-tree-branch > .phs-tree-row > .phs-tree-toggle");
     for (var t = 0; t < allBranchToggles.length; t++) {
       var branch = allBranchToggles[t].closest(".phs-tree-branch");
       var isExpanded = branch && branch.getAttribute("aria-expanded") === "true";
@@ -761,7 +803,7 @@
       if (!childList) continue;
 
       var childCheckboxes = childList.querySelectorAll(
-        ":scope > .phs-tree-node > .phs-tree-label > .phs-tree-checkbox"
+        ":scope > .phs-tree-node > .phs-tree-row > .phs-tree-label > .phs-tree-checkbox"
       );
 
       var total = childCheckboxes.length;
@@ -774,7 +816,7 @@
       }
 
       var parentCb = branch.querySelector(
-        ":scope > .phs-tree-label > .phs-tree-checkbox"
+        ":scope > .phs-tree-row > .phs-tree-label > .phs-tree-checkbox"
       );
       if (!parentCb) continue;
 

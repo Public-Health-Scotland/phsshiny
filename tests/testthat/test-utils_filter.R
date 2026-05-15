@@ -370,7 +370,7 @@ test_that("spec_to_input_value extracts value from range spec", {
 })
 
 test_that("spec_to_input_value extracts value from date_range spec", {
-  f    <- phs_filter_date_range("dt", "Date", "Date",
+  f    <- phs_filter_range_date("dt", "Date", "Date",
                                  start = as.Date("2020-01-01"),
                                  end   = as.Date("2024-12-31"),
                                  value = c(as.Date("2020-01-01"), as.Date("2024-12-31")))

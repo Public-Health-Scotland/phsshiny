@@ -287,12 +287,12 @@ test_that("phs_input_select: grouped choices render as tree-select with branch l
   expect_match(html, "South")
 })
 
-test_that("phs_input_select: tree choices render .phs-tree-select container", {
+test_that("phs_input_select_tree: tree choices render .phs-tree-select container", {
   tree <- list(
     "Mental Health" = list("Anxiety", "Depression"),
     "Physical" = list("Chronic Disease")
   )
-  x <- phs_input_select("Condition", choices = tree, multiple = TRUE)
+  x <- phs_input_select_tree("Condition", choices = tree, multiple = TRUE)
   html <- as.character(materialise(x, ns = shiny::NS(NULL))$ui)
   expect_match(html, "phs-tree-select")
   expect_match(html, "phs-input-field--tree")
@@ -300,17 +300,17 @@ test_that("phs_input_select: tree choices render .phs-tree-select container", {
   expect_match(html, "role=\"tree\"")
 })
 
-test_that("phs_input_select: tree mode uses aria-labelledby on trigger", {
+test_that("phs_input_select_tree: tree mode uses aria-labelledby on trigger", {
   tree <- list(Group = list("A", "B"))
-  x <- phs_input_select("Choose", id = "cat", choices = tree, multiple = TRUE)
+  x <- phs_input_select_tree("Choose", id = "cat", choices = tree, multiple = TRUE)
   html <- as.character(materialise(x, ns = shiny::NS(NULL))$ui)
   expect_match(html, "aria-labelledby=\"cat-label\"")
 })
 
-test_that("phs_input_select: tree mode with all_option wraps choices under a branch", {
+test_that("phs_input_select_tree: all_option wraps choices under a branch", {
   tree <- list(Group = list("A", "B"))
-  x <- phs_input_select("Choose", choices = tree,
-                        multiple = TRUE, all_option = "All items")
+  x <- phs_input_select_tree("Choose", choices = tree,
+                             multiple = TRUE, all_option = "All items")
   html <- as.character(materialise(x, ns = shiny::NS(NULL))$ui)
   expect_match(html, "All items")
   expect_no_match(html, "data-has-all-option", fixed = TRUE)
@@ -352,23 +352,23 @@ test_that("phs_input_date: materialise returns valid ui", {
 
 
 # ==============================================================================
-# phs_input_date_range
+# phs_input_range_date
 # ==============================================================================
 
-test_that("phs_input_date_range: S3 classes correct", {
-  x <- phs_input_date_range("Period")
-  expect_s3_class(x, "phs_input_date_range")
+test_that("phs_input_range_date: S3 classes correct", {
+  x <- phs_input_range_date("Period")
+  expect_s3_class(x, "phs_input_range_date")
   expect_s3_class(x, "phs_input")
 })
 
-test_that("phs_input_date_range: coerces character dates", {
-  x <- phs_input_date_range("Period", start = "2020-01-01", end = "2024-12-31")
+test_that("phs_input_range_date: coerces character dates", {
+  x <- phs_input_range_date("Period", start = "2020-01-01", end = "2024-12-31")
   expect_s3_class(x$start, "Date")
   expect_s3_class(x$end, "Date")
 })
 
-test_that("phs_input_date_range: materialise includes separator", {
-  x <- phs_input_date_range("Period", start = "2020-01-01", end = "2024-12-31")
+test_that("phs_input_range_date: materialise includes separator", {
+  x <- phs_input_range_date("Period", start = "2020-01-01", end = "2024-12-31")
   result <- materialise(x, ns = shiny::NS(NULL))
   html <- as.character(result$ui)
   expect_match(html, "phs-input-field--date-range")

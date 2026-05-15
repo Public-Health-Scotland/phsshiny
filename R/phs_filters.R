@@ -8,31 +8,45 @@
 #' All filters store their state in the session.
 #'
 #' @section Filter Types:
+#' The select family is split into variants that are chosen by the
+#' shape of the choice data.
 #' \itemize{
-#'   \item \strong{phs_filter_select} -- Dropdown selection. Single-select
-#'     renders as a flat clickable listbox; multi-select renders as a
-#'     checkbox tree (with an optional "All" branch wrapping the choices).
-#'   \item \strong{phs_filter_range} -- Numeric range (min/max number inputs).
+#'   \item \strong{phs_filter_select} - Flat dropdown (>50 options). 
+#'     Accepts a vector, named vector, or named list of vectors
+#'     (visual grouping with flat semantics).
+#'   \item \strong{phs_filter_select_tree} - Hierarchical tree-select for
+#'     genuine tree-shaped data, supporting \code{expand_level},
+#'     \code{multi_level}, and \code{\link{phs_tree_group}()} headings.
+#'   \item \strong{phs_filter_select_search} - Type-ahead / search-first
+#'     selector for very high option counts (50+).
+#'   \item \strong{phs_filter_range} - Numeric range (min/max number inputs).
 #'     Inactive when the range spans the full declared min/max.
-#'   \item \strong{phs_filter_date_range} -- Date range picker. Inactive when
-#'     the dates span the full declared start/end.
-#'   \item \strong{phs_filter_custom} -- Custom filter with user-defined UI
-#'     and \code{filter_func}; an optional \code{reset_func} owns the
+#'   \item \strong{phs_filter_range_date} - Date range picker.
+#'   \item \strong{phs_filter_custom} - Custom filter with user-defined UI
+#'     and \code{filter_func} - an optional \code{reset_func} owns the
 #'     reset behaviour for non-trivial input types.
 #' }
 #'
+#' @section Selection model:
+#' Every filter materialiser registers a typed selection slot via
+#' \code{\link{phs_register_slot}()} alongside its reactive in
+#' \code{session$userData}. Framework code (and future drill-down handlers)
+#' should read through \code{\link{phs_read_selection}()} /
+#' \code{\link{phs_set_selection}()} / \code{\link{phs_on_selection_change}()}
+#' rather than touching raw \code{session$userData} keys directly.
+#'
 #' @section Default values and Clear / Reset semantics:
 #' Every descriptor has a \emph{documented default} that the per-filter Clear
-#' button restores to: \code{selected} for select, \code{value} for range
-#' / date_range, \code{default_value} for custom. Two distinct ideas behind
-#' the filter UI:
+#' button restores to: \code{selected} for select-family filters,
+#' \code{value} for range filters, \code{default_value} for custom. Two
+#' distinct ideas behind the filter UI:
 #'
 #' \itemize{
-#'   \item \emph{No filter applied} -- the value doesn't restrict any rows.
+#'   \item \emph{No filter applied} - the value doesn't restrict any rows.
 #'     For multi-select this is "every choice selected"; for range / date
 #'     range it's "value spans the full declared bounds"; for custom it's
 #'     \code{identical(value, default_value)}.
-#'   \item \emph{Value equals default} -- the input matches the documented
+#'   \item \emph{Value equals default} - the input matches the documented
 #'     default and Clear has nothing to revert to. Drives Clear / Reset
 #'     button visibility on a per-filter basis.
 #' }
@@ -44,9 +58,9 @@
 #' When filters are defined in a \code{phs_control_panel}, they automatically apply
 #' to all data components on the page:
 #' \itemize{
-#'   \item \code{phs_table()} -- Rows filtered before display
-#'   \item \code{phs_chart()} -- Data filtered before plotting
-#'   \item \code{phs_kpi()} -- Values computed from filtered data
+#'   \item \code{phs_table()} - Rows filtered before display
+#'   \item \code{phs_chart()} - Data filtered before plotting
+#'   \item \code{phs_kpi()} - Values computed from filtered data
 #' }
 #'
 #' Components can opt out or select specific filters:
@@ -133,6 +147,49 @@ phs_tree_group <- function(label, ...) {
 }
 
 
+# A "tree-shape" choice is a list whose values contain at least one list
+# element or at least one phs_tree_group() object. Used as a constructor-
+# time guard so `phs_filter_select()` and `phs_filter_select_tree()` fail
+# fast with a clear message when given the wrong shape.
+.is_tree_shape <- function(choices) {
+  if (!is.list(choices)) return(FALSE)
+  any(vapply(choices, function(v) {
+    is.list(v) || inherits(v, "phs_tree_group")
+  }, logical(1)))
+}
+
+
+# Flatten any `choices` shape (flat vector / grouped list / nested tree
+# / phs_tree_group entries) into the character vector of selectable leaf
+# values. Used as the source-of-truth for default `selected` values, the
+# "all-selected = no filter" equality check, and Clear-button defaults -
+# every consumer needs the same flat list, so they all go through here.
+#
+# For nested branches, only the leaves are returned (branch values are
+# derived state in the UI, not stored in the input value). For
+# `phs_tree_group`, children are walked recursively.
+.flat_choice_leaves <- function(choices) {
+  if (is.null(choices) || length(choices) == 0L) return(character(0L))
+  if (inherits(choices, "phs_tree_group")) {
+    return(.flat_choice_leaves(choices$children))
+  }
+  if (!is.list(choices)) {
+    return(as.character(choices))
+  }
+  out <- character(0L)
+  for (el in choices) {
+    if (inherits(el, "phs_tree_group")) {
+      out <- c(out, .flat_choice_leaves(el$children))
+    } else if (is.list(el)) {
+      out <- c(out, .flat_choice_leaves(el))
+    } else {
+      out <- c(out, as.character(el))
+    }
+  }
+  out
+}
+
+
 # ==============================================================================
 # phs_filter_select
 # ==============================================================================
@@ -188,35 +245,22 @@ phs_tree_group <- function(label, ...) {
 #'   box is auto-suppressed for short lists (5 or fewer leaves) so it
 #'   doesn't clutter small filters; set \code{search = FALSE} to force-hide
 #'   it on longer lists. Default: \code{TRUE}.
-#' @param expand_level Integer. Number of tree-hierarchy levels expanded on
-#'   load. Ignored for flat / grouped choices. Default: \code{1L} (only the
-#'   top level is expanded; deeper branches start collapsed).
 #' @param max_select Integer or \code{NULL}. Maximum number of items the
 #'   user may select. \code{NULL} (default) means no limit. Multi-select
-#'   only. When set, further selection is blocked once the cap is reached;
-#'   a \code{"X / N selected"} counter is shown if
-#'   \code{max_select_counter = TRUE}.
-#' @param max_select_counter Logical. Whether to show the
-#'   \code{"X / N selected"} progress counter beside the trigger when
-#'   \code{max_select} is set. Default: \code{TRUE}.
-#' @param multi_level Logical. Multi-select only. When \code{TRUE},
-#'   the live selection is constrained to a single tree level at a
-#'   time: selecting an item at a different depth clears the existing
-#'   selection and starts a fresh one at the new level. Combined with
-#'   \code{max_select = N} it enforces "N items at the same level"
-#'   (useful for "compare two health boards" or "compare two GP
-#'   practices" but never a mix). Default: \code{FALSE} (selection
-#'   may span any level).
+#'   only. When set, further selection is blocked once the cap is reached.
+#' @param max_select_counter Logical. Show the \code{"X / N selected"}
+#'   counter beside the trigger when \code{max_select} is set.
+#'   Default: \code{TRUE}.
 #' @param placeholder Character or \code{NULL}. Placeholder shown in the
 #'   trigger button when no value is selected. Default: \code{NULL} (the
-#'   component falls back to the localised default \code{"Select…"}).
+#'   component falls back to the localised default).
 #' @param optional Logical. Whether the filter is hidden until the user adds
 #'   it via the panel's "Edit filters" affordance. Default: \code{FALSE}
 #'   (always visible).
 #'
 #' @section Choice shapes:
-#' \code{choices} accepts three shapes. The shape determines how the
-#' dropdown renders.
+#' \code{choices} accepts two shapes. The shape determines how the
+#' dropdown renders, semantics stay flat in both cases.
 #' \describe{
 #'   \item{Flat}{A character vector, optionally named. Renders as a list
 #'     of leaves with no nesting. Example: \code{c("A", "B", "C")}.}
@@ -224,12 +268,10 @@ phs_tree_group <- function(label, ...) {
 #'     as non-selectable branch headings; values become leaves under
 #'     each branch. Example:
 #'     \code{list(East = c("Fife", "Lothian"), South = "Borders")}.}
-#'   \item{Tree}{A nested named list (at least one element is itself a
-#'     list). Renders as a fully nested tree with collapsible branches.}
 #' }
-#' For labelled headings inside a tree (e.g. "Health Boards" and
-#' "GP Practices" as labels under a "Scotland" parent), wrap children
-#' in \code{\link{phs_tree_group}()}.
+#' Hierarchical (tree) data requires \code{\link{phs_filter_select_tree}()},
+#' which exposes tree-only options like \code{expand_level} and
+#' \code{multi_level} and supports \code{\link{phs_tree_group}()} headings.
 #'
 #' @return A \code{phs_filter_select} descriptor.
 #'
@@ -284,20 +326,23 @@ phs_filter_select <- function(id, column, label,
                               multiple = FALSE,
                               all_option = "All",
                               search = TRUE,
-                              expand_level = 1L,
                               max_select = NULL,
                               max_select_counter = TRUE,
-                              multi_level = FALSE,
                               placeholder = NULL,
                               optional = FALSE) {
+  if (!is.null(choices) && .is_tree_shape(choices)) {
+    stop(
+      "phs_filter_select() does not accept hierarchical choices. Use ",
+      "phs_filter_select_tree() for tree-shaped data.",
+      call. = FALSE
+    )
+  }
   validate_string(id, "id")
   validate_string(column, "column")
   validate_string(label, "label")
   validate_logical(multiple, "multiple")
   validate_logical(search, "search")
   validate_logical(max_select_counter, "max_select_counter")
-  validate_logical(multi_level, "multi_level")
-  validate_numeric(as.numeric(expand_level), "expand_level", min = 0)
   validate_string(placeholder, "placeholder", allow_null = TRUE)
 
   if (!is.null(max_select)) {
@@ -309,14 +354,12 @@ phs_filter_select <- function(id, column, label,
     validate_string(all_option, "all_option")
   }
 
-  # `all_option`, `max_select`, and `multi_level` are multi-select-only
-  # concepts. Silently dropping (rather than erroring) keeps the default
-  # `all_option = "All"` from being intrusive when the caller flips
-  # `multiple` from TRUE to FALSE.
+  # `all_option` and `max_select` are multi-select-only concepts. Silently
+  # dropping (rather than erroring) keeps the default `all_option = "All"`
+  # from being intrusive when the caller flips `multiple` from TRUE to FALSE.
   if (!isTRUE(multiple)) {
     all_option <- NULL
     max_select <- NULL
-    multi_level <- FALSE
   }
 
   # Auto-derive choices from data if not supplied
@@ -340,38 +383,242 @@ phs_filter_select <- function(id, column, label,
     }
   }
 
-  # Get raw choice values (strip names)
-  choice_values <- if (is.null(names(choices))) choices else unname(choices)
+  # Flat list of leaf values, regardless of choice shape (flat / grouped
+  # / tree). The input always reports a flat character vector of selected
+  # leaves (no branch values), so default `selected` and the no-filter
+  # equality check both compare against this flat shape.
+  choice_leaves <- .flat_choice_leaves(choices)
 
   # Determine default selected value.
   #
-  # Multi-select default = every choice selected. With the "All" branch
+  # Multi-select default = every leaf selected. With the "All" branch
   # rendering, that's also the no-filter state.
   #
-  # Single-select default = first choice. Single-select cannot be empty
+  # Single-select default = first leaf. Single-select cannot be empty
   # at the input level, and there is no "all" affordance.
   if (is.null(selected)) {
-    selected <- if (multiple) choice_values else choice_values[[1L]]
+    selected <- if (multiple) choice_leaves else choice_leaves[[1L]]
   }
 
   structure(
     list(
-      id = id,
-      column = column,
-      label = label,
-      choices = choices,
-      selected = selected,
-      multiple = multiple,
-      all_option = all_option,
-      search = search,
-      expand_level = as.integer(expand_level),
-      max_select = max_select,
+      id                 = id,
+      column             = column,
+      label              = label,
+      choices            = choices,
+      selected           = selected,
+      multiple           = multiple,
+      all_option         = all_option,
+      search             = search,
+      max_select         = max_select,
       max_select_counter = max_select_counter,
-      multi_level = isTRUE(multi_level),
-      placeholder = placeholder,
-      optional = isTRUE(optional)
+      placeholder        = placeholder,
+      optional           = isTRUE(optional)
     ),
     class = c("phs_filter_select", "phs_input_select",
+              "phs_filter", "phs_input", "phs_descriptor")
+  )
+}
+
+
+# ==============================================================================
+# phs_filter_select_tree
+# ==============================================================================
+
+#' Tree-select filter (hierarchical)
+#'
+#' Hierarchical tree-select filter for genuinely tree-shaped choice data.
+#' Use when items have parent / child relationships the user should be
+#' able to expand, collapse, and select across. See
+#' \code{\link{phs_filter_select}()} for flat / visually-grouped data and
+#' \code{\link{phs_filter_select_search}()} when leaf counts are very high.
+#'
+#' @inheritParams phs_filter_select
+#' @param choices A nested named list; at least one element must itself be
+#'   a list (or a \code{\link{phs_tree_group}()} object).
+#' @param expand_level Integer. Number of tree levels expanded on load.
+#'   Default: \code{1L}.
+#' @param max_select_counter Logical. Show the \code{"X / N selected"}
+#'   counter beside the trigger when \code{max_select} is set.
+#'   Default: \code{TRUE}.
+#' @param multi_level Logical. Constrain multi-select to a single tree
+#'   depth at a time - selecting an item at a different depth clears
+#'   the existing selection. Useful for "compare N items at the same
+#'   level" patterns when combined with \code{max_select}. Multi-select
+#'   only. Default: \code{FALSE}.
+#'
+#' @return A \code{phs_filter_select_tree} descriptor.
+#' @export
+phs_filter_select_tree <- function(id, column, label,
+                                   choices = NULL, data = NULL,
+                                   selected = NULL,
+                                   multiple = FALSE,
+                                   all_option = "All",
+                                   search = TRUE,
+                                   expand_level = 1L,
+                                   max_select = NULL,
+                                   max_select_counter = TRUE,
+                                   multi_level = FALSE,
+                                   placeholder = NULL,
+                                   optional = FALSE) {
+  if (is.null(choices) && is.null(data)) {
+    stop(
+      "phs_filter_select_tree() requires `choices` or `data`.",
+      call. = FALSE
+    )
+  }
+  if (!is.null(choices) && !.is_tree_shape(choices)) {
+    stop(
+      "phs_filter_select_tree() requires hierarchical `choices` ",
+      "(a nested named list with at least one list-valued element, or ",
+      "containing phs_tree_group() entries). For flat or grouped lists ",
+      "use phs_filter_select().",
+      call. = FALSE
+    )
+  }
+  validate_string(id, "id")
+  validate_string(column, "column")
+  validate_string(label, "label")
+  validate_logical(multiple, "multiple")
+  validate_logical(search, "search")
+  validate_logical(max_select_counter, "max_select_counter")
+  validate_logical(multi_level, "multi_level")
+  validate_numeric(as.numeric(expand_level), "expand_level", min = 0)
+  validate_string(placeholder, "placeholder", allow_null = TRUE)
+  if (!is.null(max_select)) {
+    validate_numeric(as.numeric(max_select), "max_select", min = 1)
+    max_select <- as.integer(max_select)
+  }
+  if (!is.null(all_option)) validate_string(all_option, "all_option")
+
+  if (!isTRUE(multiple)) {
+    all_option  <- NULL
+    max_select  <- NULL
+    multi_level <- FALSE
+  }
+
+  if (is.null(choices)) {
+    if (!is.data.frame(data)) {
+      stop("'data' must be a data frame", call. = FALSE)
+    }
+    if (!column %in% names(data)) {
+      stop(sprintf("Column '%s' not found in 'data'", column),
+           call. = FALSE)
+    }
+    choices <- sort(unique(stats::na.omit(data[[column]])))
+  }
+
+  choice_leaves <- .flat_choice_leaves(choices)
+  if (is.null(selected)) {
+    selected <- if (multiple) choice_leaves else choice_leaves[[1L]]
+  }
+
+  structure(
+    list(
+      id                 = id,
+      column             = column,
+      label              = label,
+      choices            = choices,
+      selected           = selected,
+      multiple           = multiple,
+      all_option         = all_option,
+      search             = search,
+      expand_level       = as.integer(expand_level),
+      max_select         = max_select,
+      max_select_counter = max_select_counter,
+      multi_level        = isTRUE(multi_level),
+      placeholder        = placeholder,
+      optional           = isTRUE(optional)
+    ),
+    class = c("phs_filter_select_tree", "phs_input_select_tree",
+              "phs_filter_select", "phs_input_select",
+              "phs_filter", "phs_input", "phs_descriptor")
+  )
+}
+
+
+# ==============================================================================
+# phs_filter_select_search
+# ==============================================================================
+
+#' Search-first select filter (type-ahead combobox)
+#'
+#' Select filter optimised for very high option counts, forces search on.
+#'
+#' @inheritParams phs_filter_select
+#' @param show_group_labels Logical. When \code{choices} is a named list of
+#'   vectors, append the group label as a suffix on each result item.
+#'   Default: \code{TRUE}.
+#' @param min_chars Integer. Minimum characters typed before search results
+#'   begin populating. Default: \code{1L}.
+#' @param max_results Integer. Maximum number of search results displayed.
+#'   Default: \code{50L}.
+#'
+#' @return A \code{phs_filter_select_search} descriptor.
+#' @export
+phs_filter_select_search <- function(id, column, label,
+                                     choices = NULL, data = NULL,
+                                     selected = NULL,
+                                     multiple = FALSE,
+                                     all_option = NULL,
+                                     show_group_labels = TRUE,
+                                     min_chars = 1L,
+                                     max_results = 50L,
+                                     placeholder = "Search...",
+                                     optional = FALSE) {
+  if (!is.null(choices) && .is_tree_shape(choices)) {
+    stop(
+      "phs_filter_select_search() does not accept hierarchical choices. ",
+      "Use phs_filter_select_tree() for tree-shaped data.",
+      call. = FALSE
+    )
+  }
+  validate_string(id, "id")
+  validate_string(column, "column")
+  validate_string(label, "label")
+  validate_logical(multiple, "multiple")
+  validate_logical(show_group_labels, "show_group_labels")
+  validate_numeric(as.numeric(min_chars), "min_chars", min = 0)
+  validate_numeric(as.numeric(max_results), "max_results", min = 1)
+  validate_string(placeholder, "placeholder", allow_null = TRUE)
+  if (!is.null(all_option)) validate_string(all_option, "all_option")
+
+  if (!isTRUE(multiple)) all_option <- NULL
+
+  if (is.null(choices)) {
+    if (!is.data.frame(data)) {
+      stop("'data' must be a data frame", call. = FALSE)
+    }
+    if (!column %in% names(data)) {
+      stop(sprintf("Column '%s' not found in 'data'", column),
+           call. = FALSE)
+    }
+    choices <- sort(unique(stats::na.omit(data[[column]])))
+  }
+
+  choice_leaves <- .flat_choice_leaves(choices)
+  if (is.null(selected)) {
+    selected <- if (multiple) choice_leaves else choice_leaves[[1L]]
+  }
+
+  structure(
+    list(
+      id                = id,
+      column            = column,
+      label             = label,
+      choices           = choices,
+      selected          = selected,
+      multiple          = multiple,
+      all_option        = all_option,
+      search            = TRUE,
+      placeholder       = placeholder,
+      optional          = isTRUE(optional),
+      show_group_labels = isTRUE(show_group_labels),
+      min_chars         = as.integer(min_chars),
+      max_results       = as.integer(max_results)
+    ),
+    class = c("phs_filter_select_search", "phs_input_select_search",
+              "phs_filter_select", "phs_input_select",
               "phs_filter", "phs_input", "phs_descriptor")
   )
 }
@@ -458,12 +705,11 @@ phs_filter_range <- function(id, column, label,
 
 
 # ==============================================================================
-# phs_filter_date_range
+# phs_filter_range_date
 # ==============================================================================
 
-#' Date Range Filter
+#' Date range filter
 #'
-#' @description
 #' Creates a date range picker filter for date columns.
 #'
 #' @param id Character. Filter input ID.
@@ -476,11 +722,11 @@ phs_filter_range <- function(id, column, label,
 #' @param optional Logical. Whether the filter is hidden until the user adds
 #'   it via the panel's "Edit filters" affordance. Default: \code{FALSE}.
 #'
-#' @return A \code{phs_filter_date_range} descriptor.
+#' @return A \code{phs_filter_range_date} descriptor.
 #'
 #' @examples
 #' \dontrun{
-#' phs_filter_date_range(
+#' phs_filter_range_date(
 #'   id = "admission_dates",
 #'   column = "Admission_Date",
 #'   label = "Admission Date Range",
@@ -489,7 +735,7 @@ phs_filter_range <- function(id, column, label,
 #' )
 #'
 #' # Using character dates (auto-converted)
-#' phs_filter_date_range(
+#' phs_filter_range_date(
 #'   id = "dates",
 #'   column = "Date",
 #'   label = "Date Range",
@@ -499,10 +745,10 @@ phs_filter_range <- function(id, column, label,
 #' }
 #'
 #' @export
-phs_filter_date_range <- function(id, column, label,
-                                   start, end,
-                                   value = c(start, end),
-                                   optional = FALSE) {
+phs_filter_range_date <- function(id, column, label,
+                                  start, end,
+                                  value = c(start, end),
+                                  optional = FALSE) {
   validate_string(id, "id")
   validate_string(column, "column")
   validate_string(label, "label")
@@ -535,7 +781,7 @@ phs_filter_date_range <- function(id, column, label,
       value = value,
       optional = isTRUE(optional)
     ),
-    class = c("phs_filter_date_range", "phs_input_date_range",
+    class = c("phs_filter_range_date", "phs_input_range_date",
               "phs_filter", "phs_input", "phs_descriptor")
   )
 }

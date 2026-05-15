@@ -1,11 +1,13 @@
-# Tests for phs_filter_select(multi_level = TRUE).
+# Tests for phs_filter_select_tree(multi_level = TRUE).
 #
-# The client-side enforcement lives in phs-select-input.js (see
-# `enforceSingleLevel` there). These tests cover the descriptor surface
-# and the defensive server-side normaliser in `build_filter_spec`.
+# multi_level is a tree-only concept (single-level enforcement only makes
+# sense when the choice space has multiple depths). The client-side
+# enforcement lives in phs-select-input.js (see `enforceSingleLevel`).
+# These tests cover the descriptor surface and the defensive server-side
+# normaliser in `build_filter_spec`.
 
-test_that("phs_filter_select stores multi_level and emits the data attribute", {
-  filter <- phs_filter_select(
+test_that("phs_filter_select_tree stores multi_level and emits the data attribute", {
+  filter <- phs_filter_select_tree(
     id = "geography", column = "Area", label = "Geography",
     choices = list(Scotland = list("NHS Lothian", "NHS GGC")),
     multiple = TRUE,
@@ -17,13 +19,13 @@ test_that("phs_filter_select stores multi_level and emits the data attribute", {
   expect_match(html, 'data-multi-level="true"')
 })
 
-test_that("multi_level is dropped on single-select filters", {
+test_that("multi_level is dropped on single-select tree filters", {
   # Single-select can only ever hold one value, so the level concept
-  # is meaningless. Mirror how `max_select` and `all_option` are
+  # is meaningless. Mirrors how `max_select` and `all_option` are
   # silently coerced so callers can flip `multiple` without surprises.
-  filter <- phs_filter_select(
+  filter <- phs_filter_select_tree(
     id = "x", column = "x", label = "x",
-    choices = c("a", "b", "c"),
+    choices = list(Scotland = list("a", "b", "c")),
     multiple = FALSE,
     multi_level = TRUE
   )
@@ -31,9 +33,9 @@ test_that("multi_level is dropped on single-select filters", {
 })
 
 test_that("data-multi-level is absent when multi_level = FALSE", {
-  filter <- phs_filter_select(
+  filter <- phs_filter_select_tree(
     id = "x", column = "x", label = "x",
-    choices = c("a", "b", "c", "d", "e", "f"),
+    choices = list(Scotland = list("a", "b", "c", "d", "e", "f")),
     multiple = TRUE
   )
   html <- htmltools::renderTags(materialise(filter)$ui)$html
@@ -67,11 +69,11 @@ test_that("value_depths skips phs_tree_group nodes", {
 })
 
 test_that("build_filter_spec prunes cross-level values for multi_level", {
-  filter <- phs_filter_select(
+  filter <- phs_filter_select_tree(
     id = "geo", column = "Area", label = "Geography",
     choices = list(
-      "NHS Lothian" = c("RIE", "WGH"),
-      "NHS GGC"     = c("QEUH", "GRI")
+      "NHS Lothian" = list("RIE", "WGH"),
+      "NHS GGC"     = list("QEUH", "GRI")
     ),
     multiple = TRUE,
     multi_level = TRUE
@@ -83,11 +85,11 @@ test_that("build_filter_spec prunes cross-level values for multi_level", {
 })
 
 test_that("build_filter_spec leaves single-level values untouched", {
-  filter <- phs_filter_select(
+  filter <- phs_filter_select_tree(
     id = "geo", column = "Area", label = "Geography",
     choices = list(
-      "NHS Lothian" = c("RIE", "WGH"),
-      "NHS GGC"     = c("QEUH", "GRI")
+      "NHS Lothian" = list("RIE", "WGH"),
+      "NHS GGC"     = list("QEUH", "GRI")
     ),
     multiple = TRUE,
     multi_level = TRUE
@@ -98,10 +100,10 @@ test_that("build_filter_spec leaves single-level values untouched", {
 
 test_that("build_filter_spec without multi_level keeps mixed values", {
   # Sanity check: the normalisation only fires when multi_level = TRUE.
-  filter <- phs_filter_select(
+  filter <- phs_filter_select_tree(
     id = "geo", column = "Area", label = "Geography",
     choices = list(
-      "NHS Lothian" = c("RIE", "WGH")
+      "NHS Lothian" = list("RIE", "WGH")
     ),
     multiple = TRUE
   )

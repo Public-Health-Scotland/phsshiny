@@ -161,6 +161,51 @@ test_that("filter select and input select emit the same tree-select shell", {
   }
 })
 
+# Tree / search variants must render the same shell as their flat siblings.
+test_that("tree / search variants emit the same tree-select shell", {
+  tree_choices <- list(
+    Scotland = list(
+      phs_tree_group("Health Boards", "NHS Lothian", "NHS GGC"),
+      phs_tree_group("HSCPs", "Edinburgh", "Glasgow City")
+    )
+  )
+  flat_choices <- c("a", "b", "c", "d", "e", "f")
+
+  variants <- list(
+    list(
+      filt = phs_filter_select_tree(
+        "x", "x", "x", choices = tree_choices, multiple = TRUE
+      ),
+      inp  = phs_input_select_tree(
+        "x", id = "x", choices = tree_choices, multiple = TRUE
+      )
+    ),
+    list(
+      filt = phs_filter_select_search(
+        "x", "x", "x", choices = flat_choices, multiple = TRUE
+      ),
+      inp  = phs_input_select_search(
+        "x", id = "x", choices = flat_choices, multiple = TRUE
+      )
+    )
+  )
+
+  shared <- c(
+    "phs-tree-select", "phs-tree-select-trigger",
+    "phs-tree-select-panel", "phs-tree-select-tree"
+  )
+  for (pair in variants) {
+    filt_html <- htmltools::renderTags(materialise(pair$filt)$ui)$html
+    inp_html  <- htmltools::renderTags(materialise(pair$inp)$ui)$html
+    for (tok in shared) {
+      expect_match(filt_html, tok,
+                   info = paste0("missing on filter variant: ", tok))
+      expect_match(inp_html, tok,
+                   info = paste0("missing on input variant: ", tok))
+    }
+  }
+})
+
 # --- bare hex colours -------------------------------------------------------
 test_that("component SCSS uses tokens not bare hex colours", {
   files <- list.files(file.path(scss_dir, "components"),

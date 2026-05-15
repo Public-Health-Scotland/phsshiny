@@ -321,7 +321,7 @@ materialise.phs_input_date <- function(x, ns = shiny::NS(NULL),
 #' @rdname materialise
 #' @keywords internal
 #' @export
-materialise.phs_input_date_range <- function(x, ns = shiny::NS(NULL),
+materialise.phs_input_range_date <- function(x, ns = shiny::NS(NULL),
                                              context = list(), ...) {
   inner <- shiny::dateRangeInput(
     inputId = ns(x$id),

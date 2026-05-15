@@ -30,6 +30,7 @@
     line-height: 1.5;
     color: var(--phs-color-text-muted);
     margin: 0 0 map-get($phs-spacing-scale, 2) 0;
+    max-width: 75ch;
   }
 }
 

@@ -242,12 +242,9 @@
   border-color: var(--phs-color-danger, #{$phs-rust}) !important;
 }
 
-// Dropdown panel positioned below the trigger. The panel grows past the
-// trigger's width when content needs more room. `min-width: 100%` keeps 
-// it at least as wide as the trigger, and `max-width: min(720px, 95vw)` 
-// stops a runaway-wide tree from exceeding the viewport. 
-// `overflow-y: auto` is on an inner wrapper so the sticky search bar 
-// still works.
+// Dropdown panel positioned below the trigger. `min-width: 100%` keeps
+// it at least as wide as the trigger; `max-width: min(720px, 95vw)`
+// caps it before it overflows the viewport.
 .phs-tree-select-panel {
   position: absolute;
   top: 100%;
@@ -255,13 +252,11 @@
   z-index: 100;
   min-width: 100%;
   max-width: calc(min(720px, 95vw));
-  width: max-content;
   background-color: var(--phs-color-surface, #ffffff);
   border: 1px solid var(--phs-color-border, #cccccc);
   border-top: none;
   border-radius: 0 0 4px 4px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  padding: map-get($phs-spacing-scale, 2); // 8px
 
   &[hidden] {
     display: none;
@@ -273,7 +268,6 @@
     position: sticky;
     z-index: 2;
     background-color: var(--phs-color-surface, #ffffff);
-    margin-bottom: 0.5rem;
     padding: map-get($phs-spacing-scale, 2);
     border-bottom: 1px solid var(--phs-color-border, #cccccc);
   }
@@ -286,10 +280,24 @@
 }
 
 // Tree items inside panel
+//
+// HTML structure (consistent across every node type):
+//
+//   li.phs-tree-node
+//     div.phs-tree-row                ← chevron + label, single horizontal line
+//       span.phs-tree-toggle          ← chevron (multi-select branches only)
+//       label.phs-tree-label          ← clickable label
+//         span.phs-tree-label-text    ← label text (grows to fill row)
+//         input.phs-tree-checkbox     ← checkbox aligned to right
+//     ul.phs-tree-children            ← descendant list (block-level, stacks below)
+//
+// Wrapping the visible row in .phs-tree-row keeps chevron + label on one
+// line (flex no-wrap inside the row) while letting children <ul>
+// stack naturally below via the <li>'s default block layout.
 .phs-tree-select-tree {
   ul {
     list-style: none;
-    padding-left: map-get($phs-spacing-scale, 4); // 16px indent for nested levels
+    padding-left: map-get($phs-spacing-scale, 4); // 16px nested indent
     margin: 0;
   }
 
@@ -298,129 +306,248 @@
   }
 
   li {
-    margin: map-get($phs-spacing-scale, 1); // 4px
-    padding-left: 3px;
+    margin: 0;
+    padding: 0;
   }
 
-  label {
+  // ==========================================================================
+  // The row layout primitive
+  // ==========================================================================
+  
+  .phs-tree-row {
     display: flex;
-    align-items: center;
-    gap: map-get($phs-spacing-scale, 2); // 8px
-    cursor: pointer;
-    font-size: 1rem;
-    font-weight: normal;
-    padding: 2px map-get($phs-spacing-scale, 2);
-    border-radius: var(--border-radius);
-    transition: background-color 0.15s ease, color 0.15s ease;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    min-height: 2.75rem;
+    width: 100%;
   }
 
-  input[type="checkbox"] {
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
-  }
-
-  // Expand/collapse toggle
+  // ==========================================================================
+  // Chevron (multi-select branches only)
+  // ==========================================================================
   .phs-tree-toggle {
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.25rem;
-    height: 1.25rem;
+    min-width: 2.75rem;          // WCAG 2.5.5 target size (44px)
     border: none;
     background: none;
     cursor: pointer;
     color: var(--phs-color-text-muted, #666666);
     font-size: 1rem;
     padding: 0;
-    flex-shrink: 0;
-    transition: transform 0.15s ease;
+    transition: transform 0.15s ease, color 0.15s ease;
 
     &:hover {
       color: var(--phs-color-primary, #{$primary});
     }
+
+    &:focus-visible {
+      @include phs-focus-ring;
+    }
   }
 
-  // Branch node: toggle + label on same line
-  .phs-tree-branch > .phs-tree-label {
-    display: inline-flex;
+  // ==========================================================================
+  // Label (the clickable affordance: text on left, checkbox on right)
+  // ==========================================================================
+  .phs-tree-label {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: map-get($phs-spacing-scale, 3);
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: normal;
+    padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 3);
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
 
-  // Row highlight: hover (mouse) and focus (roving-tabindex keyboard nav)
-  // share the menu-item bg + primary-text affordance, matching the navbar
-  // dropdown-item and selectize option pattern. Outline is suppressed by
-  // the mixin because the bg/text colour delta is the focus indicator and
-  // a separate outline would visually compete with it.
-  .phs-tree-node:hover > .phs-tree-label,
-  .phs-tree-node:focus > .phs-tree-label,
-  .phs-tree-label:hover {
+  // Leaf labels with no chevron column get a left padding equal to the
+  // chevron's width so the text aligns vertically with branch labels at
+  // the same depth.
+  .phs-tree-children > .phs-tree-leaf:not(.phs-tree-leaf--option) > .phs-tree-row > .phs-tree-label {
+    margin-left: 2.75rem;
+  }
+
+  // The text span inside the label is the flexing element; it shrinks
+  // first and truncates with ellipsis when the panel is at max-width.
+  .phs-tree-label-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // ==========================================================================
+  // Custom checkbox (right-aligned, accessible target size)
+  // ==========================================================================
+  //
+  // Native checkboxes are tiny (~13px) and inconsistent across browsers -
+  // replaced with an appearance.
+  .phs-tree-checkbox {
+    flex: 0 0 auto;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    border: 1px solid var(--phs-color-border, #cccccc);
+    border-radius: var(--border-radius);
+    background-color: var(--phs-color-surface, #ffffff);
+    cursor: pointer;
+    position: relative;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+
+    &:checked {
+      background-color: var(--phs-color-primary, #{$phs-purple});
+      border-color: var(--phs-color-primary, #{$phs-purple});
+
+      &::after {
+        content: "";
+        position: absolute;
+        left: 0.5rem;
+        top: 0.15rem;
+        width: 0.4rem;
+        height: 0.8rem;
+        border: solid var(--phs-color-on-primary, #ffffff);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+    }
+
+    &:indeterminate {
+      background-color: var(--phs-color-primary, #{$phs-purple});
+      border-color: var(--phs-color-primary, #{$phs-purple});
+
+      &::after {
+        content: "";
+        position: absolute;
+        left: 0.25rem;
+        top: 0.6rem;
+        width: 0.85rem;
+        height: 2px;
+        background-color: var(--phs-color-on-primary, #ffffff);
+      }
+    }
+
+    &:focus-visible {
+      @include phs-focus-ring;
+    }
+  }
+
+  // ==========================================================================
+  // Hover / focus affordance (selectable rows only)
+  // ==========================================================================
+
+  .phs-tree-label:not(.phs-tree-label--heading):not(.phs-tree-label--group):hover {
     @include phs-menu-item-focus;
   }
 
-  // Suppress the default outline on the <li> itself — the row highlight
-  // above is the focus indicator, and the universal *:focus-visible rule
-  // in phs-base.scss would otherwise add a competing magenta outline.
-  .phs-tree-node:focus {
+  .phs-tree-node:focus-visible {
+    outline: none;
+
+    > .phs-tree-row > .phs-tree-label:not(.phs-tree-label--heading):not(.phs-tree-label--group) {
+      @include phs-menu-item-focus;
+    }
+  }
+
+  // Plain :focus (programmatic / mouse) does not get the affordance.
+  .phs-tree-node:focus:not(:focus-visible) {
     outline: none;
   }
 
+  // ==========================================================================
   // Search match highlight
-  .phs-tree-search-match > .phs-tree-label {
+  // ==========================================================================
+  .phs-tree-search-match > .phs-tree-row > .phs-tree-label {
     font-weight: 600;
   }
 
-  // Disabled leaf (max_select limit reached) — dim but keep label readable
-  .phs-tree-leaf--disabled > .phs-tree-label {
+  // ==========================================================================
+  // Disabled leaf (max_select limit reached)
+  // ==========================================================================
+  .phs-tree-leaf--disabled > .phs-tree-row > .phs-tree-label {
     opacity: 0.45;
     cursor: not-allowed;
+
+    &:hover {
+      background-color: transparent;
+      color: inherit;
+    }
 
     input[type="checkbox"] {
       cursor: not-allowed;
     }
   }
 
-  // Single-select option — flat clickable rows.
+  // ==========================================================================
+  // Single-select option (one-line clickable row, no checkbox)
+  // ==========================================================================
   //
   // Sizing / spacing / hover treatment is shared with multi-select tree
-  // leaves (the rules above), so that switching `multiple = TRUE` to
-  // `multiple = FALSE` doesn't change padding, line-height, or row
-  // height.
+  // leaves so switching `multiple = TRUE` to `multiple = FALSE` doesn't
+  // change padding, line-height, or row height.
   .phs-tree-leaf--option {
     cursor: pointer;
 
-    > .phs-tree-label {
-      display: block;
-      width: 100%;
+    > .phs-tree-row > .phs-tree-label {
+      justify-content: flex-start;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    &[aria-selected="true"] > .phs-tree-label {
+    &[aria-selected="true"] > .phs-tree-row > .phs-tree-label {
       background-color: var(--phs-color-surface-hover);
       color: var(--phs-color-primary);
       font-weight: 600;
       border-left: 3px solid var(--phs-color-primary);
-      padding-left: calc(#{map-get($phs-spacing-scale, 3)} - 3px);
     }
 
-    &[aria-selected="false"] > .phs-tree-label {
+    &[aria-selected="false"] > .phs-tree-row > .phs-tree-label {
       border-left: 3px solid transparent;
-      padding-left: calc(#{map-get($phs-spacing-scale, 3)} - 3px);
     }
   }
 
+  // ==========================================================================
+  // Heading labels (single-select branches): purely visual, NOT clickable
+  // ==========================================================================
   .phs-tree-label--heading {
-    display: block;
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
     font-weight: 600;
     color: var(--phs-color-text-muted);
     cursor: default;
+    padding: 0 map-get($phs-spacing-scale, 3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:hover {
+      background-color: transparent;
+      color: var(--phs-color-text-muted);
+    }
   }
 
-  // phs_tree_group heading - non-selectable label
+  // ==========================================================================
+  // phs_tree_group heading (sub-section label between siblings)
+  // ==========================================================================
   .phs-tree-group {
     cursor: default;
     margin-top: map-get($phs-spacing-scale, 2);
 
-    > .phs-tree-label--group {
+    > .phs-tree-row {
+      min-height: auto;
+    }
+
+    > .phs-tree-row > .phs-tree-label--group {
+      flex: 1 1 auto;
+      min-width: 0;
       display: block;
       font-size: 0.875rem;
       font-weight: 600;
@@ -428,27 +555,21 @@
       color: var(--phs-color-text-muted);
       padding: map-get($phs-spacing-scale, 1) map-get($phs-spacing-scale, 2);
       border-bottom: 1px solid var(--phs-color-border, #cccccc);
+      cursor: default;
+
+      &:hover {
+        background-color: transparent;
+        color: var(--phs-color-text-muted);
+      }
     }
 
-    // Children of a group - visually indented under the heading
+    // Children of a group sit at the SAME depth as the group heading --
+    // the heading is a visual label, not a navigable parent.
     > .phs-tree-group-children {
       list-style: none;
-      padding-left: map-get($phs-spacing-scale, 4); // 16px - matches nested ul
+      padding-left: 0;
       margin: 0;
     }
-  }
-
-  // Toggle alignment for multi-select leaves
-  .phs-tree-leaf:not(.phs-tree-leaf--option) > .phs-tree-label {
-    margin-left: 1.45rem;
-  }
-
-  // Single-row labels - the panel widens to fit or applies ellipses
-  .phs-tree-label {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
   }
 }
 

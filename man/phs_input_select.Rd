@@ -9,11 +9,10 @@ phs_input_select(
   id = NULL,
   choices = NULL,
   selected = NULL,
-  multiple,
+  multiple = FALSE,
   placeholder = NULL,
   all_option = NULL,
   search = TRUE,
-  expand_level = 1L,
   max_select = NULL,
   rules = NULL,
   help_text = NULL,
@@ -42,12 +41,8 @@ leaves checked = no filter" interaction. Silently ignored on
 single-select; the constructor still accepts the argument so that
 filter subclasses can pass it through unchanged.}
 
-\item{search}{Logical. Show a search box inside the tree-select dropdown.
-Ignored for flat and grouped modes (selectize has its own built-in search).
+\item{search}{Logical. Show a search box inside the dropdown panel.
 Default: \code{TRUE}.}
-
-\item{expand_level}{Integer. Number of hierarchy levels expanded on load
-in tree mode. Ignored for flat and grouped modes. Default: \code{1L}.}
 
 \item{max_select}{Integer or \code{NULL}. Maximum number of items the user
 may select. \code{NULL} (default) means no limit. When set, the widget

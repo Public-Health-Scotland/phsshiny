@@ -615,7 +615,7 @@
   // Both sub-controls share the remaining width equally. The compound 
   // itself is capped at 32rem (~512px) and can shrink down to ~16rem.
   .phs-scoped-select-level,
-  .phs-scoped-select-area {
+  .phs-scoped-select-value {
     flex: 1 1 0;
     min-width: 7rem;
 
@@ -627,7 +627,7 @@
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
   }
-  .phs-scoped-select-area .phs-tree-select-trigger {
+  .phs-scoped-select-value .phs-tree-select-trigger {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
   }

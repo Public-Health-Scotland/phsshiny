@@ -1010,65 +1010,66 @@ materialise.phs_filter_select_scoped <- function(x, ns = shiny::NS(NULL),
     build_scoped_select_inner(x, ns, label_id)
   )
 
-  fkey      <- make_filter_key(x$id, context)
-  level_id  <- paste0(x$id, "_level")
-  area_id   <- paste0(x$id, "_area")
-  area_slot <- paste0(x$id, "_area_slot")
-  live_id   <- paste0(x$id, "_live")
+  fkey       <- make_filter_key(x$id, context)
+  level_id   <- paste0(x$id, "_level")
+  value_id   <- paste0(x$id, "_value")
+  value_slot <- paste0(x$id, "_value_slot")
+  live_id    <- paste0(x$id, "_live")
 
   server <- function(input, output, session) {
-    # Combine the (level, area) sub-inputs into a single scoped slot value.
+    # Combine the (level, value) sub-inputs into a single scoped slot value.
     session$userData[[fkey]] <- shiny::reactive({
-      lvl  <- input[[level_id]]
-      area <- input[[area_id]]
+      lvl       <- input[[level_id]]
+      raw_value <- input[[value_id]]
       lvl_scalar <- if (length(lvl) == 0L) "" else as.character(lvl[[1L]])
       if (!nzchar(lvl_scalar)) lvl_scalar <- x$selected_level
-      area_val <- if (length(area) == 0L) {
+      sel_value <- if (length(raw_value) == 0L) {
         NULL
-      } else if (length(area) == 1L &&
-                 (identical(as.character(area[[1L]]), "") ||
-                  identical(as.character(area[[1L]]), as.character(x$all_label)))) {
+      } else if (length(raw_value) == 1L &&
+                 (identical(as.character(raw_value[[1L]]), "") ||
+                  identical(as.character(raw_value[[1L]]),
+                            as.character(x$all_label)))) {
         NULL                       # aggregate (`All ...`) maps to no-filter
       } else {
-        as.character(area)
+        as.character(raw_value)
       }
-      build_filter_spec(x, list(level = lvl_scalar, value = area_val))
+      build_filter_spec(x, list(level = lvl_scalar, value = sel_value))
     })
 
     phs_register_slot(
       fkey,
       type    = "scoped",
       scope   = .infer_slot_scope(fkey, context),
-      default = list(level = x$selected_level, value = x$selected_area),
+      default = list(level = x$selected_level, value = x$selected_value),
       session = session
     )
 
-    # Re-render the area control whenever the level changes
+    # Re-render the value control whenever the level changes
     shiny::observeEvent(input[[level_id]], {
       new_level_raw <- input[[level_id]]
       new_level <- if (length(new_level_raw) == 0L) "" else as.character(new_level_raw[[1L]])
       if (!nzchar(new_level)) return()
-      new_areas <- sort(unique(stats::na.omit(
+      new_values <- sort(unique(stats::na.omit(
         x$data[[x$value_column]][x$data[[x$level_column]] == new_level]
       )))
 
-      area_choices <- if (isTRUE(x$include_all)) {
-        c(x$all_label, new_areas)
+      value_choices <- if (isTRUE(x$include_all)) {
+        c(x$all_label, new_values)
       } else {
-        new_areas
+        new_values
       }
 
-      area_desc <- list(
-        id          = area_id,
+      value_desc <- list(
+        id          = value_id,
         label       = NULL,
-        choices     = area_choices,
+        choices     = value_choices,
         selected    = if (isTRUE(x$include_all)) x$all_label
-                      else if (length(area_choices) > 0L) area_choices[[1L]]
+                      else if (length(value_choices) > 0L) value_choices[[1L]]
                       else NULL,
         multiple    = x$multiple,
         all_option  = if (isTRUE(x$include_all) && isTRUE(x$multiple)) x$all_label
                       else NULL,
-        search      = x$area_search,
+        search      = x$search,
         placeholder = NULL
       )
 
@@ -1076,13 +1077,13 @@ materialise.phs_filter_select_scoped <- function(x, ns = shiny::NS(NULL),
       # new one, the slot div itself stays in place so its id /
       # aria-label / data-attributes remain stable.
       shiny::removeUI(
-        selector  = paste0("#", ns(area_slot), " > .phs-tree-select"),
+        selector  = paste0("#", ns(value_slot), " > .phs-tree-select"),
         immediate = TRUE
       )
       shiny::insertUI(
-        selector  = paste0("#", ns(area_slot)),
+        selector  = paste0("#", ns(value_slot)),
         where     = "beforeEnd",
-        ui        = build_tree_select_inner(area_desc, ns, label_id),
+        ui        = build_tree_select_inner(value_desc, ns, label_id),
         immediate = TRUE
       )
 
@@ -1091,9 +1092,9 @@ materialise.phs_filter_select_scoped <- function(x, ns = shiny::NS(NULL),
       level_label <- unname(x$levels[[new_level]]) %||% new_level
       session$sendCustomMessage("phs_scoped_select_live", list(
         live_id = ns(live_id),
-        message = sprintf("Showing %d %s area%s",
-                          length(new_areas), level_label,
-                          if (length(new_areas) == 1L) "" else "s")
+        message = sprintf("Showing %d %s value%s",
+                          length(new_values), level_label,
+                          if (length(new_values) == 1L) "" else "s")
       ))
     }, ignoreInit = TRUE)
   }

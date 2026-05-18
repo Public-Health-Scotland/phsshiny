@@ -695,3 +695,52 @@ test_that("phs_require_data raises a validation condition on zero rows", {
     class = "shiny.silent.error"
   )
 })
+
+
+# ============================================================================
+# filter_input_ids() - generic for "which inputs does this filter watch?"
+# ============================================================================
+# The global-filter observer wiring relies on this.
+# Every compound filter must have a method that names its sub-inputs, or its
+# value will never propagate into global_filter_rv.
+
+test_that("filter_input_ids returns the bare id for flat select filters", {
+  f <- phs_filter_select("metric", "Metric", "Metric",
+                         choices = c("A", "B"))
+  expect_equal(phsshiny:::filter_input_ids(f), "metric")
+})
+
+test_that("filter_input_ids returns compound ids for phs_filter_range", {
+  f <- phs_filter_range("year", "Year", "Year", min = 2020, max = 2024)
+  expect_equal(
+    phsshiny:::filter_input_ids(f),
+    c("year_min", "year_max")
+  )
+})
+
+test_that("filter_input_ids returns compound ids for phs_filter_select_scoped", {
+  geo <- data.frame(level = c("hb", "hscp"),
+                    value = c("NHS Lothian", "Edinburgh HSCP"),
+                    stringsAsFactors = FALSE)
+  f <- phs_filter_select_scoped(
+    "geo", "Geography",
+    levels       = c(hb = "Health Board", hscp = "HSCP"),
+    data         = geo,
+    level_column = "level",
+    value_column = "value"
+  )
+  # Scoped filters announce both compound inputs, so the global
+  # observer can wire bindEvent to both _level and _value. Without this,
+  # changes to the value sub-dropdown never propagate into the global
+  # filter store.
+  expect_equal(
+    phsshiny:::filter_input_ids(f),
+    c("geo_level", "geo_value")
+  )
+})
+
+test_that("filter_input_ids default falls back to filter$id for unknown classes", {
+  fake <- structure(list(id = "custom_filter"),
+                    class = c("phs_filter_custom", "phs_filter"))
+  expect_equal(phsshiny:::filter_input_ids(fake), "custom_filter")
+})

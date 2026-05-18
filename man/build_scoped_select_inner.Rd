@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_inputs.R
 \name{build_scoped_select_inner}
 \alias{build_scoped_select_inner}
-\title{Build the inner \code{.phs-scoped-select} compound (level + area)}
+\title{Build the inner \code{.phs-scoped-select} compound (level + value)}
 \usage{
 build_scoped_select_inner(x, ns, label_id)
 }
@@ -10,7 +10,7 @@ build_scoped_select_inner(x, ns, label_id)
 \item{x}{A scoped-select descriptor carrying \code{id}, \code{label},
 \code{levels}, \code{data}, \code{level_column}, \code{value_column},
 \code{include_all}, \code{all_label}, \code{selected_level},
-\code{selected_area}, \code{multiple}, \code{area_search}.}
+\code{selected_value}, \code{multiple}, \code{search}.}
 
 \item{ns}{Namespace function.}
 
@@ -20,11 +20,11 @@ build_scoped_select_inner(x, ns, label_id)
 An htmltools \code{<fieldset>} containing the full compound.
 }
 \description{
-Constructs the level + area compound used by
+Constructs the level + value compound used by
 \code{\link{phs_filter_select_scoped}()} and
 \code{\link{phs_input_select_scoped}()}. Renders a \code{<fieldset>}
 wrapping two horizontally-connected tree-select controls with an
 arrow connector between them, plus an ARIA live region the server
-updates when the area choices change.
+updates when the value choices change.
 }
 \keyword{internal}

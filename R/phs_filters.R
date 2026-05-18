@@ -630,12 +630,18 @@ phs_filter_select_search <- function(id, column, label,
 
 #' Scoped (compound) select filter
 #'
-#' A compound select for hierarchical / scoped data: the user first picks
-#' a \emph{level} (e.g. Health Board / HSCP / GP Practice) and then a
-#' specific area at that level. Renders as a single \code{<fieldset>}
-#' with two horizontally-connected dropdowns and an arrow connector.
-#' The framework owns the relationship between the two controls so
-#' app producers don't have to wire cascading filters themselves.
+#' A compound select for any data shaped as a group + item-within-group:
+#' the user first picks a \emph{level} (the grouping dimension - e.g.
+#' geography hierarchy levels, time granularities, organisational tiers) 
+#' and then a specific value within that level.
+#' Renders as a single \code{<fieldset>} with two horizontally-connected
+#' dropdowns and an arrow connector. The framework owns the relationship
+#' between the two controls so app producers don't have to wire
+#' cascading filters themselves.
+#'
+#' The descriptor is intentionally domain-agnostic: \code{levels} can
+#' label any grouping, and \code{value_column} can hold any selectable
+#' item kind.
 #'
 #' @param id Character. The slot id.
 #' @param label Character. The \code{<legend>} text for the compound control.
@@ -648,23 +654,24 @@ phs_filter_select_search <- function(id, column, label,
 #' @param level_column Character. Column name in \code{data} holding the
 #'   level code (matched against \code{names(levels)}).
 #' @param value_column Character. Column name in \code{data} holding the
-#'   selectable area value at each level.
+#'   selectable value at each level.
 #' @param include_all Logical. When \code{TRUE}, prepend an aggregate
-#'   \dQuote{All ...} entry to the area choices at every level, selecting
-#'   it sets the slot's \code{value} to \code{NULL} (meaning "no
-#'   restriction beyond the global default"). Default: \code{TRUE}.
+#'   \dQuote{All ...} entry to the value choices at every level, selecting
+#'   it sets the slot's \code{value} to \code{NULL} (meaning \dQuote{no
+#'   restriction beyond the global default}). Default: \code{TRUE}.
 #' @param all_label Character. The label for the aggregate entry when
 #'   \code{include_all = TRUE}. Default: \code{"All"}.
 #' @param selected_level Character or \code{NULL}. The initial level
 #'   selection. Defaults to the first entry of \code{levels}.
-#' @param selected_area Character or \code{NULL}. The initial area
+#' @param selected_value Character or \code{NULL}. The initial value
 #'   selection. \code{NULL} resolves to the aggregate entry when
-#'   \code{include_all = TRUE}, otherwise to the first area at the chosen
-#'   level.
-#' @param multiple Logical. Allow multi-area selection at the chosen
+#'   \code{include_all = TRUE}, otherwise to the first value at the
+#'   chosen level.
+#' @param multiple Logical. Allow multi-value selection at the chosen
 #'   level. Default: \code{FALSE}.
-#' @param area_search Logical. Show a search box on the area dropdown.
-#'   Default: \code{TRUE}.
+#' @param search Logical. Show a search box on the value dropdown. The
+#'   level dropdown is always plain (small cardinality). Default:
+#'   \code{TRUE}.
 #' @param scope Character. \code{"global"} or \code{"page"}. Default:
 #'   \code{"global"} - the scope selector is typically a cross-page
 #'   context, not a per-page filter.
@@ -677,6 +684,7 @@ phs_filter_select_search <- function(id, column, label,
 #'
 #' @examples
 #' \dontrun{
+#' # Hierarchical geography example
 #' geography_lookup <- data.frame(
 #'   level = c("hb",          "hb",            "hscp"),
 #'   value = c("NHS Lothian", "NHS Highlands", "Edinburgh HSCP")
@@ -692,6 +700,20 @@ phs_filter_select_search <- function(id, column, label,
 #'   include_all  = TRUE,
 #'   all_label    = "All Scotland"
 #' )
+#'
+#' # Time granularity example
+#' time_lookup <- data.frame(
+#'   level = c("year", "year", "quarter", "quarter"),
+#'   value = c("2023", "2024", "2024 Q1", "2024 Q2")
+#' )
+#' phs_filter_select_scoped(
+#'   id           = "period",
+#'   label        = "Period",
+#'   levels       = c(year = "Year", quarter = "Quarter"),
+#'   data         = time_lookup,
+#'   level_column = "level",
+#'   value_column = "value"
+#' )
 #' }
 #'
 #' @export
@@ -700,12 +722,12 @@ phs_filter_select_scoped <- function(id, label,
                                      data,
                                      level_column,
                                      value_column,
-                                     include_all   = TRUE,
-                                     all_label     = "All",
+                                     include_all    = TRUE,
+                                     all_label      = "All",
                                      selected_level = NULL,
-                                     selected_area  = NULL,
+                                     selected_value = NULL,
                                      multiple       = FALSE,
-                                     area_search    = TRUE,
+                                     search         = TRUE,
                                      scope          = "global",
                                      optional       = FALSE) {
   validate_string(id, "id")
@@ -715,7 +737,7 @@ phs_filter_select_scoped <- function(id, label,
   validate_string(all_label, "all_label")
   validate_logical(include_all, "include_all")
   validate_logical(multiple, "multiple")
-  validate_logical(area_search, "area_search")
+  validate_logical(search, "search")
 
   if (!is.data.frame(data)) {
     stop("`data` must be a data frame", call. = FALSE)
@@ -749,19 +771,19 @@ phs_filter_select_scoped <- function(id, label,
   data[[level_column]] <- as.character(data[[level_column]])
   data[[value_column]] <- as.character(data[[value_column]])
 
-  areas_at <- function(lvl) {
+  values_at <- function(lvl) {
     sort(unique(stats::na.omit(
       data[[value_column]][data[[level_column]] == lvl]
     )))
   }
 
-  initial_areas <- areas_at(selected_level)
-  if (is.null(selected_area)) {
-    selected_area <- if (isTRUE(include_all)) NULL else initial_areas[[1L]]
-  } else if (!selected_area %in% initial_areas) {
+  initial_values <- values_at(selected_level)
+  if (is.null(selected_value)) {
+    selected_value <- if (isTRUE(include_all)) NULL else initial_values[[1L]]
+  } else if (!selected_value %in% initial_values) {
     stop(sprintf(
-      "`selected_area` '%s' is not present in data for level '%s'",
-      selected_area, selected_level
+      "`selected_value` '%s' is not present in data for level '%s'",
+      selected_value, selected_level
     ), call. = FALSE)
   }
 
@@ -776,9 +798,9 @@ phs_filter_select_scoped <- function(id, label,
       include_all    = isTRUE(include_all),
       all_label      = all_label,
       selected_level = selected_level,
-      selected_area  = selected_area,
+      selected_value = selected_value,
       multiple       = isTRUE(multiple),
-      area_search    = isTRUE(area_search),
+      search         = isTRUE(search),
       scope          = scope,
       optional       = isTRUE(optional)
     ),

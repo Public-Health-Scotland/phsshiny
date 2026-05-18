@@ -348,8 +348,8 @@ filter_value_equals_default <- function(filter, val) {
     if (is.null(val) || !is.list(val)) return(FALSE)
     same_level <- identical(as.character(val$level),
                             as.character(filter$selected_level))
-    same_area  <- identical(val$value, filter$selected_area)
-    return(same_level && same_area)
+    same_value <- identical(val$value, filter$selected_value)
+    return(same_level && same_value)
   }
   if (inherits(filter, "phs_filter_select")) {
     default <- filter$selected
@@ -425,13 +425,15 @@ build_filter_spec <- function(filter, val) {
 
   if (inherits(filter, "phs_filter_select_scoped")) {
     # val is a list(level, value). When value is NULL the user has picked
-    # the aggregate ("All Scotland"); filter_is_no_filter has already
-    # caught that case so we know value is non-NULL here.
+    # the aggregate ("All ..."); filter_is_no_filter has already caught
+    # that case so we know value is non-NULL here. The spec mirrors the
+    # slot shape exactly - same vocabulary at the slot, the descriptor,
+    # and the pipeline.
     return(list(
       id       = filter$id,
       column   = list(level = filter$level_column, value = filter$value_column),
       operator = "scoped",
-      value    = list(level = val$level, area = val$value)
+      value    = list(level = val$level, value = val$value)
     ))
   }
   if (inherits(filter, "phs_filter_select")) {
@@ -466,7 +468,7 @@ build_filter_spec <- function(filter, val) {
 # Get the descriptor's default input value.
 get_default_input_value <- function(filter) {
   if (inherits(filter, "phs_filter_select_scoped")) {
-    return(list(level = filter$selected_level, value = filter$selected_area))
+    return(list(level = filter$selected_level, value = filter$selected_value))
   }
   if (inherits(filter, "phs_filter_select"))     return(filter$selected)
   if (inherits(filter, "phs_filter_range"))      return(filter$value)
@@ -476,8 +478,37 @@ get_default_input_value <- function(filter) {
 }
 
 
+# S3 generic returning the input ids a filter watches.
+#
+# Single source of truth for the question "when this filter changes,
+# which Shiny inputs fire?".
+#
+# Method contract: return a character vector of bare input ids (no
+# namespace prefix - the caller scopes them via the moduleServer
+# namespace). Simple filters return a single id, compound filters
+# (range, scoped) return the ids of each sub-control.
+#
+# Adding a new filter class with compound inputs is now a single
+# method, not a new branch in every observer.
+filter_input_ids <- function(filter) UseMethod("filter_input_ids")
+
+#' @keywords internal
+filter_input_ids.default <- function(filter) filter$id
+
+#' @keywords internal
+filter_input_ids.phs_filter_range <- function(filter) {
+  c(paste0(filter$id, "_min"), paste0(filter$id, "_max"))
+}
+
+#' @keywords internal
+filter_input_ids.phs_filter_select_scoped <- function(filter) {
+  c(paste0(filter$id, "_level"), paste0(filter$id, "_value"))
+}
+
+
 # Read the current raw input value for a filter, accounting for type-shape:
 # - phs_filter_range stores as two inputs: <id>_min and <id>_max
+# - phs_filter_select_scoped stores as <id>_level + <id>_value
 # - all other filters store under their bare id
 # Returns NULL when the filter has no current value.
 read_filter_input <- function(input, filter) {
@@ -487,17 +518,18 @@ read_filter_input <- function(input, filter) {
     lvl <- if (length(lvl_raw) == 0L) filter$selected_level
            else as.character(lvl_raw[[1L]])
     if (!nzchar(lvl)) lvl <- filter$selected_level
-    area <- input[[paste0(fid, "_area")]]
-    if (length(area) == 0L) {
-      area <- NULL
-    } else if (length(area) == 1L &&
-               (identical(as.character(area[[1L]]), "") ||
-                identical(as.character(area[[1L]]), as.character(filter$all_label)))) {
-      area <- NULL
+    raw_value <- input[[paste0(fid, "_value")]]
+    sel_value <- if (length(raw_value) == 0L) {
+      NULL
+    } else if (length(raw_value) == 1L &&
+               (identical(as.character(raw_value[[1L]]), "") ||
+                identical(as.character(raw_value[[1L]]),
+                          as.character(filter$all_label)))) {
+      NULL  # aggregate (`all_label`) maps to the no-filter state
     } else {
-      area <- as.character(area)
+      as.character(raw_value)
     }
-    list(level = lvl, value = area)
+    list(level = lvl, value = sel_value)
   } else if (inherits(filter, "phs_filter_range")) {
     c(input[[paste0(fid, "_min")]], input[[paste0(fid, "_max")]])
   } else {
@@ -513,18 +545,18 @@ reset_single_filter <- function(session, filter, val = NULL) {
   if (is.null(val)) val <- get_default_input_value(filter)
 
   if (inherits(filter, "phs_filter_select_scoped")) {
-    # Reset both sub-controls. The level update triggers the area
+    # Reset both sub-controls. The level update triggers the value
     # re-render via materialise's observer, which (with include_all =
     # TRUE) leaves the aggregate selected automatically.
-    lvl  <- val$level %||% filter$selected_level
-    area <- val$value
+    lvl       <- val$level %||% filter$selected_level
+    sel_value <- val$value
     session$sendInputMessage(paste0(fid, "_level"),
                              list(value = list(as.character(lvl))))
-    if (!is.null(area)) {
-      session$sendInputMessage(paste0(fid, "_area"),
-                               list(value = list(as.character(area))))
+    if (!is.null(sel_value)) {
+      session$sendInputMessage(paste0(fid, "_value"),
+                               list(value = list(as.character(sel_value))))
     } else {
-      session$sendInputMessage(paste0(fid, "_area"), list(value = list()))
+      session$sendInputMessage(paste0(fid, "_value"), list(value = list()))
     }
     return(invisible(NULL))
   }
@@ -769,11 +801,10 @@ apply_single_filter <- function(df, filter_spec) {
       filter_spec$filter_func(df, value)
     },
 
-    # Scoped (level + area): the descriptor's `level_column` and
+    # Scoped (level + value): the descriptor's `level_column` and
     # `value_column` are also expected to exist in the visualisation
-    # data, mirroring the gp-populations long-format convention. When
-    # the data lacks the required columns, fall through with a clear
-    # error rather than silently returning an unfiltered frame.
+    # data. When the data lacks the required columns, fall through with
+    # a clear error rather than silently returning an unfiltered frame.
     "scoped" = {
       lvl_col <- column$level
       val_col <- column$value
@@ -786,8 +817,8 @@ apply_single_filter <- function(df, filter_spec) {
       }
       mask <- !is.na(df[[lvl_col]]) &
               df[[lvl_col]] == value$level
-      if (!is.null(value$area)) {
-        mask <- mask & !is.na(df[[val_col]]) & df[[val_col]] %in% value$area
+      if (!is.null(value$value)) {
+        mask <- mask & !is.na(df[[val_col]]) & df[[val_col]] %in% value$value
       }
       df[mask, , drop = FALSE]
     },
@@ -1301,15 +1332,15 @@ build_component_filter_caption <- function(session, page_id,
         } else {
           spec$value$level
         }
-        area_text <- if (is.null(spec$value$area) ||
-                         length(spec$value$area) == 0L) {
+        value_text <- if (is.null(spec$value$value) ||
+                          length(spec$value$value) == 0L) {
           if (!is.null(desc) && nzchar(desc$all_label %||% "")) desc$all_label
           else "All"
         } else {
-          paste(sort(as.character(spec$value$area)), collapse = ", ")
+          paste(sort(as.character(spec$value$value)), collapse = ", ")
         }
         active_parts <- c(active_parts,
-                          sprintf("%s: %s (%s)", label, area_text, lvl_label))
+                          sprintf("%s: %s (%s)", label, value_text, lvl_label))
         next
       }
 

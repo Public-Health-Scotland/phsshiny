@@ -14,9 +14,9 @@ phs_filter_select_scoped(
   include_all = TRUE,
   all_label = "All",
   selected_level = NULL,
-  selected_area = NULL,
+  selected_value = NULL,
   multiple = FALSE,
-  area_search = TRUE,
+  search = TRUE,
   scope = "global",
   optional = FALSE
 )
@@ -38,12 +38,12 @@ the descriptor surface is fully declarative.}
 level code (matched against \code{names(levels)}).}
 
 \item{value_column}{Character. Column name in \code{data} holding the
-selectable area value at each level.}
+selectable value at each level.}
 
 \item{include_all}{Logical. When \code{TRUE}, prepend an aggregate
-\dQuote{All ...} entry to the area choices at every level, selecting
-it sets the slot's \code{value} to \code{NULL} (meaning "no
-restriction beyond the global default"). Default: \code{TRUE}.}
+\dQuote{All ...} entry to the value choices at every level, selecting
+it sets the slot's \code{value} to \code{NULL} (meaning \dQuote{no
+restriction beyond the global default}). Default: \code{TRUE}.}
 
 \item{all_label}{Character. The label for the aggregate entry when
 \code{include_all = TRUE}. Default: \code{"All"}.}
@@ -51,16 +51,17 @@ restriction beyond the global default"). Default: \code{TRUE}.}
 \item{selected_level}{Character or \code{NULL}. The initial level
 selection. Defaults to the first entry of \code{levels}.}
 
-\item{selected_area}{Character or \code{NULL}. The initial area
+\item{selected_value}{Character or \code{NULL}. The initial value
 selection. \code{NULL} resolves to the aggregate entry when
-\code{include_all = TRUE}, otherwise to the first area at the chosen
-level.}
+\code{include_all = TRUE}, otherwise to the first value at the
+chosen level.}
 
-\item{multiple}{Logical. Allow multi-area selection at the chosen
+\item{multiple}{Logical. Allow multi-value selection at the chosen
 level. Default: \code{FALSE}.}
 
-\item{area_search}{Logical. Show a search box on the area dropdown.
-Default: \code{TRUE}.}
+\item{search}{Logical. Show a search box on the value dropdown. The
+level dropdown is always plain (small cardinality). Default:
+\code{TRUE}.}
 
 \item{scope}{Character. \code{"global"} or \code{"page"}. Default:
 \code{"global"} - the scope selector is typically a cross-page
@@ -75,15 +76,23 @@ A \code{phs_filter_select_scoped} descriptor. Writes a
   \code{session$userData} via the selection model.
 }
 \description{
-A compound select for hierarchical / scoped data: the user first picks
-a \emph{level} (e.g. Health Board / HSCP / GP Practice) and then a
-specific area at that level. Renders as a single \code{<fieldset>}
-with two horizontally-connected dropdowns and an arrow connector.
-The framework owns the relationship between the two controls so
-app producers don't have to wire cascading filters themselves.
+A compound select for any data shaped as a group + item-within-group:
+the user first picks a \emph{level} (the grouping dimension - e.g.
+geography hierarchy levels, time granularities, organisational tiers) 
+and then a specific value within that level.
+Renders as a single \code{<fieldset>} with two horizontally-connected
+dropdowns and an arrow connector. The framework owns the relationship
+between the two controls so app producers don't have to wire
+cascading filters themselves.
+}
+\details{
+The descriptor is intentionally domain-agnostic: \code{levels} can
+label any grouping, and \code{value_column} can hold any selectable
+item kind.
 }
 \examples{
 \dontrun{
+# Hierarchical geography example
 geography_lookup <- data.frame(
   level = c("hb",          "hb",            "hscp"),
   value = c("NHS Lothian", "NHS Highlands", "Edinburgh HSCP")
@@ -98,6 +107,20 @@ phs_filter_select_scoped(
   value_column = "value",
   include_all  = TRUE,
   all_label    = "All Scotland"
+)
+
+# Time granularity example
+time_lookup <- data.frame(
+  level = c("year", "year", "quarter", "quarter"),
+  value = c("2023", "2024", "2024 Q1", "2024 Q2")
+)
+phs_filter_select_scoped(
+  id           = "period",
+  label        = "Period",
+  levels       = c(year = "Year", quarter = "Quarter"),
+  data         = time_lookup,
+  level_column = "level",
+  value_column = "value"
 )
 }
 

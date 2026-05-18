@@ -808,32 +808,24 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
 
         # Instant mode only: write directly to global_filter_rv on input change.
         # In batch mode, global filters are committed to global_filter_rv via Apply.
-        # NB: shiny::bindEvent() captures its `...` arguments as UNEVALUATED
-        # expressions, so the input[[...]] reads must appear as direct
-        # arguments (not pre-collected into a list) to avoid evaluating
-        # them outside a reactive context.
+        #
+        # The set of inputs to watch comes from `filter_input_ids(filter)`,
+        # so compound filters (range, scoped, etc.) are handled in the same path.
+        # bindEvent quotes its `...` so the lapply call is re-evaluated
+        # in the reactive context; reading `input[[iid]]` inside that
+        # call registers a dependency on each watched input.
         if (!batch_mode) {
-          if (inherits(filter, "phs_filter_range")) {
-            shiny::observe({
-              nav_rv <- session$userData$nav_rv
-              if (is.null(nav_rv) || nav_rv() != page_id) return()
-              rv <- session$userData$global_filter_rv
-              if (is.null(rv)) return()
-              rv[[fid]] <- build_filter_spec(filter, read_filter_input(input, filter))
-            }) |> shiny::bindEvent(
-              input[[paste0(fid, "_min")]],
-              input[[paste0(fid, "_max")]],
-              ignoreInit = TRUE
-            )
-          } else {
-            shiny::observe({
-              nav_rv <- session$userData$nav_rv
-              if (is.null(nav_rv) || nav_rv() != page_id) return()
-              rv <- session$userData$global_filter_rv
-              if (is.null(rv)) return()
-              rv[[fid]] <- build_filter_spec(filter, read_filter_input(input, filter))
-            }) |> shiny::bindEvent(input[[fid]], ignoreInit = TRUE)
-          }
+          input_ids <- filter_input_ids(filter)
+          shiny::observe({
+            nav_rv <- session$userData$nav_rv
+            if (is.null(nav_rv) || nav_rv() != page_id) return()
+            rv <- session$userData$global_filter_rv
+            if (is.null(rv)) return()
+            rv[[fid]] <- build_filter_spec(filter, read_filter_input(input, filter))
+          }) |> shiny::bindEvent(
+            lapply(input_ids, function(iid) input[[iid]]),
+            ignoreInit = TRUE
+          )
         }
 
         # Restore this page's input from committed global_filter_rv on nav.

@@ -351,7 +351,7 @@ test_that("phs_filter_select_scoped constructs with sensible defaults", {
   expect_s3_class(x, "phs_filter")
   expect_s3_class(x, "phs_input")
   expect_equal(x$selected_level, "hb")
-  expect_null(x$selected_area)     # include_all defaults TRUE -> aggregate
+  expect_null(x$selected_value)    # include_all defaults TRUE -> aggregate
   expect_true(x$include_all)
 })
 
@@ -441,10 +441,10 @@ test_that("scoped spec carries level + value with the right operator", {
   expect_equal(spec$column$level, "level")
   expect_equal(spec$column$value, "area")
   expect_equal(spec$value$level, "hb")
-  expect_equal(spec$value$area, "NHS Lothian")
+  expect_equal(spec$value$value, "NHS Lothian")
 })
 
-test_that("apply_single_filter scoped matches both level and area columns", {
+test_that("apply_single_filter scoped matches both level and value columns", {
   x <- phs_filter_select_scoped(
     "geo", "Geography", levels = geo_levels,
     data = geo_lookup, level_column = "level", value_column = "area"
@@ -464,9 +464,9 @@ test_that("apply_single_filter scoped matches both level and area columns", {
   expect_equal(out$area, "NHS Lothian")
 })
 
-test_that("apply_single_filter scoped with NULL area matches all rows at level", {
-  # When the spec encodes a level without a specific area, the level
-  # constraint applies but no per-row area constraint does. (We don't
+test_that("apply_single_filter scoped with NULL value matches all rows at level", {
+  # When the spec encodes a level without a specific value, the level
+  # constraint applies but no per-row value constraint does. (We don't
   # produce such a spec via build_filter_spec because filter_is_no_filter
   # short-circuits, but if a caller produces one directly the operator
   # should still behave sensibly.)
@@ -478,7 +478,7 @@ test_that("apply_single_filter scoped with NULL area matches all rows at level",
   spec <- list(
     id = "geo", operator = "scoped",
     column = list(level = "level", value = "area"),
-    value  = list(level = "hb", area = NULL)
+    value  = list(level = "hb", value = NULL)
   )
   out <- phsshiny:::apply_single_filter(viz, spec)
   expect_equal(nrow(out), 2L)

@@ -14,9 +14,9 @@ phs_input_select_scoped(
   include_all = TRUE,
   all_label = "All",
   selected_level = NULL,
-  selected_area = NULL,
+  selected_value = NULL,
   multiple = FALSE,
-  area_search = TRUE,
+  search = TRUE,
   rules = NULL,
   help_text = NULL,
   width = NULL,
@@ -40,12 +40,12 @@ the descriptor surface is fully declarative.}
 level code (matched against \code{names(levels)}).}
 
 \item{value_column}{Character. Column name in \code{data} holding the
-selectable area value at each level.}
+selectable value at each level.}
 
 \item{include_all}{Logical. When \code{TRUE}, prepend an aggregate
-\dQuote{All ...} entry to the area choices at every level, selecting
-it sets the slot's \code{value} to \code{NULL} (meaning "no
-restriction beyond the global default"). Default: \code{TRUE}.}
+\dQuote{All ...} entry to the value choices at every level, selecting
+it sets the slot's \code{value} to \code{NULL} (meaning \dQuote{no
+restriction beyond the global default}). Default: \code{TRUE}.}
 
 \item{all_label}{Character. The label for the aggregate entry when
 \code{include_all = TRUE}. Default: \code{"All"}.}
@@ -53,16 +53,17 @@ restriction beyond the global default"). Default: \code{TRUE}.}
 \item{selected_level}{Character or \code{NULL}. The initial level
 selection. Defaults to the first entry of \code{levels}.}
 
-\item{selected_area}{Character or \code{NULL}. The initial area
+\item{selected_value}{Character or \code{NULL}. The initial value
 selection. \code{NULL} resolves to the aggregate entry when
-\code{include_all = TRUE}, otherwise to the first area at the chosen
-level.}
+\code{include_all = TRUE}, otherwise to the first value at the
+chosen level.}
 
-\item{multiple}{Logical. Allow multi-area selection at the chosen
+\item{multiple}{Logical. Allow multi-value selection at the chosen
 level. Default: \code{FALSE}.}
 
-\item{area_search}{Logical. Show a search box on the area dropdown.
-Default: \code{TRUE}.}
+\item{search}{Logical. Show a search box on the value dropdown. The
+level dropdown is always plain (small cardinality). Default:
+\code{TRUE}.}
 
 \item{rules}{List of validation rules or \code{NULL}. Default: \code{NULL}.}
 

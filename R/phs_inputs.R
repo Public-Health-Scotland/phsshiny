@@ -555,12 +555,12 @@ phs_input_select_scoped <- function(label, id = NULL,
                                     data,
                                     level_column,
                                     value_column,
-                                    include_all   = TRUE,
-                                    all_label     = "All",
+                                    include_all    = TRUE,
+                                    all_label      = "All",
                                     selected_level = NULL,
-                                    selected_area  = NULL,
+                                    selected_value = NULL,
                                     multiple       = FALSE,
-                                    area_search    = TRUE,
+                                    search         = TRUE,
                                     rules          = NULL,
                                     help_text      = NULL,
                                     width          = NULL,
@@ -575,7 +575,7 @@ phs_input_select_scoped <- function(label, id = NULL,
   validate_string(width, "width", allow_null = TRUE)
   validate_logical(include_all, "include_all")
   validate_logical(multiple, "multiple")
-  validate_logical(area_search, "area_search")
+  validate_logical(search, "search")
   validate_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
@@ -608,9 +608,9 @@ phs_input_select_scoped <- function(label, id = NULL,
       include_all    = isTRUE(include_all),
       all_label      = all_label,
       selected_level = selected_level,
-      selected_area  = selected_area,
+      selected_value = selected_value,
       multiple       = isTRUE(multiple),
-      area_search    = isTRUE(area_search),
+      search         = isTRUE(search),
       rules          = rules,
       help_text      = help_text,
       width          = width,

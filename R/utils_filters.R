@@ -175,9 +175,13 @@ find_filter_keys <- function(session,
 #'   filter-state caption block. Pass \code{NULL} to skip caption wiring
 #'   (used by KPIs which don't render a caption).
 #' @param render_body Function with signature
-#'   \code{function(input, output, session, get_data)}. \code{get_data} is
-#'   either a reactive returning the filtered data frame, or \code{NULL} when
-#'   the descriptor has no \code{$data} (e.g. plot-only chart).
+#'   \code{function(input, output, session, get_data, set_page_ctx)}.
+#'   \code{get_data} is either a reactive returning the filtered data frame,
+#'   or \code{NULL} when the descriptor has no \code{$data} (e.g. plot-only
+#'   chart). \code{set_page_ctx} is a zero-arg helper the callback MUST
+#'   invoke at the top of every reactive (e.g. renderPlot / renderText)
+#'   so that \code{\link{get_switch_value}()} and
+#'   \code{\link{phs_get_data}()} resolve to this component's own page.
 #'
 #' @return A \code{function(input, output, session)} ready to attach to the
 #'   materialised result.
@@ -188,13 +192,27 @@ build_data_component_server <- function(x,
                                         panel_result,
                                         caption_id = NULL,
                                         render_body) {
+  # Capture component's page id -
+  # every reactive that runs for this component resolves the same
+  # page_id regardless of which other components have since initialised.
+  page_id <- context_comp$page_id
+
   function(input, output, session) {
-    # Page id surface: lets phs_custom() server functions on the same page
-    # call phs_get_data() / get_active_filters() without needing the
-    # internal key format.
-    if (!is.null(session)) {
-      session$userData[["phs_page_id"]] <- context_comp$page_id
+    # `set_page_ctx()` writes this component's page id into
+    # session$userData every time a reactive fires, so any user code
+    # (chart render_funcs calling `get_switch_value()`, custom server
+    # functions calling `phs_get_data()`) sees the right page even
+    # when components on other pages have initialised more recently.
+    # Since Shiny is single-threaded, the write is always correct at
+    # the moment user code runs.
+    set_page_ctx <- function() {
+      if (!is.null(session)) {
+        session$userData[["phs_page_id"]] <- page_id
+      }
     }
+    # Initial write so phs_custom() init-time code on this page sees
+    # the right value too.
+    set_page_ctx()
 
     # Inline control panel: run in a nested module scoped to this component
     # so its inputs are namespaced under {parent_ns}/{component_id}.
@@ -247,8 +265,10 @@ build_data_component_server <- function(x,
 
     # Type-specific rendering: caller decides which renderXxx to use and
     # which output ids to populate. Receives the get_data reactive (may be
-    # NULL for data-less components) so it can guard render bodies.
-    render_body(input, output, session, get_data)
+    # NULL for data-less components) and set_page_ctx() which the body
+    # must call at the top of every reactive output so switch / get_data
+    # lookups resolve to this component's own page.
+    render_body(input, output, session, get_data, set_page_ctx)
   }
 }
 
@@ -1058,18 +1078,32 @@ phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
 #'
 #' @param id Character. The switch ID (as passed to
 #'   \code{\link{phs_switch}(id = ...)}).
+#' @param default Value to return when the switch is not yet registered or
+#'   carries no value. Strongly recommended for chart / KPI render
+#'   functions: switch reactives can fire before the panel server has
+#'   finished registering them on the first paint, and downstream code
+#'   that assumes a scalar (e.g. \code{if (metric == "Rate")}) will fail
+#'   with \code{argument is of length zero} on \code{NULL}. Supplying a
+#'   \code{default} eliminates the race.
+#' @param page_id Character or \code{NULL}. Explicit page id to look up.
+#'   When \code{NULL} (the default) the function resolves to the page id
+#'   the framework set for the current render context, falling back to
+#'   the \code{"global_"} prefix. Pass this explicitly only when
+#'   reaching across pages.
 #' @param session Shiny session object. Defaults to the current reactive
 #'   domain, so it can usually be omitted inside reactive expressions.
 #'
-#' @return The currently selected switch value (character), or \code{NULL}
-#'   if the switch has not yet been registered or the value is not available.
+#' @return The currently selected switch value, or \code{default} if the
+#'   switch has not yet been registered or the value is not available.
 #'
 #' @examples
 #' \dontrun{
 #' # Inside a chart render function - read a "metric" switch
 #' phs_chart(
 #'   render_func = function(data) {
-#'     metric <- get_switch_value("metric") %||% "counts"
+#'     # `default` removes the need for a trailing %||% and makes the
+#'     # contract explicit at the call site.
+#'     metric <- get_switch_value("metric", default = "counts")
 #'     col    <- if (metric == "counts") "Admissions" else "Rate"
 #'     barplot(data[[col]])
 #'   },
@@ -1080,17 +1114,68 @@ phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
 #' @seealso \code{\link{phs_switch}()}, \code{\link{phs_control_panel}()}
 #'
 #' @export
-get_switch_value <- function(id, session = shiny::getDefaultReactiveDomain()) {
+get_switch_value <- function(id,
+                             default = NULL,
+                             page_id = NULL,
+                             session = shiny::getDefaultReactiveDomain()) {
   if (is.null(session)) {
-    warning("get_switch_value() called outside a reactive context", call. = FALSE)
-    return(NULL)
+    warning("get_switch_value() called outside a reactive context",
+            call. = FALSE)
+    return(default)
   }
-  page_id    <- session$userData[["phs_page_id"]] %||% "global"
+  if (is.null(page_id)) {
+    page_id <- session$userData[["phs_page_id"]] %||% "global"
+  }
   page_key   <- paste0(page_id, "_switch_", id)
   global_key <- paste0("global_switch_", id)
 
   rfn <- session$userData[[page_key]] %||% session$userData[[global_key]]
-  if (is.function(rfn)) rfn() else NULL
+  val <- if (is.function(rfn)) rfn() else NULL
+  if (is.null(val) || length(val) == 0L) default else val
+}
+
+
+#' Require Non-Empty Data Inside a Reactive
+#'
+#' @description
+#' Guards a render block against \code{NULL} / zero-row data. Renders a
+#' user-facing message (via \code{\link[shiny]{validate}} /
+#' \code{\link[shiny]{need}}) and stops further evaluation when the
+#' guard fires. Centralises the empty-data model so chart / KPI / custom
+#' render functions don't need their own guards.
+#'
+#' @param data A data frame, or \code{NULL}. Typically the result of
+#'   calling a filtered-data reactive: \code{phs_require_data(get_data())}.
+#' @param message Character. Message shown to the user when \code{data}
+#'   is \code{NULL} or has zero rows. Defaults to a generic filter-aware
+#'   message.
+#'
+#' @return Invisibly \code{TRUE} when data is non-empty. Otherwise the
+#'   call short-circuits the surrounding reactive via
+#'   \code{shiny::req(FALSE, cancelOutput = TRUE)} after registering the
+#'   user-facing message, so no further code in the block runs.
+#'
+#' @examples
+#' \dontrun{
+#' phs_chart(
+#'   data = my_data,
+#'   render_func = function(data) {
+#'     phs_require_data(data)  # exit cleanly if filtered to zero rows
+#'     ggplot2::ggplot(data, ggplot2::aes(x, y)) + ggplot2::geom_line()
+#'   }
+#' )
+#' }
+#'
+#' @seealso \code{\link{phs_chart}()}, \code{\link[shiny]{validate}}
+#'
+#' @export
+phs_require_data <- function(data,
+                             message = "No data matches the current filters.") {
+  shiny::validate(shiny::need(
+    !is.null(data) && is.data.frame(data) && nrow(data) > 0L,
+    message
+  ))
+  invisible(TRUE)
 }
 
 

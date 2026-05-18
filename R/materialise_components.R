@@ -67,8 +67,17 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
   # Build trend indicator if present
   trend_ui <- NULL
   if (!is.null(x$trend)) {
-    direction <- x$trend_direction %||%
+    # Defensive: constructors validate trend_direction to a single
+    # value or NULL, but coerce anything that isn't a scalar string
+    # back through detect_trend_direction() so a corrupt descriptor
+    # never reaches `switch()` with character(0).
+    direction <- if (is.character(x$trend_direction) &&
+                     length(x$trend_direction) == 1L &&
+                     !is.na(x$trend_direction)) {
+      x$trend_direction
+    } else {
       detect_trend_direction(x$trend)
+    }
 
     trend_class <- switch(
       direction,
@@ -143,8 +152,9 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
       context_comp = context_comp,
       panel_result = panel_result,
       caption_id   = NULL,  # KPIs don't render a filter caption
-      render_body  = function(input, output, session, get_data) {
+      render_body  = function(input, output, session, get_data, set_page_ctx) {
         output[[kpi_id]] <- shiny::renderText({
+          set_page_ctx()  # resolves get_switch_value() to this KPI's page
           df <- get_data()
           if (!x$column %in% names(df)) {
             return("\u2014")  # em dash for missing column
@@ -350,8 +360,9 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
     context_comp = context_comp,
     panel_result = panel_result,
     caption_id   = caption_id,
-    render_body  = function(input, output, session, get_data) {
+    render_body  = function(input, output, session, get_data, set_page_ctx) {
       output[[table_id]] <- DT::renderDT({
+        set_page_ctx()  # resolves get_switch_value() to this table's page
         data_value <- get_data()
         DT::datatable(
           data_value,
@@ -719,7 +730,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     context_comp = context_comp,
     panel_result = panel_result,
     caption_id   = chart_caption_id,
-    render_body  = function(input, output, session, get_data) {
+    render_body  = function(input, output, session, get_data, set_page_ctx) {
       # Helper: invoke render_func with filtered data when possible. We pass
       # data only when both (a) get_data is wired and (b) render_func has a
       # `data` parameter - checking by name prevents silently feeding a
@@ -735,21 +746,20 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
       # Validation block reused by both renderers.
       validate_data <- function() {
         if (!is.null(get_data) && render_func_has_data_param) {
-          shiny::validate(shiny::need(
-            nrow(get_data()) > 0,
-            "No data matches the current filters."
-          ))
+          phs_require_data(get_data())
         }
       }
 
       if (x$type == "plotly") {
         output[[chart_id]] <- plotly::renderPlotly({
+          set_page_ctx()  # resolves get_switch_value() to this chart's page
           validate_data()
           call_render()
         })
       } else {
         output[[chart_id]] <- shiny::renderPlot(
           {
+            set_page_ctx()  # resolves get_switch_value() to this chart's page
             validate_data()
             call_render()
           },
@@ -760,9 +770,10 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
       # Data tab: shows the filtered data alongside the chart when show_data_tab = TRUE.
       if (!is.null(x$data) && isTRUE(x$show_data_tab)) {
         data_tab_id <- paste0(chart_id, "_data")
-        # server = FALSE: the data tab shows the same rows as the chart, so 
+        # server = FALSE: the data tab shows the same rows as the chart, so
         # client-side processing is appropriate and avoids Ajax round-trips.
         output[[data_tab_id]] <- DT::renderDT(server = FALSE, {
+          set_page_ctx()
           DT::datatable(
             get_data(),
             options   = build_dt_options(get_data(), page_length = 10L),
@@ -791,6 +802,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
             paste0(fname, "_", format(Sys.Date(), "%Y%m%d"), ".png")
           },
           content = function(file) {
+            set_page_ctx()  # call_render() may invoke get_switch_value()
             if (x$type == "plotly") {
               if (requireNamespace("webshot2", quietly = TRUE)) {
                 tryCatch({

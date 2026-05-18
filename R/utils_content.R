@@ -23,9 +23,11 @@ NULL
 #'
 #' @keywords internal
 detect_trend_direction <- function(trend) {
-  if (is.null(trend) || !nzchar(trend)) return("neutral")
-
-  # Strip whitespace
+  # Defensive against zero-length and non-character input
+  if (is.null(trend) || !is.character(trend) || length(trend) != 1L ||
+      is.na(trend) || !nzchar(trend)) {
+    return("neutral")
+  }
 
   trend_clean <- trimws(trend)
 

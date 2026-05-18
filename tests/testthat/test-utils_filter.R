@@ -617,3 +617,81 @@ test_that("caption returns NULL when component_filters is NULL", {
     expect_null(caption_r())
   })
 })
+
+
+# ============================================================================
+# get_switch_value() - default + page_id hardening
+# ============================================================================
+
+test_that("get_switch_value returns default when slot is not registered", {
+  sess <- shiny::MockShinySession$new()
+  shiny::isolate({
+    # No switch registered for this id
+    expect_null(get_switch_value("missing", session = sess))
+    expect_equal(
+      get_switch_value("missing", default = "fallback", session = sess),
+      "fallback"
+    )
+  })
+})
+
+test_that("get_switch_value returns default when slot reactive returns empty", {
+  sess <- shiny::MockShinySession$new()
+  sess$userData[["page_a_switch_metric"]] <- function() character(0)
+  sess$userData[["phs_page_id"]] <- "page_a"
+  shiny::isolate({
+    # Length-zero return must fall back to the default
+    expect_equal(
+      get_switch_value("metric", default = "Count", session = sess),
+      "Count"
+    )
+  })
+})
+
+test_that("get_switch_value resolves explicit page_id without mutating state", {
+  sess <- shiny::MockShinySession$new()
+  sess$userData[["page_a_switch_metric"]] <- function() "Rate"
+  sess$userData[["page_b_switch_metric"]] <- function() "Count"
+  sess$userData[["phs_page_id"]] <- "page_a"
+  shiny::isolate({
+    # Explicit page_id wins over the session-scoped current page id -
+    # this is the contract that lets render bodies resolve their own
+    # switch even across cross-page reactive fires.
+    expect_equal(
+      get_switch_value("metric", page_id = "page_b", session = sess),
+      "Count"
+    )
+    expect_equal(sess$userData[["phs_page_id"]], "page_a")
+  })
+})
+
+test_that("get_switch_value falls back to global_ prefix", {
+  sess <- shiny::MockShinySession$new()
+  sess$userData[["global_switch_metric"]] <- function() "Rate"
+  sess$userData[["phs_page_id"]] <- "page_a"
+  shiny::isolate({
+    expect_equal(get_switch_value("metric", session = sess), "Rate")
+  })
+})
+
+
+# ============================================================================
+# phs_require_data() - empty-data guard
+# ============================================================================
+
+test_that("phs_require_data passes through non-empty data frames", {
+  expect_invisible(phs_require_data(data.frame(x = 1:3)))
+})
+
+test_that("phs_require_data raises a validation condition on NULL", {
+  # shiny::validate raises a 'validation' condition that render
+  # blocks translate into a user-facing message.
+  expect_error(phs_require_data(NULL), class = "shiny.silent.error")
+})
+
+test_that("phs_require_data raises a validation condition on zero rows", {
+  expect_error(
+    phs_require_data(data.frame(x = integer(0))),
+    class = "shiny.silent.error"
+  )
+})

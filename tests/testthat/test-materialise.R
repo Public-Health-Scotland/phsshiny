@@ -44,6 +44,15 @@ test_that("detect_trend_direction detects neutral", {
   expect_equal(detect_trend_direction(""), "neutral")
 })
 
+test_that("detect_trend_direction is defensive against malformed input", {
+  # protection from character(0) crashing with `argument is of length zero` 
+  # via the `if (!nzchar(x))` branch- should return "neutral" silently.
+  expect_equal(detect_trend_direction(character(0)), "neutral")
+  expect_equal(detect_trend_direction(NA_character_), "neutral")
+  expect_equal(detect_trend_direction(c("+5", "-3")), "neutral")
+  expect_equal(detect_trend_direction(42L), "neutral")  # non-character
+})
+
 
 # ==============================================================================
 # compose_servers

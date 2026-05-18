@@ -33,9 +33,13 @@ filter-state caption block. Pass \code{NULL} to skip caption wiring
 (used by KPIs which don't render a caption).}
 
 \item{render_body}{Function with signature
-\code{function(input, output, session, get_data)}. \code{get_data} is
-either a reactive returning the filtered data frame, or \code{NULL} when
-the descriptor has no \code{$data} (e.g. plot-only chart).}
+\code{function(input, output, session, get_data, set_page_ctx)}.
+\code{get_data} is either a reactive returning the filtered data frame,
+or \code{NULL} when the descriptor has no \code{$data} (e.g. plot-only
+chart). \code{set_page_ctx} is a zero-arg helper the callback MUST
+invoke at the top of every reactive (e.g. renderPlot / renderText)
+so that \code{\link{get_switch_value}()} and
+\code{\link{phs_get_data}()} resolve to this component's own page.}
 }
 \value{
 A \code{function(input, output, session)} ready to attach to the

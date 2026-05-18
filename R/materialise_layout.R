@@ -479,8 +479,15 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
       `aria-label`       = paste("Clear", f$label, "filter"),
       bsicons::bs_icon("x-circle")
     )
+    # Compound descriptors (scoped) need more room than the default
+    # per-filter cap allows - two sub-inputs plus an arrow separator.
+    wrapper_class <- if (inherits(f, "phs_filter_select_scoped")) {
+      "phs-filter-item-wrapper phs-filter-item-wrapper--wide"
+    } else {
+      "phs-filter-item-wrapper"
+    }
     htmltools::tags$div(
-      class = "phs-filter-item-wrapper",
+      class = wrapper_class,
       clear_btn,
       ui
     )

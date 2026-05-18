@@ -850,6 +850,15 @@
         return $(scope).find(".phs-tree-select");
       },
 
+      // Called by Shiny for every element find() returns, including
+      // elements inserted dynamically via insertUI(). Without this hook
+      // initTreeSelect() would only run at DOMContentLoaded - 
+      // newly-inserted controls would receive Shiny binding methods but 
+      // no click / keyboard wiring.
+      initialize: function (el) {
+        initTreeSelect(el);
+      },
+
       getId: function (el) {
         return el.getAttribute("data-input-id");
       },

@@ -199,6 +199,72 @@ materialise.phs_input_select <- function(x, ns = shiny::NS(NULL),
 }
 
 
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_input_select_scoped <- function(x, ns = shiny::NS(NULL),
+                                                 context = list(), ...) {
+  # The scoped compound is its own renderer: a <fieldset> with a level
+  # dropdown, arrow, and area dropdown.
+  label_id <- ns(paste0(x$id, "_legend"))
+  inner    <- build_scoped_select_inner(x, ns, label_id)
+
+  level_id  <- paste0(x$id, "_level")
+  area_id   <- paste0(x$id, "_area")
+  area_slot <- paste0(x$id, "_area_slot")
+  live_id   <- paste0(x$id, "_live")
+
+  server <- function(input, output, session) {
+    shiny::observeEvent(input[[level_id]], {
+      new_level_raw <- input[[level_id]]
+      new_level <- if (length(new_level_raw) == 0L) "" else as.character(new_level_raw[[1L]])
+      if (!nzchar(new_level)) return()
+      new_areas <- sort(unique(stats::na.omit(
+        x$data[[x$value_column]][x$data[[x$level_column]] == new_level]
+      )))
+
+      # Aggregate prepended as a selectable choice (matches materialise.phs_filter_select_scoped).
+      area_choices <- if (isTRUE(x$include_all)) c(x$all_label, new_areas) else new_areas
+
+      area_desc <- list(
+        id          = area_id,
+        label       = NULL,
+        choices     = area_choices,
+        selected    = if (isTRUE(x$include_all)) x$all_label
+                      else if (length(area_choices) > 0L) area_choices[[1L]]
+                      else NULL,
+        multiple    = x$multiple,
+        all_option  = if (isTRUE(x$include_all) && isTRUE(x$multiple)) x$all_label
+                      else NULL,
+        search      = x$area_search,
+        placeholder = NULL
+      )
+
+      shiny::removeUI(
+        selector  = paste0("#", ns(area_slot), " > .phs-tree-select"),
+        immediate = TRUE
+      )
+      shiny::insertUI(
+        selector  = paste0("#", ns(area_slot)),
+        where     = "beforeEnd",
+        ui        = build_tree_select_inner(area_desc, ns, label_id),
+        immediate = TRUE
+      )
+
+      level_label <- unname(x$levels[[new_level]]) %||% new_level
+      session$sendCustomMessage("phs_scoped_select_live", list(
+        live_id = ns(live_id),
+        message = sprintf("Showing %d %s area%s",
+                          length(new_areas), level_label,
+                          if (length(new_areas) == 1L) "" else "s")
+      ))
+    }, ignoreInit = TRUE)
+  }
+
+  list(ui = inner, server = server)
+}
+
+
 # Tree-select custom component -------------------------------------------------
 # Renders the `.phs-tree-select` control: a trigger button + dropdown panel
 # containing a role="tree" of nested checkboxes. Client-side binding in

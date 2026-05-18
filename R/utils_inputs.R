@@ -620,3 +620,153 @@ build_tree_select_inner <- function(x, ns, label_id) {
     )
   )))
 }
+
+
+# ==============================================================================
+# build_scoped_select_inner
+# ==============================================================================
+
+# Compute the area choices for a given level. Returns a (named) character
+# vector or a single-element list when the area at that level is empty.
+# The names (where present) become user-visible labels, the values are the
+# stored choice values.
+.scoped_areas_at <- function(x, level) {
+  d <- x$data
+  vals <- sort(unique(stats::na.omit(
+    d[[x$value_column]][d[[x$level_column]] == level]
+  )))
+  vals
+}
+
+# Synthesise a descriptor-shaped list that `build_tree_select_inner()` can
+# consume. We intentionally do not pass through the full constructor -
+# build_tree_select_inner only reads the fields it needs, so a thin list
+# is sufficient and keeps this helper internal.
+.scoped_inner_desc <- function(id, choices, selected, multiple, search,
+                                placeholder = NULL, all_option = NULL) {
+  list(
+    id          = id,
+    label       = NULL,
+    choices     = choices,
+    selected    = selected,
+    multiple    = isTRUE(multiple),
+    all_option  = all_option,
+    search      = isTRUE(search),
+    placeholder = placeholder
+  )
+}
+
+
+#' Build the inner \code{.phs-scoped-select} compound (level + area)
+#'
+#' @description
+#' Constructs the level + area compound used by
+#' \code{\link{phs_filter_select_scoped}()} and
+#' \code{\link{phs_input_select_scoped}()}. Renders a \code{<fieldset>}
+#' wrapping two horizontally-connected tree-select controls with an
+#' arrow connector between them, plus an ARIA live region the server
+#' updates when the area choices change.
+#'
+#' @param x A scoped-select descriptor carrying \code{id}, \code{label},
+#'   \code{levels}, \code{data}, \code{level_column}, \code{value_column},
+#'   \code{include_all}, \code{all_label}, \code{selected_level},
+#'   \code{selected_area}, \code{multiple}, \code{area_search}.
+#' @param ns Namespace function.
+#' @param label_id Id of the \code{<legend>} element.
+#'
+#' @return An htmltools \code{<fieldset>} containing the full compound.
+#' @keywords internal
+build_scoped_select_inner <- function(x, ns, label_id) {
+  level_id  <- paste0(x$id, "_level")
+  area_id   <- paste0(x$id, "_area")
+  area_slot <- paste0(x$id, "_area_slot")
+  live_id   <- paste0(x$id, "_live")
+
+  # Level dropdown: small fixed cardinality, always single-select.
+  # Uses the same tree-select chrome to stay consistent.
+  level_choices <- stats::setNames(names(x$levels), unname(x$levels))
+  level_desc <- .scoped_inner_desc(
+    id          = level_id,
+    choices     = level_choices,
+    selected    = x$selected_level,
+    multiple    = FALSE,
+    search      = FALSE,
+    placeholder = NULL
+  )
+
+  # Initial area dropdown rendered with the descriptor-time level so the
+  # control has content on first paint. When include_all = TRUE, the
+  # aggregate label is prepended as a regular selectable choice (not just
+  # a placeholder) so the user can pick it from the panel directly. The
+  # materialise reactive recognises a selection equal to all_label and
+  # maps it back to a NULL filter (the no-filter aggregate state).
+  initial_areas <- .scoped_areas_at(x, x$selected_level)
+  area_choices  <- if (isTRUE(x$include_all)) {
+    c(x$all_label, initial_areas)
+  } else {
+    initial_areas
+  }
+  initial_selected <- if (isTRUE(x$include_all) && is.null(x$selected_area)) {
+    x$all_label
+  } else if (!is.null(x$selected_area)) {
+    x$selected_area
+  } else if (length(area_choices) > 0L) {
+    area_choices[[1L]]
+  } else {
+    NULL
+  }
+  area_desc <- .scoped_inner_desc(
+    id          = area_id,
+    choices     = area_choices,
+    selected    = initial_selected,
+    multiple    = x$multiple,
+    search      = x$area_search,
+    placeholder = NULL,
+    all_option  = if (isTRUE(x$include_all) && isTRUE(x$multiple)) x$all_label else NULL
+  )
+
+  # Initial area-select markup is built inline so the compound is
+  # interactive on first paint. The materialise() server function uses
+  # `insertUI` / `removeUI` to swap this slot when the user changes the
+  # level. Wrapping the inline render in the same `.phs-scoped-select-
+  # area-slot` div the server will target keeps the swap stable.
+  initial_area_ui <- build_tree_select_inner(area_desc, ns, label_id)
+
+  htmltools::tags$fieldset(
+    class               = "phs-scoped-select",
+    `data-scoped-id`    = ns(x$id),
+    `data-scoped-level` = ns(level_id),
+    `data-scoped-area`  = ns(area_id),
+    `data-scoped-live`  = ns(live_id),
+    htmltools::tags$legend(id = label_id, x$label),
+    htmltools::tags$div(
+      class = "phs-scoped-select-pair",
+      htmltools::tags$div(
+        class        = "phs-scoped-select-level",
+        `aria-label` = "Level",
+        build_tree_select_inner(level_desc, ns, label_id)
+      ),
+      htmltools::tags$span(
+        class         = "phs-scoped-select-arrow",
+        `aria-hidden` = "true",
+        "\u2192"
+      ),
+      htmltools::tags$div(
+        id           = ns(area_slot),
+        class        = "phs-scoped-select-area phs-scoped-select-area-slot",
+        `aria-label` = "Area",
+        initial_area_ui
+      )
+    ),
+    # ARIA live region: the materialise server pushes a short status
+    # message when the area choices change so keyboard / screen-reader
+    # users hear about the update instead of silently navigating into a
+    # fresh list.
+    htmltools::tags$div(
+      id            = ns(live_id),
+      class         = "phs-scoped-select-live visually-hidden",
+      `aria-live`   = "polite",
+      `aria-atomic` = "true"
+    )
+  )
+}

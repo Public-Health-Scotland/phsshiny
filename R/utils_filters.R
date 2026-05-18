@@ -270,6 +270,12 @@ build_data_component_server <- function(x,
 # spans the full descriptor range, regardless of whether the user
 # clicked Reset or dragged the handles to the extremes.
 filter_is_no_filter <- function(filter, val) {
+  if (inherits(filter, "phs_filter_select_scoped")) {
+    # `val` is a list(level, value). The aggregate (`value == NULL`)
+    # means "no row restriction"; any specific area selection restricts.
+    if (is.null(val) || !is.list(val)) return(TRUE)
+    return(is.null(val$value) || length(val$value) == 0L)
+  }
   if (is.null(val) || length(val) == 0L) return(TRUE)
 
   if (inherits(filter, "phs_filter_select")) {
@@ -318,6 +324,13 @@ filter_is_no_filter <- function(filter, val) {
 # date_range and custom share the no_filter semantics because their
 # documented default IS the no-filter state by construction.
 filter_value_equals_default <- function(filter, val) {
+  if (inherits(filter, "phs_filter_select_scoped")) {
+    if (is.null(val) || !is.list(val)) return(FALSE)
+    same_level <- identical(as.character(val$level),
+                            as.character(filter$selected_level))
+    same_area  <- identical(val$value, filter$selected_area)
+    return(same_level && same_area)
+  }
   if (inherits(filter, "phs_filter_select")) {
     default <- filter$selected
     if (is.null(default)) return(is.null(val) || length(val) == 0L)
@@ -390,6 +403,17 @@ prune_to_single_level <- function(choices, val) {
 build_filter_spec <- function(filter, val) {
   if (filter_is_no_filter(filter, val)) return(NULL)
 
+  if (inherits(filter, "phs_filter_select_scoped")) {
+    # val is a list(level, value). When value is NULL the user has picked
+    # the aggregate ("All Scotland"); filter_is_no_filter has already
+    # caught that case so we know value is non-NULL here.
+    return(list(
+      id       = filter$id,
+      column   = list(level = filter$level_column, value = filter$value_column),
+      operator = "scoped",
+      value    = list(level = val$level, area = val$value)
+    ))
+  }
   if (inherits(filter, "phs_filter_select")) {
     # multi_level normalisation - defensive only. The client-side
     # handler in phs-select-input.js clears wrong-level checkboxes
@@ -421,6 +445,9 @@ build_filter_spec <- function(filter, val) {
 
 # Get the descriptor's default input value.
 get_default_input_value <- function(filter) {
+  if (inherits(filter, "phs_filter_select_scoped")) {
+    return(list(level = filter$selected_level, value = filter$selected_area))
+  }
   if (inherits(filter, "phs_filter_select"))     return(filter$selected)
   if (inherits(filter, "phs_filter_range"))      return(filter$value)
   if (inherits(filter, "phs_filter_range_date")) return(filter$value)
@@ -435,7 +462,23 @@ get_default_input_value <- function(filter) {
 # Returns NULL when the filter has no current value.
 read_filter_input <- function(input, filter) {
   fid <- filter$id
-  if (inherits(filter, "phs_filter_range")) {
+  if (inherits(filter, "phs_filter_select_scoped")) {
+    lvl_raw <- input[[paste0(fid, "_level")]]
+    lvl <- if (length(lvl_raw) == 0L) filter$selected_level
+           else as.character(lvl_raw[[1L]])
+    if (!nzchar(lvl)) lvl <- filter$selected_level
+    area <- input[[paste0(fid, "_area")]]
+    if (length(area) == 0L) {
+      area <- NULL
+    } else if (length(area) == 1L &&
+               (identical(as.character(area[[1L]]), "") ||
+                identical(as.character(area[[1L]]), as.character(filter$all_label)))) {
+      area <- NULL
+    } else {
+      area <- as.character(area)
+    }
+    list(level = lvl, value = area)
+  } else if (inherits(filter, "phs_filter_range")) {
     c(input[[paste0(fid, "_min")]], input[[paste0(fid, "_max")]])
   } else {
     input[[fid]]
@@ -449,6 +492,22 @@ reset_single_filter <- function(session, filter, val = NULL) {
   fid <- filter$id
   if (is.null(val)) val <- get_default_input_value(filter)
 
+  if (inherits(filter, "phs_filter_select_scoped")) {
+    # Reset both sub-controls. The level update triggers the area
+    # re-render via materialise's observer, which (with include_all =
+    # TRUE) leaves the aggregate selected automatically.
+    lvl  <- val$level %||% filter$selected_level
+    area <- val$value
+    session$sendInputMessage(paste0(fid, "_level"),
+                             list(value = list(as.character(lvl))))
+    if (!is.null(area)) {
+      session$sendInputMessage(paste0(fid, "_area"),
+                               list(value = list(as.character(area))))
+    } else {
+      session$sendInputMessage(paste0(fid, "_area"), list(value = list()))
+    }
+    return(invisible(NULL))
+  }
   if (inherits(filter, "phs_filter_select")) {
     # All select filters render via the .phs-tree-select custom binding
     # (regardless of choices shape - flat / grouped / tree all unify on it).
@@ -625,8 +684,9 @@ apply_single_filter <- function(df, filter_spec) {
   operator <- filter_spec$operator
   value <- filter_spec$value
 
-  # Custom filters manage their own column logic (column may be NULL)
-  if (operator != "custom") {
+  # Custom and scoped filters manage their own column logic (custom may
+  # have no column at all; scoped uses a list of two columns).
+  if (!operator %in% c("custom", "scoped")) {
     if (is.null(column) || !column %in% names(df)) {
       stop(
         sprintf(
@@ -687,6 +747,29 @@ apply_single_filter <- function(df, filter_spec) {
         stop("Custom filter must provide filter_func", call. = FALSE)
       }
       filter_spec$filter_func(df, value)
+    },
+
+    # Scoped (level + area): the descriptor's `level_column` and
+    # `value_column` are also expected to exist in the visualisation
+    # data, mirroring the gp-populations long-format convention. When
+    # the data lacks the required columns, fall through with a clear
+    # error rather than silently returning an unfiltered frame.
+    "scoped" = {
+      lvl_col <- column$level
+      val_col <- column$value
+      if (is.null(lvl_col) || is.null(val_col) ||
+          !lvl_col %in% names(df) || !val_col %in% names(df)) {
+        stop(sprintf(
+          "phs_filter_select_scoped: data must contain both `%s` and `%s` columns to apply this filter",
+          lvl_col %||% "(NULL)", val_col %||% "(NULL)"
+        ), call. = FALSE)
+      }
+      mask <- !is.na(df[[lvl_col]]) &
+              df[[lvl_col]] == value$level
+      if (!is.null(value$area)) {
+        mask <- mask & !is.na(df[[val_col]]) & df[[val_col]] %in% value$area
+      }
+      df[mask, , drop = FALSE]
     },
 
     # Unknown operator
@@ -1112,6 +1195,38 @@ build_component_filter_caption <- function(session, page_id,
 
       desc  <- desc_map[[filter_id]]
       label <- if (!is.null(desc)) desc$label else filter_id
+
+      # Scoped filters carry a two-column shape (level + value) and a
+      # list value; they need their own column-presence check and their
+      # own caption-text formatter -- the generic %in% / as.character
+      # paths produce length-2 logicals and unreadable coercion output.
+      if (identical(spec$operator, "scoped")) {
+        if (!is.null(data_cols)) {
+          missing_cols <- setdiff(unlist(spec$column, use.names = FALSE),
+                                  data_cols)
+          if (length(missing_cols) > 0L) {
+            skipped_parts <- c(skipped_parts,
+              sprintf('%s not applied \u2014 column "%s" absent from this dataset',
+                      label, missing_cols[[1L]]))
+            next
+          }
+        }
+        lvl_label <- if (!is.null(desc) && !is.null(desc$levels)) {
+          unname(desc$levels[[spec$value$level]]) %||% spec$value$level
+        } else {
+          spec$value$level
+        }
+        area_text <- if (is.null(spec$value$area) ||
+                         length(spec$value$area) == 0L) {
+          if (!is.null(desc) && nzchar(desc$all_label %||% "")) desc$all_label
+          else "All"
+        } else {
+          paste(sort(as.character(spec$value$area)), collapse = ", ")
+        }
+        active_parts <- c(active_parts,
+                          sprintf("%s: %s (%s)", label, area_text, lvl_label))
+        next
+      }
 
       if (!is.null(data_cols) &&
           !is.null(spec$column) &&

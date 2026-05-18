@@ -208,6 +208,19 @@ $(document).on('shiny:connected', function () {
     }
   });
 
+  // phs_filter_select_scoped fires this after the user changes the level -
+  // setting textContent retriggers the announcement on each update.
+  Shiny.addCustomMessageHandler('phs_scoped_select_live', function (msg) {
+    var el = document.getElementById(msg.live_id);
+    if (el) {
+      // Clear + reset so identical successive messages still re-announce.
+      el.textContent = '';
+      // same-tick textContent varies for aria-live announcement - 
+      // the next-tick assignment is the pattern works across engines.
+      setTimeout(function () { el.textContent = msg.message || ''; }, 0);
+    }
+  });
+
   // Show or hide the reset button group.
   // Uses d-none (display:none) — the actions row always occupies its own flex
   // row (flex-basis:100%) so the reset button appearing never causes inputs

@@ -326,3 +326,191 @@ test_that("multi-select branches still render a chevron toggle", {
   html <- as.character(htmltools::renderTags(materialise(x)$ui)$html)
   expect_match(html, "phs-tree-toggle")
 })
+
+
+# ---------------------------------------------------------------------------
+# phs_filter_select_scoped (level + area compound)
+# ---------------------------------------------------------------------------
+
+geo_lookup <- data.frame(
+  level = c("hb",          "hb",      "hb",         "hscp",            "hscp",              "practice"),
+  area  = c("NHS Lothian", "NHS GGC", "NHS Tayside","Edinburgh HSCP",  "Glasgow City HSCP", "Practice A"),
+  stringsAsFactors = FALSE
+)
+geo_levels <- c(hb = "Health Board", hscp = "HSCP", practice = "GP Practice")
+
+test_that("phs_filter_select_scoped constructs with sensible defaults", {
+  x <- phs_filter_select_scoped(
+    "geography", "Geography",
+    levels       = geo_levels,
+    data         = geo_lookup,
+    level_column = "level",
+    value_column = "area"
+  )
+  expect_s3_class(x, "phs_filter_select_scoped")
+  expect_s3_class(x, "phs_filter")
+  expect_s3_class(x, "phs_input")
+  expect_equal(x$selected_level, "hb")
+  expect_null(x$selected_area)     # include_all defaults TRUE -> aggregate
+  expect_true(x$include_all)
+})
+
+test_that("phs_filter_select_scoped validates `data` shape", {
+  expect_error(
+    phs_filter_select_scoped(
+      "x", "x", levels = geo_levels,
+      data = list(level = "x", area = "y"),  # not a data frame
+      level_column = "level", value_column = "area"
+    ),
+    "data.frame"
+  )
+  expect_error(
+    phs_filter_select_scoped(
+      "x", "x", levels = geo_levels,
+      data = geo_lookup,
+      level_column = "missing_col", value_column = "area"
+    ),
+    "not found"
+  )
+})
+
+test_that("phs_filter_select_scoped validates `levels`", {
+  expect_error(
+    phs_filter_select_scoped(
+      "x", "x",
+      levels = c("Health Board", "HSCP"),  # unnamed
+      data   = geo_lookup,
+      level_column = "level", value_column = "area"
+    ),
+    "named character vector"
+  )
+})
+
+test_that("phs_filter_select_scoped errors when selected_level not declared", {
+  expect_error(
+    phs_filter_select_scoped(
+      "x", "x", levels = geo_levels,
+      data = geo_lookup,
+      level_column = "level", value_column = "area",
+      selected_level = "made_up_level"
+    ),
+    "not one of the declared levels"
+  )
+})
+
+test_that("phs_filter_select_scoped materialises into a fieldset compound", {
+  x <- phs_filter_select_scoped(
+    "geo", "Geography", levels = geo_levels,
+    data = geo_lookup, level_column = "level", value_column = "area"
+  )
+  out <- materialise(x)
+  expect_true(!is.null(out$ui))
+  expect_true(is.function(out$server))
+
+  html <- as.character(htmltools::renderTags(out$ui)$html)
+  expect_match(html, "phs-scoped-select")
+  expect_match(html, "phs-scoped-select-pair")
+  expect_match(html, "phs-scoped-select-arrow")
+  expect_match(html, "phs-scoped-select-live")
+  # The two sub-controls render via the standard tree-select inner.
+  expect_match(html, "phs-tree-select-trigger")
+})
+
+test_that("scoped slot: aggregate selection is no-filter; specific area filters", {
+  x <- phs_filter_select_scoped(
+    "geo", "Geography", levels = geo_levels,
+    data = geo_lookup, level_column = "level", value_column = "area"
+  )
+  # Aggregate (value = NULL) reads as no-filter
+  expect_true(phsshiny:::filter_is_no_filter(x, list(level = "hb", value = NULL)))
+  # Specific area selection does filter
+  expect_false(phsshiny:::filter_is_no_filter(
+    x, list(level = "hb", value = "NHS Lothian")
+  ))
+})
+
+test_that("scoped spec carries level + value with the right operator", {
+  x <- phs_filter_select_scoped(
+    "geo", "Geography", levels = geo_levels,
+    data = geo_lookup, level_column = "level", value_column = "area"
+  )
+  spec <- phsshiny:::build_filter_spec(
+    x, list(level = "hb", value = "NHS Lothian")
+  )
+  expect_equal(spec$operator, "scoped")
+  expect_equal(spec$column$level, "level")
+  expect_equal(spec$column$value, "area")
+  expect_equal(spec$value$level, "hb")
+  expect_equal(spec$value$area, "NHS Lothian")
+})
+
+test_that("apply_single_filter scoped matches both level and area columns", {
+  x <- phs_filter_select_scoped(
+    "geo", "Geography", levels = geo_levels,
+    data = geo_lookup, level_column = "level", value_column = "area"
+  )
+  # Visualisation data uses the same column convention as the lookup.
+  viz <- data.frame(
+    level = c("hb",          "hb",     "hscp",            "practice"),
+    area  = c("NHS Lothian", "NHS GGC", "Edinburgh HSCP", "Practice A"),
+    n     = 1:4,
+    stringsAsFactors = FALSE
+  )
+  spec <- phsshiny:::build_filter_spec(
+    x, list(level = "hb", value = "NHS Lothian")
+  )
+  out <- phsshiny:::apply_single_filter(viz, spec)
+  expect_equal(nrow(out), 1L)
+  expect_equal(out$area, "NHS Lothian")
+})
+
+test_that("apply_single_filter scoped with NULL area matches all rows at level", {
+  # When the spec encodes a level without a specific area, the level
+  # constraint applies but no per-row area constraint does. (We don't
+  # produce such a spec via build_filter_spec because filter_is_no_filter
+  # short-circuits, but if a caller produces one directly the operator
+  # should still behave sensibly.)
+  viz <- data.frame(
+    level = c("hb", "hb", "hscp"),
+    area  = c("A", "B", "C"),
+    stringsAsFactors = FALSE
+  )
+  spec <- list(
+    id = "geo", operator = "scoped",
+    column = list(level = "level", value = "area"),
+    value  = list(level = "hb", area = NULL)
+  )
+  out <- phsshiny:::apply_single_filter(viz, spec)
+  expect_equal(nrow(out), 2L)
+})
+
+
+# ---------------------------------------------------------------------------
+# phs_input_select_scoped form-input mirror
+# ---------------------------------------------------------------------------
+
+test_that("phs_input_select_scoped constructs and inherits the form-input class chain", {
+  x <- phs_input_select_scoped(
+    "Geography",
+    levels = geo_levels,
+    data   = geo_lookup,
+    level_column = "level", value_column = "area"
+  )
+  expect_s3_class(x, "phs_input_select_scoped")
+  expect_s3_class(x, "phs_input_select")
+  expect_s3_class(x, "phs_input")
+})
+
+test_that("phs_input_select_scoped materialises into the same fieldset compound", {
+  x <- phs_input_select_scoped(
+    "Geography",
+    levels = geo_levels,
+    data   = geo_lookup,
+    level_column = "level", value_column = "area"
+  )
+  out <- materialise(x)
+  expect_true(!is.null(out$ui))
+  expect_true(is.function(out$server))
+  html <- as.character(htmltools::renderTags(out$ui)$html)
+  expect_match(html, "phs-scoped-select")
+})

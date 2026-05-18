@@ -11,6 +11,7 @@
 \alias{materialise.phs_chart}
 \alias{materialise.phs_text}
 \alias{materialise.phs_filter_select}
+\alias{materialise.phs_filter_select_scoped}
 \alias{materialise.phs_filter_range}
 \alias{materialise.phs_filter_range_date}
 \alias{materialise.phs_filter_custom}
@@ -27,6 +28,7 @@
 \alias{materialise.phs_input_checkbox}
 \alias{materialise.phs_input_checkbox_group}
 \alias{materialise.phs_input_select}
+\alias{materialise.phs_input_select_scoped}
 \alias{materialise.phs_input_date}
 \alias{materialise.phs_input_range_date}
 \alias{materialise.phs_input_range}
@@ -51,6 +53,8 @@ materialise(x, ns = shiny::NS(NULL), context = list(), ...)
 \method{materialise}{phs_text}(x, ns = shiny::NS(NULL), context = list(), ...)
 
 \method{materialise}{phs_filter_select}(x, ns = shiny::NS(NULL), context = list(), ...)
+
+\method{materialise}{phs_filter_select_scoped}(x, ns = shiny::NS(NULL), context = list(), ...)
 
 \method{materialise}{phs_filter_range}(x, ns = shiny::NS(NULL), context = list(), ...)
 
@@ -83,6 +87,8 @@ materialise(x, ns = shiny::NS(NULL), context = list(), ...)
 \method{materialise}{phs_input_checkbox_group}(x, ns = shiny::NS(NULL), context = list(), ...)
 
 \method{materialise}{phs_input_select}(x, ns = shiny::NS(NULL), context = list(), ...)
+
+\method{materialise}{phs_input_select_scoped}(x, ns = shiny::NS(NULL), context = list(), ...)
 
 \method{materialise}{phs_input_date}(x, ns = shiny::NS(NULL), context = list(), ...)
 

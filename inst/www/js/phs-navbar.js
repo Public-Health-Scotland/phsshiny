@@ -20,20 +20,17 @@
     const banner = document.querySelector('.phs-banner');
     const tab_content = document.querySelector('.tab-content');
 
+    // banner and tab_content are optional, skip classList toggles 
+    // on absent parts rather than.
+    const toggleShrunk = (state) => {
+      const els = [nav, body, banner, tab_content];
+      for (const el of els) {
+        if (el && el.classList) el.classList.toggle('shrunk', state);
+      }
+    };
+
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) {
-          nav.classList.add('shrunk');
-          body.classList.add('shrunk');
-          banner.classList.add('shrunk');
-          tab_content.classList.add('shrunk');
-        } else {
-          nav.classList.remove('shrunk');
-          body.classList.remove('shrunk');
-          banner.classList.remove('shrunk');
-          tab_content.classList.remove('shrunk');
-        }
-      },
+      ([entry]) => { toggleShrunk(!entry.isIntersecting); },
       { threshold: [1.0] }
     );
 

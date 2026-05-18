@@ -29,6 +29,13 @@ body {
   }
 }
 
+// bslib draws a 1px border-top but PHS layouts already provide
+// their own framing via the header
+.bslib-page-navbar > .navbar + div,
+.bslib-page-dashboard > .navbar + div {
+  border-top: none;
+}
+
 // Fixed navbar with full width
 .navbar {
   position: fixed;
@@ -311,9 +318,7 @@ body {
 //   - .phs-theme-current-label text content
 
 // Selector wrapper — inherits dropdown-menu layout automatically.
-.phs-theme-mode-selector {
-  // intentionally unstyled
-}
+//.phs-theme-mode-selector {}
 
 // Secondary label inside the toggle button showing the current mode (e.g. "Light").
 // JS updates textContent on every mode change via syncThemeCurrentLabel().

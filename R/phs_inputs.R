@@ -535,6 +535,93 @@ phs_input_select_search <- function(label, id = NULL, choices = NULL,
 }
 
 
+#' Level + area scope form input (compound select)
+#'
+#' Form-input mirror of \code{\link{phs_filter_select_scoped}()}. Use inside
+#' \code{\link{phs_form}()} when the form needs to capture a scoped
+#' selection (level + area), e.g. asking the submitter to nominate one
+#' GP practice from a long hierarchical list.
+#'
+#' @inheritParams phs_filter_select_scoped
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param help_text Character or \code{NULL}. Help text.
+#' @param width Character or \code{NULL}. CSS width override.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
+#'
+#' @return A \code{phs_input_select_scoped} descriptor.
+#' @export
+phs_input_select_scoped <- function(label, id = NULL,
+                                    levels,
+                                    data,
+                                    level_column,
+                                    value_column,
+                                    include_all   = TRUE,
+                                    all_label     = "All",
+                                    selected_level = NULL,
+                                    selected_area  = NULL,
+                                    multiple       = FALSE,
+                                    area_search    = TRUE,
+                                    rules          = NULL,
+                                    help_text      = NULL,
+                                    width          = NULL,
+                                    visible_when   = NULL) {
+  validate_string(label, "label")
+  if (is.null(id)) id <- generate_form_id(label)
+  validate_string(id, "id")
+  validate_string(level_column, "level_column")
+  validate_string(value_column, "value_column")
+  validate_string(all_label, "all_label")
+  validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_string(width, "width", allow_null = TRUE)
+  validate_logical(include_all, "include_all")
+  validate_logical(multiple, "multiple")
+  validate_logical(area_search, "area_search")
+  validate_rules(rules)
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
+
+  if (!is.data.frame(data)) {
+    stop("`data` must be a data frame", call. = FALSE)
+  }
+  if (!level_column %in% names(data) || !value_column %in% names(data)) {
+    stop("`level_column` / `value_column` not found in data", call. = FALSE)
+  }
+  if (!is.character(levels) || is.null(names(levels)) ||
+      any(!nzchar(names(levels))) || length(levels) == 0L) {
+    stop("`levels` must be a non-empty named character vector",
+         call. = FALSE)
+  }
+
+  level_codes <- names(levels)
+  if (is.null(selected_level)) selected_level <- level_codes[[1L]]
+
+  data[[level_column]] <- as.character(data[[level_column]])
+  data[[value_column]] <- as.character(data[[value_column]])
+
+  structure(
+    list(
+      id             = id,
+      label          = label,
+      levels         = levels,
+      data           = data,
+      level_column   = level_column,
+      value_column   = value_column,
+      include_all    = isTRUE(include_all),
+      all_label      = all_label,
+      selected_level = selected_level,
+      selected_area  = selected_area,
+      multiple       = isTRUE(multiple),
+      area_search    = isTRUE(area_search),
+      rules          = rules,
+      help_text      = help_text,
+      width          = width,
+      visible_when   = visible_when,
+      input_type     = "select"
+    ),
+    class = c("phs_input_select_scoped", "phs_input_select", "phs_input")
+  )
+}
+
+
 #' Single date input
 #'
 #' @param label Character. Input label.

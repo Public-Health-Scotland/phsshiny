@@ -71,10 +71,10 @@ $phs-ctrl-height: 2.375rem;
       // to (0,1,1) to match `> div:not(.phs-control-actions)` above
       > div.phs-filter-item-wrapper--wide,
       > div.phs-optional-filter-wrapper:has(.phs-filter-item-wrapper--wide) {
-        max-width: 32rem;
+        max-width: 24rem;
       }
       > div.phs-optional-filter-wrapper > div.phs-filter-item-wrapper--wide {
-        max-width: 32rem;
+        max-width: 24rem;
       }
     }
   }
@@ -204,16 +204,28 @@ $phs-ctrl-height: 2.375rem;
     margin-bottom: 0;
   }
 
-  // Compound descriptors need room for two inputs plus separator
+  // -------------------------------------------------------------------
+  // Wide wrapper
+  // -------------------------------------------------------------------
+  // Compound descriptors (e.g. phs_filter_select_scoped) carry two
+  // sub-inputs and an arrow separator, so they need more horizontal
+  // room than the standard 240px-capped inputs above. The wrapper is
+  // capped at 16rem and grows to 24rem with a 50/50 split between the 
+  // inputs (see .phs-scoped-select-pair in _inputs.scss).
+  //
+  // Related rules for the wide wrapper:
+  //   * the component-panel override at the top of this file (narrower
+  //     max for component-scoped panels)
+  //   * the narrow @container override below (full row on mobile)
   > div.phs-filter-item-wrapper--wide,
   > div.phs-optional-filter-wrapper:has(.phs-filter-item-wrapper--wide) {
     flex: 1 1 auto;
-    min-width: 16rem; // fits within a standard page 
-    max-width: 32rem; 
+    min-width: 16rem;
+    max-width: 24rem;
   }
 
   > div.phs-optional-filter-wrapper > div.phs-filter-item-wrapper--wide {
-    max-width: 32rem;
+    max-width: 24rem;
   }
 }
 

@@ -5,7 +5,7 @@
 \title{Select Filter}
 \usage{
 phs_filter_select(
-  id,
+  id = NULL,
   column,
   label,
   choices = NULL,

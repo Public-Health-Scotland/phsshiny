@@ -5,7 +5,7 @@
 \title{Search-first select filter (type-ahead combobox)}
 \usage{
 phs_filter_select_search(
-  id,
+  id = NULL,
   column,
   label,
   choices = NULL,

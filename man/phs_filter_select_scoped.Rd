@@ -5,7 +5,7 @@
 \title{Scoped (compound) select filter}
 \usage{
 phs_filter_select_scoped(
-  id,
+  id = NULL,
   label,
   levels,
   data,

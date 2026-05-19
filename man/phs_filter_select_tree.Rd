@@ -5,7 +5,7 @@
 \title{Tree-select filter (hierarchical)}
 \usage{
 phs_filter_select_tree(
-  id,
+  id = NULL,
   column,
   label,
   choices = NULL,

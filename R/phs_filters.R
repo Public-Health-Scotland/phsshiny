@@ -319,7 +319,7 @@ phs_tree_group <- function(label, ...) {
 #'   \code{\link{phs_switch}()} for view-mode toggles (aggregation / facet).
 #'
 #' @export
-phs_filter_select <- function(id, column, label,
+phs_filter_select <- function(id = NULL, column, label,
                               choices = NULL,
                               data = NULL,
                               selected = NULL,
@@ -337,9 +337,9 @@ phs_filter_select <- function(id, column, label,
       call. = FALSE
     )
   }
-  validate_string(id, "id")
   validate_string(column, "column")
   validate_string(label, "label")
+  id <- resolve_descriptor_id(id, label)
   validate_logical(multiple, "multiple")
   validate_logical(search, "search")
   validate_logical(max_select_counter, "max_select_counter")
@@ -449,7 +449,7 @@ phs_filter_select <- function(id, column, label,
 #'
 #' @return A \code{phs_filter_select_tree} descriptor.
 #' @export
-phs_filter_select_tree <- function(id, column, label,
+phs_filter_select_tree <- function(id = NULL, column, label,
                                    choices = NULL, data = NULL,
                                    selected = NULL,
                                    multiple = FALSE,
@@ -476,9 +476,9 @@ phs_filter_select_tree <- function(id, column, label,
       call. = FALSE
     )
   }
-  validate_string(id, "id")
   validate_string(column, "column")
   validate_string(label, "label")
+  id <- resolve_descriptor_id(id, label)
   validate_logical(multiple, "multiple")
   validate_logical(search, "search")
   validate_logical(max_select_counter, "max_select_counter")
@@ -556,7 +556,7 @@ phs_filter_select_tree <- function(id, column, label,
 #'
 #' @return A \code{phs_filter_select_search} descriptor.
 #' @export
-phs_filter_select_search <- function(id, column, label,
+phs_filter_select_search <- function(id = NULL, column, label,
                                      choices = NULL, data = NULL,
                                      selected = NULL,
                                      multiple = FALSE,
@@ -573,9 +573,9 @@ phs_filter_select_search <- function(id, column, label,
       call. = FALSE
     )
   }
-  validate_string(id, "id")
   validate_string(column, "column")
   validate_string(label, "label")
+  id <- resolve_descriptor_id(id, label)
   validate_logical(multiple, "multiple")
   validate_logical(show_group_labels, "show_group_labels")
   validate_numeric(as.numeric(min_chars), "min_chars", min = 0)
@@ -717,7 +717,7 @@ phs_filter_select_search <- function(id, column, label,
 #' }
 #'
 #' @export
-phs_filter_select_scoped <- function(id, label,
+phs_filter_select_scoped <- function(id = NULL, label,
                                      levels,
                                      data,
                                      level_column,
@@ -730,8 +730,8 @@ phs_filter_select_scoped <- function(id, label,
                                      search         = TRUE,
                                      scope          = "global",
                                      optional       = FALSE) {
-  validate_string(id, "id")
   validate_string(label, "label")
+  id <- resolve_descriptor_id(id, label)
   validate_string(level_column, "level_column")
   validate_string(value_column, "value_column")
   validate_string(all_label, "all_label")
@@ -779,7 +779,18 @@ phs_filter_select_scoped <- function(id, label,
 
   initial_values <- values_at(selected_level)
   if (is.null(selected_value)) {
-    selected_value <- if (isTRUE(include_all)) NULL else initial_values[[1L]]
+    # No initial selection requested - choose a sensible default that
+    # exists in the rendered choice list. Priority:
+    #   1. `include_all = TRUE` -> keep NULL (the materialiser will use
+    #      `all_label` as the rendered default).
+    #   2. Otherwise the first value at this level.
+    #   3. If the level has zero values, leave NULL and the
+    #      materialiser renders a disabled placeholder.
+    selected_value <- if (isTRUE(include_all) || length(initial_values) == 0L) {
+      NULL
+    } else {
+      initial_values[[1L]]
+    }
   } else if (!selected_value %in% initial_values) {
     stop(sprintf(
       "`selected_value` '%s' is not present in data for level '%s'",
@@ -855,12 +866,13 @@ phs_filter_select_scoped <- function(id, label,
 #' }
 #'
 #' @export
-phs_filter_range <- function(id, column, label,
-                             min, max, value = c(min, max),
+phs_filter_range <- function(id = NULL, column, label,
+                             min, max,
+                             value = c(min, max),
                              step = 1, optional = FALSE) {
-  validate_string(id, "id")
   validate_string(column, "column")
   validate_string(label, "label")
+  id <- resolve_descriptor_id(id, label)
   validate_numeric(min, "min")
   validate_numeric(max, "max")
   validate_numeric(step, "step")
@@ -931,13 +943,13 @@ phs_filter_range <- function(id, column, label,
 #' }
 #'
 #' @export
-phs_filter_range_date <- function(id, column, label,
+phs_filter_range_date <- function(id = NULL, column, label,
                                   start, end,
                                   value = c(start, end),
                                   optional = FALSE) {
-  validate_string(id, "id")
   validate_string(column, "column")
   validate_string(label, "label")
+  id <- resolve_descriptor_id(id, label)
 
   # Coerce to Date if character
   start <- as.Date(start)
@@ -1074,12 +1086,12 @@ phs_filter_range_date <- function(id, column, label,
 #' }
 #'
 #' @export
-phs_filter_custom <- function(id, label, ui, filter_func,
+phs_filter_custom <- function(id = NULL, label, ui, filter_func,
                                column = NULL, default_value = FALSE,
                                reset_func = NULL,
                                optional = FALSE, summary_fn = NULL) {
-  validate_string(id, "id")
   validate_string(label, "label")
+  id <- resolve_descriptor_id(id, label)
   if (!is.null(column)) validate_string(column, "column")
 
   if (!is.function(ui) && !inherits(ui, "shiny.tag")) {
@@ -1173,9 +1185,11 @@ phs_filter_custom <- function(id, label, ui, filter_func,
 #' @seealso \code{\link{phs_control_panel}()}, \code{\link{get_switch_value}()}
 #'
 #' @export
-phs_switch <- function(id, label, choices, selected = NULL, optional = FALSE) {
-  validate_string(id, "id")
+phs_switch <- function(id = NULL, label, choices,
+                       selected = NULL,
+                       optional = FALSE) {
   validate_string(label, "label")
+  id <- resolve_descriptor_id(id, label)
 
   if (!is.character(choices) || length(choices) == 0L) {
     stop("'choices' must be a non-empty character vector", call. = FALSE)

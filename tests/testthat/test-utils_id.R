@@ -204,3 +204,141 @@ test_that("generate_form_id strips special characters", {
 test_that("generate_form_id collapses multiple spaces/underscores", {
   expect_equal(generate_form_id("Too   many   spaces"), "too_many_spaces")
 })
+
+test_that("generate_form_id returns a non-empty fallback for empty slugs", {
+  # An all-punctuation label slugifies to "" -- we need a non-empty id so
+  # downstream `paste0(prefix, id)` keys don't collapse onto the same key.
+  expect_equal(generate_form_id("???"), "input")
+  expect_equal(generate_form_id("---"), "input")
+})
+
+
+# ============================================================================
+# resolve_descriptor_id() - resolver used by every filter / switch constructor
+# ============================================================================
+
+test_that("resolve_descriptor_id returns explicit id when provided", {
+  expect_equal(resolve_descriptor_id("my_filter", "Some Label"), "my_filter")
+})
+
+test_that("resolve_descriptor_id auto-generates from label when id is NULL", {
+  expect_equal(resolve_descriptor_id(NULL, "Health Board"), "health_board")
+  expect_equal(resolve_descriptor_id(NULL, "Year"), "year")
+})
+
+test_that("resolve_descriptor_id errors when both id and label are unusable", {
+  expect_error(resolve_descriptor_id(NULL, ""), "Cannot auto-generate")
+  expect_error(resolve_descriptor_id(NULL, NULL), "Cannot auto-generate")
+})
+
+test_that("resolve_descriptor_id validates explicit ids as strings", {
+  expect_error(resolve_descriptor_id(42, "Label"), "id")
+  expect_error(resolve_descriptor_id(c("a", "b"), "Label"), "id")
+})
+
+
+# ============================================================================
+# validate_descriptor_ids() - panel-scope uniqueness check
+# ============================================================================
+
+test_that("validate_descriptor_ids accepts unique ids", {
+  d <- list(list(id = "a"), list(id = "b"), list(id = "c"))
+  expect_silent(validate_descriptor_ids(d))
+})
+
+test_that("validate_descriptor_ids errors on duplicates with a clear message", {
+  d <- list(list(id = "year"), list(id = "year"))
+  expect_error(validate_descriptor_ids(d), "Duplicate descriptor ids")
+  expect_error(validate_descriptor_ids(d), '"year"')
+})
+
+test_that("validate_descriptor_ids ignores empty / NULL ids", {
+  # Non-filter children (raw HTML, NULLs) may end up in the list with
+  # missing ids - the check shouldn't flag those as colliding.
+  d <- list(list(id = "a"), list(), list(id = NULL))
+  expect_silent(validate_descriptor_ids(d))
+})
+
+
+# ============================================================================
+# Filter / switch constructors auto-generate ids when id is NULL
+# ============================================================================
+
+test_that("phs_filter_select auto-generates id from label", {
+  f <- phs_filter_select(column = "Board", label = "Health Board",
+                          choices = c("A", "B"))
+  expect_equal(f$id, "health_board")
+})
+
+test_that("phs_filter_select accepts an explicit id and trusts it", {
+  f <- phs_filter_select("custom_id", column = "Board", label = "Health Board",
+                          choices = c("A", "B"))
+  expect_equal(f$id, "custom_id")
+})
+
+test_that("phs_filter_range auto-generates id from label", {
+  f <- phs_filter_range(column = "Year", label = "Year", min = 2020, max = 2024)
+  expect_equal(f$id, "year")
+})
+
+test_that("phs_filter_range_date auto-generates id from label", {
+  f <- phs_filter_range_date(column = "Date", label = "Admission Date",
+                              start = "2020-01-01", end = "2024-12-31")
+  expect_equal(f$id, "admission_date")
+})
+
+test_that("phs_filter_select_scoped auto-generates id from label", {
+  geo <- data.frame(level = c("hb", "hb"),
+                    value = c("NHS Lothian", "NHS GGC"),
+                    stringsAsFactors = FALSE)
+  f <- phs_filter_select_scoped(
+    label = "Geography",
+    levels = c(hb = "Health Board"),
+    data = geo, level_column = "level", value_column = "value"
+  )
+  expect_equal(f$id, "geography")
+})
+
+test_that("phs_switch auto-generates id from label", {
+  s <- phs_switch(label = "Metric", choices = c("Count", "Rate"))
+  expect_equal(s$id, "metric")
+})
+
+test_that("phs_filter_custom auto-generates id from label", {
+  f <- phs_filter_custom(
+    label = "Custom Logic",
+    ui = function(ns) shiny::checkboxInput(ns("flag"), "Flag"),
+    filter_func = function(df, v) df
+  )
+  expect_equal(f$id, "custom_logic")
+})
+
+
+# ============================================================================
+# Control panel materialise: catches id collisions across siblings
+# ============================================================================
+
+test_that("phs_control_panel materialise errors on duplicate descriptor ids", {
+  # Two filters share the same label -> same auto-generated id
+  panel <- phs_control_panel(
+    phs_filter_select(column = "A", label = "Year",
+                       choices = c("2020", "2021")),
+    phs_filter_select(column = "B", label = "Year",
+                       choices = c("2022", "2023"))
+  )
+  expect_error(
+    materialise(panel, ns = shiny::NS("p"),
+                context = list(page_id = "p", scope = "page")),
+    "Duplicate descriptor ids"
+  )
+})
+
+test_that("phs_control_panel materialise accepts a mixed-id panel", {
+  panel <- phs_control_panel(
+    phs_filter_select(column = "A", label = "Health Board",
+                       choices = c("Lothian", "GGC")),
+    phs_switch(label = "Metric", choices = c("Count", "Rate"))
+  )
+  expect_silent(materialise(panel, ns = shiny::NS("p"),
+                            context = list(page_id = "p", scope = "page")))
+})

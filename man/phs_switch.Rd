@@ -4,7 +4,7 @@
 \alias{phs_switch}
 \title{Switch Control}
 \usage{
-phs_switch(id, label, choices, selected = NULL, optional = FALSE)
+phs_switch(id = NULL, label, choices, selected = NULL, optional = FALSE)
 }
 \arguments{
 \item{id}{Character. Switch input ID (unique within page).}

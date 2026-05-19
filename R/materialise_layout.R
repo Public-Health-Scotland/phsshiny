@@ -441,6 +441,11 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   filter_items <- c(global_filter_items, page_filter_items)
   switch_items <- c(global_switch_items, page_switch_items)
 
+  # Uniqueness check - every control must have a distinct ID. 
+  # IDs auto-generate from `label` so two controls sharing a label collide here 
+  # and the error message points the app producer at the simplest fix.
+  validate_descriptor_ids(all_items, scope_label = "control panel")
+
   optional_page_items   <- Filter(function(f) isTRUE(f$optional), page_filter_items)
   optional_global_items <- Filter(function(f) isTRUE(f$optional), global_filter_items)
   has_optional          <- length(optional_page_items) > 0 || length(optional_global_items) > 0

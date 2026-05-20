@@ -288,13 +288,12 @@ test_that("phs_filter_range_date auto-generates id from label", {
 })
 
 test_that("phs_filter_select_scoped auto-generates id from label", {
-  geo <- data.frame(level = c("hb", "hb"),
-                    value = c("NHS Lothian", "NHS GGC"),
-                    stringsAsFactors = FALSE)
+  records <- data.frame(hb_name = c("NHS Lothian", "NHS GGC"),
+                        stringsAsFactors = FALSE)
   f <- phs_filter_select_scoped(
     label = "Geography",
-    levels = c(hb = "Health Board"),
-    data = geo, level_column = "level", value_column = "value"
+    data  = records,
+    levels = c("Health Board" = "hb_name")
   )
   expect_equal(f$id, "geography")
 })

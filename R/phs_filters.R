@@ -628,55 +628,250 @@ phs_filter_select_search <- function(id = NULL, column, label,
 # phs_filter_select_scoped
 # ==============================================================================
 
+#' Long-format lookup spec for \code{phs_filter_select_scoped}
+#'
+#' @description
+#' Adapter that lets a long-format lookup table (one row per
+#' \code{(level, value)} pair) be used as the \code{levels} argument of
+#' \code{\link{phs_filter_select_scoped}()}. Wide-format record-level
+#' data is the primary descriptor shape so this helper is secondary
+#' for reference / lookup tables.
+#'
+#' @param level_column Character. Column in the descriptor's \code{data}
+#'   that holds the level identifier on each row (e.g. \code{"area_type"}).
+#' @param value_column Character. Column that holds the selectable value
+#'   on each row (e.g. \code{"area_name"}).
+#' @param level_order Character vector or \code{NULL}. Order in which the
+#'   levels appear in the level dropdown. Defaults to first-appearance
+#'   order in the descriptor's \code{data}.
+#'
+#' @return An S3 object of class \code{"phs_scoped_lookup"} that
+#'   \code{phs_filter_select_scoped()} recognises as a long-format spec.
+#'
+#' @examples
+#' \dontrun{
+#' phs_filter_select_scoped(
+#'   label  = "Area",
+#'   data   = geography_lookup,
+#'   levels = phs_scoped_lookup(
+#'     level_column = "area_type",
+#'     value_column = "area_name"
+#'   )
+#' )
+#' }
+#'
+#' @seealso \code{\link{phs_filter_select_scoped}()}
+#' @export
+phs_scoped_lookup <- function(level_column, value_column, level_order = NULL) {
+  validate_string(level_column, "level_column")
+  validate_string(value_column, "value_column")
+  if (!is.null(level_order)) {
+    if (!is.character(level_order) || length(level_order) == 0L) {
+      stop("`level_order` must be a non-empty character vector or NULL",
+           call. = FALSE)
+    }
+  }
+  structure(
+    list(
+      level_column = level_column,
+      value_column = value_column,
+      level_order  = level_order
+    ),
+    class = "phs_scoped_lookup"
+  )
+}
+
+
+# Internal: normalise the descriptor's `levels` argument + `data` into a
+# uniform representation downstream code can consume. Returns a list:
+#
+#   mode          "records" | "lookup"
+#   levels        named character vector: label -> column-in-data
+#   level_choices character vector list keyed by level label
+#   level_column  for lookup mode: the column holding the level value,
+#                 for records mode: NULL (each level has its own column)
+#   value_column  for lookup mode: shorthand for the value column,
+#                 for records mode: NULL
+#                 
+.normalise_scoped_levels <- function(levels, data) {
+  if (!is.data.frame(data)) {
+    stop("`data` must be a data frame", call. = FALSE)
+  }
+
+  # ------------------------------------------------------------------
+  # Mode B: long-format lookup spec (phs_scoped_lookup)
+  # ------------------------------------------------------------------
+  if (inherits(levels, "phs_scoped_lookup")) {
+    lc <- levels$level_column
+    vc <- levels$value_column
+    if (!lc %in% names(data)) {
+      stop(sprintf("phs_scoped_lookup: column '%s' not found in `data`", lc),
+           call. = FALSE)
+    }
+    if (!vc %in% names(data)) {
+      stop(sprintf("phs_scoped_lookup: column '%s' not found in `data`", vc),
+           call. = FALSE)
+    }
+    data[[lc]] <- as.character(data[[lc]])
+    data[[vc]] <- as.character(data[[vc]])
+
+    # Derive level order: explicit `level_order` if given, else
+    # first-appearance order in the data.
+    discovered <- unique(stats::na.omit(data[[lc]]))
+    level_labels <- if (is.null(levels$level_order)) {
+      discovered
+    } else {
+      missing <- setdiff(levels$level_order, discovered)
+      if (length(missing) > 0L) {
+        stop(sprintf(
+          "phs_scoped_lookup: level_order entries not found in data[[%s]]: %s",
+          lc, paste(sprintf('"%s"', missing), collapse = ", ")
+        ), call. = FALSE)
+      }
+      levels$level_order
+    }
+
+    level_choices <- stats::setNames(
+      lapply(level_labels, function(L) {
+        sort(unique(stats::na.omit(data[[vc]][data[[lc]] == L])))
+      }),
+      level_labels
+    )
+
+    return(list(
+      mode          = "lookup",
+      data          = data,
+      levels        = stats::setNames(rep(vc, length(level_labels)), level_labels),
+      level_choices = level_choices,
+      level_column  = lc,
+      value_column  = vc
+    ))
+  }
+
+  # ------------------------------------------------------------------
+  # Mode A: wide-format records (named character vector)
+  # ------------------------------------------------------------------
+  if (!is.character(levels) || is.null(names(levels)) ||
+      any(!nzchar(names(levels))) || length(levels) == 0L) {
+    stop(
+      "`levels` must be either:\n",
+      "  - a non-empty named character vector mapping level labels to ",
+      "columns in `data`, e.g.\n",
+      "    c(\"Health Board\" = \"hb_name\", \"HSCP\" = \"hscp\"); or\n",
+      "  - a phs_scoped_lookup() spec for long-format lookup tables.",
+      call. = FALSE
+    )
+  }
+  missing_cols <- setdiff(unname(levels), names(data))
+  if (length(missing_cols) > 0L) {
+    stop(sprintf(
+      "Columns referenced by `levels` are not present in `data`: %s",
+      paste(sprintf('"%s"', missing_cols), collapse = ", ")
+    ), call. = FALSE)
+  }
+
+  level_labels <- names(levels)
+  level_choices <- stats::setNames(
+    lapply(level_labels, function(L) {
+      col <- levels[[L]]
+      sort(unique(stats::na.omit(as.character(data[[col]]))))
+    }),
+    level_labels
+  )
+
+  list(
+    mode          = "records",
+    data          = data,
+    levels        = levels,
+    level_choices = level_choices,
+    level_column  = NULL,
+    value_column  = NULL
+  )
+}
+
+
 #' Scoped (compound) select filter
 #'
 #' A compound select for any data shaped as a group + item-within-group:
 #' the user first picks a \emph{level} (the grouping dimension - e.g.
-#' geography hierarchy levels, time granularities, organisational tiers) 
-#' and then a specific value within that level.
-#' Renders as a single \code{<fieldset>} with two horizontally-connected
-#' dropdowns and an arrow connector. The framework owns the relationship
-#' between the two controls so app producers don't have to wire
-#' cascading filters themselves.
+#' geography hierarchy levels, time granularities, organisational tiers)
+#' and then a specific value within that level. Renders as a single
+#' \code{<fieldset>} with two horizontally-connected dropdowns and an
+#' arrow connector. The framework owns the relationship between the two
+#' controls so app producers don't have to wire cascading filters
+#' themselves.
 #'
-#' The descriptor is intentionally domain-agnostic: \code{levels} can
-#' label any grouping, and \code{value_column} can hold any selectable
-#' item kind.
+#' The descriptor accepts data in either of two natural shapes (record or lookup)
 #'
-#' @param id Character. The slot id.
-#' @param label Character. The \code{<legend>} text for the compound control.
-#' @param levels Named character vector. Maps level codes (the values in
-#'   \code{data[[level_column]]}) to user-visible labels. Order matters -
-#'   the first entry is the default \code{selected_level}.
-#' @param data A data frame in long format, with one row per
-#'   \code{(level, value)} pair the user can select. \emph{Not} a function,
-#'   the descriptor surface is fully declarative.
-#' @param level_column Character. Column name in \code{data} holding the
-#'   level code (matched against \code{names(levels)}).
-#' @param value_column Character. Column name in \code{data} holding the
-#'   selectable value at each level.
-#' @param include_all Logical. When \code{TRUE}, prepend an aggregate
-#'   \dQuote{All ...} entry to the value choices at every level, selecting
-#'   it sets the slot's \code{value} to \code{NULL} (meaning \dQuote{no
-#'   restriction beyond the global default}). Default: \code{TRUE}.
-#' @param all_label Character. The label for the aggregate entry when
-#'   \code{include_all = TRUE}. Default: \code{"All"}.
+#' \describe{
+#'   \item{Wide-format records (primary)}{Pass record-level data with one
+#'     column per level. \code{levels} is a named character vector
+#'     mapping each level's display label to its column in \code{data}:
+#'     \preformatted{
+#'     levels = c(
+#'       "Health Board" = "hb_name",
+#'       "HSCP"         = "hscp",
+#'       "GP Practice"  = "gp_practice_name"
+#'     )}
+#'     Level order in the dropdown is the order in \code{levels}.}
+#'   \item{Long-format lookup}{Pass a reference / lookup table with one
+#'     row per \code{(level, value)} pair. Wrap the column references in
+#'     \code{\link{phs_scoped_lookup}()}:
+#'     \preformatted{
+#'     levels = phs_scoped_lookup(
+#'       level_column = "area_type",
+#'       value_column = "area_name"
+#'     )}
+#'     Level order is the order levels first appear in the data, or set
+#'     it explicitly via \code{phs_scoped_lookup(level_order = ...)}.}
+#' }
+#'
+#' Both shapes produce the same scoped slot:
+#' \code{list(level, value)} written to \code{session$userData} via the
+#' selection model. Downstream components read it identically.
+#'
+#' @param label Character. The accessible name of the compound control.
+#'   When \code{level_label} and \code{value_label} are both \code{NULL}
+#'   (the default), \code{label} renders as the visible \code{<legend>}.
+#'   When per-input labels are provided, \code{label} is kept as the
+#'   fieldset's screen-reader-only legend.
+#' @param data A data frame. May be record-level (wide-format) or a
+#'   reference / lookup table (long-format) - the shape of \code{levels}
+#'   tells the descriptor which.
+#' @param levels Either a non-empty named character vector mapping level
+#'   labels to columns in \code{data} (wide-format), or the return value
+#'   of \code{\link{phs_scoped_lookup}()} (long-format).
+#' @param id Character or \code{NULL}. The slot id. When \code{NULL},
+#'   auto-generated from \code{label}.
+#' @param top_level Character or \code{NULL}. When set, prepends a
+#'   synthesised level to the level dropdown (e.g. \code{"Scotland"} as
+#'   a single rollup above the actual hierarchy). The level has no
+#'   real values, picking it resolves to the no-row-restriction state
+#'   (slot value \code{NULL}). Default: \code{NULL} (no top level).
+#' @param all_label Character. The label for the aggregate entry that's
+#'   automatically present at every level. Selecting it sets the slot's
+#'   \code{value} to \code{NULL} (\dQuote{no row restriction at this
+#'   level}). Default: \code{"All"}.
 #' @param selected_level Character or \code{NULL}. The initial level
-#'   selection. Defaults to the first entry of \code{levels}.
+#'   selection. Defaults to \code{top_level} when set, otherwise to the
+#'   first entry of \code{levels}.
 #' @param selected_value Character or \code{NULL}. The initial value
-#'   selection. \code{NULL} resolves to the aggregate entry when
-#'   \code{include_all = TRUE}, otherwise to the first value at the
-#'   chosen level.
+#'   selection. \code{NULL} resolves to \code{all_label}. Must be a real
+#'   value at \code{selected_level} if provided.
+#' @param level_label Character or \code{NULL}. Per-input label rendered
+#'   above the level dropdown. When set, the fieldset's visible legend
+#'   is suppressed (it remains available to screen readers). Default:
+#'   \code{NULL}. Must be set with \code{value_label} or neither.
+#' @param value_label Character or \code{NULL}. Per-input label rendered
+#'   above the value dropdown. Same pairing rule as \code{level_label}.
 #' @param multiple Logical. Allow multi-value selection at the chosen
 #'   level. Default: \code{FALSE}.
 #' @param search Logical. Show a search box on the value dropdown. The
-#'   level dropdown is always plain (small cardinality). Default:
-#'   \code{TRUE}.
+#'   level dropdown is always plain. Default: \code{TRUE}.
 #' @param scope Character. \code{"global"} or \code{"page"}. Default:
-#'   \code{"global"} - the scope selector is typically a cross-page
-#'   context, not a per-page filter.
-#' @param optional Logical. Hide the filter until the user adds it via
-#'   the panel's \dQuote{Edit filters} affordance. Default: \code{FALSE}.
+#'   \code{"global"}.
+#' @param optional Logical. Hide until the user adds it via the panel's
+#'   \dQuote{Edit filters} affordance. Default: \code{FALSE}.
 #'
 #' @return A \code{phs_filter_select_scoped} descriptor. Writes a
 #'   \code{scoped} slot of shape \code{list(level, value)} to
@@ -684,113 +879,118 @@ phs_filter_select_search <- function(id = NULL, column, label,
 #'
 #' @examples
 #' \dontrun{
-#' # Hierarchical geography example
+#' # Wide-format records (primary model).
+#' practice_records <- data.frame(
+#'   hb_name         = rep("NHS Lothian",   3),
+#'   hscp            = rep("Edinburgh",     3),
+#'   gp_practice_id  = c("70123", "70124", "70125"),
+#'   gp_practice_nm  = c("Sciennes", "Marchmont", "Tollcross"),
+#'   admissions      = c(120, 80, 95)
+#' )
+#' phs_filter_select_scoped(
+#'   label  = "Area",
+#'   data   = practice_records,
+#'   levels = c(
+#'     "Health Board" = "hb_name",
+#'     "HSCP"         = "hscp",
+#'     "GP Practice"  = "gp_practice_nm"
+#'   ),
+#'   top_level = "Scotland"
+#' )
+#'
+#' # Long-format lookup (secondary).
 #' geography_lookup <- data.frame(
-#'   level = c("hb",          "hb",            "hscp"),
-#'   value = c("NHS Lothian", "NHS Highlands", "Edinburgh HSCP")
-#' )
-#'
-#' phs_filter_select_scoped(
-#'   id     = "geography",
-#'   label  = "Geography",
-#'   levels = c(hb = "Health Board", hscp = "HSCP"),
-#'   data         = geography_lookup,
-#'   level_column = "level",
-#'   value_column = "value",
-#'   include_all  = TRUE,
-#'   all_label    = "All Scotland"
-#' )
-#'
-#' # Time granularity example
-#' time_lookup <- data.frame(
-#'   level = c("year", "year", "quarter", "quarter"),
-#'   value = c("2023", "2024", "2024 Q1", "2024 Q2")
+#'   area_type = c("Health Board", "Health Board", "HSCP"),
+#'   area_name = c("NHS Lothian",  "NHS Borders",  "Edinburgh")
 #' )
 #' phs_filter_select_scoped(
-#'   id           = "period",
-#'   label        = "Period",
-#'   levels       = c(year = "Year", quarter = "Quarter"),
-#'   data         = time_lookup,
-#'   level_column = "level",
-#'   value_column = "value"
+#'   label  = "Area",
+#'   data   = geography_lookup,
+#'   levels = phs_scoped_lookup(
+#'     level_column = "area_type",
+#'     value_column = "area_name"
+#'   ),
+#'   top_level = "Scotland"
 #' )
 #' }
 #'
+#' @seealso \code{\link{phs_scoped_lookup}()}
 #' @export
-phs_filter_select_scoped <- function(id = NULL, label,
-                                     levels,
+phs_filter_select_scoped <- function(label,
                                      data,
-                                     level_column,
-                                     value_column,
-                                     include_all    = TRUE,
+                                     levels,
+                                     id             = NULL,
+                                     top_level      = NULL,
                                      all_label      = "All",
                                      selected_level = NULL,
                                      selected_value = NULL,
+                                     level_label    = NULL,
+                                     value_label    = NULL,
                                      multiple       = FALSE,
                                      search         = TRUE,
                                      scope          = "global",
                                      optional       = FALSE) {
   validate_string(label, "label")
   id <- resolve_descriptor_id(id, label)
-  validate_string(level_column, "level_column")
-  validate_string(value_column, "value_column")
   validate_string(all_label, "all_label")
-  validate_logical(include_all, "include_all")
+  validate_string(top_level,   "top_level",   allow_null = TRUE)
+  validate_string(level_label, "level_label", allow_null = TRUE)
+  validate_string(value_label, "value_label", allow_null = TRUE)
   validate_logical(multiple, "multiple")
-  validate_logical(search, "search")
+  validate_logical(search,   "search")
 
-  if (!is.data.frame(data)) {
-    stop("`data` must be a data frame", call. = FALSE)
-  }
-  if (!level_column %in% names(data)) {
-    stop(sprintf("`level_column` '%s' not found in data", level_column),
-         call. = FALSE)
-  }
-  if (!value_column %in% names(data)) {
-    stop(sprintf("`value_column` '%s' not found in data", value_column),
-         call. = FALSE)
-  }
-  if (!is.character(levels) || is.null(names(levels)) ||
-      any(!nzchar(names(levels))) || length(levels) == 0L) {
-    stop("`levels` must be a non-empty named character vector ",
-         "(names = level codes, values = user-visible labels)",
-         call. = FALSE)
+  # Pair rule: level_label + value_label go together or neither.
+  if (is.null(level_label) != is.null(value_label)) {
+    stop(
+      "`level_label` and `value_label` must be set together, or neither.\n",
+      "Set both for per-input labels, or omit both to render `label` as ",
+      "the fieldset legend.",
+      call. = FALSE
+    )
   }
 
   scope <- match.arg(scope, c("global", "page"))
 
-  level_codes <- names(levels)
-  if (is.null(selected_level)) selected_level <- level_codes[[1L]]
-  if (!selected_level %in% level_codes) {
-    stop(sprintf("`selected_level` '%s' is not one of the declared levels (%s)",
-                 selected_level, paste(level_codes, collapse = ", ")),
-         call. = FALSE)
-  }
+  # Normalise levels + data into the internal shape (mode, level_choices,
+  # apply targets). Errors clearly if the shape is wrong.
+  norm <- .normalise_scoped_levels(levels, data)
 
-  # The materialiser recomputes at runtime when the user changes level
-  data[[level_column]] <- as.character(data[[level_column]])
-  data[[value_column]] <- as.character(data[[value_column]])
+  level_labels <- names(norm$level_choices)
 
-  values_at <- function(lvl) {
-    sort(unique(stats::na.omit(
-      data[[value_column]][data[[level_column]] == lvl]
-    )))
-  }
-
-  initial_values <- values_at(selected_level)
-  if (is.null(selected_value)) {
-    # No initial selection requested - choose a sensible default that
-    # exists in the rendered choice list. Priority:
-    #   1. `include_all = TRUE` -> keep NULL (the materialiser will use
-    #      `all_label` as the rendered default).
-    #   2. Otherwise the first value at this level.
-    #   3. If the level has zero values, leave NULL and the
-    #      materialiser renders a disabled placeholder.
-    selected_value <- if (isTRUE(include_all) || length(initial_values) == 0L) {
-      NULL
-    } else {
-      initial_values[[1L]]
+  # Synthesised top level (if any) is prepended to the level dropdown
+  # and carries an empty value-choice list. Picking it resolves to
+  # value = NULL (no row restriction) via the existing aggregate path.
+  if (!is.null(top_level)) {
+    if (top_level %in% level_labels) {
+      stop(sprintf(
+        "`top_level = \"%s\"` collides with an existing level in `levels`.",
+        top_level
+      ), call. = FALSE)
     }
+    norm$level_choices <- c(
+      stats::setNames(list(character(0)), top_level),
+      norm$level_choices
+    )
+    level_labels <- c(top_level, level_labels)
+  }
+
+  # selected_level: defaults to top_level (if set) else first real level.
+  if (is.null(selected_level)) {
+    selected_level <- level_labels[[1L]]
+  } else if (!selected_level %in% level_labels) {
+    stop(sprintf(
+      "`selected_level` '%s' is not one of the declared levels (%s)",
+      selected_level, paste(level_labels, collapse = ", ")
+    ), call. = FALSE)
+  }
+
+  initial_values <- norm$level_choices[[selected_level]]
+  if (is.null(selected_value)) {
+    # Default to the all_label entry, except when the level has real
+    # values and we don't intend to surface an aggregate (rare). The
+    # renderer also auto-falls-back to all_label when the level has zero
+    # real values, so leaving NULL here is always safe.
+    selected_value <- NULL
   } else if (!selected_value %in% initial_values) {
     stop(sprintf(
       "`selected_value` '%s' is not present in data for level '%s'",
@@ -802,14 +1002,18 @@ phs_filter_select_scoped <- function(id = NULL, label,
     list(
       id             = id,
       label          = label,
-      levels         = levels,
-      data           = data,
-      level_column   = level_column,
-      value_column   = value_column,
-      include_all    = isTRUE(include_all),
+      mode           = norm$mode,
+      data           = norm$data,
+      levels         = norm$levels,
+      level_choices  = norm$level_choices,
+      level_column   = norm$level_column,
+      value_column   = norm$value_column,
+      top_level      = top_level,
       all_label      = all_label,
       selected_level = selected_level,
       selected_value = selected_value,
+      level_label    = level_label,
+      value_label    = value_label,
       multiple       = isTRUE(multiple),
       search         = isTRUE(search),
       scope          = scope,

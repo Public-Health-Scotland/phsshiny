@@ -5,7 +5,7 @@
 \title{Range Filter}
 \usage{
 phs_filter_range(
-  id,
+  id = NULL,
   column,
   label,
   min,

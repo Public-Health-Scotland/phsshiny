@@ -626,16 +626,12 @@ build_tree_select_inner <- function(x, ns, label_id) {
 # build_scoped_select_inner
 # ==============================================================================
 
-# Compute the value choices for a given level. Returns a (named) character
-# vector or a single-element list when the values at that level are empty.
-# The names (where present) become user-visible labels, the values are the
-# stored choice values.
+# Look up the value choices at a given level for a scoped descriptor.
+# Reads from the pre-computed `level_choices` list, both wide- and lookup-format
+# modes populate it the same way.
 .scoped_values_at <- function(x, level) {
-  d <- x$data
-  vals <- sort(unique(stats::na.omit(
-    d[[x$value_column]][d[[x$level_column]] == level]
-  )))
-  vals
+  vals <- x$level_choices[[level]]
+  if (is.null(vals)) character(0) else as.character(vals)
 }
 
 # Synthesise a descriptor-shaped list that `build_tree_select_inner()` can
@@ -657,6 +653,24 @@ build_tree_select_inner <- function(x, ns, label_id) {
 }
 
 
+# Compute (value_choices, initial_selected) for the value-side dropdown
+# at a given level. Centralises the empty-value-list fallback so the
+# initial render and the level-change observer can't disagree.
+#
+# Rule: always prepend the all_label (filter spec value = NULL).
+.scoped_value_choice_set <- function(x, level, current_selection = NULL) {
+  values         <- .scoped_values_at(x, level)
+  value_choices  <- c(x$all_label, values)
+  selected       <- if (!is.null(current_selection) &&
+                        current_selection %in% values) {
+    current_selection
+  } else {
+    x$all_label
+  }
+  list(choices = value_choices, selected = selected)
+}
+
+
 #' Build the inner \code{.phs-scoped-select} compound (level + value)
 #'
 #' @description
@@ -668,9 +682,9 @@ build_tree_select_inner <- function(x, ns, label_id) {
 #' updates when the value choices change.
 #'
 #' @param x A scoped-select descriptor carrying \code{id}, \code{label},
-#'   \code{levels}, \code{data}, \code{level_column}, \code{value_column},
-#'   \code{include_all}, \code{all_label}, \code{selected_level},
-#'   \code{selected_value}, \code{multiple}, \code{search}.
+#'   \code{level_choices}, \code{selected_level}, \code{selected_value},
+#'   \code{all_label}, \code{top_level}, \code{multiple}, \code{search},
+#'   \code{level_label}, \code{value_label}.
 #' @param ns Namespace function.
 #' @param label_id Id of the \code{<legend>} element.
 #'
@@ -682,9 +696,10 @@ build_scoped_select_inner <- function(x, ns, label_id) {
   value_slot <- paste0(x$id, "_value_slot")
   live_id    <- paste0(x$id, "_live")
 
-  # Level dropdown: small fixed cardinality, always single-select.
-  # Uses the same tree-select chrome to stay consistent.
-  level_choices <- stats::setNames(names(x$levels), unname(x$levels))
+  # Level dropdown: ordered list of level labels (including the
+  # synthesised top_level.
+  level_labels  <- names(x$level_choices)
+  level_choices <- stats::setNames(level_labels, level_labels)
   level_desc <- .scoped_inner_desc(
     id          = level_id,
     choices     = level_choices,
@@ -694,35 +709,20 @@ build_scoped_select_inner <- function(x, ns, label_id) {
     placeholder = NULL
   )
 
-  # Initial value dropdown rendered with the descriptor-time level so the
-  # control has content on first paint. When include_all = TRUE, the
-  # aggregate label is prepended as a regular selectable choice (not just
-  # a placeholder) so the user can pick it from the panel directly. The
-  # materialise reactive recognises a selection equal to all_label and
-  # maps it back to a NULL filter (the no-filter aggregate state).
-  initial_values <- .scoped_values_at(x, x$selected_level)
-  value_choices  <- if (isTRUE(x$include_all)) {
-    c(x$all_label, initial_values)
-  } else {
-    initial_values
-  }
-  initial_selected <- if (isTRUE(x$include_all) && is.null(x$selected_value)) {
-    x$all_label
-  } else if (!is.null(x$selected_value)) {
-    x$selected_value
-  } else if (length(value_choices) > 0L) {
-    value_choices[[1L]]
-  } else {
-    NULL
-  }
+  # Initial value dropdown: choices = all_label + real values at the
+  # selected level. Selecting all_label resolves to value = NULL
+  # (no row restriction) in the filter spec.
+  value_set <- .scoped_value_choice_set(x, x$selected_level,
+                                        current_selection = x$selected_value)
+  initial_selected <- value_set$selected
   value_desc <- .scoped_inner_desc(
     id          = value_id,
-    choices     = value_choices,
+    choices     = value_set$choices,
     selected    = initial_selected,
     multiple    = x$multiple,
     search      = x$search,
     placeholder = NULL,
-    all_option  = if (isTRUE(x$include_all) && isTRUE(x$multiple)) x$all_label else NULL
+    all_option  = if (isTRUE(x$multiple)) x$all_label else NULL
   )
 
   # Initial value-select markup is built inline so the compound is
@@ -732,19 +732,40 @@ build_scoped_select_inner <- function(x, ns, label_id) {
   # value-slot` div the server will target keeps the swap stable.
   initial_value_ui <- build_tree_select_inner(value_desc, ns, label_id)
 
+  # Label layout policy:
+  #   * level_label + value_label both set -> render per-input labels
+  #     above each sub-control, legend is visually hidden (kept for
+  #     screen readers as the fieldset's accessible name).
+  #   * Otherwise -> legend shown normally, sub-controls get aria-label
+  #     for screen reader nuance.
+  per_input_labels <- !is.null(x$level_label) && !is.null(x$value_label)
+  legend_class     <- if (per_input_labels) "visually-hidden" else NULL
+
+  level_sub_label_id <- ns(paste0(x$id, "_level_label"))
+  value_sub_label_id <- ns(paste0(x$id, "_value_label"))
+
   htmltools::tags$fieldset(
     class               = "phs-scoped-select",
     `data-scoped-id`    = ns(x$id),
     `data-scoped-level` = ns(level_id),
     `data-scoped-value` = ns(value_id),
     `data-scoped-live`  = ns(live_id),
-    htmltools::tags$legend(id = label_id, x$label),
+    htmltools::tags$legend(id = label_id, class = legend_class, x$label),
     htmltools::tags$div(
       class = "phs-scoped-select-pair",
       htmltools::tags$div(
         class        = "phs-scoped-select-level",
-        `aria-label` = "Level",
-        build_tree_select_inner(level_desc, ns, label_id)
+        `aria-label` = if (per_input_labels) NULL else "Level",
+        if (per_input_labels) {
+          htmltools::tags$label(
+            id    = level_sub_label_id,
+            class = "phs-scoped-select-sub-label",
+            `for` = ns(level_id),
+            x$level_label
+          )
+        },
+        build_tree_select_inner(level_desc, ns,
+                                if (per_input_labels) level_sub_label_id else label_id)
       ),
       htmltools::tags$span(
         class         = "phs-scoped-select-arrow",
@@ -754,12 +775,20 @@ build_scoped_select_inner <- function(x, ns, label_id) {
       htmltools::tags$div(
         id           = ns(value_slot),
         class        = "phs-scoped-select-value phs-scoped-select-value-slot",
-        `aria-label` = "Value",
+        `aria-label` = if (per_input_labels) NULL else "Value",
+        if (per_input_labels) {
+          htmltools::tags$label(
+            id    = value_sub_label_id,
+            class = "phs-scoped-select-sub-label",
+            `for` = ns(value_id),
+            x$value_label
+          )
+        },
         initial_value_ui
       )
     ),
     # ARIA live region: the materialise server pushes a short status
-    # message when the area choices change so keyboard / screen-reader
+    # message when the value choices change so keyboard / screen-reader
     # users hear about the update instead of silently navigating into a
     # fresh list.
     htmltools::tags$div(

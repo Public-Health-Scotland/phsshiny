@@ -426,12 +426,26 @@ build_filter_spec <- function(filter, val) {
   if (inherits(filter, "phs_filter_select_scoped")) {
     # val is a list(level, value). When value is NULL the user has picked
     # the aggregate ("All ..."); filter_is_no_filter has already caught
-    # that case so we know value is non-NULL here. The spec mirrors the
-    # slot shape exactly - same vocabulary at the slot, the descriptor,
-    # and the pipeline.
+    # that case so we know value is non-NULL here.
+    #
+    # The `column` field of the spec varies by mode so apply_single_filter
+    # knows what to match the selection against:
+    #
+    #   records mode: `by_level = c(level_label -> column_in_data)` --
+    #                  filter `df[[col]] %in% value$value`.
+    #   lookup  mode: `list(level, value)` -- two-column long-format
+    #                  match `df[[level]] == val$level & df[[value]] %in% val$value`.
+    #
+    # Synthesised top_level entries never reach here (their value is
+    # always NULL so filter_is_no_filter short-circuits above).
+    column_spec <- if (identical(filter$mode, "lookup")) {
+      list(level = filter$level_column, value = filter$value_column)
+    } else {
+      list(by_level = filter$levels)
+    }
     return(list(
       id       = filter$id,
-      column   = list(level = filter$level_column, value = filter$value_column),
+      column   = column_spec,
       operator = "scoped",
       value    = list(level = val$level, value = val$value)
     ))
@@ -801,24 +815,43 @@ apply_single_filter <- function(df, filter_spec) {
       filter_spec$filter_func(df, value)
     },
 
-    # Scoped (level + value): the descriptor's `level_column` and
-    # `value_column` are also expected to exist in the visualisation
-    # data. When the data lacks the required columns, fall through with
-    # a clear error rather than silently returning an unfiltered frame.
+    # Scoped (level + value). Two filter application strategies depending
+    # on the column-spec shape:
+    #
+    #   * `column$by_level` (record mode): pick the column for the
+    #     selected level and match values against it directly.
+    #   * `column$level` + `column$value` (lookup mode): two-column
+    #     long-format match.
+    #
+    # In both shapes a value of NULL is "no row restriction".
     "scoped" = {
-      lvl_col <- column$level
-      val_col <- column$value
-      if (is.null(lvl_col) || is.null(val_col) ||
-          !lvl_col %in% names(df) || !val_col %in% names(df)) {
-        stop(sprintf(
-          "phs_filter_select_scoped: data must contain both `%s` and `%s` columns to apply this filter",
-          lvl_col %||% "(NULL)", val_col %||% "(NULL)"
-        ), call. = FALSE)
-      }
-      mask <- !is.na(df[[lvl_col]]) &
-              df[[lvl_col]] == value$level
-      if (!is.null(value$value)) {
-        mask <- mask & !is.na(df[[val_col]]) & df[[val_col]] %in% value$value
+      if (!is.null(column$by_level)) {
+        # records mode
+        apply_col <- column$by_level[[value$level]]
+        if (is.null(apply_col) || !apply_col %in% names(df)) {
+          stop(sprintf(
+            paste0("phs_filter_select_scoped: data must contain column ",
+                   "`%s` to apply this filter at level `%s`"),
+            apply_col %||% "(NULL)", value$level
+          ), call. = FALSE)
+        }
+        mask <- !is.na(df[[apply_col]]) & df[[apply_col]] %in% value$value
+      } else {
+        # lookup mode
+        lvl_col <- column$level
+        val_col <- column$value
+        if (is.null(lvl_col) || is.null(val_col) ||
+            !lvl_col %in% names(df) || !val_col %in% names(df)) {
+          stop(sprintf(
+            paste0("phs_filter_select_scoped: data must contain both `%s` ",
+                   "and `%s` columns to apply this filter"),
+            lvl_col %||% "(NULL)", val_col %||% "(NULL)"
+          ), call. = FALSE)
+        }
+        mask <- !is.na(df[[lvl_col]]) & df[[lvl_col]] == value$level
+        if (!is.null(value$value)) {
+          mask <- mask & !is.na(df[[val_col]]) & df[[val_col]] %in% value$value
+        }
       }
       df[mask, , drop = FALSE]
     },
@@ -1317,9 +1350,20 @@ build_component_filter_caption <- function(session, page_id,
       # own caption-text formatter -- the generic %in% / as.character
       # paths produce length-2 logicals and unreadable coercion output.
       if (identical(spec$operator, "scoped")) {
+        # The column-spec shape varies by mode:
+        #   record mode  -> spec$column$by_level is a named vector of
+        #                    columns - only the one for spec$value$level
+        #                    is touched in the apply step.
+        #   lookup  mode -> spec$column$level / spec$column$value - both
+        #                    are required to apply.
+        # The caption's "column absent" disclosure mirrors that.
         if (!is.null(data_cols)) {
-          missing_cols <- setdiff(unlist(spec$column, use.names = FALSE),
-                                  data_cols)
+          required_cols <- if (!is.null(spec$column$by_level)) {
+            spec$column$by_level[[spec$value$level]]
+          } else {
+            c(spec$column$level, spec$column$value)
+          }
+          missing_cols <- setdiff(required_cols, data_cols)
           if (length(missing_cols) > 0L) {
             skipped_parts <- c(skipped_parts,
               sprintf('%s not applied \u2014 column "%s" absent from this dataset',
@@ -1327,11 +1371,11 @@ build_component_filter_caption <- function(session, page_id,
             next
           }
         }
-        lvl_label <- if (!is.null(desc) && !is.null(desc$levels)) {
-          unname(desc$levels[[spec$value$level]]) %||% spec$value$level
-        } else {
-          spec$value$level
-        }
+        # In records mode the level label is the level entry (the names
+        # of the descriptor's `levels` map), in lookup mode it's the
+        # value found in the level_column. Either way `spec$value$level`
+        # is already the user-facing string.
+        lvl_label <- spec$value$level
         value_text <- if (is.null(spec$value$value) ||
                           length(spec$value$value) == 0L) {
           if (!is.null(desc) && nzchar(desc$all_label %||% "")) desc$all_label

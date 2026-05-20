@@ -630,6 +630,18 @@
     .phs-tree-select { width: 100%; }
   }
 
+  // Per-input sub-labels (rendered only when both `level_label` and
+  // `value_label` are set on the descriptor). Match the visual weight
+  // of standard `.phs-input-label` so the compound stays aligned with
+  // single-input filters in the same row.
+  .phs-scoped-select-sub-label {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--phs-color-fg, #333333);
+    margin-bottom: map-get($phs-spacing-scale, 1);
+  }
+
   // -------------------------------------------------------------------
   // Loading state for a value change
   // -------------------------------------------------------------------

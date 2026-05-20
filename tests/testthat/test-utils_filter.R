@@ -719,15 +719,16 @@ test_that("filter_input_ids returns compound ids for phs_filter_range", {
 })
 
 test_that("filter_input_ids returns compound ids for phs_filter_select_scoped", {
-  geo <- data.frame(level = c("hb", "hscp"),
-                    value = c("NHS Lothian", "Edinburgh HSCP"),
-                    stringsAsFactors = FALSE)
+  records <- data.frame(
+    hb_name   = c("NHS Lothian",    "NHS GGC"),
+    hscp_name = c("Edinburgh HSCP", "Glasgow City HSCP"),
+    stringsAsFactors = FALSE
+  )
   f <- phs_filter_select_scoped(
-    "geo", "Geography",
-    levels       = c(hb = "Health Board", hscp = "HSCP"),
-    data         = geo,
-    level_column = "level",
-    value_column = "value"
+    label  = "Geography",
+    id     = "geo",
+    data   = records,
+    levels = c("Health Board" = "hb_name", "HSCP" = "hscp_name")
   )
   # Scoped filters announce both compound inputs, so the global
   # observer can wire bindEvent to both _level and _value. Without this,

@@ -329,69 +329,95 @@ test_that("multi-select branches still render a chevron toggle", {
 
 
 # ---------------------------------------------------------------------------
-# phs_filter_select_scoped (level + area compound)
+# phs_filter_select_scoped (level + value compound)
+# Two-mode API: wide-format record (primary) or phs_scoped_lookup() (long).
 # ---------------------------------------------------------------------------
 
-geo_lookup <- data.frame(
-  level = c("hb",          "hb",      "hb",         "hscp",            "hscp",              "practice"),
-  area  = c("NHS Lothian", "NHS GGC", "NHS Tayside","Edinburgh HSCP",  "Glasgow City HSCP", "Practice A"),
+# Wide-format records fixture: one row per practice, columns per level.
+practice_records <- data.frame(
+  hb_name    = c("NHS Lothian", "NHS Lothian", "NHS GGC",       "NHS GGC",       "NHS Tayside"),
+  hscp_name  = c("Edinburgh",   "Edinburgh",   "Glasgow City",  "Glasgow City",  "Dundee"),
+  practice   = c("Practice A",  "Practice B",  "Practice C",    "Practice D",    "Practice E"),
+  admissions = c(120, 80, 150, 95, 110),
   stringsAsFactors = FALSE
 )
-geo_levels <- c(hb = "Health Board", hscp = "HSCP", practice = "GP Practice")
+practice_levels <- c(
+  "Health Board" = "hb_name",
+  "HSCP"         = "hscp_name",
+  "GP Practice"  = "practice"
+)
 
-test_that("phs_filter_select_scoped constructs with sensible defaults", {
+# Long-format lookup fixture: one row per (level, value).
+geography_lookup <- data.frame(
+  area_type = c("Health Board", "Health Board", "HSCP",      "HSCP",         "GP Practice"),
+  area_name = c("NHS Lothian",  "NHS GGC",      "Edinburgh", "Glasgow City", "Practice A"),
+  stringsAsFactors = FALSE
+)
+
+test_that("phs_filter_select_scoped (records mode) constructs with sensible defaults", {
   x <- phs_filter_select_scoped(
-    "geography", "Geography",
-    levels       = geo_levels,
-    data         = geo_lookup,
-    level_column = "level",
-    value_column = "area"
+    label  = "Geography",
+    data   = practice_records,
+    levels = practice_levels
   )
   expect_s3_class(x, "phs_filter_select_scoped")
   expect_s3_class(x, "phs_filter")
   expect_s3_class(x, "phs_input")
-  expect_equal(x$selected_level, "hb")
-  expect_null(x$selected_value)    # include_all defaults TRUE -> aggregate
-  expect_true(x$include_all)
+  expect_equal(x$mode, "records")
+  expect_equal(x$selected_level, "Health Board")
+  expect_null(x$selected_value)
+  expect_equal(names(x$level_choices), c("Health Board", "HSCP", "GP Practice"))
+  expect_setequal(x$level_choices$`Health Board`,
+                  c("NHS Lothian", "NHS GGC", "NHS Tayside"))
 })
 
-test_that("phs_filter_select_scoped validates `data` shape", {
-  expect_error(
-    phs_filter_select_scoped(
-      "x", "x", levels = geo_levels,
-      data = list(level = "x", area = "y"),  # not a data frame
-      level_column = "level", value_column = "area"
-    ),
-    "data.frame"
+test_that("phs_filter_select_scoped (lookup mode) constructs via phs_scoped_lookup()", {
+  x <- phs_filter_select_scoped(
+    label  = "Geography",
+    data   = geography_lookup,
+    levels = phs_scoped_lookup(level_column = "area_type",
+                                value_column = "area_name")
   )
-  expect_error(
-    phs_filter_select_scoped(
-      "x", "x", levels = geo_levels,
-      data = geo_lookup,
-      level_column = "missing_col", value_column = "area"
-    ),
-    "not found"
-  )
+  expect_s3_class(x, "phs_filter_select_scoped")
+  expect_equal(x$mode, "lookup")
+  expect_equal(x$level_column, "area_type")
+  expect_equal(x$value_column, "area_name")
+  # Levels derived from first-appearance order in the lookup
+  expect_equal(names(x$level_choices),
+               c("Health Board", "HSCP", "GP Practice"))
+  expect_setequal(x$level_choices$`Health Board`,
+                  c("NHS Lothian", "NHS GGC"))
 })
 
-test_that("phs_filter_select_scoped validates `levels`", {
+test_that("phs_filter_select_scoped errors clearly on malformed levels", {
   expect_error(
     phs_filter_select_scoped(
-      "x", "x",
-      levels = c("Health Board", "HSCP"),  # unnamed
-      data   = geo_lookup,
-      level_column = "level", value_column = "area"
+      label = "x", data = practice_records,
+      levels = c("Health Board", "HSCP")     # unnamed
     ),
     "named character vector"
+  )
+  expect_error(
+    phs_filter_select_scoped(
+      label = "x", data = practice_records,
+      levels = c("Health Board" = "missing_col")
+    ),
+    "Columns referenced by `levels` are not present in `data`"
+  )
+  expect_error(
+    phs_filter_select_scoped(
+      label = "x", data = list(),             # not a data frame
+      levels = c("Health Board" = "hb_name")
+    ),
+    "data frame"
   )
 })
 
 test_that("phs_filter_select_scoped errors when selected_level not declared", {
   expect_error(
     phs_filter_select_scoped(
-      "x", "x", levels = geo_levels,
-      data = geo_lookup,
-      level_column = "level", value_column = "area",
+      label = "x", data = practice_records,
+      levels = practice_levels,
       selected_level = "made_up_level"
     ),
     "not one of the declared levels"
@@ -400,8 +426,9 @@ test_that("phs_filter_select_scoped errors when selected_level not declared", {
 
 test_that("phs_filter_select_scoped materialises into a fieldset compound", {
   x <- phs_filter_select_scoped(
-    "geo", "Geography", levels = geo_levels,
-    data = geo_lookup, level_column = "level", value_column = "area"
+    label = "Geography",
+    data  = practice_records,
+    levels = practice_levels
   )
   out <- materialise(x)
   expect_true(!is.null(out$ui))
@@ -412,76 +439,198 @@ test_that("phs_filter_select_scoped materialises into a fieldset compound", {
   expect_match(html, "phs-scoped-select-pair")
   expect_match(html, "phs-scoped-select-arrow")
   expect_match(html, "phs-scoped-select-live")
-  # The two sub-controls render via the standard tree-select inner.
   expect_match(html, "phs-tree-select-trigger")
 })
 
-test_that("scoped slot: aggregate selection is no-filter; specific area filters", {
+test_that("scoped slot: aggregate selection is no-filter; specific value filters", {
   x <- phs_filter_select_scoped(
-    "geo", "Geography", levels = geo_levels,
-    data = geo_lookup, level_column = "level", value_column = "area"
+    label = "Geography",
+    data  = practice_records,
+    levels = practice_levels
   )
-  # Aggregate (value = NULL) reads as no-filter
-  expect_true(phsshiny:::filter_is_no_filter(x, list(level = "hb", value = NULL)))
-  # Specific area selection does filter
+  expect_true(phsshiny:::filter_is_no_filter(
+    x, list(level = "Health Board", value = NULL)
+  ))
   expect_false(phsshiny:::filter_is_no_filter(
-    x, list(level = "hb", value = "NHS Lothian")
+    x, list(level = "Health Board", value = "NHS Lothian")
   ))
 })
 
-test_that("scoped spec carries level + value with the right operator", {
+test_that("scoped records-mode spec carries by_level column map", {
   x <- phs_filter_select_scoped(
-    "geo", "Geography", levels = geo_levels,
-    data = geo_lookup, level_column = "level", value_column = "area"
+    label = "Geography",
+    data  = practice_records,
+    levels = practice_levels
   )
   spec <- phsshiny:::build_filter_spec(
-    x, list(level = "hb", value = "NHS Lothian")
+    x, list(level = "Health Board", value = "NHS Lothian")
   )
   expect_equal(spec$operator, "scoped")
-  expect_equal(spec$column$level, "level")
-  expect_equal(spec$column$value, "area")
-  expect_equal(spec$value$level, "hb")
+  expect_equal(spec$column$by_level[["Health Board"]], "hb_name")
+  expect_equal(spec$value$level, "Health Board")
   expect_equal(spec$value$value, "NHS Lothian")
+  # Lookup-mode fields absent in records-mode spec
+  expect_null(spec$column$level)
+  expect_null(spec$column$value)
 })
 
-test_that("apply_single_filter scoped matches both level and value columns", {
+test_that("scoped lookup-mode spec carries level + value column names", {
   x <- phs_filter_select_scoped(
-    "geo", "Geography", levels = geo_levels,
-    data = geo_lookup, level_column = "level", value_column = "area"
+    label = "Geography",
+    data  = geography_lookup,
+    levels = phs_scoped_lookup(level_column = "area_type",
+                                value_column = "area_name")
   )
-  # Visualisation data uses the same column convention as the lookup.
+  spec <- phsshiny:::build_filter_spec(
+    x, list(level = "Health Board", value = "NHS Lothian")
+  )
+  expect_equal(spec$operator, "scoped")
+  expect_equal(spec$column$level, "area_type")
+  expect_equal(spec$column$value, "area_name")
+  expect_null(spec$column$by_level)
+})
+
+test_that("apply_single_filter scoped (records mode) filters by per-level column", {
+  x <- phs_filter_select_scoped(
+    label = "Geography",
+    data  = practice_records,
+    levels = practice_levels
+  )
+  spec <- phsshiny:::build_filter_spec(
+    x, list(level = "Health Board", value = "NHS Lothian")
+  )
+  out <- phsshiny:::apply_single_filter(practice_records, spec)
+  expect_equal(nrow(out), 2L)
+  expect_setequal(out$hb_name, "NHS Lothian")
+})
+
+test_that("apply_single_filter scoped (lookup mode) matches level + value columns", {
+  x <- phs_filter_select_scoped(
+    label = "Geography",
+    data  = geography_lookup,
+    levels = phs_scoped_lookup(level_column = "area_type",
+                                value_column = "area_name")
+  )
   viz <- data.frame(
-    level = c("hb",          "hb",     "hscp",            "practice"),
-    area  = c("NHS Lothian", "NHS GGC", "Edinburgh HSCP", "Practice A"),
-    n     = 1:4,
+    area_type = c("Health Board", "Health Board", "HSCP",      "GP Practice"),
+    area_name = c("NHS Lothian",  "NHS GGC",      "Edinburgh", "Practice A"),
+    n         = 1:4,
     stringsAsFactors = FALSE
   )
   spec <- phsshiny:::build_filter_spec(
-    x, list(level = "hb", value = "NHS Lothian")
+    x, list(level = "Health Board", value = "NHS Lothian")
   )
   out <- phsshiny:::apply_single_filter(viz, spec)
   expect_equal(nrow(out), 1L)
-  expect_equal(out$area, "NHS Lothian")
+  expect_equal(out$area_name, "NHS Lothian")
 })
 
-test_that("apply_single_filter scoped with NULL value matches all rows at level", {
-  # When the spec encodes a level without a specific value, the level
-  # constraint applies but no per-row value constraint does. (We don't
-  # produce such a spec via build_filter_spec because filter_is_no_filter
-  # short-circuits, but if a caller produces one directly the operator
-  # should still behave sensibly.)
-  viz <- data.frame(
-    level = c("hb", "hb", "hscp"),
-    area  = c("A", "B", "C"),
-    stringsAsFactors = FALSE
+# ---------------------------------------------------------------------------
+# top_level — synthesised aggregate level
+# ---------------------------------------------------------------------------
+
+test_that("top_level prepends a synthesised entry with no real values", {
+  x <- phs_filter_select_scoped(
+    label = "Geography",
+    data  = practice_records,
+    levels = practice_levels,
+    top_level = "Scotland"
   )
-  spec <- list(
-    id = "geo", operator = "scoped",
-    column = list(level = "level", value = "area"),
-    value  = list(level = "hb", value = NULL)
+  expect_equal(x$top_level, "Scotland")
+  # Synthesised level appears first and has zero values
+  expect_equal(names(x$level_choices)[[1L]], "Scotland")
+  expect_length(x$level_choices$Scotland, 0L)
+  # Default selected_level falls onto top_level
+  expect_equal(x$selected_level, "Scotland")
+})
+
+test_that("top_level collides with existing level → constructor errors", {
+  expect_error(
+    phs_filter_select_scoped(
+      label = "x", data = practice_records,
+      levels = practice_levels,
+      top_level = "Health Board"
+    ),
+    "collides with an existing level"
   )
-  out <- phsshiny:::apply_single_filter(viz, spec)
-  expect_equal(nrow(out), 2L)
+})
+
+test_that("top_level renders all_label and produces no-filter spec when picked", {
+  x <- phs_filter_select_scoped(
+    label = "Geography", data = practice_records,
+    levels = practice_levels,
+    top_level = "Scotland", all_label = "All Scotland"
+  )
+  out <- materialise(x)
+  html <- as.character(htmltools::renderTags(out$ui)$html)
+  expect_match(html, "All Scotland")
+  # Picking the synthesised top_level resolves to no-filter
+  expect_true(phsshiny:::filter_is_no_filter(
+    x, list(level = "Scotland", value = NULL)
+  ))
+})
+
+
+# ---------------------------------------------------------------------------
+# Per-input labels: level_label / value_label
+# ---------------------------------------------------------------------------
+
+test_that("paired level_label + value_label hide the legend and render sub-labels", {
+  x <- phs_filter_select_scoped(
+    label = "Geography",
+    data  = practice_records,
+    levels = practice_levels,
+    level_label = "Level",
+    value_label = "Area"
+  )
+  out <- materialise(x)
+  html <- as.character(htmltools::renderTags(out$ui)$html)
+  expect_match(html, "visually-hidden")              # legend hidden
+  expect_match(html, "phs-scoped-select-sub-label")  # sub-labels rendered
+  expect_match(html, ">Level<")
+  expect_match(html, ">Area<")
+})
+
+test_that("setting only one of level_label / value_label errors", {
+  expect_error(
+    phs_filter_select_scoped(
+      label = "x", data = practice_records,
+      levels = practice_levels,
+      level_label = "Level"
+    ),
+    "set together"
+  )
+  expect_error(
+    phs_filter_select_scoped(
+      label = "x", data = practice_records,
+      levels = practice_levels,
+      value_label = "Value"
+    ),
+    "set together"
+  )
+})
+
+
+# ---------------------------------------------------------------------------
+# Empty-value-list handling: synthesised top_level or a level with zero
+# real values both resolve to the all_label fallback.
+# ---------------------------------------------------------------------------
+
+test_that("an empty level (zero real values) renders all_label as the default", {
+  # Add an empty level to records-mode by giving the practice column an
+  # NA column (simulating a level that has no real values in this dataset).
+  records_with_empty <- practice_records
+  records_with_empty$empty_col <- NA_character_
+  x <- phs_filter_select_scoped(
+    label = "Geo",
+    data  = records_with_empty,
+    levels = c("Empty" = "empty_col", "Health Board" = "hb_name"),
+    all_label = "All"
+  )
+  out <- materialise(x)
+  html <- as.character(htmltools::renderTags(out$ui)$html)
+  expect_match(html, "All")
+  expect_match(html, 'aria-selected="true"')
 })
 
 
@@ -491,10 +640,9 @@ test_that("apply_single_filter scoped with NULL value matches all rows at level"
 
 test_that("phs_input_select_scoped constructs and inherits the form-input class chain", {
   x <- phs_input_select_scoped(
-    "Geography",
-    levels = geo_levels,
-    data   = geo_lookup,
-    level_column = "level", value_column = "area"
+    label = "Geography",
+    data  = practice_records,
+    levels = practice_levels
   )
   expect_s3_class(x, "phs_input_select_scoped")
   expect_s3_class(x, "phs_input_select")
@@ -503,14 +651,55 @@ test_that("phs_input_select_scoped constructs and inherits the form-input class 
 
 test_that("phs_input_select_scoped materialises into the same fieldset compound", {
   x <- phs_input_select_scoped(
-    "Geography",
-    levels = geo_levels,
-    data   = geo_lookup,
-    level_column = "level", value_column = "area"
+    label = "Geography",
+    data  = practice_records,
+    levels = practice_levels
   )
   out <- materialise(x)
   expect_true(!is.null(out$ui))
   expect_true(is.function(out$server))
   html <- as.character(htmltools::renderTags(out$ui)$html)
   expect_match(html, "phs-scoped-select")
+})
+
+
+# ---------------------------------------------------------------------------
+# phs_scoped_lookup() helper
+# ---------------------------------------------------------------------------
+
+test_that("phs_scoped_lookup returns an S3 object with the expected shape", {
+  spec <- phs_scoped_lookup("area_type", "area_name")
+  expect_s3_class(spec, "phs_scoped_lookup")
+  expect_equal(spec$level_column, "area_type")
+  expect_equal(spec$value_column, "area_name")
+  expect_null(spec$level_order)
+})
+
+test_that("phs_scoped_lookup level_order overrides discovery order", {
+  x <- phs_filter_select_scoped(
+    label = "Geography",
+    data  = geography_lookup,
+    levels = phs_scoped_lookup(
+      level_column = "area_type",
+      value_column = "area_name",
+      level_order  = c("GP Practice", "HSCP", "Health Board")
+    )
+  )
+  expect_equal(names(x$level_choices),
+               c("GP Practice", "HSCP", "Health Board"))
+})
+
+test_that("phs_scoped_lookup level_order errors on values absent from data", {
+  expect_error(
+    phs_filter_select_scoped(
+      label = "Geography",
+      data  = geography_lookup,
+      levels = phs_scoped_lookup(
+        level_column = "area_type",
+        value_column = "area_name",
+        level_order  = c("Health Board", "Not A Real Level")
+      )
+    ),
+    "Not A Real Level"
+  )
 })

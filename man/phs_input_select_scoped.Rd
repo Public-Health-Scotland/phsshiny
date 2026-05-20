@@ -2,19 +2,19 @@
 % Please edit documentation in R/phs_inputs.R
 \name{phs_input_select_scoped}
 \alias{phs_input_select_scoped}
-\title{Level + area scope form input (compound select)}
+\title{Level + value scope form input (compound select)}
 \usage{
 phs_input_select_scoped(
   label,
-  id = NULL,
-  levels,
   data,
-  level_column,
-  value_column,
-  include_all = TRUE,
+  levels,
+  id = NULL,
+  top_level = NULL,
   all_label = "All",
   selected_level = NULL,
   selected_value = NULL,
+  level_label = NULL,
+  value_label = NULL,
   multiple = FALSE,
   search = TRUE,
   rules = NULL,
@@ -24,46 +24,55 @@ phs_input_select_scoped(
 )
 }
 \arguments{
-\item{label}{Character. The \code{<legend>} text for the compound control.}
+\item{label}{Character. The accessible name of the compound control.
+When \code{level_label} and \code{value_label} are both \code{NULL}
+(the default), \code{label} renders as the visible \code{<legend>}.
+When per-input labels are provided, \code{label} is kept as the
+fieldset's screen-reader-only legend.}
 
-\item{id}{Character. The slot id.}
+\item{data}{A data frame. May be record-level (wide-format) or a
+reference / lookup table (long-format) - the shape of \code{levels}
+tells the descriptor which.}
 
-\item{levels}{Named character vector. Maps level codes (the values in
-\code{data[[level_column]]}) to user-visible labels. Order matters -
-the first entry is the default \code{selected_level}.}
+\item{levels}{Either a non-empty named character vector mapping level
+labels to columns in \code{data} (wide-format), or the return value
+of \code{\link{phs_scoped_lookup}()} (long-format).}
 
-\item{data}{A data frame in long format, with one row per
-\code{(level, value)} pair the user can select. \emph{Not} a function,
-the descriptor surface is fully declarative.}
+\item{id}{Character or \code{NULL}. The slot id. When \code{NULL},
+auto-generated from \code{label}.}
 
-\item{level_column}{Character. Column name in \code{data} holding the
-level code (matched against \code{names(levels)}).}
+\item{top_level}{Character or \code{NULL}. When set, prepends a
+synthesised level to the level dropdown (e.g. \code{"Scotland"} as
+a single rollup above the actual hierarchy). The level has no
+real values, picking it resolves to the no-row-restriction state
+(slot value \code{NULL}). Default: \code{NULL} (no top level).}
 
-\item{value_column}{Character. Column name in \code{data} holding the
-selectable value at each level.}
-
-\item{include_all}{Logical. When \code{TRUE}, prepend an aggregate
-\dQuote{All ...} entry to the value choices at every level, selecting
-it sets the slot's \code{value} to \code{NULL} (meaning \dQuote{no
-restriction beyond the global default}). Default: \code{TRUE}.}
-
-\item{all_label}{Character. The label for the aggregate entry when
-\code{include_all = TRUE}. Default: \code{"All"}.}
+\item{all_label}{Character. The label for the aggregate entry that's
+automatically present at every level. Selecting it sets the slot's
+\code{value} to \code{NULL} (\dQuote{no row restriction at this
+level}). Default: \code{"All"}.}
 
 \item{selected_level}{Character or \code{NULL}. The initial level
-selection. Defaults to the first entry of \code{levels}.}
+selection. Defaults to \code{top_level} when set, otherwise to the
+first entry of \code{levels}.}
 
 \item{selected_value}{Character or \code{NULL}. The initial value
-selection. \code{NULL} resolves to the aggregate entry when
-\code{include_all = TRUE}, otherwise to the first value at the
-chosen level.}
+selection. \code{NULL} resolves to \code{all_label}. Must be a real
+value at \code{selected_level} if provided.}
+
+\item{level_label}{Character or \code{NULL}. Per-input label rendered
+above the level dropdown. When set, the fieldset's visible legend
+is suppressed (it remains available to screen readers). Default:
+\code{NULL}. Must be set with \code{value_label} or neither.}
+
+\item{value_label}{Character or \code{NULL}. Per-input label rendered
+above the value dropdown. Same pairing rule as \code{level_label}.}
 
 \item{multiple}{Logical. Allow multi-value selection at the chosen
 level. Default: \code{FALSE}.}
 
 \item{search}{Logical. Show a search box on the value dropdown. The
-level dropdown is always plain (small cardinality). Default:
-\code{TRUE}.}
+level dropdown is always plain. Default: \code{TRUE}.}
 
 \item{rules}{List of validation rules or \code{NULL}. Default: \code{NULL}.}
 
@@ -77,8 +86,7 @@ level dropdown is always plain (small cardinality). Default:
 A \code{phs_input_select_scoped} descriptor.
 }
 \description{
-Form-input mirror of \code{\link{phs_filter_select_scoped}()}. Use inside
-\code{\link{phs_form}()} when the form needs to capture a scoped
-selection (level + area), e.g. asking the submitter to nominate one
-GP practice from a long hierarchical list.
+Form-input mirror of \code{\link{phs_filter_select_scoped}()}. Same
+API: wide-format \code{levels = c(label = column)} for record-level
+data, or \code{phs_scoped_lookup()} for long-format lookup tables.
 }

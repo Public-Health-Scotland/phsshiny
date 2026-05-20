@@ -535,12 +535,11 @@ phs_input_select_search <- function(label, id = NULL, choices = NULL,
 }
 
 
-#' Level + area scope form input (compound select)
+#' Level + value scope form input (compound select)
 #'
-#' Form-input mirror of \code{\link{phs_filter_select_scoped}()}. Use inside
-#' \code{\link{phs_form}()} when the form needs to capture a scoped
-#' selection (level + area), e.g. asking the submitter to nominate one
-#' GP practice from a long hierarchical list.
+#' Form-input mirror of \code{\link{phs_filter_select_scoped}()}. Same
+#' API: wide-format \code{levels = c(label = column)} for record-level
+#' data, or \code{phs_scoped_lookup()} for long-format lookup tables.
 #'
 #' @inheritParams phs_filter_select_scoped
 #' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
@@ -550,15 +549,16 @@ phs_input_select_search <- function(label, id = NULL, choices = NULL,
 #'
 #' @return A \code{phs_input_select_scoped} descriptor.
 #' @export
-phs_input_select_scoped <- function(label, id = NULL,
-                                    levels,
+phs_input_select_scoped <- function(label,
                                     data,
-                                    level_column,
-                                    value_column,
-                                    include_all    = TRUE,
+                                    levels,
+                                    id             = NULL,
+                                    top_level      = NULL,
                                     all_label      = "All",
                                     selected_level = NULL,
                                     selected_value = NULL,
+                                    level_label    = NULL,
+                                    value_label    = NULL,
                                     multiple       = FALSE,
                                     search         = TRUE,
                                     rules          = NULL,
@@ -568,47 +568,59 @@ phs_input_select_scoped <- function(label, id = NULL,
   validate_string(label, "label")
   if (is.null(id)) id <- generate_form_id(label)
   validate_string(id, "id")
-  validate_string(level_column, "level_column")
-  validate_string(value_column, "value_column")
   validate_string(all_label, "all_label")
+  validate_string(top_level,   "top_level",   allow_null = TRUE)
+  validate_string(level_label, "level_label", allow_null = TRUE)
+  validate_string(value_label, "value_label", allow_null = TRUE)
   validate_string(help_text, "help_text", allow_null = TRUE)
   validate_string(width, "width", allow_null = TRUE)
-  validate_logical(include_all, "include_all")
   validate_logical(multiple, "multiple")
   validate_logical(search, "search")
   validate_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
-  if (!is.data.frame(data)) {
-    stop("`data` must be a data frame", call. = FALSE)
-  }
-  if (!level_column %in% names(data) || !value_column %in% names(data)) {
-    stop("`level_column` / `value_column` not found in data", call. = FALSE)
-  }
-  if (!is.character(levels) || is.null(names(levels)) ||
-      any(!nzchar(names(levels))) || length(levels) == 0L) {
-    stop("`levels` must be a non-empty named character vector",
-         call. = FALSE)
+  if (is.null(level_label) != is.null(value_label)) {
+    stop(
+      "`level_label` and `value_label` must be set together, or neither.",
+      call. = FALSE
+    )
   }
 
-  level_codes <- names(levels)
-  if (is.null(selected_level)) selected_level <- level_codes[[1L]]
+  norm <- .normalise_scoped_levels(levels, data)
+  level_labels <- names(norm$level_choices)
 
-  data[[level_column]] <- as.character(data[[level_column]])
-  data[[value_column]] <- as.character(data[[value_column]])
+  if (!is.null(top_level)) {
+    if (top_level %in% level_labels) {
+      stop(sprintf(
+        "`top_level = \"%s\"` collides with an existing level in `levels`.",
+        top_level
+      ), call. = FALSE)
+    }
+    norm$level_choices <- c(
+      stats::setNames(list(character(0)), top_level),
+      norm$level_choices
+    )
+    level_labels <- c(top_level, level_labels)
+  }
+
+  if (is.null(selected_level)) selected_level <- level_labels[[1L]]
 
   structure(
     list(
       id             = id,
       label          = label,
-      levels         = levels,
-      data           = data,
-      level_column   = level_column,
-      value_column   = value_column,
-      include_all    = isTRUE(include_all),
+      mode           = norm$mode,
+      data           = norm$data,
+      levels         = norm$levels,
+      level_choices  = norm$level_choices,
+      level_column   = norm$level_column,
+      value_column   = norm$value_column,
+      top_level      = top_level,
       all_label      = all_label,
       selected_level = selected_level,
       selected_value = selected_value,
+      level_label    = level_label,
+      value_label    = value_label,
       multiple       = isTRUE(multiple),
       search         = isTRUE(search),
       rules          = rules,

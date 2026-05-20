@@ -5,7 +5,7 @@
 \title{Custom Filter}
 \usage{
 phs_filter_custom(
-  id,
+  id = NULL,
   label,
   ui,
   filter_func,

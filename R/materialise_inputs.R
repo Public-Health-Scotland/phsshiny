@@ -215,27 +215,21 @@ materialise.phs_input_select_scoped <- function(x, ns = shiny::NS(NULL),
   live_id    <- paste0(x$id, "_live")
 
   server <- function(input, output, session) {
+    # Mirrors materialise.phs_filter_select_scoped's level-change observer
     shiny::observeEvent(input[[level_id]], {
       new_level_raw <- input[[level_id]]
       new_level <- if (length(new_level_raw) == 0L) "" else as.character(new_level_raw[[1L]])
       if (!nzchar(new_level)) return()
-      new_values <- sort(unique(stats::na.omit(
-        x$data[[x$value_column]][x$data[[x$level_column]] == new_level]
-      )))
-
-      # Aggregate prepended as a selectable choice (matches materialise.phs_filter_select_scoped).
-      value_choices <- if (isTRUE(x$include_all)) c(x$all_label, new_values) else new_values
+      new_values <- .scoped_values_at(x, new_level)
+      value_set  <- .scoped_value_choice_set(x, new_level)
 
       value_desc <- list(
         id          = value_id,
         label       = NULL,
-        choices     = value_choices,
-        selected    = if (isTRUE(x$include_all)) x$all_label
-                      else if (length(value_choices) > 0L) value_choices[[1L]]
-                      else NULL,
+        choices     = value_set$choices,
+        selected    = value_set$selected,
         multiple    = x$multiple,
-        all_option  = if (isTRUE(x$include_all) && isTRUE(x$multiple)) x$all_label
-                      else NULL,
+        all_option  = if (isTRUE(x$multiple)) x$all_label else NULL,
         search      = x$search,
         placeholder = NULL
       )
@@ -251,11 +245,10 @@ materialise.phs_input_select_scoped <- function(x, ns = shiny::NS(NULL),
         immediate = TRUE
       )
 
-      level_label <- unname(x$levels[[new_level]]) %||% new_level
       session$sendCustomMessage("phs_scoped_select_live", list(
         live_id = ns(live_id),
         message = sprintf("Showing %d %s value%s",
-                          length(new_values), level_label,
+                          length(new_values), new_level,
                           if (length(new_values) == 1L) "" else "s")
       ))
     }, ignoreInit = TRUE)

@@ -5,16 +5,16 @@
 \title{Scoped (compound) select filter}
 \usage{
 phs_filter_select_scoped(
-  id = NULL,
   label,
-  levels,
   data,
-  level_column,
-  value_column,
-  include_all = TRUE,
+  levels,
+  id = NULL,
+  top_level = NULL,
   all_label = "All",
   selected_level = NULL,
   selected_value = NULL,
+  level_label = NULL,
+  value_label = NULL,
   multiple = FALSE,
   search = TRUE,
   scope = "global",
@@ -22,53 +22,61 @@ phs_filter_select_scoped(
 )
 }
 \arguments{
-\item{id}{Character. The slot id.}
+\item{label}{Character. The accessible name of the compound control.
+When \code{level_label} and \code{value_label} are both \code{NULL}
+(the default), \code{label} renders as the visible \code{<legend>}.
+When per-input labels are provided, \code{label} is kept as the
+fieldset's screen-reader-only legend.}
 
-\item{label}{Character. The \code{<legend>} text for the compound control.}
+\item{data}{A data frame. May be record-level (wide-format) or a
+reference / lookup table (long-format) - the shape of \code{levels}
+tells the descriptor which.}
 
-\item{levels}{Named character vector. Maps level codes (the values in
-\code{data[[level_column]]}) to user-visible labels. Order matters -
-the first entry is the default \code{selected_level}.}
+\item{levels}{Either a non-empty named character vector mapping level
+labels to columns in \code{data} (wide-format), or the return value
+of \code{\link{phs_scoped_lookup}()} (long-format).}
 
-\item{data}{A data frame in long format, with one row per
-\code{(level, value)} pair the user can select. \emph{Not} a function,
-the descriptor surface is fully declarative.}
+\item{id}{Character or \code{NULL}. The slot id. When \code{NULL},
+auto-generated from \code{label}.}
 
-\item{level_column}{Character. Column name in \code{data} holding the
-level code (matched against \code{names(levels)}).}
+\item{top_level}{Character or \code{NULL}. When set, prepends a
+synthesised level to the level dropdown (e.g. \code{"Scotland"} as
+a single rollup above the actual hierarchy). The level has no
+real values, picking it resolves to the no-row-restriction state
+(slot value \code{NULL}). Default: \code{NULL} (no top level).}
 
-\item{value_column}{Character. Column name in \code{data} holding the
-selectable value at each level.}
-
-\item{include_all}{Logical. When \code{TRUE}, prepend an aggregate
-\dQuote{All ...} entry to the value choices at every level, selecting
-it sets the slot's \code{value} to \code{NULL} (meaning \dQuote{no
-restriction beyond the global default}). Default: \code{TRUE}.}
-
-\item{all_label}{Character. The label for the aggregate entry when
-\code{include_all = TRUE}. Default: \code{"All"}.}
+\item{all_label}{Character. The label for the aggregate entry that's
+automatically present at every level. Selecting it sets the slot's
+\code{value} to \code{NULL} (\dQuote{no row restriction at this
+level}). Default: \code{"All"}.}
 
 \item{selected_level}{Character or \code{NULL}. The initial level
-selection. Defaults to the first entry of \code{levels}.}
+selection. Defaults to \code{top_level} when set, otherwise to the
+first entry of \code{levels}.}
 
 \item{selected_value}{Character or \code{NULL}. The initial value
-selection. \code{NULL} resolves to the aggregate entry when
-\code{include_all = TRUE}, otherwise to the first value at the
-chosen level.}
+selection. \code{NULL} resolves to \code{all_label}. Must be a real
+value at \code{selected_level} if provided.}
+
+\item{level_label}{Character or \code{NULL}. Per-input label rendered
+above the level dropdown. When set, the fieldset's visible legend
+is suppressed (it remains available to screen readers). Default:
+\code{NULL}. Must be set with \code{value_label} or neither.}
+
+\item{value_label}{Character or \code{NULL}. Per-input label rendered
+above the value dropdown. Same pairing rule as \code{level_label}.}
 
 \item{multiple}{Logical. Allow multi-value selection at the chosen
 level. Default: \code{FALSE}.}
 
 \item{search}{Logical. Show a search box on the value dropdown. The
-level dropdown is always plain (small cardinality). Default:
-\code{TRUE}.}
+level dropdown is always plain. Default: \code{TRUE}.}
 
 \item{scope}{Character. \code{"global"} or \code{"page"}. Default:
-\code{"global"} - the scope selector is typically a cross-page
-context, not a per-page filter.}
+\code{"global"}.}
 
-\item{optional}{Logical. Hide the filter until the user adds it via
-the panel's \dQuote{Edit filters} affordance. Default: \code{FALSE}.}
+\item{optional}{Logical. Hide until the user adds it via the panel's
+\dQuote{Edit filters} affordance. Default: \code{FALSE}.}
 }
 \value{
 A \code{phs_filter_select_scoped} descriptor. Writes a
@@ -78,50 +86,81 @@ A \code{phs_filter_select_scoped} descriptor. Writes a
 \description{
 A compound select for any data shaped as a group + item-within-group:
 the user first picks a \emph{level} (the grouping dimension - e.g.
-geography hierarchy levels, time granularities, organisational tiers) 
-and then a specific value within that level.
-Renders as a single \code{<fieldset>} with two horizontally-connected
-dropdowns and an arrow connector. The framework owns the relationship
-between the two controls so app producers don't have to wire
-cascading filters themselves.
+geography hierarchy levels, time granularities, organisational tiers)
+and then a specific value within that level. Renders as a single
+\code{<fieldset>} with two horizontally-connected dropdowns and an
+arrow connector. The framework owns the relationship between the two
+controls so app producers don't have to wire cascading filters
+themselves.
 }
 \details{
-The descriptor is intentionally domain-agnostic: \code{levels} can
-label any grouping, and \code{value_column} can hold any selectable
-item kind.
+The descriptor accepts data in either of two natural shapes (record or lookup)
+
+\describe{
+  \item{Wide-format records (primary)}{Pass record-level data with one
+    column per level. \code{levels} is a named character vector
+    mapping each level's display label to its column in \code{data}:
+    \preformatted{
+    levels = c(
+      "Health Board" = "hb_name",
+      "HSCP"         = "hscp",
+      "GP Practice"  = "gp_practice_name"
+    )}
+    Level order in the dropdown is the order in \code{levels}.}
+  \item{Long-format lookup}{Pass a reference / lookup table with one
+    row per \code{(level, value)} pair. Wrap the column references in
+    \code{\link{phs_scoped_lookup}()}:
+    \preformatted{
+    levels = phs_scoped_lookup(
+      level_column = "area_type",
+      value_column = "area_name"
+    )}
+    Level order is the order levels first appear in the data, or set
+    it explicitly via \code{phs_scoped_lookup(level_order = ...)}.}
+}
+
+Both shapes produce the same scoped slot:
+\code{list(level, value)} written to \code{session$userData} via the
+selection model. Downstream components read it identically.
 }
 \examples{
 \dontrun{
-# Hierarchical geography example
+# Wide-format records (primary model).
+practice_records <- data.frame(
+  hb_name         = rep("NHS Lothian",   3),
+  hscp            = rep("Edinburgh",     3),
+  gp_practice_id  = c("70123", "70124", "70125"),
+  gp_practice_nm  = c("Sciennes", "Marchmont", "Tollcross"),
+  admissions      = c(120, 80, 95)
+)
+phs_filter_select_scoped(
+  label  = "Area",
+  data   = practice_records,
+  levels = c(
+    "Health Board" = "hb_name",
+    "HSCP"         = "hscp",
+    "GP Practice"  = "gp_practice_nm"
+  ),
+  top_level = "Scotland"
+)
+
+# Long-format lookup (secondary).
 geography_lookup <- data.frame(
-  level = c("hb",          "hb",            "hscp"),
-  value = c("NHS Lothian", "NHS Highlands", "Edinburgh HSCP")
-)
-
-phs_filter_select_scoped(
-  id     = "geography",
-  label  = "Geography",
-  levels = c(hb = "Health Board", hscp = "HSCP"),
-  data         = geography_lookup,
-  level_column = "level",
-  value_column = "value",
-  include_all  = TRUE,
-  all_label    = "All Scotland"
-)
-
-# Time granularity example
-time_lookup <- data.frame(
-  level = c("year", "year", "quarter", "quarter"),
-  value = c("2023", "2024", "2024 Q1", "2024 Q2")
+  area_type = c("Health Board", "Health Board", "HSCP"),
+  area_name = c("NHS Lothian",  "NHS Borders",  "Edinburgh")
 )
 phs_filter_select_scoped(
-  id           = "period",
-  label        = "Period",
-  levels       = c(year = "Year", quarter = "Quarter"),
-  data         = time_lookup,
-  level_column = "level",
-  value_column = "value"
+  label  = "Area",
+  data   = geography_lookup,
+  levels = phs_scoped_lookup(
+    level_column = "area_type",
+    value_column = "area_name"
+  ),
+  top_level = "Scotland"
 )
 }
 
+}
+\seealso{
+\code{\link{phs_scoped_lookup}()}
 }

@@ -8,9 +8,9 @@ build_scoped_select_inner(x, ns, label_id)
 }
 \arguments{
 \item{x}{A scoped-select descriptor carrying \code{id}, \code{label},
-\code{levels}, \code{data}, \code{level_column}, \code{value_column},
-\code{include_all}, \code{all_label}, \code{selected_level},
-\code{selected_value}, \code{multiple}, \code{search}.}
+\code{level_choices}, \code{selected_level}, \code{selected_value},
+\code{all_label}, \code{top_level}, \code{multiple}, \code{search},
+\code{level_label}, \code{value_label}.}
 
 \item{ns}{Namespace function.}
 

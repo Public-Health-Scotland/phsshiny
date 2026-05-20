@@ -5,7 +5,7 @@
 \title{Date range filter}
 \usage{
 phs_filter_range_date(
-  id,
+  id = NULL,
   column,
   label,
   start,

@@ -17,6 +17,7 @@
 (function () {
   "use strict";
 
+  try {
   // ============================================================================
   // Field error display
   // ============================================================================
@@ -645,4 +646,9 @@
     validateField: validateField,
     updateCharCount: updateCharCount,
   };
+  } catch (_phs_err) {
+    if (window.console && console.error) {
+      console.error('[phsshiny:phs-form-validation] init failed:', _phs_err);
+    }
+  }
 })();

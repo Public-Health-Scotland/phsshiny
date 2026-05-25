@@ -1,4 +1,4 @@
-# Privacy Notice
+# Privacy notice
 
 ## About this application
 

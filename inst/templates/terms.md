@@ -1,4 +1,4 @@
-# Terms and Conditions
+# Terms and conditions
 
 ## Full terms and conditions
 

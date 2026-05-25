@@ -9,11 +9,10 @@ phs_input_select(
   id = NULL,
   choices = NULL,
   selected = NULL,
-  multiple,
+  multiple = FALSE,
   placeholder = NULL,
   all_option = NULL,
   search = TRUE,
-  expand_level = 1L,
   max_select = NULL,
   rules = NULL,
   help_text = NULL,
@@ -35,18 +34,15 @@ phs_input_select(
 \item{placeholder}{Character or \code{NULL}. Placeholder shown when nothing
 is selected.}
 
-\item{all_option}{Character or \code{NULL}. Label for a synthetic
-"select all" sentinel shown at the top of the dropdown (multi only).
-When selected, consumers interpret it as "no filter applied". Silently
-ignored on single-select; the constructor still accepts the argument so
-that filter subclasses can pass it through.}
+\item{all_option}{Character or \code{NULL}. Multi-select only. Label
+for an "All" tree branch wrapping the choices: native parent <->
+children checkbox propagation handles the "branch checked = all
+leaves checked = no filter" interaction. Silently ignored on
+single-select; the constructor still accepts the argument so that
+filter subclasses can pass it through unchanged.}
 
-\item{search}{Logical. Show a search box inside the tree-select dropdown.
-Ignored for flat and grouped modes (selectize has its own built-in search).
+\item{search}{Logical. Show a search box inside the dropdown panel.
 Default: \code{TRUE}.}
-
-\item{expand_level}{Integer. Number of hierarchy levels expanded on load
-in tree mode. Ignored for flat and grouped modes. Default: \code{1L}.}
 
 \item{max_select}{Integer or \code{NULL}. Maximum number of items the user
 may select. \code{NULL} (default) means no limit. When set, the widget

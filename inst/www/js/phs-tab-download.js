@@ -12,6 +12,7 @@
 (function () {
   "use strict";
 
+  try {
   function toggleButtons(container) {
     var activeTab = container.querySelector(".nav-link.active");
     if (!activeTab) return;
@@ -20,14 +21,28 @@
     var chartBtn = container.querySelector("[data-phs-download-chart]");
     var dataBtn = container.querySelector("[data-phs-download-data]");
 
-    if (chartBtn) chartBtn.style.display = tabText === "Chart" ? "" : "none";
-    if (dataBtn) dataBtn.style.display = tabText === "Data" ? "" : "none";
+    if (chartBtn) chartBtn.classList.toggle("phs-hidden", tabText !== "Chart");
+    if (dataBtn) dataBtn.classList.toggle("phs-hidden", tabText !== "Data");
   }
 
   // Event delegation: listen for Bootstrap tab shown events
   document.addEventListener("shown.bs.tab", function (e) {
     var container = e.target.closest("[data-phs-tab-download]");
     if (container) toggleButtons(container);
+  });
+
+  // DataTables cannot measure column widths when initialised inside a hidden
+  // container (display:none tab pane). Adjust + redraw whenever a tab is shown.
+  document.addEventListener("shown.bs.tab", function (e) {
+    var targetSel = e.target.getAttribute("data-bs-target");
+    if (!targetSel) return;
+    var pane = document.querySelector(targetSel);
+    if (!pane) return;
+    pane.querySelectorAll("table.dataTable").forEach(function (tbl) {
+      if ($.fn.DataTable.isDataTable(tbl)) {
+        $(tbl).DataTable().columns.adjust().draw(false);
+      }
+    });
   });
 
   // Initial toggle on DOM ready
@@ -44,5 +59,10 @@
         .querySelectorAll("[data-phs-tab-download]")
         .forEach(toggleButtons);
     });
+  }
+  } catch (_phs_err) {
+    if (window.console && console.error) {
+      console.error('[phsshiny:phs-tab-download] init failed:', _phs_err);
+    }
   }
 })();

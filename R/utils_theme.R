@@ -965,7 +965,7 @@ extract_theme_tokens_from_yaml <- function(brand_tokens) {
     if (is.null(val)) ref else toupper(val)
   }
 
-  # Typography — handle heading/headings inconsistency
+  # Typography - handle heading/headings inconsistency
   base_font <- brand_tokens$typography$base$family %||%
     "Source Sans 3"
   heading_font <- brand_tokens$typography$heading$family %||%

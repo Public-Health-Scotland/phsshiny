@@ -44,6 +44,15 @@ test_that("detect_trend_direction detects neutral", {
   expect_equal(detect_trend_direction(""), "neutral")
 })
 
+test_that("detect_trend_direction is defensive against malformed input", {
+  # protection from character(0) crashing with `argument is of length zero` 
+  # via the `if (!nzchar(x))` branch- should return "neutral" silently.
+  expect_equal(detect_trend_direction(character(0)), "neutral")
+  expect_equal(detect_trend_direction(NA_character_), "neutral")
+  expect_equal(detect_trend_direction(c("+5", "-3")), "neutral")
+  expect_equal(detect_trend_direction(42L), "neutral")  # non-character
+})
+
 
 # ==============================================================================
 # compose_servers
@@ -421,11 +430,13 @@ test_that("materialise.phs_section has no description by default", {
   expect_false(grepl("phs-section-description", html))
 })
 
-test_that("materialise.phs_section renders separator", {
+test_that("materialise.phs_section omits the decorative separator", {
+  # The visual <hr class="phs-section-separator"> was removed - 
+  # section heading + spacing carry the visual separation.
   section <- phs_section("KPIs", phs_kpi("A", 1))
   result <- materialise(section)
   html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("phs-section-separator", html))
+  expect_false(grepl("phs-section-separator", html))
 })
 
 test_that("materialise.phs_section wraps KPI-only sections in strip", {

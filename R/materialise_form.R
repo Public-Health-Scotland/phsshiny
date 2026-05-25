@@ -128,7 +128,7 @@ materialise.phs_form <- function(x, ns = shiny::NS(NULL),
     if (has_steps) {
       step_count <- sum(vapply(form_descriptor$children, inherits, logical(1), "phs_form_step"))
       current_step <- shiny::reactiveVal(1L)
-      # Track the furthest step reached — allows forward navigation after going back
+      # Track the furthest step reached - allows forward navigation after going back
       max_visited_step <- shiny::reactiveVal(1L)
 
       shiny::observeEvent(input[[srv_ns("step_next")]], {
@@ -161,7 +161,7 @@ materialise.phs_form <- function(x, ns = shiny::NS(NULL),
         }
       })
 
-      # Handle step indicator click — allow navigation to any previously visited step
+      # Handle step indicator click - allow navigation to any previously visited step
       shiny::observeEvent(input[[srv_ns("step_goto")]], {
         target <- as.integer(input[[srv_ns("step_goto")]])
         if (!is.na(target) && target >= 1L && target <= step_count &&
@@ -188,7 +188,7 @@ materialise.phs_form <- function(x, ns = shiny::NS(NULL),
       ))
 
       if (length(errors) > 0) {
-        # Show inline errors — error summary and field-level highlighting.
+        # Show inline errors - error summary and field-level highlighting.
         # No toast: the inline summary + scroll is sufficient and more accessible.
         output[[srv_ns("error_summary")]] <- shiny::renderUI({
           build_error_summary(errors, ns = form_ns, children = form_descriptor$children)
@@ -244,7 +244,7 @@ materialise.phs_form <- function(x, ns = shiny::NS(NULL),
       }
     })
 
-    # Handle reset — show confirmation dialog first (destructive action)
+    # Handle reset - show confirmation dialog first (destructive action)
     shiny::observeEvent(input[[srv_ns("reset")]], {
       phs_confirm(
         id = srv_ns("reset_confirm"),
@@ -275,7 +275,7 @@ materialise.phs_form <- function(x, ns = shiny::NS(NULL),
       ))
     })
 
-    # Shared reset helper (inline — avoid unnecessary extraction)
+    # Shared reset helper (inline - avoid unnecessary extraction)
     do_form_reset <- function() {
       output[[srv_ns("success_view")]] <- shiny::renderUI(NULL)
       update_form_inputs(session, srv_ns, list(), form_descriptor$children)
@@ -313,7 +313,7 @@ materialise.phs_form <- function(x, ns = shiny::NS(NULL),
 #'
 #' @param title Character. Success heading.
 #' @param message Character. Success body text.
-#' @param ns Namespace function (form_ns — used for button IDs).
+#' @param ns Namespace function (form_ns - used for button IDs).
 #' @return An htmltools tag.
 #' @keywords internal
 build_form_success_ui <- function(title, message, ns) {
@@ -440,7 +440,7 @@ build_step_form_ui <- function(child_uis, children, form_ns) {
         role = "region",
         `aria-label` = step_titles[[i]],
         # Wrap field content so the responsive width constraint applies here
-        # only — the step indicator and step nav remain full width as siblings.
+        # only - the step indicator and step nav remain full width as siblings.
         htmltools::tags$div(class = "phs-form-content", child_uis[[idx]])
       )
     })

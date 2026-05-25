@@ -3,7 +3,7 @@
 #' @description
 #' Generates unique, deterministic HTML IDs for content elements based on
 #' their position in the page hierarchy. This ensures stable IDs without
-#' requiring analysts to provide them manually.
+#' requiring app producers to provide them manually.
 #'
 #' @param page_index Integer. 1-based position of the page in the app.
 #' @param section_index Integer or \code{NULL}. 1-based position of the
@@ -42,12 +42,19 @@ generate_content_id <- function(page_index, section_index = NULL,
 #'
 #' @description
 #' Converts a human-readable label into a snake_case ID suitable for use
-#' as a Shiny input ID. Used by form input constructors when the user
-#' omits the \code{id} parameter.
+#' as a Shiny input ID. Used by control input constructors when
+#' the user omits the \code{id} parameter. IDs are framework plumbing,
+#' not content, so they auto-generate by default. App producers only
+#' need to set \code{id} explicitly when they want to address the
+#' control programmatically (e.g. cross-page reads via
+#' \code{get_switch_value(id, page_id = ...)}).
 #'
 #' @param label Character. The field label to slugify.
 #'
 #' @return Character string. A snake_case ID (e.g., \code{"product_title"}).
+#'   Returns a non-empty fallback (\code{"input"}) if the slugified label
+#'   is empty so downstream `paste0(prefix, id)` keys never collide on
+#'   the empty string.
 #'
 #' @examples
 #' \dontrun{
@@ -65,7 +72,77 @@ generate_form_id <- function(label) {
   id <- gsub("[^a-z0-9_]", "", id)
   id <- gsub("_{2,}", "_", id)
   id <- gsub("^_|_$", "", id)
+  if (!nzchar(id)) "input" else id
+}
+
+
+#' Resolve a Filter / Switch ID from \code{id} + \code{label}
+#'
+#' @description
+#' Centralised resolver used by every control (e.g. filter / switch)
+#' constructor. Returns the explicit id if the caller provided one, 
+#' otherwise slugifies the label. Validates the result so downstream can
+#' trust that an id exists and is well-formed.
+#'
+#' Uniqueness across sibling controls is checked separately at
+#' materialise time inside \code{materialise.phs_control_panel}.
+#'
+#' @param id Character or \code{NULL}. The user-provided id.
+#' @param label Character. The user-provided label (required even when
+#'   id is supplied, so we can produce a useful error message).
+#' @param arg_name Character. Display name of the caller's id parameter
+#'   for error messages (defaults to \code{"id"}).
+#'
+#' @return Character. A valid, non-empty id.
+#'
+#' @keywords internal
+resolve_descriptor_id <- function(id, label, arg_name = "id") {
+  if (is.null(id)) {
+    if (missing(label) || is.null(label) || !nzchar(label)) {
+      stop(sprintf(
+        paste0("Cannot auto-generate `%s` because `label` is empty. ",
+               "Either provide `label`, or pass an explicit `%s`."),
+        arg_name, arg_name
+      ), call. = FALSE)
+    }
+    return(generate_form_id(label))
+  }
+  validate_string(id, arg_name)
   id
+}
+
+
+#' Validate descriptor-id uniqueness within a panel scope
+#'
+#' @description
+#' Called by materialisers, e.g. \code{materialise.phs_control_panel} to
+#' catch explicit-id collisions early, before the duplicates produce
+#' silently-overwritten \code{session$userData} reactives. Auto-generated
+#' ids occasionally collide too (two filters with identical labels);
+#' the same error catches those.
+#'
+#' @param descriptors A list of control input descriptors, each with an
+#'   \code{$id} field.
+#' @param scope_label Character. Human-readable scope name for the error
+#'   message ("control panel", "form", ...).
+#'
+#' @return Invisibly the input list (when valid). Errors with a list of
+#'   the colliding ids otherwise.
+#'
+#' @keywords internal
+validate_descriptor_ids <- function(descriptors, scope_label = "control panel") {
+  ids <- vapply(descriptors, function(d) d$id %||% "", character(1))
+  dupes <- unique(ids[duplicated(ids) & nzchar(ids)])
+  if (length(dupes) == 0L) return(invisible(descriptors))
+
+  stop(sprintf(
+    paste0("Duplicate descriptor ids in this %s: %s.\n",
+           "Each filter, switch, or input needs a unique id within a panel.\n",
+           "IDs auto-generate from `label` by default.\n",
+           "Either rename the labels or pass an explicit `id` to one of them."),
+    scope_label,
+    paste(sprintf('"%s"', dupes), collapse = ", ")
+  ), call. = FALSE)
 }
 
 
@@ -76,12 +153,12 @@ generate_form_id <- function(label) {
 #' that would break URL-based routing:
 #'
 #' \enumerate{
-#'   \item **Duplicate IDs** — two pages share the same ID and therefore the
+#'   \item **Duplicate IDs** - two pages share the same ID and therefore the
 #'     same URL. Only the first page in the list will be reachable via direct
 #'     link or the browser Back button.
-#'   \item **Reserved ID conflicts** — a user-defined page uses an ID that is
+#'   \item **Reserved ID conflicts** - a user-defined page uses an ID that is
 #'     reserved for an auto-generated compliance or system page (e.g.
-#'     \code{"data"}, \code{"accessibility"}, \code{"privacy"}). The
+#'     \code{"about-data"}, \code{"accessibility"}, \code{"privacy"}). The
 #'     compliance page will silently shadow the user page or vice-versa.
 #' }
 #'
@@ -129,7 +206,7 @@ validate_page_ids <- function(page_results) {
   }
 
   # ── Reserved ID check ──────────────────────────────────────────────────────
-  # PAGE_ID_HOME ("home") is intentionally used by phs_home_page() — exclude it.
+  # PAGE_ID_HOME ("home") is intentionally used by phs_home_page() - exclude it.
   # All other route constants are auto-generated system pages that would
   # conflict with any user page sharing the same ID.
   reserved_ids <- c(
@@ -138,7 +215,7 @@ validate_page_ids <- function(page_results) {
     PAGE_ID_TERMS, PAGE_ID_CONTACT
   )
 
-  # Only check non-home IDs — home is always the home page.
+  # Only check non-home IDs - home is always the home page.
   user_ids <- all_ids[all_ids != PAGE_ID_HOME]
   conflicts <- intersect(user_ids, reserved_ids)
   if (length(conflicts) > 0) {

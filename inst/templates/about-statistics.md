@@ -1,4 +1,4 @@
-# About the Statistics
+# About the statistics
 
 This page describes the statistical methods used in {{app_title}}.
 

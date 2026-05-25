@@ -148,7 +148,7 @@ wrap_conditional_visibility <- function(ui, descriptor, ns) {
 #' \code{<div class="shiny-date-input">...}) the attribute is applied to
 #' the inner control element. Otherwise it's applied to the tag itself.
 #'
-#' This is conservative on purpose — we never blindly mutate every
+#' This is conservative on purpose - we never blindly mutate every
 #' descendant. If an input cannot be described via the top-level attribute,
 #' the wrapper still links label/help/error via ids, which is sufficient
 #' for assistive tech in practice.
@@ -232,14 +232,14 @@ resolve_choices <- function(choices) {
 #' The unified select primitive supports three rendering modes, selected
 #' implicitly from the shape of \code{choices}:
 #' \itemize{
-#'   \item \strong{flat} — atomic vector (e.g. \code{c("A", "B")}) or named
+#'   \item \strong{flat} - atomic vector (e.g. \code{c("A", "B")}) or named
 #'         atomic vector (\code{c(A = "a", B = "b")}). Rendered as a single
 #'         flat selectize dropdown.
-#'   \item \strong{grouped} — named list whose elements are atomic vectors
+#'   \item \strong{grouped} - named list whose elements are atomic vectors
 #'         (e.g. \code{list(East = c("Fife", "Lothian"),
 #'         South = c("Ayrshire", "Borders"))}). Rendered as a selectize dropdown with
 #'         \code{<optgroup>} children.
-#'   \item \strong{tree} — nested list with at least one list-valued element
+#'   \item \strong{tree} - nested list with at least one list-valued element
 #'         (e.g. \code{list(East = c("Fife", "Lothian"))}). Rendered
 #'         as the \code{.phs-tree-select} custom component.
 #' }
@@ -252,7 +252,11 @@ resolve_choices <- function(choices) {
 detect_select_mode <- function(choices) {
   if (is.null(choices) || length(choices) == 0L) return("flat")
   if (!is.list(choices)) return("flat")
-  if (any(vapply(choices, is.list, logical(1)))) return("tree")
+  # `phs_tree_group` is a list with extra class
+  has_nested <- any(vapply(choices, function(v) {
+    is.list(v) || inherits(v, "phs_tree_group")
+  }, logical(1)))
+  if (has_nested) return("tree")
   "grouped"
 }
 
@@ -272,7 +276,10 @@ count_tree_leaves <- function(choices) {
   if (is.null(choices) || length(choices) == 0L) return(0L)
   if (!is.list(choices)) return(length(choices))
   sum(vapply(choices, function(v) {
-    if (is.list(v)) count_tree_leaves(v) else length(v)
+    # `phs_tree_group` is structural-only, children are leaves
+    if (inherits(v, "phs_tree_group")) count_tree_leaves(v$children)
+    else if (is.list(v))               count_tree_leaves(v)
+    else                               length(v)
   }, integer(1)))
 }
 
@@ -281,11 +288,23 @@ count_tree_leaves <- function(choices) {
 #'
 #' @description
 #' Renders a nested list of choices as a hierarchical tree of
-#' \code{<li role="treeitem">} nodes, suitable for the
-#' \code{.phs-tree-select} custom component. Branch nodes (list-valued
-#' elements) render as collapsible groups with a checkbox for
-#' select-all-descendants; leaf nodes (atomic-valued elements) render as
-#' single checkable options.
+#' \code{<li>} nodes, suitable for the \code{.phs-tree-select} custom
+#' component. Two render modes:
+#'
+#' \describe{
+#'   \item{\code{mode = "multi"} (default)}{Multi-select. Branches render as
+#'     collapsible groups with a checkbox for select-all-descendants; leaves
+#'     render as checkable options. Native multi-select semantics.}
+#'   \item{\code{mode = "single"}}{Single-select. Leaves render as
+#'     \code{role="option"} rows with \code{aria-selected} (no checkbox glyph).
+#'     Click-to-select replaces the current selection (mutual exclusion is
+#'     native to the listbox role). The chrome (trigger button + dropdown
+#'     panel + search) is shared with \code{"multi"} so the visual
+#'     padding / sizing / colours don't drift between the two modes.
+#'     Single-select expects a flat (non-hierarchical) choice list -
+#'     branches are not supported in this mode and are rendered as
+#'     a non-interactive heading (informational only).}
+#' }
 #'
 #' Shared by the unified \code{materialise.phs_input_select} (tree mode) and
 #' the legacy form \code{materialise.phs_input_select}. Kept as a pure HTML
@@ -295,19 +314,63 @@ count_tree_leaves <- function(choices) {
 #'   elements are leaves. Names become display labels.
 #' @param input_id Fully-qualified input id (used for accessible ids /
 #'   associations, not for Shiny input registration).
-#' @param selected Character vector of pre-selected leaf values.
+#' @param selected Character vector of pre-selected leaf values. For
+#'   \code{mode = "single"} only the first value is honoured (a single-
+#'   select can hold one selection).
 #' @param depth Integer. Current depth level (0 for the top call).
 #' @param max_expand Integer. Maximum depth to auto-expand. Nodes at
 #'   greater depth render collapsed.
+#' @param mode Character. \code{"multi"} (default) or \code{"single"}.
 #'
 #' @return An htmltools \code{tagList} of \code{<li>} tree nodes.
 #' @keywords internal
 build_tree_html <- function(tree, input_id, selected, depth = 0,
-                            max_expand = 1) {
+                            max_expand = 1,
+                            mode = c("multi", "single")) {
+  mode       <- match.arg(mode)
   tree_names <- names(tree)
 
   items <- lapply(seq_along(tree), function(i) {
     value <- tree[[i]]
+
+    # `phs_tree_group` is a labelled, non-selectable heading. Wrapping the
+    # heading in a .phs-tree-row keeps the layout primitive consistent
+    # across every node type - a row holds the line of UI (chevron,
+    # label, checkbox), the children <ul> stacks below.
+    if (inherits(value, "phs_tree_group")) {
+      group_children <- value$children
+      if (is.null(names(group_children))) {
+        group_children <- stats::setNames(
+          group_children,
+          vapply(group_children, function(ch) {
+            if (inherits(ch, "phs_tree_group")) ch$label
+            else if (is.character(ch) && length(ch) == 1L) ch
+            else ""
+          }, character(1))
+        )
+      }
+      child_items <- build_tree_html(
+        group_children, input_id, selected, depth,
+        max_expand, mode = mode
+      )
+      return(htmltools::tags$li(
+        class = "phs-tree-node phs-tree-group",
+        role  = "presentation",
+        htmltools::tags$div(
+          class = "phs-tree-row",
+          htmltools::tags$span(
+            class = "phs-tree-label phs-tree-label--group",
+            value$label
+          )
+        ),
+        htmltools::tags$ul(
+          class = "phs-tree-group-children",
+          role  = "presentation",
+          child_items
+        )
+      ))
+    }
+
     label <- if (!is.null(tree_names) && nzchar(tree_names[i])) {
       tree_names[i]
     } else if (is.character(value)) {
@@ -317,48 +380,86 @@ build_tree_html <- function(tree, input_id, selected, depth = 0,
     }
 
     if (is.list(value) && length(value) > 0) {
-      is_expanded <- depth < max_expand
+      # Multi-select: chevron + label with checkbox on the right (full-row
+      # click target). Single-select: render as a non-selectable heading
+      # without a chevron - the user picks a leaf, so expand/collapse of
+      # a parent has no semantic meaning and a chevron next to a heading
+      # reads as a misleading affordance.
+      is_single  <- identical(mode, "single")
+      is_expanded <- if (is_single) TRUE else depth < max_expand
+      row_children <- if (is_single) {
+        list(
+          htmltools::tags$span(
+            class = "phs-tree-label phs-tree-label--heading",
+            label
+          )
+        )
+      } else {
+        list(
+          htmltools::tags$span(
+            class = "phs-tree-toggle",
+            bsicons::bs_icon("chevron-down")
+          ),
+          htmltools::tags$label(
+            class = "phs-tree-label",
+            htmltools::tags$span(class = "phs-tree-label-text", label),
+            htmltools::tags$input(
+              type  = "checkbox",
+              class = "phs-tree-checkbox",
+              value = label
+            )
+          )
+        )
+      }
       htmltools::tags$li(
         class = "phs-tree-node phs-tree-branch",
         role = "treeitem",
         `aria-expanded` = tolower(is_expanded),
-        htmltools::tags$span(
-          class = "phs-tree-toggle",
-          bsicons::bs_icon("chevron-down")
-        ),
-        htmltools::tags$label(
-          class = "phs-tree-label",
-          htmltools::tags$input(
-            type = "checkbox",
-            class = "phs-tree-checkbox",
-            value = label
-          ),
-          label
-        ),
+        htmltools::tags$div(class = "phs-tree-row", row_children),
         htmltools::tags$ul(
           class = "phs-tree-children",
           role = "group",
           style = if (!is_expanded) "display: none;" else NULL,
-          build_tree_html(value, input_id, selected, depth + 1, max_expand)
+          build_tree_html(value, input_id, selected, depth + 1,
+                          max_expand, mode = mode)
         )
       )
     } else {
       leaf_value <- if (is.character(value)) value else label
-      is_checked <- leaf_value %in% selected
-      htmltools::tags$li(
-        class = "phs-tree-node phs-tree-leaf",
-        role = "treeitem",
-        htmltools::tags$label(
-          class = "phs-tree-label",
-          htmltools::tags$input(
-            type = "checkbox",
-            class = "phs-tree-checkbox",
-            value = leaf_value,
-            checked = if (is_checked) NA else NULL
-          ),
-          label
+
+      if (identical(mode, "single")) {
+        is_selected <- length(selected) > 0L &&
+          identical(as.character(leaf_value), as.character(selected[[1L]]))
+        htmltools::tags$li(
+          class            = "phs-tree-node phs-tree-leaf phs-tree-leaf--option",
+          role             = "option",
+          `data-value`     = leaf_value,
+          `aria-selected`  = if (is_selected) "true" else "false",
+          htmltools::tags$div(
+            class = "phs-tree-row",
+            htmltools::tags$span(class = "phs-tree-label", label)
+          )
         )
-      )
+      } else {
+        is_checked <- leaf_value %in% selected
+        htmltools::tags$li(
+          class = "phs-tree-node phs-tree-leaf",
+          role = "treeitem",
+          htmltools::tags$div(
+            class = "phs-tree-row",
+            htmltools::tags$label(
+              class = "phs-tree-label",
+              htmltools::tags$span(class = "phs-tree-label-text", label),
+              htmltools::tags$input(
+                type = "checkbox",
+                class = "phs-tree-checkbox",
+                value = leaf_value,
+                checked = if (is_checked) NA else NULL
+              )
+            )
+          )
+        )
+      }
     }
   })
 
@@ -388,8 +489,7 @@ build_tree_html <- function(tree, input_id, selected, depth = 0,
 #' @return An htmltools \code{<div>} containing the full tree-select control.
 #' @keywords internal
 build_tree_select_inner <- function(x, ns, label_id) {
-  sentinel <- PHS_FILTER_ALL_SENTINEL
-  choices  <- x$choices %||% list()
+  choices <- x$choices %||% list()
 
   # Normalise the choice shape into a uniform list-of-(leaf or sub-list) tree
   # so build_tree_html can iterate without reasoning about shape.
@@ -428,14 +528,20 @@ build_tree_select_inner <- function(x, ns, label_id) {
     })
   }
 
+  # Multi-select with all_option: wrap the existing choices under a tree
+  # branch named after the all_option label. Native phs-tree-select
+  # parent <-> children semantics handle the "branch checked = all leaves
+  # checked = no filter" interaction; no sentinel value is required.
   if (!is.null(x$all_option) && isTRUE(x$multiple)) {
-    choices <- c(stats::setNames(list(sentinel), x$all_option), choices)
+    choices <- stats::setNames(list(choices), x$all_option)
   }
 
   selected_vals <- if (!is.null(x$selected)) as.character(x$selected) else character(0L)
   max_expand    <- as.integer(x$expand_level %||% 1L)
+  tree_mode     <- if (isTRUE(x$multiple)) "multi" else "single"
   tree_html     <- build_tree_html(choices, ns(x$id), selected_vals,
-                                   depth = 0L, max_expand = max_expand)
+                                   depth = 0L, max_expand = max_expand,
+                                   mode  = tree_mode)
 
   placeholder <- x$placeholder %||% "Select\u2026"
 
@@ -443,15 +549,29 @@ build_tree_select_inner <- function(x, ns, label_id) {
   # checklist is already scannable. The threshold (5 leaves) keeps the
   # affordance for genuinely long lists (health boards, specialties)
   # without cluttering small selects (e.g. a 4-item Product Type).
-  # An analyst passing `search = FALSE` always wins (forced-hide); the
+  # An app producer passing `search = FALSE` always wins (forced-hide); the
   # default `search = TRUE` becomes "show iff list is long enough".
   show_search <- isTRUE(x$search) && count_tree_leaves(choices) > 5L
+
+  # Single-select uses listbox semantics (each leaf is role="option");
+  # multi-select keeps tree semantics. The outer chrome 
+  # (trigger + panel + search) is shared so visual sizing / spacing stays 
+  # identical between modes.
+  tree_role <- if (identical(tree_mode, "single")) "listbox" else "tree"
+  multiselectable_attr <- if (identical(tree_mode, "single")) {
+    NULL
+  } else if (isTRUE(x$multiple)) {
+    "true"
+  } else {
+    "false"
+  }
 
   container_attrs <- list(
     class              = "phs-tree-select",
     id                 = ns(x$id),
     `data-input-id`    = ns(x$id),
-    `data-placeholder` = placeholder
+    `data-placeholder` = placeholder,
+    `data-mode`        = tree_mode
   )
   if (!isTRUE(x$multiple)) {
     container_attrs[["data-max-select"]] <- "1"
@@ -461,16 +581,19 @@ build_tree_select_inner <- function(x, ns, label_id) {
       container_attrs[["data-max-select-counter"]] <- "true"
     }
   }
-  if (!is.null(x$all_option) && isTRUE(x$multiple)) {
-    container_attrs[["data-has-all-option"]] <- "true"
-    container_attrs[["data-all-sentinel"]]   <- sentinel
+  if (isTRUE(x$multi_level)) {
+    # `data-multi-level` is the client-side switch for level-constrained
+    # selection. The JS handler reads it and, when a freshly-checked
+    # item's depth differs from the current active level, clears every
+    # other selection before honouring the new one. Combined with
+    # `max_select`, the cap is enforced within the active level.
+    container_attrs[["data-multi-level"]] <- "true"
   }
-
   do.call(htmltools::tags$div, c(container_attrs, list(
     htmltools::tags$button(
       class             = "phs-tree-select-trigger form-select",
       type              = "button",
-      `aria-haspopup`   = "tree",
+      `aria-haspopup`   = tree_role,
       `aria-expanded`   = "false",
       `aria-labelledby` = label_id,
       htmltools::tags$span(class = "phs-tree-select-display", placeholder)
@@ -489,11 +612,190 @@ build_tree_select_inner <- function(x, ns, label_id) {
       },
       htmltools::tags$div(
         class                  = "phs-tree-select-tree",
-        role                   = "tree",
-        `aria-multiselectable` = if (isTRUE(x$multiple)) "true" else "false",
+        role                   = tree_role,
+        `aria-multiselectable` = multiselectable_attr,
         `aria-labelledby`      = label_id,
         tree_html
       )
     )
   )))
+}
+
+
+# ==============================================================================
+# build_scoped_select_inner
+# ==============================================================================
+
+# Look up the value choices at a given level for a scoped descriptor.
+# Reads from the pre-computed `level_choices` list, both wide- and lookup-format
+# modes populate it the same way.
+.scoped_values_at <- function(x, level) {
+  vals <- x$level_choices[[level]]
+  if (is.null(vals)) character(0) else as.character(vals)
+}
+
+# Synthesise a descriptor-shaped list that `build_tree_select_inner()` can
+# consume. We intentionally do not pass through the full constructor -
+# build_tree_select_inner only reads the fields it needs, so a thin list
+# is sufficient and keeps this helper internal.
+.scoped_inner_desc <- function(id, choices, selected, multiple, search,
+                                placeholder = NULL, all_option = NULL) {
+  list(
+    id          = id,
+    label       = NULL,
+    choices     = choices,
+    selected    = selected,
+    multiple    = isTRUE(multiple),
+    all_option  = all_option,
+    search      = isTRUE(search),
+    placeholder = placeholder
+  )
+}
+
+
+# Compute (value_choices, initial_selected) for the value-side dropdown
+# at a given level. Centralises the empty-value-list fallback so the
+# initial render and the level-change observer can't disagree.
+#
+# Rule: always prepend the all_label (filter spec value = NULL).
+.scoped_value_choice_set <- function(x, level, current_selection = NULL) {
+  values         <- .scoped_values_at(x, level)
+  value_choices  <- c(x$all_label, values)
+  selected       <- if (!is.null(current_selection) &&
+                        current_selection %in% values) {
+    current_selection
+  } else {
+    x$all_label
+  }
+  list(choices = value_choices, selected = selected)
+}
+
+
+#' Build the inner \code{.phs-scoped-select} compound (level + value)
+#'
+#' @description
+#' Constructs the level + value compound used by
+#' \code{\link{phs_filter_select_scoped}()} and
+#' \code{\link{phs_input_select_scoped}()}. Renders a \code{<fieldset>}
+#' wrapping two horizontally-connected tree-select controls with an
+#' arrow connector between them, plus an ARIA live region the server
+#' updates when the value choices change.
+#'
+#' @param x A scoped-select descriptor carrying \code{id}, \code{label},
+#'   \code{level_choices}, \code{selected_level}, \code{selected_value},
+#'   \code{all_label}, \code{top_level}, \code{multiple}, \code{search},
+#'   \code{level_label}, \code{value_label}.
+#' @param ns Namespace function.
+#' @param label_id Id of the \code{<legend>} element.
+#'
+#' @return An htmltools \code{<fieldset>} containing the full compound.
+#' @keywords internal
+build_scoped_select_inner <- function(x, ns, label_id) {
+  level_id   <- paste0(x$id, "_level")
+  value_id   <- paste0(x$id, "_value")
+  value_slot <- paste0(x$id, "_value_slot")
+  live_id    <- paste0(x$id, "_live")
+
+  # Level dropdown: ordered list of level labels (including the
+  # synthesised top_level.
+  level_labels  <- names(x$level_choices)
+  level_choices <- stats::setNames(level_labels, level_labels)
+  level_desc <- .scoped_inner_desc(
+    id          = level_id,
+    choices     = level_choices,
+    selected    = x$selected_level,
+    multiple    = FALSE,
+    search      = FALSE,
+    placeholder = NULL
+  )
+
+  # Initial value dropdown: choices = all_label + real values at the
+  # selected level. Selecting all_label resolves to value = NULL
+  # (no row restriction) in the filter spec.
+  value_set <- .scoped_value_choice_set(x, x$selected_level,
+                                        current_selection = x$selected_value)
+  initial_selected <- value_set$selected
+  value_desc <- .scoped_inner_desc(
+    id          = value_id,
+    choices     = value_set$choices,
+    selected    = initial_selected,
+    multiple    = x$multiple,
+    search      = x$search,
+    placeholder = NULL,
+    all_option  = if (isTRUE(x$multiple)) x$all_label else NULL
+  )
+
+  # Initial value-select markup is built inline so the compound is
+  # interactive on first paint. The materialise() server function uses
+  # `insertUI` / `removeUI` to swap this slot when the user changes the
+  # level. Wrapping the inline render in the same `.phs-scoped-select-
+  # value-slot` div the server will target keeps the swap stable.
+  initial_value_ui <- build_tree_select_inner(value_desc, ns, label_id)
+
+  # Label layout policy:
+  #   * level_label + value_label both set -> render per-input labels
+  #     above each sub-control, legend is visually hidden (kept for
+  #     screen readers as the fieldset's accessible name).
+  #   * Otherwise -> legend shown normally, sub-controls get aria-label
+  #     for screen reader nuance.
+  per_input_labels <- !is.null(x$level_label) && !is.null(x$value_label)
+  legend_class     <- if (per_input_labels) "visually-hidden" else NULL
+
+  level_sub_label_id <- ns(paste0(x$id, "_level_label"))
+  value_sub_label_id <- ns(paste0(x$id, "_value_label"))
+
+  htmltools::tags$fieldset(
+    class               = "phs-scoped-select",
+    `data-scoped-id`    = ns(x$id),
+    `data-scoped-level` = ns(level_id),
+    `data-scoped-value` = ns(value_id),
+    `data-scoped-live`  = ns(live_id),
+    htmltools::tags$legend(id = label_id, class = legend_class, x$label),
+    htmltools::tags$div(
+      class = "phs-scoped-select-pair",
+      htmltools::tags$div(
+        class        = "phs-scoped-select-level",
+        `aria-label` = if (per_input_labels) NULL else "Level",
+        if (per_input_labels) {
+          htmltools::tags$label(
+            id    = level_sub_label_id,
+            class = "phs-scoped-select-sub-label",
+            `for` = ns(level_id),
+            x$level_label
+          )
+        },
+        build_tree_select_inner(level_desc, ns,
+                                if (per_input_labels) level_sub_label_id else label_id)
+      ),
+      htmltools::tags$span(
+        class         = "phs-scoped-select-arrow",
+        `aria-hidden` = "true",
+        "\u2192"
+      ),
+      htmltools::tags$div(
+        id           = ns(value_slot),
+        class        = "phs-scoped-select-value phs-scoped-select-value-slot",
+        `aria-label` = if (per_input_labels) NULL else "Value",
+        if (per_input_labels) {
+          htmltools::tags$label(
+            id    = value_sub_label_id,
+            class = "phs-scoped-select-sub-label",
+            `for` = ns(value_id),
+            x$value_label
+          )
+        },
+        initial_value_ui
+      )
+    ),
+    # ARIA live region: the materialise server pushes a short status
+    # message when the value choices change so keyboard / screen-reader
+    # users hear about the update instead of silently navigating into a
+    # fresh list.
+    htmltools::tags$div(
+      id            = ns(live_id),
+      class         = "phs-scoped-select-live visually-hidden",
+      `aria-live`   = "polite",
+      `aria-atomic` = "true"
+    )
+  )
 }

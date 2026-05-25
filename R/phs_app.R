@@ -133,7 +133,19 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
       "Publications require a home_page. Use phs_home_page() or phs_page()."
     )
   }
+  if (type == "data_explorer") {
+    # Data explorers are dashboard-style apps - the home page chrome is 
+    # publication-specific and rejected up front.
+    assert_that(
+      is.null(home_page),
+      paste0(
+        "phs_data_explorer() does not accept a home_page. ",
+        "Use phs_publication() if you need a home page."
+      )
+    )
+  }
   if (!is.null(home_page)) {
+    # Home page publication-specific chrome (eyebrow, type badge, meta-strip)
     assert_that(
       inherits(home_page, "phs_page"),
       "home_page must be a phs_page() or phs_home_page() descriptor."
@@ -143,9 +155,12 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
   # Validate pages list items
   for (i in seq_along(pages)) {
     assert_that(
-      inherits(pages[[i]], "phs_page") || inherits(pages[[i]], "phs_topic"),
+      inherits(pages[[i]], "phs_page") ||
+        inherits(pages[[i]], "phs_topic") ||
+        inherits(pages[[i]], "phs_dashboard"),
       sprintf(
-        "Item %d in 'pages' must be phs_page() or phs_topic(), not '%s'.",
+        paste0("Item %d in 'pages' must be phs_page(), phs_topic() or ",
+               "phs_dashboard(), not '%s'."),
         i, paste(class(pages[[i]]), collapse = "/")
       )
     )

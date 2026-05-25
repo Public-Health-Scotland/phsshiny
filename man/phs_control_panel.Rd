@@ -15,14 +15,16 @@ phs_control_panel(
 }
 \arguments{
 \item{...}{Any mix of \code{\link{phs_filter_select}},
-\code{\link{phs_filter_range}}, \code{\link{phs_filter_date_range}},
+\code{\link{phs_filter_select_tree}},
+\code{\link{phs_filter_select_search}},
+\code{\link{phs_filter_range}}, \code{\link{phs_filter_range_date}},
 \code{\link{phs_filter_custom}}, and \code{\link{phs_switch}} descriptors.
 Alternatively, pass a list via the \code{filters} named argument.}
 
 \item{items}{\code{NULL} (default) or a \code{list()} of filter/switch
 descriptors. Cannot be combined with \code{...} items.}
 
-\item{mode}{Character. \code{"instant"} (default — values apply as the user
+\item{mode}{Character. \code{"instant"} (default - values apply as the user
 changes them) or \code{"batch"} (changes are staged; an Apply button
 appears when there are pending changes). Use \code{"batch"} for expensive
 computations or remote data sources.}
@@ -44,8 +46,10 @@ An object of class \code{c("phs_control_panel", "phs_descriptor")}.
 }
 \description{
 Creates an always-visible control bar containing any mix of data-filter
-inputs (\code{\link{phs_filter_select}}, \code{\link{phs_filter_range}},
-\code{\link{phs_filter_date_range}}, \code{\link{phs_filter_custom}}) and
+inputs (\code{\link{phs_filter_select}},
+\code{\link{phs_filter_select_tree}},
+\code{\link{phs_filter_select_search}}, \code{\link{phs_filter_range}},
+\code{\link{phs_filter_range_date}}, \code{\link{phs_filter_custom}}) and
 view-mode switches (\code{\link{phs_switch}}).
 
 When filters are present they automatically apply to all data-displaying
@@ -97,7 +101,7 @@ phs_control_panel(
 # Batch mode for expensive queries
 phs_control_panel(
   phs_filter_select("board", "Board", "NHS Board", choices = boards),
-  phs_filter_date_range("period", "Date", "Date Range",
+  phs_filter_range_date("period", "Date", "Date Range",
     start = "2020-01-01", end = "2024-12-31"),
   mode = "batch"
 )

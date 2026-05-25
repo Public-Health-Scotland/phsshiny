@@ -10,6 +10,7 @@
  * Corrects the ARIA semantics of bslib's page_navbar() output
  */
 (function() {
+  try {
   'use strict';
 
   function updateNavbarOnScroll() {
@@ -19,20 +20,17 @@
     const banner = document.querySelector('.phs-banner');
     const tab_content = document.querySelector('.tab-content');
 
+    // banner and tab_content are optional, skip classList toggles 
+    // on absent parts rather than.
+    const toggleShrunk = (state) => {
+      const els = [nav, body, banner, tab_content];
+      for (const el of els) {
+        if (el && el.classList) el.classList.toggle('shrunk', state);
+      }
+    };
+
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) {
-          nav.classList.add('shrunk');
-          body.classList.add('shrunk');
-          banner.classList.add('shrunk');
-          tab_content.classList.add('shrunk');
-        } else {
-          nav.classList.remove('shrunk');
-          body.classList.remove('shrunk');
-          banner.classList.remove('shrunk');
-          tab_content.classList.remove('shrunk');
-        }
-      },
+      ([entry]) => { toggleShrunk(!entry.isIntersecting); },
       { threshold: [1.0] }
     );
 
@@ -192,66 +190,98 @@
   }
 
   /**
-   * Move keyboard focus to the H1 heading of the newly-active page.
+   * Resolve the active page's <main> element.
    *
-   * Called only from genuine user-navigation events (click listener, shown.bs.tab).
-   * NOT called from shiny:inputchanged to avoid triggering on the initial binding
-   * event or URL hash restore on reload.
+   * Each materialised phs_page renders a <main id="main-content-${pageId}">
+   * We read the active nav link's data-value to get the page id, then look up 
+   * the main element by id.
    *
-   * Checks window.__phsSuppressFocusMove (set by phs-router.js) before acting.
-   * This suppresses focus movement for the initial hash restore on page load while
-   * still allowing it for back/forward button navigation.
+   * `:not(.dropdown-toggle)` filters out:
+   *   - The topic-dropdown toggle
+   *   - The "More" / About dropdown toggle
+   * which also gain `.active` (set by syncDropdownToggleActive) when one of its 
+   * children is the current page — but the toggle's data-value is the topic id, 
+   * not a page id, and there is no <main> for it.
    *
-   * WCAG 2.4.3: keyboard users must receive focus at the new page content after SPA
-   * navigation so they do not have to hunt for where the content changed.
    */
-  function moveFocusToActivePage() {
-    if (window.__phsSuppressFocusMove) {
-      window.__phsSuppressFocusMove = false;
-      return;
-    }
-    requestAnimationFrame(function() {
-      var activePane = document.querySelector('.tab-pane.show.active');
-      if (!activePane) return;
-      var heading = activePane.querySelector(
-        'h1, [role="heading"]'
-      );
+  function getActivePageMain() {
+    var activeLink = document.querySelector(
+      '#phs-nav a.active[data-value]:not(.dropdown-toggle)'
+    );
+    if (!activeLink) return null;
+    var pageId = activeLink.getAttribute('data-value');
+    return document.getElementById('main-content-' + pageId);
+  }
+
+  /**
+   * Move keyboard focus to the active page's H1 and scroll the page so the
+   * full page header (eyebrow + H1 + lede + meta) is visible below the fixed
+   * navbar and sticky banner.
+   *
+   * Scroll target is <main> (not the H1) so that any introductory content
+   * inside <header> — the eyebrow above the H1 in particular — is also
+   * inside the visible region after the jump. The vertical offset for the
+   * navbar + banner comes from `scroll-padding-top` on <html>, set via
+   * --phs-navbar-height + --phs-banner-height in CSS, so this function
+   * never needs to compute pixel offsets.
+   */
+  function focusActivePageHeading() {
+    requestAnimationFrame(function () {
+      var mainEl = getActivePageMain();
+      if (!mainEl) return;
+      var heading = mainEl.querySelector('h1, [role="heading"]');
       if (!heading) return;
-      // tabindex="-1" makes the heading programmatically focusable without
-      // inserting it into the Tab order (screen readers still discover it via
-      // document structure traversal).
       heading.setAttribute('tabindex', '-1');
-      heading.focus({ preventScroll: false });
+      // preventScroll: true so the browser does not auto-scroll the H1 to the
+      // viewport top (where it would sit behind the navbar/banner). We then
+      // explicitly scroll the <main> top into view, which respects
+      // scroll-padding-top.
+      heading.focus({ preventScroll: true });
+      mainEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
   }
 
-/**
- * Override bslib's tablist ARIA pattern with proper navigation semantics.
- *
- * bslib's page_navbar() generates Bootstrap tab components which produce
- * role="tablist" / role="tab" / role="tabpanel" ARIA attributes. For a
- * primary navigation bar these are semantically incorrect — navigation
- * should use a navigation landmark with standard link semantics.
- *
- * Bootstrap's tab.js only manages tabindex on [role="tab"] elements.
- * By removing role="tab", Bootstrap will never re-apply tabindex="-1" on
- * inactive links, so our one-time tabindex="0" assignment is permanent.
- *
- * Bootstrap's data-bs-toggle="tab" and Shiny's .shiny-tab-input are left
- * intact so visual pane switching and server-side input tracking work as
- * before.
- */
+  /**
+   * Reset scroll to the top of the page on navigation.
+   *
+   * Smooth-scrolls when reduced-motion is not preferred; jumps instantly
+   * otherwise (WCAG 2.3.3 / prefers-reduced-motion).
+   */
+  function resetScrollOnNavigation() {
+    var prefersReduced = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+  }
+
+  /**
+   * Wire the skip-to-main link to JS-managed focus movement.
+   */
+  function wireSkipLink() {
+    document.addEventListener('click', function (event) {
+      var skipLink = event.target.closest('.skip-to-main');
+      if (!skipLink) return;
+      event.preventDefault();
+      focusActivePageHeading();
+    });
+  }
+
+  /**
+   * Track the banner height as a CSS custom property.
+   */
+  function syncBannerHeight() {
+    var banner = document.querySelector('.phs-banner');
+    var height = banner ? banner.getBoundingClientRect().height : 0;
+    document.documentElement.style.setProperty(
+      '--phs-banner-height', height + 'px'
+    );
+  }
+
   /**
    * Strip bslib's tablist ARIA attributes from the navbar.
    *
-   * Called both during initial setup (initAccessibleNavbar) and after every
-   * tab switch (shown.bs.tab) to undo any re-application by Shiny's bslib
-   * binding or Bootstrap's Tab plugin.
-   *
-   * Separating this from initAccessibleNavbar avoids duplicating the cleanup
-   * logic in the shown.bs.tab handler. The MutationObserver (set up once in
-   * initAccessibleNavbar) provides reactive guards between events; this
-   * function provides the bulk cleanup.
+   * Runs at init and again after every tab switch (shown.bs.tab) so any
+   * re-application by bslib or Bootstrap's Tab plugin is reverted. The
+   * MutationObserver in initAccessibleNavbar covers events between switches.
    */
   function cleanupAriaAttributes(navUl) {
     // Remove tablist role from the <ul>
@@ -288,6 +318,20 @@
     });
   }
 
+  /**
+   * Replace bslib's tablist ARIA pattern with proper navigation semantics.
+   *
+   * bslib's page_navbar() emits Bootstrap tab markup (role="tablist" /
+   * role="tab" / role="tabpanel"), which is wrong for a primary nav bar
+   * — that should be a navigation landmark with link semantics.
+   *
+   * Bootstrap's tab.js manages tabindex only on [role="tab"] elements,
+   * stripping the role also stops Bootstrap from re-applying
+   * tabindex="-1" on inactive links, so the one-time tabindex="0"
+   * assignment below is permanent. data-bs-toggle="tab" and the
+   * .shiny-tab-input class are left in place so visual pane switching
+   * and Shiny's input tracking still work.
+   */
   function initAccessibleNavbar() {
     var NAV_ID = 'phs-nav';
     var navUl = document.getElementById(NAV_ID);
@@ -483,10 +527,8 @@
         link.setAttribute('aria-current', 'page');
         syncDropdownToggleActive(link);
       }, 0);
-      // Move focus to the new page's H1 (WCAG 2.4.3).
-      // requestAnimationFrame inside moveFocusToActivePage() waits for the tab
-      // pane to become active before searching for the heading.
-      moveFocusToActivePage();
+      // Plain navigation: scroll to top - only skip-to-main moves keyboard focus
+      resetScrollOnNavigation();
     });
 
     // Also handle server-initiated navigation (bslib nav_select()) which calls
@@ -503,10 +545,13 @@
         });
         if (newLink) newLink.setAttribute('aria-current', 'page');
         syncDropdownToggleActive(newLink);
-        // Move focus to the new page's H1 for server-initiated navigation
-        // (back/forward button, bslib nav_select() calls). The suppressFocusMove
-        // flag prevents this from firing during the initial URL hash restore.
-        moveFocusToActivePage();
+        // Server-initiated navigation (back/forward, bslib nav_select()) also
+        // resets scroll, except on the initial URL hash restore
+        if (window.__phsSuppressFocusMove) {
+          window.__phsSuppressFocusMove = false;
+        } else {
+          resetScrollOnNavigation();
+        }
       }, 0);
     });
   }
@@ -517,9 +562,10 @@
 
     if (!navbar || !collapse) return;
 
-    // Wait for Bootstrap to be loaded before initializing
+    // Defer until Bootstrap's global is available — bsicons / Shiny init
+    // order isn't guaranteed, so a short retry is more reliable than a
+    // DOMContentLoaded race.
     if (typeof bootstrap === 'undefined') {
-      // Bootstrap not loaded yet, retry after a short delay
       setTimeout(init, 50);
       return;
     }
@@ -529,6 +575,9 @@
 
     // Handle navbar shrink on scroll
     updateNavbarOnScroll();
+
+    // Measure the banner once at init and again on resize
+    syncBannerHeight();
 
     // Update collapse position when opening
     collapse.addEventListener('show.bs.collapse', function() {
@@ -545,11 +594,12 @@
       navbar.classList.remove('has-open-collapse');
     });
 
-    // Update position on window resize
+    // Update position and banner height on window resize
     window.addEventListener('resize', function() {
       if (collapse.classList.contains('show')) {
         updateCollapsePosition();
       }
+      syncBannerHeight();
     });
 
     // Close on backdrop click (clicking outside navbar)
@@ -586,11 +636,10 @@
       }
     });
 
-    // Note: Bootstrap 5's default behavior is that dropdowns do NOT auto-open
-    // when child items become active. They only open when the user clicks the toggle.
-    // If dropdowns are auto-opening on navigation, check for custom code that might
-    // be explicitly opening them.
   }
+
+  // Wire the skip-to-main link unconditionally at module load
+  wireSkipLink();
 
   // Initialize mobile UX when DOM is ready (backdrop, collapse, scroll shrink)
   if (document.readyState === 'loading') {
@@ -619,4 +668,9 @@
   $(document).on('shiny:sessioninitialized', function() {
     setTimeout(initAccessibleNavbar, 0);
   });
+  } catch (_phs_err) {
+    if (window.console && console.error) {
+      console.error('[phsshiny:phs-navbar] init failed:', _phs_err);
+    }
+  }
 })();

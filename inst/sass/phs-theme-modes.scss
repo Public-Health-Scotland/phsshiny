@@ -1,31 +1,25 @@
-// PHS Theme Modes
+// PHS theme modes
 //
-// Light and dark mode support via CSS custom properties.
-// Converts Sass design tokens from phs-brand.scss into runtime CSS custom
-//    properties.
-//
-// Structure:
-// - :root - light mode CSS custom properties (default)
-// - @mixin phs-dark-mode-colors - dark mode color overrides
-// - [data-bs-theme="dark"] - dark mode application
-// - @media (prefers-color-scheme: dark) - system preference support
-//
-// JavaScript (phs-theme-mode.js) manages:
-// - Light/Dark/Auto mode selection
-// - data-bs-theme attribute updates
-// - localStorage persistence
-//
-// Note: Only two visual modes exist (light/dark).
-//       Auto mode detects system preference and applies light or dark.
+// Promotes Sass design tokens from `phs-brand.scss` into runtime CSS
+// custom properties so theme mode (light / dark / auto) can switch
+// without recompilation. Mode selection and `localStorage` persistence
+// are handled in `phs-theme-mode.js`. Auto mode resolves to light or
+// dark via `prefers-color-scheme`.
 
 // ============================================================================
-// LIGHT MODE (Default) - CSS custom properties
+// Light mode (default)
 // ============================================================================
 
 :root {
   // Core colours
   --phs-color-bg: #{$bg};
   --phs-color-fg: #{$phs-dark-grey};
+
+  // Foreground for elements sitting on a brand-coloured surface
+  // (buttons, badges, banners). White on light mode; light grey on
+  // dark mode so the contrast against the dimmed brand tones stays
+  // comfortable.
+  --phs-color-on-primary: #ffffff;
 
   // Brand colours
   --phs-color-primary: #{$phs-purple};
@@ -36,9 +30,42 @@
 
   // Semantic colours
   --phs-color-success: #{$phs-green};
-  --phs-color-warning: #{$phs-magenta};
+  --phs-color-warning: #{$phs-amber};
   --phs-color-danger: #{$phs-rust};
   --phs-color-info: #{$phs-teal};
+
+  // AAA dark variants for body/coloured text on white (≥7:1 contrast).
+  --phs-color-success-fg: #{$phs-aaa-green};
+  --phs-color-warning-fg: #{$phs-aaa-amber};
+  --phs-color-danger-fg: #{$phs-aaa-rust};
+  --phs-color-link-aaa: #{$phs-aaa-blue};
+
+  // Canvas + ink (off-white app surface; deepest text / footer ground)
+  --phs-color-canvas: #{$phs-canvas};
+  --phs-color-ink: #{$phs-ink};
+
+  // Layout widths
+  --phs-content-max: #{$phs-max-width};
+  --phs-content-narrow: #{$phs-content-narrow};
+
+  // Border radius tokens. Defined here as CSS custom properties - maps
+  // directly to the SASS variables declared in phs-base.scss
+  --border-radius:    #{$border-radius};       // 2px - default
+  --border-radius-lg: #{$border-radius-lg};    // 4px - prominent surfaces
+  --border-radius-sm: #{$border-radius-sm};    // 2px - subtle (badges, inputs)
+  --phs-radius:       var(--border-radius);
+  --phs-radius-lg:    var(--border-radius-lg);
+  --phs-radius-sm:    var(--border-radius-sm);
+
+  // Gradients
+  --phs-grad-spark: #{$phs-grad-spark};
+  --phs-grad-purple: #{$phs-grad-purple};
+  --phs-grad-magenta: #{$phs-grad-magenta};
+  --phs-grad-blue: #{$phs-grad-blue};
+  --phs-grad-green: #{$phs-grad-green};
+  --phs-grad-purple-magenta: #{$phs-grad-purple-magenta};
+  --phs-grad-purple-blue: #{$phs-grad-purple-blue};
+  --phs-grad-blue-green: #{$phs-grad-blue-green};
 
   // Surface colours (cards, panels, etc.)
   --phs-color-surface: #ffffff;
@@ -69,8 +96,8 @@
   --phs-color-status-success-fg: #ffffff;
   --phs-color-status-danger: #{$phs-rust};
   --phs-color-status-danger-fg: #ffffff;
-  --phs-color-status-warning: #{$phs-magenta};
-  --phs-color-status-warning-fg: #ffffff;
+  --phs-color-status-warning: #{$phs-amber};
+  --phs-color-status-warning-fg: #{$phs-aaa-amber};
   --phs-color-status-info: #{$phs-teal};
   --phs-color-status-info-fg: #ffffff;
 
@@ -84,15 +111,15 @@
   --phs-color-alert-success-fg: #{darken($phs-green, 15%)};
   --phs-color-alert-danger-bg: #{$phs-rust-10};
   --phs-color-alert-danger-fg: #{$phs-rust};
-  --phs-color-alert-warning-bg: #{$phs-magenta-10};
-  --phs-color-alert-warning-fg: #{$phs-magenta};
+  --phs-color-alert-warning-bg: #{$phs-amber-10};
+  --phs-color-alert-warning-fg: #{$phs-aaa-amber};
   --phs-color-alert-info-bg: #{$phs-teal-10};
   --phs-color-alert-info-fg: #{$phs-teal};
 
   // Alert border colours (used by banners)
   --phs-color-alert-primary-border: #{$phs-purple-30};
   --phs-color-alert-info-border: #{$phs-teal-30};
-  --phs-color-alert-warning-border: #{$phs-magenta-30};
+  --phs-color-alert-warning-border: #{$phs-amber-30};
 
   // Overlay (mobile nav backdrop)
   --phs-color-overlay: rgba(0, 0, 0, 0.5);
@@ -123,15 +150,19 @@
 
   // KPI labels
   --phs-kpi-label-color: #{$label-color};
-  --phs-kpi-label-size: 0.6875rem;
+  --phs-kpi-label-size: 1rem;
   --phs-kpi-label-weight: 600;
-  --phs-kpi-label-spacing: 0.05em;
-  --phs-kpi-label-transform: uppercase;
+  --phs-kpi-label-spacing: 0;
+  --phs-kpi-label-transform: none;
 
   // KPI values
-  --phs-kpi-value-size: 1.75rem;
-  --phs-kpi-value-weight: 700;
-  --phs-kpi-value-color: #{$phs-dark-grey};
+  --phs-kpi-value-size: 2rem;
+  --phs-kpi-value-weight: 600;
+  --phs-kpi-value-color: #{$heading-color};
+
+  // KPI delta
+  --phs-kpi-delta-size: 1rem;
+  --phs-kpi-delta-weight: 600;
 
   // Cards
   --phs-card-border: 1px solid #{$border-color};
@@ -142,7 +173,7 @@
   --phs-close-btn-filter: none;
 
   // ============================================================================
-  // BOOTSTRAP CSS CUSTOM PROPERTY OVERRIDES
+  // Bootstrap CSS custom property overrides
   // ============================================================================
   // Map Bootstrap's native CSS custom properties to PHS design tokens
   // This makes Bootstrap components automatically use PHS colours
@@ -156,8 +187,8 @@
   --bs-success-rgb: #{red($phs-green)}, #{green($phs-green)}, #{blue($phs-green)};
   --bs-info: #{$phs-teal};
   --bs-info-rgb: #{red($phs-teal)}, #{green($phs-teal)}, #{blue($phs-teal)};
-  --bs-warning: #{$phs-magenta};
-  --bs-warning-rgb: #{red($phs-magenta)}, #{green($phs-magenta)}, #{blue($phs-magenta)};
+  --bs-warning: #{$phs-amber};
+  --bs-warning-rgb: #{red($phs-amber)}, #{green($phs-amber)}, #{blue($phs-amber)};
   --bs-danger: #{$phs-rust};
   --bs-danger-rgb: #{red($phs-rust)}, #{green($phs-rust)}, #{blue($phs-rust)};
   --bs-light: #{$grey-light};
@@ -216,16 +247,33 @@
   --bslib-card-box-shadow: none;
   --bslib-card-border: 1px solid #{$border-color};
 
+  // Border radius
+  --bs-border-radius:      #{$border-radius};
+  --bs-border-radius-sm:   #{$border-radius-sm};
+  --bs-border-radius-lg:   #{$border-radius-lg};
+  --bs-border-radius-xl:   #{$border-radius-xl};
+  --bs-border-radius-xxl:  #{$border-radius-xl};
+  --bs-border-radius-2xl:  #{$border-radius-xl};
+  --bs-border-radius-pill: #{$border-radius-pill};
+
+  --bs-btn-border-radius:    #{$border-radius};
+  --bs-btn-border-radius-sm: #{$border-radius-sm};
+  --bs-btn-border-radius-lg: #{$border-radius-lg};
 }
 
 // ============================================================================
-// DARK MODE - Mixin definition
+// Dark mode mixin
 // ============================================================================
 
 @mixin phs-dark-mode-colors {
   // Core colours - darker background with purple-grey tint
   --phs-color-bg: #1a1a2e;
   --phs-color-fg: #e8e8e8;
+
+  // Foreground for elements sitting on a brand-coloured surface in
+  // dark mode. The lighter brand tints (purple-50, magenta-50) need a
+  // slightly tinted near-white to keep AAA contrast.
+  --phs-color-on-primary: #f4f4f6;
 
   // Brand colours - use lighter tints for dark mode
   --phs-color-primary: #{$phs-purple-50};
@@ -236,9 +284,15 @@
 
   // Semantic colours - lighter variants for better contrast
   --phs-color-success: #{$phs-green-80};
-  --phs-color-warning: #{$phs-magenta-80};
+  --phs-color-warning: #{$phs-amber-80};
   --phs-color-danger: #{$phs-rust-80};
   --phs-color-info: #{$phs-teal-80};
+
+  // AAA variants for dark mode
+  --phs-color-success-fg: #{$phs-green-50};
+  --phs-color-warning-fg: #{$phs-amber-30};
+  --phs-color-danger-fg: #{$phs-rust-50};
+  --phs-color-link-aaa: #{$phs-blue-50};
 
   // Surface colours
   --phs-color-surface: #252542;
@@ -268,7 +322,7 @@
   --phs-color-status-success-fg: #1a1a2e;
   --phs-color-status-danger: #{$phs-rust-80};
   --phs-color-status-danger-fg: #1a1a2e;
-  --phs-color-status-warning: #{$phs-magenta-80};
+  --phs-color-status-warning: #{$phs-amber-80};
   --phs-color-status-warning-fg: #1a1a2e;
   --phs-color-status-info: #{$phs-teal-80};
   --phs-color-status-info-fg: #1a1a2e;
@@ -282,15 +336,15 @@
   --phs-color-alert-success-fg: #{$phs-green-30};
   --phs-color-alert-danger-bg: #{rgba($phs-rust-80, 0.2)};
   --phs-color-alert-danger-fg: #{$phs-rust-30};
-  --phs-color-alert-warning-bg: #{rgba($phs-magenta-80, 0.2)};
-  --phs-color-alert-warning-fg: #{$phs-magenta-30};
+  --phs-color-alert-warning-bg: #{rgba($phs-amber-80, 0.2)};
+  --phs-color-alert-warning-fg: #{$phs-amber-30};
   --phs-color-alert-info-bg: #{rgba($phs-teal-80, 0.2)};
   --phs-color-alert-info-fg: #{$phs-teal-30};
 
   // Alert border colours (used by banners) - dark mode
   --phs-color-alert-primary-border: #{rgba($phs-purple-50, 0.4)};
   --phs-color-alert-info-border: #{rgba($phs-teal-50, 0.4)};
-  --phs-color-alert-warning-border: #{rgba($phs-magenta-50, 0.4)};
+  --phs-color-alert-warning-border: #{rgba($phs-amber-50, 0.4)};
 
   // Overlay (mobile nav backdrop) - darker for dark mode
   --phs-color-overlay: rgba(0, 0, 0, 0.65);
@@ -334,9 +388,9 @@
   --phs-close-btn-filter: invert(1) grayscale(100%) brightness(200%);
 
   // ============================================================================
-  // BOOTSTRAP CSS CUSTOM PROPERTY OVERRIDES (DARK MODE)
+  // Bootstrap custom-property overrides (dark mode)
   // ============================================================================
-  // Map Bootstrap's native CSS custom properties to PHS design tokens for dark mode
+  // Map Bootstrap's native CSS custom properties onto PHS dark-mode tokens.
 
   // Bootstrap semantic colors (lighter for dark mode)
   --bs-primary: #{$phs-purple-50};
@@ -347,8 +401,8 @@
   --bs-success-rgb: #{red($phs-green-80)}, #{green($phs-green-80)}, #{blue($phs-green-80)};
   --bs-info: #{$phs-teal-80};
   --bs-info-rgb: #{red($phs-teal-80)}, #{green($phs-teal-80)}, #{blue($phs-teal-80)};
-  --bs-warning: #{$phs-magenta-80};
-  --bs-warning-rgb: #{red($phs-magenta-80)}, #{green($phs-magenta-80)}, #{blue($phs-magenta-80)};
+  --bs-warning: #{$phs-amber-80};
+  --bs-warning-rgb: #{red($phs-amber-80)}, #{green($phs-amber-80)}, #{blue($phs-amber-80)};
   --bs-danger: #{$phs-rust-80};
   --bs-danger-rgb: #{red($phs-rust-80)}, #{green($phs-rust-80)}, #{blue($phs-rust-80)};
   --bs-light: #{$phs-dark-grey};
@@ -412,7 +466,7 @@
 }
 
 // ============================================================================
-// DARK MODE - Single styling path
+// Dark mode — single styling path
 // ============================================================================
 // Only two modes with styling: light (:root) and dark ([data-bs-theme="dark"]).
 // Auto mode is handled in JS: it detects prefers-color-scheme and sets

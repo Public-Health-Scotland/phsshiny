@@ -42,6 +42,102 @@ make_filter_key <- function(id, context) {
 }
 
 
+#' Find filter keys in \code{session$userData} for a set of scopes
+#'
+#' @description
+#' Single source of truth for "which filter keys are visible at this point?".
+#' Used by \code{apply_page_filters()}, \code{apply_component_filters()},
+#' and \code{build_component_filter_caption()} so they all see the same
+#' set of keys and don't disagree ordering, scope rules, or deduplication.
+#'
+#' Returns a named character vector mapping bare filter id -> full
+#' \code{session$userData} key. The mapping is deduplicated by id: if a
+#' filter id appears in more than one scope (e.g. a page-scoped filter
+#' shadows a global filter, or a component-scoped filter shadows the
+#' page filter of the same name), the more-local scope wins.
+#'
+#' Scope precedence (most-local first, which is also the precedence order
+#' for shadowing): \code{component} -> \code{page} -> \code{global}.
+#'
+#' Keys returned are also filtered to those that resolve to a callable
+#' reactive - other \code{session$userData} entries (reactiveValues
+#' containers, plain lists, ids vectors) that happen to share the prefix
+#' are silently skipped, preventing \code{global_filter_descriptors} /
+#' \code{global_filter_rv} false positives.
+#'
+#' @param session Shiny session object.
+#' @param scopes Character vector. Subset of \code{c("global", "page", "component")}.
+#'   Order is irrelevant; precedence is fixed (component > page > global).
+#' @param page_id Character or \code{NULL}. Required when \code{"page"} is in
+#'   \code{scopes}.
+#' @param component_id Character or \code{NULL}. Required when
+#'   \code{"component"} is in \code{scopes}.
+#'
+#' @return Named character vector: names are bare filter ids, values are
+#'   the full \code{session$userData} keys. Empty vector when nothing
+#'   matches.
+#' @keywords internal
+find_filter_keys <- function(session,
+                             scopes = c("global", "page", "component"),
+                             page_id = NULL, component_id = NULL) {
+  scopes <- match.arg(scopes, several.ok = TRUE)
+  all_keys <- names(session$userData)
+
+  # Build the candidate (id, key) list scope by scope, local-first so
+  # that deduplication keeps the right entry per id. Each prefix
+  # uses startsWith() rather than grep() to avoid regex-special-character
+  # pitfalls in user-supplied page / component ids.
+  candidates <- list()
+
+  if ("component" %in% scopes && !is.null(component_id) && nzchar(component_id)) {
+    prefix <- paste0(component_id, "_filter_")
+    keys   <- all_keys[startsWith(all_keys, prefix)]
+    if (length(keys) > 0L) {
+      candidates <- c(candidates, list(stats::setNames(
+        keys, substr(keys, nchar(prefix) + 1L, nchar(keys))
+      )))
+    }
+  }
+
+  if ("page" %in% scopes && !is.null(page_id) && nzchar(page_id)) {
+    prefix <- paste0(page_id, "_filter_")
+    keys   <- all_keys[startsWith(all_keys, prefix)]
+    if (length(keys) > 0L) {
+      candidates <- c(candidates, list(stats::setNames(
+        keys, substr(keys, nchar(prefix) + 1L, nchar(keys))
+      )))
+    }
+  }
+
+  if ("global" %in% scopes) {
+    prefix <- "global_filter_"
+    keys   <- all_keys[startsWith(all_keys, prefix)]
+    if (length(keys) > 0L) {
+      candidates <- c(candidates, list(stats::setNames(
+        keys, substr(keys, nchar(prefix) + 1L, nchar(keys))
+      )))
+    }
+  }
+
+  if (length(candidates) == 0L) return(character(0))
+
+  combined <- unlist(candidates)
+
+  # Drop any entries whose value isn't a callable reactive. Catches
+  # `global_filter_descriptors` (a list), `global_filter_rv`
+  # (reactiveValues), `global_filter_ids` (character vector) and
+  # similar non-filter siblings that happen to start with the prefix.
+  callable <- vapply(combined, function(key) {
+    is.function(session$userData[[key]])
+  }, logical(1))
+  combined <- combined[callable]
+
+  # Dedup by id (= name): first occurrence wins, and because we appended
+  # in most-local-first order, the most local scope keeps its slot.
+  combined[!duplicated(names(combined))]
+}
+
+
 #' Build the server function for a filter-aware data component
 #'
 #' @description
@@ -79,9 +175,13 @@ make_filter_key <- function(id, context) {
 #'   filter-state caption block. Pass \code{NULL} to skip caption wiring
 #'   (used by KPIs which don't render a caption).
 #' @param render_body Function with signature
-#'   \code{function(input, output, session, get_data)}. \code{get_data} is
-#'   either a reactive returning the filtered data frame, or \code{NULL} when
-#'   the descriptor has no \code{$data} (e.g. plot-only chart).
+#'   \code{function(input, output, session, get_data, set_page_ctx)}.
+#'   \code{get_data} is either a reactive returning the filtered data frame,
+#'   or \code{NULL} when the descriptor has no \code{$data} (e.g. plot-only
+#'   chart). \code{set_page_ctx} is a zero-arg helper the callback MUST
+#'   invoke at the top of every reactive (e.g. renderPlot / renderText)
+#'   so that \code{\link{get_switch_value}()} and
+#'   \code{\link{phs_get_data}()} resolve to this component's own page.
 #'
 #' @return A \code{function(input, output, session)} ready to attach to the
 #'   materialised result.
@@ -92,13 +192,27 @@ build_data_component_server <- function(x,
                                         panel_result,
                                         caption_id = NULL,
                                         render_body) {
+  # Capture component's page id -
+  # every reactive that runs for this component resolves the same
+  # page_id regardless of which other components have since initialised.
+  page_id <- context_comp$page_id
+
   function(input, output, session) {
-    # Page id surface: lets phs_custom() server functions on the same page
-    # call phs_get_data() / get_active_filters() without needing the
-    # internal key format.
-    if (!is.null(session)) {
-      session$userData[["phs_page_id"]] <- context_comp$page_id
+    # `set_page_ctx()` writes this component's page id into
+    # session$userData every time a reactive fires, so any user code
+    # (chart render_funcs calling `get_switch_value()`, custom server
+    # functions calling `phs_get_data()`) sees the right page even
+    # when components on other pages have initialised more recently.
+    # Since Shiny is single-threaded, the write is always correct at
+    # the moment user code runs.
+    set_page_ctx <- function() {
+      if (!is.null(session)) {
+        session$userData[["phs_page_id"]] <- page_id
+      }
     }
+    # Initial write so phs_custom() init-time code on this page sees
+    # the right value too.
+    set_page_ctx()
 
     # Inline control panel: run in a nested module scoped to this component
     # so its inputs are namespaced under {parent_ns}/{component_id}.
@@ -124,12 +238,24 @@ build_data_component_server <- function(x,
     # update even when its tab is hidden so a freshly-revealed tab shows
     # the current state immediately.
     if (!is.null(caption_id) && !is.null(x$filters)) {
+      # Component-scoped panel (when present) registers its descriptors
+      # under <component_id>_filter_descriptors in session$userData via
+      # materialise.phs_control_panel(scope = "component").
+      comp_descs <- if (!is.null(context_comp$component_id)) {
+        session$userData[[
+          paste0(context_comp$component_id, "_filter_descriptors")
+        ]]
+      } else {
+        NULL
+      }
       caption_r <- build_component_filter_caption(
-        session            = session,
-        page_id            = context_comp$page_id,
-        component_filters  = x$filters,
-        filter_descriptors = context_comp$filter_descriptors %||% list(),
-        data_r             = get_data
+        session                      = session,
+        page_id                      = context_comp$page_id,
+        component_filters            = x$filters,
+        filter_descriptors           = context_comp$filter_descriptors %||% list(),
+        data_r                       = get_data,
+        component_id                 = context_comp$component_id,
+        component_filter_descriptors = comp_descs
       )
       output[[caption_id]] <- shiny::renderUI({ caption_r() })
       if (inherits(output, "shinyoutput")) {
@@ -139,8 +265,10 @@ build_data_component_server <- function(x,
 
     # Type-specific rendering: caller decides which renderXxx to use and
     # which output ids to populate. Receives the get_data reactive (may be
-    # NULL for data-less components) so it can guard render bodies.
-    render_body(input, output, session, get_data)
+    # NULL for data-less components) and set_page_ctx() which the body
+    # must call at the top of every reactive output so switch / get_data
+    # lookups resolve to this component's own page.
+    render_body(input, output, session, get_data, set_page_ctx)
   }
 }
 
@@ -148,41 +276,198 @@ build_data_component_server <- function(x,
 # ==============================================================================
 # Filter descriptor predicates and spec construction
 # ==============================================================================
-# Pure functions over filter descriptors and raw input values. No reactive
-# context, no Shiny session - safe to call from any layer (materialisers,
-# tests, batch managers).
+# Pure helpers - no reactive context, no Shiny session. Safe to call
+# from materialisers, tests, and the batch manager.
+#
+# `filter_is_no_filter()` and `filter_value_equals_default()` answer
+# different questions and can disagree. Example: a select filter
+# declared with `selected = 2025` is *not* a no-filter (rows are
+# excluded) but the value still matches the descriptor's default, so
+# the per-filter Clear button stays hidden.
 
-# TRUE when the filter value represents "no filter" (all data passes through).
-filter_is_at_default <- function(filter, val) {
+# `TRUE` when the value would let every row through unchanged.
+# Range / date-range filters report no-filter as soon as the value
+# spans the full descriptor range, regardless of whether the user
+# clicked Reset or dragged the handles to the extremes.
+filter_is_no_filter <- function(filter, val) {
+  if (inherits(filter, "phs_filter_select_scoped")) {
+    # `val` is a list(level, value). The aggregate (`value == NULL`)
+    # means "no row restriction"; any specific area selection restricts.
+    if (is.null(val) || !is.list(val)) return(TRUE)
+    return(is.null(val$value) || length(val$value) == 0L)
+  }
   if (is.null(val) || length(val) == 0L) return(TRUE)
 
   if (inherits(filter, "phs_filter_select")) {
-    if (!is.null(filter$all_option)) return(PHS_FILTER_ALL_SENTINEL %in% val)
-    return(setequal(val, filter$selected))
+    # No-filter semantics for select filters: "every choice is selected"
+    # for multi-select (no rows excluded). Whether the descriptor has an
+    # all_option or not is irrelevant - the all_option is now a tree-branch 
+    # label paired with the same set of children; 
+    # branch-checked = all-children-checked, which evaluates the same way.
+    #
+    # Single-select cannot reach a no-filter state by design (the user
+    # must always pick exactly one value, and there is no "all" leaf),
+    # so returns FALSE for single-select. The Clear button still hides 
+    # correctly..
+    if (!isTRUE(filter$multiple)) return(FALSE)
+    # Use the flat-leaf set so the comparison works for flat, grouped, and
+    # tree-shaped choices uniformly. Without this the as.character() call
+    # on a nested list produces unmatchable rubbish and "all selected"
+    # never registers as no-filter for tree-shape descriptors.
+    return(setequal(as.character(val), .flat_choice_leaves(filter$choices)))
   }
   if (inherits(filter, "phs_filter_range")) {
     return(val[1] <= filter$min && val[2] >= filter$max)
   }
-  if (inherits(filter, "phs_filter_date_range")) {
+  if (inherits(filter, "phs_filter_range_date")) {
     return(as.Date(val[1]) <= filter$start && as.Date(val[2]) >= filter$end)
   }
   if (inherits(filter, "phs_filter_custom")) {
-    return(identical(val, filter$default_value) || identical(val, FALSE))
+    # No FALSE-as-default fallback: a phs_filter_custom whose default_value
+    # is genuinely something other than FALSE (e.g. "" for a text input,
+    # 0 for a numeric, c() for a multi-select) is at default only when
+    # input identical to default_value. Filter authors who want FALSE-as-
+    # default should declare it explicitly.
+    return(identical(val, filter$default_value))
   }
   FALSE
 }
 
 
-# Build a filter spec, or NULL when the value is at the default state.
-build_filter_spec <- function(filter, val) {
-  if (filter_is_at_default(filter, val)) return(NULL)
-
+# TRUE when the filter input value matches the descriptor's documented
+# default - i.e. the value the user would land on after pressing Clear /
+# Reset. Drives Clear-button visibility on a per-filter basis.
+#
+# The select-with-all-option case is the one that diverges from
+# filter_is_no_filter: a non-sentinel `selected = ...` is the descriptor
+# default for that filter, even though it does restrict the data. Range,
+# date_range and custom share the no_filter semantics because their
+# documented default IS the no-filter state by construction.
+filter_value_equals_default <- function(filter, val) {
+  if (inherits(filter, "phs_filter_select_scoped")) {
+    if (is.null(val) || !is.list(val)) return(FALSE)
+    same_level <- identical(as.character(val$level),
+                            as.character(filter$selected_level))
+    same_value <- identical(val$value, filter$selected_value)
+    return(same_level && same_value)
+  }
   if (inherits(filter, "phs_filter_select")) {
+    default <- filter$selected
+    if (is.null(default)) return(is.null(val) || length(val) == 0L)
+    return(setequal(as.character(val), as.character(default)))
+  }
+  if (inherits(filter, "phs_filter_range")) {
+    if (is.null(val) || length(val) != 2L) return(FALSE)
+    default <- filter$value
+    return(isTRUE(all.equal(val[1], default[1])) &&
+           isTRUE(all.equal(val[2], default[2])))
+  }
+  if (inherits(filter, "phs_filter_range_date")) {
+    if (is.null(val) || length(val) != 2L) return(FALSE)
+    default <- filter$value
+    return(identical(as.Date(val[1]), as.Date(default[1])) &&
+           identical(as.Date(val[2]), as.Date(default[2])))
+  }
+  if (inherits(filter, "phs_filter_custom")) {
+    return(identical(val, filter$default_value))
+  }
+  FALSE
+}
+
+
+# Walk a choice tree and return a value - depth map
+value_depths <- function(choices, depth = 1L, acc = list()) {
+  if (is.null(choices) || length(choices) == 0L) return(acc)
+  if (!is.list(choices)) {
+    for (v in as.character(choices)) acc[[v]] <- depth
+    return(acc)
+  }
+  nms <- names(choices)
+  for (i in seq_along(choices)) {
+    el <- choices[[i]]
+    is_named_branch <- !is.null(nms) && nzchar(nms[i])
+    if (inherits(el, "phs_tree_group")) {
+      acc <- value_depths(el$children, depth, acc)
+    } else if (is.list(el) || (is_named_branch && is.atomic(el) && length(el) > 1L)) {
+      # Branches: the branch label itself is selectable, so register
+      # it at the current depth and walk children at depth + 1.
+      if (is_named_branch) acc[[nms[i]]] <- depth
+      acc <- value_depths(el, depth + 1L, acc)
+    } else {
+      key <- if (is_named_branch) nms[i] else as.character(el)
+      acc[[key]] <- depth
+    }
+  }
+  acc
+}
+
+# Keep only the deepest level present in `val`. Used by build_filter_spec()
+# when multi_level is set. Unknown values (not in the choice tree) are
+# kept verbatim so the filter can still fail loudly downstream rather
+# than silently dropping them.
+prune_to_single_level <- function(choices, val) {
+  depths <- value_depths(choices)
+  vchars <- as.character(val)
+  levels <- vapply(vchars, function(v) {
+    d <- depths[[v]]
+    if (is.null(d)) NA_integer_ else as.integer(d)
+  }, integer(1))
+  if (all(is.na(levels))) return(val)
+  target <- max(levels, na.rm = TRUE)
+  keep <- is.na(levels) | levels == target
+  val[keep]
+}
+
+
+# Build a filter spec, or NULL when the filter is not restricting rows
+build_filter_spec <- function(filter, val) {
+  if (filter_is_no_filter(filter, val)) return(NULL)
+
+  if (inherits(filter, "phs_filter_select_scoped")) {
+    # val is a list(level, value). When value is NULL the user has picked
+    # the aggregate ("All ..."); filter_is_no_filter has already caught
+    # that case so we know value is non-NULL here.
+    #
+    # The `column` field of the spec varies by mode so apply_single_filter
+    # knows what to match the selection against:
+    #
+    #   records mode: `by_level = c(level_label -> column_in_data)` --
+    #                  filter `df[[col]] %in% value$value`.
+    #   lookup  mode: `list(level, value)` -- two-column long-format
+    #                  match `df[[level]] == val$level & df[[value]] %in% val$value`.
+    #
+    # Synthesised top_level entries never reach here (their value is
+    # always NULL so filter_is_no_filter short-circuits above).
+    column_spec <- if (identical(filter$mode, "lookup")) {
+      list(level = filter$level_column, value = filter$value_column)
+    } else {
+      list(by_level = filter$levels)
+    }
+    return(list(
+      id       = filter$id,
+      column   = column_spec,
+      operator = "scoped",
+      value    = list(level = val$level, value = val$value)
+    ))
+  }
+  if (inherits(filter, "phs_filter_select")) {
+    # multi_level normalisation - defensive only. The client-side
+    # handler in phs-select-input.js clears wrong-level checkboxes
+    # before the change event commits, but if a malformed payload
+    # ever reached here we'd otherwise emit a spec that mixes levels
+    # (the very thing multi_level is meant to prevent). Walk the
+    # descriptor's choice tree, classify each submitted value by
+    # depth, and keep only the values at the deepest level present.
+    if (isTRUE(filter$multi_level) && isTRUE(filter$multiple) &&
+        length(val) > 1L) {
+      val <- prune_to_single_level(filter$choices, val)
+      if (length(val) == 0L) return(NULL)
+    }
     list(id = filter$id, column = filter$column,
          operator = if (filter$multiple) "%in%" else "==", value = val)
   } else if (inherits(filter, "phs_filter_range")) {
     list(id = filter$id, column = filter$column, operator = "between", value = val)
-  } else if (inherits(filter, "phs_filter_date_range")) {
+  } else if (inherits(filter, "phs_filter_range_date")) {
     if (length(val) != 2L) return(NULL)
     list(id = filter$id, column = filter$column, operator = "date_between", value = val)
   } else if (inherits(filter, "phs_filter_custom")) {
@@ -196,21 +481,70 @@ build_filter_spec <- function(filter, val) {
 
 # Get the descriptor's default input value.
 get_default_input_value <- function(filter) {
+  if (inherits(filter, "phs_filter_select_scoped")) {
+    return(list(level = filter$selected_level, value = filter$selected_value))
+  }
   if (inherits(filter, "phs_filter_select"))     return(filter$selected)
   if (inherits(filter, "phs_filter_range"))      return(filter$value)
-  if (inherits(filter, "phs_filter_date_range")) return(filter$value)
+  if (inherits(filter, "phs_filter_range_date")) return(filter$value)
   if (inherits(filter, "phs_filter_custom"))     return(filter$default_value %||% FALSE)
   NULL
 }
 
 
+# S3 generic returning the input ids a filter watches.
+#
+# Single source of truth for the question "when this filter changes,
+# which Shiny inputs fire?".
+#
+# Method contract: return a character vector of bare input ids (no
+# namespace prefix - the caller scopes them via the moduleServer
+# namespace). Simple filters return a single id, compound filters
+# (range, scoped) return the ids of each sub-control.
+#
+# Adding a new filter class with compound inputs is now a single
+# method, not a new branch in every observer.
+filter_input_ids <- function(filter) UseMethod("filter_input_ids")
+
+#' @keywords internal
+filter_input_ids.default <- function(filter) filter$id
+
+#' @keywords internal
+filter_input_ids.phs_filter_range <- function(filter) {
+  c(paste0(filter$id, "_min"), paste0(filter$id, "_max"))
+}
+
+#' @keywords internal
+filter_input_ids.phs_filter_select_scoped <- function(filter) {
+  c(paste0(filter$id, "_level"), paste0(filter$id, "_value"))
+}
+
+
 # Read the current raw input value for a filter, accounting for type-shape:
 # - phs_filter_range stores as two inputs: <id>_min and <id>_max
+# - phs_filter_select_scoped stores as <id>_level + <id>_value
 # - all other filters store under their bare id
 # Returns NULL when the filter has no current value.
 read_filter_input <- function(input, filter) {
   fid <- filter$id
-  if (inherits(filter, "phs_filter_range")) {
+  if (inherits(filter, "phs_filter_select_scoped")) {
+    lvl_raw <- input[[paste0(fid, "_level")]]
+    lvl <- if (length(lvl_raw) == 0L) filter$selected_level
+           else as.character(lvl_raw[[1L]])
+    if (!nzchar(lvl)) lvl <- filter$selected_level
+    raw_value <- input[[paste0(fid, "_value")]]
+    sel_value <- if (length(raw_value) == 0L) {
+      NULL
+    } else if (length(raw_value) == 1L &&
+               (identical(as.character(raw_value[[1L]]), "") ||
+                identical(as.character(raw_value[[1L]]),
+                          as.character(filter$all_label)))) {
+      NULL  # aggregate (`all_label`) maps to the no-filter state
+    } else {
+      as.character(raw_value)
+    }
+    list(level = lvl, value = sel_value)
+  } else if (inherits(filter, "phs_filter_range")) {
     c(input[[paste0(fid, "_min")]], input[[paste0(fid, "_max")]])
   } else {
     input[[fid]]
@@ -224,6 +558,22 @@ reset_single_filter <- function(session, filter, val = NULL) {
   fid <- filter$id
   if (is.null(val)) val <- get_default_input_value(filter)
 
+  if (inherits(filter, "phs_filter_select_scoped")) {
+    # Reset both sub-controls. The level update triggers the value
+    # re-render via materialise's observer, which (with include_all =
+    # TRUE) leaves the aggregate selected automatically.
+    lvl       <- val$level %||% filter$selected_level
+    sel_value <- val$value
+    session$sendInputMessage(paste0(fid, "_level"),
+                             list(value = list(as.character(lvl))))
+    if (!is.null(sel_value)) {
+      session$sendInputMessage(paste0(fid, "_value"),
+                               list(value = list(as.character(sel_value))))
+    } else {
+      session$sendInputMessage(paste0(fid, "_value"), list(value = list()))
+    }
+    return(invisible(NULL))
+  }
   if (inherits(filter, "phs_filter_select")) {
     # All select filters render via the .phs-tree-select custom binding
     # (regardless of choices shape - flat / grouped / tree all unify on it).
@@ -233,20 +583,60 @@ reset_single_filter <- function(session, filter, val = NULL) {
   } else if (inherits(filter, "phs_filter_range")) {
     shiny::updateNumericInput(session, paste0(fid, "_min"), value = val[1])
     shiny::updateNumericInput(session, paste0(fid, "_max"), value = val[2])
-  } else if (inherits(filter, "phs_filter_date_range")) {
+  } else if (inherits(filter, "phs_filter_range_date")) {
     shiny::updateDateRangeInput(session, fid, start = val[1], end = val[2])
   } else if (inherits(filter, "phs_filter_custom")) {
-    dv <- val %||% filter$default_value %||% FALSE
-    if (is.logical(dv) && length(dv) == 1L) {
-      shiny::updateCheckboxInput(session, fid, value = dv)
-    } else if (is.numeric(dv)) {
-      shiny::updateNumericInput(session, fid, value = dv)
-    } else if (is.character(dv) && length(dv) == 1L) {
-      shiny::updateTextInput(session, fid, value = dv)
-    } else if (is.character(dv)) {
-      shiny::updateSelectInput(session, fid, selected = dv)
-    }
+    reset_phs_filter_custom(session, filter, val)
   }
+}
+
+
+# Reset a phs_filter_custom input to a value. Two paths:
+#
+#   1. Declare an explicit reset_func
+#   2. Fall back to a type-shape heuristic that handles the
+#      common cases:
+#         logical scalar   -> updateCheckboxInput
+#         numeric          -> updateNumericInput (first element)
+#         character scalar -> updateTextInput
+#         character vector -> updateSelectInput(selected = ...)
+#
+# When the heuristic cannot match (e.g. a Date / POSIXct / factor / list
+# default), the materialise.phs_filter_custom server emits a one-time
+# warning at startup pointing the consumer at reset_func; this function
+# silently returns without resetting in that case (matches historical
+# behaviour for unrecognised types).
+reset_phs_filter_custom <- function(session, filter, val) {
+  fid <- filter$id
+
+  if (is.function(filter$reset_func)) {
+    filter$reset_func(session, val)
+    return(invisible(NULL))
+  }
+
+  dv <- val %||% filter$default_value %||% FALSE
+  if (is.logical(dv) && length(dv) == 1L) {
+    shiny::updateCheckboxInput(session, fid, value = dv)
+  } else if (is.numeric(dv)) {
+    shiny::updateNumericInput(session, fid, value = dv)
+  } else if (is.character(dv) && length(dv) == 1L) {
+    shiny::updateTextInput(session, fid, value = dv)
+  } else if (is.character(dv)) {
+    shiny::updateSelectInput(session, fid, selected = dv)
+  }
+  # else: silent - the materialise-time warning has already fired.
+
+  invisible(NULL)
+}
+
+
+# Decide whether a phs_filter_custom's default_value can be auto-handled
+custom_filter_default_is_auto_handled <- function(default_value) {
+  if (is.null(default_value)) return(TRUE)        # falls back to FALSE
+  if (is.logical(default_value) && length(default_value) == 1L) return(TRUE)
+  if (is.numeric(default_value)) return(TRUE)
+  if (is.character(default_value)) return(TRUE)   # scalar OR vector
+  FALSE
 }
 
 
@@ -258,7 +648,7 @@ spec_to_input_value <- function(spec, filter) {
   switch(class(filter)[1],
     phs_filter_select     = spec$value,
     phs_filter_range      = spec$value,
-    phs_filter_date_range = spec$value,
+    phs_filter_range_date = spec$value,
     phs_filter_custom     = spec$value,
     get_default_input_value(filter)
   )
@@ -284,53 +674,26 @@ spec_to_input_value <- function(spec, filter) {
 #'
 #' @keywords internal
 apply_page_filters <- function(df, session, filters = NULL, page_id = NULL) {
-  if (is.null(df) || !is.data.frame(df)) {
-    return(df)
-  }
+  if (is.null(df) || !is.data.frame(df)) return(df)
+  if (nrow(df) == 0L)                    return(df)
 
-  if (nrow(df) == 0) {
-    return(df)  # Empty dataframe, nothing to filter
-  }
+  # Source-of-truth scope walk: global + page, deduplicated by id so a
+  # page-scoped filter shadows a like-named global filter rather than
+  # both being applied. When `filters` is NULL all visible ids participate;
+  # otherwise the intersection with the requested set is taken.
+  key_map <- find_filter_keys(session,
+                              scopes  = c("global", "page"),
+                              page_id = page_id)
+  if (length(key_map) == 0L) return(df)
 
-  all_keys <- names(session$userData)
-
-  # Collect keys in scope order: global first, then page
-  # This ensures global constraints are applied before page constraints
-  global_keys <- all_keys[startsWith(all_keys, "global_filter_")]
-
-  page_prefix <- if (!is.null(page_id)) {
-    paste0(page_id, "_filter_")
-  } else {
-    "filter_"  # Fallback for backward compatibility
-  }
-  page_keys <- all_keys[startsWith(all_keys, page_prefix)]
-
-  filter_keys <- c(global_keys, page_keys)
-
-  if (length(filter_keys) == 0) {
-    return(df)  # No filters active
-  }
-
-  # Filter to requested filter IDs only (check both global and page prefixes)
   if (!is.null(filters)) {
-    requested_keys <- c(
-      paste0("global_filter_", filters),
-      paste0(page_prefix, filters)
-    )
-    filter_keys <- intersect(filter_keys, requested_keys)
-
-    if (length(filter_keys) == 0) {
-      return(df)  # None of the requested filters are active
-    }
+    key_map <- key_map[names(key_map) %in% filters]
+    if (length(key_map) == 0L) return(df)
   }
 
-  # Apply each filter sequentially (additive AND logic)
-  for (key in filter_keys) {
+  # Apply each filter sequentially (additive AND logic).
+  for (key in key_map) {
     filter_reactive <- session$userData[[key]]
-
-    if (!is.function(filter_reactive)) {
-      next  # Skip non-reactive entries
-    }
 
     filter_spec <- tryCatch(
       filter_reactive(),
@@ -343,11 +706,8 @@ apply_page_filters <- function(df, session, filters = NULL, page_id = NULL) {
       }
     )
 
-    if (is.null(filter_spec)) {
-      next  # Filter disabled (NULL = "All" selected) or errored
-    }
+    if (is.null(filter_spec)) next
 
-    # Apply this filter, skipping gracefully if column is absent
     df <- tryCatch(
       apply_single_filter(df, filter_spec),
       error = function(e) {
@@ -390,8 +750,9 @@ apply_single_filter <- function(df, filter_spec) {
   operator <- filter_spec$operator
   value <- filter_spec$value
 
-  # Custom filters manage their own column logic (column may be NULL)
-  if (operator != "custom") {
+  # Custom and scoped filters manage their own column logic (custom may
+  # have no column at all; scoped uses a list of two columns).
+  if (!operator %in% c("custom", "scoped")) {
     if (is.null(column) || !column %in% names(df)) {
       stop(
         sprintf(
@@ -404,8 +765,9 @@ apply_single_filter <- function(df, filter_spec) {
     }
   }
 
-  # Apply filter based on operator
-  # All operators exclude rows where the filter column is NA
+  # Dispatch on operator. Equality (`==`) drops NA rows so app producers
+  # don't have to handle them per-component; membership (`%in%`) lets
+  # NA flow through because `NA %in% x` is `FALSE`.
   switch(
     operator,
 
@@ -451,6 +813,47 @@ apply_single_filter <- function(df, filter_spec) {
         stop("Custom filter must provide filter_func", call. = FALSE)
       }
       filter_spec$filter_func(df, value)
+    },
+
+    # Scoped (level + value). Two filter application strategies depending
+    # on the column-spec shape:
+    #
+    #   * `column$by_level` (record mode): pick the column for the
+    #     selected level and match values against it directly.
+    #   * `column$level` + `column$value` (lookup mode): two-column
+    #     long-format match.
+    #
+    # In both shapes a value of NULL is "no row restriction".
+    "scoped" = {
+      if (!is.null(column$by_level)) {
+        # records mode
+        apply_col <- column$by_level[[value$level]]
+        if (is.null(apply_col) || !apply_col %in% names(df)) {
+          stop(sprintf(
+            paste0("phs_filter_select_scoped: data must contain column ",
+                   "`%s` to apply this filter at level `%s`"),
+            apply_col %||% "(NULL)", value$level
+          ), call. = FALSE)
+        }
+        mask <- !is.na(df[[apply_col]]) & df[[apply_col]] %in% value$value
+      } else {
+        # lookup mode
+        lvl_col <- column$level
+        val_col <- column$value
+        if (is.null(lvl_col) || is.null(val_col) ||
+            !lvl_col %in% names(df) || !val_col %in% names(df)) {
+          stop(sprintf(
+            paste0("phs_filter_select_scoped: data must contain both `%s` ",
+                   "and `%s` columns to apply this filter"),
+            lvl_col %||% "(NULL)", val_col %||% "(NULL)"
+          ), call. = FALSE)
+        }
+        mask <- !is.na(df[[lvl_col]]) & df[[lvl_col]] == value$level
+        if (!is.null(value$value)) {
+          mask <- mask & !is.na(df[[val_col]]) & df[[val_col]] %in% value$value
+        }
+      }
+      df[mask, , drop = FALSE]
     },
 
     # Unknown operator
@@ -575,15 +978,13 @@ apply_component_filters <- function(df, session, component_id) {
   if (is.null(df) || !is.data.frame(df)) return(df)
   if (nrow(df) == 0L)                    return(df)
 
-  prefix    <- paste0(component_id, "_filter_")
-  all_keys  <- names(session$userData)
-  comp_keys <- all_keys[startsWith(all_keys, prefix)]
+  key_map <- find_filter_keys(session,
+                              scopes       = "component",
+                              component_id = component_id)
+  if (length(key_map) == 0L) return(df)
 
-  if (length(comp_keys) == 0L) return(df)
-
-  for (key in comp_keys) {
+  for (key in key_map) {
     filter_reactive <- session$userData[[key]]
-    if (!is.function(filter_reactive)) next
 
     filter_spec <- tryCatch(
       filter_reactive(),
@@ -741,18 +1142,32 @@ phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
 #'
 #' @param id Character. The switch ID (as passed to
 #'   \code{\link{phs_switch}(id = ...)}).
+#' @param default Value to return when the switch is not yet registered or
+#'   carries no value. Strongly recommended for chart / KPI render
+#'   functions: switch reactives can fire before the panel server has
+#'   finished registering them on the first paint, and downstream code
+#'   that assumes a scalar (e.g. \code{if (metric == "Rate")}) will fail
+#'   with \code{argument is of length zero} on \code{NULL}. Supplying a
+#'   \code{default} eliminates the race.
+#' @param page_id Character or \code{NULL}. Explicit page id to look up.
+#'   When \code{NULL} (the default) the function resolves to the page id
+#'   the framework set for the current render context, falling back to
+#'   the \code{"global_"} prefix. Pass this explicitly only when
+#'   reaching across pages.
 #' @param session Shiny session object. Defaults to the current reactive
 #'   domain, so it can usually be omitted inside reactive expressions.
 #'
-#' @return The currently selected switch value (character), or \code{NULL}
-#'   if the switch has not yet been registered or the value is not available.
+#' @return The currently selected switch value, or \code{default} if the
+#'   switch has not yet been registered or the value is not available.
 #'
 #' @examples
 #' \dontrun{
 #' # Inside a chart render function - read a "metric" switch
 #' phs_chart(
 #'   render_func = function(data) {
-#'     metric <- get_switch_value("metric") %||% "counts"
+#'     # `default` removes the need for a trailing %||% and makes the
+#'     # contract explicit at the call site.
+#'     metric <- get_switch_value("metric", default = "counts")
 #'     col    <- if (metric == "counts") "Admissions" else "Rate"
 #'     barplot(data[[col]])
 #'   },
@@ -763,107 +1178,68 @@ phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
 #' @seealso \code{\link{phs_switch}()}, \code{\link{phs_control_panel}()}
 #'
 #' @export
-get_switch_value <- function(id, session = shiny::getDefaultReactiveDomain()) {
+get_switch_value <- function(id,
+                             default = NULL,
+                             page_id = NULL,
+                             session = shiny::getDefaultReactiveDomain()) {
   if (is.null(session)) {
-    warning("get_switch_value() called outside a reactive context", call. = FALSE)
-    return(NULL)
+    warning("get_switch_value() called outside a reactive context",
+            call. = FALSE)
+    return(default)
   }
-  page_id    <- session$userData[["phs_page_id"]] %||% "global"
+  if (is.null(page_id)) {
+    page_id <- session$userData[["phs_page_id"]] %||% "global"
+  }
   page_key   <- paste0(page_id, "_switch_", id)
   global_key <- paste0("global_switch_", id)
 
   rfn <- session$userData[[page_key]] %||% session$userData[[global_key]]
-  if (is.function(rfn)) rfn() else NULL
+  val <- if (is.function(rfn)) rfn() else NULL
+  if (is.null(val) || length(val) == 0L) default else val
 }
 
 
-#' Build Active Filter Description
+#' Require Non-Empty Data Inside a Reactive
 #'
 #' @description
-#' Generates a human-readable description of all active filters for display
-#' on the page. Covers both global-scope and page-scope filters.
+#' Guards a render block against \code{NULL} / zero-row data. Renders a
+#' user-facing message (via \code{\link[shiny]{validate}} /
+#' \code{\link[shiny]{need}}) and stops further evaluation when the
+#' guard fires. Centralises the empty-data model so chart / KPI / custom
+#' render functions don't need their own guards.
 #'
-#' @param session Shiny session object.
-#' @param page_id Character. The page ID.
-#' @param filter_descriptors List of filter descriptor objects (page-level).
+#' @param data A data frame, or \code{NULL}. Typically the result of
+#'   calling a filtered-data reactive: \code{phs_require_data(get_data())}.
+#' @param message Character. Message shown to the user when \code{data}
+#'   is \code{NULL} or has zero rows. Defaults to a generic filter-aware
+#'   message.
 #'
-#' @return A reactive that returns an HTML tag describing the active filters,
-#'   or \code{NULL} if no filters are active.
+#' @return Invisibly \code{TRUE} when data is non-empty. Otherwise the
+#'   call short-circuits the surrounding reactive via
+#'   \code{shiny::req(FALSE, cancelOutput = TRUE)} after registering the
+#'   user-facing message, so no further code in the block runs.
 #'
-#' @keywords internal
-build_filter_description_reactive <- function(session, page_id,
-                                               filter_descriptors) {
-  shiny::reactive({
-    page_prefix <- paste0(page_id, "_filter_")
-
-    # Build id->label from page AND global descriptors so that global filter
-    # values show their human-readable label rather than the raw filter ID.
-    global_descs <- session$userData$global_filter_descriptors %||% list()
-    all_descs    <- c(global_descs, filter_descriptors)
-    desc_map     <- if (length(all_descs) > 0) {
-      stats::setNames(
-        vapply(all_descs, `[[`, character(1), "label"),
-        vapply(all_descs, `[[`, character(1), "id")
-      )
-    } else {
-      character(0)
-    }
-
-    all_keys    <- names(session$userData)
-    global_keys <- grep("^global_filter_", all_keys, value = TRUE)
-    page_keys   <- grep(paste0("^", page_prefix), all_keys, value = TRUE)
-
-    parts <- character(0)
-
-    for (key in c(global_keys, page_keys)) {
-      filter_reactive <- session$userData[[key]]
-      if (!is.function(filter_reactive)) next
-
-      spec <- tryCatch(filter_reactive(), error = function(e) NULL)
-      if (is.null(spec)) next  # "All" / inactive
-
-      filter_id <- spec$id
-      label     <- desc_map[[filter_id]] %||% filter_id
-      val       <- spec$value
-
-      # Sort list values for deterministic display; range/date values keep order.
-      sorted_val <- if (length(val) == 2 &&
-                        (inherits(val, "Date") || is.numeric(val))) {
-        val  # range - preserve min/max order
-      } else {
-        sort(as.character(val))
-      }
-      val_text <- if (length(sorted_val) > 3) {
-        paste0(
-          paste(sorted_val[1:3], collapse = ", "),
-          sprintf(" (+%d more)", length(sorted_val) - 3)
-        )
-      } else if (length(sorted_val) > 1) {
-        paste(sorted_val, collapse = ", ")
-      } else {
-        as.character(sorted_val)
-      }
-
-      parts <- c(parts, paste0(label, ": ", val_text))
-    }
-
-    if (length(parts) == 0) return(NULL)
-
-    htmltools::tags$div(
-      class = "phs-filter-description",
-      role = "status",
-      `aria-live` = "polite",
-      htmltools::tags$span(
-        class = "phs-filter-description-label",
-        bsicons::bs_icon("funnel-fill"),
-        " Filtered by: "
-      ),
-      htmltools::tags$span(
-        class = "phs-filter-description-values",
-        paste(parts, collapse = " | ")
-      )
-    )
-  })
+#' @examples
+#' \dontrun{
+#' phs_chart(
+#'   data = my_data,
+#'   render_func = function(data) {
+#'     phs_require_data(data)  # exit cleanly if filtered to zero rows
+#'     ggplot2::ggplot(data, ggplot2::aes(x, y)) + ggplot2::geom_line()
+#'   }
+#' )
+#' }
+#'
+#' @seealso \code{\link{phs_chart}()}, \code{\link[shiny]{validate}}
+#'
+#' @export
+phs_require_data <- function(data,
+                             message = "No data matches the current filters.") {
+  shiny::validate(shiny::need(
+    !is.null(data) && is.data.frame(data) && nrow(data) > 0L,
+    message
+  ))
+  invisible(TRUE)
 }
 
 
@@ -874,9 +1250,16 @@ build_filter_description_reactive <- function(session, page_id,
 #' specific data component (table, chart, or KPI). Displayed below the
 #' component title to inform users how the data is being filtered.
 #'
-#' Covers both global and page-scoped active filters. If a filter targets a
-#' column absent from this component's data, a "not applied" disclosure is
-#' included (governance requirement - active filters must always be disclosed).
+#' Covers global, page-scoped AND component-scoped active filters. If a
+#' filter targets a column absent from this component's data, a "not
+#' applied" disclosure is included (governance requirement - active
+#' filters must always be disclosed).
+#'
+#' Filter ids are deduplicated across scopes via
+#' \code{\link{find_filter_keys}()}: when the same id appears in more
+#' than one scope (e.g. a page filter shadows a global filter of the
+#' same name), the more-local scope wins. This eliminates the
+#' historical "Year: ... | Year: ..." duplication bug.
 #'
 #' @param session Shiny session object.
 #' @param page_id Character. The page ID.
@@ -886,6 +1269,12 @@ build_filter_description_reactive <- function(session, page_id,
 #' @param data_r Optional reactive or function returning the current data frame.
 #'   When provided, column-missing "not applied" disclosures are generated.
 #'   Default: \code{NULL} (no column-missing checks).
+#' @param component_id Character or \code{NULL}. When set, component-scoped
+#'   filters under \code{<component_id>_filter_*} keys are included in the
+#'   caption alongside global / page filters. Default: \code{NULL}.
+#' @param component_filter_descriptors List or \code{NULL}. Descriptor
+#'   objects for the component-scoped panel, used to look up labels for
+#'   component-scoped filter ids. Default: \code{NULL}.
 #'
 #' @return A reactive that returns an HTML tag, or \code{NULL} if no
 #'   caption is needed.
@@ -894,36 +1283,41 @@ build_filter_description_reactive <- function(session, page_id,
 build_component_filter_caption <- function(session, page_id,
                                             component_filters,
                                             filter_descriptors,
-                                            data_r = NULL) {
+                                            data_r = NULL,
+                                            component_id = NULL,
+                                            component_filter_descriptors = NULL) {
   shiny::reactive({
     if (is.null(component_filters)) return(NULL)
 
-    # Collect all in-scope userData keys (global first, then page)
-    all_keys    <- names(session$userData)
-    global_keys <- grep("^global_filter_", all_keys, value = TRUE)
-    page_prefix <- paste0(page_id, "_filter_")
-    page_keys   <- grep(paste0("^", page_prefix), all_keys, value = TRUE)
-
-    key_map <- stats::setNames(
-      c(global_keys, page_keys),
-      c(sub("^global_filter_", "", global_keys),
-        sub(paste0("^", page_prefix), "", page_keys))
-    )
+    # Collect in-scope userData keys via the helper. Deduplication
+    # by id is done by find_filter_keys() (component > page > global
+    # precedence) so the caption can never iterate the same filter
+    # twice.
+    key_map <- find_filter_keys(session,
+                                scopes       = c("global", "page", "component"),
+                                page_id      = page_id,
+                                component_id = component_id)
 
     # Descriptor lookup:
-    #   - Global descriptors: read from session$userData (set once by the global
-    #     filter panel; the key is unique so there is no cross-page conflict).
-    #   - Page descriptors: use the context-provided parameter directly.
-    #     session$userData$page_filter_descriptors is intentionally NOT used here
-    #     because session$userData is shared across all module sessions - every
-    #     page's filter panel server overwrites that key at startup, so the value
-    #     read at reactive evaluation time may belong to a different page.
-    global_descs <- session$userData$global_filter_descriptors %||% list()
-    all_descs    <- c(global_descs, filter_descriptors)
-    desc_map     <- stats::setNames(
-      all_descs,
-      vapply(all_descs, `[[`, character(1), "id")
-    )
+    #   - Global descriptors:    read from session$userData$global_filter_descriptors,
+    #                            set once by build_app_core. Visible to every page.
+    #   - Page descriptors:      passed in via filter_descriptors. session$userData
+    #                            is intentionally NOT used as a lookup source here
+    #                            because it's shared across all page module sessions -
+    #                            another page's panel server may have overwritten it
+    #                            before this reactive runs.
+    #   - Component descriptors: passed in via component_filter_descriptors so the
+    #                            caption can label component-scoped filters with their
+    #                            human-readable label rather than the bare id.
+    global_descs    <- session$userData$global_filter_descriptors %||% list()
+    component_descs <- component_filter_descriptors %||% list()
+    all_descs       <- c(global_descs, filter_descriptors, component_descs)
+    desc_map        <- if (length(all_descs) > 0L) {
+      stats::setNames(all_descs,
+                      vapply(all_descs, `[[`, character(1), "id"))
+    } else {
+      list()
+    }
 
     all_filter_ids <- names(key_map)
     if (!identical(component_filters, "all")) {
@@ -951,6 +1345,49 @@ build_component_filter_caption <- function(session, page_id,
       desc  <- desc_map[[filter_id]]
       label <- if (!is.null(desc)) desc$label else filter_id
 
+      # Scoped filters carry a two-column shape (level + value) and a
+      # list value; they need their own column-presence check and their
+      # own caption-text formatter -- the generic %in% / as.character
+      # paths produce length-2 logicals and unreadable coercion output.
+      if (identical(spec$operator, "scoped")) {
+        # The column-spec shape varies by mode:
+        #   record mode  -> spec$column$by_level is a named vector of
+        #                    columns - only the one for spec$value$level
+        #                    is touched in the apply step.
+        #   lookup  mode -> spec$column$level / spec$column$value - both
+        #                    are required to apply.
+        # The caption's "column absent" disclosure mirrors that.
+        if (!is.null(data_cols)) {
+          required_cols <- if (!is.null(spec$column$by_level)) {
+            spec$column$by_level[[spec$value$level]]
+          } else {
+            c(spec$column$level, spec$column$value)
+          }
+          missing_cols <- setdiff(required_cols, data_cols)
+          if (length(missing_cols) > 0L) {
+            skipped_parts <- c(skipped_parts,
+              sprintf('%s not applied \u2014 column "%s" absent from this dataset',
+                      label, missing_cols[[1L]]))
+            next
+          }
+        }
+        # In records mode the level label is the level entry (the names
+        # of the descriptor's `levels` map), in lookup mode it's the
+        # value found in the level_column. Either way `spec$value$level`
+        # is already the user-facing string.
+        lvl_label <- spec$value$level
+        value_text <- if (is.null(spec$value$value) ||
+                          length(spec$value$value) == 0L) {
+          if (!is.null(desc) && nzchar(desc$all_label %||% "")) desc$all_label
+          else "All"
+        } else {
+          paste(sort(as.character(spec$value$value)), collapse = ", ")
+        }
+        active_parts <- c(active_parts,
+                          sprintf("%s: %s (%s)", label, value_text, lvl_label))
+        next
+      }
+
       if (!is.null(data_cols) &&
           !is.null(spec$column) &&
           spec$operator != "custom" &&
@@ -962,8 +1399,8 @@ build_component_filter_caption <- function(session, page_id,
       }
 
       val <- spec$value
-      # Exhaustive - no truncation; range/date values joined with en-dash;
-      # list values sorted alphabetically for deterministic display order.
+      # Exhaustive - no truncation. Range / date values are joined with an
+      # en-dash, list values sorted alphabetically for deterministic display.
       val_text <- if (length(val) == 2 &&
                       (inherits(val, "Date") || (is.numeric(val) &&
                        !identical(spec$operator, "%in%")))) {
@@ -984,7 +1421,7 @@ build_component_filter_caption <- function(session, page_id,
         htmltools::tags$span(
           class = "phs-filter-caption-active",
           bsicons::bs_icon("funnel"),
-          paste0(" Filters applied: ", caption_text)
+          paste0(" Filtered by: ", caption_text)
         )
       ))
     }

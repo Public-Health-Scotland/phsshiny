@@ -5,7 +5,7 @@
 #' tags. Each method returns a \code{list(ui, server)} pair, matching the
 #' contract of every other \code{materialise()} method in phsshiny.
 #'
-#' Core inputs do not produce server-side observers themselves — they are
+#' Core inputs do not produce server-side observers themselves - they are
 #' passive controls with no validation, conditional visibility, or
 #' cross-field logic. The \code{server} slot is therefore \code{NULL} for
 #' every core input. Consumers (forms, filters) attach their own observers
@@ -145,7 +145,7 @@ materialise.phs_input_checkbox_group <- function(x, ns = shiny::NS(NULL),
   resolved <- resolve_choices(x$choices)
   choices_named <- stats::setNames(resolved$values, resolved$labels)
 
-  # Default to "all selected" if caller didn't specify — matches the
+  # Default to "all selected" if caller didn't specify - matches the
   # filter-system default-state semantics.
   selected <- x$selected
   if (is.null(selected)) selected <- resolved$values
@@ -199,6 +199,65 @@ materialise.phs_input_select <- function(x, ns = shiny::NS(NULL),
 }
 
 
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_input_select_scoped <- function(x, ns = shiny::NS(NULL),
+                                                 context = list(), ...) {
+  # The scoped compound is its own renderer: a <fieldset> with a level
+  # dropdown, arrow, and value dropdown.
+  label_id <- ns(paste0(x$id, "_legend"))
+  inner    <- build_scoped_select_inner(x, ns, label_id)
+
+  level_id   <- paste0(x$id, "_level")
+  value_id   <- paste0(x$id, "_value")
+  value_slot <- paste0(x$id, "_value_slot")
+  live_id    <- paste0(x$id, "_live")
+
+  server <- function(input, output, session) {
+    # Mirrors materialise.phs_filter_select_scoped's level-change observer
+    shiny::observeEvent(input[[level_id]], {
+      new_level_raw <- input[[level_id]]
+      new_level <- if (length(new_level_raw) == 0L) "" else as.character(new_level_raw[[1L]])
+      if (!nzchar(new_level)) return()
+      new_values <- .scoped_values_at(x, new_level)
+      value_set  <- .scoped_value_choice_set(x, new_level)
+
+      value_desc <- list(
+        id          = value_id,
+        label       = NULL,
+        choices     = value_set$choices,
+        selected    = value_set$selected,
+        multiple    = x$multiple,
+        all_option  = if (isTRUE(x$multiple)) x$all_label else NULL,
+        search      = x$search,
+        placeholder = NULL
+      )
+
+      shiny::removeUI(
+        selector  = paste0("#", ns(value_slot), " > .phs-tree-select"),
+        immediate = TRUE
+      )
+      shiny::insertUI(
+        selector  = paste0("#", ns(value_slot)),
+        where     = "beforeEnd",
+        ui        = build_tree_select_inner(value_desc, ns, label_id),
+        immediate = TRUE
+      )
+
+      session$sendCustomMessage("phs_scoped_select_live", list(
+        live_id = ns(live_id),
+        message = sprintf("Showing %d %s value%s",
+                          length(new_values), new_level,
+                          if (length(new_values) == 1L) "" else "s")
+      ))
+    }, ignoreInit = TRUE)
+  }
+
+  list(ui = inner, server = server)
+}
+
+
 # Tree-select custom component -------------------------------------------------
 # Renders the `.phs-tree-select` control: a trigger button + dropdown panel
 # containing a role="tree" of nested checkboxes. Client-side binding in
@@ -207,8 +266,8 @@ materialise.phs_input_select <- function(x, ns = shiny::NS(NULL),
 materialise_select_tree <- function(x, ns) {
   label_id <- paste0(ns(x$id), "-label")
 
-  # When max_select is set on a multi-select and the analyst supplied no help
-  # text, surface progress as "N / M selected".
+  # When max_select is set on a multi-select and the app producer supplied no 
+  # help text, surface progress as "N / M selected".
   if (isTRUE(x$multiple) && !is.null(x$max_select) &&
       (is.null(x$help_text) || !nzchar(x$help_text))) {
     x$help_text <- sprintf("0 / %d selected", x$max_select)
@@ -321,7 +380,7 @@ materialise.phs_input_date <- function(x, ns = shiny::NS(NULL),
 #' @rdname materialise
 #' @keywords internal
 #' @export
-materialise.phs_input_date_range <- function(x, ns = shiny::NS(NULL),
+materialise.phs_input_range_date <- function(x, ns = shiny::NS(NULL),
                                              context = list(), ...) {
   inner <- shiny::dateRangeInput(
     inputId = ns(x$id),

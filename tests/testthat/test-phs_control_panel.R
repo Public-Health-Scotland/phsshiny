@@ -242,22 +242,79 @@ test_that("materialise.phs_page does not warn when suppressed page has no filter
 
 
 # ==============================================================================
-# phs_page heading parameter
+# phs_page subtitle parameter
 # ==============================================================================
 
-test_that("phs_page heading=NULL defaults to title", {
+test_that("phs_page subtitle defaults to NULL", {
   page <- phs_page("My Page", phs_text("Content"))
-  expect_null(page$heading)  # NULL = use title in materialise
+  expect_null(page$subtitle)
 })
 
-test_that("phs_page accepts custom heading string", {
-  page <- phs_page("My Page", phs_text("Content"), heading = "Custom Heading")
-  expect_equal(page$heading, "Custom Heading")
+test_that("phs_page accepts a subtitle string", {
+  page <- phs_page("My Page", phs_text("Content"),
+                   subtitle = "Quarterly admissions view")
+  expect_equal(page$subtitle, "Quarterly admissions view")
 })
 
-test_that("phs_page accepts heading=FALSE to suppress H1", {
-  page <- phs_page("My Page", phs_text("Content"), heading = FALSE)
-  expect_false(page$heading)
+test_that("phs_page rejects non-character subtitle", {
+  expect_error(
+    phs_page("My Page", phs_text("Content"), subtitle = 42),
+    "subtitle"
+  )
+})
+
+# ==============================================================================
+# Home page + system pages opt out of the control panel by default
+# ==============================================================================
+
+test_that("phs_home_page() defaults to controls = FALSE", {
+  page <- phs_home_page(phs_text("Welcome"))
+  expect_false(page$controls)
+})
+
+test_that("phs_home_page() accepts an explicit control panel override", {
+  panel <- phs_control_panel(
+    phs_filter_select("a", "x", "A", choices = c("one", "two"))
+  )
+  page <- phs_home_page(phs_text("Welcome"), controls = panel)
+  expect_s3_class(page$controls, "phs_control_panel")
+})
+
+test_that("phs_home_page() accepts NULL to opt into implicit-panel default", {
+  page <- phs_home_page(phs_text("Welcome"), controls = NULL)
+  expect_null(page$controls)
+})
+
+test_that("system pages always render with no control panel even with global_controls set", {
+  # Build an app with global_controls and a compliance / about page; the
+  # build pipeline must force `controls = FALSE` on system pages so they
+  # never inherit the implicit panel.
+  app <- phs_publication(
+    title = "Test",
+    home_page = phs_home_page(phs_text("Welcome")),
+    pages = list(phs_page("Data", phs_text("Hello"))),
+    global_controls = list(
+      phs_filter_select("board", "board", "Health board",
+                        choices = c("Lothian", "GGC"))
+    ),
+    metadata = list(
+      description = "Test description.",
+      contact = list(email = "x@phs.scot")
+    )
+  )
+  # Confirm none of the compliance / about <main> regions contain a .phs-control-panel.
+  ui_html <- as.character(htmltools::renderTags(app$ui)$html)
+  # Compliance pages live inside their own <main id="main-content-{id}">.
+  for (page_id in c("about", "accessibility", "privacy", "cookies",
+                    "terms", "contact")) {
+    pattern <- paste0(
+      'id="main-content-', page_id, '"[^>]*>.*?phs-control-panel'
+    )
+    expect_false(
+      grepl(pattern, ui_html, perl = TRUE),
+      info = paste("system page", page_id, "must not render a control panel")
+    )
+  }
 })
 
 

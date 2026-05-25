@@ -52,8 +52,8 @@
     padding: map-get($phs-spacing-scale, 1) map-get($phs-spacing-scale, 3); // 4px 12px
     background-color: var(--phs-color-primary);
     color: white;
-    border-radius: 4px;
-    font-size: 0.875rem;
+    border-radius: var(--border-radius-lg);
+    font-size: 1rem;
     font-weight: 500;
     text-decoration: none;
     transition: background-color 0.2s ease;

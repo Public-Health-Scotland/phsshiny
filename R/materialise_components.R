@@ -4,7 +4,7 @@
 # share this file because they both produce leaf UI (no descendant
 # materialisation):
 #
-#   Data components - rendered by analysts inside phs_section() bodies.
+#   Data components - rendered by app producers inside phs_section() bodies.
 #     They share filter-aware server scaffolding via
 #     build_data_component_server() in utils_filters.R.
 #
@@ -19,7 +19,7 @@
 #
 #       materialise.phs_filter_select       checklist (.phs-tree-select)
 #       materialise.phs_filter_range        connected min/max numeric inputs
-#       materialise.phs_filter_date_range   start/end date inputs
+#       materialise.phs_filter_range_date   start/end date inputs
 #       materialise.phs_filter_custom       arbitrary filter logic + UI
 #       materialise.phs_switch              segmented toggle (display mode)
 
@@ -67,8 +67,17 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
   # Build trend indicator if present
   trend_ui <- NULL
   if (!is.null(x$trend)) {
-    direction <- x$trend_direction %||%
+    # Defensive: constructors validate trend_direction to a single
+    # value or NULL, but coerce anything that isn't a scalar string
+    # back through detect_trend_direction() so a corrupt descriptor
+    # never reaches `switch()` with character(0).
+    direction <- if (is.character(x$trend_direction) &&
+                     length(x$trend_direction) == 1L &&
+                     !is.na(x$trend_direction)) {
+      x$trend_direction
+    } else {
       detect_trend_direction(x$trend)
+    }
 
     trend_class <- switch(
       direction,
@@ -114,10 +123,13 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
       `aria-label` = paste("KPI:", x$title),
       htmltools::tags$div(class = "phs-kpi-label", x$title),
       htmltools::tags$div(
-        class = "phs-kpi-value",
-        shiny::textOutput(namespaced_id, inline = TRUE)
+        class = "phs-kpi-row",
+        htmltools::tags$div(
+          class = "phs-kpi-value",
+          shiny::textOutput(namespaced_id, inline = TRUE)
+        ),
+        trend_ui
       ),
-      trend_ui,
       subtitle_ui
     )
 
@@ -140,8 +152,9 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
       context_comp = context_comp,
       panel_result = panel_result,
       caption_id   = NULL,  # KPIs don't render a filter caption
-      render_body  = function(input, output, session, get_data) {
+      render_body  = function(input, output, session, get_data, set_page_ctx) {
         output[[kpi_id]] <- shiny::renderText({
+          set_page_ctx()  # resolves get_switch_value() to this KPI's page
           df <- get_data()
           if (!x$column %in% names(df)) {
             return("\u2014")  # em dash for missing column
@@ -178,8 +191,11 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
       role = "group",
       `aria-label` = paste("KPI:", x$title),
       htmltools::tags$div(class = "phs-kpi-label", x$title),
-      htmltools::tags$div(class = "phs-kpi-value", x$value),
-      trend_ui,
+      htmltools::tags$div(
+        class = "phs-kpi-row",
+        htmltools::tags$div(class = "phs-kpi-value", x$value),
+        trend_ui
+      ),
       subtitle_ui
     )
 
@@ -226,113 +242,111 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
     NULL
   }
 
-  # Build metadata footer
-  metadata_footer <- build_metadata_footer(x$metadata)
+  # Table card structure (top to bottom):
+  #   1. HEADER          - caption + subtitle on the left, optional CSV
+  #                        download button right-aligned. Mirrors the
+  #                        chart card's "title-left, action-right" header.
+  #   2. FILTER PANEL    - rendered as its own card_header slot when the
+  #                        table has component-scoped controls.
+  #   3. FILTER CAPTION  - "Filtered by: ..." reactive caption row;
+  #                        empty (zero height) when no filters active.
+  #   4. BODY            - the DT output.
+  #   5. FOOTER          - source/metadata caption left, "About this
+  #                        data" link right (when the app has an about-
+  #                        data page). Omitted entirely when neither
+  #                        is available.
+ 
+  has_table_title <- !is.null(x$caption) || !is.null(x$subtitle)
+  has_filters     <- !is.null(panel_result)
+  has_download    <- isTRUE(x$download)
+  title_el     <- if (!is.null(x$caption))
+    htmltools::tags$div(class = "phs-table-title", x$caption)
+  subtitle_el  <- if (!is.null(x$subtitle))
+    htmltools::tags$div(class = "phs-table-subtitle", x$subtitle)
+  text_block <- htmltools::tags$div(
+    class = "phs-table-header__text",
+    title_el,
+    subtitle_el
+  )
 
-  # Build card footer with download button, data link, and metadata
-  card_footer <- NULL
-  if (isTRUE(x$download) || !is.null(metadata_footer) ||
-      (!is.null(x$metadata) && isTRUE(context$has_about_data_page))) {
-    footer_content <- list()
-
-    # Left side: metadata
-    if (!is.null(metadata_footer)) {
-      footer_content$metadata <- metadata_footer
-    }
-
-    # Right side: download button + "About this data" link
-    right_side_items <- htmltools::tagList()
-
-    # Add "About this data" link if metadata present and page exists
-    if (!is.null(x$metadata) && length(x$metadata) > 0) {
-      if (isTRUE(context$has_about_data_page)) {
-        right_side_items <- htmltools::tagAppendChild(
-          right_side_items,
-          phs_internal_link("About this data", PAGE_ID_DATA)
-        )
-      }
-    }
-
-    # Add download button (CSV for tables)
-    if (isTRUE(x$download)) {
-      download_id <- paste0(namespaced_id, "_download")
-      right_side_items <- htmltools::tagAppendChild(
-        right_side_items,
-        build_download_button(
-          download_id,
-          label = "Download CSV",
-          icon_name = "download"
-        )
+  # Download button in the header
+  download_button <- if (has_download) {
+    htmltools::tags$div(
+      class = "phs-table-header__actions",
+      build_download_button(
+        paste0(namespaced_id, "_download"),
+        label = "Download CSV", icon_name = "download"
       )
-    }
-
-    # Combine right side items
-    if (length(right_side_items) > 0) {
-      footer_content$right <- htmltools::tags$div(
-        style = "display: flex; align-items: center; gap: 16px;",
-        right_side_items
-      )
-    }
-
-    # Build footer layout
-    if (length(footer_content) == 1) {
-      card_footer <- bslib::card_footer(footer_content[[1]])
-    } else {
-      card_footer <- bslib::card_footer(
-        htmltools::tags$div(
-          class = "phs-card-footer-layout",
-          htmltools::tags$div(
-            class = "phs-card-footer-left",
-            footer_content$metadata
-          ),
-          htmltools::tags$div(
-            class = "phs-card-footer-right",
-            footer_content$right
-          )
-        )
-      )
-    }
+    )
   }
 
-  # Build card header with title/subtitle INSIDE the card
-  card_header_content <- NULL
-  if (!is.null(x$caption) || !is.null(x$subtitle)) {
-    title_el <- if (!is.null(x$caption)) {
-      htmltools::tags$div(class = "phs-table-title", x$caption)
-    }
-    subtitle_el <- if (!is.null(x$subtitle)) {
-      htmltools::tags$div(class = "phs-table-subtitle", x$subtitle)
-    }
-    card_header_content <- bslib::card_header(
+  # Header renders whenever there's a title OR a download to show
+  card_header_content <- if (has_table_title || has_download) {
+    bslib::card_header(
       class = "phs-table-header",
-      title_el,
-      subtitle_el
+      htmltools::tags$div(
+        class = "phs-table-header__row",
+        text_block,        # NULL-safe: empty div if no title (rare)
+        download_button    # NULL when download = FALSE
+      )
     )
+  }
+
+  # Footer right slot ("About this data" link)
+  about_data_link <- if (!is.null(x$metadata) && length(x$metadata) > 0L &&
+                         isTRUE(context$has_about_data_page)) {
+    phs_internal_link("About this data", PAGE_ID_DATA,
+                      class = "phs-table-footer__about-link")
   }
 
   # Filter caption output - rendered reactively so it updates with filter state
   caption_id <- paste0(table_id, "_caption")
-  caption_ui <- shiny::uiOutput(ns(caption_id))
+  caption_ui <- shiny::uiOutput(
+    ns(caption_id),
+    class = "phs-table-caption-slot"
+  )
 
-  # Component panel goes in its own card_header so bslib treats it as a
-  # card-slot element and preserves DOM order without auto-wrapping.
-  # The panel renders above the table content and is visually integrated
-  # into the card header area (transparent background, bottom border only).
+  # Footer: source / metadata caption on the left, optional "About this
+  # data" link on the right
+  metadata_footer <- build_metadata_footer(x$metadata)
+  card_footer <- if (!is.null(metadata_footer) || !is.null(about_data_link)) {
+    bslib::card_footer(
+      class = "phs-table-footer",
+      htmltools::tags$div(
+        class = "phs-table-footer__row",
+        htmltools::tags$div(
+          class = "phs-table-footer__metadata",
+          metadata_footer  # NULL is dropped by htmltools, leaving an empty slot
+        ),
+        if (!is.null(about_data_link)) {
+          htmltools::tags$div(
+            class = "phs-table-footer__link",
+            about_data_link
+          )
+        }
+      )
+    )
+  }
+
   card_ui <- htmltools::div(
     class = "phs-table-container",
-    bslib::card(
+    phs_card_internal(
+      variant     = "table",
       full_screen = FALSE,
-      fill = FALSE,
-      height = NULL,
-      card_header_content,
-      if (!is.null(panel_result)) bslib::card_header(class = "p-0", panel_result$ui),
+      fill        = FALSE,
+      height      = NULL,
+      card_header_content,                                # title
+      if (has_filters)                                    # control panel
+        bslib::card_header(class = "phs-table-filter-panel p-0",
+                           panel_result$ui),
+      bslib::card_header(class = "phs-table-filter-caption p-0",
+                         caption_ui),                     # "Filtered by:"
       bslib::card_body(
         class = "p-0",
         fillable = FALSE,
-        caption_ui,
         htmltools::div(class = "phs-table-body", DT::DTOutput(namespaced_id))
       ),
-      card_footer
+      card_footer                                         # metadata
     )
   )
 
@@ -346,8 +360,9 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
     context_comp = context_comp,
     panel_result = panel_result,
     caption_id   = caption_id,
-    render_body  = function(input, output, session, get_data) {
+    render_body  = function(input, output, session, get_data, set_page_ctx) {
       output[[table_id]] <- DT::renderDT({
+        set_page_ctx()  # resolves get_switch_value() to this table's page
         data_value <- get_data()
         DT::datatable(
           data_value,
@@ -435,114 +450,77 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     output_el <- shiny::plotOutput(namespaced_id, height = x$height)
   }
 
-  # Build metadata footer
-  metadata_footer <- build_metadata_footer(x$metadata)
+  # Three rows of chart-card chrome, each with one job:
+  #
+  #   1. HEADER  - identity (title + subtitle) on the left, chart-level
+  #                control panel filters on the right.
+  #   2. ACTIONS - Chart/Data tabs on the left (tabbed charts only),
+  #                download button(s) on the right.
+  #   3. BODY    - the chart output (or Chart/Data tab panes when tabbed).
+  #   4. FOOTER  - metadata.
 
-  # Build footer with download buttons and metadata
-  # For tabbed charts, we need both image and table download buttons
-  card_footer <- NULL
-  if (isTRUE(x$download) || !is.null(metadata_footer)) {
-    footer_content <- list()
+  has_title    <- !is.null(x$title) || !is.null(x$subtitle)
+  is_tabbed    <- !is.null(x$data) && isTRUE(x$show_data_tab)
+  has_filters  <- !is.null(panel_result)
+  title_el     <- if (!is.null(x$title))
+    htmltools::tags$div(class = "phs-chart-title", x$title)
+  subtitle_el  <- if (!is.null(x$subtitle))
+    htmltools::tags$div(class = "phs-chart-subtitle", x$subtitle)
+  text_block <- htmltools::tags$div(
+    class = "phs-chart-header__text",
+    title_el,
+    subtitle_el
+  )
 
-    # Left side: metadata
-    if (!is.null(metadata_footer)) {
-      footer_content$metadata <- metadata_footer
-    }
-
-    # Right side: download buttons
-    if (isTRUE(x$download)) {
-      if (!is.null(x$data) && isTRUE(x$show_data_tab)) {
-        # Both download buttons, controlled by tab visibility
-        download_id_image <- paste0(namespaced_id, "_download")
-        download_id_table <- paste0(namespaced_id, "_download_table")
-
-        footer_content$download <- htmltools::tagList(
-          # Image download - shown on Chart tab
-          htmltools::tags$div(
-            id = paste0(namespaced_id, "_btn_image"),
-            class = "phs-download-container",
-            `data-phs-download-chart` = TRUE,
-            build_download_button(
-              download_id_image,
-              label = "Export image",
-              icon_name = "image"
-            )
-          ),
-          # Table download - shown on Data tab
-          htmltools::tags$div(
-            id = paste0(namespaced_id, "_btn_table"),
-            class = "phs-download-container",
-            `data-phs-download-data` = TRUE,
-            style = "display: none;",  # Hidden by default
-            build_download_button(
-              download_id_table,
-              label = "Download table",
-              icon_name = "download"
-            )
-          )
-        )
-      } else {
-        # Single download button
-        download_id <- paste0(namespaced_id, "_download")
-        footer_content$download <- build_download_button(
-          download_id,
-          label = "Export image",
-          icon_name = "image"
-        )
-      }
-    }
-
-    # Build footer layout
-    if (length(footer_content) == 1) {
-      card_footer <- bslib::card_footer(footer_content[[1]])
-    } else {
-      card_footer <- bslib::card_footer(
-        htmltools::tags$div(
-          class = "phs-card-footer-layout",
-          htmltools::tags$div(
-            class = "phs-card-footer-left",
-            footer_content$metadata
-          ),
-          htmltools::tags$div(
-            class = "phs-card-footer-right",
-            footer_content$download
-          )
-        )
-      )
-    }
+  # Per-chart `collapsible_controls`
+  collapsible <- if (!is.null(x$collapsible_controls)) {
+    isTRUE(x$collapsible_controls)
+  } else {
+    isTRUE(context$compact_charts)
   }
 
-  # Build card header with title/subtitle INSIDE the card
-  card_header_content <- NULL
-  if (!is.null(x$title) || !is.null(x$subtitle)) {
-    title_el <- if (!is.null(x$title)) {
-      htmltools::tags$div(class = "phs-chart-title", x$title)
-    }
-    subtitle_el <- if (!is.null(x$subtitle)) {
-      htmltools::tags$div(class = "phs-chart-subtitle", x$subtitle)
-    }
-    card_header_content <- bslib::card_header(
-      class = "phs-chart-header",
-      title_el,
-      subtitle_el
+  # Stable IDs for the ARIA disclosure pattern
+  controls_panel_id   <- paste0(namespaced_id, "_controls_panel")
+  controls_trigger_id <- paste0(namespaced_id, "_controls_trigger")
+
+  # Header - title and "Controls" trigger button
+  has_collapsible_content <- collapsible &&
+    (has_filters || is_tabbed || isTRUE(x$download))
+  controls_trigger <- if (has_collapsible_content) {
+    htmltools::tags$button(
+      type             = "button",
+      id               = controls_trigger_id,
+      class            = "phs-chart-controls-trigger btn btn-outline-primary",
+      `aria-expanded`  = "false",
+      `aria-controls`  = controls_panel_id,
+      htmltools::tags$span(
+        class = "phs-chart-controls-trigger__label",
+        "Controls"
+      ),
+      htmltools::tags$span(
+        class         = "phs-chart-controls-trigger__chevron",
+        `aria-hidden` = "true",
+        bsicons::bs_icon("chevron-down")
+      )
     )
   }
 
-  # Filter caption output - rendered reactively so it updates with filter state
-  chart_caption_id <- paste0(chart_id, "_caption")
-  chart_caption_ui <- shiny::uiOutput(ns(chart_caption_id))
+  card_header_content <- if (has_title || !is.null(controls_trigger)) {
+    bslib::card_header(
+      class = "phs-chart-header",
+      htmltools::tags$div(
+        class = "phs-chart-header__row",
+        text_block,
+        controls_trigger  # NULL when not collapsible; flex layout drops it
+      )
+    )
+  }
 
-  # Build card - tabbed if data tab enabled, standard card otherwise
-  if (!is.null(x$data) && isTRUE(x$show_data_tab)) {
-    # Tabbed chart: single bslib::card() with the component panel between the
-    # card header (title) and the tab navigation, ensuring controls always sit
-    # above the Chart / Data switch rather than below it.
-    # Bootstrap 5 native tabs (data-bs-toggle) are used so the component panel
-    # can be placed as a direct child of the card, before the tab nav.
-    tab_chart_id <- paste0(namespaced_id, "_tab_chart")
-    tab_data_id  <- paste0(namespaced_id, "_tab_data")
-
-    tab_nav <- htmltools::tags$ul(
+  # Build the Chart/Data tabs
+  tab_chart_id <- paste0(namespaced_id, "_tab_chart")
+  tab_data_id  <- paste0(namespaced_id, "_tab_data")
+  tab_nav <- if (is_tabbed) {
+    htmltools::tags$ul(
       class = "nav nav-tabs phs-chart-nav-tabs",
       role  = "tablist",
       htmltools::tags$li(
@@ -574,8 +552,69 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         )
       )
     )
+  }
 
-    tab_content <- htmltools::tags$div(
+  # Build the download buttons
+  download_buttons <- if (isTRUE(x$download)) {
+    if (is_tabbed) {
+      download_id_image <- paste0(namespaced_id, "_download")
+      download_id_table <- paste0(namespaced_id, "_download_table")
+      htmltools::tagList(
+        htmltools::tags$div(
+          id = paste0(namespaced_id, "_btn_image"),
+          class = "phs-download-container",
+          `data-phs-download-chart` = TRUE,
+          build_download_button(download_id_image,
+            label = "Export image", icon_name = "image")
+        ),
+        htmltools::tags$div(
+          id = paste0(namespaced_id, "_btn_table"),
+          # `phs-hidden` is a one-line class that owns `display: none`.
+          # Keeps the visibility decision class-based (toggleable via
+          # `toggleClass` in `phs-tab-download.js`) rather than inline.
+          class = "phs-download-container phs-hidden",
+          `data-phs-download-data` = TRUE,
+          build_download_button(paste0(namespaced_id, "_download_table"),
+            label = "Download table", icon_name = "download")
+        )
+      )
+    } else {
+      build_download_button(
+        paste0(namespaced_id, "_download"),
+        label = "Export image", icon_name = "image"
+      )
+    }
+  }
+
+  # Filter caption output
+  chart_caption_id <- paste0(chart_id, "_caption")
+  chart_caption_ui <- shiny::uiOutput(
+    ns(chart_caption_id),
+    class = "phs-chart-caption-slot"
+  )
+
+  # Action row: tabs (left) + download (right)
+  actions_ui <- if (is_tabbed || isTRUE(x$download)) {
+    htmltools::tags$div(
+      class = "phs-chart-actions",
+      htmltools::tags$div(
+        class = "phs-chart-actions__row",
+        # Left slot - tabs or empty spacer for right-alignment
+        if (is_tabbed) tab_nav else htmltools::tags$div(class = "phs-chart-actions__spacer"),
+        # Right slot - download buttons (may be NULL)
+        if (!is.null(download_buttons)) {
+          htmltools::tags$div(
+            class = "phs-chart-actions__downloads",
+            download_buttons
+          )
+        }
+      )
+    )
+  }
+
+  # Body content: tabbed pane structure or plain chart output
+  body_content <- if (is_tabbed) {
+    htmltools::tags$div(
       class = "tab-content phs-chart-tab-content",
       htmltools::tags$div(
         class             = "tab-pane fade show active phs-chart-body",
@@ -589,51 +628,93 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         id                = tab_data_id,
         role              = "tabpanel",
         `aria-labelledby` = paste0(tab_data_id, "_btn"),
-        DT::DTOutput(paste0(namespaced_id, "_data"))
-      )
-    )
-
-    # Component panel in its own card_header so bslib treats it as a card-slot
-    # element (no auto-wrapping). Tab nav and content share a single card_body.
-    card_ui <- htmltools::div(
-      class = "phs-chart-container",
-      `data-phs-tab-download` = TRUE,
-      bslib::card(
-        full_screen = FALSE,
-        fill        = FALSE,
-        height      = NULL,
-        card_header_content,
-        if (!is.null(panel_result)) bslib::card_header(class = "p-0", panel_result$ui),
-        bslib::card_body(
-          class    = "p-0",
-          fillable = FALSE,
-          chart_caption_ui,
-          tab_nav,
-          tab_content
-        ),
-        card_footer
+        # `.phs-table-body` is the scroll boundary; wrapping the
+        # data-tab DTOutput in it reuses the same wide-table containment
+        # rules that `phs_table` relies on (see `_cards.scss`), so wide
+        # data tables inside a chart card scroll internally instead of
+        # pushing the whole page horizontally.
+        htmltools::tags$div(
+          class = "phs-table-body",
+          DT::DTOutput(paste0(namespaced_id, "_data"))
+        )
       )
     )
   } else {
-    # Component panel in its own card_header; output in card_body.
-    card_ui <- htmltools::div(
-      class = "phs-chart-container",
-      bslib::card(
-        full_screen = FALSE,
-        fill = FALSE,
-        height = NULL,
-        card_header_content,
-        if (!is.null(panel_result)) bslib::card_header(class = "p-0", panel_result$ui),
-        bslib::card_body(
-          class = "p-0",
-          fillable = FALSE,
-          chart_caption_ui,
-          htmltools::div(class = "phs-chart-output-wrapper", output_el)
-        ),
-        card_footer
+    htmltools::div(class = "phs-chart-output-wrapper", output_el)
+  }
+
+  # Footer - metadata
+  metadata_footer <- build_metadata_footer(x$metadata)
+  card_footer <- if (!is.null(metadata_footer)) {
+    bslib::card_footer(class = "phs-chart-footer", metadata_footer)
+  }
+
+  # The ARIA disclosure panel
+  build_controls_panel <- function() {
+    inner <- htmltools::tagList()
+    if (has_filters) {
+      inner <- htmltools::tagAppendChild(
+        inner,
+        htmltools::tags$div(class = "phs-chart-controls-panel__filters",
+                            panel_result$ui)
+      )
+    }
+    if (!is.null(actions_ui)) {
+      inner <- htmltools::tagAppendChild(inner, actions_ui)
+    }
+    if (length(inner) == 0L) return(NULL)
+
+    bslib::card_header(
+      class = "phs-chart-controls-panel-slot p-0",
+      htmltools::tags$div(
+        id            = controls_panel_id,
+        class         = "phs-chart-controls-panel",
+        role          = "region",
+        `aria-labelledby` = controls_trigger_id,
+        hidden        = NA,
+        inner
       )
     )
   }
+
+  card_ui <- htmltools::div(
+    class = "phs-chart-container",
+    `data-phs-tab-download` = if (is_tabbed) TRUE,
+    phs_card_internal(
+      variant     = "chart",
+      full_screen = FALSE,
+      fill        = FALSE,
+      height      = NULL,
+      # Visual flow top-to-bottom:
+      #   title row (with Controls trigger right-aligned when collapsible)
+      #   -> [collapsed: hidden ARIA panel | inline: filter panel slot]
+      #   -> "filters applied" caption (always visible)
+      #   -> [inline: actions row inside body | collapsed]
+      #   -> chart content
+      #   -> metadata footer
+      #
+      # The caption stays outside the collapsible panel for governance:
+      # users must be able to see what the data is currently filtered by
+      # even when the control widgets are hidden.
+      card_header_content,
+      if (collapsible) {
+        build_controls_panel()
+      } else if (has_filters) {
+        # Inline rendering (default): filter panel as its own slot.
+        bslib::card_header(class = "phs-chart-filter-panel p-0",
+                           panel_result$ui)
+      },
+      bslib::card_header(class = "phs-chart-filter-caption p-0",
+                         chart_caption_ui),               # "Filtered by:"
+      bslib::card_body(
+        class    = "p-0",
+        fillable = FALSE,
+        if (!collapsible) actions_ui,
+        body_content
+      ),
+      card_footer
+    )
+  )
 
   # Server function
   # Server: scaffolding (page_id stash, panel module, filtered-data
@@ -649,7 +730,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     context_comp = context_comp,
     panel_result = panel_result,
     caption_id   = chart_caption_id,
-    render_body  = function(input, output, session, get_data) {
+    render_body  = function(input, output, session, get_data, set_page_ctx) {
       # Helper: invoke render_func with filtered data when possible. We pass
       # data only when both (a) get_data is wired and (b) render_func has a
       # `data` parameter - checking by name prevents silently feeding a
@@ -665,21 +746,20 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
       # Validation block reused by both renderers.
       validate_data <- function() {
         if (!is.null(get_data) && render_func_has_data_param) {
-          shiny::validate(shiny::need(
-            nrow(get_data()) > 0,
-            "No data matches the current filters."
-          ))
+          phs_require_data(get_data())
         }
       }
 
       if (x$type == "plotly") {
         output[[chart_id]] <- plotly::renderPlotly({
+          set_page_ctx()  # resolves get_switch_value() to this chart's page
           validate_data()
           call_render()
         })
       } else {
         output[[chart_id]] <- shiny::renderPlot(
           {
+            set_page_ctx()  # resolves get_switch_value() to this chart's page
             validate_data()
             call_render()
           },
@@ -689,7 +769,11 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
 
       # Data tab: shows the filtered data alongside the chart when show_data_tab = TRUE.
       if (!is.null(x$data) && isTRUE(x$show_data_tab)) {
-        output[[paste0(chart_id, "_data")]] <- DT::renderDT({
+        data_tab_id <- paste0(chart_id, "_data")
+        # server = FALSE: the data tab shows the same rows as the chart, so
+        # client-side processing is appropriate and avoids Ajax round-trips.
+        output[[data_tab_id]] <- DT::renderDT(server = FALSE, {
+          set_page_ctx()
           DT::datatable(
             get_data(),
             options   = build_dt_options(get_data(), page_length = 10L),
@@ -698,6 +782,9 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
             selection = "none"
           )
         })
+        if (inherits(output, "shinyoutput")) {
+          shiny::outputOptions(output, data_tab_id, suspendWhenHidden = FALSE)
+        }
       }
 
       # PNG download: re-runs render_func into a PNG device. Plotly takes
@@ -715,6 +802,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
             paste0(fname, "_", format(Sys.Date(), "%Y%m%d"), ".png")
           },
           content = function(file) {
+            set_page_ctx()  # call_render() may invoke get_switch_value()
             if (x$type == "plotly") {
               if (requireNamespace("webshot2", quietly = TRUE)) {
                 tryCatch({
@@ -804,6 +892,15 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     )
   }
 
+  # Attach the chart-controls disclosure for Controls dropdown
+  if (has_collapsible_content) {
+    card_ui <- htmltools::attachDependencies(
+      card_ui,
+      phs_chart_controls_dependency(),
+      append = TRUE
+    )
+  }
+
   list(ui = card_ui, server = server_func)
 }
 
@@ -857,72 +954,13 @@ materialise.phs_text <- function(x, ns = shiny::NS(NULL),
 #' @export
 materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
                                            context = list(), ...) {
-  sentinel <- PHS_FILTER_ALL_SENTINEL
-
-  # Build choices as a named list for build_tree_html.
-  # Named vector/list: names are display labels, values are option values.
-  # Unnamed:           value == label.
-  choices_list <- if (!is.null(names(x$choices))) {
-    as.list(x$choices)          # preserves name->value mapping
-  } else {
-    stats::setNames(as.list(x$choices), x$choices)
-  }
-
-  # Prepend the "All" option as the first leaf.
-  if (!is.null(x$all_option)) {
-    choices_list <- c(
-      stats::setNames(list(sentinel), x$all_option),
-      choices_list
-    )
-  }
-
-  selected_vals <- if (!is.null(x$selected)) as.character(x$selected) else character(0L)
-
-  tree_html <- build_tree_html(
-    choices_list, ns(x$id), selected_vals,
-    depth = 0L, max_expand = 1L
-  )
-
-  placeholder <- "Select\u2026"
-
-  container_attrs <- list(
-    class            = "phs-tree-select",
-    id               = ns(x$id),
-    `data-input-id`  = ns(x$id),
-    `data-placeholder` = placeholder
-  )
-  if (!x$multiple) {
-    container_attrs[["data-max-select"]] <- "1"
-  }
-  if (!is.null(x$all_option)) {
-    container_attrs[["data-has-all-option"]] <- "true"
-    container_attrs[["data-all-sentinel"]]   <- sentinel
-  }
-
+  # Delegate to the shared tree-select builder so filter and form
+  # rendering stay in lockstep and anything build_tree_select_inner()
+  # reads off the descriptor (search, expand_level, max_select,
+  # max_select_counter, placeholder, all_option) lands here.
+  # See `R/utils_inputs.R::build_tree_select_inner()`.
   label_id <- ns(paste0(x$id, "_label"))
-
-  tree_select_ui <- do.call(htmltools::tags$div, c(container_attrs, list(
-    htmltools::tags$button(
-      class             = "phs-tree-select-trigger form-select",
-      type              = "button",
-      `aria-haspopup`   = "tree",
-      `aria-expanded`   = "false",
-      `aria-labelledby` = label_id,
-      htmltools::tags$span(class = "phs-tree-select-display", placeholder)
-    ),
-    htmltools::tags$div(
-      class        = "phs-tree-select-panel",
-      hidden       = NA,
-      `aria-label` = paste(x$label, "options"),
-      htmltools::tags$div(
-        class                  = "phs-tree-select-tree",
-        role                   = "tree",
-        `aria-multiselectable` = if (x$multiple) "true" else "false",
-        `aria-labelledby`      = label_id,
-        tree_html
-      )
-    )
-  )))
+  tree_select_ui <- build_tree_select_inner(x, ns, label_id)
 
   ui <- htmltools::tags$div(
     class = "shiny-input-container",
@@ -938,22 +976,120 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
   fkey <- make_filter_key(x$id, context)
 
   server <- function(input, output, session) {
-    # Server-side fallback: restore sentinel when all items are cleared.
-    # The JS capture handler in phs-filter-panel.js handles mutual exclusion
-    # (sentinel <-> non-sentinel) without a round-trip; this observer only
-    # catches the edge case where the user clears everything via keyboard.
-    if (!is.null(x$all_option) && x$multiple) {
-      shiny::observeEvent(input[[x$id]], {
-        val <- input[[x$id]]
-        if (is.null(val) || length(val) == 0L) {
-          session$sendInputMessage(x$id, list(value = list(sentinel)))
-        }
-      }, ignoreNULL = FALSE)
-    }
-
+    # The "no filter" is filter_is_no_filter() which returns TRUE for
+    # a NULL / empty value, so the spec correctly resolves to NULL even
+    # when no leaves are checked.
     session$userData[[fkey]] <- shiny::reactive({
       build_filter_spec(x, input[[x$id]])
     })
+    phs_register_slot(
+      fkey,
+      type       = "flat",
+      scope      = .infer_slot_scope(fkey, context),
+      default    = x$selected,
+      input_id   = ns(x$id),
+      input_type = "tree-select",
+      session    = session
+    )
+  }
+
+  list(ui = ui, server = server)
+}
+
+
+#' @rdname materialise
+#' @keywords internal
+#' @export
+materialise.phs_filter_select_scoped <- function(x, ns = shiny::NS(NULL),
+                                                  context = list(), ...) {
+  # The compound is wrapped in a <fieldset> with a <legend>, so the
+  # outer label is provided by the legend itself.
+  label_id  <- ns(paste0(x$id, "_legend"))
+  ui <- htmltools::tags$div(
+    class = "shiny-input-container",
+    build_scoped_select_inner(x, ns, label_id)
+  )
+
+  fkey       <- make_filter_key(x$id, context)
+  level_id   <- paste0(x$id, "_level")
+  value_id   <- paste0(x$id, "_value")
+  value_slot <- paste0(x$id, "_value_slot")
+  live_id    <- paste0(x$id, "_live")
+
+  server <- function(input, output, session) {
+    # Combine the (level, value) sub-inputs into a single scoped slot value.
+    session$userData[[fkey]] <- shiny::reactive({
+      lvl       <- input[[level_id]]
+      raw_value <- input[[value_id]]
+      lvl_scalar <- if (length(lvl) == 0L) "" else as.character(lvl[[1L]])
+      if (!nzchar(lvl_scalar)) lvl_scalar <- x$selected_level
+      sel_value <- if (length(raw_value) == 0L) {
+        NULL
+      } else if (length(raw_value) == 1L &&
+                 (identical(as.character(raw_value[[1L]]), "") ||
+                  identical(as.character(raw_value[[1L]]),
+                            as.character(x$all_label)))) {
+        NULL                       # aggregate (`All ...`) maps to no-filter
+      } else {
+        as.character(raw_value)
+      }
+      build_filter_spec(x, list(level = lvl_scalar, value = sel_value))
+    })
+
+    phs_register_slot(
+      fkey,
+      type    = "scoped",
+      scope   = .infer_slot_scope(fkey, context),
+      default = list(level = x$selected_level, value = x$selected_value),
+      session = session
+    )
+
+    # Re-render the value control whenever the level changes.
+    # The level_choices map is pre-computed by the constructor for both
+    # record-mode and lookup-mode, so this observer doesn't care which
+    # shape the producer's data was in.
+    shiny::observeEvent(input[[level_id]], {
+      new_level_raw <- input[[level_id]]
+      new_level <- if (length(new_level_raw) == 0L) "" else as.character(new_level_raw[[1L]])
+      if (!nzchar(new_level)) return()
+      new_values <- .scoped_values_at(x, new_level)
+      value_set  <- .scoped_value_choice_set(x, new_level)
+
+      value_desc <- list(
+        id          = value_id,
+        label       = NULL,
+        choices     = value_set$choices,
+        selected    = value_set$selected,
+        multiple    = x$multiple,
+        all_option  = if (isTRUE(x$multiple)) x$all_label else NULL,
+        search      = x$search,
+        placeholder = NULL
+      )
+
+      # Swap the slot contents: remove the prior tree-select, insert the
+      # new one, the slot div itself stays in place so its id /
+      # aria-label / data-attributes remain stable.
+      shiny::removeUI(
+        selector  = paste0("#", ns(value_slot), " > .phs-tree-select"),
+        immediate = TRUE
+      )
+      shiny::insertUI(
+        selector  = paste0("#", ns(value_slot)),
+        where     = "beforeEnd",
+        ui        = build_tree_select_inner(value_desc, ns, label_id),
+        immediate = TRUE
+      )
+
+      # Push a status message to the live region so screen-reader users
+      # hear about the change. The level label is the level's own
+      # display name in level_choices.
+      session$sendCustomMessage("phs_scoped_select_live", list(
+        live_id = ns(live_id),
+        message = sprintf("Showing %d %s value%s",
+                          length(new_values), new_level,
+                          if (length(new_values) == 1L) "" else "s")
+      ))
+    }, ignoreInit = TRUE)
   }
 
   list(ui = ui, server = server)
@@ -1035,6 +1171,16 @@ materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
       }
       build_filter_spec(x, c(val_min, val_max))
     })
+    # Range filter has two numeric inputs rather than a single one, so we
+    # don't expose input_id/input_type for the generic dispatcher; reset
+    # paths go through reset_single_filter().
+    phs_register_slot(
+      fkey,
+      type    = "range",
+      scope   = .infer_slot_scope(fkey, context),
+      default = c(x$min, x$max),
+      session = session
+    )
   }
 
   list(ui = ui, server = server)
@@ -1044,7 +1190,7 @@ materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
 #' @rdname materialise
 #' @keywords internal
 #' @export
-materialise.phs_filter_date_range <- function(x, ns = shiny::NS(NULL),
+materialise.phs_filter_range_date <- function(x, ns = shiny::NS(NULL),
                                                context = list(), ...) {
   ui <- shiny::dateRangeInput(
     inputId   = ns(x$id),
@@ -1062,6 +1208,15 @@ materialise.phs_filter_date_range <- function(x, ns = shiny::NS(NULL),
     session$userData[[fkey]] <- shiny::reactive({
       build_filter_spec(x, input[[x$id]])
     })
+    phs_register_slot(
+      fkey,
+      type       = "range",
+      scope      = .infer_slot_scope(fkey, context),
+      default    = c(x$start, x$end),
+      input_id   = ns(x$id),
+      input_type = "daterange",
+      session    = session
+    )
   }
 
   list(ui = ui, server = server)
@@ -1077,10 +1232,42 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
 
   fkey <- make_filter_key(x$id, context)
 
+  # Reset behaviour - the default-value in reset_phs_filter_custom
+  # auto-handles logical scalar / numeric / character scalar / character
+  # vector. Anything else (Date, POSIXct, factor, list, S4 object) needs
+  # an explicit reset_func to be reset correctly. Warning at materialise
+  # time so the consumer notices their filter won't be reset.
+  if (is.null(x$reset_func) &&
+      !custom_filter_default_is_auto_handled(x$default_value)) {
+    warning(
+      sprintf(
+        paste0(
+          "phs_filter_custom('%s'): default_value is of type '%s' which the ",
+          "reset heuristic doesn't auto-handle. Pressing Clear / Reset will ",
+          "be a no-op for this filter. Supply `reset_func = function(session, ",
+          "value) { ... }` calling the appropriate Shiny update*Input() to ",
+          "fix this."
+        ),
+        x$id, paste(class(x$default_value), collapse = "/")
+      ),
+      call. = FALSE
+    )
+  }
+
   server <- function(input, output, session) {
     session$userData[[fkey]] <- shiny::reactive({
       build_filter_spec(x, input[[x$id]])
     })
+    # Custom slot: the descriptor owns the UI shape and reset semantics
+    # (see x$reset_func / custom_filter_default_is_auto_handled), so no
+    # generic input dispatcher is registered here.
+    phs_register_slot(
+      fkey,
+      type    = "custom",
+      scope   = .infer_slot_scope(fkey, context),
+      default = x$default_value,
+      session = session
+    )
   }
 
   list(ui = ui, server = server)
@@ -1160,6 +1347,17 @@ materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
     session$userData[[switch_key]] <- shiny::reactive({
       input[[x$id]] %||% x$selected
     })
+    # Switches read from a JS-driven Shiny.setInputValue binding (see
+    # phs-control-panel.js), so the generic update dispatcher doesn't apply.
+    # The slot metadata is still useful for selection-listing / future
+    # drill-down hooks.
+    phs_register_slot(
+      switch_key,
+      type    = "flat",
+      scope   = .infer_slot_scope(switch_key, context),
+      default = x$selected,
+      session = session
+    )
   }
 
   list(ui = ui, server = server)

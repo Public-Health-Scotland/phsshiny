@@ -11,11 +11,18 @@ generate_form_id(label)
 }
 \value{
 Character string. A snake_case ID (e.g., \code{"product_title"}).
+  Returns a non-empty fallback (\code{"input"}) if the slugified label
+  is empty so downstream `paste0(prefix, id)` keys never collide on
+  the empty string.
 }
 \description{
 Converts a human-readable label into a snake_case ID suitable for use
-as a Shiny input ID. Used by form input constructors when the user
-omits the \code{id} parameter.
+as a Shiny input ID. Used by control input constructors when
+the user omits the \code{id} parameter. IDs are framework plumbing,
+not content, so they auto-generate by default. App producers only
+need to set \code{id} explicitly when they want to address the
+control programmatically (e.g. cross-page reads via
+\code{get_switch_value(id, page_id = ...)}).
 }
 \examples{
 \dontrun{

@@ -1,4 +1,4 @@
-# Accessibility Statement
+# Accessibility statement
 
 This accessibility statement applies to **{{app_title}}**, provided by Public Health Scotland (PHS).
 

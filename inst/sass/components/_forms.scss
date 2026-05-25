@@ -41,7 +41,7 @@
 }
 
 .phs-form-description {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--phs-color-text-muted, #666666);
   margin: 0;
   line-height: 1.5;
@@ -55,7 +55,7 @@
   background-color: var(--phs-color-danger-bg, #{$phs-rust-10});
   border: 1px solid var(--phs-color-danger-border, #{$phs-rust-50});
   border-left: 4px solid var(--phs-color-danger, #{$phs-rust});
-  border-radius: 4px;
+  border-radius: var(--border-radius);
   padding: map-get($phs-spacing-scale, 4); // 16px
   margin-bottom: map-get($phs-spacing-scale, 6); // 24px
 
@@ -82,7 +82,7 @@
     a {
       color: var(--phs-color-danger, #{$phs-rust});
       text-decoration: underline;
-      font-size: 0.875rem;
+      font-size: 1rem;
 
       &:hover {
         color: var(--phs-color-danger, #{$phs-rust});
@@ -129,7 +129,7 @@
   }
 
   .phs-form-section-description {
-    font-size: 0.875rem;
+    font-size: 1rem;
     color: var(--phs-color-text-muted, #666666);
     margin-bottom: map-get($phs-spacing-scale, 4); // 16px
   }
@@ -145,9 +145,9 @@
     border-color: var(--phs-color-border, #cccccc);
     background-color: var(--phs-color-surface, #ffffff);
     color: var(--phs-color-fg, #333333);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 3); // 8px 12px
-    border-radius: 4px;
+    border-radius: var(--border-radius);
     transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, background-color 0.15s ease-in-out;
 
     &::placeholder {
@@ -193,7 +193,7 @@
 
   .form-check-label {
     font-weight: normal;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     cursor: pointer;
   }
 
@@ -233,7 +233,7 @@
 
     @media (max-width: 767px) {
       min-width: 80px;
-      font-size: 0.875rem;
+      font-size: 1rem;
       padding-left: 0.75rem;
       padding-right: 0.75rem;
     }
@@ -312,7 +312,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 600;
   flex-shrink: 0;
   border: 2px solid var(--phs-color-border, #cccccc);
@@ -326,18 +326,18 @@
   .phs-form-step-item--active & {
     border-color: var(--phs-color-primary, #{$primary});
     background-color: var(--phs-color-primary, #{$primary});
-    color: #ffffff;
+    color: var(--phs-color-on-primary);
   }
 
   .phs-form-step-item--completed & {
     border-color: var(--phs-color-primary, #{$primary});
     background-color: var(--phs-color-primary, #{$primary});
-    color: #ffffff;
+    color: var(--phs-color-on-primary);
   }
 }
 
 .phs-form-step-label {
-  font-size: 0.8125rem;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--phs-color-text-muted, #666666);
   margin-top: map-get($phs-spacing-scale, 1); // 4px gap below circle
@@ -391,7 +391,7 @@
 
     @media (max-width: 767px) {
       min-width: 80px;
-      font-size: 0.875rem;
+      font-size: 1rem;
       padding-left: 0.75rem;
       padding-right: 0.75rem;
     }
@@ -467,7 +467,7 @@
   border-left: 4px solid var(--phs-color-info, #{$phs-teal});
   border-radius: 0 4px 4px 0;
   color: var(--phs-color-fg);
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 .phs-form--review .phs-form-review-banner {
@@ -515,7 +515,7 @@
   color: var(--phs-color-text-muted);
   max-width: 40ch;
   margin: 0;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .phs-form-success-actions {

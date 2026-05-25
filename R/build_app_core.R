@@ -1,13 +1,24 @@
 #' Core App Builder
 #'
 #' @description
-#' Internal function that assembles a complete PHS app from content
-#' descriptors. Handles home page prepending, about page generation,
-#' compliance page injection, materialisation, navbar construction with
-#' "More" dropdown, footer construction, and server composition.
+#' Internal pipeline that assembles a complete PHS app from content
+#' descriptors. Both \code{build_publication_app()} and
+#' \code{build_data_explorer_app()} delegate here.
 #'
-#' Both \code{build_publication_app()} and \code{build_data_explorer_app()}
-#' delegate to this function.
+#' The build flow is, in order:
+#' \enumerate{
+#'   \item Assemble content pages (home + user pages)
+#'   \item Read publication-state files
+#'   \item Pre-check which system pages will exist
+#'   \item Build base context and materialise content pages
+#'   \item Build the combined "More" dropdown
+#'   \item Build the navbar brand
+#'   \item Build the banner
+#'   \item Build the footer
+#'   \item Assemble UI
+#'   \item Build server
+#'   \item Return the \code{shiny::shinyApp} object
+#' }
 #'
 #' @param title Character. Application title.
 #' @param subtitle Character or \code{NULL}.
@@ -31,6 +42,7 @@ build_app_core <- function(title, subtitle = NULL,
                            theme_mode = TRUE,
                            banner = NULL,
                            routes = list(),
+                           app_type = NULL,
                            ...) {
   if (!is.list(routes)) stop("`routes` must be a list of phs_route descriptors", call. = FALSE)
 
@@ -44,11 +56,41 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 2: Pre-check which system pages will exist
+  # Step 2: Read publication-state files
+  # ==========================================================================
+  # State files (meta/phs-app-history.yml, meta/phs-data-history.yml) are
+  # read once here. Both reads are tolerant of missing files and return
+  # an empty list; only malformed YAML or schema mismatches raise.
+  #
+  # The reads happen before the system-page pre-check below so a non-
+  # empty history is itself a sufficient reason to render the about-data
+  # page even when the consumer hasn't supplied any data metadata.
+  app_release_history  <- phs_read_app_history()
+  data_release_history <- phs_read_data_history()
+  current_data_release <- resolve_current_data_release(data_release_history)
+
+  # Soft warning: a publication subtype implies data governance, but the
+  # data-history file was missing.
+  if (!is.null(metadata$publication_subtype) &&
+      length(data_release_history) == 0L &&
+      is.null(getOption("phsshiny.suppress_state_file_warnings"))) {
+    warning(
+      "Publication subtype is set but `meta/phs-data-history.yml` was not found. ",
+      "The header meta-strip will fall back to `metadata$publication_date`. ",
+      "Suppress this warning by adding the file (see `phs_create_data_release`) ",
+      "or setting `options(phsshiny.suppress_state_file_warnings = TRUE)`.",
+      call. = FALSE
+    )
+  }
+
+  # ==========================================================================
+  # Step 3: Pre-check which system pages will exist
   # ==========================================================================
   # Determine this before materialising content pages so that
   # has_about_data_page can be passed in context (used by
   # materialise.phs_table to conditionally show "About this data" links).
+  # The about-data page now also takes the data-release history so the
+  # "Update history" section is included when the file exists.
 
   about_data_enabled <- phs_config_get(
     "compliance.about_data.enabled", config = config
@@ -57,30 +99,49 @@ build_app_core <- function(title, subtitle = NULL,
   data_pg <- NULL
   has_about_data_page <- FALSE
   if (isTRUE(about_data_enabled)) {
-    data_pg <- about_data_page(pages, metadata)
+    data_pg <- about_data_page(pages, metadata,
+                                data_release_history = data_release_history)
     has_about_data_page <- !is.null(data_pg)
   }
 
   # ==========================================================================
-  # Step 3: Materialise content pages
+  # Step 4: Build core app context + materialise content pages
   # ==========================================================================
+  # The base_context carries app-level data into per-page materialise calls.
+  # Pages own their own headers and read app-level context from this single source.
+
+  home_page_id <- if (!is.null(home_page)) {
+    home_page$id %||% PAGE_ID_HOME
+  } else {
+    NULL
+  }
+
+  base_context <- list(
+    config              = config,
+    has_about_data_page = has_about_data_page,
+    global_controls     = global_controls,
+    app_title           = title,
+    app_subtitle        = subtitle,
+    app_meta            = metadata,
+    app_type            = app_type,
+    publication_subtype = metadata$publication_subtype,
+    home_page_id        = home_page_id,
+    app_release_history  = app_release_history,
+    data_release_history = data_release_history,
+    current_data_release = current_data_release
+  )
 
   page_results <- lapply(seq_along(content_pages), function(i) {
     materialise(
       content_pages[[i]],
-      context = list(
-        page_index          = i,
-        config              = config,
-        has_about_data_page = has_about_data_page,
-        global_controls     = global_controls  # plain list of control descriptors (e.g. filters)
-      )
+      context = utils::modifyList(base_context, list(page_index = i))
     )
   })
 
   # Validate page IDs immediately after materialisation, before the UI is
   # assembled. IDs are only known at this point because auto-generation
   # (generate_nav_id) runs during materialise(). Stops with a clear error on:
-  #   - duplicate IDs (two pages share a URL → second is unreachable)
+  #   - duplicate IDs (two pages share a URL -> second is unreachable)
   #   - reserved ID conflicts (user page shadows a compliance page)
   validate_page_ids(page_results)
 
@@ -104,14 +165,14 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 4: Build combined "More" dropdown (theme mode + about + compliance)
+  # Step 5: Build combined "More" dropdown (theme mode + about + compliance)
   # ==========================================================================
 
   more_items <- list()
   about_page_index <- length(content_pages)
 
   # Section 1: Theme mode selector (FIRST)
-  # The selector includes its own label span (aria-labelledby) — no separate
+  # The selector includes its own label span (aria-labelledby) - no separate
   # label nav_item needed. One nav_item avoids the double-announcement that
   # occurred when the label and selector were in separate <li> elements.
   if (theme_mode) {
@@ -123,16 +184,20 @@ build_app_core <- function(title, subtitle = NULL,
 
   # Section 2: About pages
   # Define system pages as config-driven list: each entry has a config key,
-
   # a generator function, and a section label (for separator logic).
+  # The closures capture the histories so they're available without
+  # threading through every generator's signature.
   about_pages <- list(
     list(
       key = "compliance.about_app.enabled",
-      gen = function() about_app_page(config, metadata),
+      gen = function() {
+        about_app_page(config, metadata,
+                        app_release_history = app_release_history)
+      },
       section = "about"
     ),
     list(
-      key = NULL,  # Pre-checked in Step 2
+      key = NULL,  # Pre-checked in Step 3
       page = data_pg,  # May be NULL if disabled
       enabled = has_about_data_page,
       section = "about"
@@ -198,11 +263,17 @@ build_app_core <- function(title, subtitle = NULL,
       more_items <- c(more_items, list(bslib::nav_item(htmltools::tags$hr())))
     }
 
-    # Materialise
+    # System pages (about / compliance) opt out of the control panel.
+    pg$controls <- FALSE
+
+    # System pages share the same base_context and per-page header chrome
     about_page_index <- about_page_index + 1L
     result <- materialise(
       pg,
-      context = list(page_index = about_page_index, config = config)
+      context = utils::modifyList(
+        base_context,
+        list(page_index = about_page_index)
+      )
     )
     more_items <- c(more_items, list(result$ui))
     if (!is.null(result$server)) {
@@ -214,7 +285,7 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 5: Build navbar brand (logo only - title/subtitle in header)
+  # Step 6: Build navbar brand (logo only - title/subtitle live in the header)
   # ==========================================================================
 
   navbar_brand <- phs_navbar_internal(
@@ -222,10 +293,10 @@ build_app_core <- function(title, subtitle = NULL,
   )
 
   # ==========================================================================
-  # Step 5a: Build banner and persistent app header
+  # Step 7: Build banner
   # ==========================================================================
-  # Order in navbar header slot: skip link → banner → app header → page content
-  # Banner sits above the persistent header, directly below the navbar.
+  # Banner sits directly below the navbar across all pages. Page-level
+  # headers are emitted per-page inside their nav_panel content.
 
   banner_ui <- NULL
 
@@ -242,25 +313,8 @@ build_app_core <- function(title, subtitle = NULL,
     )
   }
 
-  # Determine home tab ID for the persistent header's JS class toggle
-  home_tab_id <- if (!is.null(home_page)) {
-    home_page$id %||% PAGE_ID_HOME
-  } else {
-    PAGE_ID_HOME
-  }
-
-  app_header_ui <- phs_app_header_internal(
-    title = title,
-    subtitle = subtitle,
-    publication_date = metadata$publication_date,
-    publication_type = metadata$publication_type,
-    badge_type = metadata$badge_type %||% "text",
-    badge_image = metadata$badge_image,
-    home_tab_id = home_tab_id
-  )
-
   # ==========================================================================
-  # Step 6: Build footer
+  # Step 8: Build footer
   # ==========================================================================
 
   footer <- phs_footer_internal(
@@ -269,7 +323,7 @@ build_app_core <- function(title, subtitle = NULL,
   )
 
   # ==========================================================================
-  # Step 7: Assemble UI
+  # Step 9: Assemble UI
   # ==========================================================================
 
   nav_items <- content_uis
@@ -300,9 +354,11 @@ build_app_core <- function(title, subtitle = NULL,
     )
   }
 
-  # Skip link
+  # Skip link targets the home tab's <main> as the safe non-JS fallback.
+  # When JS is available, phs-navbar.js intercepts, prevents the URL change,
+  # and moves focus to the active page's H1.
   skip_link <- htmltools::tags$a(
-    href = "#main-content",
+    href = paste0("#main-content-", PAGE_ID_HOME),
     class = "skip-to-main",
     "Skip to main content"
   )
@@ -315,10 +371,7 @@ build_app_core <- function(title, subtitle = NULL,
     theme        = phs_theme(),
     fillable     = FALSE,
     lang         = "en",
-    header       = htmltools::tagList(
-      banner_ui,     # Optional banner: directly below navbar
-      app_header_ui  # Persistent app header (title, subtitle, date)
-    ),
+    header       = banner_ui,  # Optional banner: directly below navbar
     footer = footer
   )
 
@@ -360,7 +413,7 @@ build_app_core <- function(title, subtitle = NULL,
   )
 
   # ==========================================================================
-  # Step 8: Build server
+  # Step 10: Build server
   # ==========================================================================
 
   server <- function(input, output, session) {
@@ -369,7 +422,7 @@ build_app_core <- function(title, subtitle = NULL,
       bslib::nav_select(NAV_ID, input[[NAV_GOTO_INPUT]])
     })
 
-    # Route params reactive — available to any server function via session$userData
+    # Route params reactive - available to any server function via session$userData
     route_params_rv <- shiny::reactiveValues(params = list(), query = list())
     shiny::observeEvent(input[[ROUTE_PARAMS_INPUT]], {
       msg <- input[[ROUTE_PARAMS_INPUT]]
@@ -381,14 +434,14 @@ build_app_core <- function(title, subtitle = NULL,
     })
 
     # Expose the nav input as a reactive in userData so module servers can read
-    # it without relying on session$rootScope() (which is Shiny ≥ 1.8 only).
+    # it without relying on session$rootScope() (which is Shiny >= 1.8 only).
     session$userData$nav_rv <- shiny::reactive(input[[NAV_ID]])
 
     # Set up shared reactiveValues for global filter state.
     # Each page that includes global filters materialises its own copies of the
     # inputs, but all write to this single store (gated by active nav tab) so
     # values persist across page navigation. session$userData[["global_filter_*"]]
-    # reactives read from here — the consumer side (apply_page_filters etc.) is
+    # reactives read from here - the consumer side (apply_page_filters etc.) is
     # unchanged.
     if (!is.null(global_controls) && length(global_controls) > 0) {
       global_filter_rv <- shiny::reactiveValues()
@@ -432,7 +485,7 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 9: Return app
+  # Step 11: Return app
   # ==========================================================================
 
   shiny::shinyApp(ui = ui, server = server)

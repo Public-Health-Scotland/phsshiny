@@ -11,7 +11,7 @@ build_form_success_ui(title, message, ns)
 
 \item{message}{Character. Success body text.}
 
-\item{ns}{Namespace function (form_ns — used for button IDs).}
+\item{ns}{Namespace function (form_ns - used for button IDs).}
 }
 \value{
 An htmltools tag.

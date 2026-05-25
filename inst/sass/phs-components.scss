@@ -24,10 +24,13 @@
 
 // Content components
 @import 'components/sections';
+@import 'components/section-layout';
 @import 'components/kpi';
 @import 'components/text-block';
+@import 'components/data-card';
 @import 'components/tables';
 @import 'components/cards';
+@import 'components/dashboard';
 
 // Feedback components
 @import 'components/modal';
@@ -35,3 +38,4 @@
 // Utility components
 @import 'components/compliance';
 @import 'components/links';
+@import 'components/toc';

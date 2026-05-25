@@ -8,7 +8,7 @@ S3 methods that convert \code{phs_input_*} descriptors into Shiny UI
 tags. Each method returns a \code{list(ui, server)} pair, matching the
 contract of every other \code{materialise()} method in phsshiny.
 
-Core inputs do not produce server-side observers themselves — they are
+Core inputs do not produce server-side observers themselves - they are
 passive controls with no validation, conditional visibility, or
 cross-field logic. The \code{server} slot is therefore \code{NULL} for
 every core input. Consumers (forms, filters) attach their own observers

@@ -4,7 +4,11 @@
 \alias{about_data_page}
 \title{Generate an "About the data" page}
 \usage{
-about_data_page(pages = list(), metadata = list())
+about_data_page(
+  pages = list(),
+  metadata = list(),
+  data_release_history = list()
+)
 }
 \arguments{
 \item{pages}{List of \code{phs_page} or \code{phs_topic} descriptors
@@ -13,13 +17,23 @@ from the application (used to extract table metadata).}
 \item{metadata}{Named list. App-level metadata. Uses
 \code{data_sources}, \code{data_updated}, and
 \code{update_frequency} fields.}
+
+\item{data_release_history}{List. Output of
+\code{phs_read_data_history()}. Newest first. Default \code{list()}.}
 }
 \value{
-A \code{phs_page} descriptor with \code{id = "data"}, or
+A \code{phs_page} descriptor with \code{id = "about-data"}, or
   \code{NULL} if no data information exists.
 }
 \description{
 Creates a \code{phs_page} descriptor containing information about
-data sources, update schedules, and table-level metadata.
+data sources, update schedules, and table-level metadata. When
+\code{data_release_history} is non-empty, an "Update history" table
+sourced from \code{meta/phs-data-history.yml} is appended.
+
+A non-empty data-release history is enough to produce the page on its
+own - apps that only commit \code{phs-data-history.yml} but no
+\code{metadata$data_sources} / \code{data_updated} fields still get
+an about-data page populated from the file.
 }
 \keyword{internal}

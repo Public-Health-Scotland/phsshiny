@@ -27,6 +27,26 @@
 (function () {
   "use strict";
 
+  try {
+  // ==========================================================================
+  // Input-modality tracking
+  // ==========================================================================
+  //
+  // The panel auto-focuses the first item on open only when the user
+  // accessed via keyboard. Track the most recent input source by
+  // listening for keydown / pointerdown on the document at capture phase.
+
+  var lastInputModality = "mouse";
+  document.addEventListener("keydown", function (e) {
+    // Modifier-only keys don't count as nav input.
+    if (e.key === "Tab" || e.key === "Enter" || e.key === " " ||
+        e.key === "Escape" || e.key.indexOf("Arrow") === 0) {
+      lastInputModality = "keyboard";
+    }
+  }, true);
+  document.addEventListener("mousedown",  function () { lastInputModality = "mouse"; }, true);
+  document.addEventListener("touchstart", function () { lastInputModality = "mouse"; }, true);
+
   // ==========================================================================
   // Dropdown open / close
   // ==========================================================================
@@ -34,7 +54,10 @@
   function openPanel(container, trigger, panel) {
     panel.removeAttribute("hidden");
     trigger.setAttribute("aria-expanded", "true");
-    // Focus search or first visible tree item
+
+    // Auto-focus inside the panel only when navigating by keyboard
+    if (lastInputModality !== "keyboard") return;
+
     var search = panel.querySelector(".phs-tree-select-search");
     if (search) {
       search.focus();
@@ -58,10 +81,22 @@
   // Expand / collapse branches
   // ==========================================================================
 
+  // Set the chevron's transform to match aria-expanded. Called from
+  // toggleBranch (user click / keyboard) and showAncestors (search
+  // result expansion) so the visual state never drifts from the
+  // semantic state. chevron-down icon: 0deg = expanded; -90deg = collapsed.
+  function syncToggleRotation(branchLi) {
+    if (!branchLi || !branchLi.classList ||
+        !branchLi.classList.contains("phs-tree-branch")) return;
+    var toggle = branchLi.querySelector(":scope > .phs-tree-row > .phs-tree-toggle");
+    if (!toggle) return;
+    var isExpanded = branchLi.getAttribute("aria-expanded") === "true";
+    toggle.style.transform = isExpanded ? "rotate(0deg)" : "rotate(-90deg)";
+  }
+
   function toggleBranch(branchLi) {
     var isExpanded = branchLi.getAttribute("aria-expanded") === "true";
     var children = branchLi.querySelector(".phs-tree-children");
-    var toggle = branchLi.querySelector(":scope > .phs-tree-toggle");
 
     if (!children) return;
 
@@ -73,11 +108,47 @@
       branchLi.setAttribute("aria-expanded", "true");
     }
 
-    // chevron-down icon: 0deg = ▼ (expanded), -90deg = ► (collapsed)
-    if (toggle) {
-      toggle.style.transform = isExpanded ? "rotate(-90deg)" : "rotate(0deg)";
+    syncToggleRotation(branchLi);
+  }
+
+  // ==========================================================================
+  // Single-level enforcement (data-multi-level="true")
+  // ==========================================================================
+  //
+  // When `data-multi-level="true"` is set, the live selection must stay
+  // at a single tree depth. On every freshly-checked item we walk every
+  // currently-checked checkbox; any whose depth differs from the new
+  // item's depth is cleared. Depth is measured by counting ancestor
+  // `.phs-tree-children` lists, which already encode the indent level.
+
+  function nodeDepth(li) {
+    var depth = 0;
+    var parent = li.parentElement;
+    while (parent) {
+      if (parent.classList && parent.classList.contains("phs-tree-children")) {
+        depth++;
+      }
+      parent = parent.parentElement;
+    }
+    return depth;
+  }
+
+  function enforceSingleLevel(container, freshLi) {
+    var freshDepth = nodeDepth(freshLi);
+    var checked = container.querySelectorAll(".phs-tree-checkbox:checked");
+    for (var i = 0; i < checked.length; i++) {
+      var otherLi = checked[i].closest(".phs-tree-node");
+      if (otherLi === freshLi) continue;
+      if (nodeDepth(otherLi) !== freshDepth) {
+        // Clear the wrong-level checkbox and any indeterminate state
+        // on its parents. propagateUp() called later inside the change
+        // handler will roll up the new parent states.
+        checked[i].checked = false;
+        checked[i].indeterminate = false;
+      }
     }
   }
+
 
   // ==========================================================================
   // Checkbox propagation
@@ -101,7 +172,7 @@
     if (!branchLi || !branchLi.classList.contains("phs-tree-branch")) return;
 
     var siblings = parentUl.querySelectorAll(
-      ":scope > .phs-tree-node > .phs-tree-label > .phs-tree-checkbox"
+      ":scope > .phs-tree-node > .phs-tree-row > .phs-tree-label > .phs-tree-checkbox"
     );
 
     var total = siblings.length;
@@ -114,7 +185,7 @@
     }
 
     var parentCheckbox = branchLi.querySelector(
-      ":scope > .phs-tree-label > .phs-tree-checkbox"
+      ":scope > .phs-tree-row > .phs-tree-label > .phs-tree-checkbox"
     );
     if (!parentCheckbox) return;
 
@@ -145,6 +216,13 @@
         nodes[i].style.display = "";
         nodes[i].classList.remove("phs-tree-search-match");
       }
+      // After search clears, every branch's aria-expanded reflects whatever
+      // state it landed in (default or auto-expanded by a previous search).
+      // Resync chevron rotations so they match the semantic state.
+      var branches = treeContainer.querySelectorAll(".phs-tree-branch");
+      for (var b = 0; b < branches.length; b++) {
+        syncToggleRotation(branches[b]);
+      }
       return;
     }
 
@@ -166,7 +244,7 @@
 
     var branches = treeContainer.querySelectorAll(".phs-tree-branch");
     for (var m = 0; m < branches.length; m++) {
-      var branchLabel = branches[m].querySelector(":scope > .phs-tree-label");
+      var branchLabel = branches[m].querySelector(":scope > .phs-tree-row > .phs-tree-label");
       var branchText = branchLabel ? branchLabel.textContent.toLowerCase() : "";
       if (branchText.indexOf(lowerQuery) !== -1) {
         branches[m].style.display = "";
@@ -174,6 +252,41 @@
         showAncestors(branches[m]);
         showDescendants(branches[m]);
       }
+    }
+
+    // phs-tree-group headings are structural markers, not standalone
+    // matches: when a group's label matches the query, reveal the
+    // group's siblings up to the next group boundary so the user sees
+    // every leaf the group covers. This is the inverse of the branch
+    // "show descendants" rule above — the group's siblings are the
+    // "children" of the group in DOM terms.
+    var groups = treeContainer.querySelectorAll(".phs-tree-group");
+    for (var g = 0; g < groups.length; g++) {
+      var groupLabel = groups[g].querySelector(".phs-tree-label--group");
+      var groupText = groupLabel ? groupLabel.textContent.toLowerCase() : "";
+      if (groupText.indexOf(lowerQuery) !== -1) {
+        groups[g].style.display = "";
+        showAncestors(groups[g]);
+        showGroupChildren(groups[g]);
+      }
+    }
+  }
+
+  // Reveal every descendant of a matched group. Children sit inside
+  // the group's <li> in a `.phs-tree-group-children` sub-list, so a
+  // descendant query covers leaves and any nested branches in one
+  // pass. Nested branches that happen to be collapsed are forced
+  // visible so the group's full reach is shown.
+  function showGroupChildren(groupNode) {
+    var nodes = groupNode.querySelectorAll(".phs-tree-node");
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].style.display = "";
+    }
+    var collapsedChildren = groupNode.querySelectorAll(
+      ".phs-tree-branch > .phs-tree-children[style*='display: none']"
+    );
+    for (var j = 0; j < collapsedChildren.length; j++) {
+      collapsedChildren[j].style.display = "";
     }
   }
 
@@ -188,6 +301,10 @@
         var branch = parent.parentElement;
         if (branch && branch.classList.contains("phs-tree-branch")) {
           branch.setAttribute("aria-expanded", "true");
+          // Keep the chevron in sync with the now-expanded state; without
+          // this the chevron stays in its previous (often "collapsed")
+          // rotation while the children are visible, which reads as stale.
+          syncToggleRotation(branch);
         }
       }
       parent = parent.parentElement;
@@ -209,10 +326,50 @@
   }
 
   // ==========================================================================
+  // Single-select option helpers
+  // ==========================================================================
+  // Clicking a single-select option moves aria-selected from the
+  // currently-selected option to the new one.
+
+  function selectSingleOption(container, option) {
+    if (!option || !container) return;
+    var current = container.querySelectorAll(
+      '.phs-tree-leaf--option[aria-selected="true"]'
+    );
+    for (var i = 0; i < current.length; i++) {
+      current[i].setAttribute("aria-selected", "false");
+    }
+    option.setAttribute("aria-selected", "true");
+    updateTriggerDisplay(container);
+  }
+
+  function clearAllOptions(container) {
+    var all = container.querySelectorAll(".phs-tree-leaf--option");
+    for (var i = 0; i < all.length; i++) {
+      all[i].setAttribute("aria-selected", "false");
+    }
+  }
+
+
+  // ==========================================================================
+  // Mode helpers
+  // ==========================================================================
+
+  function isSingleMode(container) {
+    return container.dataset.mode === "single";
+  }
+
+  // ==========================================================================
   // Value collection
   // ==========================================================================
 
   function getSelectedValues(container) {
+    if (isSingleMode(container)) {
+      var sel = container.querySelector(
+        '.phs-tree-leaf--option[aria-selected="true"]'
+      );
+      return sel ? [sel.dataset.value] : null;
+    }
     var checked = container.querySelectorAll(
       ".phs-tree-leaf .phs-tree-checkbox:checked"
     );
@@ -232,15 +389,35 @@
 
     if (!values || values.length === 0) {
       displayEl.textContent = container.dataset.placeholder || "Select\u2026";
-    } else if (values.length === 1) {
-      // Always show the label for a single selection (clearer than "1 / N selected")
-      var cb = container.querySelector(
-        '.phs-tree-leaf .phs-tree-checkbox[value="' + CSS.escape(values[0]) + '"]'
-      );
-      var labelEl = cb ? cb.closest(".phs-tree-label") : null;
-      displayEl.textContent = labelEl ? labelEl.textContent.trim() : values[0];
-    } else if (hasLimit) {
-      // Multiple selected with a limit: show progress
+      return;
+    }
+
+    if (values.length === 1) {
+      // Always show the label for a single selection (clearer than
+      // "1 / N selected"). Source differs by mode:
+      //   single mode -> <li role="option" data-value> rows; the label
+      //                  is the inner span text.
+      //   multi mode  -> <input type="checkbox"> elements; the label
+      //                  is the parent .phs-tree-label text.
+      var labelText;
+      if (isSingleMode(container)) {
+        var opt = container.querySelector(
+          '.phs-tree-leaf--option[data-value="' + CSS.escape(values[0]) + '"]'
+        );
+        var optLabel = opt ? opt.querySelector(".phs-tree-label") : null;
+        labelText = optLabel ? optLabel.textContent.trim() : values[0];
+      } else {
+        var cb = container.querySelector(
+          '.phs-tree-leaf .phs-tree-checkbox[value="' + CSS.escape(values[0]) + '"]'
+        );
+        var cbLabel = cb ? cb.closest(".phs-tree-label") : null;
+        labelText = cbLabel ? cbLabel.textContent.trim() : values[0];
+      }
+      displayEl.textContent = labelText;
+      return;
+    }
+
+    if (hasLimit) {
       displayEl.textContent = values.length + " / " + maxSelect + " selected";
     } else {
       displayEl.textContent = values.length + " items selected";
@@ -250,10 +427,13 @@
   /**
    * If a max_select limit is set and the current selection exceeds it,
    * uncheck leaf checkboxes from the end until the count is within limit,
-   * then re-sync parent states.
+   * then re-sync parent states. Multi-select only - single-select uses
+   * native listbox mutual exclusion (selectSingleOption) and never has
+   * an over-limit state to enforce.
    * @param {HTMLElement} container
    */
   function enforceMaxSelect(container) {
+    if (isSingleMode(container)) return;
     var maxSelect = parseInt(container.dataset.maxSelect, 10);
     if (isNaN(maxSelect)) return;
 
@@ -278,6 +458,7 @@
    * @param {HTMLElement} container
    */
   function updateCheckboxStates(container) {
+    if (isSingleMode(container)) return;     // no checkboxes to manage
     var maxSelect = parseInt(container.dataset.maxSelect, 10);
     if (isNaN(maxSelect)) return;
 
@@ -320,6 +501,10 @@
   function getVisibleItems(treeDiv) {
     var all = treeDiv.querySelectorAll(".phs-tree-node");
     return Array.prototype.filter.call(all, function (node) {
+      // phs-tree-group nodes are headings (role=presentation), not
+      // interactive — skip them during keyboard navigation so Tab /
+      // Arrow keys land on a selectable item every time.
+      if (node.classList.contains("phs-tree-group")) return false;
       return node.offsetParent !== null;
     });
   }
@@ -419,12 +604,22 @@
         case "Enter":
         case " ":
           e.preventDefault();
-          var cb = focused.querySelector(
-            ":scope > .phs-tree-label > .phs-tree-checkbox"
-          );
-          if (cb) {
-            cb.checked = !cb.checked;
-            cb.dispatchEvent(new Event("change", { bubbles: true }));
+          if (focused.classList.contains("phs-tree-leaf--option")) {
+            // Single-select listbox: keyboard activation matches click
+            // semantics (select + close panel + return focus to trigger).
+            selectSingleOption(container, focused);
+            notifyShiny(container);
+            closePanel(container, trigger, panel);
+            if (trigger) trigger.focus();
+          } else {
+            // Multi-select: toggle the leaf / branch checkbox in place.
+            var cb = focused.querySelector(
+              ":scope > .phs-tree-row > .phs-tree-label > .phs-tree-checkbox"
+            );
+            if (cb) {
+              cb.checked = !cb.checked;
+              cb.dispatchEvent(new Event("change", { bubbles: true }));
+            }
           }
           break;
 
@@ -480,7 +675,7 @@
     // Chevron init using chevron-down icon:
     //   collapsed → rotate(-90deg) = points right ►
     //   expanded  → rotate(0deg)   = points down  ▼
-    var allBranchToggles = container.querySelectorAll(".phs-tree-branch > .phs-tree-toggle");
+    var allBranchToggles = container.querySelectorAll(".phs-tree-branch > .phs-tree-row > .phs-tree-toggle");
     for (var t = 0; t < allBranchToggles.length; t++) {
       var branch = allBranchToggles[t].closest(".phs-tree-branch");
       var isExpanded = branch && branch.getAttribute("aria-expanded") === "true";
@@ -530,14 +725,37 @@
         }
         return;
       }
+
+      // Single-select option click deselects the previous one and closes,
+      // multi-select stays open by design so the user can pick multiple
+      // values without re-opening.
+      var option = e.target.closest(".phs-tree-leaf--option");
+      if (option && container.contains(option)) {
+        selectSingleOption(container, option);
+        notifyShiny(container);
+        closePanel(container, trigger, panel);
+        if (trigger) trigger.focus();
+        e.preventDefault();
+      }
     });
 
-    // Checkbox change: propagate, enforce limit, update states, notify Shiny
+    // Multi-select checkbox change: propagate, enforce limit, update
+    // states, notify Shiny. Single-select doesn't render checkboxes,
+    // so this listener is a no-op in that mode.
     container.addEventListener("change", function (e) {
       if (!e.target.classList.contains("phs-tree-checkbox")) return;
 
       var checkbox = e.target;
       var li = checkbox.closest(".phs-tree-node");
+
+      // multi_level: when the newly-checked item sits at a different
+      // depth from the existing selection, clear the previous level
+      // first so the new level starts fresh. Skip on uncheck — the
+      // depth check would otherwise wipe the very item the user is
+      // trying to deselect.
+      if (container.dataset.multiLevel === "true" && checkbox.checked) {
+        enforceSingleLevel(container, li);
+      }
 
       if (li.classList.contains("phs-tree-branch")) {
         propagateDown(li, checkbox.checked);
@@ -577,6 +795,7 @@
   }
 
   function initParentStates(container) {
+    if (isSingleMode(container)) return;
     var branches = container.querySelectorAll(".phs-tree-branch");
     for (var i = branches.length - 1; i >= 0; i--) {
       var branch = branches[i];
@@ -584,7 +803,7 @@
       if (!childList) continue;
 
       var childCheckboxes = childList.querySelectorAll(
-        ":scope > .phs-tree-node > .phs-tree-label > .phs-tree-checkbox"
+        ":scope > .phs-tree-node > .phs-tree-row > .phs-tree-label > .phs-tree-checkbox"
       );
 
       var total = childCheckboxes.length;
@@ -597,7 +816,7 @@
       }
 
       var parentCb = branch.querySelector(
-        ":scope > .phs-tree-label > .phs-tree-checkbox"
+        ":scope > .phs-tree-row > .phs-tree-label > .phs-tree-checkbox"
       );
       if (!parentCb) continue;
 
@@ -631,6 +850,15 @@
         return $(scope).find(".phs-tree-select");
       },
 
+      // Called by Shiny for every element find() returns, including
+      // elements inserted dynamically via insertUI(). Without this hook
+      // initTreeSelect() would only run at DOMContentLoaded - 
+      // newly-inserted controls would receive Shiny binding methods but 
+      // no click / keyboard wiring.
+      initialize: function (el) {
+        initTreeSelect(el);
+      },
+
       getId: function (el) {
         return el.getAttribute("data-input-id");
       },
@@ -640,6 +868,19 @@
       },
 
       setValue: function (el, value) {
+        if (isSingleMode(el)) {
+          clearAllOptions(el);
+          if (value && value.length) {
+            var first = Array.isArray(value) ? value[0] : value;
+            var match = el.querySelector(
+              '.phs-tree-leaf--option[data-value="' + CSS.escape(String(first)) + '"]'
+            );
+            if (match) match.setAttribute("aria-selected", "true");
+          }
+          updateTriggerDisplay(el);
+          return;
+        }
+
         var allCbs = el.querySelectorAll(".phs-tree-checkbox");
         for (var i = 0; i < allCbs.length; i++) {
           allCbs[i].checked = false;
@@ -705,5 +946,10 @@
     $(document).on("shiny:connected", function () {
       setTimeout(initAllTreeSelects, 100);
     });
+  }
+  } catch (_phs_err) {
+    if (window.console && console.error) {
+      console.error('[phsshiny:phs-select-input] init failed:', _phs_err);
+    }
   }
 })();

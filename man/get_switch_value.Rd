@@ -4,18 +4,37 @@
 \alias{get_switch_value}
 \title{Read a Switch Control Value}
 \usage{
-get_switch_value(id, session = shiny::getDefaultReactiveDomain())
+get_switch_value(
+  id,
+  default = NULL,
+  page_id = NULL,
+  session = shiny::getDefaultReactiveDomain()
+)
 }
 \arguments{
 \item{id}{Character. The switch ID (as passed to
 \code{\link{phs_switch}(id = ...)}).}
 
+\item{default}{Value to return when the switch is not yet registered or
+carries no value. Strongly recommended for chart / KPI render
+functions: switch reactives can fire before the panel server has
+finished registering them on the first paint, and downstream code
+that assumes a scalar (e.g. \code{if (metric == "Rate")}) will fail
+with \code{argument is of length zero} on \code{NULL}. Supplying a
+\code{default} eliminates the race.}
+
+\item{page_id}{Character or \code{NULL}. Explicit page id to look up.
+When \code{NULL} (the default) the function resolves to the page id
+the framework set for the current render context, falling back to
+the \code{"global_"} prefix. Pass this explicitly only when
+reaching across pages.}
+
 \item{session}{Shiny session object. Defaults to the current reactive
 domain, so it can usually be omitted inside reactive expressions.}
 }
 \value{
-The currently selected switch value (character), or \code{NULL}
-  if the switch has not yet been registered or the value is not available.
+The currently selected switch value, or \code{default} if the
+  switch has not yet been registered or the value is not available.
 }
 \description{
 Reads the current value of a \code{\link{phs_switch}()} control from
@@ -29,7 +48,9 @@ function. The switch must have been declared in the same page's
 # Inside a chart render function - read a "metric" switch
 phs_chart(
   render_func = function(data) {
-    metric <- get_switch_value("metric") \%||\% "counts"
+    # `default` removes the need for a trailing \%||\% and makes the
+    # contract explicit at the call site.
+    metric <- get_switch_value("metric", default = "counts")
     col    <- if (metric == "counts") "Admissions" else "Rate"
     barplot(data[[col]])
   },

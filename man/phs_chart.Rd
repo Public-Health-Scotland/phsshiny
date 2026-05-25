@@ -16,7 +16,8 @@ phs_chart(
   download = TRUE,
   metadata = NULL,
   filters = "all",
-  controls = NULL
+  controls = NULL,
+  collapsible_controls = NULL
 )
 }
 \arguments{
@@ -73,6 +74,16 @@ pre-filtered data.}
 scopes a control panel to this chart alone. Defaults to \code{NULL} (the
 chart inherits page- and app-level controls per the \code{controls}
 argument).}
+
+\item{collapsible_controls}{Logical or \code{NULL}. When \code{TRUE},
+the chart's filter panel, Chart/Data toggle and download button(s)
+collapse into a "Controls" disclosure that is closed by default.
+The "Filtered by:" caption stays visible at all times for
+governance. When \code{FALSE}, controls always render inline. 
+When \code{NULL} (default), the chart inherits the parent 
+\code{\link{phs_dashboard}(compact_charts = ...)} setting -
+so opting in at the dashboard level flips every chart unless the
+chart sets its own value.}
 }
 \value{
 An object of class \code{c("phs_chart", "phs_content")}.

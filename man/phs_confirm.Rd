@@ -51,7 +51,7 @@ phs_confirm(
 
 # Observe result
 observeEvent(input$confirm_delete, {
-  # User confirmed — proceed with deletion
+  # User confirmed - proceed with deletion
 })
 }
 }

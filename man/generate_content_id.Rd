@@ -30,7 +30,7 @@ Character string. A valid HTML ID (e.g., \code{"pg1-sec2-table1"}).
 \description{
 Generates unique, deterministic HTML IDs for content elements based on
 their position in the page hierarchy. This ensures stable IDs without
-requiring analysts to provide them manually.
+requiring app producers to provide them manually.
 }
 \examples{
 \dontrun{

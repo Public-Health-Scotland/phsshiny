@@ -18,7 +18,7 @@ NAV_GOTO_INPUT <- "phs-nav-goto"
 # Page IDs for auto-generated system pages
 PAGE_ID_HOME <- "home"
 PAGE_ID_ABOUT <- "about"
-PAGE_ID_DATA <- "data"
+PAGE_ID_DATA <- "about-data"
 PAGE_ID_STATISTICS <- "statistics"
 PAGE_ID_METADATA <- "metadata"
 PAGE_ID_ACCESSIBILITY <- "accessibility"

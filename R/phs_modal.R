@@ -132,7 +132,7 @@ phs_modal_close_button <- function(label = "Close") {
 #'
 #' # Observe result
 #' observeEvent(input$confirm_delete, {
-#'   # User confirmed — proceed with deletion
+#'   # User confirmed - proceed with deletion
 #' })
 #' }
 phs_confirm <- function(title,

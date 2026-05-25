@@ -14,6 +14,82 @@
 #                                   reactive plumbing lives in utils_filter_batch.R.
 
 # ==============================================================================
+# Shared helpers
+# ==============================================================================
+
+# Resolve the page-level control panel for both phs_page and phs_dashboard.
+#
+# `x$controls` may be one of:
+#   NULL                    smart default - render an implicit panel iff
+#                           `context$global_controls` is set.
+#   FALSE                   opt out - never render a panel. Warns when
+#                           globals exist and would silently mutate the
+#                           data behind this page's components.
+#   phs_control_panel(...)  use as-is.
+#
+# Returns a list:
+#   effective_controls    the resolved descriptor (or NULL)
+#   filter_panel_result   materialise() output for the panel (or NULL)
+#   filter_descriptors    page-scoped filter items, passed downstream
+#                         so child components can build captions
+resolve_page_controls <- function(x, page_id, page_ns, context) {
+  globals_declared <- !is.null(context$global_controls) &&
+    length(context$global_controls) > 0
+
+  effective_controls <- if (inherits(x$controls, "phs_control_panel")) {
+    x$controls
+  } else if (isFALSE(x$controls)) {
+    if (globals_declared && page_has_filtered_components(x)) {
+      warning(
+        sprintf(
+          paste0(
+            "Page \"%s\" contains data that is being changed by a global ",
+            "filter but the control panel is deactivated \u2014 users will ",
+            "not be able to see or edit it."
+          ),
+          x$title
+        ),
+        call. = FALSE
+      )
+    }
+    NULL
+  } else if (is.null(x$controls) && globals_declared) {
+    phs_control_panel()
+  } else {
+    NULL
+  }
+
+  filter_panel_result <- NULL
+  if (!is.null(effective_controls)) {
+    panel_context <- c(context, list(
+      component_type = "filter_panel",
+      page_id        = page_id
+    ))
+    if (!isFALSE(effective_controls$global_controls) && globals_declared) {
+      panel_context$global_items <- context$global_controls
+    }
+    filter_panel_result <- materialise(
+      effective_controls,
+      ns      = page_ns,
+      context = panel_context
+    )
+  }
+
+  filter_descriptors <- if (!is.null(effective_controls)) {
+    effective_controls$items
+  } else {
+    list()
+  }
+
+  list(
+    effective_controls  = effective_controls,
+    filter_panel_result = filter_panel_result,
+    filter_descriptors  = filter_descriptors
+  )
+}
+
+
+# ==============================================================================
 # phs_section -> heading + layout container
 # ==============================================================================
 
@@ -33,48 +109,29 @@ materialise.phs_section <- function(x, ns = shiny::NS(NULL),
 
   child_uis <- lapply(children_results, function(r) r$ui)
 
-  # Apply layout
-  section_content <- switch(
-    x$layout,
-    "columns" = {
-      # Use Bootstrap's native grid system for reliable responsive behavior
-      # Determine Bootstrap column classes based on desired column count
-      col_classes <- if (x$columns == 4) {
-        # 4->2->1 responsive: lg=3 cols (12/4), md=2 cols (12/6), sm=1 col (12/12)
-        "col-12 col-md-6 col-lg-3"
-      } else if (x$columns == 3) {
-        # 3->2->1 responsive: lg=3 cols (12/4), md=2 cols (12/6), sm=1 col (12/12)
-        "col-12 col-md-6 col-lg-4"
-      } else if (x$columns == 2) {
-        # 2->1 responsive: md=2 cols (12/6), sm=1 col (12/12)
-        "col-12 col-md-6"
-      } else {
-        # Single column
-        "col-12"
-      }
+  # Apply the section's child-flow layout:
+  #
+  #   "rows"    -> a single vertical stack, `columns` is ignored
+  #   "columns" -> columns, wrap row-first (left-to-right). The
+  #                `columns` parameter sets the visual column count.
+  #   "grid"    -> auto-fit: tracks adapt to viewport via `auto-fit`.
+  #
+  # `data-columns` carries the column count; SCSS has the standardised 
+  # responsive collapse. Overrides are out of scope for consistency.
+  layout_style <- "--phs-flow: row;"
 
-      # Wrap each child in a Bootstrap grid column
-      wrapped_children <- lapply(child_uis, function(child) {
-        htmltools::tags$div(class = col_classes, child)
-      })
+  layout_classes <- paste0(
+    "phs-section__layout phs-section__layout--", x$layout
+  )
 
-      # Return Bootstrap row container
-      htmltools::tags$div(
-        class = "row g-3", # g-3 = gap of 1rem (16px) between columns
-        !!!wrapped_children
-      )
-    },
-    "grid" = {
-      col_width <- paste0(
-        round(100 / x$columns, 2), "%"
-      )
-      do.call(
-        bslib::layout_column_wrap,
-        c(list(width = col_width), child_uis)
-      )
-    },
-    # "flow" (default): vertical stack
-    htmltools::tagList(!!!child_uis)
+  effective_cols <- if (x$layout == "rows") 1L else x$columns
+
+  section_content <- htmltools::tags$div(
+    class          = layout_classes,
+    `data-columns` = effective_cols,
+    `data-layout`  = x$layout,
+    style          = layout_style,
+    !!!child_uis
   )
 
   # Description
@@ -95,12 +152,34 @@ materialise.phs_section <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  ui <- htmltools::tags$section(
-    class = "phs-section",
-    htmltools::tags$h2(class = "phs-section-heading", x$title),
-    description_ui,
-    htmltools::tags$hr(class = "phs-section-separator", `aria-hidden` = "true"),
-    section_content
+  # Dashboard-grid placement
+  on_grid <- isTRUE(context$on_dashboard_grid)
+  span <- if (on_grid) (x$span %||% 12L) else NULL
+
+  classes <- "phs-section"
+  if (is.null(x$title) && is.null(x$description)) {
+    classes <- paste(classes, "phs-section--headerless")
+  }
+
+  section_attrs <- list(class = classes)
+  if (!is.null(span)) {
+    section_attrs$`data-span` <- span
+    section_attrs$style       <- paste0("--phs-span: ", span, ";")
+  }
+
+  # Heading is omitted when title is NULL for layout-only sections
+  heading_ui <- if (!is.null(x$title)) {
+    htmltools::tags$h2(class = "phs-section-heading", x$title)
+  } else {
+    NULL
+  }
+
+  ui <- do.call(
+    htmltools::tags$section,
+    c(
+      section_attrs,
+      list(heading_ui, description_ui, section_content)
+    )
   )
 
   # Compose child server functions
@@ -124,67 +203,13 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
   )
   page_ns <- shiny::NS(page_id)
 
-  # -- Resolve the effective control panel descriptor --------------------------
-  # `x$controls` may be:
-  #   NULL     -> smart default: render an implicit panel iff the app declares
-  #              global_controls, so global filters always have UI to manage.
-  #   FALSE    -> opt out: never render a panel on this page. Warn if global
-  #              filters exist, because hidden filters still mutate the data
-  #              consumed by components on this page.
-  #   phs_control_panel(...) -> use as-is.
-  globals_declared <- !is.null(context$global_controls) &&
-    length(context$global_controls) > 0
-
-  effective_controls <- if (inherits(x$controls, "phs_control_panel")) {
-    x$controls
-  } else if (isFALSE(x$controls)) {
-    if (globals_declared && page_has_filtered_components(x)) {
-      warning(
-        sprintf(
-          paste0(
-            "Page \"%s\" contains data that is being changed by a global ",
-            "filter but the control panel is deactivated \u2014 users will ",
-            "not be able to see or edit it."
-          ),
-          x$title
-        ),
-        call. = FALSE
-      )
-    }
-    NULL
-  } else if (is.null(x$controls) && globals_declared) {
-    phs_control_panel()  # implicit panel; globals injected below
-  } else {
-    NULL
-  }
-
-  # Materialise control panel if we resolved one
-  filter_panel_result <- NULL
-  if (!is.null(effective_controls)) {
-    # Build panel context: optionally inject global filter descriptors
-    panel_context <- c(context, list(
-      component_type = "filter_panel",
-      page_id        = page_id
-    ))
-    # Inject global items when panel opts in (global_controls = TRUE, default)
-    # and the app has defined global controls
-    if (!isFALSE(effective_controls$global_controls) && globals_declared) {
-      panel_context$global_items <- context$global_controls
-    }
-    filter_panel_result <- materialise(
-      effective_controls,
-      ns      = page_ns,
-      context = panel_context
-    )
-  }
-
-  # Collect page-level filter descriptors for passing to components
-  # (global filter descriptors are passed separately via session$userData)
-  filter_descriptors <- if (!is.null(effective_controls)) {
-    effective_controls$items
-  } else {
-    list()
-  }
+  # Resolve the effective control panel via the shared helper so
+  # phs_page and phs_dashboard share one source of truth for the
+  # smart-default / FALSE / explicit-panel logic.
+  controls_bundle     <- resolve_page_controls(x, page_id, page_ns, context)
+  effective_controls  <- controls_bundle$effective_controls
+  filter_panel_result <- controls_bundle$filter_panel_result
+  filter_descriptors  <- controls_bundle$filter_descriptors
 
   # Materialise all children
   children_results <- lapply(seq_along(x$children), function(i) {
@@ -203,6 +228,29 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
 
   child_uis <- lapply(children_results, function(r) r$ui)
 
+  # -- Page-level TOC (opt-in via phs_page(toc = TRUE)) -----------------------
+  # Build the TOC sidebar and retrieve the position-keyed anchor IDs.
+  # The IDs are injected onto each titled top-level section's <section>
+  # tag with tagAppendAttributes() so anchor links in the sidebar
+  # resolve to the right element. We do this here rather than threading
+  # IDs through child contexts to keep materialise.phs_section free of
+  # TOC awareness - TOC is a phs_page concern.
+  toc_bundle <- if (isTRUE(x$toc)) {
+    build_toc_from_page(x, page_id = page_id)
+  } else {
+    list(aside = NULL, section_ids = character(0))
+  }
+
+  if (length(toc_bundle$section_ids) > 0L) {
+    for (pos_str in names(toc_bundle$section_ids)) {
+      i <- as.integer(pos_str)
+      child_uis[[i]] <- htmltools::tagAppendAttributes(
+        child_uis[[i]],
+        id = toc_bundle$section_ids[[pos_str]]
+      )
+    }
+  }
+
   # Build the nav_panel
   icon_el <- if (!is.null(x$icon)) {
     bsicons::bs_icon(x$icon)
@@ -210,60 +258,84 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
     NULL
   }
 
-  # Create page heading (H1)
-  # NULL = use title, FALSE = suppress, character = use that text
-  heading_text <- if (!isFALSE(x$heading)) {
-    if (!is.null(x$heading)) x$heading else x$title
+  # The per-page <header> is the introductory content for <main> - the page's
+  # H1 sits in <header>, there is one H1 per page (WCAG 1.3.1).
+  #
+  # Two header variants:
+  #   * Home page - full publication header (eyebrow with publication info
+  #     + display H1 + right-aligned subtype badge + lede + meta-strip).
+  #   * Non-home page - compact header (app-title eyebrow + standard H1
+  #     + optional page-level subtitle + right-aligned subtype badge).
+  is_home <- !is.null(context$home_page_id) &&
+    identical(page_id, context$home_page_id)
+  page_header_ui <- if (is_home) {
+    phs_home_header_internal(context)
   } else {
-    NULL
+    phs_page_header_internal(context, x)
   }
 
-  # Build page content: H1 heading + optional filter bar + sections.
-  # When the filter panel has a collapsible toggle, the toggle button is placed
-  # in a flex row alongside the H1 (phs-page-heading-row) so it sits at the
-  # right end of the heading line rather than below it.  The toggle button is
-  # hidden by CSS on desktop and revealed by the JS ResizeObserver when the
-  # panel width is narrow.  filter_panel_result$toggle is NULL for non-
-  # collapsible panels (single-item), in which case the H1 renders standalone.
-  heading_ui <- if (!is.null(heading_text)) {
-    toggle_for_heading <- if (!is.null(filter_panel_result)) filter_panel_result$toggle else NULL
-    if (!is.null(toggle_for_heading)) {
+  # Layout shape differs depending on whether the TOC is enabled:
+  #
+  #   Without TOC: page-header sits inside <main> as its introductory
+  #     content (HTML5: <header> can be the first child of <main>).
+  #
+  #   With TOC:    page-header is lifted out of <main> to become a
+  #     direct child of the grid wrapper, so it can span both grid
+  #     columns at wide widths (full-width header above the
+  #     [toc | main] grid row). The <main> then carries only the
+  #     filter panel + section children.
+  if (isTRUE(x$toc) && !is.null(toc_bundle$aside)) {
+    main_children <- c(
+      if (!is.null(filter_panel_result)) list(filter_panel_result$ui) else list(),
+      child_uis
+    )
+  } else {
+    main_children <- c(
+      list(page_header_ui),
+      if (!is.null(filter_panel_result)) list(filter_panel_result$ui) else list(),
+      child_uis
+    )
+  }
+
+  main_content <- do.call(
+    htmltools::tags$main,
+    c(
+      list(
+        id    = paste0("main-content-", page_id),
+        class = "phs-main-content",
+        role  = "main"
+      ),
+      main_children
+    )
+  )
+
+  # When TOC is on, the grid wrapper holds three children:
+  #   1. <header> (spans both columns via grid-template-areas)
+  #   2. <aside class="phs-toc"> (left column)
+  #   3. <main> (right column)
+  # CSS handles the area mapping (`"header header" / "toc main"`).
+  # The IntersectionObserver script (phs-toc.js) is attached as a
+  # sibling htmlDependency so it loads once even when many pages have
+  # TOCs.
+  page_body <- if (!is.null(toc_bundle$aside)) {
+    htmltools::tagList(
       htmltools::tags$div(
-        class = "phs-page-heading-row",
-        htmltools::tags$h1(class = "phs-page-heading", heading_text),
-        toggle_for_heading
-      )
-    } else {
-      htmltools::tags$h1(class = "phs-page-heading", heading_text)
-    }
-  } else {
-    NULL
-  }
-
-  if (!is.null(filter_panel_result)) {
-    page_content <- htmltools::tags$main(
-      id    = paste0("main-content-", page_id),
-      class = "phs-main-content",
-      role  = "main",
-      heading_ui,
-      filter_panel_result$ui,
-      htmltools::tagList(child_uis)
+        class = "phs-page-with-toc",
+        page_header_ui,
+        toc_bundle$aside,
+        main_content
+      ),
+      phs_toc_dependency()
     )
   } else {
-    page_content <- htmltools::tags$main(
-      id    = paste0("main-content-", page_id),
-      class = "phs-main-content",
-      role  = "main",
-      heading_ui,
-      htmltools::tagList(child_uis)
-    )
+    main_content
   }
 
   page_ui <- bslib::nav_panel(
     title = x$title,
     value = page_id,
     icon = icon_el,
-    page_content
+    page_body
   )
 
   # Compose server functions (children + filter panel)
@@ -369,6 +441,11 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   filter_items <- c(global_filter_items, page_filter_items)
   switch_items <- c(global_switch_items, page_switch_items)
 
+  # Uniqueness check - every control must have a distinct ID. 
+  # IDs auto-generate from `label` so two controls sharing a label collide here 
+  # and the error message points the app producer at the simplest fix.
+  validate_descriptor_ids(all_items, scope_label = "control panel")
+
   optional_page_items   <- Filter(function(f) isTRUE(f$optional), page_filter_items)
   optional_global_items <- Filter(function(f) isTRUE(f$optional), global_filter_items)
   has_optional          <- length(optional_page_items) > 0 || length(optional_global_items) > 0
@@ -407,8 +484,15 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
       `aria-label`       = paste("Clear", f$label, "filter"),
       bsicons::bs_icon("x-circle")
     )
+    # Compound descriptors (scoped) need more room than the default
+    # per-filter cap allows - two sub-inputs plus an arrow separator.
+    wrapper_class <- if (inherits(f, "phs_filter_select_scoped")) {
+      "phs-filter-item-wrapper phs-filter-item-wrapper--wide"
+    } else {
+      "phs-filter-item-wrapper"
+    }
     htmltools::tags$div(
-      class = "phs-filter-item-wrapper",
+      class = wrapper_class,
       clear_btn,
       ui
     )
@@ -616,9 +700,8 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     if (has_multiple_items) "phs-control-panel--collapsible" else NULL
   )
 
-  # toggle_btn is returned separately so the page materialiser can place it
-  # alongside the page <h1> heading rather than inside the control panel.
-  # The panel div no longer contains the toggle button.
+  # The toggle button is the panel's leading child so the panel is
+  # self-contained - no external slot is needed in the page materialiser.
   ui <- htmltools::tagList(
     htmltools::tags$div(
       class               = panel_class,
@@ -627,6 +710,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
       role                = "region",
       `aria-label`        = panel_label,
 
+      toggle_btn,
       control_body,
 
       htmltools::tags$div(
@@ -729,32 +813,24 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
 
         # Instant mode only: write directly to global_filter_rv on input change.
         # In batch mode, global filters are committed to global_filter_rv via Apply.
-        # NB: shiny::bindEvent() captures its `...` arguments as UNEVALUATED
-        # expressions, so the input[[...]] reads must appear as direct
-        # arguments (not pre-collected into a list) to avoid evaluating
-        # them outside a reactive context.
+        #
+        # The set of inputs to watch comes from `filter_input_ids(filter)`,
+        # so compound filters (range, scoped, etc.) are handled in the same path.
+        # bindEvent quotes its `...` so the lapply call is re-evaluated
+        # in the reactive context; reading `input[[iid]]` inside that
+        # call registers a dependency on each watched input.
         if (!batch_mode) {
-          if (inherits(filter, "phs_filter_range")) {
-            shiny::observe({
-              nav_rv <- session$userData$nav_rv
-              if (is.null(nav_rv) || nav_rv() != page_id) return()
-              rv <- session$userData$global_filter_rv
-              if (is.null(rv)) return()
-              rv[[fid]] <- build_filter_spec(filter, read_filter_input(input, filter))
-            }) |> shiny::bindEvent(
-              input[[paste0(fid, "_min")]],
-              input[[paste0(fid, "_max")]],
-              ignoreInit = TRUE
-            )
-          } else {
-            shiny::observe({
-              nav_rv <- session$userData$nav_rv
-              if (is.null(nav_rv) || nav_rv() != page_id) return()
-              rv <- session$userData$global_filter_rv
-              if (is.null(rv)) return()
-              rv[[fid]] <- build_filter_spec(filter, read_filter_input(input, filter))
-            }) |> shiny::bindEvent(input[[fid]], ignoreInit = TRUE)
-          }
+          input_ids <- filter_input_ids(filter)
+          shiny::observe({
+            nav_rv <- session$userData$nav_rv
+            if (is.null(nav_rv) || nav_rv() != page_id) return()
+            rv <- session$userData$global_filter_rv
+            if (is.null(rv)) return()
+            rv[[fid]] <- build_filter_spec(filter, read_filter_input(input, filter))
+          }) |> shiny::bindEvent(
+            lapply(input_ids, function(iid) input[[iid]]),
+            ignoreInit = TRUE
+          )
         }
 
         # Restore this page's input from committed global_filter_rv on nav.
@@ -821,23 +897,29 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         ))
       }, ignoreNULL = TRUE)
 
+      # Per-filter Clear button + Reset button visibility.
+      #
+      # Both buttons gate on `filter_value_equals_default(f, val)`
       shiny::observe({
-        any_active <- any(vapply(filter_items, function(f) {
+        any_clearable <- any(vapply(filter_items, function(f) {
+          # Optional page filters that haven't been added don't add a Clear 
+          # button or data filtering.
           if (isTRUE(f$optional) &&
               f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
               !isTRUE(added_rv[[f$id]])) return(FALSE)
-          val  <- read_filter_input(input, f)
-          spec <- tryCatch(build_filter_spec(f, val), error = function(e) NULL)
-          is_active <- !is.null(spec)
+          val          <- read_filter_input(input, f)
+          at_default   <- tryCatch(filter_value_equals_default(f, val),
+                                   error = function(e) FALSE)
+          show_clear   <- !at_default
           session$sendCustomMessage("phs_filter_single_active", list(
             btn_filter_id = ns(f$id),
-            active        = is_active
+            active        = show_clear
           ))
-          is_active
+          show_clear
         }, logical(1)))
         session$sendCustomMessage("phs_filter_reset_visibility", list(
           group_id = ns("filter_reset_group"),
-          show     = any_active
+          show     = any_clearable
         ))
       })
 
@@ -893,7 +975,18 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
             f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
             !isTRUE(added_rv[[f$id]])) next
         val  <- read_filter_input(input, f)
-        spec <- tryCatch(build_filter_spec(f, val), error = function(e) NULL)
+        # Surface the failure via warning() so app producers see it during testing
+        # rather than silently announcing "No filters active".
+        spec <- tryCatch(
+          build_filter_spec(f, val),
+          error = function(e) {
+            warning(sprintf(
+              "phs_filter_announce: build_filter_spec failed for '%s': %s",
+              f$id, conditionMessage(e)
+            ), call. = FALSE)
+            NULL
+          }
+        )
         if (!is.null(spec)) {
           val_text <- if (length(val) == 2 &&
                           (inherits(val, "Date") || (is.numeric(val) &&
@@ -906,7 +999,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         }
       }
       msg <- if (length(parts) == 0) "No filters active"
-             else paste("Filters applied:", paste(parts, collapse = "; "))
+             else paste("Filtered by:", paste(parts, collapse = "; "))
       session$sendCustomMessage("phs_filter_announce", list(
         announcer_id = ns("filter_announcer"),
         text         = msg
@@ -914,9 +1007,5 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     })
   }
 
-  # toggle is returned separately so the page materialiser can place it
-  # alongside the page heading. NULL when the panel has only one item
-  # (non-collapsible) and no toggle button is needed.
-  list(ui = ui, server = server, toggle = toggle_btn)
+  list(ui = ui, server = server)
 }
-

@@ -12,18 +12,27 @@
 #'
 #' @section Hierarchy:
 #' \itemize{
-#'   \item \strong{phs_page} -- A top-level navigation tab. Contains sections
-#'     or leaf content. Can optionally have a \code{phs_control_panel}.
-#'   \item \strong{phs_control_panel} -- An always-visible control bar containing
+#'   \item \strong{phs_page} - A top-level navigation tab in publication-mode
+#'     apps. Stacks sections vertically in a single reading column. Can
+#'     optionally have a \code{phs_control_panel}.
+#'   \item \strong{phs_dashboard} - A sibling of \code{phs_page} for
+#'     data-explorer apps. Places sections on a 12-column CSS grid where
+#'     each section's \code{width} controls how many columns it spans. See
+#'     \code{\link{phs_dashboard}()}.
+#'   \item \strong{phs_topic} - Groups multiple pages or dashboards under
+#'     a single navbar dropdown.
+#'   \item \strong{phs_control_panel} - An always-visible control bar containing
 #'     filter and switch descriptors (see \code{\link{phs_filter_select}},
 #'     \code{\link{phs_switch}}).
-#'   \item \strong{phs_section} -- A titled group within a page. Controls
-#'     layout (flow, columns, grid).
-#'   \item \strong{phs_kpi} -- A key performance indicator / value box.
-#'   \item \strong{phs_table} -- A data table (rendered via DT).
-#'   \item \strong{phs_chart} -- A chart or visualisation.
-#'   \item \strong{phs_text} -- A block of Markdown text.
-#'   \item \strong{phs_custom} -- An escape hatch for arbitrary Shiny UI.
+#'   \item \strong{phs_section} - A titled group within a page or dashboard.
+#'     Controls how its children flow (\code{"rows"}, \code{"columns"},
+#'     \code{"grid"}). When inside a \code{phs_dashboard}, also controls its
+#'     own width on the dashboard grid via \code{width}.
+#'   \item \strong{phs_kpi} - A key performance indicator / value box.
+#'   \item \strong{phs_table} - A data table (rendered via DT).
+#'   \item \strong{phs_chart} - A chart or visualisation.
+#'   \item \strong{phs_text} - A block of Markdown text.
+#'   \item \strong{phs_custom} - An escape hatch for arbitrary Shiny UI.
 #' }
 #'
 #' @name content-descriptors
@@ -52,10 +61,10 @@ NULL
 #' @param id Character or \code{NULL}. A custom identifier for the page.
 #'   Auto-generated from position if \code{NULL}. Must be a valid HTML ID.
 #'   Default: \code{NULL}.
-#' @param heading Character, \code{NULL}, or \code{FALSE}. Controls the
-#'   \code{<h1>} heading displayed at the top of the page content area.
-#'   \code{NULL} (default) uses \code{title}. A string overrides the heading
-#'   text. \code{FALSE} suppresses the H1 entirely.
+#' @param subtitle Character or \code{NULL}. Optional short context line
+#'   rendered below the page H1 in the per-page header. Used sparingly to
+#'   give a page extra framing (e.g. "Quarterly admissions view") that
+#'   doesn't fit in the page title alone. Default: \code{NULL} (no subtitle).
 #' @param controls Either a \code{\link{phs_control_panel}()} descriptor,
 #'   \code{NULL} (default), or \code{FALSE}. The default (\code{NULL}) renders
 #'   an implicit control panel iff the app declares \code{global_controls},
@@ -64,6 +73,13 @@ NULL
 #'   \code{phs_control_panel()}. Pass \code{FALSE} to suppress the panel on
 #'   this page even when global filters exist; a warning is emitted if data
 #'   components would still be affected by those hidden filters.
+#' @param toc Logical. When \code{TRUE}, renders a sticky table-of-contents
+#'   sidebar on the right listing every top-level \code{\link{phs_section}}
+#'   with a non-empty title. Each link scrolls to the corresponding section
+#'   anchor and the active section is highlighted. On small viewports the sidebar
+#'   collapses to a \code{<details>} accordion above the main content.
+#'   Nested sections (sub-sections within a section) are NOT included in the
+#'   TOC. Default: \code{FALSE}.
 #'
 #' @return An object of class \code{c("phs_page", "phs_content")}.
 #'
@@ -92,17 +108,14 @@ NULL
 #' @seealso \code{\link{phs_control_panel}()}, \code{\link{phs_section}()}, \code{\link{phs_app}()}
 #'
 #' @export
-phs_page <- function(title, ..., icon = NULL, id = NULL, heading = NULL,
-                     controls = NULL) {
+phs_page <- function(title, ..., icon = NULL, id = NULL, subtitle = NULL,
+                     controls = NULL, toc = FALSE) {
   validate_string(title, "title")
   validate_string(icon, "icon", allow_null = TRUE)
+  validate_string(subtitle, "subtitle", allow_null = TRUE)
+  validate_logical(toc, "toc")
   if (!is.null(id)) {
     validate_html_id(id, "id")
-  }
-
-  # Validate heading: NULL, FALSE, or a character string
-  if (!is.null(heading) && !isFALSE(heading)) {
-    validate_string(heading, "heading")
   }
 
   # Validate controls: NULL (smart default), FALSE (opt out), or a descriptor.
@@ -142,8 +155,9 @@ phs_page <- function(title, ..., icon = NULL, id = NULL, heading = NULL,
       children = children,
       icon     = icon,
       id       = id,
-      heading  = heading,
-      controls = controls
+      subtitle = subtitle,
+      controls = controls,
+      toc      = isTRUE(toc)
     ),
     class = c("phs_page", "phs_content")
   )
@@ -202,9 +216,11 @@ phs_topic <- function(title, ..., icon = NULL, id = NULL) {
 
   for (i in seq_along(children)) {
     assert_that(
-      inherits(children[[i]], "phs_page"),
+      inherits(children[[i]], "phs_page") ||
+        inherits(children[[i]], "phs_dashboard"),
       sprintf(
-        "Item %d in topic '%s' must be a phs_page(), not '%s'.",
+        paste0("Item %d in topic '%s' must be a phs_page() or ",
+               "phs_dashboard(), not '%s'."),
         i, title, paste(class(children[[i]]), collapse = "/")
       )
     )
@@ -241,6 +257,13 @@ phs_topic <- function(title, ..., icon = NULL, id = NULL) {
 #' @param title Character. Title for the home page tab label. Default:
 #'   \code{"Home"}.
 #' @param icon Character. Bootstrap icon name. Default: \code{"house"}.
+#' @param controls Either a \code{\link{phs_control_panel}()} descriptor,
+#'   \code{NULL}, or \code{FALSE}. The home page defaults to \code{FALSE}
+#'   (no control panel) - landing pages typically present static narrative
+#'   plus headline KPIs that don't take filters. Pass an explicit
+#'   \code{phs_control_panel(...)} when the home page hosts data
+#'   components that should respond to filters, or \code{NULL} to opt
+#'   into the implicit-panel smart default that other pages use.
 #'
 #' @return A \code{phs_page} descriptor with \code{id = "home"}.
 #'
@@ -260,8 +283,9 @@ phs_topic <- function(title, ..., icon = NULL, id = NULL) {
 #' @seealso \code{\link{phs_page}()}, \code{\link{phs_publication}()}
 #'
 #' @export
-phs_home_page <- function(..., title = "Home", icon = "house") {
-  phs_page(title, ..., icon = icon, id = PAGE_ID_HOME)
+phs_home_page <- function(..., title = "Home", icon = "house",
+                          controls = FALSE) {
+  phs_page(title, ..., icon = icon, id = PAGE_ID_HOME, controls = controls)
 }
 
 
@@ -276,46 +300,140 @@ phs_home_page <- function(..., title = "Home", icon = "house") {
 #' their children are arranged: vertically (flow), side-by-side (columns),
 #' or in a responsive grid.
 #'
-#' @param title Character. Section heading displayed above the content.
-#' @param ... Content descriptors to include in this section.
+#' @param ... Content descriptors to include in this section. A leading
+#'   bare character scalar (or an explicit \code{title = "..."} named
+#'   argument) is treated as the section heading; everything else lands
+#'   as a child. When no title is provided, no heading (and no heading
+#'   margin) is rendered - useful for layout-only sections such as a
+#'   KPI strip in a dashboard, where each child carries its own label
+#'   and a group heading would only add visual noise.
 #' @param description Character or \code{NULL}. Descriptive text displayed
 #'   below the heading and above the content. Default: \code{NULL}.
-#' @param layout Character. Layout mode for children:
+#' @param layout Character. The shape children form inside the section:
 #'   \describe{
-#'     \item{\code{"flow"}}{Vertical stack (default). Children are placed
-#'       one below the other.}
-#'     \item{\code{"columns"}}{Side-by-side columns using
-#'       \code{bslib::layout_columns()}.}
-#'     \item{\code{"grid"}}{Responsive grid using
-#'       \code{bslib::layout_column_wrap()}.}
+#'     \item{\code{"rows"}}{Single vertical stack (one column). The
+#'       \code{columns} parameter is \strong{ignored} - use
+#'       \code{layout = "columns"} when you need multiple side-by-side
+#'       columns. Default.}
+#'     \item{\code{"columns"}}{Children form side-by-side columns. Items
+#'       wrap row-first (left-to-right in row 1, then row 2). Pair with
+#'       \code{columns} to set how many visual columns are wanted.}
+#'     \item{\code{"grid"}}{Auto-responsive grid: items occupy up to
+#'       \code{columns} where they fit, then re-flow into fewer
+#'       as the viewport narrows. The sizing is driven by a
+#'       240px minimum tile width, not by SCSS breakpoints, so the
+#'       collapse is content-driven.}
 #'   }
-#' @param columns Integer. Number of columns when \code{layout} is
-#'   \code{"columns"} or \code{"grid"}. Must be between 1 and 4.
-#'   Default: 2.
+#' @param columns Integer or \code{NULL}. Number of visual columns for
+#'   \code{"columns"} and \code{"grid"} layouts; ignored for \code{"rows"}.
+#'   When \code{NULL} (default), inferred from \code{layout}: \code{"rows"}
+#'   resolves to 1, \code{"columns"} and \code{"grid"} resolve to 2.
+#'   Must be between 1 and 4 when set explicitly.
+#' @param width Character or integer. Section width on the parent
+#'   dashboard's 12-column grid. Accepts a named fraction
+#'   (\code{"full"} / \code{"three-quarters"} / \code{"two-thirds"} /
+#'   \code{"half"} / \code{"third"} / \code{"quarter"}) or any integer
+#'   from 1 to 12. \strong{Ignored when the parent is a \code{phs_page}}
+#'   - page sections always render full-width because pages are vertical
+#'   reading columns. Default: \code{"full"}.
+#'
+#' @section Responsive behaviour:
+#' Multi-column layouts collapse on narrow viewports following a single
+#' standardised heuristic - users cannot override, this helps apps look
+#' consistent across PHS. The collapse applies to \code{"columns"} layouts 
+#' (and to \code{"rows"} but trivially, since \code{"rows"} is already one
+#' column at every width):
+#'
+#' \tabular{lrrr}{
+#'   \strong{columns} \tab \strong{>= 992px} \tab \strong{768-991} \tab \strong{< 768} \cr
+#'   4 \tab 4 \tab 2 \tab 1 \cr
+#'   3 \tab 3 \tab 2 \tab 1 \cr
+#'   2 \tab 2 \tab 2 \tab 1 \cr
+#'   1 \tab 1 \tab 1 \tab 1
+#' }
+#'
+#' Layout \code{"grid"} uses CSS \code{auto-fit} instead of fixed
+#' breakpoints - columns adapt to the viewport based on a 240px minimum
+#' tile width.
 #'
 #' @return An object of class \code{c("phs_section", "phs_content")}.
 #'
 #' @examples
 #' \dontrun{
-#' phs_section("Key Performance Indicators",
-#'   phs_kpi("Metric A", 100),
-#'   phs_kpi("Metric B", 200),
-#'   layout = "columns",
-#'   columns = 2
-#' )
+#' # 4-up KPI strip (layout-only section, no heading).
+#' phs_section(layout = "columns", columns = 4,
+#'   phs_kpi(...), phs_kpi(...), phs_kpi(...), phs_kpi(...))
+#'
+#' # 8/4 chart split inside a phs_dashboard - `width` controls placement
+#' # on the parent dashboard's 12-column grid.
+#' phs_section("Trend",          width = "two-thirds", phs_chart(...))
+#' phs_section("By health board", width = "third",     phs_chart(...))
+#'
+#' # Auto-fit grid: as many columns as fit at >=240px each, collapsing
+#' # into fewer as the viewport narrows. Useful for KPI walls
+#' # where the exact column count is less important than tile size.
+#' phs_section("Indicators", layout = "grid", columns = 4,
+#'   phs_kpi(...), phs_kpi(...), phs_kpi(...),
+#'   phs_kpi(...), phs_kpi(...), phs_kpi(...))
 #' }
 #'
-#' @seealso \code{\link{phs_page}()}
+#' @seealso \code{\link{phs_page}()}, \code{\link{phs_dashboard}()}
 #'
 #' @export
-phs_section <- function(title, ..., description = NULL,
-                        layout = "flow", columns = 2L) {
-  validate_string(title, "title")
+phs_section <- function(..., description = NULL,
+                        layout = "rows", columns = NULL,
+                        width = "full") {
+  args <- list(...)
+
+  # Title detection - so both `phs_section("Heading", phs_kpi(...))` (the
+  # familiar publication form) and `phs_section(phs_kpi(...))` (a
+  # headerless layout-only section) work intuitively. A leading character
+  # argument is treated as the heading; an explicit `title =` named arg
+  # always wins. Anything else lands in `...` as a child.
+  title <- NULL
+  if (!is.null(args$title)) {
+    title <- args$title
+    args$title <- NULL
+  } else if (length(args) >= 1L &&
+             is.character(args[[1L]]) &&
+             length(args[[1L]]) == 1L &&
+             !is.na(args[[1L]])) {
+    title <- args[[1L]]
+    args <- args[-1L]
+  }
+
+  validate_string(title, "title", allow_null = TRUE)
   validate_string(description, "description", allow_null = TRUE)
-  validate_choice(layout, "layout", c("flow", "columns", "grid"))
+  validate_choice(layout, "layout", c("rows", "columns", "grid"))
+
+  # Infer columns from layout when not specified. `columns`
+  # (children form side-by-side columns) and `grid` default to 2 visual
+  # columns. Inferring rather than hard-defaulting makes
+  # `phs_section(phs_table(...))` render intuitively as one full-width
+  # child without forcing every user to write `columns = 1`.
+  if (is.null(columns)) {
+    columns <- if (layout == "rows") 1L else 2L
+  }
   validate_numeric(columns, "columns", min = 1, max = 4)
 
-  children <- list(...)
+  span <- resolve_section_width(width)
+
+  # All remaining positional args must be content descriptors. Catching
+  # here gives a clearer error than letting a wrong type leak through
+  # to materialise.
+  for (i in seq_along(args)) {
+    assert_that(
+      inherits(args[[i]], "phs_content"),
+      sprintf(
+        paste0("Item %d in phs_section() must be a content descriptor ",
+               "(phs_kpi, phs_table, phs_chart, ...) or a leading ",
+               "character title; not '%s'."),
+        i, paste(class(args[[i]]), collapse = "/")
+      )
+    )
+  }
+
+  children <- args
 
   structure(
     list(
@@ -323,9 +441,58 @@ phs_section <- function(title, ..., description = NULL,
       description = description,
       children = children,
       layout = layout,
-      columns = as.integer(columns)
+      columns = as.integer(columns),
+      span = span
     ),
     class = c("phs_section", "phs_content")
+  )
+}
+
+
+#' Resolve a section width to a 1-12 integer span
+#'
+#' Maps the named fractions used by \code{phs_section(width = ...)} onto
+#' grid-column counts on the dashboard's 12-column bento grid. Integers in
+#' the range 1-12 pass through; any other value is rejected with a
+#' descriptive error so consumers get a clear hint about the supported
+#' vocabulary.
+#'
+#' @param width Character (named fraction) or integer (1-12).
+#' @return Integer span (1-12).
+#' @keywords internal
+resolve_section_width <- function(width) {
+  named_widths <- c(
+    "full"            = 12L,
+    "three-quarters"  = 9L,
+    "two-thirds"      = 8L,
+    "half"            = 6L,
+    "third"           = 4L,
+    "quarter"         = 3L
+  )
+
+  if (is.character(width) && length(width) == 1L) {
+    if (!width %in% names(named_widths)) {
+      stop(
+        sprintf(
+          paste0("width must be one of %s, or an integer 1-12, ",
+                 "not '%s'."),
+          paste(sprintf("'%s'", names(named_widths)), collapse = ", "),
+          width
+        ),
+        call. = FALSE
+      )
+    }
+    return(unname(named_widths[width]))
+  }
+
+  if (is.numeric(width) && length(width) == 1L &&
+      !is.na(width) && width >= 1 && width <= 12) {
+    return(as.integer(width))
+  }
+
+  stop(
+    "width must be a named fraction (e.g. \"two-thirds\") or an integer 1-12.",
+    call. = FALSE
   )
 }
 
@@ -550,21 +717,31 @@ phs_kpi <- function(title, value = NULL, subtitle = NULL, trend = NULL,
 #'
 #' @description
 #' Defines a data table rendered via \pkg{DT}. Accepts either a static
-#' \code{data.frame} or a function returning one (for reactive data). Tables
-#' can include download buttons, captions, and metadata that is used to
-#' auto-generate a data dictionary page.
+#' \code{data.frame} or a function returning one (for reactive data).
+#' Tables render inside a card with the optional caption + download
+#' button in the header, the table body in the middle, and a metadata
+#' caption + "About this data" link (when applicable) in the footer.
 #'
 #' @param data A \code{data.frame}, or a function returning a
 #'   \code{data.frame} (for reactive data that depends on user inputs).
-#' @param caption Character or \code{NULL}. Table title displayed prominently
-#'   above the table.
+#' @param caption Character or \code{NULL}. Table title displayed in the
+#'   card header, alongside the optional download button.
 #' @param subtitle Character or \code{NULL}. Subtitle providing additional
 #'   context, displayed below the caption in smaller, muted text.
-#' @param download Logical. Show CSV/Excel download buttons. Default:
-#'   \code{TRUE}.
-#' @param metadata Named list or \code{NULL}. Metadata about this table
-#'   (e.g., \code{list(source = "SMR01", data_period = "2024")}).
-#'   Displayed in the footer and used to auto-generate the data dictionary page.
+#' @param download Logical. Show a CSV download button in the card
+#'   header (right-aligned opposite the caption). Default: \code{TRUE}.
+#' @param metadata Named list or \code{NULL}. Source / period / notes
+#'   metadata for this table (e.g.,
+#'   \code{list(source = "SMR01", data_period = "2024-2026")}). Rendered as
+#'   a small caption in the card footer; well-known keys (\code{source},
+#'   \code{data_period}, \code{update_frequency}, \code{notes},
+#'   \code{model}, \code{coverage}) get human-friendly labels, and
+#'   anything else is title-cased automatically. When the host app has
+#'   an "About data" page enabled (see
+#'   \code{\link{phs_data_explorer}()} / \code{\link{phs_publication}()}
+#'   compliance config), an "About this data" link is shown opposite
+#'   the metadata caption so readers can navigate to the metadata page. 
+#'   Default: \code{NULL} (no footer rendered).
 #' @param page_length Integer. Number of rows per page. Default: 10.
 #' @param searchable Logical. Whether to show a search box for filtering rows.
 #'   Default: \code{FALSE}.
@@ -705,6 +882,15 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #'   scopes a control panel to this chart alone. Defaults to \code{NULL} (the
 #'   chart inherits page- and app-level controls per the \code{controls}
 #'   argument).
+#' @param collapsible_controls Logical or \code{NULL}. When \code{TRUE},
+#'   the chart's filter panel, Chart/Data toggle and download button(s)
+#'   collapse into a "Controls" disclosure that is closed by default.
+#'   The "Filtered by:" caption stays visible at all times for
+#'   governance. When \code{FALSE}, controls always render inline. 
+#'   When \code{NULL} (default), the chart inherits the parent 
+#'   \code{\link{phs_dashboard}(compact_charts = ...)} setting -
+#'   so opting in at the dashboard level flips every chart unless the
+#'   chart sets its own value.
 #'
 #' @return An object of class \code{c("phs_chart", "phs_content")}.
 #'
@@ -749,7 +935,8 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 phs_chart <- function(render_func, title = NULL, subtitle = NULL,
                       alt_text = NULL, type = "plot", height = "400px",
                       data = NULL, show_data_tab = FALSE, download = TRUE,
-                      metadata = NULL, filters = "all", controls = NULL) {
+                      metadata = NULL, filters = "all", controls = NULL,
+                      collapsible_controls = NULL) {
   validate_function(render_func, "render_func")
   validate_string(title, "title", allow_null = TRUE)
   validate_string(subtitle, "subtitle", allow_null = TRUE)
@@ -820,20 +1007,25 @@ phs_chart <- function(render_func, title = NULL, subtitle = NULL,
     )
   }
 
+  if (!is.null(collapsible_controls)) {
+    validate_logical(collapsible_controls, "collapsible_controls")
+  }
+
   structure(
     list(
-      render_func = render_func,
-      title = title,
-      subtitle = subtitle,
-      alt_text = alt_text,
-      type = type,
-      height = height,
-      data = data,
-      show_data_tab = show_data_tab,
-      download = download,
-      metadata = metadata,
-      filters = filters,
-      controls = controls
+      render_func          = render_func,
+      title                = title,
+      subtitle             = subtitle,
+      alt_text             = alt_text,
+      type                 = type,
+      height               = height,
+      data                 = data,
+      show_data_tab        = show_data_tab,
+      download             = download,
+      metadata             = metadata,
+      filters              = filters,
+      controls             = controls,
+      collapsible_controls = collapsible_controls
     ),
     class = c("phs_chart", "phs_content")
   )
@@ -938,8 +1130,10 @@ phs_custom <- function(ui, server = NULL) {
 #'
 #' @description
 #' Creates an always-visible control bar containing any mix of data-filter
-#' inputs (\code{\link{phs_filter_select}}, \code{\link{phs_filter_range}},
-#' \code{\link{phs_filter_date_range}}, \code{\link{phs_filter_custom}}) and
+#' inputs (\code{\link{phs_filter_select}},
+#' \code{\link{phs_filter_select_tree}},
+#' \code{\link{phs_filter_select_search}}, \code{\link{phs_filter_range}},
+#' \code{\link{phs_filter_range_date}}, \code{\link{phs_filter_custom}}) and
 #' view-mode switches (\code{\link{phs_switch}}).
 #'
 #' When filters are present they automatically apply to all data-displaying
@@ -948,12 +1142,14 @@ phs_custom <- function(ui, server = NULL) {
 #' which filters are active.
 #'
 #' @param ... Any mix of \code{\link{phs_filter_select}},
-#'   \code{\link{phs_filter_range}}, \code{\link{phs_filter_date_range}},
+#'   \code{\link{phs_filter_select_tree}},
+#'   \code{\link{phs_filter_select_search}},
+#'   \code{\link{phs_filter_range}}, \code{\link{phs_filter_range_date}},
 #'   \code{\link{phs_filter_custom}}, and \code{\link{phs_switch}} descriptors.
 #'   Alternatively, pass a list via the \code{filters} named argument.
 #' @param items \code{NULL} (default) or a \code{list()} of filter/switch
 #'   descriptors. Cannot be combined with \code{...} items.
-#' @param mode Character. \code{"instant"} (default — values apply as the user
+#' @param mode Character. \code{"instant"} (default - values apply as the user
 #'   changes them) or \code{"batch"} (changes are staged; an Apply button
 #'   appears when there are pending changes). Use \code{"batch"} for expensive
 #'   computations or remote data sources.
@@ -1008,7 +1204,7 @@ phs_custom <- function(ui, server = NULL) {
 #' # Batch mode for expensive queries
 #' phs_control_panel(
 #'   phs_filter_select("board", "Board", "NHS Board", choices = boards),
-#'   phs_filter_date_range("period", "Date", "Date Range",
+#'   phs_filter_range_date("period", "Date", "Date Range",
 #'     start = "2020-01-01", end = "2024-12-31"),
 #'   mode = "batch"
 #' )

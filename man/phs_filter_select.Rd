@@ -5,7 +5,7 @@
 \title{Select Filter}
 \usage{
 phs_filter_select(
-  id,
+  id = NULL,
   column,
   label,
   choices = NULL,
@@ -13,6 +13,10 @@ phs_filter_select(
   selected = NULL,
   multiple = FALSE,
   all_option = "All",
+  search = TRUE,
+  max_select = NULL,
+  max_select_counter = TRUE,
+  placeholder = NULL,
   optional = FALSE
 )
 }
@@ -36,17 +40,38 @@ Can also be computed dynamically, e.g.
 unique sorted values from \code{data[[column]]} are used as choices.
 Ignored when \code{choices} is provided.}
 
-\item{selected}{Character or \code{NULL}. Default selection(s). When
-\code{NULL} and \code{all_option} is provided, the \code{all_option} is
-selected by default (no filter applied). When \code{NULL} and there is no
-\code{all_option}, defaults to all choices for multiple-select or the
-first choice for single-select.}
+\item{selected}{Character or \code{NULL}. Default selection(s).
+When \code{NULL}:
+\itemize{
+  \item Multi-select: defaults to all choices (no rows excluded).
+  \item Single-select: defaults to the first choice.
+}
+Supplying an explicit \code{selected} sets the documented default for
+the per-filter Clear button - pressing Clear restores this value.}
 
 \item{multiple}{Logical. Allow multiple selections? Default: \code{FALSE}.}
 
-\item{all_option}{Character or \code{NULL}. Label for an "All" item added
-at the top of the choices list. Selecting it means no filter is applied.
-Mutually exclusive with all other options. Default: \code{"All"}.}
+\item{all_option}{Character or \code{NULL}. Multi-select only. Label for
+an "All" branch wrapping the choices: selecting it checks every leaf
+(which equals "no filter applied"). Silently ignored for single-select.
+Default: \code{"All"}.}
+
+\item{search}{Logical. Show a search box inside the dropdown panel. The
+box is auto-suppressed for short lists (5 or fewer leaves) so it
+doesn't clutter small filters; set \code{search = FALSE} to force-hide
+it on longer lists. Default: \code{TRUE}.}
+
+\item{max_select}{Integer or \code{NULL}. Maximum number of items the
+user may select. \code{NULL} (default) means no limit. Multi-select
+only. When set, further selection is blocked once the cap is reached.}
+
+\item{max_select_counter}{Logical. Show the \code{"X / N selected"}
+counter beside the trigger when \code{max_select} is set.
+Default: \code{TRUE}.}
+
+\item{placeholder}{Character or \code{NULL}. Placeholder shown in the
+trigger button when no value is selected. Default: \code{NULL} (the
+component falls back to the localised default).}
 
 \item{optional}{Logical. Whether the filter is hidden until the user adds
 it via the panel's "Edit filters" affordance. Default: \code{FALSE}
@@ -56,12 +81,40 @@ it via the panel's "Edit filters" affordance. Default: \code{FALSE}
 A \code{phs_filter_select} descriptor.
 }
 \description{
-Creates a select/dropdown filter that matches values in a data column.
-Supports single or multiple selection. When \code{all_option} is provided
-it appears as the first item in the dropdown: selecting it clears any
-other selection (no filter applied), and selecting any other item
-automatically deselects the \code{all_option}.
+Creates a select / dropdown filter that matches values in a data column.
+Supports single or multiple selection.
+
+For multi-select with \code{all_option}, the "All" label is rendered as a
+\strong{tree branch} wrapping the choices as children. Native tree-checkbox
+semantics handle the parent <-> descendants linking - clicking the "All"
+branch checks every leaf, unchecking any leaf flips the branch to an
+indeterminate state. When every leaf is checked, the filter applies no
+restriction.
+
+For single-select, \code{all_option} is silently ignored - a single-select
+filter is exclusionary by definition (the user must pick exactly one
+value), so a generic "show everything" option doesn't fit. Use
+\code{multiple = TRUE} if you need an "all" affordance, or
+\code{\link{phs_switch}()} when the need is to toggle options (an 
+aggregation / faceting concern, not a filter concern).
 }
+\section{Choice shapes}{
+
+\code{choices} accepts two shapes. The shape determines how the
+dropdown renders, semantics stay flat in both cases.
+\describe{
+  \item{Flat}{A character vector, optionally named. Renders as a list
+    of leaves with no nesting. Example: \code{c("A", "B", "C")}.}
+  \item{Grouped}{A named list of character vectors. Group names render
+    as non-selectable branch headings; values become leaves under
+    each branch. Example:
+    \code{list(East = c("Fife", "Lothian"), South = "Borders")}.}
+}
+Hierarchical (tree) data requires \code{\link{phs_filter_select_tree}()},
+which exposes tree-only options like \code{expand_level} and
+\code{multi_level} and supports \code{\link{phs_tree_group}()} headings.
+}
+
 \examples{
 \dontrun{
 # Auto-derive choices from data (unique sorted values of the column)
@@ -72,22 +125,25 @@ phs_filter_select(
   data = hospital_data  # choices derived from unique(hospital_data$Board)
 )
 
-# Explicit choices with "All" option (default)
+# Multi-select with "All" branch (the default for multiple = TRUE).
+# Selecting "All boards" checks every child; unchecking any leaf marks
+# the branch indeterminate. With every leaf checked, no rows are excluded.
 phs_filter_select(
   id = "board",
   column = "Board",
   label = "NHS Board",
-  choices = c("NHS Lothian", "NHS GGC", "NHS Tayside"),
-  all_option = "All Boards"
+  choices = c("NHS Ayrshire and Arran", "NHS Borders", "NHS Shetland"),
+  multiple = TRUE,
+  all_option = "All boards"
 )
 
-# Multi-select: all_option clears others; selecting others clears all_option
+# Single-select: pick exactly one value. all_option is ignored here
 phs_filter_select(
-  id = "specialty",
-  column = "Specialty",
-  label = "Specialties",
-  choices = c("Cardiology", "Oncology", "Orthopaedics"),
-  multiple = TRUE
+  id = "metric",
+  column = "Metric",
+  label = "Metric",
+  choices = c("Admissions", "Bed days", "Length of stay"),
+  selected = "Admissions"
 )
 
 # Named choices (display label vs stored value)
@@ -101,5 +157,6 @@ phs_filter_select(
 
 }
 \seealso{
-\code{\link{phs_control_panel}()}, \code{\link{phs_page}()}
+\code{\link{phs_control_panel}()}, \code{\link{phs_page}()},
+  \code{\link{phs_switch}()} for view-mode toggles (aggregation / facet).
 }

@@ -32,3 +32,18 @@ reference:
     contents:
       - resolve_asset_path
       - phs_theme_aware_img
+
+  - title: Filter/control descriptors
+    desc: >
+      Declarative control descriptors constructor matches a specific 
+      UI pattern - pick the variant that matches your data rather 
+      than relying on shape detection. 
+    contents:
+      - phs_filter_select
+      - phs_filter_select_tree
+      - phs_filter_select_search
+      - phs_filter_range
+      - phs_filter_range_date
+      - phs_filter_custom
+      - phs_tree_group
+      - phs_switch

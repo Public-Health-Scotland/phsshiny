@@ -1,46 +1,45 @@
-// PHS Base Styling
+// PHS base styling
 //
-// Application layer: Bootstrap variable overrides and Shiny-specific styles.
-// Uses design tokens from phs-brand.scss to completely override Bootstrap's
-//    default styling.
-//
-// Structure:
-// 1. Bootstrap variable overrides - applied before Bootstrap compilation
-//    Maps PHS brand tokens to Bootstrap variables to ensure consistent theming
-// 2. Application-specific styles - Shiny layout and behaviour
-// 3. Accessibility foundation - WCAG compliance (skip links, focus, contrast,
-//    reduced motion)
-// 4. Layout helpers - sticky footer, container overrides
-//
-// Purpose:
-// - Translate PHS brand tokens into Bootstrap's variable system
-// - Override Bootstrap defaults with PHS branding
-// - Add application-specific styles and accessibility features
-//
-// Note: Design tokens from phs-brand.scss are available as Sass variables
-// Note: Theme-specific CSS properties are defined in phs-theme-modes.scss
+// Bootstrap variable overrides, Shiny layout shims, accessibility
+// foundation (skip links, focus rings, reduced motion). The brand
+// tokens from `phs-brand.scss` are available as Sass variables here.
 
 // ============================================================================
-// BOOTSTRAP CONFIGURATION
+// Bootstrap configuration
 // ============================================================================
-// Enable Bootstrap's CSS custom properties for theme switching
+
 $enable-cssvars: true !default;
 $enable-dark-mode: true !default;
 
-// ============================================================================
-// BOOTSTRAP VARIABLE OVERRIDES
-// ============================================================================
-// These variables override Bootstrap's defaults before Bootstrap is compiled
-
-// Colour system - map PHS brand colours to Bootstrap semantic colours
+// Map PHS brand colours onto Bootstrap's semantic colour variables.
+// Applied before Bootstrap compilation so utility classes inherit
+// the PHS palette automatically.
 $primary: $phs-purple !default;
 $secondary: $phs-magenta !default;
 $success: $phs-green !default;
 $info: $phs-teal !default;
-$warning: $phs-magenta !default;
+$warning: $phs-amber !default;
 $danger: $phs-rust !default;
 $light: $grey-light !default;
 $dark: $phs-dark-grey !default;
+
+// Bootstrap base palette - alias every named Bootstrap colour onto a
+// PHS token so utility classes (text-bg-info, bg-blue-subtle, etc.)
+// inherit AAA-pass colours instead of Bootstrap's defaults. This
+// resolves the bslib::color_contrast_warnings messages.
+$blue:   $phs-blue    !default;
+$indigo: $phs-indigo  !default;  // Spark companion to brand purple
+$purple: $phs-purple  !default;
+$pink:   $phs-magenta !default;
+$red:    $phs-rust    !default;
+$orange: $phs-amber   !default;
+$yellow: $phs-amber   !default;  // PHS palette has no distinct yellow
+$green:  $phs-green   !default;
+$teal:   $phs-teal    !default;
+$cyan:   $phs-teal    !default;  // PHS palette has no distinct cyan
+$gray:   $grey-dark   !default;
+$black:  $phs-ink     !default;
+$white:  #ffffff  !default;
 
 // Dark mode colour overrides
 $primary-dark: $phs-purple-50 !default;
@@ -118,7 +117,7 @@ $focus-ring-box-shadow: none !default;
 
 @mixin phs-focus-ring {
   outline: $focus-ring-width solid var(--phs-color-focus-ring, #{$focus-ring-color});
-  outline-offset: 0;
+  outline-offset: 1px;
   box-shadow: none;
 }
 
@@ -222,10 +221,10 @@ $pagination-active-bg: $primary !default;
 $pagination-active-border-color: $primary !default;
 
 // Badges
-$badge-font-size: 0.75em !default;
+$badge-font-size: 1em !default;
 $badge-font-weight: 600 !default;
 $badge-padding-y: 0.25em !default;
-$badge-padding-x: 0.5em !default;
+$badge-padding-x: 0.625em !default;
 $badge-border-radius: $border-radius-sm !default;
 
 // Alerts
@@ -289,7 +288,7 @@ $accordion-button-active-bg: $surface-color !default;
 $accordion-button-active-color: $primary !default;
 
 // ============================================================================
-// CUSTOM PHS VARIABLES
+// Custom PHS variables
 // ============================================================================
 // These are application-specific variables used by phs-theme-modes.scss
 // to create CSS custom properties. Not Bootstrap variables.
@@ -297,7 +296,7 @@ $accordion-button-active-color: $primary !default;
 $card-radius: 2px;
 
 // ============================================================================
-// APPLICATION-SPECIFIC STYLES
+// Application-specific
 // ============================================================================
 
 body {
@@ -306,7 +305,7 @@ body {
 }
 
 // ============================================================================
-// ACCESSIBILITY - Targetted changes
+// Accessibility
 // ============================================================================
 
 // Skip to main content link (WCAG 2.4.1 - bypass blocks)
@@ -319,11 +318,10 @@ body {
   background-color: var(--phs-color-primary);
   color: var(--phs-color-status-primary-fg);
   text-decoration: none;
-  border-radius: 4px;
+  border-radius: 2px;
   padding: 0.5rem 1rem;
   white-space: nowrap;
   outline: 3px solid var(--phs-color-status-primary-fg);
-  outline-offset: 2px;
 
   &:focus,
   &:focus-visible {
@@ -425,7 +423,7 @@ body {
 }
 
 // ===========================================================================
-// ADDITIONAL STYLES - Additional branded elements
+// Additional styles
 // ===========================================================================
 
 $navbar-height: 160px;
@@ -433,14 +431,45 @@ $navbar-height-scrolled: 105px;
 $navbar-height-mobile: 145px;
 $navbar-height-mobile-scrolled: 90px;
 
+// PHS brand colour bar at the inside-bottom of the navbar
+$phs-navbar-brand-bar-height: 6px;
+
+// Expose the navbar height as a CSS custom property so anything that scrolls
+// (skip-link, in-page anchor jumps, programmatic scrollIntoView) lands
+// content below the fixed navbar instead of behind it. The value tracks
+// the navbar's shrink-on-scroll state via the `body.shrunk` class and the
+// lg breakpoint.
+//
+// `--phs-banner-height` is set by phs-navbar.js (syncBannerHeight) and
+// defaults to 0 for apps with no banner. `scroll-padding-top` sums the two
+// plus a small breathing room so the eyebrow above the H1 isn't flush
+// against the banner after a skip-link jump.
+:root {
+  --phs-navbar-height: #{$navbar-height};
+  --phs-banner-height: 0px;
+  --phs-scroll-headroom: #{map-get($phs-spacing-scale, 4)}; // 16px breathing room
+}
+
+@include media-breakpoint-down(lg) {
+  :root {
+    --phs-navbar-height: #{$navbar-height-mobile};
+  }
+}
+
+body.shrunk {
+  --phs-navbar-height: #{$navbar-height-scrolled};
+
+  @include media-breakpoint-down(lg) {
+    --phs-navbar-height: #{$navbar-height-mobile-scrolled};
+  }
+}
+
 // Sticky footer layout
 html {
   height: 100%;
-  scroll-padding-top: var(--navbar-height); // Account for fixed navbar when using skip link
-
-  @include media-breakpoint-down(lg) {
-    scroll-padding-top: var(--navbar-height-mobile);
-  }
+  scroll-padding-top: calc(
+    var(--phs-navbar-height) + var(--phs-banner-height) + var(--phs-scroll-headroom)
+  );
 }
 
 body {
@@ -469,4 +498,13 @@ body > .container-fluid {
 body > footer,
 .phs-footer {
   flex: 0 0 auto;
+}
+
+// Hidden-state utility. Used by JS toggles (`classList.toggle("phs-hidden")`)
+// in preference to inline `style="display: none"`, so the visibility
+// decision lives in CSS and the materialised HTML stays clean.
+// `!important` defeats any equally-specific layout class that the
+// element might also carry.
+.phs-hidden {
+  display: none !important;
 }

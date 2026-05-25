@@ -4,21 +4,30 @@
 \alias{about_app_page}
 \title{Generate an "About this app" page}
 \usage{
-about_app_page(config = NULL, metadata = list())
+about_app_page(config = NULL, metadata = list(), app_release_history = list())
 }
 \arguments{
 \item{config}{List or \code{NULL}. App configuration.}
 
 \item{metadata}{Named list. App metadata. Uses \code{description} and
 \code{contact} fields.}
+
+\item{app_release_history}{List. Output of \code{phs_read_app_history()}.
+Newest first. Default \code{list()} (no history).}
 }
 \value{
 A \code{phs_page} descriptor with \code{id = "about"}, or
-  \code{NULL} if insufficient metadata.
+  \code{NULL} if neither prose metadata nor history exists.
 }
 \description{
 Creates a \code{phs_page} descriptor containing information about the
-application: description, purpose, and contact details. Content is
-driven by metadata fields.
+application: description, purpose, contact details, and (when
+supplied) a release-history table sourced from
+\code{meta/phs-app-history.yml}.
+
+Either prose-from-metadata OR a non-empty release history is enough
+to produce the page - apps that only commit \code{phs-app-history.yml}
+but no \code{description} / \code{contact} still get an about-app
+page populated from the file.
 }
 \keyword{internal}

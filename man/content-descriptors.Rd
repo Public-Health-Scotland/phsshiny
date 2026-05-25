@@ -16,18 +16,27 @@ without a running Shiny session.
 \section{Hierarchy}{
 
 \itemize{
-  \item \strong{phs_page} -- A top-level navigation tab. Contains sections
-    or leaf content. Can optionally have a \code{phs_control_panel}.
-  \item \strong{phs_control_panel} -- An always-visible control bar containing
+  \item \strong{phs_page} - A top-level navigation tab in publication-mode
+    apps. Stacks sections vertically in a single reading column. Can
+    optionally have a \code{phs_control_panel}.
+  \item \strong{phs_dashboard} - A sibling of \code{phs_page} for
+    data-explorer apps. Places sections on a 12-column CSS grid where
+    each section's \code{width} controls how many columns it spans. See
+    \code{\link{phs_dashboard}()}.
+  \item \strong{phs_topic} - Groups multiple pages or dashboards under
+    a single navbar dropdown.
+  \item \strong{phs_control_panel} - An always-visible control bar containing
     filter and switch descriptors (see \code{\link{phs_filter_select}},
     \code{\link{phs_switch}}).
-  \item \strong{phs_section} -- A titled group within a page. Controls
-    layout (flow, columns, grid).
-  \item \strong{phs_kpi} -- A key performance indicator / value box.
-  \item \strong{phs_table} -- A data table (rendered via DT).
-  \item \strong{phs_chart} -- A chart or visualisation.
-  \item \strong{phs_text} -- A block of Markdown text.
-  \item \strong{phs_custom} -- An escape hatch for arbitrary Shiny UI.
+  \item \strong{phs_section} - A titled group within a page or dashboard.
+    Controls how its children flow (\code{"rows"}, \code{"columns"},
+    \code{"grid"}). When inside a \code{phs_dashboard}, also controls its
+    own width on the dashboard grid via \code{width}.
+  \item \strong{phs_kpi} - A key performance indicator / value box.
+  \item \strong{phs_table} - A data table (rendered via DT).
+  \item \strong{phs_chart} - A chart or visualisation.
+  \item \strong{phs_text} - A block of Markdown text.
+  \item \strong{phs_custom} - An escape hatch for arbitrary Shiny UI.
 }
 }
 

@@ -16,14 +16,14 @@ One of \code{"flat"}, \code{"grouped"}, or \code{"tree"}.
 The unified select primitive supports three rendering modes, selected
 implicitly from the shape of \code{choices}:
 \itemize{
-  \item \strong{flat} — atomic vector (e.g. \code{c("A", "B")}) or named
+  \item \strong{flat} - atomic vector (e.g. \code{c("A", "B")}) or named
         atomic vector (\code{c(A = "a", B = "b")}). Rendered as a single
         flat selectize dropdown.
-  \item \strong{grouped} — named list whose elements are atomic vectors
+  \item \strong{grouped} - named list whose elements are atomic vectors
         (e.g. \code{list(East = c("Fife", "Lothian"),
         South = c("Ayrshire", "Borders"))}). Rendered as a selectize dropdown with
         \code{<optgroup>} children.
-  \item \strong{tree} — nested list with at least one list-valued element
+  \item \strong{tree} - nested list with at least one list-valued element
         (e.g. \code{list(East = c("Fife", "Lothian"))}). Rendered
         as the \code{.phs-tree-select} custom component.
 }

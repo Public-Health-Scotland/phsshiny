@@ -55,7 +55,7 @@ phs_theme <- function(
     )
   }
 
-  # Check theme cache — keyed by (preset, brand)
+  # Check theme cache - keyed by (preset, brand)
   # Additional ... args are rare and not cached (force rebuild)
   extra_args <- list(...)
   cache_key <- paste0(preset, "|", brand %||% "default")
@@ -80,10 +80,13 @@ phs_theme <- function(
       tokens <- extract_theme_tokens(phs_theme_env$parsed_scss)
       build_phs_theme(tokens, preset = preset, ...)
     }, error = function(e) {
-      warning(
-        "Failed to parse SCSS, falling back to YAML: ",
-        conditionMessage(e), call. = FALSE
-      )
+      # Fallback is the documented behaviour, only surface a
+      # diagnostic when the developer has dev mode on so deployed
+      # apps stay quiet.
+      phs_dev_inform(c(
+        "SCSS parsing failed; falling back to bundled YAML tokens.",
+        "i" = "{conditionMessage(e)}"
+      ))
       NULL
     })
   }

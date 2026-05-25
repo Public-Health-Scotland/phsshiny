@@ -20,7 +20,7 @@ is a wrapper (e.g. Shiny's \code{shiny::dateInput()} returns
 \code{<div class="shiny-date-input">...}) the attribute is applied to
 the inner control element. Otherwise it's applied to the tag itself.
 
-This is conservative on purpose — we never blindly mutate every
+This is conservative on purpose - we never blindly mutate every
 descendant. If an input cannot be described via the top-level attribute,
 the wrapper still links label/help/error via ids, which is sufficient
 for assistive tech in practice.

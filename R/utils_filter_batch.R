@@ -27,13 +27,12 @@
 #'         input value differs from its staged spec; sends a custom Shiny
 #'         message (\code{phs_filter_apply}) so the JS handler in
 #'         \code{phs-control-panel.js} can show or hide the Apply button.
-#'   \item Updates to \code{last_applied_rv} (owned by the panel server)
-#'         on each Apply, so reset handlers can reach back to the most
-#'         recently committed value.
+#'   \item Updates \code{last_applied_rv} on each Apply, so reset
+#'         handlers can reach back to the most recently committed value.
 #' }
 #'
 #' Instant-mode behaviour stays in \code{materialise.phs_control_panel} -
-#' the manager is invoked only when \code{batch_mode} is \code{TRUE}.
+#' this manager is invoked only when \code{batch_mode} is \code{TRUE}.
 #'
 #' @param input,session The Shiny reactive context.
 #' @param ns Namespace function (used to compose the Apply button id).

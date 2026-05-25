@@ -80,9 +80,22 @@ test_that("phs_section creates correct S3 class", {
 test_that("phs_section stores title and defaults", {
   section <- phs_section("Key Findings")
   expect_equal(section$title, "Key Findings")
-  expect_equal(section$layout, "flow")
-  expect_equal(section$columns, 2L)
+  expect_equal(section$layout, "rows")
+  # columns defaults to 1 for "rows" layout (single vertical stack)
+  # "columns" + "grid" layouts default to 2
+  expect_equal(section$columns, 1L)
   expect_length(section$children, 0)
+})
+
+test_that("phs_section infers columns from layout when not specified", {
+  expect_equal(phs_section("X", layout = "rows")$columns, 1L)
+  expect_equal(phs_section("X", layout = "columns")$columns, 2L)
+  expect_equal(phs_section("X", layout = "grid")$columns, 2L)
+})
+
+test_that("phs_section honours an explicit columns value", {
+  expect_equal(phs_section("X", layout = "rows", columns = 3)$columns, 3L)
+  expect_equal(phs_section("X", layout = "columns", columns = 4)$columns, 4L)
 })
 
 test_that("phs_section stores children", {
@@ -94,10 +107,10 @@ test_that("phs_section stores children", {
 })
 
 test_that("phs_section accepts different layouts", {
-  s1 <- phs_section("A", layout = "flow")
+  s1 <- phs_section("A", layout = "rows")
   s2 <- phs_section("B", layout = "columns")
   s3 <- phs_section("C", layout = "grid")
-  expect_equal(s1$layout, "flow")
+  expect_equal(s1$layout, "rows")
   expect_equal(s2$layout, "columns")
   expect_equal(s3$layout, "grid")
 })
@@ -111,6 +124,11 @@ test_that("phs_section validates columns range", {
   expect_error(phs_section("A", columns = 5), "columns")
   s <- phs_section("A", columns = 3)
   expect_equal(s$columns, 3L)
+})
+
+test_that("phs_section accepts NULL title (layout-only section)", {
+  s <- phs_section(layout = "columns", phs_kpi("A", 1))
+  expect_null(s$title)
 })
 
 test_that("phs_section rejects non-string title", {
@@ -310,6 +328,21 @@ test_that("phs_chart defaults", {
   expect_null(chart$alt_text)
   expect_equal(chart$type, "plot")
   expect_equal(chart$height, "400px")
+  expect_null(chart$collapsible_controls)
+})
+
+test_that("phs_chart accepts and stores collapsible_controls", {
+  chart_t <- phs_chart(function() NULL, collapsible_controls = TRUE)
+  chart_f <- phs_chart(function() NULL, collapsible_controls = FALSE)
+  expect_true(chart_t$collapsible_controls)
+  expect_false(chart_f$collapsible_controls)
+})
+
+test_that("phs_chart rejects non-logical collapsible_controls", {
+  expect_error(
+    phs_chart(function() NULL, collapsible_controls = "yes"),
+    "collapsible_controls"
+  )
 })
 
 test_that("phs_chart rejects non-function render_func", {

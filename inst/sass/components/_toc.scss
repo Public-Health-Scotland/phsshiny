@@ -1,0 +1,285 @@
+// Page-level Table of Contents (TOC) sidebar
+//
+// Opt-in via `phs_page(toc = TRUE)`. The `.phs-page-with-toc` wrapper
+// takes over `.phs-main-content`'s width-constraining role and lays
+// out three children on a CSS grid:
+//
+//   Wide (>= 992px):
+//     +-------------------------------------+
+//     |  <header>     (spans both columns)  |
+//     +------------+------------------------+
+//     |  <aside>   |  <main>                |
+//     |  (sticky)  |  (sections)            |
+//     +------------+------------------------+
+//
+//   Narrow (< 992px):
+//     +-----------------------+
+//     |  <header>             |
+//     +-----------------------+
+//     |  <aside>  (accordion) |
+//     +-----------------------+
+//     |  <main>   (sections)  |
+//     +-----------------------+
+
+
+// =============================================================================
+// Layout: page-with-toc grid wrapper takes over .phs-main-content's chrome
+// =============================================================================
+
+.phs-page-with-toc {
+  // Same width constraints `.phs-main-content` would apply alone.
+  max-width: $phs-max-width;
+  margin: 0 auto map-get($phs-spacing-scale, 12) auto;
+  padding: 0 map-get($phs-spacing-scale, 10);
+
+  @include media-breakpoint-down(sm) {
+    padding-left: map-get($phs-spacing-scale, 4);
+    padding-right: map-get($phs-spacing-scale, 4);
+  }
+
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-areas:
+    "header  header"
+    "toc     main";
+  column-gap: map-get($phs-spacing-scale, 8);
+  row-gap: 0;
+
+  > .phs-page-header { grid-area: header; }
+  > .phs-toc         { grid-area: toc; }
+  > .phs-main-content {
+    grid-area: main;
+    // The wrapped takes over <main> width
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  // Narrow viewport: single column, TOC accordion above main content.
+  @include media-breakpoint-down(lg) {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "header"
+      "toc"
+      "main";
+    row-gap: 0;
+
+    > .phs-page-header {
+      margin-bottom: map-get($phs-spacing-scale, 4);
+    }
+  }
+}
+
+
+// =============================================================================
+// TOC sidebar
+// =============================================================================
+
+.phs-toc {
+  // Wide: sticky within the grid column so the TOC stays visible as
+  // the user scrolls the main column, accomodating offsets for navbar height.
+  position: sticky;
+  top: calc(
+    var(--phs-navbar-height, 160px) +
+    var(--phs-banner-height, 0px) +
+    var(--phs-scroll-headroom, #{map-get($phs-spacing-scale, 4)})
+  );
+  align-self: start;
+  max-height: calc(
+    100vh -
+    var(--phs-navbar-height, 160px) -
+    var(--phs-banner-height, 0px) -
+    #{map-get($phs-spacing-scale, 8)}
+  );
+  overflow-y: auto;
+
+  @include media-breakpoint-down(lg) {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+
+// =============================================================================
+// ARIA disclosure toggle (.phs-toc__toggle + .phs-toc__nav)
+// =============================================================================
+
+.phs-toc__toggle {
+  // Hidden at wide widths.
+  display: none;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 2);
+  width: 100%;
+  cursor: pointer;
+  appearance: none;
+  border: 1px solid var(--phs-color-border, #{$grey-medium});
+  border-radius: var(--border-radius);
+  background-color: var(--phs-color-surface);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--phs-color-fg, #{$phs-dark-grey});
+  padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
+  text-align: left;
+
+  @include media-breakpoint-down(lg) {
+    display: flex;
+  }
+
+  &:hover {
+    color: var(--phs-color-primary, #{$phs-purple});
+    font-weight: 700;
+  }
+
+  &[aria-expanded="true"] {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: none;
+  }
+}
+
+// Chevron - same SVG (via bsicons::bs_icon("chevron-down")) as
+// `.phs-control-toggle-icon`. Rotation animates via CSS transform.
+.phs-toc__toggle-chevron {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  transition: transform 0.2s ease;
+
+  > svg {
+    width: 1em;
+    height: 1em;
+  }
+
+  .phs-toc__toggle[aria-expanded="true"] & {
+    transform: rotate(180deg);
+  }
+}
+
+
+// =============================================================================
+// TOC nav (the link list itself)
+// =============================================================================
+
+.phs-toc__nav {
+  padding: map-get($phs-spacing-scale, 3) 0 map-get($phs-spacing-scale, 3)
+           map-get($phs-spacing-scale, 4);
+  border-left: 2px solid var(--phs-color-border, #{$grey-medium});
+
+  @include media-breakpoint-down(lg) {
+    border-left: none;
+    border: 1px solid var(--phs-color-border, #{$grey-medium});
+    border-top: none;
+    border-bottom-left-radius: var(--border-radius);
+    border-bottom-right-radius: var(--border-radius);
+    padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
+  }
+}
+
+// Wide-viewport override: the nav is always visible at wide widths,
+// even if [hidden] was set by a previous narrow-viewport collapse.
+//
+// `!important` is required here. Bootstrap's reset (via bslib) ships
+// `[hidden] { display: none !important; }`. We're overriding for a single, 
+// scoped case.
+@include media-breakpoint-up(lg) {
+  .phs-toc > .phs-toc__nav {
+    display: block !important;
+  }
+}
+
+.phs-toc__title {
+  // "On this page"
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--phs-color-fg, #{$phs-dark-grey});
+  margin: 0 0 map-get($phs-spacing-scale, 2) 0;
+
+  @include media-breakpoint-down(lg) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+.phs-toc__list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+
+.phs-toc__item {
+  margin: 0;
+}
+
+.phs-toc__link {
+  display: block;
+  padding: map-get($phs-spacing-scale, 2) 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--phs-color-text-muted, #{$grey-dark});
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  margin-left: calc(#{map-get($phs-spacing-scale, 4)} * -1);
+  padding-left: map-get($phs-spacing-scale, 4);
+
+  &:hover {
+    color: var(--phs-color-primary, #{$phs-purple});
+    text-decoration: underline;
+  }
+
+  &[aria-current="location"] {
+    color: var(--phs-color-primary, #{$phs-purple});
+    font-weight: 600;
+    border-left-color: var(--phs-color-primary, #{$phs-purple});
+    text-decoration: none;
+  }
+
+  @include media-breakpoint-down(lg) {
+    // Accordion variant: links sit flush; no left rail.
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+    &[aria-current="location"] {
+      border-left: none;
+      text-decoration: underline;
+    }
+  }
+}
+
+
+// =============================================================================
+// Accordion adjacency: drop bottom border when followed by another accordion
+// =============================================================================
+//
+// When a TOC accordion and a control-panel accordion stack at narrow
+// viewports, the TOC's bottom border meets the control panel's top
+// border. Dropping the TOC's bottom border resolves the doubling.
+
+@include media-breakpoint-down(lg) {
+  .phs-page-with-toc:has(.phs-control-toggle.phs-toggle-visible) {
+    > .phs-toc {
+      // Toggle (collapsed): drop bottom border + radii so the next
+      // accordion's top border is the shared line.
+      .phs-toc__toggle:not([aria-expanded="true"]) {
+        border-bottom: none;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+
+      // Nav (expanded): same treatment
+      .phs-toc__nav {
+        border-bottom: none;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+    }
+  }
+}

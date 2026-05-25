@@ -8,7 +8,7 @@
 #' @param label Character. The link text displayed to the user.
 #' @param target_id Character. Navigation ID of the target page.
 #'   Use the page's nav ID (e.g., \code{"accessibility"},
-#'   \code{"vaccine-uptake/flu"}, \code{"data"}).
+#'   \code{"vaccine-uptake/flu"}, \code{"about-data"}).
 #' @param class Character or \code{NULL}. Additional CSS classes.
 #'
 #' @return An \code{htmltools} tag (anchor element).
@@ -22,7 +22,7 @@
 #' phs_internal_link("See flu data", "vaccination-uptake/flu")
 #'
 #' # Link to the "About the data" page
-#' phs_internal_link("About this data", "data")
+#' phs_internal_link("About this data", "about-data")
 #' }
 #'
 #' @export

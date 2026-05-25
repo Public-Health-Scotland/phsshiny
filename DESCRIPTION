@@ -18,6 +18,7 @@ Imports:
     shiny,
     bslib (>= 0.6.0),
     bsicons,
+    cli,
     DT,
     htmltools,
     htmlwidgets,
@@ -36,7 +37,9 @@ Suggests:
     rmarkdown,
     styler,
     testthat (>= 3.0.0),
-    webshot2
+    webshot2,
+    withr,
+    xml2
 VignetteBuilder: knitr
 Encoding: UTF-8
 LazyData: true

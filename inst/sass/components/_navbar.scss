@@ -29,6 +29,13 @@ body {
   }
 }
 
+// bslib draws a 1px border-top but PHS layouts already provide
+// their own framing via the header
+.bslib-page-navbar > .navbar + div,
+.bslib-page-dashboard > .navbar + div {
+  border-top: none;
+}
+
 // Fixed navbar with full width
 .navbar {
   position: fixed;
@@ -42,7 +49,21 @@ body {
 
   // Override bslib CSS custom properties with PHS navbar colors
   background-color: var(--phs-color-navbar-bg) !important;
-  border-bottom: 1px solid var(--phs-color-navbar-border);
+
+  // PHS brand colour bar at the bottom of the navbar
+  border-bottom: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: $phs-navbar-brand-bar-height;
+    background: var(--phs-color-primary) !important;
+    pointer-events: none;
+    transition: background 0.2s ease;
+  }
 
   // Container inside navbar - constrain max width and use flexbox for alignment
   .container-fluid {
@@ -227,7 +248,7 @@ body {
 // Dropdown menu styling
 .dropdown-menu {
   border: 1px solid var(--phs-color-border);
-  border-radius: 4px;
+  border-radius: var(--border-radius);
   z-index: 1050; // Ensure dropdowns show above everything else
   padding: 1rem;
 }
@@ -297,9 +318,7 @@ body {
 //   - .phs-theme-current-label text content
 
 // Selector wrapper — inherits dropdown-menu layout automatically.
-.phs-theme-mode-selector {
-  // intentionally unstyled
-}
+//.phs-theme-mode-selector {}
 
 // Secondary label inside the toggle button showing the current mode (e.g. "Light").
 // JS updates textContent on every mode change via syncThemeCurrentLabel().
@@ -309,7 +328,7 @@ body {
 }
 
 button[data-phs-theme-toggle] .phs-theme-caret {
-  font-size: 0.6rem;
+  font-size: 1rem;
 }
 
 // Options sub-panel: left-border indent cue to visually group with toggle.
@@ -336,4 +355,12 @@ button[data-phs-theme-toggle] .phs-theme-caret {
     background-color: var(--phs-color-primary-dark);
     color: white;
   }
+}
+
+// ----------------------------------------------------------------------------
+// Brand bar: dashboard override
+// ----------------------------------------------------------------------------
+//
+body:has(.tab-pane.active main.phs-dashboard) .navbar::after {
+  background: var(--phs-grad-spark) !important;
 }

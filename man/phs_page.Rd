@@ -4,7 +4,15 @@
 \alias{phs_page}
 \title{Create a page descriptor}
 \usage{
-phs_page(title, ..., icon = NULL, id = NULL, heading = NULL, controls = NULL)
+phs_page(
+  title,
+  ...,
+  icon = NULL,
+  id = NULL,
+  subtitle = NULL,
+  controls = NULL,
+  toc = FALSE
+)
 }
 \arguments{
 \item{title}{Character. Page title displayed in the navigation tab.}
@@ -21,10 +29,10 @@ Default: \code{NULL}.}
 Auto-generated from position if \code{NULL}. Must be a valid HTML ID.
 Default: \code{NULL}.}
 
-\item{heading}{Character, \code{NULL}, or \code{FALSE}. Controls the
-\code{<h1>} heading displayed at the top of the page content area.
-\code{NULL} (default) uses \code{title}. A string overrides the heading
-text. \code{FALSE} suppresses the H1 entirely.}
+\item{subtitle}{Character or \code{NULL}. Optional short context line
+rendered below the page H1 in the per-page header. Used sparingly to
+give a page extra framing (e.g. "Quarterly admissions view") that
+doesn't fit in the page title alone. Default: \code{NULL} (no subtitle).}
 
 \item{controls}{Either a \code{\link{phs_control_panel}()} descriptor,
 \code{NULL} (default), or \code{FALSE}. The default (\code{NULL}) renders
@@ -34,6 +42,14 @@ contribute their own filters should pass an explicit
 \code{phs_control_panel()}. Pass \code{FALSE} to suppress the panel on
 this page even when global filters exist; a warning is emitted if data
 components would still be affected by those hidden filters.}
+
+\item{toc}{Logical. When \code{TRUE}, renders a sticky table-of-contents
+sidebar on the right listing every top-level \code{\link{phs_section}}
+with a non-empty title. Each link scrolls to the corresponding section
+anchor and the active section is highlighted. On small viewports the sidebar
+collapses to a \code{<details>} accordion above the main content.
+Nested sections (sub-sections within a section) are NOT included in the
+TOC. Default: \code{FALSE}.}
 }
 \value{
 An object of class \code{c("phs_page", "phs_content")}.

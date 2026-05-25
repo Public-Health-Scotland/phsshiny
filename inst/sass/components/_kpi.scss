@@ -1,12 +1,23 @@
-// KPI — Flat card design with trends and value display
+// KPI — flat card with label / value+delta row / optional subtitle.
+//
+// Layout:
+//   .phs-kpi-card
+//     .phs-kpi-label                — 16px semibold, sentence case
+//     .phs-kpi-row                  — flex baseline; value + delta inline
+//       .phs-kpi-value              — large number, tabular-nums
+//       .phs-trend-badge            — 16px semibold delta with arrow icon
+//     .phs-kpi-subtitle             — 16px muted secondary line
+//
+// All sizes meet the 16px floor for UI text accessibility. Differentiation comes from
+// weight + colour, never from sub-16px sizes or `text-transform: uppercase`.
 
 .phs-kpi-card {
   background: var(--phs-color-surface);
   border: var(--phs-card-border);
   border-radius: var(--phs-card-radius);
-  padding: map-get($phs-spacing-scale, 6); // 24px
+  padding: map-get($phs-spacing-scale, 4);
   box-shadow: none;
-  height: 100%; // Fill container height for consistent card sizes
+  height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -21,53 +32,58 @@
   margin-bottom: map-get($phs-spacing-scale, 2); // 8px
 }
 
+// Row that puts the headline number and its trend modifier on a single
+// baseline-aligned line.
+.phs-kpi-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: map-get($phs-spacing-scale, 3); // 12px
+  margin-bottom: map-get($phs-spacing-scale, 1); // 4px
+}
+
 .phs-kpi-value {
   color: var(--phs-kpi-value-color);
   font-size: var(--phs-kpi-value-size);
   font-weight: var(--phs-kpi-value-weight);
-  line-height: 1.2;
-  margin-bottom: map-get($phs-spacing-scale, 1); // 4px
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 
 .phs-trend-badge {
   display: inline-flex;
   align-items: center;
   gap: map-get($phs-spacing-scale, 1); // 4px
-  padding: 0;
-  border-radius: 0;
-  font-size: 0.8rem;
-  font-weight: 600;
-  margin-left: 0;
-  margin-top: map-get($phs-spacing-scale, 1); // 4px
-  vertical-align: baseline;
+  font-size: var(--phs-kpi-delta-size);
+  font-weight: var(--phs-kpi-delta-weight);
   background: none;
 }
 
+// Trend colours use the AAA-pass dark variants for body-text contrast
+// on white (--phs-color-success-fg / --phs-color-danger-fg).
 .phs-trend-positive {
   background: none;
-  color: var(--phs-color-trend-positive-fg);
+  color: var(--phs-color-success-fg);
 }
 
 .phs-trend-negative {
   background: none;
-  color: var(--phs-color-trend-negative-fg);
+  color: var(--phs-color-danger-fg);
 }
 
 .phs-trend-neutral {
   background: none;
-  color: var(--phs-color-trend-neutral-fg);
+  color: var(--phs-color-text-muted);
 }
 
 .phs-kpi-subtitle {
   color: var(--phs-color-text-muted);
-  font-size: 0.8125rem;
+  font-size: 1rem;
+  line-height: 1.5;
   margin-top: map-get($phs-spacing-scale, 1); // 4px
 }
 
 .phs-kpi-strip {
   background-color: var(--phs-color-surface-variant);
-  padding: map-get($phs-spacing-scale, 6) 0; // 24px vertical
-  margin: 0 -(map-get($phs-spacing-scale, 4)) map-get($phs-spacing-scale, 6) -(map-get($phs-spacing-scale, 4)); // 0 -16px 24px -16px
-  padding-left: map-get($phs-spacing-scale, 4); // 16px
-  padding-right: map-get($phs-spacing-scale, 4); // 16px
+  padding: 1rem;
 }

@@ -41,56 +41,41 @@ compliance_accessibility_page <- function(config = NULL,
   )
   app_title <- metadata$title %||% "this application"
 
-  # Try to load template
-  template_path <- system.file(
-    "templates", "accessibility.md",
-    package = "phsshiny"
+  fallback_body <- paste0(
+    "This accessibility statement applies to **", app_title, "**.\n\n",
+    "## Compliance status\n\n",
+    "This application is ", compliance_status,
+    " compliant with the ",
+    "Web Content Accessibility Guidelines (WCAG) version 2.1 AA ",
+    "standard.\n\n",
+    "## Feedback and contact information\n\n",
+    "If you need information in a different format, or have any ",
+    "feedback on the accessibility of this application, please ",
+    "contact us at [", contact_email, "](mailto:", contact_email,
+    ").\n\n",
+    "## Enforcement procedure\n\n",
+    "The Equality and Human Rights Commission (EHRC) is responsible ",
+    "for enforcing the Public Sector Bodies (Websites and Mobile ",
+    "Applications) (No. 2) Accessibility Regulations 2018. If you ",
+    "are not happy with how we respond to your complaint, contact ",
+    "the [Equality Advisory Support Service (EASS)]",
+    "(https://www.equalityadvisoryservice.com/)."
   )
 
-  if (template_path != "" && file.exists(template_path)) {
-    md_content <- paste(
-      readLines(template_path, warn = FALSE),
-      collapse = "\n"
-    )
-    # Interpolate placeholders
-    md_content <- gsub(
-      "{{app_title}}", app_title, md_content, fixed = TRUE
-    )
-    md_content <- gsub(
-      "{{contact_email}}", contact_email, md_content, fixed = TRUE
-    )
-    md_content <- gsub(
-      "{{compliance_status}}", compliance_status,
-      md_content, fixed = TRUE
-    )
-  } else {
-    # Fallback: generate content inline
-    md_content <- paste0(
-      "# Accessibility Statement\n\n",
-      "This accessibility statement applies to **", app_title, "**.\n\n",
-      "## Compliance status\n\n",
-      "This application is ", compliance_status,
-      " compliant with the ",
-      "Web Content Accessibility Guidelines (WCAG) version 2.1 AA ",
-      "standard.\n\n",
-      "## Feedback and contact information\n\n",
-      "If you need information in a different format, or have any ",
-      "feedback on the accessibility of this application, please ",
-      "contact us at [", contact_email, "](mailto:", contact_email,
-      ").\n\n",
-      "## Enforcement procedure\n\n",
-      "The Equality and Human Rights Commission (EHRC) is responsible ",
-      "for enforcing the Public Sector Bodies (Websites and Mobile ",
-      "Applications) (No. 2) Accessibility Regulations 2018. If you ",
-      "are not happy with how we respond to your complaint, contact ",
-      "the [Equality Advisory Support Service (EASS)]",
-      "(https://www.equalityadvisoryservice.com/)."
-    )
-  }
+  parsed <- load_compliance_template(
+    path = system.file("templates", "accessibility.md", package = "phsshiny"),
+    substitutions = list(
+      app_title = app_title,
+      contact_email = contact_email,
+      compliance_status = compliance_status
+    ),
+    fallback_title = "Accessibility statement",
+    fallback_body = fallback_body
+  )
 
   phs_page(
-    "Accessibility",
-    phs_text(md_content),
+    parsed$title,
+    phs_text(parsed$body),
     icon = "universal-access",
     id = PAGE_ID_ACCESSIBILITY
   )
@@ -112,42 +97,33 @@ compliance_privacy_page <- function(config = NULL,
                                     metadata = list()) {
   app_title <- metadata$title %||% "this application"
 
-  template_path <- system.file(
-    "templates", "privacy.md",
-    package = "phsshiny"
+  fallback_body <- paste0(
+    "## About this application\n\n",
+    "This privacy notice applies to **", app_title, "**, provided ",
+    "by Public Health Scotland (PHS).\n\n",
+    "## What data we collect\n\n",
+    "This application does not collect, store, or process any ",
+    "personal data from users.\n\n",
+    "## Cookies\n\n",
+    "This application may use essential cookies to maintain your ",
+    "session and remember your display preferences (such as light ",
+    "or dark mode). These cookies do not track your activity.\n\n",
+    "## Contact\n\n",
+    "For questions about this privacy notice, contact ",
+    "[phs.otherformats@phs.scot]",
+    "(mailto:phs.otherformats@phs.scot)."
   )
 
-  if (template_path != "" && file.exists(template_path)) {
-    md_content <- paste(
-      readLines(template_path, warn = FALSE),
-      collapse = "\n"
-    )
-    md_content <- gsub(
-      "{{app_title}}", app_title, md_content, fixed = TRUE
-    )
-  } else {
-    md_content <- paste0(
-      "# Privacy Notice\n\n",
-      "## About this application\n\n",
-      "This privacy notice applies to **", app_title, "**, provided ",
-      "by Public Health Scotland (PHS).\n\n",
-      "## What data we collect\n\n",
-      "This application does not collect, store, or process any ",
-      "personal data from users.\n\n",
-      "## Cookies\n\n",
-      "This application may use essential cookies to maintain your ",
-      "session and remember your display preferences (such as light ",
-      "or dark mode). These cookies do not track your activity.\n\n",
-      "## Contact\n\n",
-      "For questions about this privacy notice, contact ",
-      "[phs.otherformats@phs.scot]",
-      "(mailto:phs.otherformats@phs.scot)."
-    )
-  }
+  parsed <- load_compliance_template(
+    path = system.file("templates", "privacy.md", package = "phsshiny"),
+    substitutions = list(app_title = app_title),
+    fallback_title = "Privacy notice",
+    fallback_body = fallback_body
+  )
 
   phs_page(
-    "Privacy",
-    phs_text(md_content),
+    parsed$title,
+    phs_text(parsed$body),
     icon = "shield-check",
     id = PAGE_ID_PRIVACY
   )
@@ -170,35 +146,26 @@ compliance_cookies_page <- function(config = NULL,
                                     metadata = list()) {
   app_title <- metadata$title %||% "this application"
 
-  template_path <- system.file(
-    "templates", "cookies.md",
-    package = "phsshiny"
+  fallback_body <- paste0(
+    "## How we use cookies\n\n",
+    "**", app_title, "** uses essential cookies to maintain your ",
+    "session and remember your display preferences (such as light ",
+    "or dark mode). These cookies do not track your activity.\n\n",
+    "## Contact\n\n",
+    "For questions about cookies, contact ",
+    "[phs.otherformats@phs.scot](mailto:phs.otherformats@phs.scot)."
   )
 
-  if (template_path != "" && file.exists(template_path)) {
-    md_content <- paste(
-      readLines(template_path, warn = FALSE),
-      collapse = "\n"
-    )
-    md_content <- gsub(
-      "{{app_title}}", app_title, md_content, fixed = TRUE
-    )
-  } else {
-    md_content <- paste0(
-      "# Cookies\n\n",
-      "## How we use cookies\n\n",
-      "**", app_title, "** uses essential cookies to maintain your ",
-      "session and remember your display preferences (such as light ",
-      "or dark mode). These cookies do not track your activity.\n\n",
-      "## Contact\n\n",
-      "For questions about cookies, contact ",
-      "[phs.otherformats@phs.scot](mailto:phs.otherformats@phs.scot)."
-    )
-  }
+  parsed <- load_compliance_template(
+    path = system.file("templates", "cookies.md", package = "phsshiny"),
+    substitutions = list(app_title = app_title),
+    fallback_title = "Cookies",
+    fallback_body = fallback_body
+  )
 
   phs_page(
-    "Cookies",
-    phs_text(md_content),
+    parsed$title,
+    phs_text(parsed$body),
     icon = "cookie",
     id = PAGE_ID_COOKIES
   )
@@ -221,38 +188,29 @@ compliance_terms_page <- function(config = NULL,
                                   metadata = list()) {
   app_title <- metadata$title %||% "this application"
 
-  template_path <- system.file(
-    "templates", "terms.md",
-    package = "phsshiny"
+  fallback_body <- paste0(
+    "## About this application\n\n",
+    "**", app_title, "** is provided by Public Health Scotland (PHS) ",
+    "for informational purposes.\n\n",
+    "## Full terms and conditions\n\n",
+    "For complete terms and conditions, please visit: ",
+    "[Public Health Scotland Terms and Conditions]",
+    "(https://publichealthscotland.scot/terms-and-conditions/)\n\n",
+    "## Contact\n\n",
+    "For questions, contact [phs.otherformats@phs.scot]",
+    "(mailto:phs.otherformats@phs.scot)."
   )
 
-  if (template_path != "" && file.exists(template_path)) {
-    md_content <- paste(
-      readLines(template_path, warn = FALSE),
-      collapse = "\n"
-    )
-    md_content <- gsub(
-      "{{app_title}}", app_title, md_content, fixed = TRUE
-    )
-  } else {
-    md_content <- paste0(
-      "# Terms and Conditions\n\n",
-      "## About this application\n\n",
-      "**", app_title, "** is provided by Public Health Scotland (PHS) ",
-      "for informational purposes.\n\n",
-      "## Full terms and conditions\n\n",
-      "For complete terms and conditions, please visit: ",
-      "[Public Health Scotland Terms and Conditions]",
-      "(https://publichealthscotland.scot/terms-and-conditions/)\n\n",
-      "## Contact\n\n",
-      "For questions, contact [phs.otherformats@phs.scot]",
-      "(mailto:phs.otherformats@phs.scot)."
-    )
-  }
+  parsed <- load_compliance_template(
+    path = system.file("templates", "terms.md", package = "phsshiny"),
+    substitutions = list(app_title = app_title),
+    fallback_title = "Terms and conditions",
+    fallback_body = fallback_body
+  )
 
   phs_page(
-    "Terms and Conditions",
-    phs_text(md_content),
+    parsed$title,
+    phs_text(parsed$body),
     icon = "file-text",
     id = PAGE_ID_TERMS
   )
@@ -279,78 +237,46 @@ compliance_contact_page <- function(config = NULL,
   contact_name <- metadata$contact$name %||% ""
   contact_email <- metadata$contact$email %||% ""
 
-  template_path <- system.file(
-    "templates", "contact.md",
-    package = "phsshiny"
-  )
-
-  if (template_path != "" && file.exists(template_path)) {
-    md_content <- paste(
-      readLines(template_path, warn = FALSE),
-      collapse = "\n"
-    )
-
-    # Simple template interpolation
-    md_content <- gsub(
-      "{{app_title}}", app_title, md_content, fixed = TRUE
-    )
-
-    # Build contact info section
-    contact_info <- if (nzchar(contact_email)) {
-      if (nzchar(contact_name)) {
-        paste0(
-          "**", contact_name, "**\n\n",
-          "**Email:** [", contact_email, "](mailto:", contact_email, ")"
-        )
-      } else {
-        paste0(
-          "**Email:** [", contact_email, "](mailto:", contact_email, ")"
-        )
-      }
-    } else {
-      "Contact information is available through the general PHS contact details below."
-    }
-
-    md_content <- gsub(
-      "{{contact_info}}", contact_info, md_content, fixed = TRUE
-    )
-
-    # Contact fallback for feedback section
-    contact_fallback <- if (nzchar(contact_email)) {
-      paste0("[", contact_email, "](mailto:", contact_email, ")")
-    } else {
-      "[phs.otherformats@phs.scot](mailto:phs.otherformats@phs.scot)"
-    }
-
-    md_content <- gsub(
-      "{{contact_fallback}}", contact_fallback, md_content, fixed = TRUE
+  contact_info <- if (nzchar(contact_email)) {
+    paste0(
+      if (nzchar(contact_name)) paste0("**", contact_name, "**\n\n") else "",
+      "**Email:** [", contact_email, "](mailto:", contact_email, ")"
     )
   } else {
-    contact_info <- if (nzchar(contact_email)) {
-      paste0(
-        if (nzchar(contact_name)) paste0("**", contact_name, "**\n\n") else "",
-        "**Email:** [", contact_email, "](mailto:", contact_email, ")"
-      )
-    } else {
-      "Contact information not available."
-    }
-
-    md_content <- paste0(
-      "# Contact\n\n",
-      "## About this application\n\n",
-      "For questions or feedback about **", app_title, "**:\n\n",
-      contact_info, "\n\n",
-      "## Public Health Scotland\n\n",
-      "**Email:** [phs.otherformats@phs.scot]",
-      "(mailto:phs.otherformats@phs.scot)\n\n",
-      "**Website:** [publichealthscotland.scot]",
-      "(https://publichealthscotland.scot)"
-    )
+    "Contact information is available through the general PHS contact details below."
   }
 
+  contact_fallback <- if (nzchar(contact_email)) {
+    paste0("[", contact_email, "](mailto:", contact_email, ")")
+  } else {
+    "[phs.otherformats@phs.scot](mailto:phs.otherformats@phs.scot)"
+  }
+
+  fallback_body <- paste0(
+    "## About this application\n\n",
+    "For questions or feedback about **", app_title, "**:\n\n",
+    contact_info, "\n\n",
+    "## Public Health Scotland\n\n",
+    "**Email:** [phs.otherformats@phs.scot]",
+    "(mailto:phs.otherformats@phs.scot)\n\n",
+    "**Website:** [publichealthscotland.scot]",
+    "(https://publichealthscotland.scot)"
+  )
+
+  parsed <- load_compliance_template(
+    path = system.file("templates", "contact.md", package = "phsshiny"),
+    substitutions = list(
+      app_title = app_title,
+      contact_info = contact_info,
+      contact_fallback = contact_fallback
+    ),
+    fallback_title = "Contact",
+    fallback_body = fallback_body
+  )
+
   phs_page(
-    "Contact",
-    phs_text(md_content),
+    parsed$title,
+    phs_text(parsed$body),
     icon = "envelope",
     id = PAGE_ID_CONTACT
   )

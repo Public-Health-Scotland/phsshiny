@@ -11,16 +11,16 @@ and double as the building blocks for \code{\link{phs_form}()} bodies,
 
 Every primitive accepts a uniform set of concerns:
 \itemize{
-  \item \strong{identity} -- \code{label}, \code{id} (auto-generated from
+  \item \strong{identity} - \code{label}, \code{id} (auto-generated from
         label when \code{NULL})
-  \item \strong{value / choices} -- type-appropriate initial state
-  \item \strong{affordances} -- \code{help_text}, \code{placeholder},
+  \item \strong{value / choices} - type-appropriate initial state
+  \item \strong{affordances} - \code{help_text}, \code{placeholder},
         \code{width} where applicable
-  \item \strong{validation} -- optional \code{rules} list (see
+  \item \strong{validation} - optional \code{rules} list (see
         \code{\link{required}()}, \code{\link{max_length}()}, etc.).
         Rules drive client-side blur validation and a required-asterisk in
         the label.
-  \item \strong{conditional visibility} -- optional \code{visible_when}
+  \item \strong{conditional visibility} - optional \code{visible_when}
         function. Receives the current form values and returns
         \code{TRUE}/\code{FALSE}.
 }
@@ -31,17 +31,17 @@ summaries) live on top of core inputs in \code{phs_filter_*()} wrappers.
 \section{Input Types}{
 
 \itemize{
-  \item \strong{phs_input_text} -- Single-line text
-  \item \strong{phs_input_textarea} -- Multi-line text (with char counter
+  \item \strong{phs_input_text} - Single-line text
+  \item \strong{phs_input_textarea} - Multi-line text (with char counter
         when a \code{max_length()} rule is present)
-  \item \strong{phs_input_number} -- Numeric scalar
-  \item \strong{phs_input_checkbox} -- Single checkbox (boolean)
-  \item \strong{phs_input_checkbox_group} -- Multiple checkboxes
-  \item \strong{phs_input_select} -- Dropdown (flat, grouped, or tree) with
+  \item \strong{phs_input_number} - Numeric scalar
+  \item \strong{phs_input_checkbox} - Single checkbox (boolean)
+  \item \strong{phs_input_checkbox_group} - Multiple checkboxes
+  \item \strong{phs_input_select} - Dropdown (flat, grouped, or tree) with
         optional search box and \code{max_select} limit
-  \item \strong{phs_input_date} -- Single date picker
-  \item \strong{phs_input_date_range} -- Two-date range picker
-  \item \strong{phs_input_range} -- Numeric range slider (two handles)
+  \item \strong{phs_input_date} - Single date picker
+  \item \strong{phs_input_range_date} -- Two-date range picker
+  \item \strong{phs_input_range} - Numeric range slider (two handles)
 }
 }
 

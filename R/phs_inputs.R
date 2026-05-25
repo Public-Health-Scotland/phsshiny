@@ -8,16 +8,16 @@
 #'
 #' Every primitive accepts a uniform set of concerns:
 #' \itemize{
-#'   \item \strong{identity} -- \code{label}, \code{id} (auto-generated from
+#'   \item \strong{identity} - \code{label}, \code{id} (auto-generated from
 #'         label when \code{NULL})
-#'   \item \strong{value / choices} -- type-appropriate initial state
-#'   \item \strong{affordances} -- \code{help_text}, \code{placeholder},
+#'   \item \strong{value / choices} - type-appropriate initial state
+#'   \item \strong{affordances} - \code{help_text}, \code{placeholder},
 #'         \code{width} where applicable
-#'   \item \strong{validation} -- optional \code{rules} list (see
+#'   \item \strong{validation} - optional \code{rules} list (see
 #'         \code{\link{required}()}, \code{\link{max_length}()}, etc.).
 #'         Rules drive client-side blur validation and a required-asterisk in
 #'         the label.
-#'   \item \strong{conditional visibility} -- optional \code{visible_when}
+#'   \item \strong{conditional visibility} - optional \code{visible_when}
 #'         function. Receives the current form values and returns
 #'         \code{TRUE}/\code{FALSE}.
 #' }
@@ -27,17 +27,17 @@
 #'
 #' @section Input Types:
 #' \itemize{
-#'   \item \strong{phs_input_text} -- Single-line text
-#'   \item \strong{phs_input_textarea} -- Multi-line text (with char counter
+#'   \item \strong{phs_input_text} - Single-line text
+#'   \item \strong{phs_input_textarea} - Multi-line text (with char counter
 #'         when a \code{max_length()} rule is present)
-#'   \item \strong{phs_input_number} -- Numeric scalar
-#'   \item \strong{phs_input_checkbox} -- Single checkbox (boolean)
-#'   \item \strong{phs_input_checkbox_group} -- Multiple checkboxes
-#'   \item \strong{phs_input_select} -- Dropdown (flat, grouped, or tree) with
+#'   \item \strong{phs_input_number} - Numeric scalar
+#'   \item \strong{phs_input_checkbox} - Single checkbox (boolean)
+#'   \item \strong{phs_input_checkbox_group} - Multiple checkboxes
+#'   \item \strong{phs_input_select} - Dropdown (flat, grouped, or tree) with
 #'         optional search box and \code{max_select} limit
-#'   \item \strong{phs_input_date} -- Single date picker
-#'   \item \strong{phs_input_date_range} -- Two-date range picker
-#'   \item \strong{phs_input_range} -- Numeric range slider (two handles)
+#'   \item \strong{phs_input_date} - Single date picker
+#'   \item \strong{phs_input_range_date} -- Two-date range picker
+#'   \item \strong{phs_input_range} - Numeric range slider (two handles)
 #' }
 #'
 #' @name core-inputs
@@ -314,16 +314,14 @@ phs_input_checkbox_group <- function(label, id = NULL, choices = NULL,
 #' @param multiple Logical. Allow multiple selection. Default: \code{FALSE}.
 #' @param placeholder Character or \code{NULL}. Placeholder shown when nothing
 #'   is selected.
-#' @param all_option Character or \code{NULL}. Label for a synthetic
-#'   "select all" sentinel shown at the top of the dropdown (multi only).
-#'   When selected, consumers interpret it as "no filter applied". Silently
-#'   ignored on single-select; the constructor still accepts the argument so
-#'   that filter subclasses can pass it through.
-#' @param search Logical. Show a search box inside the tree-select dropdown.
-#'   Ignored for flat and grouped modes (selectize has its own built-in search).
+#' @param all_option Character or \code{NULL}. Multi-select only. Label
+#'   for an "All" tree branch wrapping the choices: native parent <->
+#'   children checkbox propagation handles the "branch checked = all
+#'   leaves checked = no filter" interaction. Silently ignored on
+#'   single-select; the constructor still accepts the argument so that
+#'   filter subclasses can pass it through unchanged.
+#' @param search Logical. Show a search box inside the dropdown panel.
 #'   Default: \code{TRUE}.
-#' @param expand_level Integer. Number of hierarchy levels expanded on load
-#'   in tree mode. Ignored for flat and grouped modes. Default: \code{1L}.
 #' @param max_select Integer or \code{NULL}. Maximum number of items the user
 #'   may select. \code{NULL} (default) means no limit. When set, the widget
 #'   displays a \code{"X / N selected"} progress counter and disables further
@@ -336,26 +334,25 @@ phs_input_checkbox_group <- function(label, id = NULL, choices = NULL,
 #' @return A \code{phs_input_select} descriptor.
 #' @export
 phs_input_select <- function(label, id = NULL, choices = NULL, selected = NULL,
-                             multiple, placeholder = NULL,
+                             multiple = FALSE, placeholder = NULL,
                              all_option = NULL, search = TRUE,
-                             expand_level = 1L, max_select = NULL,
+                             max_select = NULL,
                              rules = NULL, help_text = NULL, width = NULL,
                              visible_when = NULL) {
+  if (!is.null(choices) && .is_tree_shape(choices)) {
+    stop(
+      "phs_input_select() does not accept hierarchical choices. Use ",
+      "phs_input_select_tree() for tree-shaped data.",
+      call. = FALSE
+    )
+  }
   validate_string(label, "label")
   if (is.null(id)) id <- generate_form_id(label)
   validate_string(id, "id")
-  # Tree-shape choices are inherently multi-select (parent-child propagation
-  # only makes sense when more than one leaf can be chosen). Default to
-  # multiple = TRUE when the caller hasn't been explicit and the shape is a
-  # tree; otherwise default to FALSE as with any other dropdown.
-  if (missing(multiple)) {
-    multiple <- identical(detect_select_mode(choices), "tree")
-  }
   validate_logical(multiple, "multiple")
   validate_string(placeholder, "placeholder", allow_null = TRUE)
   validate_string(all_option, "all_option", allow_null = TRUE)
   validate_logical(search, "search")
-  validate_numeric(as.numeric(expand_level), "expand_level", min = 0)
   validate_string(help_text, "help_text", allow_null = TRUE)
   validate_string(width, "width", allow_null = TRUE)
   validate_rules(rules)
@@ -371,8 +368,6 @@ phs_input_select <- function(label, id = NULL, choices = NULL, selected = NULL,
     max_select <- as.integer(max_select)
   }
 
-  # all_option is meaningful on multi-select only. On single-select we
-  # silently drop it so filter subclasses can pass it through uniformly.
   if (!isTRUE(multiple)) all_option <- NULL
 
   structure(
@@ -385,7 +380,6 @@ phs_input_select <- function(label, id = NULL, choices = NULL, selected = NULL,
       placeholder = placeholder,
       all_option = all_option,
       search = search,
-      expand_level = as.integer(expand_level),
       max_select = max_select,
       rules = rules,
       help_text = help_text,
@@ -394,6 +388,248 @@ phs_input_select <- function(label, id = NULL, choices = NULL, selected = NULL,
       input_type = "select"
     ),
     class = c("phs_input_select", "phs_input")
+  )
+}
+
+
+#' Tree-select form input (hierarchical)
+#'
+#' Form-input mirror of \code{\link{phs_filter_select_tree}()}. Use inside
+#' \code{\link{phs_form}()} when the choice space is hierarchical.
+#'
+#' @inheritParams phs_input_select
+#' @param choices A nested named list with at least one list-valued element,
+#'   or containing \code{\link{phs_tree_group}()} entries.
+#' @param expand_level Integer. Number of tree levels expanded on load.
+#' @param multi_level Logical. Constrain multi-select to a single tree
+#'   depth at a time. Default: \code{FALSE}.
+#'
+#' @return A \code{phs_input_select_tree} descriptor.
+#' @export
+phs_input_select_tree <- function(label, id = NULL, choices = NULL,
+                                  selected = NULL, multiple = TRUE,
+                                  placeholder = NULL, all_option = NULL,
+                                  search = TRUE, expand_level = 1L,
+                                  max_select = NULL, multi_level = FALSE,
+                                  rules = NULL, help_text = NULL,
+                                  width = NULL, visible_when = NULL) {
+  if (!is.null(choices) && !.is_tree_shape(choices)) {
+    stop(
+      "phs_input_select_tree() requires hierarchical `choices` ",
+      "(a nested named list, or containing phs_tree_group() entries). ",
+      "For flat or grouped lists use phs_input_select().",
+      call. = FALSE
+    )
+  }
+  validate_string(label, "label")
+  if (is.null(id)) id <- generate_form_id(label)
+  validate_string(id, "id")
+  validate_logical(multiple, "multiple")
+  validate_logical(multi_level, "multi_level")
+  validate_string(placeholder, "placeholder", allow_null = TRUE)
+  validate_string(all_option, "all_option", allow_null = TRUE)
+  validate_logical(search, "search")
+  validate_numeric(as.numeric(expand_level), "expand_level", min = 0)
+  validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_string(width, "width", allow_null = TRUE)
+  validate_rules(rules)
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
+  if (!is.null(max_select)) {
+    validate_numeric(as.numeric(max_select), "max_select", min = 1)
+    max_select <- as.integer(max_select)
+  }
+
+  if (!isTRUE(multiple)) {
+    all_option  <- NULL
+    max_select  <- NULL
+    multi_level <- FALSE
+  }
+
+  structure(
+    list(
+      id           = id,
+      label        = label,
+      choices      = choices,
+      selected     = selected,
+      multiple     = multiple,
+      placeholder  = placeholder,
+      all_option   = all_option,
+      search       = search,
+      expand_level = as.integer(expand_level),
+      max_select   = max_select,
+      multi_level  = isTRUE(multi_level),
+      rules        = rules,
+      help_text    = help_text,
+      width        = width,
+      visible_when = visible_when,
+      input_type   = "select"
+    ),
+    class = c("phs_input_select_tree", "phs_input_select", "phs_input")
+  )
+}
+
+
+#' Search-first select form input (type-ahead combobox)
+#'
+#' Form-input mirror of \code{\link{phs_filter_select_search}()}.
+#'
+#' @inheritParams phs_input_select
+#' @param show_group_labels Logical. When \code{choices} is a named list of
+#'   vectors, append the group label as a suffix on each result item.
+#'   Default: \code{TRUE}.
+#' @param min_chars Integer. Minimum characters typed before search engages.
+#'   Default: \code{1L}.
+#' @param max_results Integer. Maximum number of search results displayed.
+#'   Default: \code{50L}.
+#'
+#' @return A \code{phs_input_select_search} descriptor.
+#' @export
+phs_input_select_search <- function(label, id = NULL, choices = NULL,
+                                    selected = NULL, multiple = FALSE,
+                                    placeholder = "Search...",
+                                    show_group_labels = TRUE,
+                                    min_chars = 1L, max_results = 50L,
+                                    rules = NULL, help_text = NULL,
+                                    width = NULL, visible_when = NULL) {
+  if (!is.null(choices) && .is_tree_shape(choices)) {
+    stop(
+      "phs_input_select_search() does not accept hierarchical choices. ",
+      "Use phs_input_select_tree() for tree-shaped data.",
+      call. = FALSE
+    )
+  }
+  validate_string(label, "label")
+  if (is.null(id)) id <- generate_form_id(label)
+  validate_string(id, "id")
+  validate_logical(multiple, "multiple")
+  validate_logical(show_group_labels, "show_group_labels")
+  validate_string(placeholder, "placeholder", allow_null = TRUE)
+  validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_string(width, "width", allow_null = TRUE)
+  validate_rules(rules)
+  validate_numeric(as.numeric(min_chars), "min_chars", min = 0)
+  validate_numeric(as.numeric(max_results), "max_results", min = 1)
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
+
+  structure(
+    list(
+      id                = id,
+      label             = label,
+      choices           = choices,
+      selected          = selected,
+      multiple          = multiple,
+      placeholder       = placeholder,
+      all_option        = NULL,
+      search            = TRUE,
+      rules             = rules,
+      help_text         = help_text,
+      width             = width,
+      visible_when      = visible_when,
+      input_type        = "select",
+      show_group_labels = isTRUE(show_group_labels),
+      min_chars         = as.integer(min_chars),
+      max_results       = as.integer(max_results)
+    ),
+    class = c("phs_input_select_search", "phs_input_select", "phs_input")
+  )
+}
+
+
+#' Level + value scope form input (compound select)
+#'
+#' Form-input mirror of \code{\link{phs_filter_select_scoped}()}. Same
+#' API: wide-format \code{levels = c(label = column)} for record-level
+#' data, or \code{phs_scoped_lookup()} for long-format lookup tables.
+#'
+#' @inheritParams phs_filter_select_scoped
+#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param help_text Character or \code{NULL}. Help text.
+#' @param width Character or \code{NULL}. CSS width override.
+#' @param visible_when Function or \code{NULL}. Conditional visibility.
+#'
+#' @return A \code{phs_input_select_scoped} descriptor.
+#' @export
+phs_input_select_scoped <- function(label,
+                                    data,
+                                    levels,
+                                    id             = NULL,
+                                    top_level      = NULL,
+                                    all_label      = "All",
+                                    selected_level = NULL,
+                                    selected_value = NULL,
+                                    level_label    = NULL,
+                                    value_label    = NULL,
+                                    multiple       = FALSE,
+                                    search         = TRUE,
+                                    rules          = NULL,
+                                    help_text      = NULL,
+                                    width          = NULL,
+                                    visible_when   = NULL) {
+  validate_string(label, "label")
+  if (is.null(id)) id <- generate_form_id(label)
+  validate_string(id, "id")
+  validate_string(all_label, "all_label")
+  validate_string(top_level,   "top_level",   allow_null = TRUE)
+  validate_string(level_label, "level_label", allow_null = TRUE)
+  validate_string(value_label, "value_label", allow_null = TRUE)
+  validate_string(help_text, "help_text", allow_null = TRUE)
+  validate_string(width, "width", allow_null = TRUE)
+  validate_logical(multiple, "multiple")
+  validate_logical(search, "search")
+  validate_rules(rules)
+  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
+
+  if (is.null(level_label) != is.null(value_label)) {
+    stop(
+      "`level_label` and `value_label` must be set together, or neither.",
+      call. = FALSE
+    )
+  }
+
+  norm <- .normalise_scoped_levels(levels, data)
+  level_labels <- names(norm$level_choices)
+
+  if (!is.null(top_level)) {
+    if (top_level %in% level_labels) {
+      stop(sprintf(
+        "`top_level = \"%s\"` collides with an existing level in `levels`.",
+        top_level
+      ), call. = FALSE)
+    }
+    norm$level_choices <- c(
+      stats::setNames(list(character(0)), top_level),
+      norm$level_choices
+    )
+    level_labels <- c(top_level, level_labels)
+  }
+
+  if (is.null(selected_level)) selected_level <- level_labels[[1L]]
+
+  structure(
+    list(
+      id             = id,
+      label          = label,
+      mode           = norm$mode,
+      data           = norm$data,
+      levels         = norm$levels,
+      level_choices  = norm$level_choices,
+      level_column   = norm$level_column,
+      value_column   = norm$value_column,
+      top_level      = top_level,
+      all_label      = all_label,
+      selected_level = selected_level,
+      selected_value = selected_value,
+      level_label    = level_label,
+      value_label    = value_label,
+      multiple       = isTRUE(multiple),
+      search         = isTRUE(search),
+      rules          = rules,
+      help_text      = help_text,
+      width          = width,
+      visible_when   = visible_when,
+      input_type     = "select"
+    ),
+    class = c("phs_input_select_scoped", "phs_input_select", "phs_input")
   )
 }
 
@@ -458,9 +694,9 @@ phs_input_date <- function(label, id = NULL, value = NULL, min = NULL,
 #' @param width Character or \code{NULL}. CSS width override.
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
-#' @return A \code{phs_input_date_range} descriptor.
+#' @return A \code{phs_input_range_date} descriptor.
 #' @export
-phs_input_date_range <- function(label, id = NULL, start = NULL, end = NULL,
+phs_input_range_date <- function(label, id = NULL, start = NULL, end = NULL,
                                  min = NULL, max = NULL, rules = NULL,
                                  help_text = NULL, width = NULL,
                                  visible_when = NULL) {
@@ -489,9 +725,9 @@ phs_input_date_range <- function(label, id = NULL, start = NULL, end = NULL,
       help_text = help_text,
       width = width,
       visible_when = visible_when,
-      input_type = "date_range"
+      input_type = "range_date"
     ),
-    class = c("phs_input_date_range", "phs_input")
+    class = c("phs_input_range_date", "phs_input")
   )
 }
 

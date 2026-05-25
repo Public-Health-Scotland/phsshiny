@@ -10,9 +10,11 @@
 //   7. Switch control: update active class and fire Shiny.setInputValue on radio change.
 //   8. Per-filter clear button: show/hide based on active state from server.
 //   9. Mobile control panel collapse: toggle inputs visibility at ≤575px.
-//  10. Tree-select all-option mutual exclusion (capture phase).
+//
+// Tree-select all-option (the "All" label is a tree-branch wrapping the choices).
 
 $(document).on('shiny:connected', function () {
+  try {
 
   // ============================================================================
   // 1. Date picker orientation — force calendar to open below the input field
@@ -94,17 +96,18 @@ $(document).on('shiny:connected', function () {
     $resetBtn.show().trigger('focus');
   });
 
-  // "Reset filters" danger button — Shiny handles the actual reset server-side;
-  // JS hides the confirm panel after a brief delay (server sends phs_filter_reset_done).
-  // Focus moves to the control-panel region so screen readers pick up the
-  // aria-live announcement on the panel's status element.
+  // "Reset filters" danger button. Shiny handles the actual reset
+  // server-side. JS hides the confirm panel after a brief delay (the
+  // server sends `phs_filter_reset_done`). Focus then moves to the
+  // control-panel region so screen readers pick up the aria-live
+  // announcement on the panel's status element.
   $(document).on('click', '.phs-filter-footer-reset-group .btn-danger', function () {
     var $panel = $(this).closest('.phs-reset-confirm-panel');
     $panel.addClass('d-none');
   });
 
-  // Move focus to the first focusable control inside a panel. Used after
-  // actions that remove the currently-focused button (Apply, Reset, Clear).
+  // Move focus to the first focusable control inside a panel. Called
+  // after Apply, Reset, or Clear removes the previously-focused button.
   function focusFirstControlIn($panel) {
     if (!$panel || !$panel.length) return;
     var $first = $panel.find(
@@ -202,6 +205,19 @@ $(document).on('shiny:connected', function () {
     var el = document.getElementById(msg.announcer_id);
     if (el) {
       el.textContent = msg.text;
+    }
+  });
+
+  // phs_filter_select_scoped fires this after the user changes the level -
+  // setting textContent retriggers the announcement on each update.
+  Shiny.addCustomMessageHandler('phs_scoped_select_live', function (msg) {
+    var el = document.getElementById(msg.live_id);
+    if (el) {
+      // Clear + reset so identical successive messages still re-announce.
+      el.textContent = '';
+      // same-tick textContent varies for aria-live announcement - 
+      // the next-tick assignment is the pattern works across engines.
+      setTimeout(function () { el.textContent = msg.message || ''; }, 0);
     }
   });
 
@@ -380,33 +396,28 @@ $(document).on('shiny:connected', function () {
   });
 
   // ============================================================================
-  // 9. Mobile control panel collapse
+  // 9. Control-panel collapse (viewport-based, aligned with TOC + navbar)
   // ============================================================================
-  // The toggle button lives in .phs-page-heading-row alongside the page H1
-  // (outside .phs-control-panel), so CSS @container cannot control its
-  // visibility.  JS is the SOLE mechanism: a ResizeObserver on each
-  // .phs-control-panel measures the panel's own rendered width (not the
-  // viewport) and adds/removes .phs-toggle-visible on the toggle button at the
-  // same 767px threshold as the @container rules that switch the inputs layout.
-  // The .phs-toggle-count badge is kept in sync by the section 8 handler.
 
-  var CTRL_MOBILE_BP = 767;
+  var CTRL_NARROW_QUERY = window.matchMedia('(max-width: 991.98px)');
 
-  function applyCollapseForWidth($btn, $body, width) {
-    if (width <= CTRL_MOBILE_BP) {
-      // First time we enter the narrow range: collapse and record init.
-      // Subsequent width changes within the narrow range keep user's state.
+  function applyCollapseForViewport($btn, $body, isNarrow) {
+    if (isNarrow) {
+      // First entry to narrow viewport: collapse and record init flag
+      // so subsequent matchMedia firings inside the narrow band keep
+      // the user's chosen state.
       if (!$body.data('phs-collapse-init')) {
         $body.addClass('phs-inputs-collapsed');
         $btn.attr('aria-expanded', 'false');
         $body.data('phs-collapse-init', true);
       }
-      // Toggle button lives in the heading row (outside the panel container),
-      // so CSS @container cannot show it.  JS adds/removes phs-toggle-visible.
       $btn.addClass('phs-toggle-visible');
     } else {
-      // Wide panel: body always visible; clear init so next narrow visit
-      // starts collapsed again.
+      // Wide viewport: body always visible; clear init so next narrow
+      // visit starts collapsed again. Forces expansion regardless of
+      // the user's prior collapse - at wide widths there's no toggle
+      // affordance for them to re-open, so we cannot leave it
+      // collapsed.
       $body.removeClass('phs-inputs-collapsed');
       $btn.attr('aria-expanded', 'true');
       $body.removeData('phs-collapse-init');
@@ -414,40 +425,25 @@ $(document).on('shiny:connected', function () {
     }
   }
 
-  // Attach a ResizeObserver to each panel that has a collapse toggle.
-  // The toggle button now lives in the heading row (outside .phs-control-panel),
-  // so we locate the panel via the body element it controls, not via btn.closest().
-  // ResizeObserver fires once immediately on observe() with the current size,
-  // so no separate initial measurement is needed.
+  // Wire each collapse-toggle button to a matchMedia listener.
   $('[data-phs-collapse-target]').each(function () {
     var $btn   = $(this);
     var bodyId = $btn.data('phsCollapseTarget');
     var $body  = $('#' + bodyId);
     if (!$body.length) return;
 
-    // Locate the panel from the body (reliable whether toggle is inside or outside it).
-    var $panel = $body.closest('.phs-control-panel');
-    if (!$panel.length) return;
+    // Apply once with the current matchMedia state, then listen for
+    // future threshold crossings.
+    applyCollapseForViewport($btn, $body, CTRL_NARROW_QUERY.matches);
 
-    var panel = $panel[0];
-
-    if (typeof ResizeObserver !== 'undefined') {
-      var ro = new ResizeObserver(function (entries) {
-        var width = entries[0].contentRect.width;
-        applyCollapseForWidth($btn, $body, width);
-      });
-      ro.observe(panel);
-    } else {
-      // Fallback for browsers without ResizeObserver: use window resize with
-      // panel's bounding rect (less accurate but functionally equivalent).
-      applyCollapseForWidth($btn, $body, panel.getBoundingClientRect().width);
-      var fallbackTimer;
-      $(window).on('resize.phsCollapse', function () {
-        clearTimeout(fallbackTimer);
-        fallbackTimer = setTimeout(function () {
-          applyCollapseForWidth($btn, $body, panel.getBoundingClientRect().width);
-        }, 150);
-      });
+    var listener = function (e) {
+      applyCollapseForViewport($btn, $body, e.matches);
+    };
+    if (typeof CTRL_NARROW_QUERY.addEventListener === 'function') {
+      CTRL_NARROW_QUERY.addEventListener('change', listener);
+    } else if (typeof CTRL_NARROW_QUERY.addListener === 'function') {
+      // Safari < 14 fallback.
+      CTRL_NARROW_QUERY.addListener(listener);
     }
   });
 
@@ -466,40 +462,9 @@ $(document).on('shiny:connected', function () {
     }
   });
 
-
-  // ============================================================================
-  // 10. Tree-select all-option mutual exclusion (capture phase)
-  // ============================================================================
-  // Runs before phs-select-input.js notifyShiny so the corrected checkbox
-  // state is what Shiny receives.
-  // data-has-all-option marks filter selects that have a sentinel "All" value.
-  // data-all-sentinel holds the sentinel string (__phs_all__).
-  // Capture phase (addEventListener third arg = true) ensures we run before
-  // jQuery bubble-phase handlers on the container.
-
-  document.addEventListener('change', function (e) {
-    var cb = e.target;
-    if (!cb.classList || !cb.classList.contains('phs-tree-checkbox')) return;
-
-    var container = cb.closest('.phs-tree-select[data-has-all-option]');
-    if (!container) return;
-
-    var sentinel = container.getAttribute('data-all-sentinel');
-    if (!sentinel) return;
-
-    if (cb.checked && cb.value === sentinel) {
-      // "All" just checked — uncheck every other leaf checkbox
-      var leafCbs = container.querySelectorAll('.phs-tree-leaf .phs-tree-checkbox');
-      for (var i = 0; i < leafCbs.length; i++) {
-        if (leafCbs[i] !== cb) leafCbs[i].checked = false;
-      }
-    } else if (cb.checked && cb.value !== sentinel) {
-      // Non-sentinel checked — uncheck the sentinel leaf
-      var sentinelCb = container.querySelector(
-        '.phs-tree-leaf .phs-tree-checkbox[value="' + sentinel + '"]'
-      );
-      if (sentinelCb) sentinelCb.checked = false;
+  } catch (_phs_err) {
+    if (window.console && console.error) {
+      console.error('[phsshiny:phs-control-panel] init failed:', _phs_err);
     }
-  }, true);
-
+  }
 });

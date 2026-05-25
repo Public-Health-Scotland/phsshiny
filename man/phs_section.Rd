@@ -4,29 +4,55 @@
 \alias{phs_section}
 \title{Create a section descriptor}
 \usage{
-phs_section(title, ..., description = NULL, layout = "flow", columns = 2L)
+phs_section(
+  ...,
+  description = NULL,
+  layout = "rows",
+  columns = NULL,
+  width = "full"
+)
 }
 \arguments{
-\item{title}{Character. Section heading displayed above the content.}
-
-\item{...}{Content descriptors to include in this section.}
+\item{...}{Content descriptors to include in this section. A leading
+bare character scalar (or an explicit \code{title = "..."} named
+argument) is treated as the section heading; everything else lands
+as a child. When no title is provided, no heading (and no heading
+margin) is rendered - useful for layout-only sections such as a
+KPI strip in a dashboard, where each child carries its own label
+and a group heading would only add visual noise.}
 
 \item{description}{Character or \code{NULL}. Descriptive text displayed
 below the heading and above the content. Default: \code{NULL}.}
 
-\item{layout}{Character. Layout mode for children:
+\item{layout}{Character. The shape children form inside the section:
 \describe{
-  \item{\code{"flow"}}{Vertical stack (default). Children are placed
-    one below the other.}
-  \item{\code{"columns"}}{Side-by-side columns using
-    \code{bslib::layout_columns()}.}
-  \item{\code{"grid"}}{Responsive grid using
-    \code{bslib::layout_column_wrap()}.}
+  \item{\code{"rows"}}{Single vertical stack (one column). The
+    \code{columns} parameter is \strong{ignored} - use
+    \code{layout = "columns"} when you need multiple side-by-side
+    columns. Default.}
+  \item{\code{"columns"}}{Children form side-by-side columns. Items
+    wrap row-first (left-to-right in row 1, then row 2). Pair with
+    \code{columns} to set how many visual columns are wanted.}
+  \item{\code{"grid"}}{Auto-responsive grid: items occupy up to
+    \code{columns} where they fit, then re-flow into fewer
+    as the viewport narrows. The sizing is driven by a
+    240px minimum tile width, not by SCSS breakpoints, so the
+    collapse is content-driven.}
 }}
 
-\item{columns}{Integer. Number of columns when \code{layout} is
-\code{"columns"} or \code{"grid"}. Must be between 1 and 4.
-Default: 2.}
+\item{columns}{Integer or \code{NULL}. Number of visual columns for
+\code{"columns"} and \code{"grid"} layouts; ignored for \code{"rows"}.
+When \code{NULL} (default), inferred from \code{layout}: \code{"rows"}
+resolves to 1, \code{"columns"} and \code{"grid"} resolve to 2.
+Must be between 1 and 4 when set explicitly.}
+
+\item{width}{Character or integer. Section width on the parent
+dashboard's 12-column grid. Accepts a named fraction
+(\code{"full"} / \code{"three-quarters"} / \code{"two-thirds"} /
+\code{"half"} / \code{"third"} / \code{"quarter"}) or any integer
+from 1 to 12. \strong{Ignored when the parent is a \code{phs_page}}
+- page sections always render full-width because pages are vertical
+reading columns. Default: \code{"full"}.}
 }
 \value{
 An object of class \code{c("phs_section", "phs_content")}.
@@ -36,17 +62,47 @@ Defines a titled group of content within a page. Sections control how
 their children are arranged: vertically (flow), side-by-side (columns),
 or in a responsive grid.
 }
+\section{Responsive behaviour}{
+
+Multi-column layouts collapse on narrow viewports following a single
+standardised heuristic - users cannot override, this helps apps look
+consistent across PHS. The collapse applies to \code{"columns"} layouts 
+(and to \code{"rows"} but trivially, since \code{"rows"} is already one
+column at every width):
+
+\tabular{lrrr}{
+  \strong{columns} \tab \strong{>= 992px} \tab \strong{768-991} \tab \strong{< 768} \cr
+  4 \tab 4 \tab 2 \tab 1 \cr
+  3 \tab 3 \tab 2 \tab 1 \cr
+  2 \tab 2 \tab 2 \tab 1 \cr
+  1 \tab 1 \tab 1 \tab 1
+}
+
+Layout \code{"grid"} uses CSS \code{auto-fit} instead of fixed
+breakpoints - columns adapt to the viewport based on a 240px minimum
+tile width.
+}
+
 \examples{
 \dontrun{
-phs_section("Key Performance Indicators",
-  phs_kpi("Metric A", 100),
-  phs_kpi("Metric B", 200),
-  layout = "columns",
-  columns = 2
-)
+# 4-up KPI strip (layout-only section, no heading).
+phs_section(layout = "columns", columns = 4,
+  phs_kpi(...), phs_kpi(...), phs_kpi(...), phs_kpi(...))
+
+# 8/4 chart split inside a phs_dashboard - `width` controls placement
+# on the parent dashboard's 12-column grid.
+phs_section("Trend",          width = "two-thirds", phs_chart(...))
+phs_section("By health board", width = "third",     phs_chart(...))
+
+# Auto-fit grid: as many columns as fit at >=240px each, collapsing
+# into fewer as the viewport narrows. Useful for KPI walls
+# where the exact column count is less important than tile size.
+phs_section("Indicators", layout = "grid", columns = 4,
+  phs_kpi(...), phs_kpi(...), phs_kpi(...),
+  phs_kpi(...), phs_kpi(...), phs_kpi(...))
 }
 
 }
 \seealso{
-\code{\link{phs_page}()}
+\code{\link{phs_page}()}, \code{\link{phs_dashboard}()}
 }

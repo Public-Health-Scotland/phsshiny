@@ -279,7 +279,7 @@ dispatch_action <- function(action, values, session) {
         endpoint <- action$api_call$endpoint
         api_client[[method]](endpoint, body = values)
       } else {
-        # No API client configured — return values as mock result
+        # No API client configured - return values as mock result
         values
       }
     }, error = function(e) {

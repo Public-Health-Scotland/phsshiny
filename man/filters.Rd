@@ -12,12 +12,55 @@ All filters store their state in the session.
 }
 \section{Filter Types}{
 
+The select family is split into variants that are chosen by the
+shape of the choice data.
 \itemize{
-  \item \strong{phs_filter_select} -- Dropdown selection (single or multiple)
-  \item \strong{phs_filter_range} -- Numeric range (min/max number inputs)
-  \item \strong{phs_filter_date_range} -- Date range picker
-  \item \strong{phs_filter_custom} -- Custom filter with user-defined logic
+  \item \strong{phs_filter_select} - Flat dropdown (>50 options). 
+    Accepts a vector, named vector, or named list of vectors
+    (visual grouping with flat semantics).
+  \item \strong{phs_filter_select_tree} - Hierarchical tree-select for
+    genuine tree-shaped data, supporting \code{expand_level},
+    \code{multi_level}, and \code{\link{phs_tree_group}()} headings.
+  \item \strong{phs_filter_select_search} - Type-ahead / search-first
+    selector for very high option counts (50+).
+  \item \strong{phs_filter_range} - Numeric range (min/max number inputs).
+    Inactive when the range spans the full declared min/max.
+  \item \strong{phs_filter_range_date} - Date range picker.
+  \item \strong{phs_filter_custom} - Custom filter with user-defined UI
+    and \code{filter_func} - an optional \code{reset_func} owns the
+    reset behaviour for non-trivial input types.
 }
+}
+
+\section{Selection model}{
+
+Every filter materialiser registers a typed selection slot via
+\code{\link{phs_register_slot}()} alongside its reactive in
+\code{session$userData}. Framework code (and future drill-down handlers)
+should read through \code{\link{phs_read_selection}()} /
+\code{\link{phs_set_selection}()} / \code{\link{phs_on_selection_change}()}
+rather than touching raw \code{session$userData} keys directly.
+}
+
+\section{Default values and Clear / Reset semantics}{
+
+Every descriptor has a \emph{documented default} that the per-filter Clear
+button restores to: \code{selected} for select-family filters,
+\code{value} for range filters, \code{default_value} for custom. Two
+distinct ideas behind the filter UI:
+
+\itemize{
+  \item \emph{No filter applied} - the value doesn't restrict any rows.
+    For multi-select this is "every choice selected"; for range / date
+    range it's "value spans the full declared bounds"; for custom it's
+    \code{identical(value, default_value)}.
+  \item \emph{Value equals default} - the input matches the documented
+    default and Clear has nothing to revert to. Drives Clear / Reset
+    button visibility on a per-filter basis.
+}
+
+These can disagree: \code{phs_filter_select(..., selected = "2024")}
+represents a filter (not no-filter) but Clear can only restore "2024".
 }
 
 \section{Automatic Binding}{
@@ -25,9 +68,9 @@ All filters store their state in the session.
 When filters are defined in a \code{phs_control_panel}, they automatically apply
 to all data components on the page:
 \itemize{
-  \item \code{phs_table()} -- Rows filtered before display
-  \item \code{phs_chart()} -- Data filtered before plotting
-  \item \code{phs_kpi()} -- Values computed from filtered data
+  \item \code{phs_table()} - Rows filtered before display
+  \item \code{phs_chart()} - Data filtered before plotting
+  \item \code{phs_kpi()} - Values computed from filtered data
 }
 
 Components can opt out or select specific filters:
@@ -36,6 +79,17 @@ phs_table(data)  # Apply all filters (default)
 phs_table(data, filters = c("board", "year"))  # Apply specific filters
 phs_table(data, filters = NULL)  # Disable all filters
 }
+}
+
+\section{Filter Captions}{
+
+Every data component shows a "Filtered by: ..." caption listing the
+active filters at all times (governance / transparency). Captions cover
+\strong{global, page-scoped, and component-scoped} filters - a chart with
+its own \code{controls = phs_control_panel(...)} discloses every filter
+that touched its data. Filter ids are deduplicated across scopes (most-
+local wins) so a like-named filter never appears twice in the same
+caption.
 }
 
 \keyword{internal}

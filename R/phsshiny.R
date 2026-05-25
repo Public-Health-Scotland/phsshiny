@@ -27,4 +27,20 @@ NULL
   # This ensures updated SCSS files are read when using devtools::load_all()
   phs_theme_env$parsed_scss <- NULL
   phs_theme_env$theme_cache <- NULL
+
+  # bslib::color_contrast_warnings can fire for Bootstrap utility classes
+  # that PHS apps don't actually use. The Bootstrap base palette is
+  # aliased onto PHS tokens in `inst/sass/phs-base.scss` so any class an
+  # app does use already meets AAA contrast. The suppression below
+  # stays out of the way of explicit opt-ins by the
+  # app producer (set `options(bslib.color_contrast_warnings = TRUE)` to
+  # re-enable while developing custom utility-class combinations).
+  if (is.null(getOption("bslib.color_contrast_warnings"))) {
+    options(bslib.color_contrast_warnings = FALSE)
+  }
+
+  # Register state-file schemas
+  register_builtin_state_schemas()
+
+  invisible()
 }

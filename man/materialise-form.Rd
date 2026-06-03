@@ -2,7 +2,7 @@
 % Please edit documentation in R/materialise_form.R
 \name{materialise-form}
 \alias{materialise-form}
-\title{Materialise Form Descriptors}
+\title{Materialise form descriptors}
 \description{
 S3 methods that convert form descriptor objects into Shiny UI elements
 and server functions. Extends the materialise generic for the form system.

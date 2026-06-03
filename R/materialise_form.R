@@ -1,4 +1,4 @@
-#' Materialise Form Descriptors
+#' Materialise form descriptors
 #'
 #' @description
 #' S3 methods that convert form descriptor objects into Shiny UI elements
@@ -15,7 +15,6 @@ NULL
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_form <- function(x, ns = shiny::NS(NULL),
                                  context = list(), ...) {
   # UI namespace: fully qualified for HTML id attributes
@@ -516,7 +515,6 @@ build_step_form_ui <- function(child_uis, children, form_ns) {
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_composite_input <- function(x, ns = shiny::NS(NULL),
                                             context = list(), ...) {
   # Materialise children
@@ -556,7 +554,6 @@ materialise.phs_composite_input <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_form_section <- function(x, ns = shiny::NS(NULL),
                                          context = list(), ...) {
   child_results <- lapply(x$children, function(child) {
@@ -581,7 +578,6 @@ materialise.phs_form_section <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_form_step <- function(x, ns = shiny::NS(NULL),
                                       context = list(), ...) {
   child_results <- lapply(x$children, function(child) {
@@ -604,7 +600,6 @@ materialise.phs_form_step <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_form_actions <- function(x, ns = shiny::NS(NULL),
                                          context = list(), ...) {
   form_ns <- ns  # Already in form namespace

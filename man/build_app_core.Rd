@@ -2,7 +2,7 @@
 % Please edit documentation in R/build_app_core.R
 \name{build_app_core}
 \alias{build_app_core}
-\title{Core App Builder}
+\title{Core app builder}
 \usage{
 build_app_core(
   title,

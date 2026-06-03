@@ -30,7 +30,6 @@
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
                                 context = list(), ...) {
   # Determine if this is a static or data-driven KPI
@@ -210,7 +209,6 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_table <- function(x, ns = shiny::NS(NULL),
                                   context = list(), ...) {
   table_id <- generate_content_id(
@@ -404,7 +402,6 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
                                   context = list(), ...) {
   chart_id <- generate_content_id(
@@ -911,7 +908,6 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_text <- function(x, ns = shiny::NS(NULL),
                                  context = list(), ...) {
   if (x$is_file) {
@@ -951,7 +947,6 @@ materialise.phs_text <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
                                            context = list(), ...) {
   # Delegate to the shared tree-select builder so filter and form
@@ -999,7 +994,6 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_filter_select_scoped <- function(x, ns = shiny::NS(NULL),
                                                   context = list(), ...) {
   # The compound is wrapped in a <fieldset> with a <legend>, so the
@@ -1098,7 +1092,6 @@ materialise.phs_filter_select_scoped <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
                                           context = list(), ...) {
   min_id <- paste0(x$id, "_min")
@@ -1189,7 +1182,6 @@ materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_filter_range_date <- function(x, ns = shiny::NS(NULL),
                                                context = list(), ...) {
   ui <- shiny::dateRangeInput(
@@ -1225,7 +1217,6 @@ materialise.phs_filter_range_date <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
                                            context = list(), ...) {
   ui <- if (is.function(x$ui)) x$ui(ns) else x$ui
@@ -1280,7 +1271,6 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
                                     context = list(), ...) {
   scope        <- context$scope %||% "page"

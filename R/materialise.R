@@ -32,14 +32,12 @@ NULL
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise <- function(x, ns = shiny::NS(NULL), context = list(), ...) {
   UseMethod("materialise")
 }
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.default <- function(x, ns = shiny::NS(NULL),
                                 context = list(), ...) {
   stop(
@@ -59,7 +57,6 @@ materialise.default <- function(x, ns = shiny::NS(NULL),
 # ==============================================================================
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_custom <- function(x, ns = shiny::NS(NULL),
                                    context = list(), ...) {
   # UI can be a function taking ns, or a raw tag.

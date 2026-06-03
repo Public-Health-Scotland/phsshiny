@@ -17,7 +17,7 @@
 # does not infer from environment).
 
 
-#' Is dev mode active?
+#' Is dev mode active? (in development)
 #'
 #' @description
 #' Returns \code{TRUE} when phsshiny's developer-facing diagnostics
@@ -29,7 +29,7 @@
 #' @return Logical scalar.
 #' @seealso \code{\link{phs_dev_mode_set}()}
 #' @family dev
-#' @export
+#' @keywords internal
 phs_dev_mode <- function() {
   opt <- getOption("phsshiny.dev_mode", NULL)
   if (!is.null(opt)) return(isTRUE(opt))
@@ -43,7 +43,7 @@ phs_dev_mode <- function() {
 }
 
 
-#' Set dev mode for the current session
+#' Set dev mode for the current session (in development)
 #'
 #' @description
 #' Sets \code{options(phsshiny.dev_mode = enabled)} so subsequent
@@ -55,7 +55,7 @@ phs_dev_mode <- function() {
 #' @return Invisibly returns the previous option value.
 #' @seealso \code{\link{phs_dev_mode}()}
 #' @family dev
-#' @export
+#' @keywords internal
 phs_dev_mode_set <- function(enabled) {
   if (!is.null(enabled)) {
     stopifnot(is.logical(enabled), length(enabled) == 1L, !is.na(enabled))
@@ -66,7 +66,7 @@ phs_dev_mode_set <- function(enabled) {
 }
 
 
-#' Emit a developer-facing diagnostic message
+#' Emit a developer-facing diagnostic message (in development)
 #'
 #' @description
 #' Internal helper. Routes through \code{cli::cli_inform()} when dev

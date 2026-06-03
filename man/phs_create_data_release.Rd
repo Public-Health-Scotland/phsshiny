@@ -2,7 +2,7 @@
 % Please edit documentation in R/publication_state.R
 \name{phs_create_data_release}
 \alias{phs_create_data_release}
-\title{Record a data release}
+\title{Record a data release (in development)}
 \usage{
 phs_create_data_release(
   date = Sys.Date(),
@@ -73,3 +73,4 @@ Other state:
 \code{\link{phs_read_data_release}()}
 }
 \concept{state}
+\keyword{internal}

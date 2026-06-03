@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_form.R
 \name{phs_action}
 \alias{phs_action}
-\title{Declarative Submission Action}
+\title{Declarative submission action (in development)}
 \usage{
 phs_action(
   api_call = NULL,
@@ -52,3 +52,4 @@ Other forms:
 \code{\link{phs_form_step}()}
 }
 \concept{forms}
+\keyword{internal}

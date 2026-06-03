@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_dev_mode.R
 \name{phs_dev_mode}
 \alias{phs_dev_mode}
-\title{Is dev mode active?}
+\title{Is dev mode active? (in development)}
 \usage{
 phs_dev_mode()
 }
@@ -23,3 +23,4 @@ Other dev:
 \code{\link{phs_dev_mode_set}()}
 }
 \concept{dev}
+\keyword{internal}

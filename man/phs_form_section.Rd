@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_form.R
 \name{phs_form_section}
 \alias{phs_form_section}
-\title{Form Section}
+\title{Form section (in development)}
 \usage{
 phs_form_section(title, ..., description = NULL)
 }
@@ -46,3 +46,4 @@ Other forms:
 \code{\link{phs_form_step}()}
 }
 \concept{forms}
+\keyword{internal}

@@ -37,7 +37,7 @@ NULL
 # phs_form
 # ==============================================================================
 
-#' Create a Form Descriptor
+#' Create a form descriptor (in development)
 #'
 #' @description
 #' Defines a form container with inputs, validation, and submission handling.
@@ -109,7 +109,7 @@ NULL
 #'
 #' @inheritSection form-descriptors Lifecycle
 #' @family forms
-#' @export
+#' @keywords internal
 phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
                      auto_save = FALSE, title = NULL,
                      description = NULL,
@@ -179,7 +179,7 @@ phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
 # phs_form_section
 # ==============================================================================
 
-#' Form Section
+#' Form section (in development)
 #'
 #' @description
 #' Visual grouping of related fields within a form. Renders as a fieldset
@@ -202,7 +202,7 @@ phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
 #'
 #' @inheritSection form-descriptors Lifecycle
 #' @family forms
-#' @export
+#' @keywords internal
 phs_form_section <- function(title, ..., description = NULL) {
   validate_string(title, "title")
   validate_string(description, "description", allow_null = TRUE)
@@ -230,7 +230,7 @@ phs_form_section <- function(title, ..., description = NULL) {
 # phs_form_step
 # ==============================================================================
 
-#' Form Step
+#' Form step (in development)
 #'
 #' @description
 #' Defines a step in a multi-step form wizard. Steps are shown one at a time
@@ -246,7 +246,7 @@ phs_form_section <- function(title, ..., description = NULL) {
 #'
 #' @inheritSection form-descriptors Lifecycle
 #' @family forms
-#' @export
+#' @keywords internal
 phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
   validate_string(title, "title")
   validate_string(description, "description", allow_null = TRUE)
@@ -276,7 +276,7 @@ phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
 # phs_form_actions
 # ==============================================================================
 
-#' Form Action Buttons
+#' Form action buttons (in development)
 #'
 #' @description
 #' Defines the action button bar at the bottom of a form. At minimum,
@@ -310,7 +310,7 @@ phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
 #'
 #' @inheritSection form-descriptors Lifecycle
 #' @family forms
-#' @export
+#' @keywords internal
 phs_form_actions <- function(submit = TRUE, reset = NULL,
                              submit_icon = NULL, align = "right") {
   # Resolve submit label
@@ -352,7 +352,7 @@ phs_form_actions <- function(submit = TRUE, reset = NULL,
 # phs_action (declarative submission descriptor)
 # ==============================================================================
 
-#' Declarative Submission Action
+#' Declarative submission action (in development)
 #'
 #' @description
 #' Describes what happens on form submission without writing server code.
@@ -382,7 +382,7 @@ phs_form_actions <- function(submit = TRUE, reset = NULL,
 #' }
 #'
 #' @family forms
-#' @export
+#' @keywords internal
 phs_action <- function(api_call = NULL, on_success = NULL,
                        on_error = NULL, navigate = NULL) {
   if (!is.null(api_call)) {

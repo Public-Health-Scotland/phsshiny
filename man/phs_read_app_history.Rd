@@ -2,7 +2,7 @@
 % Please edit documentation in R/publication_state.R
 \name{phs_read_app_history}
 \alias{phs_read_app_history}
-\title{Read the app release history}
+\title{Read the app release history (in development)}
 \usage{
 phs_read_app_history(path = NULL)
 }
@@ -19,7 +19,7 @@ List of release entries (newest first). Empty list when no
   file is present.
 }
 \description{
-Read the app release history
+Read the app release history (in development)
 }
 \seealso{
 Other state: 
@@ -30,3 +30,4 @@ Other state:
 \code{\link{phs_read_data_release}()}
 }
 \concept{state}
+\keyword{internal}

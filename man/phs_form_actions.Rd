@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_form.R
 \name{phs_form_actions}
 \alias{phs_form_actions}
-\title{Form Action Buttons}
+\title{Form action buttons (in development)}
 \usage{
 phs_form_actions(
   submit = TRUE,
@@ -63,3 +63,4 @@ Other forms:
 \code{\link{phs_form_step}()}
 }
 \concept{forms}
+\keyword{internal}

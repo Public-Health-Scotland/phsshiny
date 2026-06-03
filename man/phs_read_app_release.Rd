@@ -2,7 +2,7 @@
 % Please edit documentation in R/publication_state.R
 \name{phs_read_app_release}
 \alias{phs_read_app_release}
-\title{Read a specific app release}
+\title{Read a specific app release (in development)}
 \usage{
 phs_read_app_release(version, path = NULL)
 }
@@ -22,7 +22,7 @@ precedence over the convention when set.}
 Named list (the entry) or \code{NULL} when not found.
 }
 \description{
-Read a specific app release
+Read a specific app release (in development)
 }
 \seealso{
 Other state: 
@@ -33,3 +33,4 @@ Other state:
 \code{\link{phs_read_data_release}()}
 }
 \concept{state}
+\keyword{internal}

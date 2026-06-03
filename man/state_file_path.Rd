@@ -14,7 +14,7 @@ Character. The conventional path.
 }
 \description{
 Returns \code{<getwd()>/meta/<schema$filename>}. The path is returned
-regardless of whether the file or directory exists; callers are
+regardless of whether the file or directory exists. Callers are
 responsible for creating it on write or returning empty on read.
 }
 \keyword{internal}

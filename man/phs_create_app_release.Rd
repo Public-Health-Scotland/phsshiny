@@ -46,4 +46,12 @@ phs_create_app_release(
 \seealso{
 \code{\link{phs_read_app_history}()},
   \code{\link{phs_create_data_release}()}.
+
+Other state: 
+\code{\link{phs_create_data_release}()},
+\code{\link{phs_read_app_history}()},
+\code{\link{phs_read_app_release}()},
+\code{\link{phs_read_data_history}()},
+\code{\link{phs_read_data_release}()}
 }
+\concept{state}

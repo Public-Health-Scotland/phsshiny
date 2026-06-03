@@ -24,10 +24,11 @@
 #' should fire. Resolution: explicit option wins, otherwise the
 #' \code{PHSSHINY_DEV_MODE} environment variable (\code{"1"} / \code{"TRUE"}
 #' / \code{"yes"} count as on, \code{"0"} / \code{"FALSE"} / \code{"no"} as
-#' off); otherwise \code{interactive()}.
+#' off), otherwise \code{interactive()}.
 #'
 #' @return Logical scalar.
 #' @seealso \code{\link{phs_dev_mode_set}()}
+#' @family dev
 #' @export
 phs_dev_mode <- function() {
   opt <- getOption("phsshiny.dev_mode", NULL)
@@ -53,6 +54,7 @@ phs_dev_mode <- function() {
 #' @param enabled \code{TRUE}, \code{FALSE}, or \code{NULL} to clear.
 #' @return Invisibly returns the previous option value.
 #' @seealso \code{\link{phs_dev_mode}()}
+#' @family dev
 #' @export
 phs_dev_mode_set <- function(enabled) {
   if (!is.null(enabled)) {

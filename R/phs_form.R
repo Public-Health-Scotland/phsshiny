@@ -12,7 +12,7 @@
 #' @section Submission modes:
 #' \itemize{
 #'   \item \strong{Declarative}: \code{on_submit = phs_action(...)} - no server
-#'     code needed; the framework handles API calls, toasts, and navigation.
+#'     code needed, the framework handles API calls, toasts, and navigation.
 #'   \item \strong{Callback}: \code{on_submit = function(values, action) \{ ... \}}
 #'     - provides full control for complex submission logic.
 #' }
@@ -108,6 +108,7 @@ NULL
 #' }
 #'
 #' @inheritSection form-descriptors Lifecycle
+#' @family forms
 #' @export
 phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
                      auto_save = FALSE, title = NULL,
@@ -200,6 +201,7 @@ phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
 #' }
 #'
 #' @inheritSection form-descriptors Lifecycle
+#' @family forms
 #' @export
 phs_form_section <- function(title, ..., description = NULL) {
   validate_string(title, "title")
@@ -243,6 +245,7 @@ phs_form_section <- function(title, ..., description = NULL) {
 #' @return A \code{phs_form_step} descriptor.
 #'
 #' @inheritSection form-descriptors Lifecycle
+#' @family forms
 #' @export
 phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
   validate_string(title, "title")
@@ -280,10 +283,10 @@ phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
 #' includes a submit button. Optionally includes cancel and reset buttons.
 #'
 #' @param submit Character or logical. Submit button label. \code{TRUE}
-#'   (default) uses \code{"Submit"}; a character string sets a custom label.
+#'   (default) uses \code{"Submit"}, a character string sets a custom label.
 #' @param reset Character, logical, or \code{NULL}. Reset button label.
-#'   \code{NULL} (default) hides the button; \code{TRUE} uses
-#'   \code{"Clear form"}; a character string sets a custom label.
+#'   \code{NULL} (default) hides the button, \code{TRUE} uses
+#'   \code{"Clear form"}, a character string sets a custom label.
 #' @param submit_icon Character or \code{NULL}. A \pkg{bsicons} icon name
 #'   for the submit button.
 #' @param align Character. Button alignment: \code{"left"}, \code{"right"},
@@ -306,6 +309,7 @@ phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
 #' }
 #'
 #' @inheritSection form-descriptors Lifecycle
+#' @family forms
 #' @export
 phs_form_actions <- function(submit = TRUE, reset = NULL,
                              submit_icon = NULL, align = "right") {
@@ -377,6 +381,7 @@ phs_form_actions <- function(submit = TRUE, reset = NULL,
 #' )
 #' }
 #'
+#' @family forms
 #' @export
 phs_action <- function(api_call = NULL, on_success = NULL,
                        on_error = NULL, navigate = NULL) {
@@ -401,7 +406,7 @@ phs_action <- function(api_call = NULL, on_success = NULL,
 # phs_composite_input
 # ==============================================================================
 
-#' Composite Input
+#' Composite input
 #'
 #' @description
 #' A grouped descriptor that renders multiple input sub-fields as a single
@@ -437,6 +442,7 @@ phs_action <- function(api_call = NULL, on_success = NULL,
 #' }
 #'
 #' @inheritSection form-descriptors Lifecycle
+#' @family inputs
 #' @export
 phs_composite_input <- function(label, ..., id = NULL, layout = "columns",
                                 columns = 2L, rules = NULL,

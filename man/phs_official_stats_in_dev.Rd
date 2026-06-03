@@ -64,3 +64,12 @@ phs_official_stats_in_dev(
 }
 
 }
+\seealso{
+Other app-builders: 
+\code{\link{phs_accredited_official_stats}()},
+\code{\link{phs_app}()},
+\code{\link{phs_data_explorer}()},
+\code{\link{phs_official_stats}()},
+\code{\link{phs_publication}()}
+}
+\concept{app-builders}

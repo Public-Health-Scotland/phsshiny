@@ -1,18 +1,24 @@
-#' Create a PHS Data Explorer App
+#' Create a PHS data explorer application
 #'
 #' @description
 #' Convenience wrapper for \code{phs_app(type = "data_explorer", ...)}.
 #' Creates a standardised data explorer application with tabbed navigation,
 #' compliance pages, and consistent PHS branding.
 #'
+#' The data explorer type is intentionally minimal at this stage. It
+#' behaves like \code{\link{phs_publication}()} but makes \code{home_page}
+#' optional and omits the publication-specific home-page header chrome.
+#' Filters and control panels work identically across all app types.
+#'
 #' Data explorer apps typically include page-level filters via
 #' \code{\link{phs_control_panel}()} with \code{\link{phs_filter_select}()},
-#' \code{\link{phs_filter_range}()}, etc. Filters are defined per-page
-#' and automatically bind to data components (tables, charts, KPIs).
+#' \code{\link{phs_filter_range}()}, etc. Filters are defined per page and
+#' automatically bind to data components (tables, charts, KPIs).
 #'
 #' @inheritParams phs_app
 #'
 #' @return A Shiny app object (\code{shiny::shinyApp}).
+#' @family app-builders
 #'
 #' @examples
 #' \dontrun{

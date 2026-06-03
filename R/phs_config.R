@@ -70,6 +70,7 @@
 #' @seealso \code{\link{phs_config_get}()}
 #'
 #' @importFrom yaml read_yaml
+#' @family config
 #' @export
 phs_config <- function(config = NULL, env = "default") {
   # Load package defaults
@@ -143,6 +144,7 @@ phs_config <- function(config = NULL, env = "default") {
 #'
 #' @seealso \code{\link{phs_config}()}
 #'
+#' @family config
 #' @export
 phs_config_get <- function(key, default = NULL, config = NULL) {
   # Use provided config or get from environment
@@ -194,6 +196,7 @@ phs_config_get <- function(key, default = NULL, config = NULL) {
 #'
 #' @seealso \code{\link{phs_config}()}, \code{\link{phs_config_get}()}
 #'
+#' @family config
 #' @export
 phs_config_set <- function(key, value) {
   # Get current config

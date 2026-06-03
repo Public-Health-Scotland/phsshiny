@@ -23,3 +23,12 @@ Named list (the entry) or \code{NULL} when not found.
 \description{
 Read a specific data release
 }
+\seealso{
+Other state: 
+\code{\link{phs_create_app_release}()},
+\code{\link{phs_create_data_release}()},
+\code{\link{phs_read_app_history}()},
+\code{\link{phs_read_app_release}()},
+\code{\link{phs_read_data_history}()}
+}
+\concept{state}

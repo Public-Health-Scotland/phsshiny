@@ -31,3 +31,11 @@ state retention) is still under active development. Forms are suitable
 for prototypes but not testing or production.
 }
 
+\seealso{
+Other forms: 
+\code{\link{phs_action}()},
+\code{\link{phs_form}()},
+\code{\link{phs_form_actions}()},
+\code{\link{phs_form_section}()}
+}
+\concept{forms}

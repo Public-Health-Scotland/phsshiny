@@ -113,6 +113,7 @@ phs_publication_subtype_app <- function(subtype, label,
 #' )
 #' }
 #'
+#' @family app-builders
 #' @export
 phs_accredited_official_stats <- function(title, subtitle = NULL,
                                           home_page, pages = list(),
@@ -148,6 +149,7 @@ phs_accredited_official_stats <- function(title, subtitle = NULL,
 #' )
 #' }
 #'
+#' @family app-builders
 #' @export
 phs_official_stats <- function(title, subtitle = NULL,
                                home_page, pages = list(),
@@ -186,6 +188,7 @@ phs_official_stats <- function(title, subtitle = NULL,
 #' )
 #' }
 #'
+#' @family app-builders
 #' @export
 phs_official_stats_in_dev <- function(title, subtitle = NULL,
                                       home_page, pages = list(),

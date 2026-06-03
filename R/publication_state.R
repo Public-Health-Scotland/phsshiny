@@ -20,7 +20,7 @@
 #' }
 #'
 #' @section Where these files live:
-#' Convention over configuration. State files MUST live under
+#' Convention over configuration. State files must live under
 #' \code{meta/} at the root of the consumer app (alongside \code{app.R}).
 #' Deployment pipelines, CI scripts, and human reviewers all know
 #' exactly where to look without per-file plumbing. Future files
@@ -40,7 +40,7 @@
 #' live ("collection key"), the field that uniquely identifies an
 #' entry ("entry key"), and the required / optional fields per entry.
 #' Schemas register at package load via \code{.onLoad} into an internal
-#' registry; consumers never see the schema layer directly. Adding a
+#' registry, and consumers never see the schema layer directly. Adding a
 #' new file type later (e.g. \code{phs-data-quality.yml}) is a single
 #' \code{register_state_schema()} call plus a thin CRUD wrapper -
 #' validation, path discovery, atomic writes, sort order, and template
@@ -83,7 +83,7 @@ NULL
 #' @param entry_key Character. The entry-level field that uniquely
 #'   identifies an entry within the collection (e.g. \code{"version"}).
 #'   Used for de-duplication and ordering.
-#' @param required_fields Character vector. Fields each entry MUST
+#' @param required_fields Character vector. Fields each entry must
 #'   supply. \code{entry_key} is auto-included.
 #' @param optional_fields Character vector. Fields entries MAY supply.
 #' @param order_by Character or \code{NULL}. Field to sort entries by.
@@ -132,7 +132,7 @@ new_state_schema <- function(name,
 #' @description
 #' \code{register_state_schema()} is idempotent - re-registering an
 #' existing name overwrites it. Tests use \code{unregister_state_schema()}
-#' to clean up after themselves; production code never calls it.
+#' to clean up after themselves, and production code never calls it.
 #'
 #' @param schema A \code{phs_state_schema} (for register).
 #' @param name Character (for get / unregister).
@@ -191,7 +191,7 @@ unregister_state_schema <- function(name) {
 #'
 #' @description
 #' Returns \code{<getwd()>/meta/<schema$filename>}. The path is returned
-#' regardless of whether the file or directory exists; callers are
+#' regardless of whether the file or directory exists. Callers are
 #' responsible for creating it on write or returning empty on read.
 #'
 #' @param schema A \code{phs_state_schema}.
@@ -214,7 +214,7 @@ state_file_path <- function(schema) {
 #'
 #' Returns the absolute path string when the file exists, or \code{NULL}
 #' otherwise. Callers decide what to do with NULL (read returns an
-#' empty list; write paths come from \code{state_file_path()} directly
+#' empty list, write paths come from \code{state_file_path()} directly
 #' so they can create the file).
 #'
 #' @param schema A \code{phs_state_schema}.
@@ -560,6 +560,7 @@ register_builtin_state_schemas <- function() {
 #'
 #' @seealso \code{\link{phs_read_app_history}()},
 #'   \code{\link{phs_create_data_release}()}.
+#' @family state
 #' @export
 phs_create_app_release <- function(version, date = Sys.Date(),
                                     notes = NULL, path = NULL) {
@@ -579,6 +580,7 @@ phs_create_app_release <- function(version, date = Sys.Date(),
 #' @inheritParams phs_create_app_release
 #' @return List of release entries (newest first). Empty list when no
 #'   file is present.
+#' @family state
 #' @export
 phs_read_app_history <- function(path = NULL) {
   read_state_file(get_state_schema("app_history"), path = path)
@@ -588,6 +590,7 @@ phs_read_app_history <- function(path = NULL) {
 #'
 #' @inheritParams phs_create_app_release
 #' @return Named list (the entry) or \code{NULL} when not found.
+#' @family state
 #' @export
 phs_read_app_release <- function(version, path = NULL) {
   validate_string(version, "version")
@@ -609,8 +612,8 @@ phs_read_app_release <- function(version, path = NULL) {
 #' planned update, source references and free-text notes. The file
 #' drives the about-data "Update history" table and the publication
 #' header's meta-strip (publication date / period covered / next
-#' update); the latter resolves to the latest entry whose date is on or
-#' before today.
+#' update). The meta-strip resolves to the latest entry whose date is on
+#' or before today.
 #'
 #' @param date Date or character coerced via \code{as.Date}. Defaults to
 #'   today. Must be unique within the file.
@@ -645,6 +648,7 @@ phs_read_app_release <- function(version, path = NULL) {
 #'
 #' @seealso \code{\link{phs_read_data_history}()},
 #'   \code{\link{phs_create_app_release}()}.
+#' @family state
 #' @export
 phs_create_data_release <- function(date = Sys.Date(),
                                      period_covered = NULL,
@@ -680,6 +684,7 @@ phs_create_data_release <- function(date = Sys.Date(),
 #' @inheritParams phs_create_data_release
 #' @return List of data-release entries (newest first). Empty list when
 #'   no file is present.
+#' @family state
 #' @export
 phs_read_data_history <- function(path = NULL) {
   read_state_file(get_state_schema("data_history"), path = path)
@@ -689,6 +694,7 @@ phs_read_data_history <- function(path = NULL) {
 #'
 #' @inheritParams phs_create_data_release
 #' @return Named list (the entry) or \code{NULL} when not found.
+#' @family state
 #' @export
 phs_read_data_release <- function(date, path = NULL) {
   date <- tryCatch(as.Date(date), error = function(e) as.Date(NA))
@@ -714,7 +720,7 @@ phs_read_data_release <- function(date, path = NULL) {
 #'
 #' @param history List of data-release entries (newest first), e.g.
 #'   the output of \code{phs_read_data_history()}.
-#' @param today Date. Defaults to \code{Sys.Date()}; passable for
+#' @param today Date. Defaults to \code{Sys.Date()}, passable for
 #'   testing.
 #'
 #' @return The matching entry list, or \code{NULL} when no entry is

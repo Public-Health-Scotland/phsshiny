@@ -24,7 +24,7 @@ Two files included:
 }
 \section{Where these files live}{
 
-Convention over configuration. State files MUST live under
+Convention over configuration. State files must live under
 \code{meta/} at the root of the consumer app (alongside \code{app.R}).
 Deployment pipelines, CI scripts, and human reviewers all know
 exactly where to look without per-file plumbing. Future files
@@ -46,7 +46,7 @@ that knows the file's filename, the YAML key under which entries
 live ("collection key"), the field that uniquely identifies an
 entry ("entry key"), and the required / optional fields per entry.
 Schemas register at package load via \code{.onLoad} into an internal
-registry; consumers never see the schema layer directly. Adding a
+registry, and consumers never see the schema layer directly. Adding a
 new file type later (e.g. \code{phs-data-quality.yml}) is a single
 \code{register_state_schema()} call plus a thin CRUD wrapper -
 validation, path discovery, atomic writes, sort order, and template

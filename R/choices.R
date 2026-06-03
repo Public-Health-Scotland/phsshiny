@@ -1,4 +1,4 @@
-#' Choice Generators
+#' Choice generators
 #'
 #' @description
 #' Convenience helpers that build named character vectors suitable for the
@@ -6,6 +6,10 @@
 #' filter wrappers that extend it). Both helpers return the familiar
 #' \code{c(label = value)} shape so the result can be passed straight to
 #' any select constructor.
+#'
+#' The two generators are \code{\link{month_year_choices}()} for
+#' month-by-month options and \code{\link{quarter_choices}()} for calendar
+#' or financial-year quarters.
 #'
 #' @name choice-helpers
 NULL
@@ -15,7 +19,7 @@ NULL
 #'
 #' @description
 #' Creates a named character vector of month-year options. Labels are
-#' human-readable (e.g., \code{"January 2024"}); values are ISO-style
+#' human-readable (e.g., \code{"January 2024"}), and values are ISO-style
 #' \code{"YYYY-MM"} strings.
 #'
 #' @param from Character or Date. Start month (\code{"2020-01"} or
@@ -33,6 +37,7 @@ NULL
 #' )
 #' }
 #'
+#' @family choices
 #' @export
 month_year_choices <- function(from, to = NULL, reverse = FALSE) {
   from_date <- as.Date(paste0(substr(as.character(from), 1, 7), "-01"))
@@ -73,6 +78,7 @@ month_year_choices <- function(from, to = NULL, reverse = FALSE) {
 #'   choices = quarter_choices("2023-Q1", "2024-Q4", financial = TRUE))
 #' }
 #'
+#' @family choices
 #' @export
 quarter_choices <- function(from, to = NULL, financial = FALSE,
                             reverse = FALSE) {

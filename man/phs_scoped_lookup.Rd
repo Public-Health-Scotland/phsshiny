@@ -43,4 +43,17 @@ phs_filter_select_scoped(
 }
 \seealso{
 \code{\link{phs_filter_select_scoped}()}
+
+Other filters: 
+\code{\link{phs_control_panel}()},
+\code{\link{phs_filter_custom}()},
+\code{\link{phs_filter_range}()},
+\code{\link{phs_filter_range_date}()},
+\code{\link{phs_filter_select}()},
+\code{\link{phs_filter_select_scoped}()},
+\code{\link{phs_filter_select_search}()},
+\code{\link{phs_filter_select_tree}()},
+\code{\link{phs_switch}()},
+\code{\link{phs_tree_group}()}
 }
+\concept{filters}

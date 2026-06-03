@@ -2,14 +2,14 @@
 % Please edit documentation in R/phs_form_rules.R
 \name{form-rules}
 \alias{form-rules}
-\title{Form Validation Rules}
+\title{Form validation rules}
 \description{
 Declarative validation rule constructors for form inputs. Rules are inert
 list objects that describe validation constraints. They are evaluated by
 the form system both client-side (for immediate feedback) and server-side
 (for authoritative validation).
 }
-\section{Rule Types}{
+\section{Rule types}{
 
 \itemize{
   \item \strong{required} - the field must have a non-empty value
@@ -24,7 +24,7 @@ the form system both client-side (for immediate feedback) and server-side
 }
 }
 
-\section{Conditional Rules}{
+\section{Conditional rules}{
 
 Rules can be made conditional using the \code{when} parameter:
 \preformatted{

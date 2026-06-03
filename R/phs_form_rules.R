@@ -1,4 +1,4 @@
-#' Form Validation Rules
+#' Form validation rules
 #'
 #' @description
 #' Declarative validation rule constructors for form inputs. Rules are inert
@@ -6,7 +6,7 @@
 #' the form system both client-side (for immediate feedback) and server-side
 #' (for authoritative validation).
 #'
-#' @section Rule Types:
+#' @section Rule types:
 #' \itemize{
 #'   \item \strong{required} - the field must have a non-empty value
 #'   \item \strong{max_length} - maximum character count
@@ -19,7 +19,7 @@
 #'   \item \strong{custom} - arbitrary validation function
 #' }
 #'
-#' @section Conditional Rules:
+#' @section Conditional rules:
 #' Rules can be made conditional using the \code{when} parameter:
 #' \preformatted{
 #' required(when = function(all_values) all_values$type == "external")
@@ -30,7 +30,7 @@
 NULL
 
 
-#' Required Field Rule
+#' Required field rule
 #'
 #' @description
 #' Creates a validation rule that requires a non-empty value.
@@ -54,6 +54,7 @@ NULL
 #' ))
 #' }
 #'
+#' @family form-rules
 #' @export
 required <- function(message = NULL, when = NULL) {
   if (!is.null(when) && !is.function(when)) {
@@ -70,13 +71,19 @@ required <- function(message = NULL, when = NULL) {
 }
 
 
-#' Maximum Length Rule
+#' Maximum length rule
 #'
 #' @param value Integer. Maximum character count.
 #' @param message Character or \code{NULL}. Custom error message.
 #'
 #' @return A validation rule list.
 #'
+#' @examples
+#' \dontrun{
+#' phs_input_text("Title", rules = list(max_length(100)))
+#' }
+#'
+#' @family form-rules
 #' @export
 max_length <- function(value, message = NULL) {
   validate_numeric(value, "value", min = 1)
@@ -91,13 +98,19 @@ max_length <- function(value, message = NULL) {
 }
 
 
-#' Minimum Length Rule
+#' Minimum length rule
 #'
 #' @param value Integer. Minimum character count.
 #' @param message Character or \code{NULL}. Custom error message.
 #'
 #' @return A validation rule list.
 #'
+#' @examples
+#' \dontrun{
+#' phs_input_text("Title", rules = list(min_length(3)))
+#' }
+#'
+#' @family form-rules
 #' @export
 min_length <- function(value, message = NULL) {
   validate_numeric(value, "value", min = 0)
@@ -112,13 +125,19 @@ min_length <- function(value, message = NULL) {
 }
 
 
-#' Pattern Match Rule
+#' Pattern match rule
 #'
 #' @param regex Character. Regular expression to match against.
 #' @param message Character or \code{NULL}. Custom error message.
 #'
 #' @return A validation rule list.
 #'
+#' @examples
+#' \dontrun{
+#' phs_input_text("Postcode", rules = list(pattern("^[A-Z]{1,2}[0-9]")))
+#' }
+#'
+#' @family form-rules
 #' @export
 pattern <- function(regex, message = NULL) {
   validate_string(regex, "regex")
@@ -133,12 +152,18 @@ pattern <- function(regex, message = NULL) {
 }
 
 
-#' Email Format Rule
+#' Email format rule
 #'
 #' @param message Character or \code{NULL}. Custom error message.
 #'
 #' @return A validation rule list.
 #'
+#' @examples
+#' \dontrun{
+#' phs_input_text("Email", rules = list(required(), email()))
+#' }
+#'
+#' @family form-rules
 #' @export
 email <- function(message = NULL) {
   structure(
@@ -151,12 +176,18 @@ email <- function(message = NULL) {
 }
 
 
-#' URL Format Rule
+#' URL format rule
 #'
 #' @param message Character or \code{NULL}. Custom error message.
 #'
 #' @return A validation rule list.
 #'
+#' @examples
+#' \dontrun{
+#' phs_input_text("Website", rules = list(url_rule()))
+#' }
+#'
+#' @family form-rules
 #' @export
 url_rule <- function(message = NULL) {
   structure(
@@ -169,13 +200,19 @@ url_rule <- function(message = NULL) {
 }
 
 
-#' Minimum Value Rule
+#' Minimum value rule
 #'
 #' @param value Numeric. Minimum allowed value.
 #' @param message Character or \code{NULL}. Custom error message.
 #'
 #' @return A validation rule list.
 #'
+#' @examples
+#' \dontrun{
+#' phs_input_number("Age", rules = list(min_value(0)))
+#' }
+#'
+#' @family form-rules
 #' @export
 min_value <- function(value, message = NULL) {
   validate_numeric(value, "value")
@@ -190,13 +227,19 @@ min_value <- function(value, message = NULL) {
 }
 
 
-#' Maximum Value Rule
+#' Maximum value rule
 #'
 #' @param value Numeric. Maximum allowed value.
 #' @param message Character or \code{NULL}. Custom error message.
 #'
 #' @return A validation rule list.
 #'
+#' @examples
+#' \dontrun{
+#' phs_input_number("Age", rules = list(max_value(120)))
+#' }
+#'
+#' @family form-rules
 #' @export
 max_value <- function(value, message = NULL) {
   validate_numeric(value, "value")
@@ -211,7 +254,7 @@ max_value <- function(value, message = NULL) {
 }
 
 
-#' Custom Validation Rule
+#' Custom validation rule
 #'
 #' @description
 #' Creates a validation rule with an arbitrary R function. The function
@@ -235,6 +278,7 @@ max_value <- function(value, message = NULL) {
 #' ))
 #' }
 #'
+#' @family form-rules
 #' @export
 custom <- function(func) {
   validate_function(func, "func")

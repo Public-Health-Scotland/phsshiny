@@ -36,7 +36,7 @@
 \alias{materialise.phs_page}
 \alias{materialise.phs_topic}
 \alias{materialise.phs_control_panel}
-\title{Materialise Content Descriptors}
+\title{Materialise the content descriptors}
 \usage{
 materialise(x, ns = shiny::NS(NULL), context = list(), ...)
 

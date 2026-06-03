@@ -1,4 +1,4 @@
-#' Materialise Content Descriptors
+#' Materialise the content descriptors
 #'
 #' @description
 #' S3 generic and methods that convert content descriptor objects into Shiny

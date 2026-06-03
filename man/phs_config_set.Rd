@@ -30,4 +30,9 @@ phs_config_set("theme.preset", "phs-dark")
 }
 \seealso{
 \code{\link{phs_config}()}, \code{\link{phs_config_get}()}
+
+Other config: 
+\code{\link{phs_config}()},
+\code{\link{phs_config_get}()}
 }
+\concept{config}

@@ -20,4 +20,8 @@ resolution.
 }
 \seealso{
 \code{\link{phs_dev_mode}()}
+
+Other dev: 
+\code{\link{phs_dev_mode}()}
 }
+\concept{dev}

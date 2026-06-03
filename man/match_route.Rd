@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_route.R
 \name{match_route}
 \alias{match_route}
-\title{Match a Path Against Route Descriptors}
+\title{Match a path against route descriptors}
 \usage{
 match_route(path, routes)
 }

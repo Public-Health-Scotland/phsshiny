@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_modal.R
 \name{phs_form_validation_dependency}
 \alias{phs_form_validation_dependency}
-\title{htmlDependency for Form Validation JS}
+\title{htmlDependency for form validation JS}
 \usage{
 phs_form_validation_dependency()
 }
@@ -10,6 +10,6 @@ phs_form_validation_dependency()
 An \code{htmltools::htmlDependency} for the form validation script.
 }
 \description{
-htmlDependency for Form Validation JS
+htmlDependency for form validation JS
 }
 \keyword{internal}

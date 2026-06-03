@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_form_rules.R
 \name{min_value}
 \alias{min_value}
-\title{Minimum Value Rule}
+\title{Minimum value rule}
 \usage{
 min_value(value, message = NULL)
 }
@@ -15,5 +15,23 @@ min_value(value, message = NULL)
 A validation rule list.
 }
 \description{
-Minimum Value Rule
+Minimum value rule
 }
+\examples{
+\dontrun{
+phs_input_number("Age", rules = list(min_value(0)))
+}
+
+}
+\seealso{
+Other form-rules: 
+\code{\link{custom}()},
+\code{\link{email}()},
+\code{\link{max_length}()},
+\code{\link{max_value}()},
+\code{\link{min_length}()},
+\code{\link{pattern}()},
+\code{\link{required}()},
+\code{\link{url_rule}()}
+}
+\concept{form-rules}

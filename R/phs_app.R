@@ -1,4 +1,4 @@
-#' Create a PHS Application
+#' Create a general PHS application
 #'
 #' @description
 #' The primary entry point for building PHS Shiny applications. Creates a
@@ -24,14 +24,29 @@
 #'   \describe{
 #'     \item{description}{Character. Description of the publication.}
 #'     \item{contact}{List with \code{name} and/or \code{email}.}
-#'     \item{publication_date}{Character. Publication date (e.g., "2024-06-15"). Displayed in header.}
-#'     \item{publication_type}{Character. Type of publication (e.g., "Annual Report", "Statistical Release", "Dashboard"). Displayed in header.}
+#'     \item{publication_date}{Character. Publication date (e.g.
+#'       "2024-06-15"). Shown in the home-page header when no
+#'       \code{phs-data-history.yml} state file is present.}
+#'     \item{publication_type}{Character. Type of publication (e.g.
+#'       "Annual report", "Statistical release"). Shown in the header.
+#'       Fixed automatically by the official-statistics subtypes, see
+#'       \code{\link{phs_official_stats}()}.}
+#'     \item{publication_info}{Character. Short free-text line shown above
+#'       the title on the home-page header.}
+#'     \item{period_covered}{Character. Reporting period shown in the
+#'       home-page meta strip when no data-history state file is present.}
 #'     \item{next_update}{Character. Next update date.}
 #'     \item{data_sources}{Character vector. Data source names.}
 #'     \item{data_updated}{Character. When data was last updated.}
 #'     \item{update_frequency}{Character. How often data is updated.}
 #'     \item{statistics_description}{Character. Statistical methodology.}
+#'     \item{version}{Character. Application version shown in the footer.}
+#'     \item{publication_subtype}{Character. Machine-readable subtype key,
+#'       set automatically by the official-statistics subtypes. Drives the
+#'       accreditation badge or pill. Not normally set by hand.}
 #'   }
+#'   All keys are optional. Pages and footer elements that have no metadata
+#'   to show are omitted rather than rendered empty.
 #' @param config List, character, or \code{NULL}. Configuration overrides.
 #'   Passed to \code{\link{phs_config}()}. If a character string, treated
 #'   as a path to a YAML file.
@@ -85,6 +100,7 @@
 #'   \code{\link{phs_table}()}, \code{\link{phs_chart}()},
 #'   \code{\link{phs_text}()}
 #'
+#' @family app-builders
 #' @export
 phs_app <- function(type = "publication", title, subtitle = NULL,
                     home_page = NULL, pages = list(),
@@ -208,16 +224,19 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
 }
 
 
-#' Create a PHS Publication App
+#' Create a PHS application for a publication
 #'
 #' @description
 #' Convenience wrapper for \code{phs_app(type = "publication", ...)}.
 #' Creates a standardised statistical publication with tabbed navigation,
-#' about and compliance pages, and consistent PHS branding.
+#' about and compliance pages, and consistent PHS branding. A
+#' \code{home_page} is required. Filters and control panels are available
+#' exactly as they are for every other app type.
 #'
 #' @inheritParams phs_app
 #'
 #' @return A Shiny app object (\code{shiny::shinyApp}).
+#' @family app-builders
 #'
 #' @examples
 #' \dontrun{

@@ -2,7 +2,7 @@
 % Please edit documentation in R/components_banner.R
 \name{phs_banner}
 \alias{phs_banner}
-\title{PHS Application Banner}
+\title{PHS application banner}
 \usage{
 phs_banner(type = "test", message = NULL, dismissible = FALSE)
 }
@@ -57,3 +57,13 @@ phs_publication(
 phs_publication(title = "Production App")
 }
 }
+\seealso{
+Other content: 
+\code{\link{phs_chart}()},
+\code{\link{phs_custom}()},
+\code{\link{phs_kpi}()},
+\code{\link{phs_section}()},
+\code{\link{phs_table}()},
+\code{\link{phs_text}()}
+}
+\concept{content}

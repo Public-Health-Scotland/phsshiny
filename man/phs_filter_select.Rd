@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_filters.R
 \name{phs_filter_select}
 \alias{phs_filter_select}
-\title{Select Filter}
+\title{Select filter}
 \usage{
 phs_filter_select(
   id = NULL,
@@ -159,4 +159,17 @@ phs_filter_select(
 \seealso{
 \code{\link{phs_control_panel}()}, \code{\link{phs_page}()},
   \code{\link{phs_switch}()} for view-mode toggles (aggregation / facet).
+
+Other filters: 
+\code{\link{phs_control_panel}()},
+\code{\link{phs_filter_custom}()},
+\code{\link{phs_filter_range}()},
+\code{\link{phs_filter_range_date}()},
+\code{\link{phs_filter_select_scoped}()},
+\code{\link{phs_filter_select_search}()},
+\code{\link{phs_filter_select_tree}()},
+\code{\link{phs_scoped_lookup}()},
+\code{\link{phs_switch}()},
+\code{\link{phs_tree_group}()}
 }
+\concept{filters}

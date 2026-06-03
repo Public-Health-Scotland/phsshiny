@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_filters.R
 \name{phs_require_data}
 \alias{phs_require_data}
-\title{Require Non-Empty Data Inside a Reactive}
+\title{Require non-empty data inside a reactive}
 \usage{
 phs_require_data(data, message = "No data matches the current filters.")
 }
@@ -41,4 +41,10 @@ phs_chart(
 }
 \seealso{
 \code{\link{phs_chart}()}, \code{\link[shiny]{validate}}
+
+Other filter-access: 
+\code{\link{get_active_filters}()},
+\code{\link{get_switch_value}()},
+\code{\link{phs_get_data}()}
 }
+\concept{filter-access}

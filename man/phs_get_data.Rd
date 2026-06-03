@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_filters.R
 \name{phs_get_data}
 \alias{phs_get_data}
-\title{Get Filtered Data Reactive for Custom Components}
+\title{Get filtered data reactive for custom components}
 \usage{
 phs_get_data(data, session, filters = "all", page_id = NULL)
 }
@@ -66,4 +66,10 @@ phs_custom(
 }
 \seealso{
 \code{\link{phs_custom}()}, \code{\link{get_active_filters}()}
+
+Other filter-access: 
+\code{\link{get_active_filters}()},
+\code{\link{get_switch_value}()},
+\code{\link{phs_require_data}()}
 }
+\concept{filter-access}

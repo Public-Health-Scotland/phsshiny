@@ -131,4 +131,13 @@ phs_chart(
 }
 \seealso{
 \code{\link{phs_section}()}, \code{\link{phs_table}()}
+
+Other content: 
+\code{\link{phs_banner}()},
+\code{\link{phs_custom}()},
+\code{\link{phs_kpi}()},
+\code{\link{phs_section}()},
+\code{\link{phs_table}()},
+\code{\link{phs_text}()}
 }
+\concept{content}

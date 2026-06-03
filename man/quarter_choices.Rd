@@ -32,3 +32,8 @@ phs_input_select("Financial Quarter",
 }
 
 }
+\seealso{
+Other choices: 
+\code{\link{month_year_choices}()}
+}
+\concept{choices}

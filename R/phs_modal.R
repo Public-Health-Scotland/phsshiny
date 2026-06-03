@@ -1,12 +1,11 @@
-#' Modal Dialogues
+#' Modal dialogues
 #'
 #' @description
 #' Functions for displaying feedback to users: modal dialogues and confirmation
 #' dialogues. These are server-side functions that trigger client-side UI
 #' elements via Shiny's modal system.
 #'
-#' @name phs-modal
-#' @keywords internal
+#' @noRd
 NULL
 
 
@@ -14,7 +13,7 @@ NULL
 # Modal dialogues
 # ==============================================================================
 
-#' Show a Modal Dialogue
+#' Show a modal dialogue
 #'
 #' @description
 #' Displays a modal dialogue with a title, body content, and optional footer
@@ -32,13 +31,14 @@ NULL
 #'   Escape. Defaults to \code{TRUE}.
 #' @param session Shiny session object.
 #'
-#' @export
+#' @keywords internal
+#' @noRd
 #'
 #' @examples
 #' \dontrun{
 #' phs_modal(
-#'   title = "About This Data",
-#'   body = "Data sourced from PHS Open Data platform.",
+#'   title = "About this data",
+#'   body = "Data sourced from the PHS Open Data platform.",
 #'   size = "lg"
 #' )
 #' }
@@ -80,7 +80,7 @@ phs_modal <- function(title,
 }
 
 
-#' Close Button for Modal Footer
+#' Close button for modal footer
 #'
 #' @description
 #' Creates a styled close button for use in modal footers.
@@ -88,7 +88,8 @@ phs_modal <- function(title,
 #' @param label Character. Button label. Defaults to \code{"Close"}.
 #'
 #' @return An \code{htmltools::tag}.
-#' @export
+#' @keywords internal
+#' @noRd
 phs_modal_close_button <- function(label = "Close") {
   shiny::modalButton(label)
 }
@@ -98,7 +99,7 @@ phs_modal_close_button <- function(label = "Close") {
 # Confirmation dialogues
 # ==============================================================================
 
-#' Show a Confirmation Dialogue
+#' Show a confirmation dialogue
 #'
 #' @description
 #' Displays a modal asking the user to confirm or cancel an action.
@@ -118,7 +119,8 @@ phs_modal_close_button <- function(label = "Close") {
 #'   can observe \code{input[[id]]} which will be \code{TRUE} on confirm.
 #' @param session Shiny session object.
 #'
-#' @export
+#' @keywords internal
+#' @noRd
 #'
 #' @examples
 #' \dontrun{
@@ -193,7 +195,7 @@ phs_confirm <- function(title,
 }
 
 
-#' htmlDependency for Form Validation JS
+#' htmlDependency for form validation JS
 #'
 #' @return An \code{htmltools::htmlDependency} for the form validation script.
 #' @keywords internal
@@ -208,7 +210,7 @@ phs_form_validation_dependency <- function() {
   )
 }
 
-#' htmlDependency for Select Input JS
+#' htmlDependency for select input JS
 #'
 #' @return An \code{htmltools::htmlDependency} for the select input binding.
 #' @keywords internal

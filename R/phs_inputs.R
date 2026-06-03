@@ -1,10 +1,10 @@
-#' Core Input Descriptors
+#' Core input descriptors
 #'
 #' @description
 #' Declarative descriptors for the core input primitives. These are inert
 #' S3 objects (plain lists with a class) that carry no Shiny dependencies
-#' and double as the building blocks for \code{\link{phs_form}()} bodies,
-#' \code{\link{phs_modal}()} bodies, and filter/control panels.
+#' and double as the building blocks for \code{\link{phs_form}()} bodies
+#' and filter/control panels.
 #'
 #' Every primitive accepts a uniform set of concerns:
 #' \itemize{
@@ -25,7 +25,7 @@
 #' Filter-specific concerns (column binding, default-state detection, chip
 #' summaries) live on top of core inputs in \code{phs_filter_*()} wrappers.
 #'
-#' @section Input Types:
+#' @section Input types:
 #' \itemize{
 #'   \item \strong{phs_input_text} - Single-line text
 #'   \item \strong{phs_input_textarea} - Multi-line text (with char counter
@@ -36,7 +36,7 @@
 #'   \item \strong{phs_input_select} - Dropdown (flat, grouped, or tree) with
 #'         optional search box and \code{max_select} limit
 #'   \item \strong{phs_input_date} - Single date picker
-#'   \item \strong{phs_input_range_date} -- Two-date range picker
+#'   \item \strong{phs_input_range_date} - Two-date range picker
 #'   \item \strong{phs_input_range} - Numeric range slider (two handles)
 #' }
 #'
@@ -64,6 +64,7 @@ NULL
 #'   Receives the current form values and returns \code{TRUE}/\code{FALSE}.
 #'
 #' @return A \code{phs_input_text} descriptor.
+#' @family inputs
 #' @export
 phs_input_text <- function(label, id = NULL, value = "", placeholder = NULL,
                            rules = NULL, help_text = NULL, width = NULL,
@@ -110,6 +111,7 @@ phs_input_text <- function(label, id = NULL, value = "", placeholder = NULL,
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_textarea} descriptor.
+#' @family inputs
 #' @export
 phs_input_textarea <- function(label, id = NULL, value = "",
                                placeholder = NULL, rows = 4L, rules = NULL,
@@ -157,6 +159,7 @@ phs_input_textarea <- function(label, id = NULL, value = "",
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_number} descriptor.
+#' @family inputs
 #' @export
 phs_input_number <- function(label, id = NULL, value = NULL, min = NULL,
                              max = NULL, step = 1, rules = NULL,
@@ -204,6 +207,7 @@ phs_input_number <- function(label, id = NULL, value = NULL, min = NULL,
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_checkbox} descriptor.
+#' @family inputs
 #' @export
 phs_input_checkbox <- function(label, id = NULL, value = FALSE, rules = NULL,
                                help_text = NULL, width = NULL,
@@ -238,7 +242,7 @@ phs_input_checkbox <- function(label, id = NULL, value = FALSE, rules = NULL,
 #' @param label Character. Input label.
 #' @param id Character or \code{NULL}. Input id.
 #' @param choices Character vector or named list. Options. Names are shown
-#'   as labels; values are stored.
+#'   as labels, values are stored.
 #' @param selected Character vector or \code{NULL}. Pre-selected choices.
 #' @param inline Logical. Render horizontally when \code{TRUE}.
 #'   Default: \code{FALSE}.
@@ -250,6 +254,7 @@ phs_input_checkbox <- function(label, id = NULL, value = FALSE, rules = NULL,
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_checkbox_group} descriptor.
+#' @family inputs
 #' @export
 phs_input_checkbox_group <- function(label, id = NULL, choices = NULL,
                                      selected = NULL, inline = FALSE,
@@ -296,11 +301,11 @@ phs_input_checkbox_group <- function(label, id = NULL, choices = NULL,
 #' Unified select primitive supporting three rendering modes, chosen
 #' implicitly from the shape of \code{choices}:
 #' \itemize{
-#'   \item \strong{flat} -- atomic vector (named or unnamed). Renders as a
+#'   \item \strong{flat} - atomic vector (named or unnamed). Renders as a
 #'         flat selectize dropdown.
-#'   \item \strong{grouped} -- named list whose elements are atomic vectors.
+#'   \item \strong{grouped} - named list whose elements are atomic vectors.
 #'         Renders as selectize with \code{<optgroup>} headings.
-#'   \item \strong{tree} -- nested list with at least one list-valued element.
+#'   \item \strong{tree} - nested list with at least one list-valued element.
 #'         Renders as the \code{.phs-tree-select} custom component with
 #'         collapsible branches.
 #' }
@@ -318,7 +323,7 @@ phs_input_checkbox_group <- function(label, id = NULL, choices = NULL,
 #'   for an "All" tree branch wrapping the choices: native parent <->
 #'   children checkbox propagation handles the "branch checked = all
 #'   leaves checked = no filter" interaction. Silently ignored on
-#'   single-select; the constructor still accepts the argument so that
+#'   single-select, the constructor still accepts the argument so that
 #'   filter subclasses can pass it through unchanged.
 #' @param search Logical. Show a search box inside the dropdown panel.
 #'   Default: \code{TRUE}.
@@ -332,6 +337,7 @@ phs_input_checkbox_group <- function(label, id = NULL, choices = NULL,
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_select} descriptor.
+#' @family inputs
 #' @export
 phs_input_select <- function(label, id = NULL, choices = NULL, selected = NULL,
                              multiple = FALSE, placeholder = NULL,
@@ -405,6 +411,7 @@ phs_input_select <- function(label, id = NULL, choices = NULL, selected = NULL,
 #'   depth at a time. Default: \code{FALSE}.
 #'
 #' @return A \code{phs_input_select_tree} descriptor.
+#' @family inputs
 #' @export
 phs_input_select_tree <- function(label, id = NULL, choices = NULL,
                                   selected = NULL, multiple = TRUE,
@@ -483,6 +490,7 @@ phs_input_select_tree <- function(label, id = NULL, choices = NULL,
 #'   Default: \code{50L}.
 #'
 #' @return A \code{phs_input_select_search} descriptor.
+#' @family inputs
 #' @export
 phs_input_select_search <- function(label, id = NULL, choices = NULL,
                                     selected = NULL, multiple = FALSE,
@@ -548,6 +556,7 @@ phs_input_select_search <- function(label, id = NULL, choices = NULL,
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_select_scoped} descriptor.
+#' @family inputs
 #' @export
 phs_input_select_scoped <- function(label,
                                     data,
@@ -647,6 +656,7 @@ phs_input_select_scoped <- function(label,
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_date} descriptor.
+#' @family inputs
 #' @export
 phs_input_date <- function(label, id = NULL, value = NULL, min = NULL,
                            max = NULL, rules = NULL, help_text = NULL,
@@ -695,6 +705,7 @@ phs_input_date <- function(label, id = NULL, value = NULL, min = NULL,
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_range_date} descriptor.
+#' @family inputs
 #' @export
 phs_input_range_date <- function(label, id = NULL, start = NULL, end = NULL,
                                  min = NULL, max = NULL, rules = NULL,
@@ -748,6 +759,7 @@ phs_input_range_date <- function(label, id = NULL, start = NULL, end = NULL,
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
 #' @return A \code{phs_input_range} descriptor.
+#' @family inputs
 #' @export
 phs_input_range <- function(label, id = NULL, value = NULL, min, max,
                             step = NULL, rules = NULL, help_text = NULL,

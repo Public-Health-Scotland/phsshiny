@@ -30,4 +30,13 @@ phs_text("methodology.md")
 }
 \seealso{
 \code{\link{phs_section}()}
+
+Other content: 
+\code{\link{phs_banner}()},
+\code{\link{phs_chart}()},
+\code{\link{phs_custom}()},
+\code{\link{phs_kpi}()},
+\code{\link{phs_section}()},
+\code{\link{phs_table}()}
 }
+\concept{content}

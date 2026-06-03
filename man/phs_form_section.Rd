@@ -38,3 +38,11 @@ phs_form_section("Contact details",
 }
 
 }
+\seealso{
+Other forms: 
+\code{\link{phs_action}()},
+\code{\link{phs_form}()},
+\code{\link{phs_form_actions}()},
+\code{\link{phs_form_step}()}
+}
+\concept{forms}

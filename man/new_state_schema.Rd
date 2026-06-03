@@ -29,7 +29,7 @@ entries live (e.g. \code{"releases"}).}
 identifies an entry within the collection (e.g. \code{"version"}).
 Used for de-duplication and ordering.}
 
-\item{required_fields}{Character vector. Fields each entry MUST
+\item{required_fields}{Character vector. Fields each entry must
 supply. \code{entry_key} is auto-included.}
 
 \item{optional_fields}{Character vector. Fields entries MAY supply.}

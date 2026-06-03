@@ -14,8 +14,12 @@ Returns \code{TRUE} when phsshiny's developer-facing diagnostics
 should fire. Resolution: explicit option wins, otherwise the
 \code{PHSSHINY_DEV_MODE} environment variable (\code{"1"} / \code{"TRUE"}
 / \code{"yes"} count as on, \code{"0"} / \code{"FALSE"} / \code{"no"} as
-off); otherwise \code{interactive()}.
+off), otherwise \code{interactive()}.
 }
 \seealso{
 \code{\link{phs_dev_mode_set}()}
+
+Other dev: 
+\code{\link{phs_dev_mode_set}()}
 }
+\concept{dev}

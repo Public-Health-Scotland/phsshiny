@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_route.R
 \name{phs-route}
 \alias{phs-route}
-\title{Route Descriptors}
+\title{Route descriptors}
 \description{
 Declarative route descriptors for mapping URL paths to pages with optional
 role-based access control. Used with \code{build_app_core()} via the

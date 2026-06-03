@@ -11,6 +11,7 @@ A comprehensive development toolkit to simplify and standardise Shiny applicatio
 Useful links:
 \itemize{
   \item \url{https://github.com/public-health-scotland/phsshiny}
+  \item \url{https://public-health-scotland.github.io/phsshiny/}
   \item Report bugs at \url{https://github.com/public-health-scotland/phsshiny/issues}
 }
 

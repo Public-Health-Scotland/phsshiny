@@ -27,3 +27,10 @@ Retrieves the slot's current value by evaluating its registered reactive
 in `session$userData`. Safe to call from inside other reactives with
 dependencies tracked.
 }
+\seealso{
+Other selection: 
+\code{\link{phs_on_selection_change}()},
+\code{\link{phs_set_selection}()}
+}
+\concept{selection}
+\keyword{internal}

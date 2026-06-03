@@ -16,7 +16,7 @@ automatically.
 
 \itemize{
   \item \strong{Declarative}: \code{on_submit = phs_action(...)} - no server
-    code needed; the framework handles API calls, toasts, and navigation.
+    code needed, the framework handles API calls, toasts, and navigation.
   \item \strong{Callback}: \code{on_submit = function(values, action) \{ ... \}}
     - provides full control for complex submission logic.
 }

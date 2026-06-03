@@ -2,12 +2,12 @@
 % Please edit documentation in R/phs_inputs.R
 \name{core-inputs}
 \alias{core-inputs}
-\title{Core Input Descriptors}
+\title{Core input descriptors}
 \description{
 Declarative descriptors for the core input primitives. These are inert
 S3 objects (plain lists with a class) that carry no Shiny dependencies
-and double as the building blocks for \code{\link{phs_form}()} bodies,
-\code{\link{phs_modal}()} bodies, and filter/control panels.
+and double as the building blocks for \code{\link{phs_form}()} bodies
+and filter/control panels.
 
 Every primitive accepts a uniform set of concerns:
 \itemize{
@@ -28,7 +28,7 @@ Every primitive accepts a uniform set of concerns:
 Filter-specific concerns (column binding, default-state detection, chip
 summaries) live on top of core inputs in \code{phs_filter_*()} wrappers.
 }
-\section{Input Types}{
+\section{Input types}{
 
 \itemize{
   \item \strong{phs_input_text} - Single-line text
@@ -40,7 +40,7 @@ summaries) live on top of core inputs in \code{phs_filter_*()} wrappers.
   \item \strong{phs_input_select} - Dropdown (flat, grouped, or tree) with
         optional search box and \code{max_select} limit
   \item \strong{phs_input_date} - Single date picker
-  \item \strong{phs_input_range_date} -- Two-date range picker
+  \item \strong{phs_input_range_date} - Two-date range picker
   \item \strong{phs_input_range} - Numeric range slider (two handles)
 }
 }

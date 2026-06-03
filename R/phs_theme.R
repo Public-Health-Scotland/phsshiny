@@ -40,6 +40,7 @@
 #' @importFrom rlang %||%
 #' @importFrom sass sass_file
 #' @importFrom bslib bs_add_rules
+#' @family theme
 #' @export
 phs_theme <- function(
     preset = "phs",

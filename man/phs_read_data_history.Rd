@@ -21,3 +21,12 @@ List of data-release entries (newest first). Empty list when
 \description{
 Read the data release history
 }
+\seealso{
+Other state: 
+\code{\link{phs_create_app_release}()},
+\code{\link{phs_create_data_release}()},
+\code{\link{phs_read_app_history}()},
+\code{\link{phs_read_app_release}()},
+\code{\link{phs_read_data_release}()}
+}
+\concept{state}

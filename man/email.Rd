@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_form_rules.R
 \name{email}
 \alias{email}
-\title{Email Format Rule}
+\title{Email format rule}
 \usage{
 email(message = NULL)
 }
@@ -13,5 +13,23 @@ email(message = NULL)
 A validation rule list.
 }
 \description{
-Email Format Rule
+Email format rule
 }
+\examples{
+\dontrun{
+phs_input_text("Email", rules = list(required(), email()))
+}
+
+}
+\seealso{
+Other form-rules: 
+\code{\link{custom}()},
+\code{\link{max_length}()},
+\code{\link{max_value}()},
+\code{\link{min_length}()},
+\code{\link{min_value}()},
+\code{\link{pattern}()},
+\code{\link{required}()},
+\code{\link{url_rule}()}
+}
+\concept{form-rules}

@@ -1,4 +1,4 @@
-#' PHS Application Banner
+#' PHS application banner
 #'
 #' @description
 #' Creates an application-wide banner displayed between navbar and header.
@@ -25,6 +25,7 @@
 #'   persistence). Default FALSE.
 #'
 #' @return A `phs_banner` object (htmltools tag with special class)
+#' @family content
 #' @export
 #'
 #' @examples

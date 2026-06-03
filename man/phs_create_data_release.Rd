@@ -46,8 +46,8 @@ data refresh: the refresh date, the period the data covers, the next
 planned update, source references and free-text notes. The file
 drives the about-data "Update history" table and the publication
 header's meta-strip (publication date / period covered / next
-update); the latter resolves to the latest entry whose date is on or
-before today.
+update). The meta-strip resolves to the latest entry whose date is on
+or before today.
 }
 \examples{
 \dontrun{
@@ -64,4 +64,12 @@ phs_create_data_release(
 \seealso{
 \code{\link{phs_read_data_history}()},
   \code{\link{phs_create_app_release}()}.
+
+Other state: 
+\code{\link{phs_create_app_release}()},
+\code{\link{phs_read_app_history}()},
+\code{\link{phs_read_app_release}()},
+\code{\link{phs_read_data_history}()},
+\code{\link{phs_read_data_release}()}
 }
+\concept{state}

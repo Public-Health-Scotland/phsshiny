@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_filters.R
 \name{get_switch_value}
 \alias{get_switch_value}
-\title{Read a Switch Control Value}
+\title{Read a switch control value}
 \usage{
 get_switch_value(
   id,
@@ -61,4 +61,10 @@ phs_chart(
 }
 \seealso{
 \code{\link{phs_switch}()}, \code{\link{phs_control_panel}()}
+
+Other filter-access: 
+\code{\link{get_active_filters}()},
+\code{\link{phs_get_data}()},
+\code{\link{phs_require_data}()}
 }
+\concept{filter-access}

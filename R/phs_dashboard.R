@@ -65,6 +65,7 @@
 #' @seealso \code{\link{phs_page}()}, \code{\link{phs_section}()},
 #'   \code{\link{phs_data_explorer}()}
 #'
+#' @family pages
 #' @export
 phs_dashboard <- function(title, ..., id = NULL, icon = NULL,
                           subtitle = NULL, controls = NULL,

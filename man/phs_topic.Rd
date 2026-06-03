@@ -41,4 +41,14 @@ phs_topic("Vaccination Uptake", icon = "shield-plus",
 }
 \seealso{
 \code{\link{phs_page}()}, \code{\link{phs_app}()}
+
+Other pages: 
+\code{\link{phs_dashboard}()},
+\code{\link{phs_home_page}()},
+\code{\link{phs_internal_link}()},
+\code{\link{phs_navigate}()},
+\code{\link{phs_navigate_back}()},
+\code{\link{phs_page}()},
+\code{\link{phs_route}()}
 }
+\concept{pages}

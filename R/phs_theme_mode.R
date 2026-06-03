@@ -1,8 +1,8 @@
 #' Theme Mode Functions
 #'
 #' Functions for managing light, dark, and auto (device preference) mode.
-#' Auto mode follows the device's prefers-color-scheme; Light and Dark force
-#' an explicit theme.
+#' Auto mode follows the device's prefers-color-scheme, while Light and Dark
+#' force an explicit theme.
 #'
 #' @section Minimal requirements:
 #' Theme mode will be enabled by default in application templates with
@@ -31,13 +31,13 @@ phs_theme_mode_dependency <- function() {
   )
 }
 
-#' Theme Mode Selector UI
+#' Theme mode selector UI
 #'
 #' @description
 #' Creates a segmented button control for selecting the display mode.
 #' Supports three modes: Light, Dark, and Auto (follow device preference).
-#' Usually used via \code{page_phs_dashboard()} with \code{theme_mode = TRUE};
-#' no server code is required for theme switching or logo updates.
+#' Usually used via \code{page_phs_dashboard()} with \code{theme_mode = TRUE},
+#' so no server code is required for theme switching or logo updates.
 #'
 #' This component is designed to be placed inside the 'More' dropdown
 #' menu in PHS apps. It uses Bootstrap 5 button groups with radio
@@ -46,7 +46,7 @@ phs_theme_mode_dependency <- function() {
 #' @param id Character string. Base ID for the selector. Used to derive the
 #'   options-panel ID (\code{phs-theme-options-<id>}) referenced by
 #'   \code{aria-controls} on the toggle button. Default: "phs_theme_mode".
-#' @param name Character string. Kept for API compatibility; not used
+#' @param name Character string. Kept for API compatibility, not used
 #'   internally. Default: same as \code{id}.
 #'
 #' @return A Shiny UI element containing the theme mode buttons.
@@ -58,6 +58,7 @@ phs_theme_mode_dependency <- function() {
 #' phs_theme_mode_selector("my_theme_mode")
 #' }
 #'
+#' @family theme
 #' @export
 phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
   options_id <- paste0("phs-theme-options-", id)
@@ -138,7 +139,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
   htmltools::attachDependencies(selector, phs_theme_mode_dependency())
 }
 
-#' Get Current Theme Mode
+#' Get the current theme mode
 #'
 #' @description
 #' Retrieves the current theme mode from a Shiny session.
@@ -160,6 +161,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
 #' }
 #' }
 #'
+#' @family theme
 #' @export
 phs_get_theme_mode <- function(input, id = "phs_theme_mode") {
   mode <- input[[id]]

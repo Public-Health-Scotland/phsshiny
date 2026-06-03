@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_theme_mode.R
 \name{phs_theme_mode_selector}
 \alias{phs_theme_mode_selector}
-\title{Theme Mode Selector UI}
+\title{Theme mode selector UI}
 \usage{
 phs_theme_mode_selector(id = "phs_theme_mode", name = id)
 }
@@ -11,7 +11,7 @@ phs_theme_mode_selector(id = "phs_theme_mode", name = id)
 options-panel ID (\code{phs-theme-options-<id>}) referenced by
 \code{aria-controls} on the toggle button. Default: "phs_theme_mode".}
 
-\item{name}{Character string. Kept for API compatibility; not used
+\item{name}{Character string. Kept for API compatibility, not used
 internally. Default: same as \code{id}.}
 }
 \value{
@@ -20,8 +20,8 @@ A Shiny UI element containing the theme mode buttons.
 \description{
 Creates a segmented button control for selecting the display mode.
 Supports three modes: Light, Dark, and Auto (follow device preference).
-Usually used via \code{page_phs_dashboard()} with \code{theme_mode = TRUE};
-no server code is required for theme switching or logo updates.
+Usually used via \code{page_phs_dashboard()} with \code{theme_mode = TRUE},
+so no server code is required for theme switching or logo updates.
 
 This component is designed to be placed inside the 'More' dropdown
 menu in PHS apps. It uses Bootstrap 5 button groups with radio
@@ -35,3 +35,9 @@ phs_theme_mode_selector("my_theme_mode")
 }
 
 }
+\seealso{
+Other theme: 
+\code{\link{phs_get_theme_mode}()},
+\code{\link{phs_theme}()}
+}
+\concept{theme}

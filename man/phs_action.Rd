@@ -44,3 +44,11 @@ phs_action(
 }
 
 }
+\seealso{
+Other forms: 
+\code{\link{phs_form}()},
+\code{\link{phs_form_actions}()},
+\code{\link{phs_form_section}()},
+\code{\link{phs_form_step}()}
+}
+\concept{forms}

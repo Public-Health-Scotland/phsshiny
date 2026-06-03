@@ -33,8 +33,18 @@ navbar:
           href: articles/dev-mode.html
         - text: Forms
           href: articles/forms.html
+    tutorials:
+      text: Tutorials
+      menu:
+        - text: App producer tutorials
+        - text: Build a publication
+          href: articles/tutorial-build-a-publication.html
 
 articles:
+  - title: Tutorials
+    navbar: Tutorials
+    contents:
+      - tutorial-build-a-publication
   - title: Guides
     navbar: Guides
     contents:

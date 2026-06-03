@@ -6,6 +6,47 @@ template:
 home:
   title: phsshiny - PHS Shiny development toolkit
 
+navbar:
+  structure:
+    left: [intro, guides, tutorials, reference]
+  components:
+    guides:
+      text: Guides
+      menu:
+        - text: App types
+          href: articles/app-types.html
+        - text: Navigation and routing
+          href: articles/navigation-and-routing.html
+        - text: Content descriptors
+          href: articles/content-descriptors.html
+        - text: Filters and interactivity
+          href: articles/filters-and-interactivity.html
+        - text: Metadata and compliance
+          href: articles/metadata-and-compliance.html
+        - text: Publication state
+          href: articles/publication-state.html
+        - text: Customisation
+          href: articles/customisation.html
+        - text: --- 
+        - text: Other
+        - text: Dev mode
+          href: articles/dev-mode.html
+        - text: Forms
+          href: articles/forms.html
+
+articles:
+  - title: Guides
+    navbar: Guides
+    contents:
+      - app-types
+      - navigation-and-routing
+      - content-descriptors
+      - filters-and-interactivity
+      - metadata-and-compliance
+      - publication-state
+      - customisation
+      - dev-mode
+      - forms
 
 reference:
   - title: Application builders

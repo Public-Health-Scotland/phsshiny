@@ -12,7 +12,8 @@ Description: A comprehensive development toolkit to simplify and standardise Shi
 License: MIT + file LICENSE
 Depends:
     R (>= 4.4.0)
-URL: https://github.com/public-health-scotland/phsshiny
+URL: https://github.com/public-health-scotland/phsshiny,
+    https://public-health-scotland.github.io/phsshiny/
 BugReports: https://github.com/public-health-scotland/phsshiny/issues
 Imports:
     shiny,

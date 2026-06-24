@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_filters.R
 \name{get_active_filters}
 \alias{get_active_filters}
-\title{Get Active Filter Values}
+\title{Get active filter values}
 \usage{
 get_active_filters(session, page_id = NULL)
 }
@@ -30,3 +30,10 @@ server <- function(input, output, session) {
 }
 
 }
+\seealso{
+Other filter-access: 
+\code{\link{get_switch_value}()},
+\code{\link{phs_get_data}()},
+\code{\link{phs_require_data}()}
+}
+\concept{filter-access}

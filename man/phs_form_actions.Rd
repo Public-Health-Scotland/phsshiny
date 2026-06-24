@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_form.R
 \name{phs_form_actions}
 \alias{phs_form_actions}
-\title{Form Action Buttons}
+\title{Form action buttons (in development)}
 \usage{
 phs_form_actions(
   submit = TRUE,
@@ -13,11 +13,11 @@ phs_form_actions(
 }
 \arguments{
 \item{submit}{Character or logical. Submit button label. \code{TRUE}
-(default) uses \code{"Submit"}; a character string sets a custom label.}
+(default) uses \code{"Submit"}, a character string sets a custom label.}
 
 \item{reset}{Character, logical, or \code{NULL}. Reset button label.
-\code{NULL} (default) hides the button; \code{TRUE} uses
-\code{"Clear form"}; a character string sets a custom label.}
+\code{NULL} (default) hides the button, \code{TRUE} uses
+\code{"Clear form"}, a character string sets a custom label.}
 
 \item{submit_icon}{Character or \code{NULL}. A \pkg{bsicons} icon name
 for the submit button.}
@@ -55,3 +55,12 @@ phs_form_actions(
 }
 
 }
+\seealso{
+Other forms: 
+\code{\link{phs_action}()},
+\code{\link{phs_form}()},
+\code{\link{phs_form_section}()},
+\code{\link{phs_form_step}()}
+}
+\concept{forms}
+\keyword{internal}

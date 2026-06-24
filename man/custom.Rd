@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_form_rules.R
 \name{custom}
 \alias{custom}
-\title{Custom Validation Rule}
+\title{Custom validation rule}
 \usage{
 custom(func)
 }
@@ -31,3 +31,15 @@ phs_input_text("title", "Title", rules = list(
 }
 
 }
+\seealso{
+Other form-rules: 
+\code{\link{email}()},
+\code{\link{max_length}()},
+\code{\link{max_value}()},
+\code{\link{min_length}()},
+\code{\link{min_value}()},
+\code{\link{pattern}()},
+\code{\link{required}()},
+\code{\link{url_rule}()}
+}
+\concept{form-rules}

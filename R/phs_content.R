@@ -107,6 +107,7 @@ NULL
 #'
 #' @seealso \code{\link{phs_control_panel}()}, \code{\link{phs_section}()}, \code{\link{phs_app}()}
 #'
+#' @family pages
 #' @export
 phs_page <- function(title, ..., icon = NULL, id = NULL, subtitle = NULL,
                      controls = NULL, toc = FALSE) {
@@ -199,6 +200,7 @@ phs_page <- function(title, ..., icon = NULL, id = NULL, subtitle = NULL,
 #'
 #' @seealso \code{\link{phs_page}()}, \code{\link{phs_app}()}
 #'
+#' @family pages
 #' @export
 phs_topic <- function(title, ..., icon = NULL, id = NULL) {
   validate_string(title, "title")
@@ -282,6 +284,7 @@ phs_topic <- function(title, ..., icon = NULL, id = NULL) {
 #'
 #' @seealso \code{\link{phs_page}()}, \code{\link{phs_publication}()}
 #'
+#' @family pages
 #' @export
 phs_home_page <- function(..., title = "Home", icon = "house",
                           controls = FALSE) {
@@ -379,6 +382,7 @@ phs_home_page <- function(..., title = "Home", icon = "house",
 #'
 #' @seealso \code{\link{phs_page}()}, \code{\link{phs_dashboard}()}
 #'
+#' @family content
 #' @export
 phs_section <- function(..., description = NULL,
                         layout = "rows", columns = NULL,
@@ -594,6 +598,7 @@ resolve_section_width <- function(width) {
 #'
 #' @seealso \code{\link{phs_section}()}
 #'
+#' @family content
 #' @export
 phs_kpi <- function(title, value = NULL, subtitle = NULL, trend = NULL,
                     trend_direction = NULL, icon = NULL,
@@ -784,6 +789,7 @@ phs_kpi <- function(title, value = NULL, subtitle = NULL, trend = NULL,
 #'
 #' @seealso \code{\link{phs_section}()}, \code{\link{phs_chart}()}
 #'
+#' @family content
 #' @export
 phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
                       metadata = NULL, page_length = 10L, searchable = FALSE,
@@ -931,6 +937,7 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #'
 #' @seealso \code{\link{phs_section}()}, \code{\link{phs_table}()}
 #'
+#' @family content
 #' @export
 phs_chart <- function(render_func, title = NULL, subtitle = NULL,
                       alt_text = NULL, type = "plot", height = "400px",
@@ -1059,6 +1066,7 @@ phs_chart <- function(render_func, title = NULL, subtitle = NULL,
 #'
 #' @seealso \code{\link{phs_section}()}
 #'
+#' @family content
 #' @export
 phs_text <- function(content) {
   validate_string(content, "content")
@@ -1106,6 +1114,7 @@ phs_text <- function(content) {
 #'
 #' @seealso \code{\link{phs_section}()}
 #'
+#' @family content
 #' @export
 phs_custom <- function(ui, server = NULL) {
   if (!is.null(server)) {
@@ -1214,6 +1223,7 @@ phs_custom <- function(ui, server = NULL) {
 #'   \code{\link{phs_filter_select}()}, \code{\link{phs_filter_range}()},
 #'   \code{\link{phs_switch}()}, \code{\link{get_switch_value}()}
 #'
+#' @family filters
 #' @export
 phs_control_panel <- function(..., items = NULL,
                                mode            = "instant",
@@ -1275,6 +1285,19 @@ phs_control_panel <- function(..., items = NULL,
 # Print methods
 # ==============================================================================
 
+#' Print a content descriptor
+#'
+#' @description
+#' Compact console summary of a \code{phs_content} descriptor, showing its
+#' type, title, and child count. Descriptors are inert objects, so this lets
+#' you inspect them without a running Shiny session.
+#'
+#' @param x A \code{phs_content} descriptor.
+#' @param ... Ignored, present for S3 method consistency.
+#'
+#' @return \code{x}, invisibly.
+#'
+#' @keywords internal
 #' @export
 print.phs_content <- function(x, ...) {
   type <- sub("^phs_", "", class(x)[1])

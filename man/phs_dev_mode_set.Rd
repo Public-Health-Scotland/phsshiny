@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_dev_mode.R
 \name{phs_dev_mode_set}
 \alias{phs_dev_mode_set}
-\title{Set dev mode for the current session}
+\title{Set dev mode for the current session (in development)}
 \usage{
 phs_dev_mode_set(enabled)
 }
@@ -20,4 +20,9 @@ resolution.
 }
 \seealso{
 \code{\link{phs_dev_mode}()}
+
+Other dev: 
+\code{\link{phs_dev_mode}()}
 }
+\concept{dev}
+\keyword{internal}

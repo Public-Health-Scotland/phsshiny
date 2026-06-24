@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_route.R
 \name{phs_route}
 \alias{phs_route}
-\title{Define a Route}
+\title{Define a route}
 \usage{
 phs_route(path, page, role = NULL)
 }
@@ -31,3 +31,14 @@ Route params are extracted from path segments prefixed with \code{:}
 phs_route("/products/:slug", page = "products")
 phs_route("/", page = "home")
 }
+\seealso{
+Other pages: 
+\code{\link{phs_dashboard}()},
+\code{\link{phs_home_page}()},
+\code{\link{phs_internal_link}()},
+\code{\link{phs_navigate}()},
+\code{\link{phs_navigate_back}()},
+\code{\link{phs_page}()},
+\code{\link{phs_topic}()}
+}
+\concept{pages}

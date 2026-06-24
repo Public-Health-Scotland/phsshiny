@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_form_rules.R
 \name{max_length}
 \alias{max_length}
-\title{Maximum Length Rule}
+\title{Maximum length rule}
 \usage{
 max_length(value, message = NULL)
 }
@@ -15,5 +15,23 @@ max_length(value, message = NULL)
 A validation rule list.
 }
 \description{
-Maximum Length Rule
+Maximum length rule
 }
+\examples{
+\dontrun{
+phs_input_text("Title", rules = list(max_length(100)))
+}
+
+}
+\seealso{
+Other form-rules: 
+\code{\link{custom}()},
+\code{\link{email}()},
+\code{\link{max_value}()},
+\code{\link{min_length}()},
+\code{\link{min_value}()},
+\code{\link{pattern}()},
+\code{\link{required}()},
+\code{\link{url_rule}()}
+}
+\concept{form-rules}

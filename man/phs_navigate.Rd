@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_route.R
 \name{phs_navigate}
 \alias{phs_navigate}
-\title{Programmatic Navigation}
+\title{Programmatic navigation}
 \usage{
 phs_navigate(path, query = NULL, session = shiny::getDefaultReactiveDomain())
 }
@@ -17,3 +17,14 @@ phs_navigate(path, query = NULL, session = shiny::getDefaultReactiveDomain())
 Navigates to a page URL from within a Shiny server function.
 Sends a custom message to the router JS to update the URL and navigate.
 }
+\seealso{
+Other pages: 
+\code{\link{phs_dashboard}()},
+\code{\link{phs_home_page}()},
+\code{\link{phs_internal_link}()},
+\code{\link{phs_navigate_back}()},
+\code{\link{phs_page}()},
+\code{\link{phs_route}()},
+\code{\link{phs_topic}()}
+}
+\concept{pages}

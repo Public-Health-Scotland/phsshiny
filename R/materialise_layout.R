@@ -95,7 +95,6 @@ resolve_page_controls <- function(x, page_id, page_ns, context) {
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_section <- function(x, ns = shiny::NS(NULL),
                                     context = list(), ...) {
   # Materialise all children
@@ -195,7 +194,6 @@ materialise.phs_section <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_page <- function(x, ns = shiny::NS(NULL),
                                  context = list(), ...) {
   page_id <- x$id %||% generate_nav_id(
@@ -356,7 +354,6 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_topic <- function(x, ns = shiny::NS(NULL),
                                   context = list(), ...) {
   topic_id <- x$id %||% generate_nav_id(x$title)
@@ -403,7 +400,6 @@ materialise.phs_topic <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
                                           context = list(), ...) {
   scope      <- context$scope %||% "page"

@@ -2,7 +2,7 @@
 % Please edit documentation in R/materialise_inputs.R
 \name{materialise-inputs}
 \alias{materialise-inputs}
-\title{Materialise Core Input Descriptors}
+\title{Materialise core input descriptors}
 \description{
 S3 methods that convert \code{phs_input_*} descriptors into Shiny UI
 tags. Each method returns a \code{list(ui, server)} pair, matching the

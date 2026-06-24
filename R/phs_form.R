@@ -12,7 +12,7 @@
 #' @section Submission modes:
 #' \itemize{
 #'   \item \strong{Declarative}: \code{on_submit = phs_action(...)} - no server
-#'     code needed; the framework handles API calls, toasts, and navigation.
+#'     code needed, the framework handles API calls, toasts, and navigation.
 #'   \item \strong{Callback}: \code{on_submit = function(values, action) \{ ... \}}
 #'     - provides full control for complex submission logic.
 #' }
@@ -37,7 +37,7 @@ NULL
 # phs_form
 # ==============================================================================
 
-#' Create a Form Descriptor
+#' Create a form descriptor (in development)
 #'
 #' @description
 #' Defines a form container with inputs, validation, and submission handling.
@@ -108,7 +108,8 @@ NULL
 #' }
 #'
 #' @inheritSection form-descriptors Lifecycle
-#' @export
+#' @family forms
+#' @keywords internal
 phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
                      auto_save = FALSE, title = NULL,
                      description = NULL,
@@ -178,7 +179,7 @@ phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
 # phs_form_section
 # ==============================================================================
 
-#' Form Section
+#' Form section (in development)
 #'
 #' @description
 #' Visual grouping of related fields within a form. Renders as a fieldset
@@ -200,7 +201,8 @@ phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
 #' }
 #'
 #' @inheritSection form-descriptors Lifecycle
-#' @export
+#' @family forms
+#' @keywords internal
 phs_form_section <- function(title, ..., description = NULL) {
   validate_string(title, "title")
   validate_string(description, "description", allow_null = TRUE)
@@ -228,7 +230,7 @@ phs_form_section <- function(title, ..., description = NULL) {
 # phs_form_step
 # ==============================================================================
 
-#' Form Step
+#' Form step (in development)
 #'
 #' @description
 #' Defines a step in a multi-step form wizard. Steps are shown one at a time
@@ -243,7 +245,8 @@ phs_form_section <- function(title, ..., description = NULL) {
 #' @return A \code{phs_form_step} descriptor.
 #'
 #' @inheritSection form-descriptors Lifecycle
-#' @export
+#' @family forms
+#' @keywords internal
 phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
   validate_string(title, "title")
   validate_string(description, "description", allow_null = TRUE)
@@ -273,17 +276,17 @@ phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
 # phs_form_actions
 # ==============================================================================
 
-#' Form Action Buttons
+#' Form action buttons (in development)
 #'
 #' @description
 #' Defines the action button bar at the bottom of a form. At minimum,
 #' includes a submit button. Optionally includes cancel and reset buttons.
 #'
 #' @param submit Character or logical. Submit button label. \code{TRUE}
-#'   (default) uses \code{"Submit"}; a character string sets a custom label.
+#'   (default) uses \code{"Submit"}, a character string sets a custom label.
 #' @param reset Character, logical, or \code{NULL}. Reset button label.
-#'   \code{NULL} (default) hides the button; \code{TRUE} uses
-#'   \code{"Clear form"}; a character string sets a custom label.
+#'   \code{NULL} (default) hides the button, \code{TRUE} uses
+#'   \code{"Clear form"}, a character string sets a custom label.
 #' @param submit_icon Character or \code{NULL}. A \pkg{bsicons} icon name
 #'   for the submit button.
 #' @param align Character. Button alignment: \code{"left"}, \code{"right"},
@@ -306,7 +309,8 @@ phs_form_step <- function(title, ..., description = NULL, icon = NULL) {
 #' }
 #'
 #' @inheritSection form-descriptors Lifecycle
-#' @export
+#' @family forms
+#' @keywords internal
 phs_form_actions <- function(submit = TRUE, reset = NULL,
                              submit_icon = NULL, align = "right") {
   # Resolve submit label
@@ -348,7 +352,7 @@ phs_form_actions <- function(submit = TRUE, reset = NULL,
 # phs_action (declarative submission descriptor)
 # ==============================================================================
 
-#' Declarative Submission Action
+#' Declarative submission action (in development)
 #'
 #' @description
 #' Describes what happens on form submission without writing server code.
@@ -377,7 +381,8 @@ phs_form_actions <- function(submit = TRUE, reset = NULL,
 #' )
 #' }
 #'
-#' @export
+#' @family forms
+#' @keywords internal
 phs_action <- function(api_call = NULL, on_success = NULL,
                        on_error = NULL, navigate = NULL) {
   if (!is.null(api_call)) {
@@ -401,7 +406,7 @@ phs_action <- function(api_call = NULL, on_success = NULL,
 # phs_composite_input
 # ==============================================================================
 
-#' Composite Input
+#' Composite input
 #'
 #' @description
 #' A grouped descriptor that renders multiple input sub-fields as a single
@@ -437,6 +442,7 @@ phs_action <- function(api_call = NULL, on_success = NULL,
 #' }
 #'
 #' @inheritSection form-descriptors Lifecycle
+#' @family inputs
 #' @export
 phs_composite_input <- function(label, ..., id = NULL, layout = "columns",
                                 columns = 2L, rules = NULL,

@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_data_explorer.R
 \name{phs_data_explorer}
 \alias{phs_data_explorer}
-\title{Create a PHS Data Explorer App}
+\title{Create a PHS data explorer application}
 \usage{
 phs_data_explorer(
   title,
@@ -46,14 +46,29 @@ compliance pages, and the footer. Expected keys:
 \describe{
   \item{description}{Character. Description of the publication.}
   \item{contact}{List with \code{name} and/or \code{email}.}
-  \item{publication_date}{Character. Publication date (e.g., "2024-06-15"). Displayed in header.}
-  \item{publication_type}{Character. Type of publication (e.g., "Annual Report", "Statistical Release", "Dashboard"). Displayed in header.}
+  \item{publication_date}{Character. Publication date (e.g.
+    "2024-06-15"). Shown in the home-page header when no
+    \code{phs-data-history.yml} state file is present.}
+  \item{publication_type}{Character. Type of publication (e.g.
+    "Annual report", "Statistical release"). Shown in the header.
+    Fixed automatically by the official-statistics subtypes, see
+    \code{\link{phs_official_stats}()}.}
+  \item{publication_info}{Character. Short free-text line shown above
+    the title on the home-page header.}
+  \item{period_covered}{Character. Reporting period shown in the
+    home-page meta strip when no data-history state file is present.}
   \item{next_update}{Character. Next update date.}
   \item{data_sources}{Character vector. Data source names.}
   \item{data_updated}{Character. When data was last updated.}
   \item{update_frequency}{Character. How often data is updated.}
   \item{statistics_description}{Character. Statistical methodology.}
-}}
+  \item{version}{Character. Application version shown in the footer.}
+  \item{publication_subtype}{Character. Machine-readable subtype key,
+    set automatically by the official-statistics subtypes. Drives the
+    accreditation badge or pill. Not normally set by hand.}
+}
+All keys are optional. Pages and footer elements that have no metadata
+to show are omitted rather than rendered empty.}
 
 \item{config}{List, character, or \code{NULL}. Configuration overrides.
 Passed to \code{\link{phs_config}()}. If a character string, treated
@@ -77,10 +92,15 @@ Convenience wrapper for \code{phs_app(type = "data_explorer", ...)}.
 Creates a standardised data explorer application with tabbed navigation,
 compliance pages, and consistent PHS branding.
 
+The data explorer type is intentionally minimal at this stage. It
+behaves like \code{\link{phs_publication}()} but makes \code{home_page}
+optional and omits the publication-specific home-page header chrome.
+Filters and control panels work identically across all app types.
+
 Data explorer apps typically include page-level filters via
 \code{\link{phs_control_panel}()} with \code{\link{phs_filter_select}()},
-\code{\link{phs_filter_range}()}, etc. Filters are defined per-page
-and automatically bind to data components (tables, charts, KPIs).
+\code{\link{phs_filter_range}()}, etc. Filters are defined per page and
+automatically bind to data components (tables, charts, KPIs).
 }
 \examples{
 \dontrun{
@@ -127,4 +147,12 @@ shiny::runApp(app)
 \seealso{
 \code{\link{phs_app}()}, \code{\link{phs_publication}()},
   \code{\link{phs_control_panel}()}, \code{\link{phs_filter_select}()}
+
+Other app-builders: 
+\code{\link{phs_accredited_official_stats}()},
+\code{\link{phs_app}()},
+\code{\link{phs_official_stats}()},
+\code{\link{phs_official_stats_in_dev}()},
+\code{\link{phs_publication}()}
 }
+\concept{app-builders}

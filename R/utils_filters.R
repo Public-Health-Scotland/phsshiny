@@ -67,7 +67,7 @@ make_filter_key <- function(id, context) {
 #'
 #' @param session Shiny session object.
 #' @param scopes Character vector. Subset of \code{c("global", "page", "component")}.
-#'   Order is irrelevant; precedence is fixed (component > page > global).
+#'   Order is irrelevant, precedence is fixed (component > page > global).
 #' @param page_id Character or \code{NULL}. Required when \code{"page"} is in
 #'   \code{scopes}.
 #' @param component_id Character or \code{NULL}. Required when
@@ -159,7 +159,7 @@ find_filter_keys <- function(session,
 #'         plotly::renderPlotly, shiny::renderText, ...).
 #' }
 #' Steps 1 - 4 are identical across the three callers. This factory owns
-#' them; the caller supplies step 5 via the \code{render_body} callback.
+#' them, and the caller supplies step 5 via the \code{render_body} callback.
 #'
 #' @param x The descriptor (\code{phs_kpi}, \code{phs_table}, \code{phs_chart}).
 #'   Must carry \code{$data}, \code{$filters}, \code{$page_id} as relevant.
@@ -178,7 +178,7 @@ find_filter_keys <- function(session,
 #'   \code{function(input, output, session, get_data, set_page_ctx)}.
 #'   \code{get_data} is either a reactive returning the filtered data frame,
 #'   or \code{NULL} when the descriptor has no \code{$data} (e.g. plot-only
-#'   chart). \code{set_page_ctx} is a zero-arg helper the callback MUST
+#'   chart). \code{set_page_ctx} is a zero-arg helper the callback must
 #'   invoke at the top of every reactive (e.g. renderPlot / renderText)
 #'   so that \code{\link{get_switch_value}()} and
 #'   \code{\link{phs_get_data}()} resolve to this component's own page.
@@ -865,7 +865,7 @@ apply_single_filter <- function(df, filter_spec) {
 }
 
 
-#' Get Active Filter Values
+#' Get active filter values
 #'
 #' @description
 #' Retrieves current values of all active filters for a page.
@@ -887,6 +887,7 @@ apply_single_filter <- function(df, filter_spec) {
 #' }
 #' }
 #'
+#' @family filter-access
 #' @export
 get_active_filters <- function(session, page_id = NULL) {
   all_keys <- names(session$userData)
@@ -1065,7 +1066,7 @@ make_filtered_reactive <- function(data, filters, context) {
 }
 
 
-#' Get Filtered Data Reactive for Custom Components
+#' Get filtered data reactive for custom components
 #'
 #' @description
 #' Returns a Shiny reactive expression providing data filtered by the active
@@ -1121,6 +1122,7 @@ make_filtered_reactive <- function(data, filters, context) {
 #'
 #' @seealso \code{\link{phs_custom}()}, \code{\link{get_active_filters}()}
 #'
+#' @family filter-access
 #' @export
 phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
   if (is.null(page_id)) {
@@ -1131,7 +1133,7 @@ phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
 }
 
 
-#' Read a Switch Control Value
+#' Read a switch control value
 #'
 #' @description
 #' Reads the current value of a \code{\link{phs_switch}()} control from
@@ -1177,6 +1179,7 @@ phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
 #'
 #' @seealso \code{\link{phs_switch}()}, \code{\link{phs_control_panel}()}
 #'
+#' @family filter-access
 #' @export
 get_switch_value <- function(id,
                              default = NULL,
@@ -1199,7 +1202,7 @@ get_switch_value <- function(id,
 }
 
 
-#' Require Non-Empty Data Inside a Reactive
+#' Require non-empty data inside a reactive
 #'
 #' @description
 #' Guards a render block against \code{NULL} / zero-row data. Renders a
@@ -1232,6 +1235,7 @@ get_switch_value <- function(id,
 #'
 #' @seealso \code{\link{phs_chart}()}, \code{\link[shiny]{validate}}
 #'
+#' @family filter-access
 #' @export
 phs_require_data <- function(data,
                              message = "No data matches the current filters.") {

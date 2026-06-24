@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_route.R
 \name{phs_navigate_back}
 \alias{phs_navigate_back}
-\title{Navigate Back}
+\title{Navigate back}
 \usage{
 phs_navigate_back(session = shiny::getDefaultReactiveDomain())
 }
@@ -13,3 +13,14 @@ phs_navigate_back(session = shiny::getDefaultReactiveDomain())
 Navigates to the previous browser history entry. Equivalent to clicking
 the browser back button.
 }
+\seealso{
+Other pages: 
+\code{\link{phs_dashboard}()},
+\code{\link{phs_home_page}()},
+\code{\link{phs_internal_link}()},
+\code{\link{phs_navigate}()},
+\code{\link{phs_page}()},
+\code{\link{phs_route}()},
+\code{\link{phs_topic}()}
+}
+\concept{pages}

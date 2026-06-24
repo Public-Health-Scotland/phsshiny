@@ -1,4 +1,4 @@
-#' Materialise Core Input Descriptors
+#' Materialise core input descriptors
 #'
 #' @description
 #' S3 methods that convert \code{phs_input_*} descriptors into Shiny UI
@@ -18,7 +18,6 @@ NULL
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_input_text <- function(x, ns = shiny::NS(NULL),
                                        context = list(), ...) {
   inner <- shiny::textInput(
@@ -34,7 +33,6 @@ materialise.phs_input_text <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_input_textarea <- function(x, ns = shiny::NS(NULL),
                                            context = list(), ...) {
   static_value <- if (is.function(x$value)) "" else x$value %||% ""
@@ -80,7 +78,6 @@ materialise.phs_input_textarea <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_input_number <- function(x, ns = shiny::NS(NULL),
                                          context = list(), ...) {
   inner <- shiny::numericInput(
@@ -98,7 +95,6 @@ materialise.phs_input_number <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_input_checkbox <- function(x, ns = shiny::NS(NULL),
                                            context = list(), ...) {
   # A single checkbox carries its own inline <label> via shiny::checkboxInput().
@@ -139,7 +135,6 @@ materialise.phs_input_checkbox <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_input_checkbox_group <- function(x, ns = shiny::NS(NULL),
                                                  context = list(), ...) {
   resolved <- resolve_choices(x$choices)
@@ -189,7 +184,6 @@ materialise.phs_input_checkbox_group <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_input_select <- function(x, ns = shiny::NS(NULL),
                                          context = list(), ...) {
   # Single rendering path: every select shape (flat / grouped / tree) flows
@@ -201,7 +195,6 @@ materialise.phs_input_select <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_input_select_scoped <- function(x, ns = shiny::NS(NULL),
                                                  context = list(), ...) {
   # The scoped compound is its own renderer: a <fieldset> with a level
@@ -358,7 +351,6 @@ build_tree_select_wrapper <- function(descriptor, ns, inner, label_id) {
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_input_date <- function(x, ns = shiny::NS(NULL),
                                        context = list(), ...) {
   inner <- shiny::dateInput(
@@ -379,7 +371,6 @@ materialise.phs_input_date <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_input_range_date <- function(x, ns = shiny::NS(NULL),
                                              context = list(), ...) {
   inner <- shiny::dateRangeInput(
@@ -402,7 +393,6 @@ materialise.phs_input_range_date <- function(x, ns = shiny::NS(NULL),
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_input_range <- function(x, ns = shiny::NS(NULL),
                                         context = list(), ...) {
   inner <- shiny::sliderInput(

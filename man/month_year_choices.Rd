@@ -19,7 +19,7 @@ A named character vector for \code{phs_input_select(choices=)}.
 }
 \description{
 Creates a named character vector of month-year options. Labels are
-human-readable (e.g., \code{"January 2024"}); values are ISO-style
+human-readable (e.g., \code{"January 2024"}), and values are ISO-style
 \code{"YYYY-MM"} strings.
 }
 \examples{
@@ -31,3 +31,8 @@ phs_input_select("Month",
 }
 
 }
+\seealso{
+Other choices: 
+\code{\link{quarter_choices}()}
+}
+\concept{choices}

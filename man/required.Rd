@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_form_rules.R
 \name{required}
 \alias{required}
-\title{Required Field Rule}
+\title{Required field rule}
 \usage{
 required(message = NULL, when = NULL)
 }
@@ -32,3 +32,15 @@ phs_input_text("url", "URL", rules = list(
 }
 
 }
+\seealso{
+Other form-rules: 
+\code{\link{custom}()},
+\code{\link{email}()},
+\code{\link{max_length}()},
+\code{\link{max_value}()},
+\code{\link{min_length}()},
+\code{\link{min_value}()},
+\code{\link{pattern}()},
+\code{\link{url_rule}()}
+}
+\concept{form-rules}

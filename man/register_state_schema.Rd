@@ -20,6 +20,6 @@ unregister_state_schema(name)
 \description{
 \code{register_state_schema()} is idempotent - re-registering an
 existing name overwrites it. Tests use \code{unregister_state_schema()}
-to clean up after themselves; production code never calls it.
+to clean up after themselves, and production code never calls it.
 }
 \keyword{internal}

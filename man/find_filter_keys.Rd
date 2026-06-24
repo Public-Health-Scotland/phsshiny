@@ -15,7 +15,7 @@ find_filter_keys(
 \item{session}{Shiny session object.}
 
 \item{scopes}{Character vector. Subset of \code{c("global", "page", "component")}.
-Order is irrelevant; precedence is fixed (component > page > global).}
+Order is irrelevant, precedence is fixed (component > page > global).}
 
 \item{page_id}{Character or \code{NULL}. Required when \code{"page"} is in
 \code{scopes}.}

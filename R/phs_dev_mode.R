@@ -17,18 +17,19 @@
 # does not infer from environment).
 
 
-#' Is dev mode active?
+#' Is dev mode active? (in development)
 #'
 #' @description
 #' Returns \code{TRUE} when phsshiny's developer-facing diagnostics
 #' should fire. Resolution: explicit option wins, otherwise the
 #' \code{PHSSHINY_DEV_MODE} environment variable (\code{"1"} / \code{"TRUE"}
 #' / \code{"yes"} count as on, \code{"0"} / \code{"FALSE"} / \code{"no"} as
-#' off); otherwise \code{interactive()}.
+#' off), otherwise \code{interactive()}.
 #'
 #' @return Logical scalar.
 #' @seealso \code{\link{phs_dev_mode_set}()}
-#' @export
+#' @family dev
+#' @keywords internal
 phs_dev_mode <- function() {
   opt <- getOption("phsshiny.dev_mode", NULL)
   if (!is.null(opt)) return(isTRUE(opt))
@@ -42,7 +43,7 @@ phs_dev_mode <- function() {
 }
 
 
-#' Set dev mode for the current session
+#' Set dev mode for the current session (in development)
 #'
 #' @description
 #' Sets \code{options(phsshiny.dev_mode = enabled)} so subsequent
@@ -53,7 +54,8 @@ phs_dev_mode <- function() {
 #' @param enabled \code{TRUE}, \code{FALSE}, or \code{NULL} to clear.
 #' @return Invisibly returns the previous option value.
 #' @seealso \code{\link{phs_dev_mode}()}
-#' @export
+#' @family dev
+#' @keywords internal
 phs_dev_mode_set <- function(enabled) {
   if (!is.null(enabled)) {
     stopifnot(is.logical(enabled), length(enabled) == 1L, !is.na(enabled))
@@ -64,7 +66,7 @@ phs_dev_mode_set <- function(enabled) {
 }
 
 
-#' Emit a developer-facing diagnostic message
+#' Emit a developer-facing diagnostic message (in development)
 #'
 #' @description
 #' Internal helper. Routes through \code{cli::cli_inform()} when dev

@@ -342,7 +342,7 @@ test_that("phs_filter_custom creates valid descriptor", {
 
   filter <- phs_filter_custom(
     id = "custom",
-    label = "Custom Filter",
+    label = "Custom filter",
     ui = ui_func,
     filter_func = filter_func,
     column = "x"
@@ -350,7 +350,7 @@ test_that("phs_filter_custom creates valid descriptor", {
 
   expect_s3_class(filter, c("phs_filter_custom", "phs_filter", "phs_descriptor"))
   expect_equal(filter$id, "custom")
-  expect_equal(filter$label, "Custom Filter")
+  expect_equal(filter$label, "Custom filter")
   expect_equal(filter$column, "x")
   expect_type(filter$ui, "closure")
   expect_type(filter$filter_func, "closure")

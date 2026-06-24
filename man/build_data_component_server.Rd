@@ -36,7 +36,7 @@ filter-state caption block. Pass \code{NULL} to skip caption wiring
 \code{function(input, output, session, get_data, set_page_ctx)}.
 \code{get_data} is either a reactive returning the filtered data frame,
 or \code{NULL} when the descriptor has no \code{$data} (e.g. plot-only
-chart). \code{set_page_ctx} is a zero-arg helper the callback MUST
+chart). \code{set_page_ctx} is a zero-arg helper the callback must
 invoke at the top of every reactive (e.g. renderPlot / renderText)
 so that \code{\link{get_switch_value}()} and
 \code{\link{phs_get_data}()} resolve to this component's own page.}
@@ -64,6 +64,6 @@ same five-step scaffold:
         plotly::renderPlotly, shiny::renderText, ...).
 }
 Steps 1 - 4 are identical across the three callers. This factory owns
-them; the caller supplies step 5 via the \code{render_body} callback.
+them, and the caller supplies step 5 via the \code{render_body} callback.
 }
 \keyword{internal}

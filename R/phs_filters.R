@@ -136,6 +136,7 @@ NULL
 #' }
 #'
 #' @seealso \code{\link{phs_filter_select}()}
+#' @family filters
 #' @export
 phs_tree_group <- function(label, ...) {
   validate_string(label, "label")
@@ -194,7 +195,7 @@ phs_tree_group <- function(label, ...) {
 # phs_filter_select
 # ==============================================================================
 
-#' Select Filter
+#' Select filter
 #'
 #' @description
 #' Creates a select / dropdown filter that matches values in a data column.
@@ -318,6 +319,7 @@ phs_tree_group <- function(label, ...) {
 #' @seealso \code{\link{phs_control_panel}()}, \code{\link{phs_page}()},
 #'   \code{\link{phs_switch}()} for view-mode toggles (aggregation / facet).
 #'
+#' @family filters
 #' @export
 phs_filter_select <- function(id = NULL, column, label,
                               choices = NULL,
@@ -448,6 +450,7 @@ phs_filter_select <- function(id = NULL, column, label,
 #'   only. Default: \code{FALSE}.
 #'
 #' @return A \code{phs_filter_select_tree} descriptor.
+#' @family filters
 #' @export
 phs_filter_select_tree <- function(id = NULL, column, label,
                                    choices = NULL, data = NULL,
@@ -555,6 +558,7 @@ phs_filter_select_tree <- function(id = NULL, column, label,
 #'   Default: \code{50L}.
 #'
 #' @return A \code{phs_filter_select_search} descriptor.
+#' @family filters
 #' @export
 phs_filter_select_search <- function(id = NULL, column, label,
                                      choices = NULL, data = NULL,
@@ -661,6 +665,7 @@ phs_filter_select_search <- function(id = NULL, column, label,
 #' }
 #'
 #' @seealso \code{\link{phs_filter_select_scoped}()}
+#' @family filters
 #' @export
 phs_scoped_lookup <- function(level_column, value_column, level_order = NULL) {
   validate_string(level_column, "level_column")
@@ -915,6 +920,7 @@ phs_scoped_lookup <- function(level_column, value_column, level_order = NULL) {
 #' }
 #'
 #' @seealso \code{\link{phs_scoped_lookup}()}
+#' @family filters
 #' @export
 phs_filter_select_scoped <- function(label,
                                      data,
@@ -1029,7 +1035,7 @@ phs_filter_select_scoped <- function(label,
 # phs_filter_range
 # ==============================================================================
 
-#' Range Filter
+#' Range filter
 #'
 #' @description
 #' Creates a numeric range slider filter for continuous data.
@@ -1069,6 +1075,7 @@ phs_filter_select_scoped <- function(label,
 #' )
 #' }
 #'
+#' @family filters
 #' @export
 phs_filter_range <- function(id = NULL, column, label,
                              min, max,
@@ -1146,6 +1153,7 @@ phs_filter_range <- function(id = NULL, column, label,
 #' )
 #' }
 #'
+#' @family filters
 #' @export
 phs_filter_range_date <- function(id = NULL, column, label,
                                   start, end,
@@ -1193,7 +1201,7 @@ phs_filter_range_date <- function(id = NULL, column, label,
 # phs_filter_custom
 # ==============================================================================
 
-#' Custom Filter
+#' Custom filter
 #'
 #' @description
 #' Creates a custom filter with user-defined UI and filter logic. This is an
@@ -1289,6 +1297,7 @@ phs_filter_range_date <- function(id = NULL, column, label,
 #' )
 #' }
 #'
+#' @family filters
 #' @export
 phs_filter_custom <- function(id = NULL, label, ui, filter_func,
                                column = NULL, default_value = FALSE,
@@ -1335,7 +1344,7 @@ phs_filter_custom <- function(id = NULL, label, ui, filter_func,
 # phs_switch
 # ==============================================================================
 
-#' Switch Control
+#' Switch control
 #'
 #' @description
 #' Creates a segmented switch control for toggling between named options -
@@ -1388,6 +1397,7 @@ phs_filter_custom <- function(id = NULL, label, ui, filter_func,
 #'
 #' @seealso \code{\link{phs_control_panel}()}, \code{\link{get_switch_value}()}
 #'
+#' @family filters
 #' @export
 phs_switch <- function(id = NULL, label, choices,
                        selected = NULL,

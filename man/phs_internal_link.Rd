@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_links.R
 \name{phs_internal_link}
 \alias{phs_internal_link}
-\title{Create an Internal Navigation Link}
+\title{Create an internal navigation link}
 \usage{
 phs_internal_link(label, target_id, class = NULL)
 }
@@ -36,3 +36,14 @@ phs_internal_link("About this data", "about-data")
 }
 
 }
+\seealso{
+Other pages: 
+\code{\link{phs_dashboard}()},
+\code{\link{phs_home_page}()},
+\code{\link{phs_navigate}()},
+\code{\link{phs_navigate_back}()},
+\code{\link{phs_page}()},
+\code{\link{phs_route}()},
+\code{\link{phs_topic}()}
+}
+\concept{pages}

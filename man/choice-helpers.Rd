@@ -2,11 +2,15 @@
 % Please edit documentation in R/choices.R
 \name{choice-helpers}
 \alias{choice-helpers}
-\title{Choice Generators}
+\title{Choice generators}
 \description{
 Convenience helpers that build named character vectors suitable for the
 \code{choices} parameter of \code{\link{phs_input_select}()} (and of the
 filter wrappers that extend it). Both helpers return the familiar
 \code{c(label = value)} shape so the result can be passed straight to
 any select constructor.
+
+The two generators are \code{\link{month_year_choices}()} for
+month-by-month options and \code{\link{quarter_choices}()} for calendar
+or financial-year quarters.
 }

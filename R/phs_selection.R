@@ -108,6 +108,8 @@ phs_register_slot <- function(id,
 #' @param session A Shiny session.
 #'
 #' @return The slot's current value, or `default` if unavailable.
+#' @family selection
+#' @keywords internal
 #' @export
 phs_read_selection <- function(id,
                                default = NULL,
@@ -134,7 +136,7 @@ phs_read_selection <- function(id,
 #' Writes a new value to the slot. For slots that registered an `input_id`
 #' and `input_type`, dispatches to the appropriate `shiny::update*Input()`
 #' function so the underlying input (and any UI reading it) updates. For
-#' slots without a backing input, currently a no-op with a warning; Planned
+#' slots without a backing input, currently a no-op with a warning. Planned
 #' refactored components will set their `input_id` / `input_type` so
 #' programmatic writes work uniformly.
 #'
@@ -147,6 +149,8 @@ phs_read_selection <- function(id,
 #' @param session A Shiny session.
 #'
 #' @return Invisibly returns `id`.
+#' @family selection
+#' @keywords internal
 #' @export
 phs_set_selection <- function(id,
                               value,
@@ -179,6 +183,8 @@ phs_set_selection <- function(id,
 #' @param session A Shiny session.
 #'
 #' @return A Shiny observer handle.
+#' @family selection
+#' @keywords internal
 #' @export
 phs_on_selection_change <- function(id,
                                     fn,

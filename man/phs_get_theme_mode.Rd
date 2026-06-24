@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_theme_mode.R
 \name{phs_get_theme_mode}
 \alias{phs_get_theme_mode}
-\title{Get Current Theme Mode}
+\title{Get the current theme mode}
 \usage{
 phs_get_theme_mode(input, id = "phs_theme_mode")
 }
@@ -30,3 +30,9 @@ server <- function(input, output, session) {
 }
 
 }
+\seealso{
+Other theme: 
+\code{\link{phs_theme}()},
+\code{\link{phs_theme_mode_selector}()}
+}
+\concept{theme}

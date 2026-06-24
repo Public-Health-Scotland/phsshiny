@@ -5,8 +5,8 @@
 \title{Theme Mode Functions}
 \description{
 Functions for managing light, dark, and auto (device preference) mode.
-Auto mode follows the device's prefers-color-scheme; Light and Dark force
-an explicit theme.
+Auto mode follows the device's prefers-color-scheme, while Light and Dark
+force an explicit theme.
 }
 \section{Minimal requirements}{
 

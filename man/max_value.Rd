@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_form_rules.R
 \name{max_value}
 \alias{max_value}
-\title{Maximum Value Rule}
+\title{Maximum value rule}
 \usage{
 max_value(value, message = NULL)
 }
@@ -15,5 +15,23 @@ max_value(value, message = NULL)
 A validation rule list.
 }
 \description{
-Maximum Value Rule
+Maximum value rule
 }
+\examples{
+\dontrun{
+phs_input_number("Age", rules = list(max_value(120)))
+}
+
+}
+\seealso{
+Other form-rules: 
+\code{\link{custom}()},
+\code{\link{email}()},
+\code{\link{max_length}()},
+\code{\link{min_length}()},
+\code{\link{min_value}()},
+\code{\link{pattern}()},
+\code{\link{required}()},
+\code{\link{url_rule}()}
+}
+\concept{form-rules}

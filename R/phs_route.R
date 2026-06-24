@@ -1,4 +1,4 @@
-#' Route Descriptors
+#' Route descriptors
 #'
 #' @description
 #' Declarative route descriptors for mapping URL paths to pages with optional
@@ -10,7 +10,7 @@
 NULL
 
 
-#' Define a Route
+#' Define a route
 #'
 #' @description
 #' Creates a route descriptor mapping a URL path pattern to a page ID.
@@ -29,6 +29,7 @@ NULL
 #' @return A \code{phs_route} descriptor (list with class
 #'   \code{c("phs_route", "phs_descriptor")}).
 #'
+#' @family pages
 #' @export
 #'
 #' @examples
@@ -51,7 +52,7 @@ phs_route <- function(path, page, role = NULL) {
 }
 
 
-#' Match a Path Against Route Descriptors
+#' Match a path against route descriptors
 #'
 #' @description
 #' Matches a URL path string against a list of \code{phs_route} descriptors.
@@ -97,7 +98,7 @@ match_route <- function(path, routes) {
 }
 
 
-#' Extract Route Parameters from a URL Path
+#' Extract route parameters from a URL path
 #'
 #' @description
 #' Convenience wrapper around \code{match_route()} for extracting named
@@ -116,7 +117,7 @@ extract_route_params <- function(path, pattern) {
 }
 
 
-#' Programmatic Navigation
+#' Programmatic navigation
 #'
 #' @description
 #' Navigates to a page URL from within a Shiny server function.
@@ -126,6 +127,7 @@ extract_route_params <- function(path, pattern) {
 #' @param query Named list. Optional query parameters to append.
 #' @param session Shiny session.
 #'
+#' @family pages
 #' @export
 phs_navigate <- function(path, query = NULL,
                           session = shiny::getDefaultReactiveDomain()) {
@@ -140,7 +142,7 @@ phs_navigate <- function(path, query = NULL,
 }
 
 
-#' Navigate Back
+#' Navigate back
 #'
 #' @description
 #' Navigates to the previous browser history entry. Equivalent to clicking
@@ -148,6 +150,7 @@ phs_navigate <- function(path, query = NULL,
 #'
 #' @param session Shiny session.
 #'
+#' @family pages
 #' @export
 phs_navigate_back <- function(session = shiny::getDefaultReactiveDomain()) {
   if (!is.null(session)) {

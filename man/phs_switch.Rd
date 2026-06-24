@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_filters.R
 \name{phs_switch}
 \alias{phs_switch}
-\title{Switch Control}
+\title{Switch control}
 \usage{
 phs_switch(id = NULL, label, choices, selected = NULL, optional = FALSE)
 }
@@ -64,4 +64,17 @@ phs_chart(
 }
 \seealso{
 \code{\link{phs_control_panel}()}, \code{\link{get_switch_value}()}
+
+Other filters: 
+\code{\link{phs_control_panel}()},
+\code{\link{phs_filter_custom}()},
+\code{\link{phs_filter_range}()},
+\code{\link{phs_filter_range_date}()},
+\code{\link{phs_filter_select}()},
+\code{\link{phs_filter_select_scoped}()},
+\code{\link{phs_filter_select_search}()},
+\code{\link{phs_filter_select_tree}()},
+\code{\link{phs_scoped_lookup}()},
+\code{\link{phs_tree_group}()}
 }
+\concept{filters}

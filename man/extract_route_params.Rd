@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_route.R
 \name{extract_route_params}
 \alias{extract_route_params}
-\title{Extract Route Parameters from a URL Path}
+\title{Extract route parameters from a URL path}
 \usage{
 extract_route_params(path, pattern)
 }

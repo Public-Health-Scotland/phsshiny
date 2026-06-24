@@ -41,7 +41,7 @@ is selected.}
 for an "All" tree branch wrapping the choices: native parent <->
 children checkbox propagation handles the "branch checked = all
 leaves checked = no filter" interaction. Silently ignored on
-single-select; the constructor still accepts the argument so that
+single-select, the constructor still accepts the argument so that
 filter subclasses can pass it through unchanged.}
 
 \item{search}{Logical. Show a search box inside the dropdown panel.
@@ -72,3 +72,19 @@ A \code{phs_input_select_tree} descriptor.
 Form-input mirror of \code{\link{phs_filter_select_tree}()}. Use inside
 \code{\link{phs_form}()} when the choice space is hierarchical.
 }
+\seealso{
+Other inputs: 
+\code{\link{phs_composite_input}()},
+\code{\link{phs_input_checkbox}()},
+\code{\link{phs_input_checkbox_group}()},
+\code{\link{phs_input_date}()},
+\code{\link{phs_input_number}()},
+\code{\link{phs_input_range}()},
+\code{\link{phs_input_range_date}()},
+\code{\link{phs_input_select}()},
+\code{\link{phs_input_select_scoped}()},
+\code{\link{phs_input_select_search}()},
+\code{\link{phs_input_text}()},
+\code{\link{phs_input_textarea}()}
+}
+\concept{inputs}

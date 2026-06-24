@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_filters.R
 \name{phs_filter_custom}
 \alias{phs_filter_custom}
-\title{Custom Filter}
+\title{Custom filter}
 \usage{
 phs_filter_custom(
   id = NULL,
@@ -123,3 +123,17 @@ phs_filter_custom(
 }
 
 }
+\seealso{
+Other filters: 
+\code{\link{phs_control_panel}()},
+\code{\link{phs_filter_range}()},
+\code{\link{phs_filter_range_date}()},
+\code{\link{phs_filter_select}()},
+\code{\link{phs_filter_select_scoped}()},
+\code{\link{phs_filter_select_search}()},
+\code{\link{phs_filter_select_tree}()},
+\code{\link{phs_scoped_lookup}()},
+\code{\link{phs_switch}()},
+\code{\link{phs_tree_group}()}
+}
+\concept{filters}

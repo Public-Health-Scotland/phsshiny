@@ -4,46 +4,206 @@ template:
   bootstrap: 5
 
 home:
-  title: phsshiny - PHS Shiny Development Toolkit
+  title: phsshiny - PHS Shiny development toolkit
+
+navbar:
+  structure:
+    left: [intro, guides, tutorials, developer, reference]
+  components:
+    guides:
+      text: Guides
+      menu:
+        - text: App types
+          href: articles/app-types.html
+        - text: Navigation and routing
+          href: articles/navigation-and-routing.html
+        - text: Content descriptors
+          href: articles/content-descriptors.html
+        - text: Filters and interactivity
+          href: articles/filters-and-interactivity.html
+        - text: Metadata and compliance
+          href: articles/metadata-and-compliance.html
+        - text: Publication state
+          href: articles/publication-state.html
+        - text: Customisation
+          href: articles/customisation.html
+    tutorials:
+      text: Tutorials
+      menu:
+        - text: App producer tutorials
+        - text: Build a publication
+          href: articles/tutorial-build-a-publication.html
+        - text: --- 
+        - text: Developer tutorials
+        - text: Create a component
+          href: articles/tutorial-create-a-component.html
+    developer:
+      text: Developer
+      menu:
+        - text: Architecture
+          href: articles/architecture.html
+        - text: Component design guide
+          href: articles/component-guide.html
+        - text: Component overrides
+          href: articles/component-overrides.html
+        - text: Design tokens
+          href: articles/design-tokens.html
+        - text: JavaScript API
+          href: articles/javascript-api.html
+        - text: --- 
+        - text: Other
+        - text: Dev mode
+          href: articles/dev-mode.html
+        - text: Forms
+          href: articles/forms.html
+
+articles:
+  - title: Tutorials
+    navbar: Tutorials
+    contents:
+      - tutorial-build-a-publication
+      - tutorial-create-a-component
+  - title: Guides
+    navbar: Guides
+    contents:
+      - app-types
+      - navigation-and-routing
+      - content-descriptors
+      - filters-and-interactivity
+      - metadata-and-compliance
+      - publication-state
+      - customisation
+  - title: Developer
+    navbar: Developer
+    contents:
+      - architecture
+      - component-guide
+      - component-overrides
+      - design-tokens
+      - javascript-api
+      - dev-mode
+      - forms
 
 reference:
-  - title: Theme
-    desc: Create and customise PHS-branded Bootstrap themes
+  - title: Application builders
+    desc: >
+      Top-level entry points that assemble a complete Shiny app from
+      content descriptors. The official-statistics wrappers fix the
+      publication type and add the matching accreditation mark.
     contents:
-      - phs_theme
-      - generate_brand_yaml
+      - phs_app
+      - phs_publication
+      - phs_data_explorer
+  - subtitle: Publication subtypes
+    contents:
+      - phs_publication_subtypes
+      - phs_accredited_official_stats
+      - phs_official_stats
+      - phs_official_stats_in_dev
 
-  - title: Configuration
-    desc: Application configuration management
+  - title: Pages and navigation
+    desc: Structure an app into topics, pages, and dashboards, and move between them.
+    contents:
+      - phs_topic
+      - phs_page
+      - phs_home_page
+      - phs_dashboard
+      - phs_internal_link
+
+  - title: Layout and content descriptors
+    desc: Declarative content blocks placed inside pages.
+    contents:
+      - phs_section
+      - phs_kpi
+      - phs_chart
+      - phs_table
+      - phs_text
+      - phs_banner
+
+  - title: Filters and controls
+    desc: >
+      Declarative control descriptors. Each constructor matches one UI
+      pattern, so pick the variant that fits your data.
+    contents:
+      - phs_control_panel
+      - starts_with("phs_filter_")
+      - phs_tree_group
+      - phs_scoped_lookup
+      - phs_switch
+
+  - title: Input primitives
+    desc: Inert input descriptors shared by control panels and forms.
+    contents:
+      - core-inputs
+      - starts_with("phs_input_")
+      - phs_composite_input
+
+  - title: Choice helpers
+    desc: Generate time-period choice vectors for select inputs.
+    contents:
+      - choice-helpers
+      - month_year_choices
+      - quarter_choices
+
+  - title: Validation rules
+    desc: Composable client-side validation rules for inputs and forms.
+    contents:
+      - required
+      - max_length
+      - min_length
+      - max_value
+      - min_value
+      - pattern
+      - email
+      - url_rule
+      - custom
+
+  - title: Theming
+    desc: >
+      The PHS theme is applied automatically by the app builders. This
+      section covers working with the theme system for content.
+    contents:
+      - phs_theme_aware_img
+
+  - title: Custom and advanced components
+    desc: >
+      For non-standard requirements only. Most apps use the declarative
+      descriptors above. Reach for these when you write your own UI or
+      server logic and need to read filter or switch state inside it.
+    contents:
+      - phs_custom
+  - subtitle: Adding interactivity
+    contents:
+      - get_active_filters
+      - get_switch_value
+      - phs_get_data
+      - phs_require_data
+  - subtitle: Navigation interface
+    contents:
+      - phs_route
+      - phs_navigate
+      - phs_navigate_back
+
+  - title: Developer reference
+    desc: >
+      Internal extension points for those developing or extending
+      phsshiny. These support the declarative model and are not part of
+      the app-producer surface. Listed here for contributors.
+    contents:
+      - materialise
+  - subtitle: Configuration
     contents:
       - phs_config
       - phs_config_get
       - phs_config_set
-
-  - title: Theme Mode
-    desc: Light/dark/auto theme mode switching
+  - subtitle: Interactivity
     contents:
-      - phs_theme_mode_toggle
+      - phs_read_selection
+      - phs_set_selection
+      - phs_on_selection_change
+  - subtitle: Styling
+    contents:
+      - generate_brand_yaml
+      - phs_theme
       - phs_theme_mode_selector
       - phs_get_theme_mode
-
-  - title: Assets & Utilities
-    desc: Asset resolution and theme-aware images
-    contents:
-      - resolve_asset_path
-      - phs_theme_aware_img
-
-  - title: Filter/control descriptors
-    desc: >
-      Declarative control descriptors constructor matches a specific 
-      UI pattern - pick the variant that matches your data rather 
-      than relying on shape detection. 
-    contents:
-      - phs_filter_select
-      - phs_filter_select_tree
-      - phs_filter_select_search
-      - phs_filter_range
-      - phs_filter_range_date
-      - phs_filter_custom
-      - phs_tree_group
-      - phs_switch

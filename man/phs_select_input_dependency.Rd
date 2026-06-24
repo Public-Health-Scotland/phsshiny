@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_modal.R
 \name{phs_select_input_dependency}
 \alias{phs_select_input_dependency}
-\title{htmlDependency for Select Input JS}
+\title{htmlDependency for select input JS}
 \usage{
 phs_select_input_dependency()
 }
@@ -10,6 +10,6 @@ phs_select_input_dependency()
 An \code{htmltools::htmlDependency} for the select input binding.
 }
 \description{
-htmlDependency for Select Input JS
+htmlDependency for select input JS
 }
 \keyword{internal}

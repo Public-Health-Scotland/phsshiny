@@ -1,4 +1,4 @@
-#' Create an Internal Navigation Link
+#' Create an internal navigation link
 #'
 #' @description
 #' Generates an anchor tag that navigates to another page or tab within the
@@ -25,6 +25,7 @@
 #' phs_internal_link("About this data", "about-data")
 #' }
 #'
+#' @family pages
 #' @export
 phs_internal_link <- function(label, target_id, class = NULL) {
   validate_string(label, "label")

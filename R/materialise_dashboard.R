@@ -13,7 +13,6 @@
 
 #' @rdname materialise
 #' @keywords internal
-#' @export
 materialise.phs_dashboard <- function(x, ns = shiny::NS(NULL),
                                       context = list(), ...) {
   page_id <- x$id %||% generate_nav_id(

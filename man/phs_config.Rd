@@ -81,4 +81,9 @@ config <- phs_config(env = "production")
 }
 \seealso{
 \code{\link{phs_config_get}()}
+
+Other config: 
+\code{\link{phs_config_get}()},
+\code{\link{phs_config_set}()}
 }
+\concept{config}

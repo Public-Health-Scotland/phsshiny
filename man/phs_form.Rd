@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_form.R
 \name{phs_form}
 \alias{phs_form}
-\title{Create a Form Descriptor}
+\title{Create a form descriptor (in development)}
 \usage{
 phs_form(
   id,
@@ -103,3 +103,12 @@ phs_form(
 }
 
 }
+\seealso{
+Other forms: 
+\code{\link{phs_action}()},
+\code{\link{phs_form_actions}()},
+\code{\link{phs_form_section}()},
+\code{\link{phs_form_step}()}
+}
+\concept{forms}
+\keyword{internal}

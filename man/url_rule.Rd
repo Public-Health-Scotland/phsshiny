@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_form_rules.R
 \name{url_rule}
 \alias{url_rule}
-\title{URL Format Rule}
+\title{URL format rule}
 \usage{
 url_rule(message = NULL)
 }
@@ -13,5 +13,23 @@ url_rule(message = NULL)
 A validation rule list.
 }
 \description{
-URL Format Rule
+URL format rule
 }
+\examples{
+\dontrun{
+phs_input_text("Website", rules = list(url_rule()))
+}
+
+}
+\seealso{
+Other form-rules: 
+\code{\link{custom}()},
+\code{\link{email}()},
+\code{\link{max_length}()},
+\code{\link{max_value}()},
+\code{\link{min_length}()},
+\code{\link{min_value}()},
+\code{\link{pattern}()},
+\code{\link{required}()}
+}
+\concept{form-rules}

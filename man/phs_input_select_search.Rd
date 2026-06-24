@@ -58,3 +58,19 @@ A \code{phs_input_select_search} descriptor.
 \description{
 Form-input mirror of \code{\link{phs_filter_select_search}()}.
 }
+\seealso{
+Other inputs: 
+\code{\link{phs_composite_input}()},
+\code{\link{phs_input_checkbox}()},
+\code{\link{phs_input_checkbox_group}()},
+\code{\link{phs_input_date}()},
+\code{\link{phs_input_number}()},
+\code{\link{phs_input_range}()},
+\code{\link{phs_input_range_date}()},
+\code{\link{phs_input_select}()},
+\code{\link{phs_input_select_scoped}()},
+\code{\link{phs_input_select_tree}()},
+\code{\link{phs_input_text}()},
+\code{\link{phs_input_textarea}()}
+}
+\concept{inputs}

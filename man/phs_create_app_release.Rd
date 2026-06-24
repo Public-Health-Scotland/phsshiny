@@ -2,7 +2,7 @@
 % Please edit documentation in R/publication_state.R
 \name{phs_create_app_release}
 \alias{phs_create_app_release}
-\title{Record a new app release}
+\title{Record a new app release (in development)}
 \usage{
 phs_create_app_release(version, date = Sys.Date(), notes = NULL, path = NULL)
 }
@@ -46,4 +46,13 @@ phs_create_app_release(
 \seealso{
 \code{\link{phs_read_app_history}()},
   \code{\link{phs_create_data_release}()}.
+
+Other state: 
+\code{\link{phs_create_data_release}()},
+\code{\link{phs_read_app_history}()},
+\code{\link{phs_read_app_release}()},
+\code{\link{phs_read_data_history}()},
+\code{\link{phs_read_data_release}()}
 }
+\concept{state}
+\keyword{internal}

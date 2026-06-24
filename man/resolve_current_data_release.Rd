@@ -10,7 +10,7 @@ resolve_current_data_release(history, today = Sys.Date())
 \item{history}{List of data-release entries (newest first), e.g.
 the output of \code{phs_read_data_history()}.}
 
-\item{today}{Date. Defaults to \code{Sys.Date()}; passable for
+\item{today}{Date. Defaults to \code{Sys.Date()}, passable for
 testing.}
 }
 \value{

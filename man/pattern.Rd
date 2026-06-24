@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_form_rules.R
 \name{pattern}
 \alias{pattern}
-\title{Pattern Match Rule}
+\title{Pattern match rule}
 \usage{
 pattern(regex, message = NULL)
 }
@@ -15,5 +15,23 @@ pattern(regex, message = NULL)
 A validation rule list.
 }
 \description{
-Pattern Match Rule
+Pattern match rule
 }
+\examples{
+\dontrun{
+phs_input_text("Postcode", rules = list(pattern("^[A-Z]{1,2}[0-9]")))
+}
+
+}
+\seealso{
+Other form-rules: 
+\code{\link{custom}()},
+\code{\link{email}()},
+\code{\link{max_length}()},
+\code{\link{max_value}()},
+\code{\link{min_length}()},
+\code{\link{min_value}()},
+\code{\link{required}()},
+\code{\link{url_rule}()}
+}
+\concept{form-rules}

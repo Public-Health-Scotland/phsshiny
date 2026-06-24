@@ -1,4 +1,4 @@
-#' Core App Builder
+#' Core app builder
 #'
 #' @description
 #' Internal pipeline that assembles a complete PHS app from content

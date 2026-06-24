@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_dev_mode.R
 \name{phs_dev_inform}
 \alias{phs_dev_inform}
-\title{Emit a developer-facing diagnostic message}
+\title{Emit a developer-facing diagnostic message (in development)}
 \usage{
 phs_dev_inform(..., .frequency = "regularly")
 }

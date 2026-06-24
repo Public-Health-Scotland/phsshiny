@@ -38,7 +38,7 @@ is selected.}
 for an "All" tree branch wrapping the choices: native parent <->
 children checkbox propagation handles the "branch checked = all
 leaves checked = no filter" interaction. Silently ignored on
-single-select; the constructor still accepts the argument so that
+single-select, the constructor still accepts the argument so that
 filter subclasses can pass it through unchanged.}
 
 \item{search}{Logical. Show a search box inside the dropdown panel.
@@ -64,14 +64,30 @@ A \code{phs_input_select} descriptor.
 Unified select primitive supporting three rendering modes, chosen
 implicitly from the shape of \code{choices}:
 \itemize{
-  \item \strong{flat} -- atomic vector (named or unnamed). Renders as a
+  \item \strong{flat} - atomic vector (named or unnamed). Renders as a
         flat selectize dropdown.
-  \item \strong{grouped} -- named list whose elements are atomic vectors.
+  \item \strong{grouped} - named list whose elements are atomic vectors.
         Renders as selectize with \code{<optgroup>} headings.
-  \item \strong{tree} -- nested list with at least one list-valued element.
+  \item \strong{tree} - nested list with at least one list-valued element.
         Renders as the \code{.phs-tree-select} custom component with
         collapsible branches.
 }
 
 See \code{\link{detect_select_mode}} for the detection rule.
 }
+\seealso{
+Other inputs: 
+\code{\link{phs_composite_input}()},
+\code{\link{phs_input_checkbox}()},
+\code{\link{phs_input_checkbox_group}()},
+\code{\link{phs_input_date}()},
+\code{\link{phs_input_number}()},
+\code{\link{phs_input_range}()},
+\code{\link{phs_input_range_date}()},
+\code{\link{phs_input_select_scoped}()},
+\code{\link{phs_input_select_search}()},
+\code{\link{phs_input_select_tree}()},
+\code{\link{phs_input_text}()},
+\code{\link{phs_input_textarea}()}
+}
+\concept{inputs}

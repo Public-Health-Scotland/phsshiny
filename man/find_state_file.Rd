@@ -24,7 +24,7 @@ Resolves a state file's path with the precedence:
 
 Returns the absolute path string when the file exists, or \code{NULL}
 otherwise. Callers decide what to do with NULL (read returns an
-empty list; write paths come from \code{state_file_path()} directly
+empty list, write paths come from \code{state_file_path()} directly
 so they can create the file).
 }
 \keyword{internal}

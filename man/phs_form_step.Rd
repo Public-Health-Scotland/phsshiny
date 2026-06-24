@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_form.R
 \name{phs_form_step}
 \alias{phs_form_step}
-\title{Form Step}
+\title{Form step (in development)}
 \usage{
 phs_form_step(title, ..., description = NULL, icon = NULL)
 }
@@ -31,3 +31,12 @@ state retention) is still under active development. Forms are suitable
 for prototypes but not testing or production.
 }
 
+\seealso{
+Other forms: 
+\code{\link{phs_action}()},
+\code{\link{phs_form}()},
+\code{\link{phs_form_actions}()},
+\code{\link{phs_form_section}()}
+}
+\concept{forms}
+\keyword{internal}

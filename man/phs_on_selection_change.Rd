@@ -21,3 +21,10 @@ Registers an observer that fires `fn(value)` whenever the slot's value
 changes. Returns the underlying observer handle so callers can `destroy()`
 it if needed.
 }
+\seealso{
+Other selection: 
+\code{\link{phs_read_selection}()},
+\code{\link{phs_set_selection}()}
+}
+\concept{selection}
+\keyword{internal}

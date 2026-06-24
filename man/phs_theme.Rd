@@ -48,4 +48,9 @@ ui <- fluidPage(
 }
 \seealso{
 \code{\link[bslib]{bs_theme}()}
+
+Other theme: 
+\code{\link{phs_get_theme_mode}()},
+\code{\link{phs_theme_mode_selector}()}
 }
+\concept{theme}

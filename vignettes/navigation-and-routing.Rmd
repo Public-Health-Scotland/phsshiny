@@ -89,9 +89,13 @@ phs_navigate("about-data")
 phs_navigate_back()
 ```
 
-For a fully custom routed view, `phs_route()` registers a path with its
-own render function. Most apps do not need this, the page primitives
-cover the common cases.
+Navigation targets a page by its id. Internally each page has two
+identifiers: an id-safe `page_id` (used for the DOM, Shiny namespaces and
+`bslib::nav_panel()`) and a URL route shown in the address bar. The
+framework maps between them with a route registry, so the page id can stay
+free of characters that are illegal in element ids while the URL keeps a
+readable `#/topic/page` hierarchy. App authors only ever work with the
+page id and the route is derived automatically.
 
 
 ## Page section links

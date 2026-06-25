@@ -7,15 +7,17 @@
 phs_navigate(path, query = NULL, session = shiny::getDefaultReactiveDomain())
 }
 \arguments{
-\item{path}{Character. The page ID or path to navigate to.}
+\item{path}{Character. The \code{page_id} to navigate to (the same id
+used by \code{\link{phs_internal_link}()} and \code{phs_page(id = )}).}
 
 \item{query}{Named list. Optional query parameters to append.}
 
 \item{session}{Shiny session.}
 }
 \description{
-Navigates to a page URL from within a Shiny server function.
-Sends a custom message to the router JS to update the URL and navigate.
+Navigates to a page from within a Shiny server function. Sends a custom
+message to the router JS, which updates the URL to the page's route and
+switches to it.
 }
 \seealso{
 Other pages: 
@@ -24,7 +26,6 @@ Other pages:
 \code{\link{phs_internal_link}()},
 \code{\link{phs_navigate_back}()},
 \code{\link{phs_page}()},
-\code{\link{phs_route}()},
 \code{\link{phs_topic}()}
 }
 \concept{pages}

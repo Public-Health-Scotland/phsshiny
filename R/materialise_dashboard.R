@@ -18,6 +18,9 @@ materialise.phs_dashboard <- function(x, ns = shiny::NS(NULL),
   page_id <- x$id %||% generate_nav_id(
     x$title, parent = context$parent_id
   )
+  route <- x$route %||% x$id %||% generate_route_path(
+    x$title, parent = context$parent_route
+  )
   page_ns <- shiny::NS(page_id)
 
   controls_bundle     <- resolve_page_controls(x, page_id, page_ns, context)
@@ -93,6 +96,7 @@ materialise.phs_dashboard <- function(x, ns = shiny::NS(NULL),
   list(
     ui      = page_ui,
     server  = compose_servers(all_servers),
-    page_id = page_id
+    page_id = page_id,
+    route   = route
   )
 }

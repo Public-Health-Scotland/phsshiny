@@ -20,7 +20,6 @@ Other pages:
 \code{\link{phs_internal_link}()},
 \code{\link{phs_navigate}()},
 \code{\link{phs_page}()},
-\code{\link{phs_route}()},
 \code{\link{phs_topic}()}
 }
 \concept{pages}

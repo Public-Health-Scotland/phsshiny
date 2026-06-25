@@ -199,6 +199,12 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
   page_id <- x$id %||% generate_nav_id(
     x$title, parent = context$parent_id
   )
+  # The route is the URL-facing presentation of the id. `x$route` is the
+  # seam for a future per-page override. With an explicit `id` the route
+  # defaults to that id (the URL pages had before this split).
+  route <- x$route %||% x$id %||% generate_route_path(
+    x$title, parent = context$parent_route
+  )
   page_ns <- shiny::NS(page_id)
 
   # Resolve the effective control panel via the shared helper so
@@ -344,7 +350,7 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
 
   combined_server <- compose_servers(all_servers)
 
-  list(ui = page_ui, server = combined_server, page_id = page_id)
+  list(ui = page_ui, server = combined_server, page_id = page_id, route = route)
 }
 
 
@@ -356,13 +362,17 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
 #' @keywords internal
 materialise.phs_topic <- function(x, ns = shiny::NS(NULL),
                                   context = list(), ...) {
-  topic_id <- x$id %||% generate_nav_id(x$title)
+  topic_id    <- x$id %||% generate_nav_id(x$title)
+  topic_route <- x$route %||% x$id %||% generate_route_path(x$title)
 
-  # Materialise child pages with parent context for hierarchical IDs
+  # Materialise child pages with parent context for hierarchical IDs (id-safe)
+  # and parent route (URL path). Both are threaded explicitly so hierarchy is
+  # never parsed out of an id.
   children_results <- lapply(seq_along(x$children), function(i) {
     child_context <- utils::modifyList(context, list(
       page_index = paste0(context$page_index %||% 1L, "_", i),
-      parent_id = topic_id
+      parent_id = topic_id,
+      parent_route = topic_route
     ))
     materialise(x$children[[i]], ns = ns, context = child_context)
   })

@@ -2,24 +2,28 @@
 % Please edit documentation in R/utils_id.R
 \name{generate_nav_id}
 \alias{generate_nav_id}
-\title{Generate a Navigation ID from a Title}
+\title{Generate a navigation ID from a title (in development)}
 \usage{
 generate_nav_id(title, parent = NULL)
 }
 \arguments{
 \item{title}{Character. The human-readable title to slugify.}
 
-\item{parent}{Character or \code{NULL}. Parent slug for hierarchy.
-When provided, the result is \code{"parent/slug"}.}
+\item{parent}{Character or \code{NULL}. Parent id for hierarchy. When
+provided, the result is \code{"parent__slug"}.}
 }
 \value{
-Character string. A slug like \code{"vaccination-uptake"} or
-  \code{"vaccination-uptake/flu"}.
+Character string, e.g. \code{"vaccination-uptake"} or
+  \code{"vaccination-uptake__flu"}.
 }
 \description{
-Slugifies a human-readable title into a URL-safe, deterministic ID
-suitable for navigation targeting. Optionally scopes the ID under a
-parent for hierarchical topic/page routing.
+Slugifies a title into a deterministic, **id-safe** identifier suitable
+for \code{shiny::NS()} namespaces, DOM element ids and
+\code{bslib::nav_panel(value = )}. When scoped under a parent the join
+uses \code{"__"} (double underscore), which a slug can never contain, so
+the result is unambiguous and free of the \code{"/"} that is illegal in
+CSS selectors and Shiny output ids. The matching pretty URL is produced
+separately by \code{\link{generate_route_path}()}.
 }
 \examples{
 \dontrun{
@@ -27,8 +31,11 @@ generate_nav_id("Vaccination Uptake")
 # "vaccination-uptake"
 
 generate_nav_id("Flu", parent = "vaccination-uptake")
-# "vaccination-uptake/flu"
+# "vaccination-uptake__flu"
 }
 
+}
+\seealso{
+\code{\link{generate_route_path}()}
 }
 \keyword{internal}

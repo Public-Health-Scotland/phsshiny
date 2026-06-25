@@ -48,6 +48,32 @@
   // run its first DOM mutation.
   var HOME_TAB_ID = "home";
 
+  // Route registry: maps the id-safe page id (used by the DOM, Shiny and
+  // bslib) to the pretty URL route, and the inverse. Populated on connect
+  // from the inline <script id="phs-route-registry"> the server emits. The
+  // router translates URL <-> page id by lookup, never by string surgery, so
+  // a page id can stay strictly id-safe while its URL keeps a "/" hierarchy.
+  var idToRoute = {};
+  var routeToId = {};
+
+  function loadRouteRegistry() {
+    var el = document.getElementById("phs-route-registry");
+    if (!el) return;
+    var map;
+    try {
+      map = JSON.parse(el.textContent || "{}");
+    } catch (_e) {
+      return;
+    }
+    idToRoute = map || {};
+    routeToId = {};
+    for (var id in idToRoute) {
+      if (Object.prototype.hasOwnProperty.call(idToRoute, id)) {
+        routeToId[idToRoute[id]] = id;
+      }
+    }
+  }
+
   // Flag to suppress focus movement for the initial URL hash restore.
   // Set to true before navigateToHash() is called on page load so that
   // phs-navbar.js does not move focus to the H1 before the user has interacted.
@@ -106,8 +132,15 @@
       });
     }
 
+    // Resolve the URL route back to the id-safe page id via the registry,
+    // falling back to the raw value (robust to stale URLs / hand-built links).
+    var rawPath = pathPart ? decodeURIComponent(pathPart) : "";
+    var pageId  = rawPath && Object.prototype.hasOwnProperty.call(routeToId, rawPath)
+      ? routeToId[rawPath]
+      : rawPath;
+
     return {
-      pageId:  pathPart    ? decodeURIComponent(pathPart)    : "",
+      pageId:  pageId,
       query:   query,
       section: sectionPart ? decodeURIComponent(sectionPart) : ""
     };
@@ -120,9 +153,17 @@
    * section is appended as "#<section>".
    */
   function buildHash(pageId, section) {
-    var base = pageId === HOME_TAB_ID
-      ? "#"
-      : "#/" + pageId.split("/").map(encodeURIComponent).join("/");
+    var base;
+    if (pageId === HOME_TAB_ID) {
+      base = "#";
+    } else {
+      // Map the id-safe page id to its pretty route for display. Each route
+      // segment is encoded; the "/" separators stay literal.
+      var route = Object.prototype.hasOwnProperty.call(idToRoute, pageId)
+        ? idToRoute[pageId]
+        : pageId;
+      base = "#/" + route.split("/").map(encodeURIComponent).join("/");
+    }
     if (section && section.length > 0) {
       return base + "#" + encodeURIComponent(section);
     }
@@ -346,6 +387,7 @@
 
   // Initialise once Shiny is connected
   $(document).on("shiny:connected", function () {
+    loadRouteRegistry();
     defaultTab = getActiveTab();
     observeNavChanges();
     observeNavClicks();

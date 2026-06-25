@@ -26,6 +26,7 @@ dev/
 # Documentation
 vignettes/*.html
 vignettes/*.pdf
+vignettes/*.R
 docs/
 ^docs$
 ^LICENSE\.md$

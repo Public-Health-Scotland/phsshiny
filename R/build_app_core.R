@@ -41,10 +41,8 @@ build_app_core <- function(title, subtitle = NULL,
                            config = list(),
                            theme_mode = TRUE,
                            banner = NULL,
-                           routes = list(),
                            app_type = NULL,
                            ...) {
-  if (!is.list(routes)) stop("`routes` must be a list of phs_route descriptors", call. = FALSE)
 
   # ==========================================================================
   # Step 1: Assemble content pages (home + user pages)
@@ -144,6 +142,11 @@ build_app_core <- function(title, subtitle = NULL,
   #   - duplicate IDs (two pages share a URL -> second is unreachable)
   #   - reserved ID conflicts (user page shadows a compliance page)
   validate_page_ids(page_results)
+
+  # Route registry: id-safe page_id -> URL route, delivered to the JS router
+  # so it translates URL <-> id by lookup. Seeded from content pages here,
+  # system/compliance pages are added as they are materialised below.
+  route_registry <- build_route_registry(page_results)
 
   content_uis <- lapply(page_results, function(r) r$ui)
 
@@ -276,6 +279,9 @@ build_app_core <- function(title, subtitle = NULL,
       )
     )
     more_items <- c(more_items, list(result$ui))
+    if (!is.null(result$page_id)) {
+      route_registry[[result$page_id]] <- result$route %||% result$page_id
+    }
     if (!is.null(result$server)) {
       # Keep track of page_id for system pages too
       system_page_servers <- c(system_page_servers, list(result))
@@ -395,7 +401,7 @@ build_app_core <- function(title, subtitle = NULL,
 
   # Attach dependencies
   deps <- list(
-    phs_router_dependency(),
+    phs_router_dependency(route_registry),
     phs_navbar_dependency(),
     phs_form_validation_dependency(),
     phs_select_input_dependency()

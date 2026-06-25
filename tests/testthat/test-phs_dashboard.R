@@ -134,10 +134,11 @@ test_that("materialise.phs_dashboard returns ui + server + page_id", {
     phs_section("KPIs", phs_kpi("A", 1))
   )
   result <- materialise(d)
-  expect_named(result, c("ui", "server", "page_id"), ignore.order = TRUE)
+  expect_named(result, c("ui", "server", "page_id", "route"), ignore.order = TRUE)
   expect_true(inherits(result$ui, "shiny.tag") || is.list(result$ui))
   expect_true(is.null(result$server) || is.function(result$server))
   expect_true(is.character(result$page_id) && nzchar(result$page_id))
+  expect_true(is.character(result$route) && nzchar(result$route))
 })
 
 test_that("materialise.phs_dashboard places sections on the grid by width", {

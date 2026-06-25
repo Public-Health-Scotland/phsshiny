@@ -429,7 +429,10 @@ $(document).on('shiny:connected', function () {
   $('[data-phs-collapse-target]').each(function () {
     var $btn   = $(this);
     var bodyId = $btn.data('phsCollapseTarget');
-    var $body  = $('#' + bodyId);
+    // Look up by literal id rather than parsing a selector: getElementById
+    // accepts any id, so a special character in the id can never throw and
+    // abort init (jQuery's $('#' + id) would).
+    var $body  = $(document.getElementById(bodyId));
     if (!$body.length) return;
 
     // Apply once with the current matchMedia state, then listen for
@@ -450,7 +453,7 @@ $(document).on('shiny:connected', function () {
   $(document).on('click', '[data-phs-collapse-target]', function () {
     var $btn      = $(this);
     var bodyId    = $btn.data('phsCollapseTarget');
-    var $body     = $('#' + bodyId);
+    var $body     = $(document.getElementById(bodyId));
     var collapsed = $body.hasClass('phs-inputs-collapsed');
 
     if (collapsed) {

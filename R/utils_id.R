@@ -237,19 +237,45 @@ validate_page_ids <- function(page_results) {
 }
 
 
-#' Generate a Navigation ID from a Title
+#' Slugify a title (in development)
 #'
 #' @description
-#' Slugifies a human-readable title into a URL-safe, deterministic ID
-#' suitable for navigation targeting. Optionally scopes the ID under a
-#' parent for hierarchical topic/page routing.
+#' Lower-cases a human-readable title and reduces it to a deterministic
+#' slug containing only \code{[a-z0-9-]}: whitespace and underscores
+#' become hyphens, every other character is stripped, runs of hyphens
+#' collapse, and leading/trailing hyphens are trimmed. The restricted
+#' alphabet is what makes a slug safe to use as both an element id and a
+#' URL segment.
 #'
 #' @param title Character. The human-readable title to slugify.
-#' @param parent Character or \code{NULL}. Parent slug for hierarchy.
-#'   When provided, the result is \code{"parent/slug"}.
+#' @return Character string. A slug like \code{"vaccination-uptake"}.
+#' @keywords internal
+nav_slug <- function(title) {
+  slug <- tolower(title)
+  slug <- gsub("[[:space:]_]+", "-", slug)
+  slug <- gsub("[^a-z0-9-]", "", slug)
+  slug <- gsub("-{2,}", "-", slug)
+  gsub("^-|-$", "", slug)
+}
+
+
+#' Generate a navigation ID from a title (in development)
 #'
-#' @return Character string. A slug like \code{"vaccination-uptake"} or
-#'   \code{"vaccination-uptake/flu"}.
+#' @description
+#' Slugifies a title into a deterministic, **id-safe** identifier suitable
+#' for \code{shiny::NS()} namespaces, DOM element ids and
+#' \code{bslib::nav_panel(value = )}. When scoped under a parent the join
+#' uses \code{"__"} (double underscore), which a slug can never contain, so
+#' the result is unambiguous and free of the \code{"/"} that is illegal in
+#' CSS selectors and Shiny output ids. The matching pretty URL is produced
+#' separately by \code{\link{generate_route_path}()}.
+#'
+#' @param title Character. The human-readable title to slugify.
+#' @param parent Character or \code{NULL}. Parent id for hierarchy. When
+#'   provided, the result is \code{"parent__slug"}.
+#'
+#' @return Character string, e.g. \code{"vaccination-uptake"} or
+#'   \code{"vaccination-uptake__flu"}.
 #'
 #' @examples
 #' \dontrun{
@@ -257,17 +283,42 @@ validate_page_ids <- function(page_results) {
 #' # "vaccination-uptake"
 #'
 #' generate_nav_id("Flu", parent = "vaccination-uptake")
-#' # "vaccination-uptake/flu"
+#' # "vaccination-uptake__flu"
 #' }
 #'
+#' @seealso \code{\link{generate_route_path}()}
 #' @keywords internal
 generate_nav_id <- function(title, parent = NULL) {
-  slug <- tolower(title)
-  slug <- gsub("[[:space:]_]+", "-", slug)
-  slug <- gsub("[^a-z0-9-]", "", slug)
-  slug <- gsub("-{2,}", "-", slug)
-  slug <- gsub("^-|-$", "", slug)
+  slug <- nav_slug(title)
+  if (!is.null(parent) && nzchar(parent)) {
+    paste0(parent, "__", slug)
+  } else {
+    slug
+  }
+}
 
+
+#' Generate a URL route path from a title (in development)
+#'
+#' @description
+#' Slugifies a title into the **URL-facing** route path. Scoped pages join
+#' with \code{"/"} so the address bar shows a hierarchical path
+#' (\code{/#/topic/page}). This is the presentation counterpart to
+#' \code{\link{generate_nav_id}()}: the id is what the DOM and Shiny see,
+#' the route is what the user sees. The route registry maps one to the
+#' other (see \code{R/build_app_core.R}).
+#'
+#' @param title Character. The human-readable title to slugify.
+#' @param parent Character or \code{NULL}. Parent route for hierarchy. When
+#'   provided, the result is \code{"parent/slug"}.
+#'
+#' @return Character string, e.g. \code{"vaccination-uptake"} or
+#'   \code{"vaccination-uptake/flu"}.
+#'
+#' @seealso \code{\link{generate_nav_id}()}
+#' @keywords internal
+generate_route_path <- function(title, parent = NULL) {
+  slug <- nav_slug(title)
   if (!is.null(parent) && nzchar(parent)) {
     paste0(parent, "/", slug)
   } else {

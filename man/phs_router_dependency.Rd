@@ -2,14 +2,23 @@
 % Please edit documentation in R/phs_router.R
 \name{phs_router_dependency}
 \alias{phs_router_dependency}
-\title{htmlDependency for Router JS}
+\title{htmlDependency for Router JS (in development)}
 \usage{
-phs_router_dependency()
+phs_router_dependency(registry = NULL)
+}
+\arguments{
+\item{registry}{Named list mapping \code{page_id} to route path, or
+\code{NULL} (no registry emitted).}
 }
 \value{
 An \code{htmltools::htmlDependency} for the router script.
 }
 \description{
-htmlDependency for Router JS
+Returns the router script dependency. When a \code{registry} is supplied
+it is serialised to JSON and embedded as an inline
+\code{<script type="application/json" id="phs-route-registry">} in the
+page head, where the router reads it at init. The registry maps each
+id-safe \code{page_id} to its URL route, so the router translates
+between the two by lookup rather than string manipulation.
 }
 \keyword{internal}

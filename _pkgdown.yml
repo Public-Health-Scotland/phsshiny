@@ -180,7 +180,6 @@ reference:
       - phs_require_data
   - subtitle: Navigation interface
     contents:
-      - phs_route
       - phs_navigate
       - phs_navigate_back
 

@@ -342,7 +342,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
       bslib::card_body(
         class = "p-0",
         fillable = FALSE,
-        htmltools::div(class = "phs-table-body", DT::DTOutput(namespaced_id))
+        htmltools::div(class = "phs-table-body", phs_table_output(namespaced_id))
       ),
       card_footer                                         # metadata
     )
@@ -359,18 +359,20 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
     panel_result = panel_result,
     caption_id   = caption_id,
     render_body  = function(input, output, session, get_data, set_page_ctx) {
-      output[[table_id]] <- DT::renderDT({
-        set_page_ctx()  # resolves get_switch_value() to this table's page
-        data_value <- get_data()
-        DT::datatable(
-          data_value,
-          options   = build_dt_options(data_value, x$page_length, x$searchable),
-          class     = "table phs-data-table",
-          rownames  = FALSE,
-          escape    = FALSE,
-          selection = "none"
-        )
-      })
+      # Rendered through the table-engine seam. Defaults to client-side
+      # (x$server is FALSE unless explicitly opted in) so the table works
+      # behind the Workbench / Connect proxy - see R/utils_table.R.
+      phs_render_table(
+        output     = output,
+        id         = table_id,
+        data_fn    = get_data,
+        options_fn = function(data) {
+          build_dt_options(data, x$page_length, x$searchable)
+        },
+        server     = x$server,
+        escape     = FALSE,
+        set_ctx    = set_page_ctx  # resolves get_switch_value() to this page
+      )
 
       # CSV export: only registered when download = TRUE on the descriptor.
       if (isTRUE(x$download)) {
@@ -632,7 +634,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         # pushing the whole page horizontally.
         htmltools::tags$div(
           class = "phs-table-body",
-          DT::DTOutput(paste0(namespaced_id, "_data"))
+          phs_table_output(paste0(namespaced_id, "_data"))
         )
       )
     )
@@ -767,21 +769,18 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
       # Data tab: shows the filtered data alongside the chart when show_data_tab = TRUE.
       if (!is.null(x$data) && isTRUE(x$show_data_tab)) {
         data_tab_id <- paste0(chart_id, "_data")
-        # server = FALSE: the data tab shows the same rows as the chart, so
-        # client-side processing is appropriate and avoids Ajax round-trips.
-        output[[data_tab_id]] <- DT::renderDT(server = FALSE, {
-          set_page_ctx()
-          DT::datatable(
-            get_data(),
-            options   = build_dt_options(get_data(), page_length = 10L),
-            class     = "table phs-data-table",
-            rownames  = FALSE,
-            selection = "none"
-          )
-        })
-        if (inherits(output, "shinyoutput")) {
-          shiny::outputOptions(output, data_tab_id, suspendWhenHidden = FALSE)
-        }
+        phs_render_table(
+          output              = output,
+          id                  = data_tab_id,
+          data_fn             = get_data,
+          options_fn          = function(data) {
+            build_dt_options(data, page_length = 10L)
+          },
+          server              = FALSE,
+          escape              = TRUE,  # data tab shows raw rows escape HTML
+          suspend_when_hidden = FALSE,
+          set_ctx             = set_page_ctx
+        )
       }
 
       # PNG download: re-runs render_func into a PNG device. Plotly takes

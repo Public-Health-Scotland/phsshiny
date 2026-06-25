@@ -111,7 +111,7 @@ test_that("materialise.phs_topic creates hierarchical child IDs", {
     phs_page("Flu", phs_text("Hello")),
     context = list(page_index = "1_1", parent_id = "vaccination-uptake")
   )
-  expect_equal(child_result$page_id, "vaccination-uptake/flu")
+  expect_equal(child_result$page_id, "vaccination-uptake__flu")
 })
 
 

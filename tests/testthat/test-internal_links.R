@@ -42,15 +42,15 @@ test_that("phs_internal_link adds custom CSS classes", {
   expect_match(link$attribs$class, "extra-class")
 })
 
-test_that("phs_internal_link works with hierarchical IDs", {
-  link <- phs_internal_link("See flu data", "vaccination-uptake/flu")
+test_that("phs_internal_link works with id-safe hierarchical IDs", {
+  link <- phs_internal_link("See flu data", "vaccination-uptake__flu")
   expect_equal(
     link$attribs[["data-phs-link-to"]],
-    "vaccination-uptake/flu"
+    "vaccination-uptake__flu"
   )
   expect_match(
     link$attribs$onclick,
-    "vaccination-uptake/flu"
+    "vaccination-uptake__flu"
   )
 })
 

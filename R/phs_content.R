@@ -750,6 +750,13 @@ phs_kpi <- function(title, value = NULL, subtitle = NULL, trend = NULL,
 #' @param page_length Integer. Number of rows per page. Default: 10.
 #' @param searchable Logical. Whether to show a search box for filtering rows.
 #'   Default: \code{FALSE}.
+#' @param server Logical. Whether the table is processed server-side. 
+#'   Default: \code{FALSE} (client-side). Client-side rendering
+#'   serialises the rows into the page and is required behind proxies, such as
+#'   those used on Posit Workbench and Connect, where server-side fails
+#'   with a "DataTables ... Ajax error". Setting \code{server = TRUE} is for
+#'   very large tables and is here for a future integration of other supporting
+#'   technology.
 #' @param filters Character. Controls which page filters apply to this table:
 #'   \itemize{
 #'     \item \code{"all"} (default): Apply all page filters automatically
@@ -793,7 +800,7 @@ phs_kpi <- function(title, value = NULL, subtitle = NULL, trend = NULL,
 #' @export
 phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
                       metadata = NULL, page_length = 10L, searchable = FALSE,
-                      filters = "all", controls = NULL) {
+                      filters = "all", controls = NULL, server = FALSE) {
   if (!is.data.frame(data) && !is.function(data)) {
     stop(
       "'data' must be a data.frame or a function returning a data.frame.",
@@ -806,6 +813,7 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
   validate_list(metadata, "metadata", allow_null = TRUE)
   validate_numeric(page_length, "page_length", min = 1)
   validate_logical(searchable, "searchable")
+  validate_logical(server, "server")
 
   if (!is.null(filters) && !identical(filters, "all") && !is.character(filters)) {
     stop("'filters' must be \"all\", a character vector, or NULL", call. = FALSE)
@@ -828,7 +836,8 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
       page_length = as.integer(page_length),
       searchable = searchable,
       filters = filters,
-      controls = controls
+      controls = controls,
+      server = server
     ),
     class = c("phs_table", "phs_content")
   )

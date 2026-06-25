@@ -13,7 +13,8 @@ phs_table(
   page_length = 10L,
   searchable = FALSE,
   filters = "all",
-  controls = NULL
+  controls = NULL,
+  server = FALSE
 )
 }
 \arguments{
@@ -58,6 +59,14 @@ Default: \code{FALSE}.}
 scopes a control panel to this table alone. Defaults to \code{NULL} (the
 table inherits page- and app-level controls per the \code{controls}
 argument).}
+
+\item{server}{Logical. Whether the table is processed server-side. 
+Default: \code{FALSE} (client-side). Client-side rendering
+serialises the rows into the page and is required behind proxies, such as
+those used on Posit Workbench and Connect, where server-side fails
+with a "DataTables ... Ajax error". Setting \code{server = TRUE} is for
+very large tables and is here for a future integration of other supporting
+technology.}
 }
 \value{
 An object of class \code{c("phs_table", "phs_content")}.

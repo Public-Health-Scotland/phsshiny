@@ -78,7 +78,8 @@ phs_table(data, filters = NULL)          # Disable all filtering
 # Page-level panel with global filters injected automatically (default)
 phs_control_panel(
   phs_filter_select("board", "Board", "NHS Board",
-    choices = c("NHS Lothian", "NHS GGC", "NHS Tayside")),
+    choices = c("NHS Lothian", "NHS GGC", "NHS Tayside")
+  ),
   phs_filter_range("year", "Year", "Year Range", min = 2020, max = 2024)
 )
 
@@ -86,7 +87,8 @@ phs_control_panel(
 phs_control_panel(
   phs_filter_select("board", "Board", "NHS Board", choices = boards),
   phs_switch("metric", "View by",
-             choices = c("Counts" = "counts", "Rates" = "rates"))
+    choices = c("Counts" = "counts", "Rates" = "rates")
+  )
 )
 
 # Panel that shows only app-level global filters (no page filters)
@@ -102,7 +104,8 @@ phs_control_panel(
 phs_control_panel(
   phs_filter_select("board", "Board", "NHS Board", choices = boards),
   phs_filter_range_date("period", "Date", "Date Range",
-    start = "2020-01-01", end = "2024-12-31"),
+    start = "2020-01-01", end = "2024-12-31"
+  ),
   mode = "batch"
 )
 }

@@ -21,7 +21,7 @@ phs_accredited_official_stats(
 \item{title}{Character. Application title.}
 
 \item{subtitle}{Character or \code{NULL}. App-level subtitle, shown on the
-home page header. Also used as the default for \code{metadata$description} 
+home page header. Also used as the default for \code{metadata$description}
 if not otherwise supplied.}
 
 \item{home_page}{A \code{\link{phs_home_page}()} descriptor. Required.}
@@ -48,7 +48,7 @@ by supplying their own banner.}
 \item{...}{Additional arguments forwarded to \code{\link{phs_app}()}.}
 }
 \description{
-Build an accredited official statistics publication. The OSR mark is 
+Build an accredited official statistics publication. The OSR mark is
 rendered right-aligned in the home-page header.
 }
 \examples{

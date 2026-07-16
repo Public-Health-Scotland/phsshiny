@@ -95,7 +95,7 @@ For single-select, \code{all_option} is silently ignored - a single-select
 filter is exclusionary by definition (the user must pick exactly one
 value), so a generic "show everything" option doesn't fit. Use
 \code{multiple = TRUE} if you need an "all" affordance, or
-\code{\link{phs_switch}()} when the need is to toggle options (an 
+\code{\link{phs_switch}()} when the need is to toggle options (an
 aggregation / faceting concern, not a filter concern).
 }
 \section{Choice shapes}{
@@ -122,7 +122,7 @@ phs_filter_select(
   id = "board",
   column = "Board",
   label = "NHS Board",
-  data = hospital_data  # choices derived from unique(hospital_data$Board)
+  data = hospital_data # choices derived from unique(hospital_data$Board)
 )
 
 # Multi-select with "All" branch (the default for multiple = TRUE).

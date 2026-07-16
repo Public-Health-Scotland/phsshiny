@@ -108,7 +108,7 @@ phs_kpi(
   column = "WaitDays",
   agg = "mean",
   format = "number",
-  filters = c("board"),  # Only apply board filter
+  filters = c("board"), # Only apply board filter
   subtitle = "days"
 )
 
@@ -119,7 +119,7 @@ phs_kpi(
   column = "Population",
   agg = "sum",
   format = "number",
-  filters = NULL  # Show unfiltered total
+  filters = NULL # Show unfiltered total
 )
 }
 

@@ -104,13 +104,16 @@ app <- phs_app(
   title = "Cancer Incidence in Scotland",
   subtitle = "Annual publication",
   home_page = phs_home_page(
-    phs_section("Overview",
+    phs_section(
+      "Overview",
       phs_text("Cancer incidence summary for Scotland.")
     )
   ),
   pages = list(
-    phs_page("Trends",
-      phs_section("Key Findings",
+    phs_page(
+      "Trends",
+      phs_section(
+        "Key Findings",
         phs_kpi("New cases", 35000, trend = "+2.1\%"),
         phs_text("Incidence has risen slightly.")
       )

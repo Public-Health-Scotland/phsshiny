@@ -32,8 +32,9 @@ render functions don't need their own guards.
 phs_chart(
   data = my_data,
   render_func = function(data) {
-    phs_require_data(data)  # exit cleanly if filtered to zero rows
-    ggplot2::ggplot(data, ggplot2::aes(x, y)) + ggplot2::geom_line()
+    phs_require_data(data) # exit cleanly if filtered to zero rows
+    ggplot2::ggplot(data, ggplot2::aes(x, y)) +
+      ggplot2::geom_line()
   }
 )
 }

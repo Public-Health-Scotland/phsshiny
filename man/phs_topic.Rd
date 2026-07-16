@@ -28,11 +28,14 @@ organise related pages without cluttering the main navigation bar.
 }
 \examples{
 \dontrun{
-phs_topic("Vaccination Uptake", icon = "shield-plus",
-  phs_page("MMR",
+phs_topic("Vaccination Uptake",
+  icon = "shield-plus",
+  phs_page(
+    "MMR",
     phs_section("Overview", phs_kpi("Uptake", "94.2\%"))
   ),
-  phs_page("Flu",
+  phs_page(
+    "Flu",
     phs_section("Overview", phs_kpi("Uptake", "72.1\%"))
   )
 )

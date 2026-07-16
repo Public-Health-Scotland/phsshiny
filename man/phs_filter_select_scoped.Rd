@@ -127,15 +127,15 @@ selection model. Downstream components read it identically.
 \dontrun{
 # Wide-format records (primary model).
 practice_records <- data.frame(
-  hb_name         = rep("NHS Lothian",   3),
-  hscp            = rep("Edinburgh",     3),
+  hb_name         = rep("NHS Lothian", 3),
+  hscp            = rep("Edinburgh", 3),
   gp_practice_id  = c("70123", "70124", "70125"),
   gp_practice_nm  = c("Sciennes", "Marchmont", "Tollcross"),
   admissions      = c(120, 80, 95)
 )
 phs_filter_select_scoped(
-  label  = "Area",
-  data   = practice_records,
+  label = "Area",
+  data = practice_records,
   levels = c(
     "Health Board" = "hb_name",
     "HSCP"         = "hscp",
@@ -147,11 +147,11 @@ phs_filter_select_scoped(
 # Long-format lookup (secondary).
 geography_lookup <- data.frame(
   area_type = c("Health Board", "Health Board", "HSCP"),
-  area_name = c("NHS Lothian",  "NHS Borders",  "Edinburgh")
+  area_name = c("NHS Lothian", "NHS Borders", "Edinburgh")
 )
 phs_filter_select_scoped(
-  label  = "Area",
-  data   = geography_lookup,
+  label = "Area",
+  data = geography_lookup,
   levels = phs_scoped_lookup(
     level_column = "area_type",
     value_column = "area_name"

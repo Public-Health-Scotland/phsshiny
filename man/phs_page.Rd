@@ -62,7 +62,8 @@ as a tab in the navbar and contains one or more content descriptors
 \examples{
 \dontrun{
 phs_page("Summary",
-  phs_section("Key Findings",
+  phs_section(
+    "Key Findings",
     phs_kpi("Cases", 1234)
   ),
   icon = "house"
@@ -71,11 +72,14 @@ phs_page("Summary",
 # Page with filter panel
 phs_page("Dashboard",
   controls = phs_control_panel(
-    phs_filter_select("board", column = "Board", label = "NHS Board",
-      choices = c("Borders", "Fife"))
+    phs_filter_select("board",
+      column = "Board", label = "NHS Board",
+      choices = c("Borders", "Fife")
+    )
   ),
-  phs_section("Filtered Data",
-    phs_table(data)  # Automatically filtered
+  phs_section(
+    "Filtered Data",
+    phs_table(data) # Automatically filtered
   ),
   icon = "speedometer2"
 )

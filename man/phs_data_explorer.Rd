@@ -116,21 +116,29 @@ app <- phs_data_explorer(
   pages = list(
     phs_page("Summary",
       controls = phs_control_panel(
-        phs_filter_select("board", column = "Board",
+        phs_filter_select("board",
+          column = "Board",
           label = "NHS Board",
           choices = c("NHS Lothian", "NHS GGC")
         ),
-        phs_filter_range("year", column = "Year",
+        phs_filter_range("year",
+          column = "Year",
           label = "Year", min = 2021, max = 2024
         )
       ),
-      phs_section("Key Metrics", layout = "columns",
-        phs_kpi("Admissions", data = hospital_data,
-          column = "Admissions", agg = "sum"),
-        phs_kpi("National Total", data = hospital_data,
-          column = "Admissions", agg = "sum", filters = NULL)
+      phs_section("Key Metrics",
+        layout = "columns",
+        phs_kpi("Admissions",
+          data = hospital_data,
+          column = "Admissions", agg = "sum"
+        ),
+        phs_kpi("National Total",
+          data = hospital_data,
+          column = "Admissions", agg = "sum", filters = NULL
+        )
       ),
-      phs_section("Activity Data",
+      phs_section(
+        "Activity Data",
         phs_table(hospital_data, caption = "Hospital Activity")
       )
     )

@@ -28,7 +28,8 @@ quarter options.
 \dontrun{
 phs_input_select("Quarter", choices = quarter_choices("2023-Q1", "2024-Q4"))
 phs_input_select("Financial Quarter",
-  choices = quarter_choices("2023-Q1", "2024-Q4", financial = TRUE))
+  choices = quarter_choices("2023-Q1", "2024-Q4", financial = TRUE)
+)
 }
 
 }

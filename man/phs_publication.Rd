@@ -99,14 +99,17 @@ exactly as they are for every other app type.
 app <- phs_publication(
   title = "Hospital Activity Statistics",
   home_page = phs_home_page(
-    phs_section("Summary",
+    phs_section(
+      "Summary",
       phs_kpi("Admissions", 250000),
       phs_text("Hospital activity has remained stable.")
     )
   ),
   pages = list(
-    phs_page("Data",
-      phs_section("Full Data",
+    phs_page(
+      "Data",
+      phs_section(
+        "Full Data",
         phs_table(my_data, caption = "Table 1: Hospital Activity")
       )
     )

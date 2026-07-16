@@ -37,10 +37,12 @@ Data explorers (\code{\link{phs_data_explorer}()}) treat it as optional.
 \examples{
 \dontrun{
 phs_home_page(
-  phs_section("About this publication",
+  phs_section(
+    "About this publication",
     phs_text("Quarterly report on child health indicators.")
   ),
-  phs_section("Key Statistics", layout = "columns",
+  phs_section("Key Statistics",
+    layout = "columns",
     phs_kpi("MMR Uptake", "94.2\%"),
     phs_kpi("Flu Uptake", "72.1\%")
   )

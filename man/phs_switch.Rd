@@ -54,7 +54,7 @@ phs_control_panel(
 phs_chart(
   render_func = function(data) {
     metric <- get_switch_value("metric") \%||\% "counts"
-    col    <- if (metric == "counts") "Admissions" else "Rate"
+    col <- if (metric == "counts") "Admissions" else "Rate"
     barplot(data[[col]], names.arg = data[["Year"]])
   },
   data = hospital_data

@@ -45,8 +45,10 @@ phs_custom(
   server = function(input, output, session) {
     data_r <- phs_get_data(hospital_data, session)
     output$my_chart <- plotly::renderPlotly({
-      plotly::plot_ly(data_r(), x = ~Date, y = ~Count,
-                      type = "scatter", mode = "lines")
+      plotly::plot_ly(data_r(),
+        x = ~Date, y = ~Count,
+        type = "scatter", mode = "lines"
+      )
     })
   }
 )

@@ -79,8 +79,8 @@ argument).}
 the chart's filter panel, Chart/Data toggle and download button(s)
 collapse into a "Controls" disclosure that is closed by default.
 The "Filtered by:" caption stays visible at all times for
-governance. When \code{FALSE}, controls always render inline. 
-When \code{NULL} (default), the chart inherits the parent 
+governance. When \code{FALSE}, controls always render inline.
+When \code{NULL} (default), the chart inherits the parent
 \code{\link{phs_dashboard}(compact_charts = ...)} setting -
 so opting in at the dashboard level flips every chart unless the
 chart sets its own value.}
@@ -103,18 +103,22 @@ phs_chart(
   },
   title = "Weight vs MPG",
   alt_text = "Scatter plot showing inverse relationship",
-  data = mtcars  # Will be filtered by page filters
+  data = mtcars # Will be filtered by page filters
 )
 
 # Interactive plotly chart
 phs_chart(
-  render_func = function() { plotly::plot_ly(mtcars, x = ~wt, y = ~mpg) },
+  render_func = function() {
+    plotly::plot_ly(mtcars, x = ~wt, y = ~mpg)
+  },
   type = "plotly"
 )
 
 # Chart with data tab
 phs_chart(
-  render_func = function() { plot(mtcars$wt, mtcars$mpg) },
+  render_func = function() {
+    plot(mtcars$wt, mtcars$mpg)
+  },
   title = "Weight vs MPG",
   data = mtcars,
   show_data_tab = TRUE
@@ -122,9 +126,11 @@ phs_chart(
 
 # Chart with filters disabled
 phs_chart(
-  render_func = function(data) { plot(data$wt, data$mpg) },
+  render_func = function(data) {
+    plot(data$wt, data$mpg)
+  },
   data = mtcars,
-  filters = NULL  # Don't apply page filters
+  filters = NULL # Don't apply page filters
 )
 }
 

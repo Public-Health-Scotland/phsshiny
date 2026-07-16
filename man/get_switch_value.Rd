@@ -51,7 +51,7 @@ phs_chart(
     # `default` removes the need for a trailing \%||\% and makes the
     # contract explicit at the call site.
     metric <- get_switch_value("metric", default = "counts")
-    col    <- if (metric == "counts") "Admissions" else "Rate"
+    col <- if (metric == "counts") "Admissions" else "Rate"
     barplot(data[[col]])
   },
   data = hospital_data

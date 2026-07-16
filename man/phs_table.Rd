@@ -40,7 +40,7 @@ anything else is title-cased automatically. When the host app has
 an "About data" page enabled (see
 \code{\link{phs_data_explorer}()} / \code{\link{phs_publication}()}
 compliance config), an "About this data" link is shown opposite
-the metadata caption so readers can navigate to the metadata page. 
+the metadata caption so readers can navigate to the metadata page.
 Default: \code{NULL} (no footer rendered).}
 
 \item{page_length}{Integer. Number of rows per page. Default: 10.}
@@ -60,7 +60,7 @@ scopes a control panel to this table alone. Defaults to \code{NULL} (the
 table inherits page- and app-level controls per the \code{controls}
 argument).}
 
-\item{server}{Logical. Whether the table is processed server-side. 
+\item{server}{Logical. Whether the table is processed server-side.
 Default: \code{FALSE} (client-side). Client-side rendering
 serialises the rows into the page and is required behind proxies, such as
 those used on Posit Workbench and Connect, where server-side fails
@@ -91,14 +91,14 @@ phs_table(
 phs_table(
   mtcars,
   caption = "Filtered by year only",
-  filters = c("year")  # Only apply "year" filter
+  filters = c("year") # Only apply "year" filter
 )
 
 # Table with no filtering
 phs_table(
   mtcars,
   caption = "Unfiltered data",
-  filters = NULL  # Disable all filters
+  filters = NULL # Disable all filters
 )
 }
 

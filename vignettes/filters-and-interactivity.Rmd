@@ -44,40 +44,45 @@ Key features:
 library(phsshiny)
 
 hospital_data <- data.frame(
-  Board      = rep(c("NHS Orkney", "NHS Shetland", "NHS Western Isles"), each = 4),
-  Year       = rep(2021:2024, 3),
-  Admissions = c(1200, 1300, 1250, 1400,
-                 2100, 2200, 2150, 2300,
-                  900,  950,  920,  980)
+  Board = rep(c("NHS Orkney", "NHS Shetland", "NHS Western Isles"), each = 4),
+  Year = rep(2021:2024, 3),
+  Admissions = c(
+    1200, 1300, 1250, 1400,
+    2100, 2200, 2150, 2300,
+    900, 950, 920, 980
+  )
 )
 
 app <- phs_app(
-  type  = "data_explorer",
+  type = "data_explorer",
   title = "Activity",
   pages = list(
     phs_page("Dashboard",
       controls = phs_control_panel(
         phs_filter_select("board",
-          column   = "Board",
-          label    = "NHS board",
+          column = "Board",
+          label = "NHS board",
           multiple = TRUE,
           all_option = "All boards"
         ),
         phs_filter_range("year",
           column = "Year",
-          label  = "Year",
-          min    = 2021, max = 2024
+          label = "Year",
+          min = 2021, max = 2024
         )
       ),
       phs_section("Key Metrics",
         layout = "columns",
         phs_kpi("Total admissions",
-          data = hospital_data, column = "Admissions", agg = "sum"),
+          data = hospital_data, column = "Admissions", agg = "sum"
+        ),
         phs_kpi("National total",
           data = hospital_data, column = "Admissions", agg = "sum",
-          filters = NULL) # opts out of all page filters
+          filters = NULL
+        ) # opts out of all page filters
       ),
-      phs_section("Data",
+      phs_section(
+        "Data",
         phs_table(hospital_data, caption = "Hospital Activity")
       )
     )
@@ -116,10 +121,12 @@ data `column` it filters on, a `label`, and type-specific parameters.
 ```{r}
 phs_control_panel(
   phs_filter_select("board",
-    column = "Board", label = "NHS board"),
+    column = "Board", label = "NHS board"
+  ),
   phs_filter_range("year",
     column = "Year", label = "Year",
-    min = 2021, max = 2024)
+    min = 2021, max = 2024
+  )
 )
 ```
 
@@ -131,7 +138,9 @@ that page automatically receives the filtered data.
 ```{r}
 # All of these filter automatically:
 phs_table(hospital_data)
-phs_chart(render_func = function(data) { ... }, data = hospital_data)
+phs_chart(render_func = function(data) {
+  ...
+}, data = hospital_data)
 phs_kpi("Total", data = hospital_data, column = "Admissions", agg = "sum")
 ```
 
@@ -180,10 +189,10 @@ semantics stay flat.
 ```{r}
 # Single-select listbox: pick exactly one metric.
 phs_filter_select(
-  id      = "metric",
-  column  = "Metric",
-  label   = "Metric",
-  choices  = c("Admissions", "Bed days", "Length of stay"),
+  id = "metric",
+  column = "Metric",
+  label = "Metric",
+  choices = c("Admissions", "Bed days", "Length of stay"),
   selected = "Admissions"
 )
 
@@ -202,8 +211,8 @@ phs_filter_select(
 phs_filter_select(
   id = "referral", column = "Referral", label = "Referral",
   choices = list(
-    Primary  = c("Community nursing", "General Practice (GP)", "Pharmacy"),
-    Secondary  = c("Emergency department", "Minor injuries")
+    Primary = c("Community nursing", "General Practice (GP)", "Pharmacy"),
+    Secondary = c("Emergency department", "Minor injuries")
   ),
   multiple = TRUE
 )
@@ -235,7 +244,7 @@ phs_filter_select_tree(
       "NHS Greater Glasgow and Clyde" = list("Queen Elizabeth University Hospital", "Glasgow Royal Infirmary", "Royal Alexandra Hospital", "Stobhill Hospital")
     )
   ),
-  multiple     = TRUE,
+  multiple = TRUE,
   expand_level = 1L
 )
 ```
@@ -249,10 +258,12 @@ phs_filter_select_tree(
   id = "geography", column = "Area", label = "Geography",
   choices = list(
     Scotland = list(
-      phs_tree_group(label = "Health boards",
+      phs_tree_group(
+        label = "Health boards",
         "NHS Ayrshire and Arran", "NHS Borders"
       ),
-      phs_tree_group(label = "GP Practices",
+      phs_tree_group(
+        label = "GP Practices",
         "Surgery X", "Surgery Y", "Surgery Z"
       )
     )
@@ -271,11 +282,11 @@ Three parameters constrain what the user can do inside the dropdown:
 ```{r}
 phs_filter_select_tree(
   id = "boards", column = "Board", label = "NHS board",
-  choices    = list(Scotland = list(...)),
-  multiple    = TRUE,    # allows multiple selections
-  search      = TRUE,    # in-panel search, auto-suppressed for <= 5 leaves
-  max_select  = 3,       # cap selection at 3 items
-  multi_level = FALSE    # default, selection may span tree levels
+  choices = list(Scotland = list(...)),
+  multiple = TRUE, # allows multiple selections
+  search = TRUE, # in-panel search, auto-suppressed for <= 5 leaves
+  max_select = 3, # cap selection at 3 items
+  multi_level = FALSE # default, selection may span tree levels
 )
 ```
 
@@ -309,10 +320,10 @@ phs_filter_select_search(
     "HSCP"         = c(...),
     "GP practice"  = c(...)
   ),
-  show_group_labels = TRUE,  # suffix each result with its group label
-  min_chars         = 1L,
-  max_results       = 25L,
-  placeholder       = "Search NHS boards, HSCPs, or practices..."
+  show_group_labels = TRUE, # suffix each result with its group label
+  min_chars = 1L,
+  max_results = 25L,
+  placeholder = "Search NHS boards, HSCPs, or practices..."
 )
 ```
 
@@ -323,10 +334,10 @@ spans the full declared `min`–`max`.
 
 ```{r}
 phs_filter_range(
-  id     = "year",
+  id = "year",
   column = "Year",
-  label  = "Year",
-  min    = 2020, max = 2025, step = 1
+  label = "Year",
+  min = 2020, max = 2025, step = 1
 )
 ```
 
@@ -353,7 +364,7 @@ function (receives the data and current input value).
 
 ```{r}
 phs_filter_custom(
-  id    = "high_readmissions",
+  id = "high_readmissions",
   label = "High readmission rate",
   ui = function(ns) {
     shiny::checkboxInput(
@@ -389,11 +400,16 @@ phs_table(data, filters = NULL)
 A useful pattern: a filtered metric next to a national/unfiltered one.
 
 ```{r}
-phs_section("Comparison", layout = "columns",
-  phs_kpi("Filtered Total", data = data,
-          column = "Value", agg = "sum"),
-  phs_kpi("National Total", data = data,
-          column = "Value", agg = "sum", filters = NULL)
+phs_section("Comparison",
+  layout = "columns",
+  phs_kpi("Filtered Total",
+    data = data,
+    column = "Value", agg = "sum"
+  ),
+  phs_kpi("National Total",
+    data = data,
+    column = "Value", agg = "sum", filters = NULL
+  )
 )
 ```
 
@@ -407,17 +423,19 @@ tab respects.
 
 ```{r}
 phs_app(
-  type  = "publication",
+  type = "publication",
   title = "Activity",
   home_page = phs_home_page(...),
   global_controls = list(
-    phs_filter_select("region", column = "Region", label = "Region",
-                      choices = c("North", "South"), multiple = TRUE,
-                      all_option = "All regions")
+    phs_filter_select("region",
+      column = "Region", label = "Region",
+      choices = c("North", "South"), multiple = TRUE,
+      all_option = "All regions"
+    )
   ),
   pages = list(
-    phs_page("Summary", ...),   # "region" filter appears here
-    phs_page("Detail",  ...)    # …and here, with shared state
+    phs_page("Summary", ...), # "region" filter appears here
+    phs_page("Detail", ...) # …and here, with shared state
   )
 )
 ```
@@ -470,7 +488,8 @@ another but the number of records stays the same.
 phs_control_panel(
   phs_filter_select(...),
   phs_switch("metric", "View by",
-             choices = c("Counts" = "counts", "Rates" = "rates"))
+    choices = c("Counts" = "counts", "Rates" = "rates")
+  )
 )
 
 # Read the current value inside a render function:

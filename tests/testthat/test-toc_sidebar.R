@@ -6,7 +6,7 @@
 # assertions on the resulting markup.
 
 build_toc_from_page <- phsshiny:::build_toc_from_page
-ensure_unique_ids   <- phsshiny:::ensure_unique_ids
+ensure_unique_ids <- phsshiny:::ensure_unique_ids
 
 
 # ==============================================================================
@@ -46,8 +46,9 @@ test_that("ensure_unique_ids: collisions ignore order of non-colliding entries",
 # ==============================================================================
 
 test_that("build_toc_from_page returns NULL aside when page has no titled sections", {
-  page <- phs_page("Empty",
-    phs_section(phs_text("No title here"))  # layout-only headerless section
+  page <- phs_page(
+    "Empty",
+    phs_section(phs_text("No title here")) # layout-only headerless section
   )
   bundle <- build_toc_from_page(page)
   expect_null(bundle$aside)
@@ -55,10 +56,11 @@ test_that("build_toc_from_page returns NULL aside when page has no titled sectio
 })
 
 test_that("build_toc_from_page collects titled top-level sections", {
-  page <- phs_page("With TOC",
-    phs_section("Overview",        phs_text("...")),
+  page <- phs_page(
+    "With TOC",
+    phs_section("Overview", phs_text("...")),
     phs_section(phs_text("Untitled — skipped")),
-    phs_section("Year trends",     phs_text("..."))
+    phs_section("Year trends", phs_text("..."))
   )
   bundle <- build_toc_from_page(page)
   expect_false(is.null(bundle$aside))
@@ -71,7 +73,8 @@ test_that("build_toc_from_page collects titled top-level sections", {
 })
 
 test_that("build_toc_from_page de-duplicates colliding slug IDs", {
-  page <- phs_page("Dup",
+  page <- phs_page(
+    "Dup",
     phs_section("Trends", phs_text("...")),
     phs_section("Trends", phs_text("..."))
   )
@@ -80,20 +83,22 @@ test_that("build_toc_from_page de-duplicates colliding slug IDs", {
 })
 
 test_that("build_toc_from_page aside contains anchor links with the resolved IDs", {
-  page <- phs_page("Anchor test",
+  page <- phs_page(
+    "Anchor test",
     phs_section("Year trends", phs_text("...")),
-    phs_section("By board",    phs_text("..."))
+    phs_section("By board", phs_text("..."))
   )
   bundle <- build_toc_from_page(page)
   html <- as.character(bundle$aside)
   expect_match(html, 'href="#year-trends"', fixed = TRUE)
-  expect_match(html, 'href="#by-board"',    fixed = TRUE)
+  expect_match(html, 'href="#by-board"', fixed = TRUE)
   expect_match(html, 'data-target-id="year-trends"', fixed = TRUE)
-  expect_match(html, 'data-target-id="by-board"',    fixed = TRUE)
+  expect_match(html, 'data-target-id="by-board"', fixed = TRUE)
 })
 
 test_that("build_toc_from_page aside uses the ARIA disclosure pattern", {
-  page <- phs_page("Aria",
+  page <- phs_page(
+    "Aria",
     phs_section("Year trends", phs_text("..."))
   )
   html <- as.character(build_toc_from_page(page)$aside)
@@ -134,13 +139,13 @@ test_that("materialise.phs_page with toc = FALSE renders no TOC sidebar", {
   )
   result <- materialise(page, ns = shiny::NS(NULL), context = list(page_index = 1L))
   html <- as.character(result$ui)
-  expect_no_match(html, "phs-toc",            fixed = TRUE)
-  expect_no_match(html, "phs-page-with-toc",  fixed = TRUE)
+  expect_no_match(html, "phs-toc", fixed = TRUE)
+  expect_no_match(html, "phs-page-with-toc", fixed = TRUE)
 })
 
 test_that("materialise.phs_page with toc = TRUE wraps main in the grid + sidebar", {
   page <- phs_page("With TOC",
-    phs_section("Overview",    phs_text("...")),
+    phs_section("Overview", phs_text("...")),
     phs_section("Year trends", phs_text("...")),
     toc = TRUE
   )
@@ -151,32 +156,32 @@ test_that("materialise.phs_page with toc = TRUE wraps main in the grid + sidebar
   expect_match(html, "phs-page-with-toc", fixed = TRUE)
   # TOC sidebar present
   expect_match(html, "<aside class=\"phs-toc\"", fixed = TRUE)
-  expect_match(html, "phs-toc__link",     fixed = TRUE)
+  expect_match(html, "phs-toc__link", fixed = TRUE)
   # Links resolve to anchor IDs
-  expect_match(html, 'href="#overview"',    fixed = TRUE)
+  expect_match(html, 'href="#overview"', fixed = TRUE)
   expect_match(html, 'href="#year-trends"', fixed = TRUE)
   # The section elements themselves carry matching IDs - that's what
   # makes the anchors resolve.
-  expect_match(html, 'id="overview"',    fixed = TRUE)
+  expect_match(html, 'id="overview"', fixed = TRUE)
   expect_match(html, 'id="year-trends"', fixed = TRUE)
   # The page header is lifted OUT of <main> so it can span both grid
   # columns at wide widths. Source order: header -> aside -> main.
   header_pos <- regexpr("phs-page-header", html, fixed = TRUE)
-  aside_pos  <- regexpr("phs-toc",         html, fixed = TRUE)
-  main_pos   <- regexpr("phs-main-content", html, fixed = TRUE)
+  aside_pos <- regexpr("phs-toc", html, fixed = TRUE)
+  main_pos <- regexpr("phs-main-content", html, fixed = TRUE)
   expect_true(header_pos < aside_pos)
-  expect_true(aside_pos  < main_pos)
+  expect_true(aside_pos < main_pos)
 })
 
 test_that("materialise.phs_page with toc = TRUE but no titled sections skips the TOC", {
   page <- phs_page("Empty TOC",
-    phs_section(phs_text("Layout only")),   # no title
+    phs_section(phs_text("Layout only")), # no title
     toc = TRUE
   )
   result <- materialise(page, ns = shiny::NS(NULL), context = list(page_index = 1L))
   html <- as.character(result$ui)
   # No TOC chrome when there's nothing to list.
-  expect_no_match(html, "phs-toc",           fixed = TRUE)
+  expect_no_match(html, "phs-toc", fixed = TRUE)
   expect_no_match(html, "phs-page-with-toc", fixed = TRUE)
 })
 
@@ -199,5 +204,5 @@ test_that("phs_page(toc = ...) rejects non-logical input", {
 test_that("phs_page(toc = ...) defaults to FALSE", {
   expect_false(phs_page("X")$toc)
   expect_false(phs_page("X", toc = FALSE)$toc)
-  expect_true(phs_page("X",  toc = TRUE)$toc)
+  expect_true(phs_page("X", toc = TRUE)$toc)
 })

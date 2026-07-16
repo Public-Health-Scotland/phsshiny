@@ -140,8 +140,8 @@ materialise.phs_form <- function(x, ns = shiny::NS(NULL),
           current_step(current_step() + 1L)
           max_visited_step(max(max_visited_step(), current_step()))
           session$sendCustomMessage("phs-form-show-step", list(
-            formId = form_ns("form"),      # Fully qualified for JS DOM lookup
-            step = current_step() - 1L,   # JS uses 0-based index
+            formId = form_ns("form"), # Fully qualified for JS DOM lookup
+            step = current_step() - 1L, # JS uses 0-based index
             maxVisited = max_visited_step() - 1L
           ))
         } else if (length(errors) > 0) {
@@ -164,7 +164,7 @@ materialise.phs_form <- function(x, ns = shiny::NS(NULL),
       shiny::observeEvent(input[[srv_ns("step_goto")]], {
         target <- as.integer(input[[srv_ns("step_goto")]])
         if (!is.na(target) && target >= 1L && target <= step_count &&
-            target <= max_visited_step()) {
+          target <= max_visited_step()) {
           current_step(target)
           session$sendCustomMessage("phs-form-show-step", list(
             formId = form_ns("form"),
@@ -214,10 +214,10 @@ materialise.phs_form <- function(x, ns = shiny::NS(NULL),
         if (isTRUE(result)) {
           output[[srv_ns("success_view")]] <- shiny::renderUI({
             build_form_success_ui(
-              title   = form_descriptor$success_title %||% "Submission complete",
+              title = form_descriptor$success_title %||% "Submission complete",
               message = form_descriptor$success_message %||%
                 "Your form has been submitted successfully.",
-              ns      = form_ns
+              ns = form_ns
             )
           })
           session$sendCustomMessage("phs-form-show-success", list(
@@ -407,8 +407,10 @@ build_step_form_ui <- function(child_uis, children, form_ns) {
       `data-form-id` = form_ns("form"),
       lapply(seq_along(step_titles), function(i) {
         htmltools::tags$li(
-          class = paste("phs-form-step-item",
-                        if (i == 1) "phs-form-step-item--active" else ""),
+          class = paste(
+            "phs-form-step-item",
+            if (i == 1) "phs-form-step-item--active" else ""
+          ),
           `data-step` = i,
           `aria-current` = if (i == 1) "step" else NULL,
           role = "button",
@@ -433,8 +435,10 @@ build_step_form_ui <- function(child_uis, children, form_ns) {
     lapply(seq_along(step_indices), function(i) {
       idx <- step_indices[[i]]
       htmltools::tags$div(
-        class = paste("phs-form-step-panel",
-                      if (i == 1) "phs-form-step-panel--active" else ""),
+        class = paste(
+          "phs-form-step-panel",
+          if (i == 1) "phs-form-step-panel--active" else ""
+        ),
         `data-step` = i,
         role = "region",
         `aria-label` = step_titles[[i]],
@@ -602,7 +606,7 @@ materialise.phs_form_step <- function(x, ns = shiny::NS(NULL),
 #' @keywords internal
 materialise.phs_form_actions <- function(x, ns = shiny::NS(NULL),
                                          context = list(), ...) {
-  form_ns <- ns  # Already in form namespace
+  form_ns <- ns # Already in form namespace
 
   align_class <- switch(x$align,
     "left" = "justify-content-start",
@@ -653,4 +657,3 @@ materialise.phs_form_actions <- function(x, ns = shiny::NS(NULL),
 
   list(ui = ui, server = NULL)
 }
-

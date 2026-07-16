@@ -5,11 +5,11 @@ output: github_document
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
 ```{r, include = FALSE}
-  knitr::opts_chunk$set(
-    collapse = TRUE,
-    comment = "#>",
-    fig.path = "man/figures/README-",
-    out.width = "100%"
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.path = "man/figures/README-",
+  out.width = "100%"
 )
 ```
 
@@ -92,11 +92,13 @@ A minimal publication needs only a title and a home page:
 phs_publication(
   title = "[Topic] incidence in Scotland",
   home_page = phs_home_page(
-    phs_section("Key findings", layout = "columns",
+    phs_section("Key findings",
+      layout = "columns",
       phs_kpi("New cases", 35000, trend = "+2.1%"),
       phs_kpi("Mortality", 15000, trend = "-0.5%", theme = "success")
     ),
-    phs_section("Overview",
+    phs_section(
+      "Overview",
       phs_text("[Topic] incidence has risen.")
     )
   )

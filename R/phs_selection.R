@@ -2,7 +2,7 @@
 # phs_selection.R -- Selection model helpers
 #
 # Typed access layer over session$userData for filter / switch / input
-# selections. Thin wrappers around the existing reactive-based storage. Slots 
+# selections. Thin wrappers around the existing reactive-based storage. Slots
 # are registered with type, reads go through the registered reactive,
 # writes dispatch to the appropriate shiny::update*Input() function when a
 # slot is backed by a Shiny input.
@@ -58,9 +58,9 @@
 #' @param default The slot's default value, used as the fall-back when the
 #'   slot has no registered reactive or it evaluates to `NULL`.
 #' @param input_id Optional character. The connected Shiny input ID.
-#'   Used by `phs_set_selection()` to call the appropriate `update*Input()` 
+#'   Used by `phs_set_selection()` to call the appropriate `update*Input()`
 #'   function.
-#' @param input_type Optional character. One of 
+#' @param input_type Optional character. One of
 #'   `r paste0("`", .KNOWN_INPUT_TYPES, "`", collapse = ", ")`.
 #'   Selects which update function `phs_set_selection()` dispatches to.
 #' @param session A Shiny session. Defaults to the current reactive domain.
@@ -74,7 +74,9 @@ phs_register_slot <- function(id,
                               input_id = NULL,
                               input_type = NULL,
                               session = shiny::getDefaultReactiveDomain()) {
-  if (is.null(session)) return(invisible(id))
+  if (is.null(session)) {
+    return(invisible(id))
+  }
   type <- match.arg(type, .VALID_SLOT_TYPES)
   scope <- match.arg(scope, .VALID_SLOT_SCOPES)
   if (!is.null(input_type)) {
@@ -114,16 +116,22 @@ phs_register_slot <- function(id,
 phs_read_selection <- function(id,
                                default = NULL,
                                session = shiny::getDefaultReactiveDomain()) {
-  if (is.null(session)) return(default)
+  if (is.null(session)) {
+    return(default)
+  }
   source <- session$userData[[id]]
   if (is.null(source)) {
-    if (!is.null(default)) return(default)
+    if (!is.null(default)) {
+      return(default)
+    }
     meta <- .phs_slot_meta(id, session)
     return(if (!is.null(meta)) meta$default else NULL)
   }
   val <- if (is.function(source)) source() else source
   if (is.null(val)) {
-    if (!is.null(default)) return(default)
+    if (!is.null(default)) {
+      return(default)
+    }
     meta <- .phs_slot_meta(id, session)
     return(if (!is.null(meta)) meta$default else NULL)
   }
@@ -155,11 +163,14 @@ phs_read_selection <- function(id,
 phs_set_selection <- function(id,
                               value,
                               session = shiny::getDefaultReactiveDomain()) {
-  if (is.null(session)) return(invisible(id))
+  if (is.null(session)) {
+    return(invisible(id))
+  }
   meta <- .phs_slot_meta(id, session)
   if (is.null(meta)) {
     warning("phs_set_selection: slot '", id, "' is not registered.",
-            call. = FALSE)
+      call. = FALSE
+    )
     return(invisible(id))
   }
   .validate_slot_value(meta$type, value)
@@ -209,10 +220,16 @@ phs_on_selection_change <- function(id,
 #' @keywords internal
 phs_list_slots <- function(scope = NULL,
                            session = shiny::getDefaultReactiveDomain()) {
-  if (is.null(session)) return(list())
+  if (is.null(session)) {
+    return(list())
+  }
   registry <- session$userData[[.SLOT_REGISTRY_KEY]]
-  if (is.null(registry)) return(list())
-  if (is.null(scope)) return(registry)
+  if (is.null(registry)) {
+    return(list())
+  }
+  if (is.null(scope)) {
+    return(registry)
+  }
   Filter(function(m) identical(m$scope, scope), registry)
 }
 
@@ -221,14 +238,16 @@ phs_list_slots <- function(scope = NULL,
 
 .phs_slot_meta <- function(id, session) {
   registry <- session$userData[[.SLOT_REGISTRY_KEY]]
-  if (is.null(registry)) return(NULL)
+  if (is.null(registry)) {
+    return(NULL)
+  }
   registry[[id]]
 }
 
 
 # Infer a slot's scope from the materialise context, falling back to the
-# qualified key's prefix. Callers usually have `context$scope` set, but 
-# during top-level registrations the prefix is the only signal - 
+# qualified key's prefix. Callers usually have `context$scope` set, but
+# during top-level registrations the prefix is the only signal -
 # `global_filter_` -> global; anything else defaults to page.
 .infer_slot_scope <- function(key, context = list()) {
   ctx_scope <- context$scope
@@ -236,7 +255,7 @@ phs_list_slots <- function(scope = NULL,
     return(ctx_scope)
   }
   if (isTRUE(startsWith(key, "global_filter_")) ||
-      isTRUE(startsWith(key, "global_switch_"))) {
+    isTRUE(startsWith(key, "global_switch_"))) {
     return("global")
   }
   if (!is.null(context$component_id)) {
@@ -247,7 +266,9 @@ phs_list_slots <- function(scope = NULL,
 
 
 .validate_slot_value <- function(type, value) {
-  if (is.null(value)) return(invisible(TRUE))
+  if (is.null(value)) {
+    return(invisible(TRUE))
+  }
   ok <- switch(type,
     flat   = is.atomic(value),
     scoped = is.list(value) && all(c("level", "value") %in% names(value)),
@@ -266,18 +287,18 @@ phs_list_slots <- function(scope = NULL,
 
 .dispatch_input_update <- function(session, input_id, input_type, value) {
   switch(input_type,
-    select        = shiny::updateSelectInput(session, input_id, selected = value),
-    selectize     = shiny::updateSelectizeInput(session, input_id, selected = value),
+    select = shiny::updateSelectInput(session, input_id, selected = value),
+    selectize = shiny::updateSelectizeInput(session, input_id, selected = value),
     `tree-select` = session$sendInputMessage(input_id, list(value = value)),
-    slider        = shiny::updateSliderInput(session, input_id, value = value),
-    daterange     = shiny::updateDateRangeInput(
+    slider = shiny::updateSliderInput(session, input_id, value = value),
+    daterange = shiny::updateDateRangeInput(
       session, input_id,
       start = value[1], end = value[2]
     ),
-    date          = shiny::updateDateInput(session, input_id, value = value),
-    checkbox      = shiny::updateCheckboxInput(session, input_id, value = value),
-    text          = shiny::updateTextInput(session, input_id, value = value),
-    numeric       = shiny::updateNumericInput(session, input_id, value = value),
+    date = shiny::updateDateInput(session, input_id, value = value),
+    checkbox = shiny::updateCheckboxInput(session, input_id, value = value),
+    text = shiny::updateTextInput(session, input_id, value = value),
+    numeric = shiny::updateNumericInput(session, input_id, value = value),
     warning(
       "phs_set_selection: unknown input_type '", input_type, "'",
       call. = FALSE

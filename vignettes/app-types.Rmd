@@ -52,21 +52,23 @@ and content is structured to meet the user needs.
 app <- phs_publication(
   title = "[Topic] incidence in Scotland",
   subtitle = "[Topic description]",
-
   home_page = phs_home_page(
-    phs_section("Key findings", layout = "columns",
+    phs_section("Key findings",
+      layout = "columns",
       phs_kpi("[Type] new cases", 20000, trend = "+2.0%"),
       phs_kpi("[Type] new cases", 12000, trend = "+0.1%"),
       phs_kpi("Mortality", 5000, trend = "-0.5%")
     ),
-    phs_section("Overview",
+    phs_section(
+      "Overview",
       phs_text("[Topic] incidence has risen slightly.")
     )
   ),
-
   pages = list(
-    phs_page("Data",
-      phs_section("Tables",
+    phs_page(
+      "Data",
+      phs_section(
+        "Tables",
         phs_table(cancer_data,
           caption = "[Topic] incidence by type",
           metadata = list(source = "[Topic data]")
@@ -74,7 +76,6 @@ app <- phs_publication(
       )
     )
   ),
-
   metadata = list(
     description = "Annual statistics on [topic] incidence in Scotland.",
     contact = list(
@@ -108,10 +109,10 @@ custom `metadata$publication_type`.
 
 ```{r}
 app <- phs_accredited_official_stats(
-  title    = "[Topic] incidence in Scotland",
+  title = "[Topic] incidence in Scotland",
   subtitle = "[Topic description]",
   home_page = phs_home_page(...),
-  pages     = list(...)
+  pages = list(...)
 )
 ```
 
@@ -146,45 +147,50 @@ shared across every page, or per page / component through `controls`.
 ```{r}
 app <- phs_data_explorer(
   title = "[Topic] activity explorer",
-
   global_controls = list(
     phs_filter_select("board",
-      column = "Board", 
+      column = "Board",
       label = "NHS Board",
       choices = c(...),
-      multiple = TRUE, 
+      multiple = TRUE,
       all_option = "NHS Scotland"
     ),
     phs_filter_range_date("dates",
-      column = "Date", 
+      column = "Date",
       label = "Date range",
-      start = "2020-01-01", 
+      start = "2020-01-01",
       end = "2025-12-31"
     ),
     phs_filter_range("age_group",
-      column = "Age", 
+      column = "Age",
       label = "Age group",
       min = 0, max = 90, step = 5
     )
   ),
-
   pages = list(
-    phs_page("Summary",
-      phs_section("KPIs", layout = "columns",
-        phs_kpi("Admissions", data = activity_data,
-                column = "Admissions", agg = "sum"),
-        phs_kpi("Bed days", data = activity_data,
-                column = "BedDays", agg = "sum")
+    phs_page(
+      "Summary",
+      phs_section("KPIs",
+        layout = "columns",
+        phs_kpi("Admissions",
+          data = activity_data,
+          column = "Admissions", agg = "sum"
+        ),
+        phs_kpi("Bed days",
+          data = activity_data,
+          column = "BedDays", agg = "sum"
+        )
       )
     ),
-    phs_page("Data",
-      phs_section("Activity",
+    phs_page(
+      "Data",
+      phs_section(
+        "Activity",
         # Filters apply automatically to phs_table / phs_chart / phs_kpi.
         phs_table(activity_data, caption = "Filtered activity data")
       )
     )
   ),
-
   metadata = list(
     description = "Interactive tool for exploring [topic] activity data.",
     contact = list(email = "phs.topic@phs.scot")
@@ -204,15 +210,17 @@ section sets its own width through the `width` argument on
 phs_data_explorer(
   title = "Cardiovascular surveillance",
   pages = list(
-    phs_dashboard("Overview",
-      phs_section("Headline KPIs", layout = "columns", columns = 4,
-        phs_kpi("Admissions",    12402),
-        phs_kpi("Mortality",       146),
-        phs_kpi("Mean stay (d)",   4.8),
+    phs_dashboard(
+      "Overview",
+      phs_section("Headline KPIs",
+        layout = "columns", columns = 4,
+        phs_kpi("Admissions", 12402),
+        phs_kpi("Mortality", 146),
+        phs_kpi("Mean stay (d)", 4.8),
         phs_kpi("Beds occupied", "82%")
       ),
-      phs_section("Trend",   width = "two-thirds", phs_chart(...)),
-      phs_section("By age",  width = "third",     phs_chart(...))
+      phs_section("Trend", width = "two-thirds", phs_chart(...)),
+      phs_section("By age", width = "third", phs_chart(...))
     )
   )
 )
@@ -227,13 +235,13 @@ package does not enforce strict separation. See
 ```{r}
 app <- phs_data_explorer(
   title = "My explorer",
-  global_controls = list(...),              # Appear on every page
+  global_controls = list(...), # Appear on every page
   pages = list(
-    phs_page("Overview"),                   # Uses globals only
+    phs_page("Overview"), # Uses globals only
     phs_page("Detail",
-      controls = phs_control_panel(          # Adds its own filters
+      controls = phs_control_panel( # Adds its own filters
         phs_filter_select("subtype", ...),
-        mode = "batch"                       # Staged changes, Apply button
+        mode = "batch" # Staged changes, Apply button
       )
     )
   )
@@ -247,8 +255,9 @@ Both templates support `phs_topic()` to group related pages under navbar
 dropdowns.
 
 ```{r}
-pages = list(
-  phs_topic("Vaccination uptake", icon = "shield-plus",
+pages <- list(
+  phs_topic("Vaccination uptake",
+    icon = "shield-plus",
     phs_page("MMR", phs_section("Data", phs_kpi("Uptake", "94.2%"))),
     phs_page("Flu", phs_section("Data", phs_kpi("Uptake", "72.1%")))
   ),
@@ -265,13 +274,17 @@ around `phs_app()`.
 ```{r}
 # These are equivalent:
 phs_publication(title = "My pub", home_page = phs_home_page(...), pages = list(...))
-phs_app(type = "publication", title = "My pub",
-        home_page = phs_home_page(...), pages = list(...))
+phs_app(
+  type = "publication", title = "My pub",
+  home_page = phs_home_page(...), pages = list(...)
+)
 
 # These are equivalent:
 phs_data_explorer(title = "My explorer", global_controls = list(...), pages = list(...))
-phs_app(type = "data_explorer", title = "My explorer",
-        global_controls = list(...), pages = list(...))
+phs_app(
+  type = "data_explorer", title = "My explorer",
+  global_controls = list(...), pages = list(...)
+)
 ```
 
 Use `phs_app()` directly when you want the generic entry point.

@@ -71,7 +71,8 @@ KPI cards are typically placed in a `phs_section()` with `layout = "columns"`
 for side-by-side display:
 
 ```{r}
-phs_section("Key Metrics", layout = "columns",
+phs_section("Key Metrics",
+  layout = "columns",
   phs_kpi("Cases", 35000, trend = "+2.1%"),
   phs_kpi("Deaths", 1500, trend = "-0.5%", theme = "success"),
   phs_kpi("Rate", 45.2, subtitle = "per 100k")
@@ -291,10 +292,14 @@ on narrow ones. Attach it to a page via `controls = phs_control_panel(...)`.
 ```{r}
 phs_page("Dashboard",
   controls = phs_control_panel(
-    phs_filter_select("board", column = "Board",
-      label = "NHS board"),
-    phs_filter_range("year", column = "Year",
-      label = "Year", min = 2021, max = 2025)
+    phs_filter_select("board",
+      column = "Board",
+      label = "NHS board"
+    ),
+    phs_filter_range("year",
+      column = "Year",
+      label = "Year", min = 2021, max = 2025
+    )
   ),
   phs_section("Data", phs_table(my_data))
 )
@@ -362,7 +367,8 @@ See `vignette("filters-and-interactivity")` for the complete filter system guide
 Children stack vertically with section heading and optional description:
 
 ```{r}
-phs_section("Analysis",
+phs_section(
+  "Analysis",
   phs_text("Introduction paragraph."),
   phs_chart(function() plot(1:10)),
   phs_text("Conclusion paragraph.")
@@ -386,7 +392,8 @@ phs_section("Analysis",
 Equal-width columns using `bslib::layout_columns()`:
 
 ```{r}
-phs_section("KPIs", layout = "columns", columns = 3,
+phs_section("KPIs",
+  layout = "columns", columns = 3,
   phs_kpi("A", 100),
   phs_kpi("B", 200),
   phs_kpi("C", 300)
@@ -409,7 +416,8 @@ phs_section("KPIs", layout = "columns", columns = 3,
 Responsive wrapping grid using `bslib::layout_column_wrap()`:
 
 ```{r}
-phs_section("Metrics", layout = "grid", columns = 2,
+phs_section("Metrics",
+  layout = "grid", columns = 2,
   phs_kpi("A", 100),
   phs_kpi("B", 200),
   phs_kpi("C", 300),
@@ -447,15 +455,19 @@ each section's `width` controlling how many columns it occupies.
 Sections without an explicit width default to full width (12 columns).
 
 ```{r}
-phs_dashboard("Overview", icon = "heart-pulse",
-  phs_section("Headline KPIs", layout = "columns", columns = 4,
+phs_dashboard("Overview",
+  icon = "heart-pulse",
+  phs_section("Headline KPIs",
+    layout = "columns", columns = 4,
     phs_kpi("A", 1234), phs_kpi("B", 5678),
     phs_kpi("C", 90.1), phs_kpi("D", "82%")
   ),
-  phs_section("Trend over time", width = "two-thirds",
+  phs_section("Trend over time",
+    width = "two-thirds",
     phs_chart(...)
   ),
-  phs_section("By age band", width = "third",
+  phs_section("By age band",
+    width = "third",
     phs_chart(...)
   )
 )
@@ -485,10 +497,11 @@ collapses into an ARIA disclosure pattern below the `lg` breakpoint
 (below 992px) so it doesn't crowd the main content.
 
 ```{r}
-phs_page("Annual analysis", toc = TRUE,
-  phs_section("Headline trends",   phs_text("...")),
-  phs_section("By health board",   phs_text("...")),
-  phs_section("By deprivation",    phs_text("...")),
+phs_page("Annual analysis",
+  toc = TRUE,
+  phs_section("Headline trends", phs_text("...")),
+  phs_section("By health board", phs_text("...")),
+  phs_section("By deprivation", phs_text("...")),
   phs_section("Methodology notes", phs_text("..."))
 )
 ```

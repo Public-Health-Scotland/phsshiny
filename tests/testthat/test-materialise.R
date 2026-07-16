@@ -45,12 +45,12 @@ test_that("detect_trend_direction detects neutral", {
 })
 
 test_that("detect_trend_direction is defensive against malformed input", {
-  # protection from character(0) crashing with `argument is of length zero` 
+  # protection from character(0) crashing with `argument is of length zero`
   # via the `if (!nzchar(x))` branch- should return "neutral" silently.
   expect_equal(detect_trend_direction(character(0)), "neutral")
   expect_equal(detect_trend_direction(NA_character_), "neutral")
   expect_equal(detect_trend_direction(c("+5", "-3")), "neutral")
-  expect_equal(detect_trend_direction(42L), "neutral")  # non-character
+  expect_equal(detect_trend_direction(42L), "neutral") # non-character
 })
 
 
@@ -68,7 +68,9 @@ test_that("compose_servers returns NULL for no servers", {
 
 test_that("compose_servers returns function for one server", {
   called <- FALSE
-  fn <- function(input, output, session) { called <<- TRUE }
+  fn <- function(input, output, session) {
+    called <<- TRUE
+  }
   results <- list(
     list(ui = "a", server = fn),
     list(ui = "b", server = NULL)
@@ -79,8 +81,12 @@ test_that("compose_servers returns function for one server", {
 
 test_that("compose_servers calls all server functions", {
   calls <- character(0)
-  fn1 <- function(input, output, session) { calls <<- c(calls, "fn1") }
-  fn2 <- function(input, output, session) { calls <<- c(calls, "fn2") }
+  fn1 <- function(input, output, session) {
+    calls <<- c(calls, "fn1")
+  }
+  fn2 <- function(input, output, session) {
+    calls <<- c(calls, "fn2")
+  }
   results <- list(
     list(ui = "a", server = fn1),
     list(ui = "b", server = fn2)
@@ -348,7 +354,9 @@ test_that("materialise.phs_custom passes through raw UI", {
 
 test_that("materialise.phs_custom passes through server", {
   called <- FALSE
-  fn <- function(input, output, session) { called <<- TRUE }
+  fn <- function(input, output, session) {
+    called <<- TRUE
+  }
   custom <- phs_custom(
     ui = htmltools::tags$div("Hi"),
     server = fn
@@ -383,7 +391,8 @@ test_that("materialise.phs_section renders heading", {
 })
 
 test_that("materialise.phs_section materialises children", {
-  section <- phs_section("KPIs",
+  section <- phs_section(
+    "KPIs",
     phs_kpi("A", 100),
     phs_kpi("B", 200)
   )
@@ -395,7 +404,8 @@ test_that("materialise.phs_section materialises children", {
 
 test_that("materialise.phs_section composes child servers", {
   calls <- character(0)
-  section <- phs_section("Data",
+  section <- phs_section(
+    "Data",
     phs_table(data.frame(x = 1)),
     phs_table(data.frame(y = 2))
   )
@@ -404,7 +414,8 @@ test_that("materialise.phs_section composes child servers", {
 })
 
 test_that("materialise.phs_section returns NULL server if no children need it", {
-  section <- phs_section("Text",
+  section <- phs_section(
+    "Text",
     phs_text("Hello"),
     phs_kpi("A", 1)
   )
@@ -431,7 +442,7 @@ test_that("materialise.phs_section has no description by default", {
 })
 
 test_that("materialise.phs_section omits the decorative separator", {
-  # The visual <hr class="phs-section-separator"> was removed - 
+  # The visual <hr class="phs-section-separator"> was removed -
   # section heading + spacing carry the visual separation.
   section <- phs_section("KPIs", phs_kpi("A", 1))
   result <- materialise(section)
@@ -451,7 +462,8 @@ test_that("materialise.phs_section wraps KPI-only sections in strip", {
 })
 
 test_that("materialise.phs_section does not wrap mixed content in strip", {
-  section <- phs_section("Mixed",
+  section <- phs_section(
+    "Mixed",
     phs_kpi("A", 100),
     phs_text("Some text")
   )
@@ -466,7 +478,8 @@ test_that("materialise.phs_section does not wrap mixed content in strip", {
 # ==============================================================================
 
 test_that("materialise.phs_topic returns ui, server, and page_id", {
-  topic <- phs_topic("Vaccines",
+  topic <- phs_topic(
+    "Vaccines",
     phs_page("MMR", phs_text("MMR info")),
     phs_page("Flu", phs_text("Flu info"))
   )
@@ -478,7 +491,8 @@ test_that("materialise.phs_topic returns ui, server, and page_id", {
 })
 
 test_that("materialise.phs_topic generates page_id from title", {
-  topic <- phs_topic("Vaccines",
+  topic <- phs_topic(
+    "Vaccines",
     phs_page("MMR", phs_text("MMR info"))
   )
   result <- materialise(topic, context = list(page_index = 1L))
@@ -495,8 +509,10 @@ test_that("materialise.phs_topic uses custom id", {
 })
 
 test_that("materialise.phs_topic returns child pages for individual module wrapping", {
-  topic <- phs_topic("Data",
-    phs_page("Tables",
+  topic <- phs_topic(
+    "Data",
+    phs_page(
+      "Tables",
       phs_section("T1", phs_table(data.frame(x = 1)))
     ),
     phs_page("Text Only", phs_text("Just text"))
@@ -513,7 +529,8 @@ test_that("materialise.phs_topic returns child pages for individual module wrapp
 })
 
 test_that("materialise.phs_topic returns child pages even when no servers needed", {
-  topic <- phs_topic("Info",
+  topic <- phs_topic(
+    "Info",
     phs_page("A", phs_text("Text A")),
     phs_page("B", phs_text("Text B"))
   )
@@ -544,8 +561,10 @@ test_that("materialise.phs_page includes page title", {
 })
 
 test_that("materialise.phs_page composes child servers", {
-  page <- phs_page("Data",
-    phs_section("Tables",
+  page <- phs_page(
+    "Data",
+    phs_section(
+      "Tables",
       phs_table(data.frame(x = 1))
     )
   )
@@ -554,7 +573,8 @@ test_that("materialise.phs_page composes child servers", {
 })
 
 test_that("materialise.phs_page returns NULL server when no children need it", {
-  page <- phs_page("Text Only",
+  page <- phs_page(
+    "Text Only",
     phs_section("Info", phs_text("Just text"))
   )
   result <- materialise(page)
@@ -567,12 +587,15 @@ test_that("materialise.phs_page returns NULL server when no children need it", {
 # ==============================================================================
 
 test_that("full page hierarchy materialises end to end", {
-  page <- phs_page("Summary",
-    phs_section("KPIs", layout = "columns",
+  page <- phs_page(
+    "Summary",
+    phs_section("KPIs",
+      layout = "columns",
       phs_kpi("A", 100, trend = "+5%"),
       phs_kpi("B", 200, trend = "-3%", theme = "danger")
     ),
-    phs_section("Content",
+    phs_section(
+      "Content",
       phs_text("Some analysis."),
       phs_table(data.frame(x = 1:3, y = 4:6), caption = "Test Data")
     )
@@ -626,7 +649,7 @@ test_that("materialise.phs_table server uses namespaced ID", {
   # Server now uses BARE ID "pg1-sec1-table1" (moduleServer will namespace it)
   # NOT the full namespaced ID "page1-pg1-sec1-table1"
   expect_true(exists("pg1-sec1-table1", envir = test_env$output) ||
-              any(grepl("pg1-sec1-table1", ls(test_env$output))))
+    any(grepl("pg1-sec1-table1", ls(test_env$output))))
 })
 
 test_that("materialise.phs_chart server uses namespaced ID", {
@@ -647,7 +670,7 @@ test_that("materialise.phs_chart server uses namespaced ID", {
   # Server now uses BARE ID "pg1-sec2-chart1" (moduleServer will namespace it)
   # NOT the full namespaced ID "home-pg1-sec2-chart1"
   expect_true(exists("pg1-sec2-chart1", envir = test_env$output) ||
-              any(grepl("pg1-sec2-chart1", ls(test_env$output))))
+    any(grepl("pg1-sec2-chart1", ls(test_env$output))))
 })
 
 test_that("materialise.phs_table UI and server IDs match", {
@@ -671,7 +694,7 @@ test_that("materialise.phs_table UI and server IDs match", {
 
   # Server writes to bare ID "pg1-sec1-table1"
   expect_true(exists("pg1-sec1-table1", envir = test_env$output) ||
-              any(grepl("pg1-sec1-table1", ls(test_env$output))))
+    any(grepl("pg1-sec1-table1", ls(test_env$output))))
 })
 
 test_that("materialise.phs_chart UI and server IDs match", {
@@ -695,5 +718,5 @@ test_that("materialise.phs_chart UI and server IDs match", {
 
   # Server writes to bare ID "pg1-sec1-chart1"
   expect_true(exists("pg1-sec1-chart1", envir = test_env$output) ||
-              any(grepl("pg1-sec1-chart1", ls(test_env$output))))
+    any(grepl("pg1-sec1-chart1", ls(test_env$output))))
 })

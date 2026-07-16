@@ -69,11 +69,13 @@ filter_batch_manager <- function(input, session, ns,
   for (f in page_filter_items) {
     local({
       filter <- f
-      fid    <- filter$id
-      fkey   <- paste0(filter_prefix, fid)
+      fid <- filter$id
+      fkey <- paste0(filter_prefix, fid)
       is_opt <- isTRUE(filter$optional)
       session$userData[[fkey]] <- shiny::reactive({
-        if (is_opt && !isTRUE(added_rv[[fid]])) return(NULL)
+        if (is_opt && !isTRUE(added_rv[[fid]])) {
+          return(NULL)
+        }
         staged_rv[[fid]]
       })
     })
@@ -84,52 +86,61 @@ filter_batch_manager <- function(input, session, ns,
   # replaces it for the duration of the panel module's lifetime.
   for (f in global_filter_items) {
     local({
-      fid  <- f$id
+      fid <- f$id
       fkey <- paste0("global_filter_", fid)
-      session$userData[[fkey]] <- shiny::reactive({ staged_rv[[fid]] })
+      session$userData[[fkey]] <- shiny::reactive({
+        staged_rv[[fid]]
+      })
     })
   }
 
   # Apply observer: commit current input values into staged_rv (and into
   # the cross-page global_filter_rv for global filters).
-  shiny::observeEvent(input[["apply_filters"]], {
-    for (f in page_filter_items) {
-      if (isTRUE(f$optional) && !isTRUE(added_rv[[f$id]])) next
-      val <- read_filter_input(input, f)
-      staged_rv[[f$id]]       <- build_filter_spec(f, val)
-      last_applied_rv[[f$id]] <- val
-    }
+  shiny::observeEvent(input[["apply_filters"]],
+    {
+      for (f in page_filter_items) {
+        if (isTRUE(f$optional) && !isTRUE(added_rv[[f$id]])) next
+        val <- read_filter_input(input, f)
+        staged_rv[[f$id]] <- build_filter_spec(f, val)
+        last_applied_rv[[f$id]] <- val
+      }
 
-    rv <- session$userData$global_filter_rv
-    for (f in global_filter_items) {
-      val  <- read_filter_input(input, f)
-      spec <- build_filter_spec(f, val)
-      staged_rv[[f$id]]       <- spec
-      last_applied_rv[[f$id]] <- val
-      if (!is.null(rv)) rv[[f$id]] <- spec
-    }
-  }, ignoreNULL = TRUE)
+      rv <- session$userData$global_filter_rv
+      for (f in global_filter_items) {
+        val <- read_filter_input(input, f)
+        spec <- build_filter_spec(f, val)
+        staged_rv[[f$id]] <- spec
+        last_applied_rv[[f$id]] <- val
+        if (!is.null(rv)) rv[[f$id]] <- spec
+      }
+    },
+    ignoreNULL = TRUE
+  )
 
   # Unsaved-indicator: every input change re-evaluates whether the current
   # value differs from the staged spec. Result is broadcast to the JS
   # handler so it can toggle Apply-button visibility.
   apply_btn_id <- ns("apply_filters")
-  page_ids     <- vapply(page_filter_items, `[[`, character(1), "id")
+  page_ids <- vapply(page_filter_items, `[[`, character(1), "id")
   shiny::observe({
     all_filter_items <- c(page_filter_items, global_filter_items)
     has_unsaved <- any(vapply(all_filter_items, function(f) {
       # Optional page filters that haven't been added contribute no
       # "unsaved-ness" - they're not part of the active set.
       if (isTRUE(f$optional) && f$id %in% page_ids &&
-          !isTRUE(added_rv[[f$id]])) return(FALSE)
+        !isTRUE(added_rv[[f$id]])) {
+        return(FALSE)
+      }
       current <- tryCatch(
         build_filter_spec(f, read_filter_input(input, f)),
         error = function(e) NULL
       )
       !identical(current, staged_rv[[f$id]])
     }, logical(1)))
-    session$sendCustomMessage("phs_filter_apply",
-                              list(btn_id = apply_btn_id, show = has_unsaved))
+    session$sendCustomMessage(
+      "phs_filter_apply",
+      list(btn_id = apply_btn_id, show = has_unsaved)
+    )
   })
 
   staged_rv

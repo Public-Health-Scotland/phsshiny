@@ -83,8 +83,10 @@ test_that("phs_theme() resolves base font from SCSS", {
 
 test_that("phs_theme() caching populates phs_theme_env", {
   # Clear cache
-  rm(list = ls(envir = phsshiny:::phs_theme_env),
-     envir = phsshiny:::phs_theme_env)
+  rm(
+    list = ls(envir = phsshiny:::phs_theme_env),
+    envir = phsshiny:::phs_theme_env
+  )
 
   # First call should populate cache
   theme <- phs_theme()
@@ -94,8 +96,10 @@ test_that("phs_theme() caching populates phs_theme_env", {
 test_that("phs_theme() second call reuses cached parse", {
   # Clear and call once to populate
 
-  rm(list = ls(envir = phsshiny:::phs_theme_env),
-     envir = phsshiny:::phs_theme_env)
+  rm(
+    list = ls(envir = phsshiny:::phs_theme_env),
+    envir = phsshiny:::phs_theme_env
+  )
   phs_theme()
 
   # Capture the cached object reference

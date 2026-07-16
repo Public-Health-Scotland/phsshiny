@@ -26,25 +26,25 @@ test_that("phs_theme_mode_selector creates nested submenu structure", {
   selector_html <- as.character(selector)
 
   # Toggle button attributes
-  expect_true(grepl("data-phs-theme-toggle",          selector_html, fixed = TRUE))
-  expect_true(grepl('aria-expanded="false"',          selector_html, fixed = TRUE))
-  expect_true(grepl("aria-controls",                  selector_html, fixed = TRUE))
-  expect_true(grepl("phs-theme-current-label",        selector_html, fixed = TRUE))
-  expect_true(grepl("Theme mode selection control",   selector_html, fixed = TRUE))
-  expect_true(grepl("aria-haspopup",                  selector_html, fixed = TRUE))
+  expect_true(grepl("data-phs-theme-toggle", selector_html, fixed = TRUE))
+  expect_true(grepl('aria-expanded="false"', selector_html, fixed = TRUE))
+  expect_true(grepl("aria-controls", selector_html, fixed = TRUE))
+  expect_true(grepl("phs-theme-current-label", selector_html, fixed = TRUE))
+  expect_true(grepl("Theme mode selection control", selector_html, fixed = TRUE))
+  expect_true(grepl("aria-haspopup", selector_html, fixed = TRUE))
 
   # Options panel hidden by default
   expect_true(grepl("phs-theme-options", selector_html, fixed = TRUE))
-  expect_true(grepl("d-none",            selector_html, fixed = TRUE))
+  expect_true(grepl("d-none", selector_html, fixed = TRUE))
 
   # Three options present via data-phs-theme-value attribute
   expect_true(grepl('data-phs-theme-value="light"', selector_html, fixed = TRUE))
-  expect_true(grepl('data-phs-theme-value="dark"',  selector_html, fixed = TRUE))
-  expect_true(grepl('data-phs-theme-value="auto"',  selector_html, fixed = TRUE))
+  expect_true(grepl('data-phs-theme-value="dark"', selector_html, fixed = TRUE))
+  expect_true(grepl('data-phs-theme-value="auto"', selector_html, fixed = TRUE))
 
   # Correct ARIA for option buttons
   expect_true(grepl("menuitemradio", selector_html, fixed = TRUE))
-  expect_true(grepl("aria-checked",  selector_html, fixed = TRUE))
+  expect_true(grepl("aria-checked", selector_html, fixed = TRUE))
 
   # Old radio/segmented-control structure must NOT be present
   expect_false(grepl("btn-check", selector_html, fixed = TRUE))
@@ -205,13 +205,13 @@ test_that("theme mode JS supports 3 modes", {
   expect_true(grepl("data-phs-resolved-theme", js_text))
 
   # Check for nested submenu JS functions and attributes
-  expect_true(grepl("syncThemeCurrentLabel",             js_text))
-  expect_true(grepl("setupThemeSelectors",               js_text))
-  expect_true(grepl("phs-theme-options",                 js_text))
-  expect_true(grepl("data-phs-theme-toggle",             js_text))
+  expect_true(grepl("syncThemeCurrentLabel", js_text))
+  expect_true(grepl("setupThemeSelectors", js_text))
+  expect_true(grepl("phs-theme-options", js_text))
+  expect_true(grepl("data-phs-theme-toggle", js_text))
   # aria-label is kept in sync by syncThemeCurrentLabel()
-  expect_true(grepl("Theme mode selection control",      js_text, fixed = TRUE))
-  expect_true(grepl("aria-label",                        js_text, fixed = TRUE))
+  expect_true(grepl("Theme mode selection control", js_text, fixed = TRUE))
+  expect_true(grepl("aria-label", js_text, fixed = TRUE))
 })
 
 test_that("theme mode JS defaults to light mode", {

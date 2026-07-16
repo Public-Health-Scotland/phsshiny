@@ -4,10 +4,10 @@
 # `.card-header` / `.card-body` / `.card-footer` children. PHS overrides
 # of those internals (overflow, padding, borders) would have to fight
 # bslib's defaults via `!important` because the selectors competed at the
-# same specificity level. However, `phs_card_internal()` appends a 
-# `phs-card` class to the bslib output so our SCSS can target 
-# `.phs-card .card-header` (specificity 0,2,0) and beat bslib's 
-# `.card .card-header` (specificity 0,2,0 too, but tie goes to the later 
+# same specificity level. However, `phs_card_internal()` appends a
+# `phs-card` class to the bslib output so our SCSS can target
+# `.phs-card .card-header` (specificity 0,2,0) and beat bslib's
+# `.card .card-header` (specificity 0,2,0 too, but tie goes to the later
 # author rule - and we ship after bslib in `phsshiny.scss`).
 # Variant classes (`phs-card--chart`, `phs-card--table`) let SCSS scope
 # rules to the right card type without re-introducing the `.phs-chart-*`

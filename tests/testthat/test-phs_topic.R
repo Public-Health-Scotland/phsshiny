@@ -72,7 +72,8 @@ test_that("phs_topic allows NULL id", {
 # ==============================================================================
 
 test_that("materialise.phs_topic returns ui, server, page_id", {
-  topic <- phs_topic("Vaccination",
+  topic <- phs_topic(
+    "Vaccination",
     phs_page("MMR", phs_text("Hello")),
     phs_page("Flu", phs_text("World"))
   )
@@ -83,7 +84,8 @@ test_that("materialise.phs_topic returns ui, server, page_id", {
 })
 
 test_that("materialise.phs_topic generates topic_id from title", {
-  topic <- phs_topic("Vaccination Uptake",
+  topic <- phs_topic(
+    "Vaccination Uptake",
     phs_page("MMR", phs_text("Hello"))
   )
   result <- materialise(topic, context = list(page_index = 1L))
@@ -100,7 +102,8 @@ test_that("materialise.phs_topic uses provided id", {
 })
 
 test_that("materialise.phs_topic creates hierarchical child IDs", {
-  topic <- phs_topic("Vaccination Uptake",
+  topic <- phs_topic(
+    "Vaccination Uptake",
     phs_page("Flu", phs_text("Hello"))
   )
   # Materialise the topic
@@ -125,7 +128,8 @@ test_that("phs_app accepts phs_topic in pages", {
     title = "Test",
     pages = list(
       phs_page("Summary", phs_text("Overview")),
-      phs_topic("Details",
+      phs_topic(
+        "Details",
         phs_page("Part A", phs_text("A")),
         phs_page("Part B", phs_text("B"))
       )
@@ -147,9 +151,12 @@ test_that("phs_app rejects non-page non-topic in pages", {
 
 test_that("extract_table_metadata traverses phs_topic children", {
   pages <- list(
-    phs_topic("Data",
-      phs_page("Table Page",
-        phs_section("Tables",
+    phs_topic(
+      "Data",
+      phs_page(
+        "Table Page",
+        phs_section(
+          "Tables",
           phs_table(
             data.frame(x = 1),
             caption = "Topic Table",

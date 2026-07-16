@@ -49,8 +49,10 @@ Key features:
 A minimal form with three fields and a submit handler:
 
 ```{r}
-phs_page("Feedback",
-  phs_section("Share Your Feedback",
+phs_page(
+  "Feedback",
+  phs_section(
+    "Share Your Feedback",
     phs_form(
       id = "feedback",
       phs_input_text("Your Name"),
@@ -237,8 +239,8 @@ phs_form(
   validation = list(
     function(all_values) {
       if (!is.null(all_values$start_date) &&
-          !is.null(all_values$end_date) &&
-          all_values$end_date < all_values$start_date) {
+        !is.null(all_values$end_date) &&
+        all_values$end_date < all_values$start_date) {
         list(end_date = "End date must be after start date")
       }
     }
@@ -259,7 +261,6 @@ phs_form(
   id = "register",
   title = "Register product",
   description = "Complete all steps to register.",
-
   phs_form_step(
     title = "Basic information",
     description = "Core details",
@@ -267,25 +268,21 @@ phs_form(
     phs_input_select("Type", choices = c("Group A", "Group B")),
     phs_input_textarea("Description", rules = list(max_length(500)))
   ),
-
   phs_form_step(
     title = "Contact details",
     phs_input_text("Contact name", rules = list(required())),
     phs_input_text("Email", rules = list(required(), email()))
   ),
-
   phs_form_step(
     title = "Options",
     phs_input_date("Date"),
     phs_input_checkbox("Confirm")
   ),
-
   phs_form_actions(
     submit = "Register",
     reset = TRUE,
     submit_icon = "send"
   ),
-
   on_submit = function(values, action) {
     phs_toast(
       paste("Product", values$product_title, "registered!"),
@@ -330,7 +327,7 @@ Field values can be functions that resolve at runtime — useful for pre-populat
 ```{r}
 phs_input_text("Username",
   value = function(session) {
-    session$user  # Posit Connect username
+    session$user # Posit Connect username
   }
 )
 ```
@@ -383,7 +380,7 @@ The `on_submit` callback receives two arguments:
 - `action`: The action descriptor (from `phs_form_actions`)
 
 ```{r}
-on_submit = function(values, action) {
+on_submit <- function(values, action) {
   # Access individual fields
   title <- values$product_title
   desc <- values$description

@@ -20,7 +20,7 @@ capture_publication_call <- function(thunk) {
       captured$metadata <- args$metadata
       captured$banner <- args$banner
       captured$title <- args$title
-      "ok"  # sentinel; real return value irrelevant
+      "ok" # sentinel; real return value irrelevant
     },
     .package = "phsshiny"
   )

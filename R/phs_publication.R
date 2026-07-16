@@ -27,7 +27,7 @@
 #'
 #' @param title Character. Application title.
 #' @param subtitle Character or \code{NULL}. App-level subtitle, shown on the
-#'   home page header. Also used as the default for \code{metadata$description} 
+#'   home page header. Also used as the default for \code{metadata$description}
 #'   if not otherwise supplied.
 #' @param home_page A \code{\link{phs_home_page}()} descriptor. Required.
 #' @param pages List of \code{\link{phs_page}()} or \code{\link{phs_topic}()}
@@ -97,7 +97,7 @@ phs_publication_subtype_app <- function(subtype, label,
 
 #' Accredited official statistics application
 #'
-#' Build an accredited official statistics publication. The OSR mark is 
+#' Build an accredited official statistics publication. The OSR mark is
 #' rendered right-aligned in the home-page header.
 #'
 #' @inheritParams phs_publication_subtypes
@@ -135,7 +135,7 @@ phs_accredited_official_stats <- function(title, subtitle = NULL,
 
 #' Official statistics application
 #'
-#' Build an official statistics publication. Renders a standardised purple 
+#' Build an official statistics publication. Renders a standardised purple
 #' pill in the home-page header.
 #'
 #' @inheritParams phs_publication_subtypes

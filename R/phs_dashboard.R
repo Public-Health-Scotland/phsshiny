@@ -12,7 +12,7 @@
 #' Dashboards may also be used inside a \code{\link{phs_publication}()}
 #' (e.g. an interactive companion to a release), while pages may also appear
 #' inside a \code{phs_data_explorer} (e.g. a long-form methodology page).
-#' The package does not enforce strict mode separation. However, more 
+#' The package does not enforce strict mode separation. However, more
 #' specific layouts/subtypes may be developed over time to meet specific needs.
 #'
 #' @param title Character. Page title shown in the navbar tab and used as
@@ -50,15 +50,16 @@
 #'   subtitle = "Q4 2025, provisional",
 #'   icon = "heart-pulse",
 #'   # Headerless KPI strip across the full row.
-#'   phs_section(layout = "columns", columns = 4,
-#'     phs_kpi("Admissions",      value = 12402),
+#'   phs_section(
+#'     layout = "columns", columns = 4,
+#'     phs_kpi("Admissions", value = 12402),
 #'     phs_kpi("Mortality / 100k", value = 146),
-#'     phs_kpi("Bed days",        value = 87211),
+#'     phs_kpi("Bed days", value = 87211),
 #'     phs_kpi("Average stay (days)", value = 7.0)
 #'   ),
 #'   # 8/4 split: trend chart + companion donut.
-#'   phs_section("Trend",         width = "two-thirds", phs_chart(...)),
-#'   phs_section("By health board", width = "third",     phs_chart(...))
+#'   phs_section("Trend", width = "two-thirds", phs_chart(...)),
+#'   phs_section("By health board", width = "third", phs_chart(...))
 #' )
 #' }
 #'
@@ -81,7 +82,7 @@ phs_dashboard <- function(title, ..., id = NULL, icon = NULL,
   # Same controls semantics as phs_page() - share the validation branch so
   # the two descriptors stay interchangeable from the user's perspective.
   if (!is.null(controls) && !isFALSE(controls) &&
-      !inherits(controls, "phs_control_panel")) {
+    !inherits(controls, "phs_control_panel")) {
     assert_that(
       FALSE,
       sprintf(

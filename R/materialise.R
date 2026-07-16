@@ -64,5 +64,3 @@ materialise.phs_custom <- function(x, ns = shiny::NS(NULL),
 
   list(ui = ui, server = x$server)
 }
-
-

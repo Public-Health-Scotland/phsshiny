@@ -66,7 +66,7 @@ test_that("apply_single_filter works with %in% operator", {
 
   result <- apply_single_filter(test_data, filter_spec)
 
-  expect_equal(nrow(result), 4)  # Only A and B rows
+  expect_equal(nrow(result), 4) # Only A and B rows
   expect_true(all(result$Category %in% c("A", "B")))
 })
 
@@ -121,7 +121,7 @@ test_that("filter opt-out works correctly", {
     data = test_data,
     column = "Value",
     agg = "sum",
-    filters = NULL  # Explicitly opt out
+    filters = NULL # Explicitly opt out
   )
 
   # Verify the descriptor has filters = NULL
@@ -207,7 +207,7 @@ test_that("phs_app rejects global_controls with non-filter items", {
       home_page = phs_home_page(),
       global_controls = list(
         phs_filter_select("f1", "Col", "Label", c("A", "B")),
-        "not a filter"  # Should trigger error
+        "not a filter" # Should trigger error
       )
     ),
     "filter or switch descriptor"
@@ -245,7 +245,7 @@ test_that("multiple select filter handles multiple values without coercion warni
     column = "Category",
     label = "Category",
     choices = c("A", "B", "C"),
-    selected = c("A", "B"),  # Multiple values selected
+    selected = c("A", "B"), # Multiple values selected
     multiple = TRUE,
     all_option = "All"
   )

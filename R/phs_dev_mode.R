@@ -32,7 +32,9 @@
 #' @keywords internal
 phs_dev_mode <- function() {
   opt <- getOption("phsshiny.dev_mode", NULL)
-  if (!is.null(opt)) return(isTRUE(opt))
+  if (!is.null(opt)) {
+    return(isTRUE(opt))
+  }
 
   env <- Sys.getenv("PHSSHINY_DEV_MODE", unset = "")
   if (nzchar(env)) {
@@ -80,6 +82,8 @@ phs_dev_mode_set <- function(enabled) {
 #'   reactive contexts).
 #' @keywords internal
 phs_dev_inform <- function(..., .frequency = "regularly") {
-  if (!phs_dev_mode()) return(invisible())
+  if (!phs_dev_mode()) {
+    return(invisible())
+  }
   cli::cli_inform(..., .frequency = .frequency, .frequency_id = "phs_dev")
 }

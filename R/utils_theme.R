@@ -187,8 +187,8 @@ parse_scss_variables <- function(scss_content) {
   scss_content_original <- scss_content
 
   # Remove comments and empty lines for variable parsing
-  scss_content <- gsub("//.*$", "", scss_content)  # single-line comments
-  scss_content <- scss_content[!grepl("^\\s*$", scss_content)]  # empty lines
+  scss_content <- gsub("//.*$", "", scss_content) # single-line comments
+  scss_content <- scss_content[!grepl("^\\s*$", scss_content)] # empty lines
 
   # Storage for variables
   variables <- list()
@@ -280,7 +280,7 @@ parse_spacing_scale <- function(scss_content) {
   # Find spacing scale map
   scale_start <- grep("\\$phs-spacing-scale\\s*\\(", scss_content)
   if (length(scale_start) == 0) {
-    return(c(4, 8, 12, 16, 24, 32, 48, 64))  # Default
+    return(c(4, 8, 12, 16, 24, 32, 48, 64)) # Default
   }
 
   # Extract map content
@@ -386,12 +386,13 @@ resolve_color_references <- function(semantic_colors, variables) {
 #'
 #' @keywords internal
 resolve_color_to_hex <- function(color_ref, variables, max_depth = 10,
-                                  .seen = character(0)) {
+                                 .seen = character(0)) {
   # Recursion depth guard
   if (length(.seen) >= max_depth) {
     warning(
       "Maximum colour resolution depth (", max_depth, ") reached for: ",
-      color_ref, call. = FALSE
+      color_ref,
+      call. = FALSE
     )
     return(color_ref)
   }
@@ -403,7 +404,8 @@ resolve_color_to_hex <- function(color_ref, variables, max_depth = 10,
   if (var_name %in% .seen) {
     warning(
       "Circular colour reference detected: ",
-      paste(.seen, collapse = " -> "), " -> ", var_name, call. = FALSE
+      paste(.seen, collapse = " -> "), " -> ", var_name,
+      call. = FALSE
     )
     return(color_ref)
   }
@@ -421,7 +423,8 @@ resolve_color_to_hex <- function(color_ref, variables, max_depth = 10,
     # Recursively resolve if it's another reference
     if (grepl("^\\$", value)) {
       return(resolve_color_to_hex(value, variables,
-                                  max_depth = max_depth, .seen = seen_next))
+        max_depth = max_depth, .seen = seen_next
+      ))
     }
     # If it's a hex value, return it
     if (grepl("^#[0-9a-fA-F]{3,6}$", value)) {
@@ -429,7 +432,8 @@ resolve_color_to_hex <- function(color_ref, variables, max_depth = 10,
     }
     # Otherwise, try to resolve as another variable name
     return(resolve_color_to_hex(value, variables,
-                                max_depth = max_depth, .seen = seen_next))
+      max_depth = max_depth, .seen = seen_next
+    ))
   }
 
   # If we can't resolve it, return the original
@@ -507,7 +511,7 @@ build_yaml_structure <- function(parsed, meta = NULL) {
   for (name in names(parsed$color_palette)) {
     if (grepl("^phs-", name)) {
       short_name <- gsub("^phs-", "", name)
-      if (!short_name %in% c("dark-grey", "liberty")) {  # Skip some mappings
+      if (!short_name %in% c("dark-grey", "liberty")) { # Skip some mappings
         semantic_name_mappings[[short_name]] <- name
       }
     }
@@ -802,7 +806,7 @@ collect_scss_file_paths <- function() {
   # phs-theme-modes.scss uses $card-radius defined in phs-base.scss
   scss_names <- c(
     "phs-brand.scss",
-    "phs-base.scss",        # Bootstrap overrides + $card-radius
+    "phs-base.scss", # Bootstrap overrides + $card-radius
     "phs-theme-modes.scss", # CSS custom properties (uses $card-radius)
     "phs-components.scss"
   )
@@ -893,7 +897,9 @@ expand_scss_imports <- function(file_path) {
 #'
 #' @keywords internal
 resolve_bg_fg_color <- function(value, all_vars) {
-  if (is.null(value)) return("#FFFFFF")
+  if (is.null(value)) {
+    return("#FFFFFF")
+  }
   if (grepl("^#[0-9a-fA-F]{3,6}$", value)) {
     return(toupper(value))
   }
@@ -931,15 +937,15 @@ extract_theme_tokens <- function(parsed) {
   heading_font <- parsed$typography$headings$family %||% base_font
 
   list(
-    bg              = resolve_bg_fg_color(bg_value, all_vars),
-    fg              = resolve_bg_fg_color(fg_value, all_vars),
-    primary         = resolve_semantic("primary", "phs-purple"),
-    secondary       = resolve_semantic("secondary", "phs-magenta"),
-    success         = resolve_semantic("success", "phs-green"),
-    warning         = resolve_semantic("warning", "phs-magenta"),
-    danger          = resolve_semantic("danger", "phs-rust"),
-    info            = resolve_semantic("info", "phs-teal"),
-    base_font_name  = extract_first_font_name(base_font),
+    bg = resolve_bg_fg_color(bg_value, all_vars),
+    fg = resolve_bg_fg_color(fg_value, all_vars),
+    primary = resolve_semantic("primary", "phs-purple"),
+    secondary = resolve_semantic("secondary", "phs-magenta"),
+    success = resolve_semantic("success", "phs-green"),
+    warning = resolve_semantic("warning", "phs-magenta"),
+    danger = resolve_semantic("danger", "phs-rust"),
+    info = resolve_semantic("info", "phs-teal"),
+    base_font_name = extract_first_font_name(base_font),
     heading_font_name = extract_first_font_name(heading_font)
   )
 }
@@ -960,7 +966,9 @@ extract_theme_tokens_from_yaml <- function(brand_tokens) {
 
   # Resolve a colour name to its palette hex value
   resolve_yaml <- function(ref) {
-    if (is.null(ref)) return(NULL)
+    if (is.null(ref)) {
+      return(NULL)
+    }
     val <- colors[[ref]]
     if (is.null(val)) ref else toupper(val)
   }
@@ -973,15 +981,15 @@ extract_theme_tokens_from_yaml <- function(brand_tokens) {
     base_font
 
   list(
-    bg              = resolve_yaml(brand_tokens$color$bg %||% "background") %||% "#FFFFFF",
-    fg              = resolve_yaml(brand_tokens$color$fg %||% "foreground") %||% "#333333",
-    primary         = resolve_yaml(brand_tokens$color$primary %||% "phs-purple"),
-    secondary       = resolve_yaml(brand_tokens$color$secondary %||% "phs-magenta"),
-    success         = resolve_yaml(brand_tokens$color$success %||% "phs-green"),
-    warning         = resolve_yaml(brand_tokens$color$warning %||% "phs-magenta"),
-    danger          = resolve_yaml(brand_tokens$color$danger %||% "phs-rust"),
-    info            = resolve_yaml(brand_tokens$color$info %||% "phs-teal"),
-    base_font_name  = extract_first_font_name(base_font),
+    bg = resolve_yaml(brand_tokens$color$bg %||% "background") %||% "#FFFFFF",
+    fg = resolve_yaml(brand_tokens$color$fg %||% "foreground") %||% "#333333",
+    primary = resolve_yaml(brand_tokens$color$primary %||% "phs-purple"),
+    secondary = resolve_yaml(brand_tokens$color$secondary %||% "phs-magenta"),
+    success = resolve_yaml(brand_tokens$color$success %||% "phs-green"),
+    warning = resolve_yaml(brand_tokens$color$warning %||% "phs-magenta"),
+    danger = resolve_yaml(brand_tokens$color$danger %||% "phs-rust"),
+    info = resolve_yaml(brand_tokens$color$info %||% "phs-teal"),
+    base_font_name = extract_first_font_name(base_font),
     heading_font_name = extract_first_font_name(heading_font)
   )
 }
@@ -1020,16 +1028,16 @@ build_phs_theme <- function(tokens, preset = "phs", ...) {
   # Flat design Bootstrap SASS overrides
   theme <- bslib::bs_add_variables(
     theme,
-    "card-border-radius"  = "2px",
-    "card-box-shadow"     = "none",
-    "card-border-color"   = tokens$border %||% "#cccccc",
-    "card-cap-bg"         = "transparent",
-    "border-radius"       = "2px",
-    "border-radius-sm"    = "2px",
-    "border-radius-lg"    = "4px",
-    "table-striped-bg"    = "transparent",
-    "table-hover-bg"      = "transparent",
-    "table-border-color"  = tokens$border %||% "#cccccc",
+    "card-border-radius" = "2px",
+    "card-box-shadow" = "none",
+    "card-border-color" = tokens$border %||% "#cccccc",
+    "card-cap-bg" = "transparent",
+    "border-radius" = "2px",
+    "border-radius-sm" = "2px",
+    "border-radius-lg" = "4px",
+    "table-striped-bg" = "transparent",
+    "table-hover-bg" = "transparent",
+    "table-border-color" = tokens$border %||% "#cccccc",
     .where = "defaults"
   )
 

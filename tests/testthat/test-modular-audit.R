@@ -8,19 +8,22 @@
 # overrides), bump the threshold here and document the reason in NEWS.
 
 scss_dir <- system.file("sass", package = "phsshiny")
-js_dir   <- system.file("www", "js", package = "phsshiny")
-r_dir    <- system.file("R", package = "phsshiny")
+js_dir <- system.file("www", "js", package = "phsshiny")
+r_dir <- system.file("R", package = "phsshiny")
 # When running from `devtools::test()` system.file() resolves to the
 # source tree. Fall back to the repository copy when the package is not
 # yet installed.
 if (!nzchar(scss_dir)) scss_dir <- "../../inst/sass"
-if (!nzchar(js_dir))   js_dir   <- "../../inst/www/js"
+if (!nzchar(js_dir)) js_dir <- "../../inst/www/js"
 
 read_scss_files <- function() {
   files <- list.files(file.path(scss_dir, "components"),
-                      pattern = "\\.scss$", full.names = TRUE)
-  c(files,
-    list.files(scss_dir, pattern = "^phs-.*\\.scss$", full.names = TRUE))
+    pattern = "\\.scss$", full.names = TRUE
+  )
+  c(
+    files,
+    list.files(scss_dir, pattern = "^phs-.*\\.scss$", full.names = TRUE)
+  )
 }
 
 # --- !important budget ------------------------------------------------------
@@ -36,12 +39,13 @@ test_that("!important usage stays within budget", {
   # runtime-injected inline styles. Any reduction below this budget
   # should be deliberate (e.g. wider use of .phs-card scoping).
   budget <- 100
-  files  <- read_scss_files()
-  total  <- sum(vapply(files, function(f) {
+  files <- read_scss_files()
+  total <- sum(vapply(files, function(f) {
     sum(grepl("!important", readLines(f, warn = FALSE), fixed = TRUE))
   }, integer(1)))
   expect_lte(total, budget,
-             label = "!important total across inst/sass/")
+    label = "!important total across inst/sass/"
+  )
 })
 
 # --- JS module isolation ----------------------------------------------------
@@ -50,7 +54,8 @@ test_that("every phs-*.js module has a top-level try/catch safety net", {
   for (f in files) {
     src <- paste(readLines(f, warn = FALSE), collapse = "\n")
     expect_match(
-      src, "\\[phsshiny:", info = paste("Missing safety net in", basename(f))
+      src, "\\[phsshiny:",
+      info = paste("Missing safety net in", basename(f))
     )
   }
 })
@@ -96,7 +101,8 @@ test_that("phs_table wraps DTOutput in .phs-table-body", {
   # match because htmltools may reorder attributes; the class token
   # itself is the invariant.
   expect_match(html, 'class="[^"]*\\bphs-table-body\\b[^"]*"',
-               label = "phs_table output wraps DTOutput in .phs-table-body")
+    label = "phs_table output wraps DTOutput in .phs-table-body"
+  )
 })
 
 test_that("phs_chart data tab wraps DTOutput in .phs-table-body", {
@@ -108,7 +114,8 @@ test_that("phs_chart data tab wraps DTOutput in .phs-table-body", {
   )
   html <- htmltools::renderTags(materialise(chart)$ui)$html
   expect_match(html, 'class="[^"]*\\bphs-table-body\\b[^"]*"',
-               label = "phs_chart data tab wraps DTOutput in .phs-table-body")
+    label = "phs_chart data tab wraps DTOutput in .phs-table-body"
+  )
   # The wrapper must live inside the data tab-pane so the scroll
   # boundary is per-tab rather than wrapping the whole card body.
   # Walk the DOM rather than relying on text-order which htmltools is
@@ -123,7 +130,8 @@ test_that("phs_chart data tab wraps DTOutput in .phs-table-body", {
     length(xml2::xml_find_all(node, ".//*[contains(@class, 'phs-table-body')]")) > 0L
   }, logical(1))
   expect_true(any(hits),
-              label = ".phs-table-body sits inside the data tab-pane")
+    label = ".phs-table-body sits inside the data tab-pane"
+  )
 })
 
 # --- tree-select rendering parity ------------------------------------------
@@ -137,13 +145,14 @@ test_that("filter select and input select emit the same tree-select shell", {
     multiple = TRUE
   )
   inp <- phs_input_select(
-    "x", id = "x",
+    "x",
+    id = "x",
     choices = c("a", "b", "c", "d", "e", "f"),
     multiple = TRUE
   )
 
   filt_html <- htmltools::renderTags(materialise(filt)$ui)$html
-  inp_html  <- htmltools::renderTags(materialise(inp)$ui)$html
+  inp_html <- htmltools::renderTags(materialise(inp)$ui)$html
 
   # The shared shell tokens — same trigger button class, same panel class,
   # same search input class (when applicable). The IDs and label markup
@@ -155,9 +164,11 @@ test_that("filter select and input select emit the same tree-select shell", {
   )
   for (tok in shared) {
     expect_match(filt_html, tok,
-                 info = paste0("missing on filter:  ", tok))
-    expect_match(inp_html,  tok,
-                 info = paste0("missing on input:   ", tok))
+      info = paste0("missing on filter:  ", tok)
+    )
+    expect_match(inp_html, tok,
+      info = paste0("missing on input:   ", tok)
+    )
   }
 })
 
@@ -174,18 +185,22 @@ test_that("tree / search variants emit the same tree-select shell", {
   variants <- list(
     list(
       filt = phs_filter_select_tree(
-        "x", "x", "x", choices = tree_choices, multiple = TRUE
+        "x", "x", "x",
+        choices = tree_choices, multiple = TRUE
       ),
-      inp  = phs_input_select_tree(
-        "x", id = "x", choices = tree_choices, multiple = TRUE
+      inp = phs_input_select_tree(
+        "x",
+        id = "x", choices = tree_choices, multiple = TRUE
       )
     ),
     list(
       filt = phs_filter_select_search(
-        "x", "x", "x", choices = flat_choices, multiple = TRUE
+        "x", "x", "x",
+        choices = flat_choices, multiple = TRUE
       ),
-      inp  = phs_input_select_search(
-        "x", id = "x", choices = flat_choices, multiple = TRUE
+      inp = phs_input_select_search(
+        "x",
+        id = "x", choices = flat_choices, multiple = TRUE
       )
     )
   )
@@ -196,12 +211,14 @@ test_that("tree / search variants emit the same tree-select shell", {
   )
   for (pair in variants) {
     filt_html <- htmltools::renderTags(materialise(pair$filt)$ui)$html
-    inp_html  <- htmltools::renderTags(materialise(pair$inp)$ui)$html
+    inp_html <- htmltools::renderTags(materialise(pair$inp)$ui)$html
     for (tok in shared) {
       expect_match(filt_html, tok,
-                   info = paste0("missing on filter variant: ", tok))
+        info = paste0("missing on filter variant: ", tok)
+      )
       expect_match(inp_html, tok,
-                   info = paste0("missing on input variant: ", tok))
+        info = paste0("missing on input variant: ", tok)
+      )
     }
   }
 })
@@ -209,7 +226,8 @@ test_that("tree / search variants emit the same tree-select shell", {
 # --- bare hex colours -------------------------------------------------------
 test_that("component SCSS uses tokens not bare hex colours", {
   files <- list.files(file.path(scss_dir, "components"),
-                      pattern = "\\.scss$", full.names = TRUE)
+    pattern = "\\.scss$", full.names = TRUE
+  )
   for (f in files) {
     lines <- readLines(f, warn = FALSE)
     # Bare hex on color / background-color, excluding fallback hex

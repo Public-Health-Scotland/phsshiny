@@ -304,7 +304,7 @@ about_data_page <- function(pages = list(), metadata = list(),
   # Need at least some data info OR a non-empty data-release history to
   # justify rendering the page. The about-data page would otherwise be
   # an empty container.
-  if (is.null(data_sources) && is.null(data_updated) && 
+  if (is.null(data_sources) && is.null(data_updated) &&
     is.null(update_frequency) && length(table_metas) == 0 &&
     !has_history) {
     return(NULL)

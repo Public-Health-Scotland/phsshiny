@@ -104,9 +104,9 @@ new_state_schema <- function(name,
                              entry_key,
                              required_fields,
                              optional_fields = character(),
-                             order_by        = NULL,
-                             order_dir       = c("desc", "asc"),
-                             schema_version  = 1L) {
+                             order_by = NULL,
+                             order_dir = c("desc", "asc"),
+                             schema_version = 1L) {
   order_dir <- match.arg(order_dir)
   required <- unique(c(entry_key, required_fields))
 
@@ -249,7 +249,9 @@ find_state_file <- function(schema, path = NULL) {
 #' @param text Character (potentially multi-line) YAML body.
 #' @keywords internal
 parse_state_yaml <- function(text) {
-  if (is.null(text) || !nzchar(paste(text, collapse = ""))) return(NULL)
+  if (is.null(text) || !nzchar(paste(text, collapse = ""))) {
+    return(NULL)
+  }
   yaml::yaml.load(paste(text, collapse = "\n"))
 }
 
@@ -274,12 +276,16 @@ parse_state_yaml <- function(text) {
 #' @return List of entry lists.
 #' @keywords internal
 validate_state_collection <- function(schema, parsed) {
-  if (is.null(parsed)) return(list())
+  if (is.null(parsed)) {
+    return(list())
+  }
 
   if (!is.list(parsed)) {
     stop(
-      sprintf("State file for schema '%s' must be a YAML mapping",
-              schema$name),
+      sprintf(
+        "State file for schema '%s' must be a YAML mapping",
+        schema$name
+      ),
       call. = FALSE
     )
   }
@@ -307,7 +313,9 @@ validate_state_collection <- function(schema, parsed) {
   }
 
   entries <- parsed[[schema$collection_key]]
-  if (is.null(entries)) return(list())
+  if (is.null(entries)) {
+    return(list())
+  }
 
   if (!is.list(entries) || (length(entries) > 0L && !is.list(entries[[1L]]))) {
     stop(
@@ -344,15 +352,21 @@ validate_state_collection <- function(schema, parsed) {
 #' @return Re-ordered list.
 #' @keywords internal
 sort_state_collection <- function(schema, entries) {
-  if (length(entries) <= 1L) return(entries)
+  if (length(entries) <= 1L) {
+    return(entries)
+  }
 
   order_field <- schema$order_by
   keys <- vapply(entries, function(e) {
     val <- e[[order_field]]
     # Coerce dates to character so a mixed list (Date + character) sorts
     # consistently. ISO-8601 strings sort identically to Date objects.
-    if (inherits(val, "Date")) return(format(val))
-    if (is.null(val)) return(NA_character_)
+    if (inherits(val, "Date")) {
+      return(format(val))
+    }
+    if (is.null(val)) {
+      return(NA_character_)
+    }
     as.character(val)
   }, character(1))
 
@@ -379,9 +393,11 @@ sort_state_collection <- function(schema, entries) {
 #' @keywords internal
 read_state_file <- function(schema, path = NULL) {
   resolved <- find_state_file(schema, path = path)
-  if (is.null(resolved)) return(list())
+  if (is.null(resolved)) {
+    return(list())
+  }
 
-  text   <- readLines(resolved, warn = FALSE)
+  text <- readLines(resolved, warn = FALSE)
   parsed <- parse_state_yaml(text)
   entries <- validate_state_collection(schema, parsed)
   sort_state_collection(schema, entries)
@@ -447,8 +463,10 @@ write_state_entry <- function(schema, entry, path = NULL) {
   # shipped in this PR) - silently overwriting from a `create_*` would
   # surprise users and lose data.
   new_key <- as.character(entry[[schema$entry_key]])
-  existing_keys <- vapply(existing, function(e) as.character(e[[schema$entry_key]]),
-                          character(1))
+  existing_keys <- vapply(
+    existing, function(e) as.character(e[[schema$entry_key]]),
+    character(1)
+  )
   if (new_key %in% existing_keys) {
     stop(
       sprintf(
@@ -478,7 +496,7 @@ write_state_entry <- function(schema, entry, path = NULL) {
       call. = FALSE
     )
   }
-  on.exit(NULL)  # rename succeeded; nothing to clean up.
+  on.exit(NULL) # rename succeeded; nothing to clean up.
 
   invisible(sort_state_collection(schema, combined))
 }
@@ -487,8 +505,8 @@ write_state_entry <- function(schema, entry, path = NULL) {
 # =============================================================================
 # Schema registrations (built-ins)
 # =============================================================================
-# Called from .onLoad. Public-API CRUD wrappers below look the schema up by 
-# name, never construct one inline, so future contributors adding a new file 
+# Called from .onLoad. Public-API CRUD wrappers below look the schema up by
+# name, never construct one inline, so future contributors adding a new file
 # type only need to register a schema and write a thin CRUD wrapper.
 
 register_builtin_state_schemas <- function() {
@@ -563,7 +581,7 @@ register_builtin_state_schemas <- function() {
 #' @family state
 #' @keywords internal
 phs_create_app_release <- function(version, date = Sys.Date(),
-                                    notes = NULL, path = NULL) {
+                                   notes = NULL, path = NULL) {
   validate_string(version, "version")
   date <- tryCatch(as.Date(date), error = function(e) as.Date(NA))
   if (is.na(date)) stop("`date` could not be coerced to Date", call. = FALSE)
@@ -651,11 +669,11 @@ phs_read_app_release <- function(version, path = NULL) {
 #' @family state
 #' @keywords internal
 phs_create_data_release <- function(date = Sys.Date(),
-                                     period_covered = NULL,
-                                     next_update    = NULL,
-                                     sources        = NULL,
-                                     notes          = NULL,
-                                     path           = NULL) {
+                                    period_covered = NULL,
+                                    next_update = NULL,
+                                    sources = NULL,
+                                    notes = NULL,
+                                    path = NULL) {
   date <- tryCatch(as.Date(date), error = function(e) as.Date(NA))
   if (is.na(date)) stop("`date` could not be coerced to Date", call. = FALSE)
   if (!is.null(period_covered)) validate_string(period_covered, "period_covered")
@@ -672,9 +690,9 @@ phs_create_data_release <- function(date = Sys.Date(),
 
   entry <- list(date = format(date))
   if (!is.null(period_covered)) entry$period_covered <- period_covered
-  if (!is.null(next_update))    entry$next_update    <- format(next_update)
-  if (!is.null(sources))        entry$sources        <- as.list(sources)
-  if (!is.null(notes))          entry$notes          <- notes
+  if (!is.null(next_update)) entry$next_update <- format(next_update)
+  if (!is.null(sources)) entry$sources <- as.list(sources)
+  if (!is.null(notes)) entry$notes <- notes
 
   write_state_entry(get_state_schema("data_history"), entry, path = path)
 }
@@ -727,7 +745,9 @@ phs_read_data_release <- function(date, path = NULL) {
 #'   on-or-before \code{today}.
 #' @keywords internal
 resolve_current_data_release <- function(history, today = Sys.Date()) {
-  if (length(history) == 0L) return(NULL)
+  if (length(history) == 0L) {
+    return(NULL)
+  }
   today <- as.Date(today)
 
   past <- Filter(function(e) {
@@ -735,7 +755,9 @@ resolve_current_data_release <- function(history, today = Sys.Date()) {
     !is.na(d) && d <= today
   }, history)
 
-  if (length(past) == 0L) return(NULL)
+  if (length(past) == 0L) {
+    return(NULL)
+  }
 
   # The history is already ordered newest-first; the first past-or-
   # present entry is the current one.

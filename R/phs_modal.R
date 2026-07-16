@@ -52,7 +52,8 @@ phs_modal <- function(title,
   validate_string(title, "title")
   if (is.null(session)) {
     stop("phs_modal() must be called from within a Shiny server function",
-         call. = FALSE)
+      call. = FALSE
+    )
   }
 
   # Convert character body to paragraph tag
@@ -151,7 +152,8 @@ phs_confirm <- function(title,
   validate_string(id, "id")
   if (is.null(session)) {
     stop("phs_confirm() must be called from within a Shiny server function",
-         call. = FALSE)
+      call. = FALSE
+    )
   }
 
   ns <- session$ns

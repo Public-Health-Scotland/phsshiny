@@ -134,7 +134,7 @@ build_header_meta_strip <- phsshiny:::build_header_meta_strip
 
 test_that("build_header_meta_strip uses current_data_release when present", {
   meta <- list(
-    publication_date = "2020-01-01",   # should be ignored
+    publication_date = "2020-01-01", # should be ignored
     period_covered   = "Old period",
     next_update      = "2020-06-01"
   )
@@ -162,7 +162,7 @@ test_that("build_header_meta_strip falls back to metadata when state field is mi
   )
   html <- as.character(build_header_meta_strip(meta, NULL))
   expect_match(html, "15 June 2024", fixed = TRUE)
-  expect_match(html, "Annual 2024",  fixed = TRUE)
+  expect_match(html, "Annual 2024", fixed = TRUE)
   expect_match(html, "15 June 2025", fixed = TRUE)
 })
 
@@ -197,7 +197,7 @@ test_that("phs_home_header_internal threads context$current_data_release", {
   # Integration test: the context plumbing reaches build_header_meta_strip.
   ctx <- list(
     app_title = "Test",
-    app_meta  = list(publication_date = "2020-01-01"),  # ignored
+    app_meta = list(publication_date = "2020-01-01"), # ignored
     current_data_release = list(
       date           = "2026-05-10",
       period_covered = "Q1 2026"
@@ -251,9 +251,11 @@ test_that("phs_dashboard_header_internal reuses the page-header chrome", {
   # Dashboards use the same header anatomy as content pages so navigating
   # between page-mode and dashboard-mode tabs does not visually shift the
   # header content.
-  page <- list(title = "Surveillance", id = "surveillance",
-               subtitle = "Q4 2025")
-  ctx  <- list(app_title = "Hospital Activity Explorer")
+  page <- list(
+    title = "Surveillance", id = "surveillance",
+    subtitle = "Q4 2025"
+  )
+  ctx <- list(app_title = "Hospital Activity Explorer")
   header <- phs_dashboard_header_internal(ctx, page)
   expect_s3_class(header, "shiny.tag")
   html <- as.character(header)
@@ -268,7 +270,7 @@ test_that("phs_dashboard_header_internal reuses the page-header chrome", {
 
 test_that("phs_dashboard_header_internal omits subtitle when not provided", {
   page <- list(title = "Surveillance", id = "surveillance")
-  ctx  <- list(app_title = "Explorer")
+  ctx <- list(app_title = "Explorer")
   html <- as.character(phs_dashboard_header_internal(ctx, page))
   expect_false(grepl("phs-page-header__subtitle", html, fixed = TRUE))
 })
@@ -379,7 +381,8 @@ test_that("the per-page <header> sits inside <main>, not as a sibling", {
   header_open <- regexpr('<header[^>]*"phs-page-header', html)[1]
   expect_true(main_open > 0)
   expect_true(header_open > main_open,
-              info = "<header> must appear inside (after) the opening <main>")
+    info = "<header> must appear inside (after) the opening <main>"
+  )
 
   # Content page
   content <- phs_page("Trends", phs_text("Body"), id = "trends")
@@ -439,8 +442,9 @@ test_that("control panel renders the collapse toggle as its leading child", {
 
 test_that("phs_page subtitle renders inside the page header text block", {
   page <- phs_page("Trends", phs_text("Body"),
-                   subtitle = "Quarterly admissions view",
-                   id = "trends")
+    subtitle = "Quarterly admissions view",
+    id = "trends"
+  )
   html <- extract_panel_html(page, list(
     page_index = 1L, config = list(), has_about_data_page = FALSE,
     global_controls = NULL,

@@ -5,7 +5,7 @@
 #' \code{bslib::nav_panel()} content.
 #'
 #' The home page renders the full publication header
-#' (eyebrow, display H1, subtype badge, lede, meta-strip). Content pages 
+#' (eyebrow, display H1, subtype badge, lede, meta-strip). Content pages
 #' render nothing extra above \code{<main>} - each page's H1 lives inside
 #' \code{<main>}.
 #'
@@ -300,19 +300,27 @@ build_header_meta_strip <- function(meta, current_data_release = NULL) {
   }
 
   entries <- list(
-    list(label = "Publication date:",
-         value = format_publication_date(
-           coalesce_field("date", "publication_date")
-         )),
-    list(label = "Period covered:",
-         value = coalesce_field("period_covered", "period_covered")),
-    list(label = "Next update:",
-         value = format_publication_date(
-           coalesce_field("next_update", "next_update")
-         ))
+    list(
+      label = "Publication date:",
+      value = format_publication_date(
+        coalesce_field("date", "publication_date")
+      )
+    ),
+    list(
+      label = "Period covered:",
+      value = coalesce_field("period_covered", "period_covered")
+    ),
+    list(
+      label = "Next update:",
+      value = format_publication_date(
+        coalesce_field("next_update", "next_update")
+      )
+    )
   )
   entries <- Filter(function(e) !is.null(e$value) && nzchar(e$value), entries)
-  if (length(entries) == 0) return(NULL)
+  if (length(entries) == 0) {
+    return(NULL)
+  }
 
   htmltools::tags$div(
     class = "phs-page-header__meta",
@@ -331,13 +339,18 @@ build_header_meta_strip <- function(meta, current_data_release = NULL) {
 #' Format Publication Date
 #' @keywords internal
 format_publication_date <- function(date_string) {
-  if (is.null(date_string) || !nzchar(date_string)) return(NULL)
-  tryCatch({
-    date_obj <- as.Date(date_string)
-    format(date_obj, "%d %B %Y")  # e.g. "15 June 2024"
-  }, error = function(e) {
-    date_string  # Return as-is if parsing fails
-  })
+  if (is.null(date_string) || !nzchar(date_string)) {
+    return(NULL)
+  }
+  tryCatch(
+    {
+      date_obj <- as.Date(date_string)
+      format(date_obj, "%d %B %Y") # e.g. "15 June 2024"
+    },
+    error = function(e) {
+      date_string # Return as-is if parsing fails
+    }
+  )
 }
 
 
@@ -356,7 +369,8 @@ osr_aos_svg <- local({
   function() {
     if (is.null(cached)) {
       path <- system.file("www", "img", "osr-aos-logo.svg",
-                          package = "phsshiny")
+        package = "phsshiny"
+      )
       if (!nzchar(path)) {
         warning(
           "OSR Accredited official statistics SVG not found in package; ",

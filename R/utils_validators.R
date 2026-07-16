@@ -122,9 +122,11 @@ validate_logical <- function(x, arg_name, allow_null = FALSE) {
 
   if (length(x) != 1) {
     stop(
-      sprintf("'%s' must be a single logical value, not a vector of length %d",
-              arg_name,
-              length(x)),
+      sprintf(
+        "'%s' must be a single logical value, not a vector of length %d",
+        arg_name,
+        length(x)
+      ),
       call. = FALSE
     )
   }
@@ -649,11 +651,11 @@ validate_html_id <- function(x, arg_name, allow_null = FALSE) {
 #'
 #' @keywords internal
 validate_url <- function(
-    x,
-    arg_name,
-    allow_null = FALSE,
-    protocols = c("http", "https"),
-    require_protocol = TRUE
+  x,
+  arg_name,
+  allow_null = FALSE,
+  protocols = c("http", "https"),
+  require_protocol = TRUE
 ) {
   # Handle NULL
   if (is.null(x)) {
@@ -734,16 +736,21 @@ validate_function <- function(x, arg_name, allow_null = FALSE) {
 #' @return Invisible NULL.
 #' @keywords internal
 validate_rules <- function(rules, arg_name = "rules") {
-  if (is.null(rules)) return(invisible(NULL))
+  if (is.null(rules)) {
+    return(invisible(NULL))
+  }
   if (!is.list(rules)) {
     stop(sprintf("'%s' must be a list of validation rules", arg_name),
-         call. = FALSE)
+      call. = FALSE
+    )
   }
   for (i in seq_along(rules)) {
     if (!inherits(rules[[i]], "phs_form_rule")) {
       stop(
-        sprintf("'%s[[%d]]' must be a validation rule (created by required(), max_length(), etc.)",
-                arg_name, i),
+        sprintf(
+          "'%s[[%d]]' must be a validation rule (created by required(), max_length(), etc.)",
+          arg_name, i
+        ),
         call. = FALSE
       )
     }
@@ -799,30 +806,36 @@ assert_that <- function(condition, message) {
 #'
 #' @keywords internal
 check_children <- function(children, caller, valid_classes, known_params = NULL) {
-  if (length(children) == 0L) return(invisible(children))
+  if (length(children) == 0L) {
+    return(invisible(children))
+  }
 
   child_names <- names(children)
 
   for (i in seq_along(children)) {
-    child      <- children[[i]]
-    is_valid   <- any(vapply(valid_classes,
-                             function(cls) inherits(child, cls),
-                             logical(1L)))
+    child <- children[[i]]
+    is_valid <- any(vapply(
+      valid_classes,
+      function(cls) inherits(child, cls),
+      logical(1L)
+    ))
     if (is_valid) next
 
-    child_name <- if (!is.null(child_names) && nzchar(child_names[[i]]))
-                    child_names[[i]]
-                  else
-                    NULL
+    child_name <- if (!is.null(child_names) && nzchar(child_names[[i]])) {
+      child_names[[i]]
+    } else {
+      NULL
+    }
 
     # ── Named atomic: almost certainly a mistyped parameter name ──────────────
     if (!is.null(child_name) && is.atomic(child)) {
       value_preview <- if (is.character(child)) {
         val <- child[[1L]]
-        if (nchar(val) > 60L)
+        if (nchar(val) > 60L) {
           paste0('"', substr(val, 1L, 60L), '..."')
-        else
+        } else {
           paste0('"', val, '"')
+        }
       } else {
         deparse(child, width.cutoff = 60L)[[1L]]
       }
@@ -830,10 +843,13 @@ check_children <- function(children, caller, valid_classes, known_params = NULL)
       suggestion <- ""
       if (!is.null(known_params) && length(known_params) > 0L) {
         matches <- agrep(child_name, known_params,
-                         value = TRUE, max.distance = 0.3)
+          value = TRUE, max.distance = 0.3
+        )
         if (length(matches) > 0L) {
-          suggestion <- sprintf("\n  Did you mean: '%s'?",
-                                paste(matches, collapse = "', '"))
+          suggestion <- sprintf(
+            "\n  Did you mean: '%s'?",
+            paste(matches, collapse = "', '")
+          )
         }
       }
 

@@ -16,17 +16,19 @@
 materialise.phs_dashboard <- function(x, ns = shiny::NS(NULL),
                                       context = list(), ...) {
   page_id <- x$id %||% generate_nav_id(
-    x$title, parent = context$parent_id
+    x$title,
+    parent = context$parent_id
   )
   route <- x$route %||% x$id %||% generate_route_path(
-    x$title, parent = context$parent_route
+    x$title,
+    parent = context$parent_route
   )
   page_ns <- shiny::NS(page_id)
 
-  controls_bundle     <- resolve_page_controls(x, page_id, page_ns, context)
-  effective_controls  <- controls_bundle$effective_controls
+  controls_bundle <- resolve_page_controls(x, page_id, page_ns, context)
+  effective_controls <- controls_bundle$effective_controls
   filter_panel_result <- controls_bundle$filter_panel_result
-  filter_descriptors  <- controls_bundle$filter_descriptors
+  filter_descriptors <- controls_bundle$filter_descriptors
 
   # Materialise children
   children_results <- lapply(seq_along(x$children), function(i) {

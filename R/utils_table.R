@@ -28,8 +28,7 @@
 #' @return An htmltools tag for the table output.
 #' @keywords internal
 phs_table_output <- function(id, engine = "dt") {
-  switch(
-    engine,
+  switch(engine,
     dt = DT::DTOutput(id),
     stop(sprintf("Unknown table engine: \"%s\".", engine), call. = FALSE)
   )

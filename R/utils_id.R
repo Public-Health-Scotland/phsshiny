@@ -80,7 +80,7 @@ generate_form_id <- function(label) {
 #'
 #' @description
 #' Centralised resolver used by every control (e.g. filter / switch)
-#' constructor. Returns the explicit id if the caller provided one, 
+#' constructor. Returns the explicit id if the caller provided one,
 #' otherwise slugifies the label. Validates the result so downstream can
 #' trust that an id exists and is well-formed.
 #'
@@ -100,8 +100,10 @@ resolve_descriptor_id <- function(id, label, arg_name = "id") {
   if (is.null(id)) {
     if (missing(label) || is.null(label) || !nzchar(label)) {
       stop(sprintf(
-        paste0("Cannot auto-generate `%s` because `label` is empty. ",
-               "Either provide `label`, or pass an explicit `%s`."),
+        paste0(
+          "Cannot auto-generate `%s` because `label` is empty. ",
+          "Either provide `label`, or pass an explicit `%s`."
+        ),
         arg_name, arg_name
       ), call. = FALSE)
     }
@@ -133,13 +135,17 @@ resolve_descriptor_id <- function(id, label, arg_name = "id") {
 validate_descriptor_ids <- function(descriptors, scope_label = "control panel") {
   ids <- vapply(descriptors, function(d) d$id %||% "", character(1))
   dupes <- unique(ids[duplicated(ids) & nzchar(ids)])
-  if (length(dupes) == 0L) return(invisible(descriptors))
+  if (length(dupes) == 0L) {
+    return(invisible(descriptors))
+  }
 
   stop(sprintf(
-    paste0("Duplicate descriptor ids in this %s: %s.\n",
-           "Each filter, switch, or input needs a unique id within a panel.\n",
-           "IDs auto-generate from `label` by default.\n",
-           "Either rename the labels or pass an explicit `id` to one of them."),
+    paste0(
+      "Duplicate descriptor ids in this %s: %s.\n",
+      "Each filter, switch, or input needs a unique id within a panel.\n",
+      "IDs auto-generate from `label` by default.\n",
+      "Either rename the labels or pass an explicit `id` to one of them."
+    ),
     scope_label,
     paste(sprintf('"%s"', dupes), collapse = ", ")
   ), call. = FALSE)

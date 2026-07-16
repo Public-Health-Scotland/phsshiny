@@ -309,16 +309,22 @@ custom <- function(func) {
 #' @return A JSON string, or \code{NULL} if no client-checkable rules exist.
 #' @keywords internal
 rules_to_client_json <- function(rules) {
-  if (is.null(rules) || length(rules) == 0) return(NULL)
+  if (is.null(rules) || length(rules) == 0) {
+    return(NULL)
+  }
 
-  client_types <- c("required", "max_length", "min_length", "pattern",
-                     "email", "url", "min", "max")
+  client_types <- c(
+    "required", "max_length", "min_length", "pattern",
+    "email", "url", "min", "max"
+  )
 
   client_rules <- Filter(function(r) {
     r$type %in% client_types && is.null(r$when)
   }, rules)
 
-  if (length(client_rules) == 0) return(NULL)
+  if (length(client_rules) == 0) {
+    return(NULL)
+  }
 
   jsonlite::toJSON(
     lapply(client_rules, function(r) {
@@ -341,11 +347,19 @@ rules_to_client_json <- function(rules) {
 #' @return Logical. TRUE if the value is considered empty.
 #' @keywords internal
 is_empty_value <- function(value) {
-  if (is.null(value)) return(TRUE)
+  if (is.null(value)) {
+    return(TRUE)
+  }
 
-  if (is.character(value) && length(value) == 1 && (is.na(value) || trimws(value) == "")) return(TRUE)
-  if (is.character(value) && length(value) == 0) return(TRUE)
-  if (is.logical(value) && length(value) == 1 && is.na(value)) return(TRUE)
+  if (is.character(value) && length(value) == 1 && (is.na(value) || trimws(value) == "")) {
+    return(TRUE)
+  }
+  if (is.character(value) && length(value) == 0) {
+    return(TRUE)
+  }
+  if (is.logical(value) && length(value) == 1 && is.na(value)) {
+    return(TRUE)
+  }
   FALSE
 }
 
@@ -360,7 +374,9 @@ is_empty_value <- function(value) {
 #' @return \code{NULL} if valid, or a character error message string.
 #' @keywords internal
 validate_single_field <- function(field_id, value, rules, all_values) {
-  if (is.null(rules) || length(rules) == 0) return(NULL)
+  if (is.null(rules) || length(rules) == 0) {
+    return(NULL)
+  }
 
   for (rule in rules) {
     # Check conditional (when)
@@ -379,7 +395,9 @@ validate_single_field <- function(field_id, value, rules, all_values) {
       NULL
     )
 
-    if (!is.null(error)) return(error)
+    if (!is.null(error)) {
+      return(error)
+    }
   }
 
   NULL

@@ -125,7 +125,9 @@ test_that("phs_form_validation_dependency returns htmlDependency", {
 
 test_that("handle_action_feedback calls function feedback", {
   called <- FALSE
-  fn <- function(data) { called <<- TRUE }
+  fn <- function(data) {
+    called <<- TRUE
+  }
   handle_action_feedback(fn, data = list(x = 1), session = list())
   expect_true(called)
 })

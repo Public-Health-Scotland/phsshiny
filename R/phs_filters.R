@@ -11,7 +11,7 @@
 #' The select family is split into variants that are chosen by the
 #' shape of the choice data.
 #' \itemize{
-#'   \item \strong{phs_filter_select} - Flat dropdown (>50 options). 
+#'   \item \strong{phs_filter_select} - Flat dropdown (>50 options).
 #'     Accepts a vector, named vector, or named list of vectors
 #'     (visual grouping with flat semantics).
 #'   \item \strong{phs_filter_select_tree} - Hierarchical tree-select for
@@ -123,10 +123,12 @@ NULL
 #'   label = "Geography",
 #'   choices = list(
 #'     Scotland = list(
-#'       phs_tree_group("Primary care",
+#'       phs_tree_group(
+#'         "Primary care",
 #'         "Dental care", "Disease screening", "Eye care", "General practice"
 #'       ),
-#'       phs_tree_group("Urgent and unscheduled care",
+#'       phs_tree_group(
+#'         "Urgent and unscheduled care",
 #'         "Emergency department", "Minor injuries unit", "Single specialty"
 #'       )
 #'     )
@@ -153,7 +155,9 @@ phs_tree_group <- function(label, ...) {
 # time guard so `phs_filter_select()` and `phs_filter_select_tree()` fail
 # fast with a clear message when given the wrong shape.
 .is_tree_shape <- function(choices) {
-  if (!is.list(choices)) return(FALSE)
+  if (!is.list(choices)) {
+    return(FALSE)
+  }
   any(vapply(choices, function(v) {
     is.list(v) || inherits(v, "phs_tree_group")
   }, logical(1)))
@@ -170,7 +174,9 @@ phs_tree_group <- function(label, ...) {
 # derived state in the UI, not stored in the input value). For
 # `phs_tree_group`, children are walked recursively.
 .flat_choice_leaves <- function(choices) {
-  if (is.null(choices) || length(choices) == 0L) return(character(0L))
+  if (is.null(choices) || length(choices) == 0L) {
+    return(character(0L))
+  }
   if (inherits(choices, "phs_tree_group")) {
     return(.flat_choice_leaves(choices$children))
   }
@@ -212,7 +218,7 @@ phs_tree_group <- function(label, ...) {
 #' filter is exclusionary by definition (the user must pick exactly one
 #' value), so a generic "show everything" option doesn't fit. Use
 #' \code{multiple = TRUE} if you need an "all" affordance, or
-#' \code{\link{phs_switch}()} when the need is to toggle options (an 
+#' \code{\link{phs_switch}()} when the need is to toggle options (an
 #' aggregation / faceting concern, not a filter concern).
 #'
 #' @param id Character. Filter input ID (unique within page). Used in URL
@@ -283,7 +289,7 @@ phs_tree_group <- function(label, ...) {
 #'   id = "board",
 #'   column = "Board",
 #'   label = "NHS Board",
-#'   data = hospital_data  # choices derived from unique(hospital_data$Board)
+#'   data = hospital_data # choices derived from unique(hospital_data$Board)
 #' )
 #'
 #' # Multi-select with "All" branch (the default for multiple = TRUE).
@@ -417,8 +423,10 @@ phs_filter_select <- function(id = NULL, column, label,
       placeholder        = placeholder,
       optional           = isTRUE(optional)
     ),
-    class = c("phs_filter_select", "phs_input_select",
-              "phs_filter", "phs_input", "phs_descriptor")
+    class = c(
+      "phs_filter_select", "phs_input_select",
+      "phs_filter", "phs_input", "phs_descriptor"
+    )
   )
 }
 
@@ -495,8 +503,8 @@ phs_filter_select_tree <- function(id = NULL, column, label,
   if (!is.null(all_option)) validate_string(all_option, "all_option")
 
   if (!isTRUE(multiple)) {
-    all_option  <- NULL
-    max_select  <- NULL
+    all_option <- NULL
+    max_select <- NULL
     multi_level <- FALSE
   }
 
@@ -506,7 +514,8 @@ phs_filter_select_tree <- function(id = NULL, column, label,
     }
     if (!column %in% names(data)) {
       stop(sprintf("Column '%s' not found in 'data'", column),
-           call. = FALSE)
+        call. = FALSE
+      )
     }
     choices <- sort(unique(stats::na.omit(data[[column]])))
   }
@@ -533,9 +542,11 @@ phs_filter_select_tree <- function(id = NULL, column, label,
       placeholder        = placeholder,
       optional           = isTRUE(optional)
     ),
-    class = c("phs_filter_select_tree", "phs_input_select_tree",
-              "phs_filter_select", "phs_input_select",
-              "phs_filter", "phs_input", "phs_descriptor")
+    class = c(
+      "phs_filter_select_tree", "phs_input_select_tree",
+      "phs_filter_select", "phs_input_select",
+      "phs_filter", "phs_input", "phs_descriptor"
+    )
   )
 }
 
@@ -595,7 +606,8 @@ phs_filter_select_search <- function(id = NULL, column, label,
     }
     if (!column %in% names(data)) {
       stop(sprintf("Column '%s' not found in 'data'", column),
-           call. = FALSE)
+        call. = FALSE
+      )
     }
     choices <- sort(unique(stats::na.omit(data[[column]])))
   }
@@ -621,9 +633,11 @@ phs_filter_select_search <- function(id = NULL, column, label,
       min_chars         = as.integer(min_chars),
       max_results       = as.integer(max_results)
     ),
-    class = c("phs_filter_select_search", "phs_input_select_search",
-              "phs_filter_select", "phs_input_select",
-              "phs_filter", "phs_input", "phs_descriptor")
+    class = c(
+      "phs_filter_select_search", "phs_input_select_search",
+      "phs_filter_select", "phs_input_select",
+      "phs_filter", "phs_input", "phs_descriptor"
+    )
   )
 }
 
@@ -655,8 +669,8 @@ phs_filter_select_search <- function(id = NULL, column, label,
 #' @examples
 #' \dontrun{
 #' phs_filter_select_scoped(
-#'   label  = "Area",
-#'   data   = geography_lookup,
+#'   label = "Area",
+#'   data = geography_lookup,
 #'   levels = phs_scoped_lookup(
 #'     level_column = "area_type",
 #'     value_column = "area_name"
@@ -673,7 +687,8 @@ phs_scoped_lookup <- function(level_column, value_column, level_order = NULL) {
   if (!is.null(level_order)) {
     if (!is.character(level_order) || length(level_order) == 0L) {
       stop("`level_order` must be a non-empty character vector or NULL",
-           call. = FALSE)
+        call. = FALSE
+      )
     }
   }
   structure(
@@ -697,7 +712,7 @@ phs_scoped_lookup <- function(level_column, value_column, level_order = NULL) {
 #                 for records mode: NULL (each level has its own column)
 #   value_column  for lookup mode: shorthand for the value column,
 #                 for records mode: NULL
-#                 
+#
 .normalise_scoped_levels <- function(levels, data) {
   if (!is.data.frame(data)) {
     stop("`data` must be a data frame", call. = FALSE)
@@ -711,11 +726,13 @@ phs_scoped_lookup <- function(level_column, value_column, level_order = NULL) {
     vc <- levels$value_column
     if (!lc %in% names(data)) {
       stop(sprintf("phs_scoped_lookup: column '%s' not found in `data`", lc),
-           call. = FALSE)
+        call. = FALSE
+      )
     }
     if (!vc %in% names(data)) {
       stop(sprintf("phs_scoped_lookup: column '%s' not found in `data`", vc),
-           call. = FALSE)
+        call. = FALSE
+      )
     }
     data[[lc]] <- as.character(data[[lc]])
     data[[vc]] <- as.character(data[[vc]])
@@ -757,7 +774,7 @@ phs_scoped_lookup <- function(level_column, value_column, level_order = NULL) {
   # Mode A: wide-format records (named character vector)
   # ------------------------------------------------------------------
   if (!is.character(levels) || is.null(names(levels)) ||
-      any(!nzchar(names(levels))) || length(levels) == 0L) {
+    any(!nzchar(names(levels))) || length(levels) == 0L) {
     stop(
       "`levels` must be either:\n",
       "  - a non-empty named character vector mapping level labels to ",
@@ -886,15 +903,15 @@ phs_scoped_lookup <- function(level_column, value_column, level_order = NULL) {
 #' \dontrun{
 #' # Wide-format records (primary model).
 #' practice_records <- data.frame(
-#'   hb_name         = rep("NHS Lothian",   3),
-#'   hscp            = rep("Edinburgh",     3),
+#'   hb_name         = rep("NHS Lothian", 3),
+#'   hscp            = rep("Edinburgh", 3),
 #'   gp_practice_id  = c("70123", "70124", "70125"),
 #'   gp_practice_nm  = c("Sciennes", "Marchmont", "Tollcross"),
 #'   admissions      = c(120, 80, 95)
 #' )
 #' phs_filter_select_scoped(
-#'   label  = "Area",
-#'   data   = practice_records,
+#'   label = "Area",
+#'   data = practice_records,
 #'   levels = c(
 #'     "Health Board" = "hb_name",
 #'     "HSCP"         = "hscp",
@@ -906,11 +923,11 @@ phs_scoped_lookup <- function(level_column, value_column, level_order = NULL) {
 #' # Long-format lookup (secondary).
 #' geography_lookup <- data.frame(
 #'   area_type = c("Health Board", "Health Board", "HSCP"),
-#'   area_name = c("NHS Lothian",  "NHS Borders",  "Edinburgh")
+#'   area_name = c("NHS Lothian", "NHS Borders", "Edinburgh")
 #' )
 #' phs_filter_select_scoped(
-#'   label  = "Area",
-#'   data   = geography_lookup,
+#'   label = "Area",
+#'   data = geography_lookup,
 #'   levels = phs_scoped_lookup(
 #'     level_column = "area_type",
 #'     value_column = "area_name"
@@ -925,25 +942,25 @@ phs_scoped_lookup <- function(level_column, value_column, level_order = NULL) {
 phs_filter_select_scoped <- function(label,
                                      data,
                                      levels,
-                                     id             = NULL,
-                                     top_level      = NULL,
-                                     all_label      = "All",
+                                     id = NULL,
+                                     top_level = NULL,
+                                     all_label = "All",
                                      selected_level = NULL,
                                      selected_value = NULL,
-                                     level_label    = NULL,
-                                     value_label    = NULL,
-                                     multiple       = FALSE,
-                                     search         = TRUE,
-                                     scope          = "global",
-                                     optional       = FALSE) {
+                                     level_label = NULL,
+                                     value_label = NULL,
+                                     multiple = FALSE,
+                                     search = TRUE,
+                                     scope = "global",
+                                     optional = FALSE) {
   validate_string(label, "label")
   id <- resolve_descriptor_id(id, label)
   validate_string(all_label, "all_label")
-  validate_string(top_level,   "top_level",   allow_null = TRUE)
+  validate_string(top_level, "top_level", allow_null = TRUE)
   validate_string(level_label, "level_label", allow_null = TRUE)
   validate_string(value_label, "value_label", allow_null = TRUE)
   validate_logical(multiple, "multiple")
-  validate_logical(search,   "search")
+  validate_logical(search, "search")
 
   # Pair rule: level_label + value_label go together or neither.
   if (is.null(level_label) != is.null(value_label)) {
@@ -1025,8 +1042,10 @@ phs_filter_select_scoped <- function(label,
       scope          = scope,
       optional       = isTRUE(optional)
     ),
-    class = c("phs_filter_select_scoped", "phs_input_select_scoped",
-              "phs_filter", "phs_input", "phs_descriptor")
+    class = c(
+      "phs_filter_select_scoped", "phs_input_select_scoped",
+      "phs_filter", "phs_input", "phs_descriptor"
+    )
   )
 }
 
@@ -1107,8 +1126,10 @@ phs_filter_range <- function(id = NULL, column, label,
       step = step,
       optional = isTRUE(optional)
     ),
-    class = c("phs_filter_range", "phs_input_range",
-              "phs_filter", "phs_input", "phs_descriptor")
+    class = c(
+      "phs_filter_range", "phs_input_range",
+      "phs_filter", "phs_input", "phs_descriptor"
+    )
   )
 }
 
@@ -1191,8 +1212,10 @@ phs_filter_range_date <- function(id = NULL, column, label,
       value = value,
       optional = isTRUE(optional)
     ),
-    class = c("phs_filter_range_date", "phs_input_range_date",
-              "phs_filter", "phs_input", "phs_descriptor")
+    class = c(
+      "phs_filter_range_date", "phs_input_range_date",
+      "phs_filter", "phs_input", "phs_descriptor"
+    )
   )
 }
 
@@ -1269,8 +1292,9 @@ phs_filter_range_date <- function(id = NULL, column, label,
 #'   default_value = FALSE,
 #'   ui = function(ns) {
 #'     shiny::checkboxInput(ns("high_readmissions"),
-#'                          "Show only high readmission rates (>10%)",
-#'                          value = FALSE)
+#'       "Show only high readmission rates (>10%)",
+#'       value = FALSE
+#'     )
 #'   },
 #'   filter_func = function(df, value) {
 #'     if (isTRUE(value)) df[df$ReadmissionRate > 10, ] else df
@@ -1285,10 +1309,13 @@ phs_filter_range_date <- function(id = NULL, column, label,
 #'   default_value = as.Date("2020-01-01"),
 #'   ui = function(ns) {
 #'     shiny::dateInput(ns("since"), "Since",
-#'                      value = as.Date("2020-01-01"))
+#'       value = as.Date("2020-01-01")
+#'     )
 #'   },
 #'   filter_func = function(df, value) {
-#'     if (is.null(value)) return(df)
+#'     if (is.null(value)) {
+#'       return(df)
+#'     }
 #'     df[df$AdmissionDate >= value, ]
 #'   },
 #'   reset_func = function(session, value) {
@@ -1300,9 +1327,9 @@ phs_filter_range_date <- function(id = NULL, column, label,
 #' @family filters
 #' @export
 phs_filter_custom <- function(id = NULL, label, ui, filter_func,
-                               column = NULL, default_value = FALSE,
-                               reset_func = NULL,
-                               optional = FALSE, summary_fn = NULL) {
+                              column = NULL, default_value = FALSE,
+                              reset_func = NULL,
+                              optional = FALSE, summary_fn = NULL) {
   validate_string(label, "label")
   id <- resolve_descriptor_id(id, label)
   if (!is.null(column)) validate_string(column, "column")
@@ -1388,7 +1415,7 @@ phs_filter_custom <- function(id = NULL, label, ui, filter_func,
 #' phs_chart(
 #'   render_func = function(data) {
 #'     metric <- get_switch_value("metric") %||% "counts"
-#'     col    <- if (metric == "counts") "Admissions" else "Rate"
+#'     col <- if (metric == "counts") "Admissions" else "Rate"
 #'     barplot(data[[col]], names.arg = data[["Year"]])
 #'   },
 #'   data = hospital_data

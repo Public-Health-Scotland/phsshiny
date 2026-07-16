@@ -114,17 +114,22 @@ test_that("build_publication_app handles multi-page with varied content", {
   app <- build_publication_app(
     title = "Multi-page Test",
     pages = list(
-      phs_page("Summary",
-        phs_section("KPIs", layout = "columns",
+      phs_page(
+        "Summary",
+        phs_section("KPIs",
+          layout = "columns",
           phs_kpi("Metric A", 1234, trend = "+5%"),
           phs_kpi("Metric B", 567, trend = "-2%", theme = "danger")
         ),
-        phs_section("Text",
+        phs_section(
+          "Text",
           phs_text("Some analysis text.")
         )
       ),
-      phs_page("Surveillance",
-        phs_section("Tables",
+      phs_page(
+        "Surveillance",
+        phs_section(
+          "Tables",
           phs_table(data.frame(x = 1:3, y = 4:6), caption = "Test Data")
         )
       )
@@ -137,8 +142,10 @@ test_that("build_publication_app handles chart content", {
   app <- build_publication_app(
     title = "Chart Test",
     pages = list(
-      phs_page("Charts",
-        phs_section("Visualisations",
+      phs_page(
+        "Charts",
+        phs_section(
+          "Visualisations",
           phs_chart(function() plot(1:10), title = "Test Chart")
         )
       )
@@ -156,8 +163,10 @@ test_that("build_publication_app auto-generates metadata page from tables", {
   app <- build_publication_app(
     title = "Test",
     pages = list(
-      phs_page("Summary",
-        phs_section("Tables",
+      phs_page(
+        "Summary",
+        phs_section(
+          "Tables",
           phs_table(
             data.frame(x = 1),
             caption = "Table A",
@@ -182,14 +191,18 @@ test_that("build_publication_app composes server functions", {
   app <- build_publication_app(
     title = "Server Test",
     pages = list(
-      phs_page("Page 1",
-        phs_section("S1",
+      phs_page(
+        "Page 1",
+        phs_section(
+          "S1",
           phs_table(data.frame(a = 1), caption = "T1"),
           phs_chart(function() plot(1:5), title = "C1")
         )
       ),
-      phs_page("Page 2",
-        phs_section("S2",
+      phs_page(
+        "Page 2",
+        phs_section(
+          "S2",
           phs_table(data.frame(b = 2), caption = "T2")
         )
       )

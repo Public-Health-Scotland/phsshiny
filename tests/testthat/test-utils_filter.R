@@ -50,7 +50,7 @@ test_that("apply_single_filter returns empty dataframe when no values match", {
     id = "board",
     column = "Board",
     operator = "%in%",
-    value = character(0)  # Empty selection
+    value = character(0) # Empty selection
   )
 
   result <- apply_single_filter(df, filter_spec)
@@ -86,7 +86,7 @@ test_that("apply_single_filter validates between operator value length", {
     id = "year",
     column = "Year",
     operator = "between",
-    value = 2021  # Invalid: length 1
+    value = 2021 # Invalid: length 1
   )
 
   expect_error(
@@ -126,7 +126,7 @@ test_that("apply_single_filter works with custom operator", {
 
   filter_spec <- list(
     id = "custom",
-    column = "Value",  # Custom filters can still have a column for reference
+    column = "Value", # Custom filters can still have a column for reference
     operator = "custom",
     value = 20,
     filter_func = custom_func
@@ -143,7 +143,7 @@ test_that("apply_single_filter errors on missing column", {
 
   filter_spec <- list(
     id = "region",
-    column = "Region",  # Column doesn't exist
+    column = "Region", # Column doesn't exist
     operator = "==",
     value = "North"
   )
@@ -218,7 +218,7 @@ test_that("apply_single_filter errors on unknown operator", {
   filter_spec <- list(
     id = "board",
     column = "Board",
-    operator = "unknown_op",  # Invalid operator
+    operator = "unknown_op", # Invalid operator
     value = "A"
   )
 
@@ -300,7 +300,7 @@ test_that("apply_page_filters applies global filter keys before page keys", {
   df <- data.frame(Board = c("A", "B", "A"), Year = c(2020, 2020, 2021))
 
   global_spec <- list(id = "board", column = "Board", operator = "==", value = "A")
-  page_spec   <- list(id = "year", column = "Year", operator = "==", value = 2021)
+  page_spec <- list(id = "year", column = "Year", operator = "==", value = 2021)
 
   mock_session <- list(
     userData = list(
@@ -321,12 +321,12 @@ test_that("apply_page_filters skips NULL filter reactives (inactive/all-selected
 
   mock_session <- list(
     userData = list(
-      global_filter_board = function() NULL  # NULL means "All" — no filter
+      global_filter_board = function() NULL # NULL means "All" — no filter
     )
   )
 
   result <- apply_page_filters(df, mock_session, page_id = "page1")
-  expect_equal(nrow(result), 3)  # Unchanged
+  expect_equal(nrow(result), 3) # Unchanged
 })
 
 test_that("make_filtered_reactive returns a function", {
@@ -350,43 +350,52 @@ test_that("make_filtered_reactive handles NULL filters (opt-out)", {
 
 test_that("spec_to_input_value returns default when spec is NULL", {
   f <- phs_filter_select("board", "Board", "Board", c("A", "B"),
-                          selected = "A", all_option = NULL)
+    selected = "A", all_option = NULL
+  )
   result <- spec_to_input_value(NULL, f)
-  expect_equal(result, "A")  # Default is filter$selected
+  expect_equal(result, "A") # Default is filter$selected
 })
 
 test_that("spec_to_input_value extracts value from select spec", {
-  f    <- phs_filter_select("board", "Board", "Board", c("A", "B"),
-                             multiple = TRUE, all_option = NULL)
+  f <- phs_filter_select("board", "Board", "Board", c("A", "B"),
+    multiple = TRUE, all_option = NULL
+  )
   spec <- list(id = "board", column = "Board", operator = "%in%", value = c("A"))
   expect_equal(spec_to_input_value(spec, f), c("A"))
 })
 
 test_that("spec_to_input_value extracts value from range spec", {
-  f    <- phs_filter_range("year", "Year", "Year", min = 2020, max = 2024,
-                            value = c(2020, 2024))
+  f <- phs_filter_range("year", "Year", "Year",
+    min = 2020, max = 2024,
+    value = c(2020, 2024)
+  )
   spec <- list(id = "year", column = "Year", operator = "between", value = c(2021, 2023))
   expect_equal(spec_to_input_value(spec, f), c(2021, 2023))
 })
 
 test_that("spec_to_input_value extracts value from date_range spec", {
-  f    <- phs_filter_range_date("dt", "Date", "Date",
-                                 start = as.Date("2020-01-01"),
-                                 end   = as.Date("2024-12-31"),
-                                 value = c(as.Date("2020-01-01"), as.Date("2024-12-31")))
-  spec <- list(id = "dt", column = "Date", operator = "date_between",
-               value = c(as.Date("2021-06-01"), as.Date("2022-06-01")))
+  f <- phs_filter_range_date("dt", "Date", "Date",
+    start = as.Date("2020-01-01"),
+    end   = as.Date("2024-12-31"),
+    value = c(as.Date("2020-01-01"), as.Date("2024-12-31"))
+  )
+  spec <- list(
+    id = "dt", column = "Date", operator = "date_between",
+    value = c(as.Date("2021-06-01"), as.Date("2022-06-01"))
+  )
   result <- spec_to_input_value(spec, f)
   expect_equal(result, c(as.Date("2021-06-01"), as.Date("2022-06-01")))
 })
 
 test_that("spec_to_input_value returns descriptor default for unknown class", {
-  f        <- phs_filter_select("x", "X", "X", c("A", "B"), selected = "A",
-                                 all_option = NULL)
-  class(f) <- "unknown_class"  # Force unknown class
-  spec     <- list(value = "B")
+  f <- phs_filter_select("x", "X", "X", c("A", "B"),
+    selected = "A",
+    all_option = NULL
+  )
+  class(f) <- "unknown_class" # Force unknown class
+  spec <- list(value = "B")
   # Falls through to get_default_input_value which will return NULL for unknown class
-  result   <- spec_to_input_value(spec, f)
+  result <- spec_to_input_value(spec, f)
   expect_null(result)
 })
 
@@ -406,9 +415,14 @@ make_session_with_keys <- function(keys) {
     # Capture nm by force to avoid closure aliasing.
     local({
       key <- nm
-      assign(key, function() list(id = sub(".*_filter_", "", key),
-                                  column = "X", operator = "==", value = "v"),
-             envir = ud)
+      assign(key, function() {
+        list(
+          id = sub(".*_filter_", "", key),
+          column = "X", operator = "==", value = "v"
+        )
+      },
+      envir = ud
+      )
     })
   }
   list(userData = ud)
@@ -421,12 +435,13 @@ test_that("find_filter_keys returns global, page and component scopes", {
     "comp_p1s2c1_filter_admissions"
   ))
   km <- find_filter_keys(sess,
-                         scopes       = c("global", "page", "component"),
-                         page_id      = "surveillance",
-                         component_id = "comp_p1s2c1")
+    scopes       = c("global", "page", "component"),
+    page_id      = "surveillance",
+    component_id = "comp_p1s2c1"
+  )
   expect_setequal(names(km), c("year", "board", "admissions"))
-  expect_equal(km[["year"]],       "global_filter_year")
-  expect_equal(km[["board"]],      "surveillance_filter_board")
+  expect_equal(km[["year"]], "global_filter_year")
+  expect_equal(km[["board"]], "surveillance_filter_board")
   expect_equal(km[["admissions"]], "comp_p1s2c1_filter_admissions")
 })
 
@@ -435,11 +450,12 @@ test_that("find_filter_keys dedups by id - more-local scope wins", {
   # produced two iterations and "Year: ... | Year: ..." in the caption.
   sess <- make_session_with_keys(c(
     "global_filter_year",
-    "surveillance_filter_year"  # duplicate id, page scope
+    "surveillance_filter_year" # duplicate id, page scope
   ))
   km <- find_filter_keys(sess,
-                         scopes  = c("global", "page"),
-                         page_id = "surveillance")
+    scopes  = c("global", "page"),
+    page_id = "surveillance"
+  )
   expect_equal(length(km), 1L)
   expect_equal(names(km), "year")
   # Page scope is more local than global, so it wins the dedup.
@@ -453,9 +469,10 @@ test_that("find_filter_keys: component scope shadows page and global", {
     "comp_x_filter_year"
   ))
   km <- find_filter_keys(sess,
-                         scopes       = c("global", "page", "component"),
-                         page_id      = "surveillance",
-                         component_id = "comp_x")
+    scopes       = c("global", "page", "component"),
+    page_id      = "surveillance",
+    component_id = "comp_x"
+  )
   expect_equal(length(km), 1L)
   expect_equal(km[["year"]], "comp_x_filter_year")
 })
@@ -466,9 +483,9 @@ test_that("find_filter_keys ignores non-callable userData entries that share the
   # all start with "global_filter_" but aren't filter reactives. They
   # must NOT show up in the key map.
   ud <- new.env(parent = emptyenv())
-  ud$global_filter_year        <- function() list(id = "year")
+  ud$global_filter_year <- function() list(id = "year")
   ud$global_filter_descriptors <- list(year = "stub")
-  ud$global_filter_ids         <- c("year")
+  ud$global_filter_ids <- c("year")
   sess <- list(userData = ud)
   km <- find_filter_keys(sess, scopes = "global")
   expect_equal(names(km), "year")
@@ -478,18 +495,22 @@ test_that("find_filter_keys returns empty when no candidate keys exist", {
   sess <- make_session_with_keys(character())
   expect_length(find_filter_keys(sess, scopes = "global"), 0L)
   expect_length(find_filter_keys(sess,
-                                 scopes  = c("global", "page"),
-                                 page_id = "p1"), 0L)
+    scopes  = c("global", "page"),
+    page_id = "p1"
+  ), 0L)
 })
 
 test_that("find_filter_keys silently skips scopes whose required id is missing", {
-  sess <- make_session_with_keys(c("global_filter_year",
-                                   "p1_filter_board"))
+  sess <- make_session_with_keys(c(
+    "global_filter_year",
+    "p1_filter_board"
+  ))
   # Asking for "page" scope without page_id is a no-op (rather than
   # an error) - keeps the helper safe to call from generic code paths.
   km <- find_filter_keys(sess,
-                         scopes  = c("global", "page"),
-                         page_id = NULL)
+    scopes  = c("global", "page"),
+    page_id = NULL
+  )
   expect_setequal(names(km), "year")
 })
 
@@ -541,23 +562,29 @@ test_that("caption includes a component-scoped filter when component_id is set",
   # Mirrors the example dashboard's trend_chart: global Year filter +
   # chart-level admissions filter. Caption must show both.
   global_year_desc <- phs_filter_select("year", "Year", "Year",
-                                         choices = c("2024", "2025"),
-                                         selected = "2024", multiple = TRUE,
-                                         all_option = NULL)
+    choices = c("2024", "2025"),
+    selected = "2024", multiple = TRUE,
+    all_option = NULL
+  )
   comp_admissions_desc <- phs_filter_range("admissions", "Admissions",
-                                            "Admissions",
-                                            min = 0, max = 10000,
-                                            value = c(1000, 5000))
+    "Admissions",
+    min = 0, max = 10000,
+    value = c(1000, 5000)
+  )
 
   sess <- make_caption_session(
-    global          = list(year = list(column = "Year",
-                                       operator = "%in%",
-                                       value = "2024")),
-    component       = list(admissions = list(column = "Admissions",
-                                              operator = "between",
-                                              value = c(1000, 5000))),
-    component_id    = "comp_x",
-    global_descs    = list(global_year_desc),
+    global = list(year = list(
+      column = "Year",
+      operator = "%in%",
+      value = "2024"
+    )),
+    component = list(admissions = list(
+      column = "Admissions",
+      operator = "between",
+      value = c(1000, 5000)
+    )),
+    component_id = "comp_x",
+    global_descs = list(global_year_desc),
     component_descs = list(comp_admissions_desc)
   )
 
@@ -578,14 +605,19 @@ test_that("caption includes a component-scoped filter when component_id is set",
 
 test_that("caption does NOT duplicate when same id appears in multiple scopes", {
   year_desc <- phs_filter_select("year", "Year", "Year",
-                                  choices = c("2024", "2025"),
-                                  selected = "2024", multiple = TRUE,
-                                  all_option = NULL)
+    choices = c("2024", "2025"),
+    selected = "2024", multiple = TRUE,
+    all_option = NULL
+  )
   sess <- make_caption_session(
-    global       = list(year = list(column = "Year", operator = "%in%",
-                                    value = "2024")),
-    page         = list(year = list(column = "Year", operator = "%in%",
-                                    value = "2024")),
+    global = list(year = list(
+      column = "Year", operator = "%in%",
+      value = "2024"
+    )),
+    page = list(year = list(
+      column = "Year", operator = "%in%",
+      value = "2024"
+    )),
     global_descs = list(year_desc)
   )
   shiny::isolate({
@@ -604,8 +636,10 @@ test_that("caption does NOT duplicate when same id appears in multiple scopes", 
 test_that("caption returns NULL when component_filters is NULL", {
   # `phs_table(filters = NULL)` opts out entirely - no caption at all.
   sess <- make_caption_session(
-    global = list(year = list(column = "Year", operator = "%in%",
-                              value = "2024"))
+    global = list(year = list(
+      column = "Year", operator = "%in%",
+      value = "2024"
+    ))
   )
   shiny::isolate({
     caption_r <- build_component_filter_caption(
@@ -706,7 +740,8 @@ test_that("phs_require_data raises a validation condition on zero rows", {
 
 test_that("filter_input_ids returns the bare id for flat select filters", {
   f <- phs_filter_select("metric", "Metric", "Metric",
-                         choices = c("A", "B"))
+    choices = c("A", "B")
+  )
   expect_equal(phsshiny:::filter_input_ids(f), "metric")
 })
 
@@ -720,7 +755,7 @@ test_that("filter_input_ids returns compound ids for phs_filter_range", {
 
 test_that("filter_input_ids returns compound ids for phs_filter_select_scoped", {
   records <- data.frame(
-    hb_name   = c("NHS Lothian",    "NHS GGC"),
+    hb_name = c("NHS Lothian", "NHS GGC"),
     hscp_name = c("Edinburgh HSCP", "Glasgow City HSCP"),
     stringsAsFactors = FALSE
   )
@@ -742,6 +777,7 @@ test_that("filter_input_ids returns compound ids for phs_filter_select_scoped", 
 
 test_that("filter_input_ids default falls back to filter$id for unknown classes", {
   fake <- structure(list(id = "custom_filter"),
-                    class = c("phs_filter_custom", "phs_filter"))
+    class = c("phs_filter_custom", "phs_filter")
+  )
   expect_equal(phsshiny:::filter_input_ids(fake), "custom_filter")
 })

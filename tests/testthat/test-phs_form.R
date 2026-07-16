@@ -42,7 +42,8 @@ test_that("phs_form accepts multiple children types", {
   form <- phs_form(
     id = "test",
     phs_input_text("Name"),
-    phs_form_section("Details",
+    phs_form_section(
+      "Details",
       phs_input_textarea("Description")
     ),
     phs_form_actions(submit = "Go")
@@ -148,7 +149,8 @@ test_that("phs_form gives actionable error for mistyped parameter names", {
 # ==============================================================================
 
 test_that("phs_form_section creates correct S3 class", {
-  section <- phs_form_section("Contact",
+  section <- phs_form_section(
+    "Contact",
     phs_input_text("Email")
   )
   expect_s3_class(section, "phs_form_section")
@@ -175,7 +177,8 @@ test_that("phs_form_section rejects non-string title", {
 # ==============================================================================
 
 test_that("phs_form_step creates correct S3 class", {
-  step <- phs_form_step("Step 1",
+  step <- phs_form_step(
+    "Step 1",
     phs_input_text("Name")
   )
   expect_s3_class(step, "phs_form_step")

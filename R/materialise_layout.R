@@ -115,7 +115,7 @@ materialise.phs_section <- function(x, ns = shiny::NS(NULL),
   #                `columns` parameter sets the visual column count.
   #   "grid"    -> auto-fit: tracks adapt to viewport via `auto-fit`.
   #
-  # `data-columns` carries the column count; SCSS has the standardised 
+  # `data-columns` carries the column count; SCSS has the standardised
   # responsive collapse. Overrides are out of scope for consistency.
   layout_style <- "--phs-flow: row;"
 
@@ -163,7 +163,7 @@ materialise.phs_section <- function(x, ns = shiny::NS(NULL),
   section_attrs <- list(class = classes)
   if (!is.null(span)) {
     section_attrs$`data-span` <- span
-    section_attrs$style       <- paste0("--phs-span: ", span, ";")
+    section_attrs$style <- paste0("--phs-span: ", span, ";")
   }
 
   # Heading is omitted when title is NULL for layout-only sections
@@ -197,23 +197,25 @@ materialise.phs_section <- function(x, ns = shiny::NS(NULL),
 materialise.phs_page <- function(x, ns = shiny::NS(NULL),
                                  context = list(), ...) {
   page_id <- x$id %||% generate_nav_id(
-    x$title, parent = context$parent_id
+    x$title,
+    parent = context$parent_id
   )
   # The route is the URL-facing presentation of the id. `x$route` is the
   # seam for a future per-page override. With an explicit `id` the route
   # defaults to that id (the URL pages had before this split).
   route <- x$route %||% x$id %||% generate_route_path(
-    x$title, parent = context$parent_route
+    x$title,
+    parent = context$parent_route
   )
   page_ns <- shiny::NS(page_id)
 
   # Resolve the effective control panel via the shared helper so
   # phs_page and phs_dashboard share one source of truth for the
   # smart-default / FALSE / explicit-panel logic.
-  controls_bundle     <- resolve_page_controls(x, page_id, page_ns, context)
-  effective_controls  <- controls_bundle$effective_controls
+  controls_bundle <- resolve_page_controls(x, page_id, page_ns, context)
+  effective_controls <- controls_bundle$effective_controls
   filter_panel_result <- controls_bundle$filter_panel_result
-  filter_descriptors  <- controls_bundle$filter_descriptors
+  filter_descriptors <- controls_bundle$filter_descriptors
 
   # Materialise all children
   children_results <- lapply(seq_along(x$children), function(i) {
@@ -224,8 +226,8 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
       config = context$config,
       has_about_data_page = context$has_about_data_page,
       has_filters = !is.null(effective_controls),
-      page_id = page_id,  # Pass page_id for filter application
-      filter_descriptors = filter_descriptors  # Pass for component captions
+      page_id = page_id, # Pass page_id for filter application
+      filter_descriptors = filter_descriptors # Pass for component captions
     )
     materialise(x$children[[i]], ns = page_ns, context = child_context)
   })
@@ -362,7 +364,7 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
 #' @keywords internal
 materialise.phs_topic <- function(x, ns = shiny::NS(NULL),
                                   context = list(), ...) {
-  topic_id    <- x$id %||% generate_nav_id(x$title)
+  topic_id <- x$id %||% generate_nav_id(x$title)
   topic_route <- x$route %||% x$id %||% generate_route_path(x$title)
 
   # Materialise child pages with parent context for hierarchical IDs (id-safe)
@@ -398,9 +400,9 @@ materialise.phs_topic <- function(x, ns = shiny::NS(NULL),
   # but server runs in topic_id module context
   list(
     ui = topic_ui,
-    server = NULL,  # No server for topic itself
+    server = NULL, # No server for topic itself
     page_id = topic_id,
-    child_pages = children_results  # Return children for individual wrapping
+    child_pages = children_results # Return children for individual wrapping
   )
 }
 
@@ -412,8 +414,8 @@ materialise.phs_topic <- function(x, ns = shiny::NS(NULL),
 #' @keywords internal
 materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
                                           context = list(), ...) {
-  scope      <- context$scope %||% "page"
-  page_id    <- context$page_id %||% "page"
+  scope <- context$scope %||% "page"
+  page_id <- context$page_id %||% "page"
   batch_mode <- identical(x$mode, "batch")
 
   # Component scope: filters isolated to {component_id}_filter_* keys so they
@@ -433,28 +435,28 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   ))
 
   # Global items injected into this panel (from context, set by materialise.phs_page)
-  global_items        <- context$global_items %||% list()
+  global_items <- context$global_items %||% list()
   global_filter_items <- Filter(function(f) !inherits(f, "phs_switch"), global_items)
-  global_switch_items <- Filter(function(f)  inherits(f, "phs_switch"), global_items)
+  global_switch_items <- Filter(function(f) inherits(f, "phs_switch"), global_items)
 
   # Page-level items from the descriptor
-  page_items        <- x$items
+  page_items <- x$items
   page_filter_items <- Filter(function(f) !inherits(f, "phs_switch"), page_items)
-  page_switch_items <- Filter(function(f)  inherits(f, "phs_switch"), page_items)
+  page_switch_items <- Filter(function(f) inherits(f, "phs_switch"), page_items)
 
   # All items combined (global first, then page)
-  all_items    <- c(global_items, page_items)
+  all_items <- c(global_items, page_items)
   filter_items <- c(global_filter_items, page_filter_items)
   switch_items <- c(global_switch_items, page_switch_items)
 
-  # Uniqueness check - every control must have a distinct ID. 
-  # IDs auto-generate from `label` so two controls sharing a label collide here 
+  # Uniqueness check - every control must have a distinct ID.
+  # IDs auto-generate from `label` so two controls sharing a label collide here
   # and the error message points the app producer at the simplest fix.
   validate_descriptor_ids(all_items, scope_label = "control panel")
 
-  optional_page_items   <- Filter(function(f) isTRUE(f$optional), page_filter_items)
+  optional_page_items <- Filter(function(f) isTRUE(f$optional), page_filter_items)
   optional_global_items <- Filter(function(f) isTRUE(f$optional), global_filter_items)
-  has_optional          <- length(optional_page_items) > 0 || length(optional_global_items) > 0
+  has_optional <- length(optional_page_items) > 0 || length(optional_global_items) > 0
 
   # Materialise global items with a global key prefix directly (no namespace here;
   # inputs are namespaced by the page module's ns function passed in as `ns`)
@@ -471,15 +473,17 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   })
 
   all_item_results <- c(global_item_results, page_item_results)
-  item_uis         <- lapply(all_item_results, `[[`, "ui")
-  item_servers     <- Filter(Negate(is.null), lapply(all_item_results, `[[`, "server"))
+  item_uis <- lapply(all_item_results, `[[`, "ui")
+  item_servers <- Filter(Negate(is.null), lapply(all_item_results, `[[`, "server"))
 
   # Panel aria-label: the panel always holds controls (filters + switches).
   panel_label <- "Page controls"
 
   # -- Helper to wrap a filter item with a clear button ------------------------
   wrap_filter_item <- function(f, ui) {
-    if (inherits(f, "phs_switch")) return(ui)
+    if (inherits(f, "phs_switch")) {
+      return(ui)
+    }
     clear_btn <- htmltools::tags$button(
       type               = "button",
       class              = "phs-filter-clear-btn d-none",
@@ -507,14 +511,14 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   # -- Build input item tags (with optional wrappers) ---------------------------
   # For global items: no optional wrapper (they use a different visibility path)
   global_input_items <- lapply(seq_along(global_items), function(i) {
-    f  <- global_items[[i]]
+    f <- global_items[[i]]
     ui <- item_uis[[i]]
     wrap_filter_item(f, ui)
   })
 
   # For page items: wrap optionals in .phs-optional-filter-wrapper
   page_input_items <- lapply(seq_along(page_items), function(i) {
-    f  <- page_items[[i]]
+    f <- page_items[[i]]
     ui <- item_uis[[length(global_items) + i]]
     ui <- wrap_filter_item(f, ui)
     if (isTRUE(f$optional)) {
@@ -538,26 +542,26 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   # Build grouped optional filter rows for the edit-filters dropdown
   make_edit_row <- function(f) {
     htmltools::tags$li(
-      id    = ns(paste0("edit_filter_row_", f$id)),
+      id = ns(paste0("edit_filter_row_", f$id)),
       class = "phs-edit-filter-row",
-      role  = "listitem",
+      role = "listitem",
       htmltools::tags$span(class = "phs-edit-filter-label", f$label),
       htmltools::tags$button(
-        type               = "button",
-        class              = "btn btn-sm btn-outline-primary phs-filter-edit-item phs-edit-add-btn",
-        `data-filter-id`   = f$id,
+        type = "button",
+        class = "btn btn-sm btn-outline-primary phs-filter-edit-item phs-edit-add-btn",
+        `data-filter-id` = f$id,
         `data-shiny-input` = ns("edit_filter"),
-        `data-action`      = "add",
-        `aria-label`       = paste("Add filter:", f$label),
+        `data-action` = "add",
+        `aria-label` = paste("Add filter:", f$label),
         bsicons::bs_icon("plus"), " Add"
       ),
       htmltools::tags$button(
-        type               = "button",
-        class              = "btn btn-sm btn-outline-danger phs-filter-edit-item phs-edit-remove-btn d-none",
-        `data-filter-id`   = f$id,
+        type = "button",
+        class = "btn btn-sm btn-outline-danger phs-filter-edit-item phs-edit-remove-btn d-none",
+        `data-filter-id` = f$id,
         `data-shiny-input` = ns("edit_filter"),
-        `data-action`      = "remove",
-        `aria-label`       = paste("Remove filter:", f$label),
+        `data-action` = "remove",
+        `aria-label` = paste("Remove filter:", f$label),
         bsicons::bs_icon("dash"), " Remove"
       )
     )
@@ -589,12 +593,12 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     htmltools::tags$div(
       class = "dropdown d-inline-block",
       htmltools::tags$button(
-        type                 = "button",
-        class                = "btn btn-sm btn-outline-primary dropdown-toggle phs-edit-filters-btn",
-        `data-bs-toggle`     = "dropdown",
+        type = "button",
+        class = "btn btn-sm btn-outline-primary dropdown-toggle phs-edit-filters-btn",
+        `data-bs-toggle` = "dropdown",
         `data-bs-auto-close` = "outside",
-        `aria-expanded`      = "false",
-        `aria-label`         = "Edit filters \u2014 choose which filters to show",
+        `aria-expanded` = "false",
+        `aria-label` = "Edit filters \u2014 choose which filters to show",
         bsicons::bs_icon("sliders"), " Edit filters"
       ),
       htmltools::tags$ul(
@@ -611,7 +615,6 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   actions_ui <- if (has_filters) {
     htmltools::tags$div(
       class = "phs-control-actions",
-
       if (batch_mode) {
         shiny::actionButton(
           ns("apply_filters"),
@@ -619,21 +622,19 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
           class = "btn btn-sm btn-primary phs-apply-btn d-none"
         )
       },
-
       edit_filters_ui,
-
       htmltools::tags$div(
-        id    = ns("filter_reset_group"),
+        id = ns("filter_reset_group"),
         class = "phs-filter-footer-reset-group d-none",
         htmltools::tags$button(
-          type                      = "button",
-          class                     = "btn btn-sm btn-outline-secondary phs-filter-reset-btn",
+          type = "button",
+          class = "btn btn-sm btn-outline-secondary phs-filter-reset-btn",
           `data-phs-confirm-target` = ns("reset_confirm"),
-          `aria-label`              = "Reset all filters to their defaults",
+          `aria-label` = "Reset all filters to their defaults",
           bsicons::bs_icon("arrow-counterclockwise"), " Reset"
         ),
         htmltools::tags$div(
-          id    = ns("reset_confirm"),
+          id = ns("reset_confirm"),
           class = "phs-reset-confirm-panel d-none",
           htmltools::tags$span(class = "phs-reset-confirm-text", "Reset all filters?"),
           htmltools::tags$button(
@@ -654,7 +655,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   }
 
   # -- Full UI ------------------------------------------------------------------
-  body_id            <- ns("control_body")
+  body_id <- ns("control_body")
   has_multiple_items <- length(all_items) > 1
 
   # Toggle button: rendered only when multiple items exist.
@@ -662,16 +663,16 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   # The count badge (.phs-toggle-count) is updated by JS as filters activate.
   toggle_btn <- if (has_multiple_items) {
     htmltools::tags$button(
-      type                       = "button",
-      class                      = "phs-control-toggle",
+      type = "button",
+      class = "phs-control-toggle",
       `data-phs-collapse-target` = body_id,
-      `aria-expanded`            = "true",
-      `aria-controls`            = body_id,
+      `aria-expanded` = "true",
+      `aria-controls` = body_id,
       htmltools::tags$span(
         class = "phs-control-toggle-label",
         htmltools::tags$span(class = "phs-control-toggle-text", "Filters"),
         htmltools::tags$span(
-          class       = "phs-toggle-count d-none",
+          class = "phs-toggle-count d-none",
           `aria-live` = "polite",
           `aria-atomic` = "true"
         )
@@ -690,7 +691,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   # the whole body; on desktop the body is always visible.
   control_body <- htmltools::tags$div(
     class = "phs-control-body",
-    id    = body_id,
+    id = body_id,
     htmltools::tags$div(
       class = "phs-control-inputs",
       htmltools::tagList(input_items)
@@ -710,15 +711,13 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   # self-contained - no external slot is needed in the page materialiser.
   ui <- htmltools::tagList(
     htmltools::tags$div(
-      class               = panel_class,
-      `data-filter-mode`  = x$mode,
+      class = panel_class,
+      `data-filter-mode` = x$mode,
       `data-filter-scope` = scope,
-      role                = "region",
-      `aria-label`        = panel_label,
-
+      role = "region",
+      `aria-label` = panel_label,
       toggle_btn,
       control_body,
-
       htmltools::tags$div(
         class         = "visually-hidden",
         role          = "status",
@@ -737,7 +736,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     # last_applied_rv stores the most recent applied raw input value (used
     # by reset handlers below to revert to the post-apply value, which in
     # instant mode equals the descriptor default).
-    added_rv        <- shiny::reactiveValues()
+    added_rv <- shiny::reactiveValues()
     last_applied_rv <- shiny::reactiveValues()
     for (f in c(page_filter_items, global_filter_items)) {
       last_applied_rv[[f$id]] <- get_default_input_value(f)
@@ -779,10 +778,12 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         if (!isTRUE(f$optional)) next
         local({
           filter <- f
-          fid    <- filter$id
-          fkey   <- paste0(filter_prefix, fid)
+          fid <- filter$id
+          fkey <- paste0(filter_prefix, fid)
           session$userData[[fkey]] <- shiny::reactive({
-            if (!isTRUE(added_rv[[fid]])) return(NULL)
+            if (!isTRUE(added_rv[[fid]])) {
+              return(NULL)
+            }
             build_filter_spec(filter, read_filter_input(input, filter))
           })
         })
@@ -791,11 +792,13 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
       # store global_filter_rv, not from its own namespaced input.
       for (f in global_filter_items) {
         local({
-          fid  <- f$id
+          fid <- f$id
           fkey <- paste0("global_filter_", fid)
           session$userData[[fkey]] <- shiny::reactive({
             rv <- session$userData$global_filter_rv
-            if (is.null(rv)) return(NULL)
+            if (is.null(rv)) {
+              return(NULL)
+            }
             rv[[fid]]
           })
         })
@@ -815,7 +818,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     for (f in global_filter_items) {
       local({
         filter <- f
-        fid    <- filter$id
+        fid <- filter$id
 
         # Instant mode only: write directly to global_filter_rv on input change.
         # In batch mode, global filters are committed to global_filter_rv via Apply.
@@ -829,9 +832,13 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
           input_ids <- filter_input_ids(filter)
           shiny::observe({
             nav_rv <- session$userData$nav_rv
-            if (is.null(nav_rv) || nav_rv() != page_id) return()
+            if (is.null(nav_rv) || nav_rv() != page_id) {
+              return()
+            }
             rv <- session$userData$global_filter_rv
-            if (is.null(rv)) return()
+            if (is.null(rv)) {
+              return()
+            }
             rv[[fid]] <- build_filter_spec(filter, read_filter_input(input, filter))
           }) |> shiny::bindEvent(
             lapply(input_ids, function(iid) input[[iid]]),
@@ -844,14 +851,18 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         shiny::observeEvent(
           session$userData$nav_rv(),
           {
-            if (session$userData$nav_rv() != page_id) return()
+            if (session$userData$nav_rv() != page_id) {
+              return()
+            }
             rv <- session$userData$global_filter_rv
-            if (is.null(rv)) return()
+            if (is.null(rv)) {
+              return()
+            }
             current_spec <- shiny::isolate(rv[[fid]])
-            current_val  <- spec_to_input_value(current_spec, filter)
+            current_val <- spec_to_input_value(current_spec, filter)
             reset_single_filter(session, filter, current_val)
             if (batch_mode) {
-              staged_rv[[fid]]       <- current_spec
+              staged_rv[[fid]] <- current_spec
               last_applied_rv[[fid]] <- current_val
             }
           },
@@ -871,52 +882,58 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
 
     # -- Reset all filters ------------------------------------------------------
     if (has_filters) {
-      shiny::observeEvent(input[["do_reset"]], {
-        for (f in filter_items) {
-          reset_single_filter(session, f)
-          if (isTRUE(f$optional) && f$id %in% vapply(page_filter_items, `[[`, character(1), "id")) {
-            added_rv[[f$id]] <- FALSE
-            session$sendCustomMessage("phs_edit_filter_state", list(
-              row_id = ns(paste0("edit_filter_row_", f$id)),
-              active = FALSE
+      shiny::observeEvent(input[["do_reset"]],
+        {
+          for (f in filter_items) {
+            reset_single_filter(session, f)
+            if (isTRUE(f$optional) && f$id %in% vapply(page_filter_items, `[[`, character(1), "id")) {
+              added_rv[[f$id]] <- FALSE
+              session$sendCustomMessage("phs_edit_filter_state", list(
+                row_id = ns(paste0("edit_filter_row_", f$id)),
+                active = FALSE
+              ))
+            }
+            if (batch_mode) {
+              staged_rv[[f$id]] <- NULL
+              last_applied_rv[[f$id]] <- get_default_input_value(f)
+            }
+          }
+          # Reset global filter rv values too
+          rv <- session$userData$global_filter_rv
+          if (!is.null(rv)) {
+            for (f in global_filter_items) rv[[f$id]] <- NULL
+          }
+          for (f in filter_items) {
+            session$sendCustomMessage("phs_filter_single_active", list(
+              btn_filter_id = ns(f$id),
+              active        = FALSE
             ))
           }
-          if (batch_mode) {
-            staged_rv[[f$id]] <- NULL
-            last_applied_rv[[f$id]] <- get_default_input_value(f)
-          }
-        }
-        # Reset global filter rv values too
-        rv <- session$userData$global_filter_rv
-        if (!is.null(rv)) {
-          for (f in global_filter_items) rv[[f$id]] <- NULL
-        }
-        for (f in filter_items) {
-          session$sendCustomMessage("phs_filter_single_active", list(
-            btn_filter_id = ns(f$id),
-            active        = FALSE
+          session$sendCustomMessage("phs_filter_reset_done", list(
+            group_id     = ns("filter_reset_group"),
+            announcer_id = ns("filter_announcer")
           ))
-        }
-        session$sendCustomMessage("phs_filter_reset_done", list(
-          group_id     = ns("filter_reset_group"),
-          announcer_id = ns("filter_announcer")
-        ))
-      }, ignoreNULL = TRUE)
+        },
+        ignoreNULL = TRUE
+      )
 
       # Per-filter Clear button + Reset button visibility.
       #
       # Both buttons gate on `filter_value_equals_default(f, val)`
       shiny::observe({
         any_clearable <- any(vapply(filter_items, function(f) {
-          # Optional page filters that haven't been added don't add a Clear 
+          # Optional page filters that haven't been added don't add a Clear
           # button or data filtering.
           if (isTRUE(f$optional) &&
-              f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
-              !isTRUE(added_rv[[f$id]])) return(FALSE)
-          val          <- read_filter_input(input, f)
-          at_default   <- tryCatch(filter_value_equals_default(f, val),
-                                   error = function(e) FALSE)
-          show_clear   <- !at_default
+            f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
+            !isTRUE(added_rv[[f$id]])) {
+            return(FALSE)
+          }
+          val <- read_filter_input(input, f)
+          at_default <- tryCatch(filter_value_equals_default(f, val),
+            error = function(e) FALSE
+          )
+          show_clear <- !at_default
           session$sendCustomMessage("phs_filter_single_active", list(
             btn_filter_id = ns(f$id),
             active        = show_clear
@@ -929,58 +946,76 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         ))
       })
 
-      shiny::observeEvent(input[["clear_filter"]], {
-        fid <- input[["clear_filter"]]
-        if (is.null(fid) || fid == "") return()
-        matched <- Filter(function(f) f$id == fid, filter_items)
-        if (length(matched) == 0) return()
-        reset_single_filter(session, matched[[1]])
-        if (batch_mode) {
-          staged_rv[[fid]] <- NULL
-          last_applied_rv[[fid]] <- get_default_input_value(matched[[1]])
-        }
-        # Reset global rv if clearing a global filter
-        if (fid %in% vapply(global_filter_items, `[[`, character(1), "id")) {
-          rv <- session$userData$global_filter_rv
-          if (!is.null(rv)) rv[[fid]] <- NULL
-        }
-      }, ignoreNULL = TRUE, ignoreInit = TRUE)
+      shiny::observeEvent(input[["clear_filter"]],
+        {
+          fid <- input[["clear_filter"]]
+          if (is.null(fid) || fid == "") {
+            return()
+          }
+          matched <- Filter(function(f) f$id == fid, filter_items)
+          if (length(matched) == 0) {
+            return()
+          }
+          reset_single_filter(session, matched[[1]])
+          if (batch_mode) {
+            staged_rv[[fid]] <- NULL
+            last_applied_rv[[fid]] <- get_default_input_value(matched[[1]])
+          }
+          # Reset global rv if clearing a global filter
+          if (fid %in% vapply(global_filter_items, `[[`, character(1), "id")) {
+            rv <- session$userData$global_filter_rv
+            if (!is.null(rv)) rv[[fid]] <- NULL
+          }
+        },
+        ignoreNULL = TRUE,
+        ignoreInit = TRUE
+      )
     }
 
     # -- Optional filter: toggle via "Edit filters" panel ----------------------
     optional_page_ids <- vapply(optional_page_items, `[[`, character(1), "id")
-    shiny::observeEvent(input[["edit_filter"]], {
-      evt    <- input[["edit_filter"]]
-      fid    <- evt$id
-      action <- evt$action
-      if (is.null(fid) || fid == "" || !fid %in% optional_page_ids) return()
+    shiny::observeEvent(input[["edit_filter"]],
+      {
+        evt <- input[["edit_filter"]]
+        fid <- evt$id
+        action <- evt$action
+        if (is.null(fid) || fid == "" || !fid %in% optional_page_ids) {
+          return()
+        }
 
-      if (identical(action, "add")) {
-        added_rv[[fid]] <- TRUE
-        session$sendCustomMessage("phs_edit_filter_state", list(
-          row_id = ns(paste0("edit_filter_row_", fid)),
-          active = TRUE
-        ))
-      } else {
-        added_rv[[fid]] <- FALSE
-        reset_single_filter(session,
-          Filter(function(f) f$id == fid, optional_page_items)[[1]])
-        if (batch_mode) staged_rv[[fid]] <- NULL
-        session$sendCustomMessage("phs_edit_filter_state", list(
-          row_id = ns(paste0("edit_filter_row_", fid)),
-          active = FALSE
-        ))
-      }
-    }, ignoreNULL = TRUE, ignoreInit = TRUE)
+        if (identical(action, "add")) {
+          added_rv[[fid]] <- TRUE
+          session$sendCustomMessage("phs_edit_filter_state", list(
+            row_id = ns(paste0("edit_filter_row_", fid)),
+            active = TRUE
+          ))
+        } else {
+          added_rv[[fid]] <- FALSE
+          reset_single_filter(
+            session,
+            Filter(function(f) f$id == fid, optional_page_items)[[1]]
+          )
+          if (batch_mode) staged_rv[[fid]] <- NULL
+          session$sendCustomMessage("phs_edit_filter_state", list(
+            row_id = ns(paste0("edit_filter_row_", fid)),
+            active = FALSE
+          ))
+        }
+      },
+      ignoreNULL = TRUE,
+      ignoreInit = TRUE
+    )
 
     # -- ARIA live announcer ----------------------------------------------------
     shiny::observe({
       parts <- character(0)
       for (f in filter_items) {
         if (isTRUE(f$optional) &&
-            f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
-            !isTRUE(added_rv[[f$id]])) next
-        val  <- read_filter_input(input, f)
+          f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
+          !isTRUE(added_rv[[f$id]])) {
+          next
+        }
+        val <- read_filter_input(input, f)
         # Surface the failure via warning() so app producers see it during testing
         # rather than silently announcing "No filters active".
         spec <- tryCatch(
@@ -995,8 +1030,8 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         )
         if (!is.null(spec)) {
           val_text <- if (length(val) == 2 &&
-                          (inherits(val, "Date") || (is.numeric(val) &&
-                           !identical(spec$operator, "%in%")))) {
+            (inherits(val, "Date") || (is.numeric(val) &&
+              !identical(spec$operator, "%in%")))) {
             paste(val, collapse = " \u2013 ")
           } else {
             paste(as.character(val), collapse = ", ")
@@ -1004,8 +1039,11 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
           parts <- c(parts, paste0(f$label, ": ", val_text))
         }
       }
-      msg <- if (length(parts) == 0) "No filters active"
-             else paste("Filtered by:", paste(parts, collapse = "; "))
+      msg <- if (length(parts) == 0) {
+        "No filters active"
+      } else {
+        paste("Filtered by:", paste(parts, collapse = "; "))
+      }
       session$sendCustomMessage("phs_filter_announce", list(
         announcer_id = ns("filter_announcer"),
         text         = msg

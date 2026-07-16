@@ -80,25 +80,26 @@ my_data <- tibble::tibble(
 # Build the app
 app <- phs_publication(
   title = "My first publication",
-
   home_page = phs_home_page(
-    phs_section("Key findings", layout = "columns",
+    phs_section("Key findings",
+      layout = "columns",
       phs_kpi("Total count", sum(my_data$Count)),
       phs_kpi("Areas", nrow(my_data))
     ),
-    phs_section("Overview",
+    phs_section(
+      "Overview",
       phs_text("Welcome to my first PHS publication.")
     )
   ),
-
   pages = list(
-    phs_page("Data",
-      phs_section("Full data",
+    phs_page(
+      "Data",
+      phs_section(
+        "Full data",
         phs_table(my_data, caption = "Activity by area")
       )
     )
   ),
-
   metadata = list(
     description = "My first publication.",
     contact = list(email = "phs.team@phs.scot")

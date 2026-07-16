@@ -268,7 +268,8 @@ test_that("collect_form_values extracts flat values", {
 test_that("collect_form_values handles sections", {
   input <- list(name = "Alice", email = "a@b.com")
   children <- list(
-    phs_form_section("Contact",
+    phs_form_section(
+      "Contact",
       phs_input_text("Name"),
       phs_input_text("Email")
     )
@@ -320,7 +321,8 @@ test_that("validate_form runs cross-field validation", {
 test_that("extract_form_inputs finds all inputs", {
   children <- list(
     phs_input_text("A"),
-    phs_form_section("S",
+    phs_form_section(
+      "S",
       phs_input_text("B"),
       phs_input_textarea("C")
     ),
@@ -333,10 +335,12 @@ test_that("extract_form_inputs finds all inputs", {
 
 test_that("extract_form_inputs handles steps", {
   children <- list(
-    phs_form_step("Step 1",
+    phs_form_step(
+      "Step 1",
       phs_input_text("Name")
     ),
-    phs_form_step("Step 2",
+    phs_form_step(
+      "Step 2",
       phs_input_textarea("Desc")
     )
   )

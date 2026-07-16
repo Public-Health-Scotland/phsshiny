@@ -106,7 +106,6 @@ materialise.phs_widget <- function(x, ns = shiny::NS(NULL),
     class = "phs-widget",
     role = "group",
     `aria-label` = paste("Widget:", x$title),
-
     htmltools::tags$div(class = "phs-widget-title", x$title),
     htmltools::tags$div(class = "phs-widget-value", x$value)
   )
@@ -171,7 +170,7 @@ test_that("phs_widget creates valid descriptor", {
 })
 
 test_that("phs_widget validates inputs", {
-  expect_error(phs_widget(123, 42))     # title must be string
+  expect_error(phs_widget(123, 42)) # title must be string
   expect_error(phs_widget("Test", "x")) # value must be numeric
 })
 

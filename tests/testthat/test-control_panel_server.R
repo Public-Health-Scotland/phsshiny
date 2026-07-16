@@ -11,11 +11,14 @@
 test_that("instant mode: select input writes spec to session$userData", {
   panel <- phs_control_panel(
     phs_filter_select("board", "Board", "Board", c("A", "B", "C"),
-                      multiple = TRUE, all_option = NULL),
+      multiple = TRUE, all_option = NULL
+    ),
     mode = "instant"
   )
-  result <- materialise(panel, ns = shiny::NS("p"),
-                        context = list(page_id = "p", scope = "page"))
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(page_id = "p", scope = "page")
+  )
 
   shiny::testServer(result$server, {
     # Simulate the user selecting "A" via the tree-select input binding.
@@ -32,8 +35,10 @@ test_that("instant mode: range inputs produce a 'between' spec", {
     phs_filter_range("yr", "Year", "Year", min = 2020, max = 2024),
     mode = "instant"
   )
-  result <- materialise(panel, ns = shiny::NS("p"),
-                        context = list(page_id = "p", scope = "page"))
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(page_id = "p", scope = "page")
+  )
 
   shiny::testServer(result$server, {
     session$setInputs(yr_min = 2021, yr_max = 2023)
@@ -48,8 +53,10 @@ test_that("instant mode: default range yields NULL spec (no filter applied)", {
     phs_filter_range("yr", "Year", "Year", min = 2020, max = 2024),
     mode = "instant"
   )
-  result <- materialise(panel, ns = shiny::NS("p"),
-                        context = list(page_id = "p", scope = "page"))
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(page_id = "p", scope = "page")
+  )
 
   shiny::testServer(result$server, {
     session$setInputs(yr_min = 2020, yr_max = 2024)
@@ -60,11 +67,14 @@ test_that("instant mode: default range yields NULL spec (no filter applied)", {
 test_that("batch mode: staged_rv is empty until Apply is clicked", {
   panel <- phs_control_panel(
     phs_filter_select("board", "Board", "Board", c("A", "B"),
-                      multiple = TRUE, all_option = NULL),
+      multiple = TRUE, all_option = NULL
+    ),
     mode = "batch"
   )
-  result <- materialise(panel, ns = shiny::NS("p"),
-                        context = list(page_id = "p", scope = "page"))
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(page_id = "p", scope = "page")
+  )
 
   shiny::testServer(result$server, {
     # Pre-Apply: changing the input does not commit to userData.
@@ -81,11 +91,14 @@ test_that("batch mode: staged_rv is empty until Apply is clicked", {
 test_that("Reset restores defaults and NULLs the userData spec", {
   panel <- phs_control_panel(
     phs_filter_select("board", "Board", "Board", c("A", "B", "C"),
-                      multiple = TRUE, all_option = NULL),
+      multiple = TRUE, all_option = NULL
+    ),
     mode = "instant"
   )
-  result <- materialise(panel, ns = shiny::NS("p"),
-                        context = list(page_id = "p", scope = "page"))
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(page_id = "p", scope = "page")
+  )
 
   shiny::testServer(result$server, {
     session$setInputs(board = c("A", "B"))
@@ -103,18 +116,22 @@ test_that("Reset restores defaults and NULLs the userData spec", {
 
 test_that("clear_filter input resets only the targeted filter", {
   panel <- phs_control_panel(
-    phs_filter_select("board",    "Board",    "Board",    c("A", "B"),
-                      multiple = TRUE, all_option = NULL),
+    phs_filter_select("board", "Board", "Board", c("A", "B"),
+      multiple = TRUE, all_option = NULL
+    ),
     phs_filter_select("category", "Category", "Category", c("X", "Y"),
-                      multiple = TRUE, all_option = NULL),
+      multiple = TRUE, all_option = NULL
+    ),
     mode = "instant"
   )
-  result <- materialise(panel, ns = shiny::NS("p"),
-                        context = list(page_id = "p", scope = "page"))
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(page_id = "p", scope = "page")
+  )
 
   shiny::testServer(result$server, {
     session$setInputs(board = "A", category = "X")
-    expect_equal(session$userData[["p_filter_board"]]()$value,    "A")
+    expect_equal(session$userData[["p_filter_board"]]()$value, "A")
     expect_equal(session$userData[["p_filter_category"]]()$value, "X")
 
     # Firing clear_filter with the bare filter id triggers reset_single_filter
@@ -145,23 +162,26 @@ test_that("global filter survives panel materialise + setInputs", {
   )
   panel <- phs_control_panel(
     phs_filter_select("board", "Board", "Board", c("A", "B"),
-                      multiple = TRUE, all_option = NULL),
+      multiple = TRUE, all_option = NULL
+    ),
     mode = "instant"
   )
 
-  result <- materialise(panel, ns = shiny::NS("p"),
-                        context = list(
-                          page_id      = "p",
-                          scope        = "page",
-                          global_items = list(global_filter)
-                        ))
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(
+      page_id      = "p",
+      scope        = "page",
+      global_items = list(global_filter)
+    )
+  )
 
   expect_no_error({
     shiny::testServer(result$server, {
-      session$userData$nav_rv           <- shiny::reactive("p")
+      session$userData$nav_rv <- shiny::reactive("p")
       session$userData$global_filter_rv <- shiny::reactiveValues()
       session$setInputs(region = c("North"))
-      session$setInputs(board  = "A")
+      session$setInputs(board = "A")
     })
   })
 })
@@ -170,11 +190,14 @@ test_that("global filter survives panel materialise + setInputs", {
 test_that("optional filter add/remove flips its userData spec on/off", {
   panel <- phs_control_panel(
     phs_filter_select("extra", "Extra", "Extra", c("A", "B"),
-                      multiple = TRUE, all_option = NULL, optional = TRUE),
+      multiple = TRUE, all_option = NULL, optional = TRUE
+    ),
     mode = "instant"
   )
-  result <- materialise(panel, ns = shiny::NS("p"),
-                        context = list(page_id = "p", scope = "page"))
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(page_id = "p", scope = "page")
+  )
 
   shiny::testServer(result$server, {
     # Optional filter starts un-added: even with an input value, spec is NULL.

@@ -38,7 +38,8 @@ test_that("phs_render_table assigns a render function to output[[id]]", {
 test_that("phs_render_table rejects an unknown engine", {
   expect_error(
     phs_render_table(new.env(), "tbl", function() data.frame(x = 1),
-                     engine = "nope"),
+      engine = "nope"
+    ),
     "engine"
   )
 })

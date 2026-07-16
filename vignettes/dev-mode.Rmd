@@ -116,9 +116,9 @@ let phsshiny stay quiet without losing the safety net:
    re-enable while developing custom utility-class combinations:
 
    ```{r}
-   # In your .Rprofile or at the top of an interactive session
-   options(bslib.color_contrast_warnings = TRUE)
-   library(phsshiny)
+# In your .Rprofile or at the top of an interactive session
+options(bslib.color_contrast_warnings = TRUE)
+library(phsshiny)
    ```
 
 ## Other Shiny dev-time signals

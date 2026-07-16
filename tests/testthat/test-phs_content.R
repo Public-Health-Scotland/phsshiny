@@ -6,7 +6,6 @@
 # ==============================================================================
 
 test_that("phs_page creates correct S3 class", {
-
   page <- phs_page("Summary", phs_text("Hello"))
   expect_s3_class(page, "phs_page")
   expect_s3_class(page, "phs_content")
@@ -58,7 +57,8 @@ test_that("phs_page rejects invalid id", {
 })
 
 test_that("phs_page accepts nested sections", {
-  page <- phs_page("Summary",
+  page <- phs_page(
+    "Summary",
     phs_section("Section 1", phs_text("Hello")),
     phs_section("Section 2", phs_text("World"))
   )
@@ -99,7 +99,8 @@ test_that("phs_section honours an explicit columns value", {
 })
 
 test_that("phs_section stores children", {
-  section <- phs_section("KPIs",
+  section <- phs_section(
+    "KPIs",
     phs_kpi("A", 100),
     phs_kpi("B", 200)
   )
@@ -510,11 +511,13 @@ test_that("print.phs_content handles no children", {
 
 test_that("full page hierarchy can be constructed", {
   page <- phs_page("Summary",
-    phs_section("KPIs", layout = "columns",
+    phs_section("KPIs",
+      layout = "columns",
       phs_kpi("A", 100, trend = "+5%"),
       phs_kpi("B", 200, trend = "-3%", theme = "danger")
     ),
-    phs_section("Data",
+    phs_section(
+      "Data",
       phs_table(mtcars, caption = "Cars"),
       phs_chart(function() plot(1:10), title = "Chart"),
       phs_text("Some analysis text here.")
@@ -535,7 +538,8 @@ test_that("full page hierarchy can be constructed", {
 })
 
 test_that("phs_page accepts leaf content directly (without section)", {
-  page <- phs_page("Simple",
+  page <- phs_page(
+    "Simple",
     phs_text("Just a text block"),
     phs_kpi("Metric", 42)
   )
@@ -545,7 +549,8 @@ test_that("phs_page accepts leaf content directly (without section)", {
 })
 
 test_that("phs_section accepts phs_custom", {
-  section <- phs_section("Advanced",
+  section <- phs_section(
+    "Advanced",
     phs_custom(ui = htmltools::tags$div("Custom content"))
   )
   expect_length(section$children, 1)

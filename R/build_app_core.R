@@ -69,8 +69,8 @@ build_app_core <- function(title, subtitle = NULL,
   # Soft warning: a publication subtype implies data governance, but the
   # data-history file was missing.
   if (!is.null(metadata$publication_subtype) &&
-    length(data_release_history) == 0L &&
-    is.null(getOption("phsshiny.suppress_state_file_warnings"))) {
+        length(data_release_history) == 0L &&
+        is.null(getOption("phsshiny.suppress_state_file_warnings"))) {
     warning(
       "Publication subtype is set but `meta/phs-data-history.yml` was not found. ",
       "The header meta-strip will fall back to `metadata$publication_date`. ",
@@ -147,7 +147,9 @@ build_app_core <- function(title, subtitle = NULL,
   # Route registry: id-safe page_id -> URL route, delivered to the JS router
   # so it translates URL <-> id by lookup. Seeded from content pages here,
   # system/compliance pages are added as they are materialised below.
-  route_registry <- build_route_registry(page_results)
+  # build_route_registry() is defined in R/phs_router.R; lintr can't resolve
+  # internal cross-file references, hence the nolint below.
+  route_registry <- build_route_registry(page_results) # nolint: object_usage_linter.
 
   content_uis <- lapply(page_results, function(r) r$ui)
 
@@ -263,8 +265,8 @@ build_app_core <- function(title, subtitle = NULL,
 
     # Add separator before compliance section starts
     if (spec$section == "compliance" &&
-      !"compliance" %in% sections_with_content &&
-      length(sections_with_content) > 0) {
+          !"compliance" %in% sections_with_content &&
+          length(sections_with_content) > 0) {
       more_items <- c(more_items, list(bslib::nav_item(htmltools::tags$hr())))
     }
 
@@ -398,15 +400,19 @@ build_app_core <- function(title, subtitle = NULL,
   ui <- htmltools::tagQuery(ui)$
     find("nav.navbar")$
     addAttrs(`aria-label` = "Main")$
-    allTags()
+  allTags()
 
   # Attach dependencies
+  # phs_router_dependency() is defined in R/phs_router.R; lintr can't resolve
+  # internal cross-file references, hence the nolint block below.
+  # nolint start: object_usage_linter.
   deps <- list(
     phs_router_dependency(route_registry),
     phs_navbar_dependency(),
     phs_form_validation_dependency(),
     phs_select_input_dependency()
   )
+  # nolint end
 
   # Add theme mode dependency if enabled
   if (theme_mode) {

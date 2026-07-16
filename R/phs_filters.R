@@ -774,7 +774,7 @@ phs_scoped_lookup <- function(level_column, value_column, level_order = NULL) {
   # Mode A: wide-format records (named character vector)
   # ------------------------------------------------------------------
   if (!is.character(levels) || is.null(names(levels)) ||
-    any(!nzchar(names(levels))) || length(levels) == 0L) {
+        any(!nzchar(names(levels))) || length(levels) == 0L) {
     stop(
       "`levels` must be either:\n",
       "  - a non-empty named character vector mapping level labels to ",

@@ -73,7 +73,7 @@ phs_modal <- function(title,
   modal <- htmltools::tagQuery(modal)$
     find(".modal-content")$
     addClass("phs-modal")$
-    allTags()
+  allTags()
 
   shiny::showModal(modal, session = session)
 
@@ -174,7 +174,10 @@ phs_confirm <- function(title,
       ns(id),
       confirm_label,
       class = paste("btn", btn_class, "phs-confirm-btn"),
-      onclick = "Shiny.setInputValue(this.id, true, {priority: 'event'}); $(this).closest('.modal').modal('hide');"
+      onclick = paste0(
+        "Shiny.setInputValue(this.id, true, {priority: 'event'}); ",
+        "$(this).closest('.modal').modal('hide');"
+      )
     )
   )
 
@@ -189,7 +192,7 @@ phs_confirm <- function(title,
   modal <- htmltools::tagQuery(modal)$
     find(".modal-content")$
     addClass("phs-modal phs-confirm-dialog")$
-    allTags()
+  allTags()
 
   shiny::showModal(modal, session = session)
 

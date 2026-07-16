@@ -25,7 +25,7 @@ NULL
 detect_trend_direction <- function(trend) {
   # Defensive against zero-length and non-character input
   if (is.null(trend) || !is.character(trend) || length(trend) != 1L ||
-    is.na(trend) || !nzchar(trend)) {
+        is.na(trend) || !nzchar(trend)) {
     return("neutral")
   }
 

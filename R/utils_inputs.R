@@ -692,7 +692,7 @@ build_tree_select_inner <- function(x, ns, label_id) {
   values <- .scoped_values_at(x, level)
   value_choices <- c(x$all_label, values)
   selected <- if (!is.null(current_selection) &&
-    current_selection %in% values) {
+                    current_selection %in% values) {
     current_selection
   } else {
     x$all_label

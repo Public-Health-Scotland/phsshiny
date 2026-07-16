@@ -143,8 +143,10 @@ materialise(x, ns, context)
 
 # Returns
 list(
-  ui = htmltools::tags$div(...),  # Shiny UI element
-  server = function(input, output, session) { ... }  # or NULL
+  ui = htmltools::tags$div(...), # Shiny UI element
+  server = function(input, output, session) {
+    ...
+  } # or NULL
 )
 ```
 
@@ -198,10 +200,10 @@ The `context` parameter carries positional metadata through the recursion:
 
 ```{r}
 context <- list(
-  page_index = 1L,     # Which page (for ID generation)
-  section_index = 2L,  # Which section within the page
-  item_index = 3L,     # Which item within the section
-  config = list(...)   # App configuration
+  page_index = 1L, # Which page (for ID generation)
+  section_index = 2L, # Which section within the page
+  item_index = 3L, # Which item within the section
+  config = list(...) # App configuration
 )
 ```
 
@@ -254,12 +256,14 @@ flowchart LR
   loop. Each page spec defines a config key, generator function, and
   section category:
     ```{r}
-    about_pages <- list(
-      list(key = "compliance.about_app.enabled",
-          gen = function() about_app_page(config, metadata),
-          section = "about"),
-      # ...
-    )
+about_pages <- list(
+  list(
+    key = "compliance.about_app.enabled",
+    gen = function() about_app_page(config, metadata),
+    section = "about"
+  ),
+  # ...
+)
     ```
 6. **Build navbar brand** - the only asset here is the logo as the
   title and subtitle live in the per-page header.
@@ -272,15 +276,15 @@ flowchart LR
 10. **Compose server functions** - all server functions collected
   from materialised components are composed into a single function:
     ```{r}
-    composed_server <- function(input, output, session) {
-      for (server_fn in all_servers) {
-        server_fn(input, output, session)
-      }
-    }
+composed_server <- function(input, output, session) {
+  for (server_fn in all_servers) {
+    server_fn(input, output, session)
+  }
+}
     ```
 11. **Return shinyApp**
     ```{r}
-    shiny::shinyApp(ui = ui, server = composed_server)
+shiny::shinyApp(ui = ui, server = composed_server)
     ```
 
 
@@ -363,14 +367,14 @@ If a descriptor has a custom `id`, it is used directly (after sanitisation).
 
 Used for navbar tabs and URL routing. Generated from page titles:
 
-```{r}
+```text
 "Summary"            → "summary"
 "Vaccination uptake" → "vaccination-uptake"
 ```
 
 Topic child pages get hierarchical IDs:
 
-```{r}
+```text
 # Topic "Vaccination uptake" → child "MMR"
 "vaccination-uptake/mmr"
 ```
@@ -537,7 +541,7 @@ Use `phs_invalidate_theme_cache()` during development:
 ```{r}
 # After modifying SCSS tokens
 phs_invalidate_theme_cache()
-theme <- phs_theme()  # Rebuilds from scratch
+theme <- phs_theme() # Rebuilds from scratch
 ```
 
 

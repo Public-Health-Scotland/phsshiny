@@ -113,7 +113,7 @@ generate_brand_yaml <- function(
 
   # Write to file or return string
   if (!write_to_file) {
-    return(yaml_string)
+    yaml_string
   } else {
     # Ensure directory exists
     output_dir <- dirname(output_path)
@@ -122,7 +122,7 @@ generate_brand_yaml <- function(
     }
     writeLines(yaml_string, output_path)
     message("Brand YAML generated: ", output_path)
-    return(invisible(yaml_string))
+    invisible(yaml_string)
   }
 }
 
@@ -246,7 +246,10 @@ parse_scss_variables <- function(scss_content) {
         if (grepl("^#[0-9a-fA-F]{6}$", var_value) || grepl("^#[0-9a-fA-F]{3}$", var_value)) {
           color_palette[[var_name]] <- toupper(var_value)
         }
-      } else if (var_name %in% c("primary", "secondary", "tertiary", "success", "warning", "danger", "info", "background", "foreground")) {
+      } else if (var_name %in% c(
+        "primary", "secondary", "tertiary", "success", "warning",
+        "danger", "info", "background", "foreground"
+      )) {
         # Semantic colour mappings
         semantic_colors[[var_name]] <- var_value
       }
@@ -259,14 +262,14 @@ parse_scss_variables <- function(scss_content) {
   # Resolve semantic colour references
   semantic_colors <- resolve_color_references(semantic_colors, variables)
 
-  return(list(
+  list(
     variables = variables,
     color_palette = color_palette,
     semantic_colors = semantic_colors,
     spacing = c(spacing, list(scale = spacing_scale)),
     typography = typography,
     layout = layout
-  ))
+  )
 }
 
 #' Parse spacing scale from SCSS map
@@ -330,7 +333,7 @@ parse_spacing_scale <- function(scss_content) {
   }
 
   # Final fallback: hardcoded default scale
-  return(c(4, 8, 12, 16, 24, 32, 48, 64))
+  c(4, 8, 12, 16, 24, 32, 48, 64)
 }
 
 #' Resolve colour variable references
@@ -372,7 +375,7 @@ resolve_color_references <- function(semantic_colors, variables) {
     }
   }
 
-  return(resolved)
+  resolved
 }
 
 #' Resolve SCSS colour reference to hex value
@@ -437,7 +440,7 @@ resolve_color_to_hex <- function(color_ref, variables, max_depth = 10,
   }
 
   # If we can't resolve it, return the original
-  return(color_ref)
+  color_ref
 }
 
 #' Resolve SCSS function expressions to concrete values
@@ -468,7 +471,7 @@ resolve_scss_functions <- function(value, spacing_base = 4) {
     return(paste0(index * spacing_base, "px"))
   }
 
-  return(value)
+  value
 }
 
 #' Build YAML structure from parsed SCSS
@@ -574,7 +577,7 @@ build_yaml_structure <- function(parsed, meta = NULL) {
     layout = resolved_layout
   )
 
-  return(yaml_structure)
+  yaml_structure
 }
 
 #' Extract font family information from font stack string
@@ -612,7 +615,7 @@ extract_font_families <- function(font_stack) {
     }
   }
 
-  return(fonts)
+  fonts
 }
 
 #' Resolve asset file path
@@ -681,7 +684,7 @@ resolve_asset_path <- function(asset = NULL, subdir = "img") {
   }
 
   # Not found
-  return(NULL)
+  NULL
 }
 
 #' Theme-aware image for light/dark mode

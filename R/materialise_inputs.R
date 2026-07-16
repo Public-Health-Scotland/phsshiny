@@ -270,7 +270,7 @@ materialise_select_tree <- function(x, ns) {
   # When max_select is set on a multi-select and the app producer supplied no
   # help text, surface progress as "N / M selected".
   if (isTRUE(x$multiple) && !is.null(x$max_select) &&
-    (is.null(x$help_text) || !nzchar(x$help_text))) {
+        (is.null(x$help_text) || !nzchar(x$help_text))) {
     x$help_text <- sprintf("0 / %d selected", x$max_select)
     x$max_select_counter <- TRUE
   }

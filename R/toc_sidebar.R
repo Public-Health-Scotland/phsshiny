@@ -46,7 +46,7 @@ build_toc_from_page <- function(page, page_id = page$id) {
   for (i in seq_along(page$children)) {
     child <- page$children[[i]]
     if (inherits(child, "phs_section") &&
-      !is.null(child$title) && nzchar(child$title)) {
+          !is.null(child$title) && nzchar(child$title)) {
       entries[[length(entries) + 1L]] <- list(
         position = i,
         title    = child$title

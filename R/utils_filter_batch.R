@@ -128,7 +128,7 @@ filter_batch_manager <- function(input, session, ns,
       # Optional page filters that haven't been added contribute no
       # "unsaved-ness" - they're not part of the active set.
       if (isTRUE(f$optional) && f$id %in% page_ids &&
-        !isTRUE(added_rv[[f$id]])) {
+            !isTRUE(added_rv[[f$id]])) {
         return(FALSE)
       }
       current <- tryCatch(

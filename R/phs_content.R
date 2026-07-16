@@ -128,7 +128,7 @@ phs_page <- function(title, ..., icon = NULL, id = NULL, subtitle = NULL,
   # OR the page supplies its own items via `phs_control_panel(...)`. Pass
   # `controls = FALSE` to suppress the panel even when globals are declared.
   if (!is.null(controls) && !isFALSE(controls) &&
-    !inherits(controls, "phs_control_panel")) {
+        !inherits(controls, "phs_control_panel")) {
     assert_that(
       FALSE,
       sprintf(
@@ -414,9 +414,9 @@ phs_section <- function(..., description = NULL,
     title <- args$title
     args$title <- NULL
   } else if (length(args) >= 1L &&
-    is.character(args[[1L]]) &&
-    length(args[[1L]]) == 1L &&
-    !is.na(args[[1L]])) {
+               is.character(args[[1L]]) &&
+               length(args[[1L]]) == 1L &&
+               !is.na(args[[1L]])) {
     title <- args[[1L]]
     args <- args[-1L]
   }
@@ -509,7 +509,7 @@ resolve_section_width <- function(width) {
   }
 
   if (is.numeric(width) && length(width) == 1L &&
-    !is.na(width) && width >= 1 && width <= 12) {
+        !is.na(width) && width >= 1 && width <= 12) {
     return(as.integer(width))
   }
 
@@ -649,7 +649,8 @@ phs_kpi <- function(title, value = NULL, subtitle = NULL, trend = NULL,
   # Validation: must be one or the other, not both or neither
   if (is_static && is_data_driven) {
     stop(
-      "Cannot specify both 'value' and 'data'. Use 'value' for static KPIs or 'data' for data-driven KPIs.",
+      "Cannot specify both 'value' and 'data'. ",
+      "Use 'value' for static KPIs or 'data' for data-driven KPIs.",
       call. = FALSE
     )
   }
@@ -680,7 +681,8 @@ phs_kpi <- function(title, value = NULL, subtitle = NULL, trend = NULL,
     }
     if (is.null(agg)) {
       stop(
-        "Data-driven KPI requires 'agg' parameter (aggregation function: sum, mean, count, max, min).",
+        "Data-driven KPI requires 'agg' parameter ",
+        "(aggregation function: sum, mean, count, max, min).",
         call. = FALSE
       )
     }

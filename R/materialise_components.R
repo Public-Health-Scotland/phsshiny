@@ -22,6 +22,10 @@
 #       materialise.phs_filter_range_date   start/end date inputs
 #       materialise.phs_filter_custom       arbitrary filter logic + UI
 #       materialise.phs_switch              segmented toggle (display mode)
+#
+# phs_table_output() / phs_render_table() (used below) are defined in
+# R/utils_table.R; lintr can't resolve internal cross-file references,
+# hence the nolint tags on those call sites.
 
 
 # ==============================================================================
@@ -71,8 +75,8 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
     # back through detect_trend_direction() so a corrupt descriptor
     # never reaches `switch()` with character(0).
     direction <- if (is.character(x$trend_direction) &&
-      length(x$trend_direction) == 1L &&
-      !is.na(x$trend_direction)) {
+                       length(x$trend_direction) == 1L &&
+                       !is.na(x$trend_direction)) {
       x$trend_direction
     } else {
       detect_trend_direction(x$trend)
@@ -291,7 +295,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
 
   # Footer right slot ("About this data" link)
   about_data_link <- if (!is.null(x$metadata) && length(x$metadata) > 0L &&
-    isTRUE(context$has_about_data_page)) {
+                           isTRUE(context$has_about_data_page)) {
     phs_internal_link("About this data", PAGE_ID_DATA,
       class = "phs-table-footer__about-link"
     )
@@ -347,7 +351,12 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
       bslib::card_body(
         class = "p-0",
         fillable = FALSE,
-        htmltools::div(class = "phs-table-body", phs_table_output(namespaced_id))
+        # phs_table_output() is defined in R/utils_table.R; lintr can't
+        # resolve internal cross-file references, hence the nolint below.
+        htmltools::div(
+          class = "phs-table-body",
+          phs_table_output(namespaced_id) # nolint: object_usage_linter.
+        )
       ),
       card_footer # metadata
     )
@@ -367,7 +376,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
       # Rendered through the table-engine seam. Defaults to client-side
       # (x$server is FALSE unless explicitly opted in) so the table works
       # behind the Workbench / Connect proxy - see R/utils_table.R.
-      phs_render_table(
+      phs_render_table( # nolint: object_usage_linter.
         output = output,
         id = table_id,
         data_fn = get_data,
@@ -581,7 +590,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
           # `toggleClass` in `phs-tab-download.js`) rather than inline.
           class = "phs-download-container phs-hidden",
           `data-phs-download-data` = TRUE,
-          build_download_button(paste0(namespaced_id, "_download_table"),
+          build_download_button(download_id_table,
             label = "Download table", icon_name = "download"
           )
         )
@@ -643,7 +652,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         # pushing the whole page horizontally.
         htmltools::tags$div(
           class = "phs-table-body",
-          phs_table_output(paste0(namespaced_id, "_data"))
+          phs_table_output(paste0(namespaced_id, "_data")) # nolint: object_usage_linter.
         )
       )
     )
@@ -786,7 +795,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
       # Data tab: shows the filtered data alongside the chart when show_data_tab = TRUE.
       if (!is.null(x$data) && isTRUE(x$show_data_tab)) {
         data_tab_id <- paste0(chart_id, "_data")
-        phs_render_table(
+        phs_render_table( # nolint: object_usage_linter.
           output = output,
           id = data_tab_id,
           data_fn = get_data,
@@ -850,7 +859,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
               # Static plots: empty filter result becomes a "no data" PNG
               # so the user gets something rather than a broken download.
               if (!is.null(get_data) && render_func_has_data_param &&
-                nrow(get_data()) == 0) {
+                    nrow(get_data()) == 0) {
                 grDevices::png(file,
                   width = 1200, height = 600, res = 96,
                   bg = "white"
@@ -1283,7 +1292,7 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
   # an explicit reset_func to be reset correctly. Warning at materialise
   # time so the consumer notices their filter won't be reset.
   if (is.null(x$reset_func) &&
-    !custom_filter_default_is_auto_handled(x$default_value)) {
+        !custom_filter_default_is_auto_handled(x$default_value)) {
     warning(
       sprintf(
         paste0(
@@ -1327,7 +1336,6 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
 #' @keywords internal
 materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
                                    context = list(), ...) {
-  scope <- context$scope %||% "page"
   switch_key <- paste0(
     context$switch_prefix %||% paste0(context$page_id %||% "global", "_switch_"),
     x$id

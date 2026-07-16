@@ -62,7 +62,7 @@ phs_page(
       ),
       on_submit = function(values, action) {
         message("Received: ", values$your_name)
-        phs_toast("Thank you!", type = "success")
+        # user confirmation, e.g. toast
       }
     )
   )
@@ -239,8 +239,8 @@ phs_form(
   validation = list(
     function(all_values) {
       if (!is.null(all_values$start_date) &&
-        !is.null(all_values$end_date) &&
-        all_values$end_date < all_values$start_date) {
+            !is.null(all_values$end_date) &&
+            all_values$end_date < all_values$start_date) {
         list(end_date = "End date must be after start date")
       }
     }
@@ -284,10 +284,7 @@ phs_form(
     submit_icon = "send"
   ),
   on_submit = function(values, action) {
-    phs_toast(
-      paste("Product", values$product_title, "registered!"),
-      type = "success"
-    )
+    # user confirmation, e.g. toast
   }
 )
 ```
@@ -386,6 +383,6 @@ on_submit <- function(values, action) {
   desc <- values$description
 
   # Show feedback
-  phs_toast("Saved!", type = "success")
+  # user confirmation, e.g. toast
 }
 ```

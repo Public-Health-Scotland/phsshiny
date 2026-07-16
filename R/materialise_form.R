@@ -164,7 +164,7 @@ materialise.phs_form <- function(x, ns = shiny::NS(NULL),
       shiny::observeEvent(input[[srv_ns("step_goto")]], {
         target <- as.integer(input[[srv_ns("step_goto")]])
         if (!is.na(target) && target >= 1L && target <= step_count &&
-          target <= max_visited_step()) {
+              target <= max_visited_step()) {
           current_step(target)
           session$sendCustomMessage("phs-form-show-step", list(
             formId = form_ns("form"),
@@ -386,7 +386,6 @@ show_field_errors <- function(errors, form_ns, session) {
 #' @keywords internal
 build_step_form_ui <- function(child_uis, children, form_ns) {
   step_indices <- which(vapply(children, inherits, logical(1), "phs_form_step"))
-  step_count <- length(step_indices)
 
   # Extract submit configuration from phs_form_actions (if present)
   actions_idx <- which(vapply(children, inherits, logical(1), "phs_form_actions"))

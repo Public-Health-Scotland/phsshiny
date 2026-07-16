@@ -298,7 +298,7 @@ test_that("build_yaml_structure() has expected top-level keys", {
   structure <- phsshiny:::build_yaml_structure(parsed)
 
   expect_true(all(c("meta", "color", "typography", "spacing", "layout") %in%
-    names(structure)))
+                    names(structure)))
 })
 
 test_that("build_yaml_structure() uses default metadata", {

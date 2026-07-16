@@ -19,7 +19,9 @@ materialise.phs_dashboard <- function(x, ns = shiny::NS(NULL),
     x$title,
     parent = context$parent_id
   )
-  route <- x$route %||% x$id %||% generate_route_path(
+  # generate_route_path() is defined in R/utils_id.R; lintr can't resolve
+  # internal cross-file references, hence the nolint below.
+  route <- x$route %||% x$id %||% generate_route_path( # nolint: object_usage_linter.
     x$title,
     parent = context$parent_route
   )

@@ -203,7 +203,9 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
   # The route is the URL-facing presentation of the id. `x$route` is the
   # seam for a future per-page override. With an explicit `id` the route
   # defaults to that id (the URL pages had before this split).
-  route <- x$route %||% x$id %||% generate_route_path(
+  # generate_route_path() is defined in R/utils_id.R; lintr can't resolve
+  # internal cross-file references, hence the nolint below.
+  route <- x$route %||% x$id %||% generate_route_path( # nolint: object_usage_linter.
     x$title,
     parent = context$parent_route
   )
@@ -365,7 +367,9 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
 materialise.phs_topic <- function(x, ns = shiny::NS(NULL),
                                   context = list(), ...) {
   topic_id <- x$id %||% generate_nav_id(x$title)
-  topic_route <- x$route %||% x$id %||% generate_route_path(x$title)
+  # generate_route_path() is defined in R/utils_id.R; lintr can't resolve
+  # internal cross-file references, hence the nolint below.
+  topic_route <- x$route %||% x$id %||% generate_route_path(x$title) # nolint: object_usage_linter.
 
   # Materialise child pages with parent context for hierarchical IDs (id-safe)
   # and parent route (URL path). Both are threaded explicitly so hierarchy is
@@ -437,17 +441,14 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   # Global items injected into this panel (from context, set by materialise.phs_page)
   global_items <- context$global_items %||% list()
   global_filter_items <- Filter(function(f) !inherits(f, "phs_switch"), global_items)
-  global_switch_items <- Filter(function(f) inherits(f, "phs_switch"), global_items)
 
   # Page-level items from the descriptor
   page_items <- x$items
   page_filter_items <- Filter(function(f) !inherits(f, "phs_switch"), page_items)
-  page_switch_items <- Filter(function(f) inherits(f, "phs_switch"), page_items)
 
   # All items combined (global first, then page)
   all_items <- c(global_items, page_items)
   filter_items <- c(global_filter_items, page_filter_items)
-  switch_items <- c(global_switch_items, page_switch_items)
 
   # Uniqueness check - every control must have a distinct ID.
   # IDs auto-generate from `label` so two controls sharing a label collide here
@@ -886,7 +887,8 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         {
           for (f in filter_items) {
             reset_single_filter(session, f)
-            if (isTRUE(f$optional) && f$id %in% vapply(page_filter_items, `[[`, character(1), "id")) {
+            page_filter_ids <- vapply(page_filter_items, `[[`, character(1), "id")
+            if (isTRUE(f$optional) && f$id %in% page_filter_ids) {
               added_rv[[f$id]] <- FALSE
               session$sendCustomMessage("phs_edit_filter_state", list(
                 row_id = ns(paste0("edit_filter_row_", f$id)),
@@ -925,8 +927,8 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
           # Optional page filters that haven't been added don't add a Clear
           # button or data filtering.
           if (isTRUE(f$optional) &&
-            f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
-            !isTRUE(added_rv[[f$id]])) {
+                f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
+                !isTRUE(added_rv[[f$id]])) {
             return(FALSE)
           }
           val <- read_filter_input(input, f)
@@ -1011,8 +1013,8 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
       parts <- character(0)
       for (f in filter_items) {
         if (isTRUE(f$optional) &&
-          f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
-          !isTRUE(added_rv[[f$id]])) {
+              f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
+              !isTRUE(added_rv[[f$id]])) {
           next
         }
         val <- read_filter_input(input, f)
@@ -1030,8 +1032,8 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         )
         if (!is.null(spec)) {
           val_text <- if (length(val) == 2 &&
-            (inherits(val, "Date") || (is.numeric(val) &&
-              !identical(spec$operator, "%in%")))) {
+                            (inherits(val, "Date") || (is.numeric(val) &&
+                                                         !identical(spec$operator, "%in%")))) {
             paste(val, collapse = " \u2013 ")
           } else {
             paste(as.character(val), collapse = ", ")

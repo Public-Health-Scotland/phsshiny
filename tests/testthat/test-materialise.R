@@ -649,7 +649,7 @@ test_that("materialise.phs_table server uses namespaced ID", {
   # Server now uses BARE ID "pg1-sec1-table1" (moduleServer will namespace it)
   # NOT the full namespaced ID "page1-pg1-sec1-table1"
   expect_true(exists("pg1-sec1-table1", envir = test_env$output) ||
-    any(grepl("pg1-sec1-table1", ls(test_env$output))))
+                any(grepl("pg1-sec1-table1", ls(test_env$output))))
 })
 
 test_that("materialise.phs_chart server uses namespaced ID", {
@@ -670,7 +670,7 @@ test_that("materialise.phs_chart server uses namespaced ID", {
   # Server now uses BARE ID "pg1-sec2-chart1" (moduleServer will namespace it)
   # NOT the full namespaced ID "home-pg1-sec2-chart1"
   expect_true(exists("pg1-sec2-chart1", envir = test_env$output) ||
-    any(grepl("pg1-sec2-chart1", ls(test_env$output))))
+                any(grepl("pg1-sec2-chart1", ls(test_env$output))))
 })
 
 test_that("materialise.phs_table UI and server IDs match", {
@@ -694,7 +694,7 @@ test_that("materialise.phs_table UI and server IDs match", {
 
   # Server writes to bare ID "pg1-sec1-table1"
   expect_true(exists("pg1-sec1-table1", envir = test_env$output) ||
-    any(grepl("pg1-sec1-table1", ls(test_env$output))))
+                any(grepl("pg1-sec1-table1", ls(test_env$output))))
 })
 
 test_that("materialise.phs_chart UI and server IDs match", {
@@ -718,5 +718,5 @@ test_that("materialise.phs_chart UI and server IDs match", {
 
   # Server writes to bare ID "pg1-sec1-chart1"
   expect_true(exists("pg1-sec1-chart1", envir = test_env$output) ||
-    any(grepl("pg1-sec1-chart1", ls(test_env$output))))
+                any(grepl("pg1-sec1-chart1", ls(test_env$output))))
 })

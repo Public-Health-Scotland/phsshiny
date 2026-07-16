@@ -175,5 +175,5 @@ phs_get_theme_mode <- function(input, id = "phs_theme_mode") {
     return(mode)
   }
 
-  return("light")
+  "light"
 }

@@ -384,10 +384,22 @@ validate_single_field <- function(field_id, value, rules, all_values) {
 
     error <- switch(rule$type,
       "required" = if (is_empty_value(value)) rule$message,
-      "max_length" = if (!is_empty_value(value) && nchar(as.character(value)) > rule$value) rule$message,
-      "min_length" = if (!is_empty_value(value) && nchar(as.character(value)) < rule$value) rule$message,
-      "pattern" = if (!is_empty_value(value) && !grepl(rule$value, as.character(value))) rule$message,
-      "email" = if (!is_empty_value(value) && !grepl("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", as.character(value), perl = TRUE)) rule$message,
+      "max_length" = if (!is_empty_value(value) &&
+                           nchar(as.character(value)) > rule$value) {
+        rule$message
+      },
+      "min_length" = if (!is_empty_value(value) &&
+                           nchar(as.character(value)) < rule$value) {
+        rule$message
+      },
+      "pattern" = if (!is_empty_value(value) &&
+                        !grepl(rule$value, as.character(value))) {
+        rule$message
+      },
+      "email" = if (!is_empty_value(value) &&
+                      !grepl("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", as.character(value), perl = TRUE)) {
+        rule$message
+      },
       "url" = if (!is_empty_value(value) && !grepl("^https?://", as.character(value))) rule$message,
       "min" = if (!is_empty_value(value) && is.numeric(value) && value < rule$value) rule$message,
       "max" = if (!is_empty_value(value) && is.numeric(value) && value > rule$value) rule$message,

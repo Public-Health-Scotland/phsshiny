@@ -240,8 +240,13 @@ phs_filter_select_tree(
   id = "geography", column = "Area", label = "Geography",
   choices = list(
     Scotland = list(
-      "NHS Lothian"                   = list("Royal Infirmary of Edinburgh", "Western General Hospital", "St John's Hospital"),
-      "NHS Greater Glasgow and Clyde" = list("Queen Elizabeth University Hospital", "Glasgow Royal Infirmary", "Royal Alexandra Hospital", "Stobhill Hospital")
+      "NHS Lothian" = list(
+        "Royal Infirmary of Edinburgh", "Western General Hospital", "St John's Hospital"
+      ),
+      "NHS Greater Glasgow and Clyde" = list(
+        "Queen Elizabeth University Hospital", "Glasgow Royal Infirmary",
+        "Royal Alexandra Hospital", "Stobhill Hospital"
+      )
     )
   ),
   multiple = TRUE,

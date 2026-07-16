@@ -1,0 +1,93 @@
+# Get filtered data reactive for custom components
+
+Returns a Shiny reactive expression providing data filtered by the
+active page-level filters. Intended for use inside
+[`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md)
+server functions, allowing custom chart or table components to
+participate in the same filter system as
+[`phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md),
+[`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md),
+and
+[`phs_kpi()`](https://public-health-scotland.github.io/phsshiny/reference/phs_kpi.md).
+
+The framework automatically writes the current page ID into
+`session$userData[["phs_page_id"]]` from every chart, table, and KPI
+server function, so `page_id` does not need to be supplied manually in
+most cases.
+
+## Usage
+
+``` r
+phs_get_data(data, session, filters = "all", page_id = NULL)
+```
+
+## Arguments
+
+- data:
+
+  Data frame or function returning a data frame. The base dataset to
+  filter. Can be a reactive-style function (e.g. `function() { ... }`).
+
+- session:
+
+  Shiny session object (the `session` argument inside your
+  [`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md)
+  server function).
+
+- filters:
+
+  `"all"` (default) to apply all active page filters, `NULL` to return
+  data unfiltered, or a character vector of specific filter IDs to
+  apply.
+
+- page_id:
+
+  Character or `NULL`. The page ID used to scope filter reads. If `NULL`
+  (default), the value is read automatically from
+  `session$userData[["phs_page_id"]]`.
+
+## Value
+
+A Shiny reactive expression returning a filtered data frame. Call it
+with `data_r()` inside a render function.
+
+## See also
+
+[`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md),
+[`get_active_filters()`](https://public-health-scotland.github.io/phsshiny/reference/get_active_filters.md)
+
+Other filter-access:
+[`get_active_filters()`](https://public-health-scotland.github.io/phsshiny/reference/get_active_filters.md),
+[`get_switch_value()`](https://public-health-scotland.github.io/phsshiny/reference/get_switch_value.md),
+[`phs_require_data()`](https://public-health-scotland.github.io/phsshiny/reference/phs_require_data.md)
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# Inside phs_custom() - wire up a plotly chart to page filters
+phs_custom(
+  ui = function(ns) plotly::plotlyOutput(ns("my_chart")),
+  server = function(input, output, session) {
+    data_r <- phs_get_data(hospital_data, session)
+    output$my_chart <- plotly::renderPlotly({
+      plotly::plot_ly(data_r(),
+        x = ~Date, y = ~Count,
+        type = "scatter", mode = "lines"
+      )
+    })
+  }
+)
+
+# Apply only specific page filters
+phs_custom(
+  ui = function(ns) leaflet::leafletOutput(ns("map")),
+  server = function(input, output, session) {
+    data_r <- phs_get_data(geo_data, session, filters = c("board"))
+    output$map <- leaflet::renderLeaflet({
+      leaflet::leaflet(data_r()) |> leaflet::addTiles()
+    })
+  }
+)
+} # }
+```

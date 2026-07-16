@@ -11,5 +11,6 @@ linters:
 exclusions:
   list(
     "inst",
-    "dev"
+    "dev",
+    "vignettes" = list(object_usage_linter = Inf)
   )

@@ -45,7 +45,7 @@ Add to `R/phs_content.R`:
 phs_widget <- function(title, value, id = NULL) {
   # Validate inputs
   validate_string(title, "title")
-  validate_number(value, "value")
+  validate_numeric(value, "value")
 
   # Generate id if not provided
   content_id <- id %||% generate_content_id("widget", title)

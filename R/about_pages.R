@@ -292,7 +292,6 @@ about_app_page <- function(config = NULL, metadata = list(),
 #' @keywords internal
 about_data_page <- function(pages = list(), metadata = list(),
                             data_release_history = list()) {
-  app_title <- metadata$title %||% "this application"
   data_sources <- metadata$data_sources
   data_updated <- metadata$data_updated
   update_frequency <- metadata$update_frequency
@@ -305,8 +304,8 @@ about_data_page <- function(pages = list(), metadata = list(),
   # justify rendering the page. The about-data page would otherwise be
   # an empty container.
   if (is.null(data_sources) && is.null(data_updated) &&
-    is.null(update_frequency) && length(table_metas) == 0 &&
-    !has_history) {
+        is.null(update_frequency) && length(table_metas) == 0 &&
+        !has_history) {
     return(NULL)
   }
 

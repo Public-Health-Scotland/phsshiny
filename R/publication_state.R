@@ -304,7 +304,10 @@ validate_state_collection <- function(schema, parsed) {
   if (!identical(as.integer(ver), schema$schema_version)) {
     stop(
       sprintf(
-        "State file for schema '%s' declares schema_version: %s but this version of phsshiny supports schema_version: %s. ",
+        paste0(
+          "State file for schema '%s' declares schema_version: %s but this ",
+          "version of phsshiny supports schema_version: %s. "
+        ),
         schema$name, ver, schema$schema_version
       ),
       "Upgrade phsshiny or migrate the file to match.",
@@ -470,7 +473,11 @@ write_state_entry <- function(schema, entry, path = NULL) {
   if (new_key %in% existing_keys) {
     stop(
       sprintf(
-        "An entry with %s = '%s' already exists in '%s'. Use phs_update_*() (not yet implemented) to modify, or remove the existing entry by hand.",
+        paste0(
+          "An entry with %s = '%s' already exists in '%s'. Use ",
+          "phs_update_*() (not yet implemented) to modify, or remove ",
+          "the existing entry by hand."
+        ),
         schema$entry_key, new_key, schema$filename
       ),
       call. = FALSE

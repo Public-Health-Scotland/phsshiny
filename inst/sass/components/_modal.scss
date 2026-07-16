@@ -1,0 +1,72 @@
+// ==============================================================================
+// Modal Dialog Overrides
+// ==============================================================================
+// PHS-styled modals built on Bootstrap 5 / Shiny's modalDialog().
+// phs_modal() and phs_confirm() add .phs-modal class to .modal-content.
+
+.phs-modal {
+  border: none;
+  border-radius: var(--border-radius);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  background-color: var(--phs-color-surface);
+  color: var(--phs-color-fg);
+
+  // Modal header
+  .modal-header {
+    border-bottom: 1px solid var(--phs-color-border);
+    padding: map-get($phs-spacing-scale, 4) map-get($phs-spacing-scale, 6);
+  }
+
+  .phs-modal-title {
+    font-weight: 600;
+    font-size: 1.125rem;
+    color: var(--phs-color-fg);
+  }
+
+  // Close button in header
+  .btn-close {
+    opacity: 0.6;
+    transition: opacity 0.15s ease;
+
+    &:hover {
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      opacity: 1;
+    }
+  }
+
+  // Modal body
+  .modal-body {
+    padding: map-get($phs-spacing-scale, 6);
+    line-height: 1.5;
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // Modal footer
+  .modal-footer {
+    border-top: 1px solid var(--phs-color-border);
+    padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 6);
+    gap: map-get($phs-spacing-scale, 2);
+  }
+}
+
+// Confirmation dialog specific styling
+.phs-confirm-dialog {
+  .modal-footer {
+    justify-content: flex-end;
+  }
+
+  .phs-confirm-btn {
+    font-weight: 600;
+  }
+}
+
+// Bootstrap modal backdrop override for consistent theme
+.modal-backdrop.show {
+  opacity: 0.5;
+}

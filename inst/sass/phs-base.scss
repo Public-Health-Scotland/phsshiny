@@ -1,0 +1,510 @@
+// PHS base styling
+//
+// Bootstrap variable overrides, Shiny layout shims, accessibility
+// foundation (skip links, focus rings, reduced motion). The brand
+// tokens from `phs-brand.scss` are available as Sass variables here.
+
+// ============================================================================
+// Bootstrap configuration
+// ============================================================================
+
+$enable-cssvars: true !default;
+$enable-dark-mode: true !default;
+
+// Map PHS brand colours onto Bootstrap's semantic colour variables.
+// Applied before Bootstrap compilation so utility classes inherit
+// the PHS palette automatically.
+$primary: $phs-purple !default;
+$secondary: $phs-magenta !default;
+$success: $phs-green !default;
+$info: $phs-teal !default;
+$warning: $phs-amber !default;
+$danger: $phs-rust !default;
+$light: $grey-light !default;
+$dark: $phs-dark-grey !default;
+
+// Bootstrap base palette - alias every named Bootstrap colour onto a
+// PHS token so utility classes (text-bg-info, bg-blue-subtle, etc.)
+// inherit AAA-pass colours instead of Bootstrap's defaults. This
+// resolves the bslib::color_contrast_warnings messages.
+$blue:   $phs-blue    !default;
+$indigo: $phs-indigo  !default;  // Spark companion to brand purple
+$purple: $phs-purple  !default;
+$pink:   $phs-magenta !default;
+$red:    $phs-rust    !default;
+$orange: $phs-amber   !default;
+$yellow: $phs-amber   !default;  // PHS palette has no distinct yellow
+$green:  $phs-green   !default;
+$teal:   $phs-teal    !default;
+$cyan:   $phs-teal    !default;  // PHS palette has no distinct cyan
+$gray:   $grey-dark   !default;
+$black:  $phs-ink     !default;
+$white:  #ffffff  !default;
+
+// Dark mode colour overrides
+$primary-dark: $phs-purple-50 !default;
+$secondary-dark: $phs-magenta-50 !default;
+$success-dark: $phs-green-80 !default;
+$info-dark: $phs-teal-80 !default;
+$warning-dark: $phs-magenta-80 !default;
+$danger-dark: $phs-rust-80 !default;
+$light-dark: $phs-dark-grey !default;
+$dark-dark: $grey-light !default;
+
+// Body
+$body-bg: $background !default;
+$body-color: $foreground !default;
+
+// Links
+$link-color: $link-color !default;
+$link-decoration: none !default;
+$link-hover-color: darken($link-color, 15%) !default;
+$link-hover-decoration: underline !default;
+
+// Borders
+$border-width: 1px !default;
+$border-color: $border-color !default;
+$border-radius: 2px !default;
+$border-radius-sm: 2px !default;
+$border-radius-lg: 4px !default;
+$border-radius-xl: 4px !default;
+$border-radius-pill: 50rem !default;
+
+// Shadows
+$box-shadow: none !default;
+$box-shadow-sm: none !default;
+$box-shadow-lg: none !default;
+$box-shadow-inset: none !default;
+
+// Typography
+$font-family-sans-serif: $phs-font-family-base, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !default;
+$font-family-monospace: $font-family-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !default;
+$font-size-base: $phs-font-size-base !default;
+$line-height-base: $phs-line-height-base !default;
+
+h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: 1.75rem;
+}
+
+h3 {
+  font-size: 1.5rem;
+}
+
+h4 {
+  font-size: 1.25rem;
+}
+
+// Headings
+$headings-color: $heading-color !default;
+$headings-font-weight: 600 !default;
+
+// Focus
+//
+// Single source of truth for the focus ring.
+// Line, not shadow: a 2px solid outline sits on the element's border
+// edge with `outline-offset: 0` so neighbouring elements never clip the
+// ring. Browsers follow `border-radius` for outlines, so rounded corners
+// trace correctly without per-component fixes.
+$focus-ring-width: 2px !default;
+$focus-ring-opacity: 1 !default;
+$focus-ring-color: $focus-ring-color !default;
+$focus-ring-blur: 0 !default;
+$focus-ring-box-shadow: none !default;
+
+@mixin phs-focus-ring {
+  outline: $focus-ring-width solid var(--phs-color-focus-ring, #{$focus-ring-color});
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+// Menu items (dropdown rows, select options) use a background + text-colour
+// swap as their focus affordance instead of an outline ring. This matches
+// the hover state so keyboard navigation through a list feels identical to mouse hover, 
+// and avoids stacking an outline on top of a highlighted row.
+//
+// Contrast: surface-hover (purple-10) against white surface combined with
+// the primary text-colour change exceeds WCAG 2.4.13's 3:1 indicator-state
+// contrast requirement.
+@mixin phs-menu-item-focus {
+  outline: none;
+  background-color: var(--phs-color-surface-hover);
+  color: var(--phs-color-primary);
+}
+
+// Components
+$component-active-bg: $primary !default;
+$component-active-color: #ffffff !default;
+
+// Cards
+$card-border-width: 1px !default;
+$card-border-color: $border-color !default;
+$card-border-radius: 2px !default;
+$card-box-shadow: none !default;
+$card-cap-bg: transparent !default;
+$card-bg: #ffffff !default;
+
+// Tables
+$table-color: $body-color !default;
+$table-bg: transparent !default;
+$table-striped-bg: transparent !default;
+$table-striped-bg-factor: 0 !default;
+$table-active-bg-factor: 0 !default;
+$table-hover-bg: transparent !default;
+$table-hover-bg-factor: 0 !default;
+$table-border-color: $border-color !default;
+$table-striped-order: odd !default;
+$table-group-separator-color: $border-color !default;
+
+// Buttons
+$btn-padding-y: 0.5rem !default;
+$btn-padding-x: 1rem !default;
+$btn-font-weight: 500 !default;
+$btn-border-radius: $border-radius !default;
+$btn-border-radius-sm: $border-radius-sm !default;
+$btn-border-radius-lg: $border-radius-lg !default;
+$btn-box-shadow: none !default;
+$btn-focus-box-shadow: none !default;
+$btn-active-box-shadow: none !default;
+
+// Forms
+$input-bg: #ffffff !default;
+$input-border-color: $border-color !default;
+$input-border-radius: $border-radius !default;
+$input-focus-border-color: $border-color !default;
+$input-focus-box-shadow: none !default;
+$input-color: $body-color !default;
+
+// Navbar
+$navbar-padding-y: 0.5rem !default;
+$navbar-padding-x: 1rem !default;
+$navbar-brand-font-size: 1.25rem !default;
+$navbar-brand-margin-end: 1rem !default;
+$navbar-toggler-padding-y: 0.25rem !default;
+$navbar-toggler-padding-x: 0.75rem !default;
+$navbar-toggler-font-size: 1.25rem !default;
+$navbar-toggler-border-radius: $border-radius !default;
+$navbar-light-color: $body-color !default;
+$navbar-light-hover-color: $primary !default;
+$navbar-light-active-color: $primary !default;
+$navbar-light-brand-color: $body-color !default;
+$navbar-light-brand-hover-color: $primary !default;
+$navbar-light-bg: #ffffff !default;
+$navbar-dark-bg: #1a1a2e !default;
+
+// Dropdowns
+$dropdown-bg: #ffffff !default;
+$dropdown-border-color: $border-color !default;
+$dropdown-border-radius: $border-radius !default;
+$dropdown-border-width: 1px !default;
+$dropdown-divider-bg: $border-color !default;
+$dropdown-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !default;
+$dropdown-link-color: $body-color !default;
+$dropdown-link-hover-color: $primary !default;
+$dropdown-link-hover-bg: $surface-color !default;
+$dropdown-link-active-color: #ffffff !default;
+$dropdown-link-active-bg: $primary !default;
+
+// Pagination
+$pagination-color: $link-color !default;
+$pagination-bg: #ffffff !default;
+$pagination-border-color: $border-color !default;
+$pagination-focus-box-shadow: none !default;
+$pagination-hover-color: $link-hover-color !default;
+$pagination-hover-bg: $surface-color !default;
+$pagination-hover-border-color: $border-color !default;
+$pagination-active-color: #ffffff !default;
+$pagination-active-bg: $primary !default;
+$pagination-active-border-color: $primary !default;
+
+// Badges
+$badge-font-size: 1em !default;
+$badge-font-weight: 600 !default;
+$badge-padding-y: 0.25em !default;
+$badge-padding-x: 0.625em !default;
+$badge-border-radius: $border-radius-sm !default;
+
+// Alerts
+$alert-padding-y: 0.75rem !default;
+$alert-padding-x: 1rem !default;
+$alert-border-radius: $border-radius !default;
+$alert-border-width: 1px !default;
+
+// Modals
+$modal-content-border-color: $border-color !default;
+$modal-content-border-radius: $border-radius-lg !default;
+$modal-content-box-shadow-xs: none !default;
+$modal-content-box-shadow-sm-up: none !default;
+$modal-backdrop-bg: #000000 !default;
+$modal-backdrop-opacity: 0.5 !default;
+$modal-header-border-color: $border-color !default;
+$modal-footer-border-color: $border-color !default;
+
+// Tooltips
+$tooltip-bg: $phs-dark-grey !default;
+$tooltip-border-radius: $border-radius !default;
+$tooltip-opacity: 0.9 !default;
+
+// Popovers
+$popover-bg: #ffffff !default;
+$popover-border-color: $border-color !default;
+$popover-border-radius: $border-radius-lg !default;
+$popover-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !default;
+$popover-header-bg: $surface-color !default;
+
+// Toasts
+$toast-background-color: #ffffff !default;
+$toast-border-color: $border-color !default;
+$toast-border-radius: $border-radius !default;
+$toast-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !default;
+
+// Progress bars
+$progress-bg: $surface-color !default;
+$progress-border-radius: $border-radius !default;
+$progress-box-shadow: none !default;
+
+// List group
+$list-group-bg: #ffffff !default;
+$list-group-border-color: $border-color !default;
+$list-group-border-radius: $border-radius !default;
+$list-group-hover-bg: $surface-color !default;
+$list-group-active-color: #ffffff !default;
+$list-group-active-bg: $primary !default;
+$list-group-active-border-color: $primary !default;
+
+// Breadcrumbs
+$breadcrumb-divider-color: $border-color !default;
+$breadcrumb-active-color: $body-color !default;
+$breadcrumb-border-radius: $border-radius !default;
+
+// Accordion
+$accordion-border-color: $border-color !default;
+$accordion-border-radius: $border-radius !default;
+$accordion-button-bg: transparent !default;
+$accordion-button-active-bg: $surface-color !default;
+$accordion-button-active-color: $primary !default;
+
+// ============================================================================
+// Custom PHS variables
+// ============================================================================
+// These are application-specific variables used by phs-theme-modes.scss
+// to create CSS custom properties. Not Bootstrap variables.
+
+$card-radius: 2px;
+
+// ============================================================================
+// Application-specific
+// ============================================================================
+
+body {
+  background-color: var(--phs-color-bg);
+  color: var(--phs-color-fg);
+}
+
+// ============================================================================
+// Accessibility
+// ============================================================================
+
+// Skip to main content link (WCAG 2.4.1 - bypass blocks)
+.skip-to-main {
+  position: absolute;
+  top: -9999px;
+  left: -9999px;
+  z-index: 9999; // Above navbar (1030) and dropdowns (1050)
+  overflow: hidden;
+  background-color: var(--phs-color-primary);
+  color: var(--phs-color-status-primary-fg);
+  text-decoration: none;
+  border-radius: 2px;
+  padding: 0.5rem 1rem;
+  white-space: nowrap;
+  outline: 3px solid var(--phs-color-status-primary-fg);
+
+  &:focus,
+  &:focus-visible {
+    position: fixed; // Overlays the fixed navbar
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    overflow: visible;
+  }
+}
+
+// Focus indicators (WCAG 2.4.7 - focus visible)
+*:focus-visible {
+  @include phs-focus-ring;
+}
+
+// Bootstrap ships per-component `:focus-visible` rules (e.g.
+// `.btn:focus-visible { outline: 0; box-shadow: var(--bs-btn-focus-box-shadow) }`,
+// `.nav-link:focus-visible { box-shadow: 0 0 0 .25rem rgba(primary, .25) }`)
+// at class-level specificity (1,1). The universal `:focus-visible` rule
+// above is pseudo-only (0,1), so Bootstrap wins on specificity and the
+// affected elements get a Bootstrap-coloured box-shadow ring instead of
+// our magenta line. Re-apply the central mixin at matching specificity
+// so these elements stay in lockstep with everything else. Source order
+// (this rule lands after Bootstrap via bs_add_rules()) settles the tie.
+.btn:focus-visible,
+.btn-link:focus-visible,
+.btn-check:focus-visible + .btn,
+.nav-link:focus-visible,
+.nav-tabs > li > a:focus-visible,
+.nav-pills > li > a:focus-visible,
+:where(ul.nav.navbar-nav > li) > a:focus-visible,
+.page-link:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible {
+  @include phs-focus-ring;
+}
+
+// Reduced motion support (WCAG 2.3.3 - animation from interactions)
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// Forced colors / Windows High Contrast Mode (WCAG 1.4.3 Contrast Minimum)
+// CSS custom properties and SCSS-compiled colors are ignored in forced-colors mode.
+// Restore focus rings and borders using system color keywords.
+@media (forced-colors: active) {
+  *:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .skip-to-main {
+    background-color: ButtonFace;
+    color: ButtonText;
+    border: 2px solid ButtonText;
+
+    &:focus,
+    &:focus-visible {
+      outline: 3px solid Highlight;
+    }
+  }
+
+  .navbar-nav .nav-link {
+    color: ButtonText;
+    forced-color-adjust: auto;
+
+    &.active {
+      border-bottom-color: Highlight;
+      color: Highlight;
+    }
+  }
+
+  .phs-theme-mode-selector [role="menuitemradio"] {
+    border: 2px solid ButtonText;
+    color: ButtonText;
+    background-color: ButtonFace;
+
+    &:hover,
+    &:focus-visible {
+      border-color: Highlight;
+      color: Highlight;
+    }
+  }
+
+  .phs-theme-mode-selector [role="menuitemradio"][aria-checked="true"] {
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+}
+
+// ===========================================================================
+// Additional styles
+// ===========================================================================
+
+$navbar-height: 160px;
+$navbar-height-scrolled: 105px;
+$navbar-height-mobile: 145px;
+$navbar-height-mobile-scrolled: 90px;
+
+// PHS brand colour bar at the inside-bottom of the navbar
+$phs-navbar-brand-bar-height: 6px;
+
+// Expose the navbar height as a CSS custom property so anything that scrolls
+// (skip-link, in-page anchor jumps, programmatic scrollIntoView) lands
+// content below the fixed navbar instead of behind it. The value tracks
+// the navbar's shrink-on-scroll state via the `body.shrunk` class and the
+// lg breakpoint.
+//
+// `--phs-banner-height` is set by phs-navbar.js (syncBannerHeight) and
+// defaults to 0 for apps with no banner. `scroll-padding-top` sums the two
+// plus a small breathing room so the eyebrow above the H1 isn't flush
+// against the banner after a skip-link jump.
+:root {
+  --phs-navbar-height: #{$navbar-height};
+  --phs-banner-height: 0px;
+  --phs-scroll-headroom: #{map-get($phs-spacing-scale, 4)}; // 16px breathing room
+}
+
+@include media-breakpoint-down(lg) {
+  :root {
+    --phs-navbar-height: #{$navbar-height-mobile};
+  }
+}
+
+body.shrunk {
+  --phs-navbar-height: #{$navbar-height-scrolled};
+
+  @include media-breakpoint-down(lg) {
+    --phs-navbar-height: #{$navbar-height-mobile-scrolled};
+  }
+}
+
+// Sticky footer layout
+html {
+  height: 100%;
+  scroll-padding-top: calc(
+    var(--phs-navbar-height) + var(--phs-banner-height) + var(--phs-scroll-headroom)
+  );
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+}
+
+// Navbar
+.navbar {
+  flex: 0 0 auto;
+}
+
+// Main content area should grow to push footer down
+body > .container-fluid {
+  flex: 1 0 auto;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: none;
+}
+
+// Footer should not grow
+body > footer,
+.phs-footer {
+  flex: 0 0 auto;
+}
+
+// Hidden-state utility. Used by JS toggles (`classList.toggle("phs-hidden")`)
+// in preference to inline `style="display: none"`, so the visibility
+// decision lives in CSS and the materialised HTML stays clean.
+// `!important` defeats any equally-specific layout class that the
+// element might also carry.
+.phs-hidden {
+  display: none !important;
+}

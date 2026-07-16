@@ -1,6 +1,6 @@
 Package: phsshiny
 Title: The Public Health Scotland (PHS) Shiny development toolkit
-Version: 0.0.0.9000
+Version: 0.0.0.9005
 Authors@R: c(
     person(given = "Russell",
            family = "McCreath",
@@ -10,24 +10,39 @@ Authors@R: c(
   )
 Description: A comprehensive development toolkit to simplify and standardise Shiny application development and delivery. This package works from the foundations, providing PHS theming across reusable components to full app templates, with compliance features, performance optimisation, and more.
 License: MIT + file LICENSE
-URL: https://github.com/public-health-scotland/phsshiny
+Depends:
+    R (>= 4.4.0)
+URL: https://github.com/public-health-scotland/phsshiny,
+    https://public-health-scotland.github.io/phsshiny/
 BugReports: https://github.com/public-health-scotland/phsshiny/issues
-Imports: 
-    config,
-    golem,
+Imports:
     shiny,
-    bslib,
+    bslib (>= 0.6.0),
     bsicons,
+    cli,
     DT,
     htmltools,
+    htmlwidgets,
     jsonlite,
     markdown,
     rlang,
     yaml,
     sass
 Suggests:
+    covr,
+    ggplot2,
     knitr,
+    lintr,
+    pkgdown,
+    plotly,
     rmarkdown,
-    testthat
+    styler,
+    testthat (>= 3.0.0),
+    webshot2,
+    withr,
+    xml2
+VignetteBuilder: knitr
 Encoding: UTF-8
 LazyData: true
+RoxygenNote: 7.3.3
+Config/testthat/edition: 3

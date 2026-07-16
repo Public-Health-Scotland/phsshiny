@@ -1,0 +1,13 @@
+// Main content wrapper
+
+.phs-main-content {
+  max-width: $phs-max-width;
+  margin: 0 auto;
+  margin-bottom: map-get($phs-spacing-scale, 12);
+  padding: 0 map-get($phs-spacing-scale, 10);
+
+  @include media-breakpoint-down(sm) {
+    padding-left: map-get($phs-spacing-scale, 4);
+    padding-right: map-get($phs-spacing-scale, 4);
+  }
+}

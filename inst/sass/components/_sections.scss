@@ -1,0 +1,27 @@
+// Sections — content groupings with headings and separators
+
+.phs-section {
+  margin: 0 0 map-get($phs-spacing-scale, 8) 0;
+}
+
+.phs-section-heading {
+  color: var(--phs-color-text-heading);
+  font-weight: 600;
+  margin: map-get($phs-spacing-scale, 8) 0 map-get($phs-spacing-scale, 4) 0;
+  padding-bottom: 0;
+  border-bottom: none;
+  line-height: 1.5;
+}
+
+.phs-section-description {
+  color: var(--phs-color-text-muted);
+  font-size: 1rem;
+  margin-bottom: map-get($phs-spacing-scale, 4); // 16px
+  max-width: 75ch;
+}
+
+.phs-section-separator {
+  border: none;
+  border-top: 1px solid var(--phs-color-section-separator);
+  margin: 0 0 map-get($phs-spacing-scale, 6) 0; // 24px bottom
+}

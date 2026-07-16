@@ -1,0 +1,16 @@
+linters:
+  linters_with_defaults(
+    line_length_linter(100),
+    object_name_linter(
+      styles = c("snake_case", "dotted.case", "SNAKE_CASE"),
+      regexes = c(s3_method = "^[a-z][a-z0-9_]*[.](default|phs_[a-z0-9_]*)$")
+    ),
+    object_length_linter(45L),
+    commented_code_linter = NULL
+  )
+exclusions:
+  list(
+    "inst",
+    "dev",
+    "vignettes" = list(object_usage_linter = Inf)
+  )

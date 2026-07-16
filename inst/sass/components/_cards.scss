@@ -1,0 +1,153 @@
+// Cards — Height overrides and nav tabs for chart/table cards
+// Primary fix: fill = FALSE / fillable = FALSE set in materialise.R
+// These rules are safety nets for edge cases and DT-specific quirks.
+
+// ============================================================================
+// CARD & DT HEIGHT OVERRIDES
+// ============================================================================
+
+// PHS containers — natural height flow
+.phs-chart-container,
+.phs-table-container {
+  height: auto;
+}
+
+// ----------------------------------------------------------------------------
+// FOCUS-RING CONTAINMENT
+// ----------------------------------------------------------------------------
+//
+// The global focus-ring (defined in `phs-base.scss`) renders OUTSIDE,
+// so any ancestor with `overflow: hidden` will clip it. The bslib's card 
+// chrome (`.bslib-card`, `.card-header`, `.card-body`, `.card-footer`) ships 
+// with `overflow: hidden`. We override to `overflow: visible` here. The 
+// risk/trade-off is that tall internal content could extend past the card's 
+// edge — but `_cards.scss` already neutralises overflow on those scroll
+// containers.
+.card,
+.bslib-card,
+.card .card-header,
+.card .card-body,
+.card .card-footer {
+  overflow: visible !important;
+}
+
+// Non-tabbed chart output wrapper — provides breathing room around the plot
+// inside the p-0 card_body.  Tabbed charts get padding via .tab-pane rules.
+.phs-chart-output-wrapper {
+  padding: map-get($phs-spacing-scale, 3);
+}
+
+// DT table container
+
+.phs-table-body {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+}
+
+// DT's own wrapper inherits height + min-width from above.
+// No overflow here so the single scroll boundary stays at `.phs-table-body`
+// preventing nested horizontal scrollbars inside.
+.dataTables_wrapper,
+.datatables {
+  height: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+// Shiny outputs containing DT — Shiny's default `shiny-html-output`
+// can set its own height/overflow. Match the .phs-table-body chrome.
+.shiny-html-output:has(.dataTables_wrapper),
+.shiny-bound-output:has(.dataTables_wrapper) {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+// DT scroll containers (when scrolling is enabled via DT options).
+// Same constraints as above — let the outer .phs-table-body own the
+// scroll boundary.
+.dataTables_scroll,
+.dataTables_scroll .dataTables_scrollBody {
+  height: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+}
+
+// ============================================================================
+// NAV TABS (Chart/Data Toggle) — Clean styling
+// ============================================================================
+
+// Tabs inside bslib cards
+.card {
+  .card-header {
+    display: block !important;
+    border-bottom: none;
+    padding: 0;
+    margin-bottom: map-get($phs-spacing-scale, 1);
+  }
+
+  .bslib-gap-spacing {
+    gap: 0;
+  }
+
+  .card-body {
+    padding: map-get($phs-spacing-scale, 1);
+  }
+
+  .tab-content {
+    border: none;
+    padding: 0;
+
+    .tab-pane {
+      padding: 0 map-get($phs-spacing-scale, 2);
+    }
+    
+    .tab-pane:has(.dataTables_wrapper) {
+      .html-fill-container > .html-fill-item {
+        min-height: auto;
+      }
+    }
+  }
+
+  .nav-tabs {
+    border-bottom: none;
+    margin: 0;
+    background-color: transparent;
+
+    .nav-link {
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--phs-color-text-muted);
+      font-weight: 500;
+      padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 6); // 12px 24px
+      transition: all 0.2s ease;
+      background-color: transparent;
+
+      &:hover {
+        color: var(--phs-color-fg);
+        border-bottom-color: var(--phs-color-border);
+        background-color: transparent;
+      }
+
+      &.active {
+        color: var(--phs-color-primary);
+        border-bottom-color: var(--phs-color-primary);
+        background-color: transparent;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .card-footer {
+    border: none;
+    padding: 0;
+    margin: 0 map-get($phs-spacing-scale, 2);
+  }
+}

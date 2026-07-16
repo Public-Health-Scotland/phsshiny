@@ -1,0 +1,191 @@
+// Page-level header
+//
+// Each page emits its own <header class="phs-page-header"> as a sibling of
+// <main> inside the bslib::nav_panel content. The home page renders the full
+// publication header (eyebrow + display H1 + right-aligned subtype badge +
+// lede + meta-strip); content pages render the compact variant above <main>.
+//
+// Variants:
+//   .phs-page-header--home
+//   .phs-page-header--page  (also used by phs_dashboard - same chrome)
+
+// ----------------------------------------------------------------------------
+// Page-gutter token
+// ----------------------------------------------------------------------------
+$phs-page-gutter: map-get($phs-spacing-scale, 10); // 40px
+$phs-page-gutter-narrow: map-get($phs-spacing-scale, 4); // 16px (xs only)
+
+// ----------------------------------------------------------------------------
+// Page header container
+// ----------------------------------------------------------------------------
+.phs-page-header {
+  background-color: var(--phs-color-bg);
+  margin-bottom: map-get($phs-spacing-scale, 4);
+}
+
+.phs-page-header__inner {
+  max-width: var(--phs-content-max);
+  margin: 0 auto;
+}
+
+.phs-page-header--page .phs-page-header__inner {
+  padding-top: map-get($phs-spacing-scale, 2);
+}
+
+// Title row — H1 + (optional) right-aligned subtype badge
+.phs-page-header__title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 6);
+
+  @include media-breakpoint-down(md) {
+    gap: map-get($phs-spacing-scale, 4);
+  }
+}
+
+// Eyebrow — "publication info" line.
+.phs-page-header__eyebrow {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--phs-color-primary);
+  text-transform: none;
+}
+
+// Display H1
+.phs-page-header__title {
+  font-size: 3rem; // 48px
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--phs-color-text-heading);
+  margin: 0 0 map-get($phs-spacing-scale, 3);
+
+  @include media-breakpoint-down(md) {
+    font-size: 2.25rem; // 36px on narrow screens
+  }
+}
+
+// Compact H1 used by .phs-page-header--page (non-home pages)
+.phs-page-header__title--compact {
+  font-size: 2rem; // 32px
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  margin: 0;
+
+  @include media-breakpoint-down(md) {
+    font-size: 1.75rem; // 28px on narrow screens
+  }
+}
+
+// Optional per-page subtitle on the compact variant. Sits below the H1,
+// inside the same block as the eyebrow + H1, so the subtype badge
+// continues to align to the centre of the combined block.
+.phs-page-header__subtitle {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--phs-color-text-muted);
+  max-width: 60ch;
+  margin: 0;
+}
+
+// Lede — introductory paragraph
+.phs-page-header__lede {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--phs-color-fg);
+  margin: 0 0 map-get($phs-spacing-scale, 6) 0; // 24px to meta-strip
+  max-width: 60ch;
+}
+
+// ----------------------------------------------------------------------------
+// Meta strip — labelled row of publication date / period covered / next update
+// ----------------------------------------------------------------------------
+.phs-page-header__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: map-get($phs-spacing-scale, 4) map-get($phs-spacing-scale, 6);
+  padding: map-get($phs-spacing-scale, 4) 0;
+  border-top: 1px solid var(--phs-color-border-subtle, #{$phs-purple-10});
+  border-bottom: 1px solid var(--phs-color-border-subtle, #{$phs-purple-10});
+  font-size: 1rem;
+  color: var(--phs-color-text-muted);
+}
+
+.phs-page-header__meta-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: map-get($phs-spacing-scale, 1);
+}
+
+.phs-page-header__meta-label {
+  font-weight: 600;
+  color: var(--phs-color-text-heading);
+}
+
+.phs-page-header__meta-value {
+  font-variant-numeric: tabular-nums;
+}
+
+// ----------------------------------------------------------------------------
+// Subtype badge — right-aligned in the home header content row
+// ----------------------------------------------------------------------------
+.phs-page-header__badge {
+  flex-shrink: 0;
+}
+
+// Accredited official statistics — bundled badge
+.phs-page-header__badge--osr {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+
+  > svg {
+    display: block;
+    width: 100px;
+    height: 100px;
+
+    @include media-breakpoint-down(md) {
+      width: 80px;
+      height: 80px;
+    }
+  }
+}
+
+// Compact page variant uses an 80px mark minimum
+.phs-page-header--page .phs-page-header__badge--osr > svg {
+  width: 80px;
+  height: 80px;
+}
+
+// Generic pill — free-text publication type fallback
+.phs-page-header__badge--pill {
+  display: inline-flex;
+  align-items: center;
+  padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 4);
+  border-radius: 999px;
+  background-color: var(--phs-color-primary);
+  color: var(--phs-color-status-primary-fg);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+// In-development pill — amber-tinted to signal pre-accreditation status
+.phs-page-header__badge--in-dev {
+  display: inline-flex;
+  align-items: center;
+  padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 4);
+  border-radius: 999px;
+  background-color: var(--phs-color-alert-warning-bg);
+  color: var(--phs-color-warning-fg);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  border: 1px solid var(--phs-color-alert-warning-border);
+}

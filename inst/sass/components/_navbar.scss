@@ -1,0 +1,366 @@
+// Navbar — Fixed header with scroll-responsive height
+// Includes desktop/mobile layouts, dropdowns, and theme mode selector
+
+// Body padding to account for fixed navbar
+body {
+  padding-top: $navbar-height;
+  transition: padding-top 0.3s ease-in-out;
+
+  @include media-breakpoint-down(lg) {
+    padding-top: $navbar-height-mobile;
+  }
+
+  // Adjust body padding when navbar is shrunk
+  &.shrunk {
+    padding-top: $navbar-height-scrolled;
+
+    @include media-breakpoint-down(lg) {
+      padding-top: $navbar-height-mobile-scrolled;
+    }
+  }
+}
+
+.tab-content.shrunk {
+  padding-bottom: $navbar-height - $navbar-height-scrolled;
+  transition: padding-bottom 0.3s ease-in-out;
+
+  @include media-breakpoint-down(lg) {
+    padding-bottom: $navbar-height-mobile - $navbar-height-mobile-scrolled;
+  }
+}
+
+// bslib draws a 1px border-top but PHS layouts already provide
+// their own framing via the header
+.bslib-page-navbar > .navbar + div,
+.bslib-page-dashboard > .navbar + div {
+  border-top: none;
+}
+
+// Fixed navbar with full width
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: $navbar-height;
+  transition: height 0.3s ease-in-out;
+  z-index: 1030; // Bootstrap default, explicitly set to ensure it's above header (1000)
+
+  // Override bslib CSS custom properties with PHS navbar colors
+  background-color: var(--phs-color-navbar-bg) !important;
+
+  // PHS brand colour bar at the bottom of the navbar
+  border-bottom: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: $phs-navbar-brand-bar-height;
+    background: var(--phs-color-primary) !important;
+    pointer-events: none;
+    transition: background 0.2s ease;
+  }
+
+  // Container inside navbar - constrain max width and use flexbox for alignment
+  .container-fluid {
+    max-width: $phs-max-width; // 1200px
+    width: 100%;
+    height: 100%;
+    margin: 0 auto;
+    padding-left: map-get($phs-spacing-scale, 8); // 32px
+    padding-right: map-get($phs-spacing-scale, 8); // 32px
+    display: flex;
+    align-items: center;
+    justify-content: space-between; // Brand on left, nav items on right
+  }
+
+  // Navbar brand - ensure flexbox layout
+  .navbar-brand {
+    display: flex;
+  }
+
+  // Navbar brand (logo)
+  .phs-navbar-brand {
+    display: flex;
+    align-items: center;
+  }
+
+  .phs-navbar-logo-wrapper {
+    display: flex;
+    align-items: center;
+  }
+
+  .phs-navbar-logo {
+    width: 200px;
+    height: auto;
+    margin: map-get($phs-spacing-scale, 8); // 32px
+    transition: all 0.3s ease-in-out;
+  }
+
+  // Shrunk navbar height
+  &.shrunk {
+    height: $navbar-height-scrolled;
+
+    .phs-navbar-logo {
+      width: 130px;
+      margin: map-get($phs-spacing-scale, 4); // 16px
+    }
+  }
+
+  @include media-breakpoint-down(lg) {
+    height: $navbar-height-mobile;
+    overflow: visible; // Allow collapse to extend beyond navbar
+
+    .phs-navbar-logo {
+      width: 180px;
+      margin: 25px;
+    }
+
+    &.shrunk {
+      height: $navbar-height-mobile-scrolled;
+
+      .phs-navbar-logo {
+        width: 130px;
+        margin: map-get($phs-spacing-scale, 4); // 16px
+      }
+    }
+  }
+}
+
+// Navbar nav items - BASE styles (desktop)
+.navbar-nav .nav-link {
+  padding: 0.75rem 1rem; // Standard padding for desktop
+  font-weight: 500;
+  font-size: 1rem; // Consistent font size
+  color: var(--phs-color-fg);
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: var(--phs-color-primary);
+  }
+
+}
+
+// Active nav item - DESKTOP style (underline indicator)
+// .active is set by Bootstrap; aria-current="page" is set by package JS.
+// Both selectors are kept in sync so the visual state is always correct.
+.navbar-nav .nav-link.active,
+.navbar-nav .nav-link[aria-current="page"] {
+  color: var(--phs-color-primary);
+  border-bottom: 3px solid var(--phs-color-primary);
+  font-weight: 600;
+}
+
+// Collapsible/mobile navbar styles
+@include media-breakpoint-down(lg) {
+
+  // Backdrop overlay when navbar is expanded
+  // (positioned below navbar, updated dynamically by JavaScript)
+  .navbar.has-open-collapse::before {
+    content: '';
+    position: fixed;
+    top: var(--phs-navbar-height, 60px); // Default 60px, set by JavaScript
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--phs-color-overlay);
+    z-index: 1035; // Between navbar (1030) and collapse (1040)
+    pointer-events: auto;
+  }
+
+  // Position collapsed nav below navbar at full width
+  .navbar-collapse {
+    position: fixed !important; // Fixed positioning to overlay content reliably
+    // top and max-height are set dynamically by JavaScript
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    background-color: var(--phs-color-bg); // Match navbar background
+    border-top: 1px solid var(--phs-color-border);
+    border-bottom: 1px solid var(--phs-color-border);
+    box-shadow: 0 12px 4px rgba(0, 0, 0, 0.15); // Shadow for visual separation
+    z-index: 1040 !important; // Above navbar (1030) and backdrop (1035)
+    text-align: center;
+    overflow-y: auto !important; // Allow internal scrolling if content is too tall
+    -webkit-overflow-scrolling: touch; // Smooth scrolling on iOS
+
+    // Smooth expand/collapse animation
+    &.collapsing {
+      transition: height 0.35s ease;
+      position: fixed !important; // Maintain fixed position during animation
+    }
+
+    &.show {
+      display: block !important;
+    }
+
+    // Override Bootstrap's default display:none when collapsed
+    &:not(.show) {
+      display: none !important;
+    }
+  }
+
+  .navbar-nav {
+    align-items: center;
+    padding: map-get($phs-spacing-scale, 2) 0; // 8px vertical (reduced for cleaner look)
+    width: 100%; // Full width
+  }
+
+  .navbar-nav .nav-item {
+    width: 100%;
+
+  }
+
+  // MOBILE collapsed nav - match dropdown styling
+  .navbar-nav .nav-link {
+    padding: 0.75rem 1.5rem; // Match dropdown padding
+    display: block;
+    font-size: 1rem; // Consistent font size
+    text-align: center;
+    border-bottom: none; // Remove underline for mobile
+
+    // Hover state - background color like dropdown
+    &:hover {
+      background-color: var(--phs-color-surface-hover);
+      color: var(--phs-color-primary);
+    }
+  }
+
+  // Active indicator in mobile - background color (match dropdown)
+  .navbar-nav .nav-link.active,
+  .navbar-nav .nav-link[aria-current="page"] {
+    background-color: var(--phs-color-primary);
+    color: var(--phs-color-status-primary-fg);
+    border-bottom: none; // No underline in mobile
+    border-left: none; // No borders
+    font-weight: 600;
+  }
+
+  .navbar .nav-underline .nav-link, .navbar .nav-underline :where(ul.nav.navbar-nav > li)>a {
+    margin-bottom: 0;
+  }
+}
+
+// Dropdown menu styling
+.dropdown-menu {
+  border: 1px solid var(--phs-color-border);
+  border-radius: var(--border-radius);
+  z-index: 1050; // Ensure dropdowns show above everything else
+  padding: 1rem;
+}
+
+.dropdown-item {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem; // Consistent font size
+  color: var(--phs-color-fg);
+  transition: background-color 0.2s ease;
+
+  // Hover, mouse-focus, and keyboard-focus all share the menu-item highlight
+  // so the visual treatment is identical regardless of input modality. The
+  // mixin suppresses the universal outline so the bg/text colour pair is
+  // the sole indicator (sufficient for WCAG 2.4.13).
+  &:hover,
+  &:focus,
+  &:focus-visible {
+    @include phs-menu-item-focus;
+  }
+
+  &.active,
+  &[aria-current="page"] {
+    background-color: var(--phs-color-primary);
+    color: var(--phs-color-status-primary-fg);
+  }
+}
+
+// Dropdown divider (nav_menu_sep)
+.dropdown-divider {
+  border-top: 1px solid var(--phs-color-border);
+  margin: 0.5rem 0;
+}
+
+// Center dropdowns in mobile collapsed navbar
+// ONLY apply when navbar is actually collapsed (mobile menu is open)
+@include media-breakpoint-down(lg) {
+  .navbar-collapse.show .dropdown-menu {
+    position: static !important;
+    transform: none !important;
+    float: none;
+    text-align: center;
+    margin: 0 auto;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .navbar-collapse.show .dropdown-item {
+    text-align: center;
+    padding: 0.75rem 1.5rem; // Match standard nav link and dropdown padding
+    font-size: 1rem; // Ensure consistent font size
+  }
+}
+
+// Theme mode selector — toggle button + collapsible options panel.
+//
+// Structure:
+//   .phs-theme-mode-selector
+//     button.dropdown-item[data-phs-theme-toggle]   ← toggle (shows "Theme  Light")
+//     div.phs-theme-options.d-none[role="group"]     ← panel (hidden by default)
+//       button.dropdown-item.ps-4[role="menuitemradio"]  ← Light / Dark / Auto
+//
+// JS (phs-theme-mode.js) manages:
+//   - aria-expanded on the toggle button
+//   - d-none on the options panel
+//   - aria-checked on each option button
+//   - .phs-theme-current-label text content
+
+// Selector wrapper — inherits dropdown-menu layout automatically.
+//.phs-theme-mode-selector {}
+
+// Secondary label inside the toggle button showing the current mode (e.g. "Light").
+// JS updates textContent on every mode change via syncThemeCurrentLabel().
+.phs-theme-current-label {
+  font-size: 1rem;
+  color: var(--phs-color-text-muted);
+}
+
+button[data-phs-theme-toggle] .phs-theme-caret {
+  font-size: 1rem;
+}
+
+// Options sub-panel: left-border indent cue to visually group with toggle.
+.phs-theme-options {
+  margin: 0 1.25rem;
+  background-color: var(--phs-color-surface-variant);
+
+  .dropdown-item {
+    padding: 0.5rem 1.5rem;
+  }
+}
+
+// Visual active state for the currently selected theme option.
+// Mirrors the active page-link style: PHS purple background with white text.
+// aria-checked="true" is managed by syncThemeButtons() in phs-theme-mode.js.
+// CSS custom properties automatically adapt in dark mode (phs-theme-modes.scss
+// redefines --phs-color-primary and --phs-color-primary-dark for dark themes).
+.dropdown-item[role="menuitem"][aria-checked="true"] {
+  background-color: var(--phs-color-primary);
+  color: white;
+  font-weight: 600;
+
+  &:hover {
+    background-color: var(--phs-color-primary-dark);
+    color: white;
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Brand bar: dashboard override
+// ----------------------------------------------------------------------------
+//
+body:has(.tab-pane.active main.phs-dashboard) .navbar::after {
+  background: var(--phs-grad-spark) !important;
+}

@@ -1,0 +1,41 @@
+// PHS Component Styles — Entry Point
+// Imports all component partials. No styles defined directly in this file.
+// All styles use CSS custom properties from phs-theme-modes.scss for
+// automatic light/dark mode support.
+//
+// Partials are ordered by layout position (top → bottom), then by specificity:
+// 1. Page-level layout (navbar, header, banner, main, footer)
+// 2. Content components (sections, KPIs, text, tables, cards)
+// 3. Utility components (compliance, links)
+
+// Page-level layout
+@import 'components/navbar';
+@import 'components/header';
+@import 'components/banner';
+@import 'components/main-content';
+@import 'components/footer';
+@import 'components/control-bar';
+
+// Core input primitives (shared by forms + filters)
+@import 'components/inputs';
+
+// Form components
+@import 'components/forms';
+
+// Content components
+@import 'components/sections';
+@import 'components/section-layout';
+@import 'components/kpi';
+@import 'components/text-block';
+@import 'components/data-card';
+@import 'components/tables';
+@import 'components/cards';
+@import 'components/dashboard';
+
+// Feedback components
+@import 'components/modal';
+
+// Utility components
+@import 'components/compliance';
+@import 'components/links';
+@import 'components/toc';

@@ -1,0 +1,769 @@
+// PHS Core Inputs — shared primitives for the form and filter systems
+//
+// Every core input (rendered by materialise.phs_input_*) produces:
+//   div.phs-input-field.phs-form-field
+//     label.phs-input-label.phs-form-label
+//     div.phs-input-help.phs-form-help  (optional)
+//     <control>                          (Shiny input)
+//     div.phs-input-error.phs-form-field-error (populated on validation
+//                                               failure, hidden otherwise)
+//
+// Both class pairs are co-applied at render time so legacy `phs-form-*`
+// JS selectors (validation, character counter, tree-select integration)
+// and the unified `phs-input-*` selectors resolve to the same element.
+//
+// Visual tokens reuse CSS custom properties from phs-theme-modes.scss so
+// all colours respect light/dark/auto theme modes.
+
+// ==============================================================================
+// Field wrapper
+// ==============================================================================
+
+.phs-input-field {
+  display: block;
+  margin-bottom: map-get($phs-spacing-scale, 4); // 16px
+
+  // When nested inside the filter accordion the margin is handled by the
+  // accordion grid — collapse here so we don't double up.
+  .phs-filter-body & {
+    margin-bottom: 0;
+  }
+}
+
+// ==============================================================================
+// Label
+// ==============================================================================
+
+.phs-input-label {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--phs-color-fg, #333333);
+  margin-bottom: map-get($phs-spacing-scale, 1); // 4px
+
+  .phs-input-required {
+    color: var(--phs-color-danger, #{$phs-rust});
+    font-weight: 700;
+    margin-left: 2px;
+  }
+}
+
+// ==============================================================================
+// Help text
+// ==============================================================================
+
+.phs-input-help {
+  font-size: 1rem;
+  color: var(--phs-color-text-muted, #666666);
+  margin-top: map-get($phs-spacing-scale, 1); // 4px
+  margin-bottom: map-get($phs-spacing-scale, 1);
+  line-height: 1.5;
+}
+
+// ==============================================================================
+// Error container
+// ==============================================================================
+
+.phs-input-error {
+  min-height: 0;
+  color: var(--phs-color-danger, #{$phs-rust});
+  font-size: 1rem;
+  margin-top: map-get($phs-spacing-scale, 1);
+  line-height: 1.5;
+
+  // Empty error containers must not occupy vertical space so legitimate
+  // inputs don't visually gap-shift.
+  &:empty {
+    display: none;
+  }
+}
+
+// Error state is toggled at runtime by phs-form-validation.js which adds
+// `.phs-form-field--error` to the wrapper. The matching `.phs-input-field--error`
+// selector is retained for callers that use the unified class directly.
+.phs-input-field--error,
+.phs-form-field--error {
+  .form-control,
+  .form-select {
+    border-color: var(--phs-color-danger, #{$phs-rust}) !important;
+  }
+
+  .phs-input-label,
+  .phs-form-label {
+    color: var(--phs-color-danger, #{$phs-rust});
+  }
+}
+
+// ==============================================================================
+// Checkbox specialisation
+// ==============================================================================
+
+.phs-input-field--checkbox {
+  // Single checkbox renders its own inline <label> from shiny::checkboxInput;
+  // the wrapper therefore has no outer .phs-input-label. Re-introduce the
+  // standard vertical rhythm so inline checkboxes align with other fields.
+  .shiny-input-container {
+    margin-bottom: 0;
+  }
+
+  .checkbox > label {
+    display: inline-flex;
+    align-items: center;
+    gap: map-get($phs-spacing-scale, 2);
+    font-weight: 500;
+  }
+}
+
+// ==============================================================================
+// Checkbox group specialisation
+// ==============================================================================
+
+.phs-input-field--checkbox-group {
+  .shiny-options-group .checkbox {
+    margin-bottom: map-get($phs-spacing-scale, 1);
+  }
+
+  // Select all / Deselect all affordance row
+  .phs-input-checkbox-actions {
+    display: flex;
+    gap: map-get($phs-spacing-scale, 2);
+    margin-bottom: map-get($phs-spacing-scale, 1);
+
+    .btn-link {
+      padding: 0;
+      font-size: 1rem;
+      text-decoration: underline;
+    }
+  }
+}
+
+// ==============================================================================
+// Select specialisation
+// ==============================================================================
+//
+// Every phs_input_select renders through the .phs-tree-select checklist
+// component (see "Tree select" section further down). The wrapper class
+// .phs-input-field--select is preserved for slot identification but the
+// contents are always the tree-select trigger button + dropdown panel,
+// not a Shiny selectize widget.
+
+// ==============================================================================
+// Date / date range specialisation
+// ==============================================================================
+
+.phs-input-field--date,
+.phs-input-field--date-range {
+  .shiny-date-input,
+  .shiny-date-range-input {
+    width: 100%;
+  }
+
+  .input-group .form-control {
+    background-color: var(--phs-color-surface, #ffffff);
+  }
+}
+
+// ==============================================================================
+// Range slider specialisation
+// ==============================================================================
+
+.phs-input-field--range {
+  // irs = ionRangeSlider, used internally by shiny::sliderInput
+  .irs--shiny {
+    .irs-bar,
+    .irs-from,
+    .irs-to,
+    .irs-single {
+      background-color: var(--phs-color-primary, #{$phs-purple});
+    }
+
+    .irs-handle {
+      border-color: var(--phs-color-primary, #{$phs-purple});
+    }
+
+    // ionRangeSlider hides the underlying <input type="range"> off-screen
+    // and renders custom DOM, so :focus-visible on the input doesn't reach
+    // the visible handles. Use :focus-within on the container to project
+    // the central magenta ring whenever the hidden input has focus.
+    &:focus-within {
+      @include phs-focus-ring;
+    }
+  }
+}
+
+// ==============================================================================
+// Character counter (textarea max_length)
+// ==============================================================================
+
+.phs-form-char-count {
+  font-size: 1rem;
+  color: var(--phs-color-text-muted, #666666);
+  text-align: left;
+  margin-top: map-get($phs-spacing-scale, 1); // 4px
+  font-variant-numeric: tabular-nums; // Prevent layout shift as digits change
+
+  &.phs-form-char-count--over {
+    color: var(--phs-color-danger, #{$phs-rust});
+    font-weight: 600;
+  }
+}
+
+// ==============================================================================
+// Tree select (hierarchical multi-select, collapsed dropdown)
+// ==============================================================================
+
+// Container: relative so the panel positions against it.
+.phs-tree-select {
+  position: relative;
+  width: 100%;
+}
+
+// Trigger button: inherits form-select Bootstrap appearance (border, caret)
+.phs-tree-select-trigger {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background-color: var(--phs-color-surface, #ffffff);
+  color: var(--phs-color-fg, #333333);
+
+  // Open state: when the panel is open (aria-expanded="true") the
+  // trigger reads as the source of the dropdown -- helps the user
+  // identify which input the panel belongs to, especially when several
+  // selects sit side-by-side in a control panel.
+  &[aria-expanded="true"] {
+    background-color: var(--phs-color-surface-hover, #f5f5f5);
+    color: var(--phs-color-primary, #{$phs-purple});
+    font-weight: 600;
+  }
+}
+
+.phs-tree-select-display {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--phs-color-fg, #333333);
+  font-size: 1rem;
+}
+
+// Error state on the tree-select trigger
+.phs-input-field--error .phs-tree-select-trigger,
+.phs-form-field--error .phs-tree-select-trigger {
+  border-color: var(--phs-color-danger, #{$phs-rust}) !important;
+}
+
+// Dropdown panel positioned below the trigger. `min-width: 100%` keeps
+// it at least as wide as the trigger; `max-width: min(720px, 95vw)`
+// caps it before it overflows the viewport.
+.phs-tree-select-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 100;
+  min-width: 100%;
+  max-width: calc(min(720px, 95vw));
+  background-color: var(--phs-color-surface, #ffffff);
+  border: 1px solid var(--phs-color-border, #cccccc);
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  &[hidden] {
+    display: none;
+  }
+
+  // Search: sticky at top of panel with solid background so tree items
+  // scroll behind it without bleeding through
+  .phs-tree-select-search {
+    position: sticky;
+    z-index: 2;
+    background-color: var(--phs-color-surface, #ffffff);
+    padding: map-get($phs-spacing-scale, 2);
+    border-bottom: 1px solid var(--phs-color-border, #cccccc);
+  }
+
+  // Scrollable tree content below search
+  .phs-tree-select-tree {
+    max-height: 250px;
+    overflow-y: auto;
+  }
+}
+
+// Tree items inside panel
+//
+// HTML structure (consistent across every node type):
+//
+//   li.phs-tree-node
+//     div.phs-tree-row                ← chevron + label, single horizontal line
+//       span.phs-tree-toggle          ← chevron (multi-select branches only)
+//       label.phs-tree-label          ← clickable label
+//         span.phs-tree-label-text    ← label text (grows to fill row)
+//         input.phs-tree-checkbox     ← checkbox aligned to right
+//     ul.phs-tree-children            ← descendant list (block-level, stacks below)
+//
+// Wrapping the visible row in .phs-tree-row keeps chevron + label on one
+// line (flex no-wrap inside the row) while letting children <ul>
+// stack naturally below via the <li>'s default block layout.
+.phs-tree-select-tree {
+  ul {
+    list-style: none;
+    padding-left: map-get($phs-spacing-scale, 4); // 16px nested indent
+    margin: 0;
+  }
+
+  > ul {
+    padding-left: 0; // top-level has no indent
+  }
+
+  li {
+    margin: 0;
+    padding: 0;
+  }
+
+  // ==========================================================================
+  // The row layout primitive
+  // ==========================================================================
+  
+  .phs-tree-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    min-height: 2.75rem;
+    width: 100%;
+  }
+
+  // ==========================================================================
+  // Chevron (multi-select branches only)
+  // ==========================================================================
+  .phs-tree-toggle {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;          // WCAG 2.5.5 target size (44px)
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--phs-color-text-muted, #666666);
+    font-size: 1rem;
+    padding: 0;
+    transition: transform 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      color: var(--phs-color-primary, #{$primary});
+    }
+
+    &:focus-visible {
+      @include phs-focus-ring;
+    }
+  }
+
+  // ==========================================================================
+  // Label (the clickable affordance: text on left, checkbox on right)
+  // ==========================================================================
+  .phs-tree-label {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: map-get($phs-spacing-scale, 3);
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: normal;
+    padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 3);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  // Leaf labels with no chevron column get a left padding equal to the
+  // chevron's width so the text aligns vertically with branch labels at
+  // the same depth.
+  .phs-tree-children > .phs-tree-leaf:not(.phs-tree-leaf--option) > .phs-tree-row > .phs-tree-label {
+    margin-left: 2.75rem;
+  }
+
+  // The text span inside the label is the flexing element; it shrinks
+  // first and truncates with ellipsis when the panel is at max-width.
+  .phs-tree-label-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // ==========================================================================
+  // Custom checkbox (right-aligned, accessible target size)
+  // ==========================================================================
+  //
+  // Native checkboxes are tiny (~13px) and inconsistent across browsers -
+  // replaced with an appearance.
+  .phs-tree-checkbox {
+    flex: 0 0 auto;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    border: 1px solid var(--phs-color-border, #cccccc);
+    border-radius: var(--border-radius);
+    background-color: var(--phs-color-surface, #ffffff);
+    cursor: pointer;
+    position: relative;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+
+    &:checked {
+      background-color: var(--phs-color-primary, #{$phs-purple});
+      border-color: var(--phs-color-primary, #{$phs-purple});
+
+      &::after {
+        content: "";
+        position: absolute;
+        left: 0.5rem;
+        top: 0.15rem;
+        width: 0.4rem;
+        height: 0.8rem;
+        border: solid var(--phs-color-on-primary, #ffffff);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+    }
+
+    &:indeterminate {
+      background-color: var(--phs-color-primary, #{$phs-purple});
+      border-color: var(--phs-color-primary, #{$phs-purple});
+
+      &::after {
+        content: "";
+        position: absolute;
+        left: 0.25rem;
+        top: 0.6rem;
+        width: 0.85rem;
+        height: 2px;
+        background-color: var(--phs-color-on-primary, #ffffff);
+      }
+    }
+
+    &:focus-visible {
+      @include phs-focus-ring;
+    }
+  }
+
+  // ==========================================================================
+  // Hover / focus affordance (selectable rows only)
+  // ==========================================================================
+
+  .phs-tree-label:not(.phs-tree-label--heading):not(.phs-tree-label--group):hover {
+    @include phs-menu-item-focus;
+  }
+
+  .phs-tree-node:focus-visible {
+    outline: none;
+
+    > .phs-tree-row > .phs-tree-label:not(.phs-tree-label--heading):not(.phs-tree-label--group) {
+      @include phs-menu-item-focus;
+    }
+  }
+
+  // Plain :focus (programmatic / mouse) does not get the affordance.
+  .phs-tree-node:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  // ==========================================================================
+  // Search match highlight
+  // ==========================================================================
+  .phs-tree-search-match > .phs-tree-row > .phs-tree-label {
+    font-weight: 600;
+  }
+
+  // ==========================================================================
+  // Disabled leaf (max_select limit reached)
+  // ==========================================================================
+  .phs-tree-leaf--disabled > .phs-tree-row > .phs-tree-label {
+    opacity: 0.45;
+    cursor: not-allowed;
+
+    &:hover {
+      background-color: transparent;
+      color: inherit;
+    }
+
+    input[type="checkbox"] {
+      cursor: not-allowed;
+    }
+  }
+
+  // ==========================================================================
+  // Single-select option (one-line clickable row, no checkbox)
+  // ==========================================================================
+  //
+  // Sizing / spacing / hover treatment is shared with multi-select tree
+  // leaves so switching `multiple = TRUE` to `multiple = FALSE` doesn't
+  // change padding, line-height, or row height.
+  .phs-tree-leaf--option {
+    cursor: pointer;
+
+    > .phs-tree-row > .phs-tree-label {
+      justify-content: flex-start;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    &[aria-selected="true"] > .phs-tree-row > .phs-tree-label {
+      background-color: var(--phs-color-surface-hover);
+      color: var(--phs-color-primary);
+      font-weight: 600;
+      border-left: 3px solid var(--phs-color-primary);
+    }
+
+    &[aria-selected="false"] > .phs-tree-row > .phs-tree-label {
+      border-left: 3px solid transparent;
+    }
+  }
+
+  // ==========================================================================
+  // Heading labels (single-select branches): purely visual, NOT clickable
+  // ==========================================================================
+  .phs-tree-label--heading {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    color: var(--phs-color-text-muted);
+    cursor: default;
+    padding: 0 map-get($phs-spacing-scale, 3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:hover {
+      background-color: transparent;
+      color: var(--phs-color-text-muted);
+    }
+  }
+
+  // ==========================================================================
+  // phs_tree_group heading (sub-section label between siblings)
+  // ==========================================================================
+  .phs-tree-group {
+    cursor: default;
+    margin-top: map-get($phs-spacing-scale, 2);
+
+    > .phs-tree-row {
+      min-height: auto;
+    }
+
+    > .phs-tree-row > .phs-tree-label--group {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--phs-color-text-muted);
+      padding: map-get($phs-spacing-scale, 1) map-get($phs-spacing-scale, 2);
+      border-bottom: 1px solid var(--phs-color-border, #cccccc);
+      cursor: default;
+
+      &:hover {
+        background-color: transparent;
+        color: var(--phs-color-text-muted);
+      }
+    }
+
+    // Children of a group sit at the SAME depth as the group heading --
+    // the heading is a visual label, not a navigable parent.
+    > .phs-tree-group-children {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+    }
+  }
+}
+
+// ==============================================================================
+// Scoped select (level + value wrapper)
+// ==============================================================================
+//
+// Visual model mirrors .phs-range-input (control-bar): one bordered
+// container wraps both controls plus the separator, so the user reads
+// the pair as a single connected component.
+//
+// Sizing model: the wrapper (.phs-filter-item-wrapper--wide, sized in
+// _control-bar.scss) holds the compound at a width bounded by min/max.
+//
+// Related rule sites (keep in sync when editing):
+//   * _control-bar.scss has the wide-wrapper sizing rules in three
+//     locations: default panel, component-panel override, narrow
+//     @container. The header comment on the default rule lists them.
+//   * The wrapper class is applied by `wrap_filter_item()` in
+//     R/materialise_layout.R when the filter inherits from
+//     `phs_filter_select_scoped`.
+.phs-scoped-select {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+
+  > legend {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--phs-color-fg, #333333);
+    margin-bottom: map-get($phs-spacing-scale, 1);
+    padding: 0;
+  }
+
+  .phs-scoped-select-pair {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  // 50/50 split: both halves share the remaining width equally
+  .phs-scoped-select-level,
+  .phs-scoped-select-value {
+    flex: 1 1 0;
+    min-width: 7rem;
+    .phs-tree-select { width: 100%; }
+  }
+
+  // Per-input sub-labels (rendered only when both `level_label` and
+  // `value_label` are set on the descriptor). Match the visual weight
+  // of standard `.phs-input-label` so the compound stays aligned with
+  // single-input filters in the same row.
+  .phs-scoped-select-sub-label {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--phs-color-fg, #333333);
+    margin-bottom: map-get($phs-spacing-scale, 1);
+  }
+
+  // -------------------------------------------------------------------
+  // Loading state for a value change
+  // -------------------------------------------------------------------
+  // When the user changes level, the materialise server runs
+  // `removeUI(...)` then `insertUI(...)` to swap the value-side
+  // tree-select. For a list (hundreds of GP practices, etc.)
+  // building + binding the new tree-select on the client is noticeable,
+  // and the slot is briefly without a tree-select child. This could
+  // cause other elements to jump positions and read as broken.
+  //
+  // Solved by holding the slot's footprint stable and draw a placeholder
+  // via `::before` whenever the slot does not currently contain a
+  // tree-select. Implementation notes:
+  //
+  // * `:not(:has(.phs-tree-select))` is the intent-correct selector
+  //   ("the tree-select isn't here yet"). The earlier attempt used
+  //   `:empty`, which is fragile: any text node (including stray
+  //   whitespace from htmltools output or the browser parser) defeats
+  //   it. `:has()` ignores whitespace.
+  // * The placeholder is a `::before` pseudo-element positioned
+  //   absolutely inside the slot. That way it occupies the full slot
+  //   without needing real DOM, and re-mounts automatically on every
+  //   transition into the empty state so the pulse animation always
+  //   plays from the start of its cycle.
+  // * `prefers-reduced-motion: reduce` disables the pulse; the static
+  //   greyed box still communicates "loading", not "broken".
+  .phs-scoped-select-value-slot {
+    position: relative;
+    box-sizing: border-box;
+
+    &:not(:has(.phs-tree-select))::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--phs-color-border, #cccccc);
+      //border-left: none;     // visually joins with the level trigger
+      border-top-right-radius: var(--bs-border-radius, 0.25rem);
+      border-bottom-right-radius: var(--bs-border-radius, 0.25rem);
+      background-color: var(--phs-color-surface-variant, #f5f5f5);
+      animation: phs-scoped-loading-pulse 1.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:has(.phs-tree-select))::before { animation: none; }
+    }
+  }
+
+  // Join the two triggers visually
+  .phs-scoped-select-level .phs-tree-select-trigger {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .phs-scoped-select-value .phs-tree-select-trigger {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  // Arrow separator between the two dropdowns
+  .phs-scoped-select-arrow {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 map-get($phs-spacing-scale, 2);
+    background-color: var(--phs-color-surface-variant, #f5f5f5);
+    border-top: 1px solid var(--phs-color-border, #cccccc);
+    border-bottom: 1px solid var(--phs-color-border, #cccccc);
+    color: var(--phs-color-text-muted, #666666);
+    font-size: 1.1rem;
+    user-select: none;
+  }
+
+  // ARIA live region for area-choice update announcements
+  .phs-scoped-select-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+// Loading-pulse keyframes used by `.phs-scoped-select-value-slot:empty`.
+// Hoisted to module scope because CSS keyframes must live at the root.
+@keyframes phs-scoped-loading-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+
+
+// ==============================================================================
+// Composite input (grouped sub-fields)
+// ==============================================================================
+
+.phs-composite-input {
+  border: 1px solid var(--phs-color-border, #cccccc);
+  border-radius: var(--border-radius);
+  padding: map-get($phs-spacing-scale, 4); // 16px
+  background-color: var(--phs-color-surface-variant, #f5f5f5);
+
+  .phs-input-field {
+    margin-bottom: map-get($phs-spacing-scale, 3); // 12px
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// ==============================================================================
+// Conditional visibility (animated)
+// ==============================================================================
+
+.phs-form-conditional {
+  transition: opacity 0.2s ease-in-out;
+
+  &[style*="display: none"] {
+    opacity: 0;
+  }
+}

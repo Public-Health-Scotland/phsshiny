@@ -1,0 +1,30 @@
+# meta/phs-data-history.yml
+#
+# Records data refreshes. Used by phsshiny to render an "Update history"
+# table on the about-data page and to populate the header meta-strip
+# (publication date / period covered / next update). The "current"
+# data release is the latest entry whose `date` is on-or-before today.
+#
+# Location: this file lives at `meta/phs-data-history.yml`, sibling
+# directory of the app's `app.R`. Commit it to git as part of the
+# app's governance record.
+#
+# Manage entries via:
+#   phsshiny::phs_create_data_release(
+#     date = "2026-05-11", period_covered = "Q1 2026",
+#     next_update = "2026-08-10", sources = c("SMR01"),
+#     notes = "Provisional figures."
+#   )
+#   phsshiny::phs_read_data_history()
+#
+# `schema_version` must be set so phsshiny can refuse to read files
+# written for a future version of the schema.
+
+schema_version: 1
+
+updates:
+  - date: 2026-05-10
+    period_covered: "Q1 2026"
+    next_update: 2026-08-12
+    sources: ["SMR01"]
+    notes: "Provisional figures."

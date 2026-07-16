@@ -1,0 +1,195 @@
+// Footer — 3-row layout with app info, social media, and legal
+
+.phs-footer {
+  background-color: var(--phs-color-footer-bg);
+  border-top: 1px solid var(--phs-color-border);
+  padding: map-get($phs-spacing-scale, 8);  // 32px
+  margin-top: auto;
+  width: 100%;
+  font-size: 1rem;
+}
+
+.phs-footer-inner {
+  max-width: $phs-max-width;
+  margin: 0 auto;
+}
+
+// Row layout: each row has left and right sections
+.phs-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 6);  // 24px
+  padding: map-get($phs-spacing-scale, 4) 0;  // 16px top/bottom
+
+  @include media-breakpoint-down(lg) {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: map-get($phs-spacing-scale, 4);  // 16px
+    padding: map-get($phs-spacing-scale, 3) 0;  // 12px top/bottom
+  }
+}
+
+// Row 1: App name/version + Compliance links
+.phs-footer-row1 {
+
+  .phs-footer-row1-left {
+    display: flex;
+    align-items: center;
+    gap: map-get($phs-spacing-scale, 3);  // 12px
+    flex-wrap: wrap;
+  }
+
+  .phs-footer-app-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--phs-color-fg);
+  }
+
+  .phs-footer-version-badge {
+    display: inline-block;
+    padding: map-get($phs-spacing-scale, 1) map-get($phs-spacing-scale, 3); // 4px 12px
+    background-color: var(--phs-color-primary);
+    color: white;
+    border-radius: var(--border-radius-lg);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: var(--phs-color-primary-dark);
+      text-decoration: none;
+      color: white;
+    }
+  }
+
+  .phs-footer-row1-right {
+    display: flex;
+    align-items: center;
+    gap: map-get($phs-spacing-scale, 6);  // 24px
+    flex-wrap: wrap;
+
+    @include media-breakpoint-down(lg) {
+      justify-content: center;
+      gap: map-get($phs-spacing-scale, 4);  // 16px
+    }
+  }
+
+  .phs-footer-compliance-link {
+    color: var(--phs-color-fg);
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: var(--phs-color-link);
+      text-decoration: underline;
+    }
+  }
+}
+
+// Row 2: PHS website link + Social media icons
+.phs-footer-row2 {
+  border-bottom: 1px solid var(--phs-color-border);
+  padding-bottom: map-get($phs-spacing-scale, 6);  // 24px
+
+  .phs-footer-row2-left {
+    display: flex;
+    align-items: center;
+
+    .phs-footer-phs-link {
+      color: var(--phs-color-link);
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 600;
+
+      &:hover {
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .phs-footer-row2-right {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: map-get($phs-spacing-scale, 6);  // 24px
+
+
+    .phs-footer-social-icon {
+      color: var(--phs-color-primary);
+      font-size: 1.5rem;
+      transition: color 0.2s ease, transform 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      &:hover {
+        color: var(--phs-color-primary-dark);
+        transform: scale(1.1);
+      }
+
+      svg {
+        width: 1.5rem;
+        height: 1.5rem;
+      }
+    }
+  }
+}
+
+// Row 3: OGL logo/license + Copyright
+.phs-footer-row3 {
+  margin: map-get($map: $phs-spacing-scale, $key: 6) 0;
+  padding-bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+
+  .phs-footer-row3-left {
+    max-width: 55%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 17px;
+    flex-direction: column;
+    gap: map-get($phs-spacing-scale, 2);  // 16px
+
+    @include media-breakpoint-up(md) {
+      justify-content: flex-start;
+      text-align: left;
+      flex-direction: row;
+    }
+
+    .ogl-logo {
+      width: 67px;
+      height: auto;
+    }
+
+    .phs-footer-ogl-text {
+      color: var(--phs-color-text-muted);
+      line-height: 17px;
+    }
+
+    .phs-footer-ogl-link {
+      color: var(--phs-color-link);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--phs-color-link-hover);
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .phs-footer-row3-right {
+    display: flex;
+    align-items: center;
+
+    .phs-footer-copyright {
+      color: var(--phs-color-text-muted);
+      white-space: nowrap;
+    }
+  }
+}

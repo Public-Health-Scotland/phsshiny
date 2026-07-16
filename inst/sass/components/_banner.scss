@@ -1,0 +1,105 @@
+// Application Banners — PRA/Test/Beta/Development notifications
+
+.phs-banner {
+  width: 100%;
+  position: sticky;
+  top: $navbar-height;
+  transition: top 0.3s ease-in-out;
+  z-index: 1020; // Below navbar (1030) but above header (1000)
+  padding: map-get($phs-spacing-scale, 3) 0;
+  font-size: 1rem;
+  font-weight: 500;
+  display: flex;
+
+  @include media-breakpoint-down(lg) {
+    top: $navbar-height-mobile;
+  }
+
+  .phs-banner-inner {
+    max-width: $phs-max-width;
+    margin: 0 auto;
+    padding: 0 map-get($phs-spacing-scale, 8); // 32px horizontal
+
+    @include media-breakpoint-down(lg) {
+      padding: 0 map-get($phs-spacing-scale, 4); // 16px horizontal on mobile
+    }
+  }
+
+  .phs-banner-content {
+    display: flex;
+    align-items: center;
+    gap: map-get($phs-spacing-scale, 3); // 12px
+  }
+
+  .phs-banner-icon {
+    flex-shrink: 0;
+    font-size: 1.125rem;
+    line-height: 1;
+  }
+
+  .phs-banner-message {
+    flex: 1;
+    line-height: 1.5;
+  }
+
+  .phs-banner-dismiss {
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    padding: map-get($phs-spacing-scale, 1); // 4px
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s ease;
+    line-height: 1;
+
+    &:hover {
+      opacity: 1;
+    }
+
+    &:focus {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+  }
+}
+
+// Shrunk navbar height
+.phs-banner.shrunk {
+  top: $navbar-height-scrolled;
+
+  @include media-breakpoint-down(lg) {
+    top: $navbar-height-mobile-scrolled;
+  }
+}
+
+
+// Banner type-specific colors
+.phs-banner-prerelease, .phs-banner-test {
+  background-color: var(--phs-color-alert-warning-bg);
+  color: var(--phs-color-alert-warning-fg);
+  border-color: var(--phs-color-alert-warning-fg);
+
+  .phs-banner-icon {
+    color: var(--phs-color-alert-warning-fg);
+  }
+}
+
+.phs-banner-beta, .phs-banner-development {
+  background-color: var(--phs-color-alert-primary-bg);
+  color: var(--phs-color-alert-primary-fg);
+  border-color: var(--phs-color-alert-primary-border);
+
+  .phs-banner-icon {
+    color: var(--phs-color-alert-primary-fg);
+  }
+}
+
+.phs-banner-custom {
+  background-color: var(--phs-color-alert-info-bg);
+  color: var(--phs-color-alert-info-fg);
+  border-color: var(--phs-color-alert-info-border);
+
+  .phs-banner-icon {
+    color: var(--phs-color-alert-info-fg);
+  }
+}

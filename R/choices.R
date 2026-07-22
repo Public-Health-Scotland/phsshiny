@@ -33,7 +33,7 @@ NULL
 #' \dontrun{
 #' phs_input_select("Month",
 #'   choices = month_year_choices("2023-01", "2024-12"),
-#'   rules = list(required())
+#'   rules = list(required = TRUE)
 #' )
 #' }
 #'

@@ -721,37 +721,6 @@ validate_function <- function(x, arg_name, allow_null = FALSE) {
   return(invisible(x))
 }
 
-#' Validate a list of \code{phs_form_rule} descriptors
-#'
-#' @description
-#' Ensures the \code{rules} parameter accepted by every input primitive is
-#' either \code{NULL} or a list whose elements were produced by
-#' \code{\link{required}()}, \code{\link{max_length}()} etc.
-#'
-#' @param rules Value to validate.
-#' @param arg_name Character. Argument name for error messages.
-#'
-#' @return Invisible NULL.
-#' @keywords internal
-validate_rules <- function(rules, arg_name = "rules") {
-  if (is.null(rules)) return(invisible(NULL))
-  if (!is.list(rules)) {
-    stop(sprintf("'%s' must be a list of validation rules", arg_name),
-         call. = FALSE)
-  }
-  for (i in seq_along(rules)) {
-    if (!inherits(rules[[i]], "phs_form_rule")) {
-      stop(
-        sprintf("'%s[[%d]]' must be a validation rule (created by required(), max_length(), etc.)",
-                arg_name, i),
-        call. = FALSE
-      )
-    }
-  }
-  invisible(rules)
-}
-
-
 #' Assert a condition with custom error message
 #'
 #' @param condition Logical. Condition that must be TRUE.

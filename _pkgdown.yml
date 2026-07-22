@@ -146,17 +146,11 @@ reference:
       - quarter_choices
 
   - title: Validation rules
-    desc: Composable client-side validation rules for inputs and forms.
+    desc: >
+      The rules an input can declare, written as a named list on the
+      input's rules argument.
     contents:
-      - required
-      - max_length
-      - min_length
-      - max_value
-      - min_value
-      - pattern
-      - email
-      - url_rule
-      - custom
+      - form_rules
 
   - title: Theming
     desc: >

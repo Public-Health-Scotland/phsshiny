@@ -452,24 +452,5 @@ test_that("assert_that() errors for non-TRUE values", {
 })
 
 
-# ==============================================================================
-# validate_rules
-# ==============================================================================
-
-test_that("validate_rules accepts NULL", {
-  expect_silent(validate_rules(NULL))
-})
-
-test_that("validate_rules accepts valid rules list", {
-  rules <- list(required(), max_length(100))
-  expect_silent(validate_rules(rules))
-})
-
-test_that("validate_rules rejects non-list", {
-  expect_error(validate_rules("bad"), "rules")
-})
-
-test_that("validate_rules rejects non-rule items", {
-  expect_error(validate_rules(list("not a rule")), "validation rule")
-  expect_error(validate_rules(list(list(type = "fake"))), "validation rule")
-})
+# Rules are now built by build_rules() from a declarative named list.
+# See test-phs_form_rules.R and test-form_rules_reference.R.

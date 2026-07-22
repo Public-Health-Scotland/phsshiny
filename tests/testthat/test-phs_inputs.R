@@ -551,3 +551,34 @@ test_that("visible_when rejects non-function", {
     "visible_when"
   )
 })
+
+
+# ==============================================================================
+# Materialising a number input with unset bounds
+# ==============================================================================
+
+# min, max and step all default to NULL on the descriptor, but
+# shiny::numericInput() tests each with is.na(), which errors on NULL. Every
+# combination has to materialise, not just the one where both bounds are set.
+test_that("phs_input_number materialises with any combination of bounds", {
+  combinations <- list(
+    "neither" = phs_input_number("Age"),
+    "min"     = phs_input_number("Age", min = 0),
+    "max"     = phs_input_number("Age", max = 120),
+    "both"    = phs_input_number("Age", min = 0, max = 120)
+  )
+  for (label in names(combinations)) {
+    expect_no_error(
+      materialise(combinations[[label]], ns = shiny::NS(NULL)),
+      message = paste("failed with", label, "set")
+    )
+  }
+})
+
+test_that("phs_input_number only sets bounds the user supplied", {
+  html <- as.character(
+    materialise(phs_input_number("Age", min = 0), ns = shiny::NS(NULL))$ui
+  )
+  expect_match(html, 'min="0"')
+  expect_false(grepl("max=", html, fixed = TRUE))
+})

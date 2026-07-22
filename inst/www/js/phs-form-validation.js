@@ -204,13 +204,13 @@
         }
         break;
 
-      case "min":
+      case "min_value":
         if (!isEmpty && Number(value) < rule.value) {
           return rule.message || "Must be at least " + rule.value;
         }
         break;
 
-      case "max":
+      case "max_value":
         if (!isEmpty && Number(value) > rule.value) {
           return rule.message || "Must be at most " + rule.value;
         }

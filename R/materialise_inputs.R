@@ -46,7 +46,7 @@ materialise.phs_input_textarea <- function(x, ns = shiny::NS(NULL),
     width = "100%"
   )
 
-  # A max_length() rule drives a live "n / N" counter beneath the field.
+  # A max_length rule drives a live "n / N" counter beneath the field.
   # phs-form.js reads data-max / data-input to tick the counter on input.
   max_len <- NULL
   if (!is.null(x$rules)) {
@@ -80,13 +80,16 @@ materialise.phs_input_textarea <- function(x, ns = shiny::NS(NULL),
 #' @keywords internal
 materialise.phs_input_number <- function(x, ns = shiny::NS(NULL),
                                          context = list(), ...) {
+  # The descriptor leaves an unset bound as NULL, but shiny::numericInput()
+  # tests each bound with is.na(), which errors on NULL because the result is
+  # length zero rather than FALSE. Pass NA for anything the user did not set.
   inner <- shiny::numericInput(
     inputId = ns(x$id),
     label = NULL,
     value = x$value,
-    min = x$min,
-    max = x$max,
-    step = x$step,
+    min = x$min %||% NA,
+    max = x$max %||% NA,
+    step = x$step %||% NA,
     width = "100%"
   )
   list(ui = build_input_wrapper(x, ns, inner), server = NULL)

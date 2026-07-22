@@ -1,293 +1,372 @@
 #' Form validation rules
 #'
 #' @description
-#' Declarative validation rule constructors for form inputs. Rules are inert
-#' list objects that describe validation constraints. They are evaluated by
-#' the form system both client-side (for immediate feedback) and server-side
-#' (for authoritative validation).
+#' Validation for form inputs is declared as a named list on the input's
+#' \code{rules} argument. Each name is a rule, and each value is either the
+#' setting for that rule or a list carrying a custom message or a condition.
 #'
-#' @section Rule types:
-#' \itemize{
-#'   \item \strong{required} - the field must have a non-empty value
-#'   \item \strong{max_length} - maximum character count
-#'   \item \strong{min_length} - minimum character count
-#'   \item \strong{pattern} - regex pattern match
-#'   \item \strong{email} - valid email format
-#'   \item \strong{url} - valid URL format
-#'   \item \strong{min_value} - minimum numeric value
-#'   \item \strong{max_value} - maximum numeric value
-#'   \item \strong{custom} - arbitrary validation function
+#' \preformatted{
+#' phs_input_text("Postcode", rules = list(required = TRUE, min_length = 5))
 #' }
+#'
+#' Rules are inert. They are evaluated by the form system in the browser for
+#' immediate feedback, and again on the server (authoritative).
+#'
+#' @section Supported rules:
+#' Every rule the package supports is listed here. Nothing else is accepted,
+#' and an unknown rule name is an error naming the rule and listing the valid
+#' set.
+#'
+#' \tabular{llll}{
+#'   \strong{Rule}      \tab \strong{Value}              \tab \strong{In browser} \tab \strong{Default message} \cr
+#'   \code{required}    \tab \code{TRUE} or \code{FALSE} \tab yes                 \tab This field is required \cr
+#'   \code{min_length}  \tab whole number                \tab yes                 \tab Must be at least n characters \cr
+#'   \code{max_length}  \tab whole number                \tab yes                 \tab Must be at most n characters \cr
+#'   \code{pattern}     \tab regular expression          \tab yes                 \tab Invalid format \cr
+#'   \code{email}       \tab \code{TRUE} or \code{FALSE} \tab yes                 \tab Must be a valid email address \cr
+#'   \code{url}         \tab \code{TRUE} or \code{FALSE} \tab yes                 \tab Must be a valid URL \cr
+#'   \code{min_value}   \tab number                      \tab yes                 \tab Must be at least n \cr
+#'   \code{max_value}   \tab number                      \tab yes                 \tab Must be at most n \cr
+#'   \code{custom}      \tab function                    \tab no, server only     \tab supplied by the function
+#' }
+#'
+#' Setting a \code{TRUE} or \code{FALSE} rule to \code{FALSE} removes it, so a
+#' rule can be switched off without restructuring the list.
+#'
+#' @section Two ways to write a rule:
+#' The short form gives the rule its setting and uses the default message.
+#'
+#' \preformatted{
+#' rules = list(required = TRUE, min_length = 3, pattern = "^[A-Z]")
+#' }
+#'
+#' The long form is a list, used when a custom message or a condition is
+#' needed. It takes \code{value}, \code{message} and \code{when}, all optional
+#' except \code{value} for rules that need one.
+#'
+#' \preformatted{
+#' rules = list(
+#'   required = list(message = "Enter a postcode"),
+#'   pattern  = list(value = "^[A-Z]\{1,2\}[0-9]", message = "Not a postcode")
+#' )
+#' }
+#'
+#' The two forms can be mixed in one list.
 #'
 #' @section Conditional rules:
-#' Rules can be made conditional using the \code{when} parameter:
+#' Any rule accepts \code{when}, a function receiving the named list of all
+#' form values. The rule applies only when that function returns \code{TRUE}.
+#'
 #' \preformatted{
-#' required(when = function(all_values) all_values$type == "external")
+#' rules = list(
+#'   required = list(
+#'     when = function(all_values) all_values$type == "external"
+#'   )
+#' )
 #' }
 #'
-#' @name form-rules
-#' @keywords internal
+#' A rule carrying \code{when} is checked on the server only, because the
+#' browser does not have the other field values at the time it checks.
+#'
+#' @section Custom rules:
+#' \code{custom} takes a function of \code{value} and \code{all_values}. It
+#' returns \code{NULL} when the value is acceptable, or the error message to
+#' show.
+#'
+#' \preformatted{
+#' rules = list(
+#'   custom = function(value, all_values) \{
+#'     if (nchar(value) > 0 && !grepl("^[A-Z]", value)) \{
+#'       "Must start with a capital letter"
+#'     \}
+#'   \}
+#' )
+#' }
+#'
+#' @section Order:
+#' Rules are checked in the order written, and the first failure is the message
+#' shown. Putting \code{required} first gives the clearest message for an empty
+#' field.
+#'
+#' @examples
+#' phs_input_text("Name", rules = list(required = TRUE, max_length = 100))
+#'
+#' phs_input_number("Age", rules = list(min_value = 0, max_value = 120))
+#'
+#' phs_input_text(
+#'   "Postcode",
+#'   rules = list(
+#'     required = list(message = "Enter a postcode"),
+#'     pattern  = list(value = "^[A-Z]{1,2}[0-9]", message = "Not a postcode")
+#'   )
+#' )
+#'
+#' @name form_rules
 NULL
 
 
-#' Required field rule
+# ==============================================================================
+# Rule specifications
+# ==============================================================================
+
+# The supported rules, and the only place their names, value handling and
+# default messages are defined. The reference table in the documentation above
+# and the browser-side checker in inst/www/js/phs-form-validation.js are both
+# locked to this list by tests/testthat/test-form_rules_reference.R, so a rule
+# cannot be added in one place and forgotten in another.
+#
+# Fields:
+#   takes_value  does the rule need a value, or is it just on or off
+#   client       can the browser check it without the other field values
+#   check        validates the supplied value and returns it coerced
+#   message      builds the default message from the coerced value
+rule_specs <- function() {
+  list(
+    required = list(
+      takes_value = FALSE, client = TRUE,
+      message = function(value) "This field is required"
+    ),
+    min_length = list(
+      takes_value = TRUE, client = TRUE,
+      check = function(value, arg) {
+        validate_numeric(value, arg, min = 0)
+        as.integer(value)
+      },
+      message = function(value) {
+        sprintf("Must be at least %d characters", value)
+      }
+    ),
+    max_length = list(
+      takes_value = TRUE, client = TRUE,
+      check = function(value, arg) {
+        validate_numeric(value, arg, min = 1)
+        as.integer(value)
+      },
+      message = function(value) {
+        sprintf("Must be at most %d characters", value)
+      }
+    ),
+    pattern = list(
+      takes_value = TRUE, client = TRUE,
+      check = function(value, arg) {
+        validate_string(value, arg)
+        value
+      },
+      message = function(value) "Invalid format"
+    ),
+    email = list(
+      takes_value = FALSE, client = TRUE,
+      message = function(value) "Must be a valid email address"
+    ),
+    url = list(
+      takes_value = FALSE, client = TRUE,
+      message = function(value) "Must be a valid URL"
+    ),
+    min_value = list(
+      takes_value = TRUE, client = TRUE,
+      check = function(value, arg) {
+        validate_numeric(value, arg)
+        value
+      },
+      message = function(value) sprintf("Must be at least %s", value)
+    ),
+    max_value = list(
+      takes_value = TRUE, client = TRUE,
+      check = function(value, arg) {
+        validate_numeric(value, arg)
+        value
+      },
+      message = function(value) sprintf("Must be at most %s", value)
+    ),
+    custom = list(
+      takes_value = TRUE, client = FALSE,
+      check = function(value, arg) {
+        validate_function(value, arg)
+        value
+      },
+      message = function(value) NULL
+    )
+  )
+}
+
+
+# Rule names the browser can check on its own.
+client_rule_types <- function() {
+  specs <- rule_specs()
+  names(specs)[vapply(specs, function(s) isTRUE(s$client), logical(1))]
+}
+
+
+# ==============================================================================
+# Building rules from the declarative list
+# ==============================================================================
+
+#' Normalise a declarative rules list into rule objects
 #'
 #' @description
-#' Creates a validation rule that requires a non-empty value.
+#' Turns the named list written on an input's \code{rules} argument into a list of
+#' \code{phs_form_rule} objects for the validation engine. Accepts the short form
+#' (\code{min_length = 3}) and the long form
+#' (\code{min_length = list(value = 3, message = "Too short")}) for every rule.
 #'
-#' @param message Character or \code{NULL}. Custom error message.
-#'   Default: \code{"This field is required"}.
-#' @param when Function or \code{NULL}. Conditional function receiving
-#'   \code{all_values} (named list of all form field values). If provided,
-#'   the rule only applies when the function returns \code{TRUE}.
-#'   Default: \code{NULL} (always applies).
+#' Called by each input constructor, so an invalid rule is reported when the
+#' descriptor is written rather than when the form runs.
 #'
-#' @return A validation rule list.
+#' @param rules Named list, or \code{NULL}.
+#' @param arg_name Character. Argument name used in error messages.
 #'
-#' @examples
-#' \dontrun{
-#' phs_input_text("name", "Name", rules = list(required()))
-#'
-#' # Conditional: only required when type is "external"
-#' phs_input_text("url", "URL", rules = list(
-#'   required(when = function(all_values) all_values$type == "external")
-#' ))
-#' }
-#'
-#' @family form-rules
-#' @export
-required <- function(message = NULL, when = NULL) {
-  if (!is.null(when) && !is.function(when)) {
-    stop("'when' must be a function or NULL", call. = FALSE)
+#' @return A list of \code{phs_form_rule} objects, or \code{NULL} when there are none.
+#' @keywords internal
+build_rules <- function(rules, arg_name = "rules") {
+  if (is.null(rules)) {
+    return(NULL)
   }
-  structure(
-    list(
-      type = "required",
-      message = message %||% "This field is required",
-      when = when
-    ),
-    class = "phs_form_rule"
-  )
+  if (!is.list(rules)) {
+    stop(
+      sprintf("`%s` must be a named list of validation rules.", arg_name),
+      call. = FALSE
+    )
+  }
+  if (length(rules) == 0) {
+    return(NULL)
+  }
+
+  names_given <- names(rules)
+  if (is.null(names_given) || any(!nzchar(names_given))) {
+    stop(
+      sprintf(
+        paste0(
+          "Every entry in `%s` must be named after a rule, for example ",
+          "list(required = TRUE, min_length = 3). Valid rules are: %s."
+        ),
+        arg_name, paste(names(rule_specs()), collapse = ", ")
+      ),
+      call. = FALSE
+    )
+  }
+
+  specs <- rule_specs()
+  built <- list()
+  for (i in seq_along(rules)) {
+    rule_name <- names_given[[i]]
+    spec <- specs[[rule_name]]
+    if (is.null(spec)) {
+      stop(
+        sprintf(
+          "Unknown validation rule \"%s\" in `%s`. Valid rules are: %s.",
+          rule_name, arg_name, paste(names(specs), collapse = ", ")
+        ),
+        call. = FALSE
+      )
+    }
+    rule <- build_single_rule(rule_name, rules[[i]], spec, arg_name)
+    if (!is.null(rule)) {
+      built[[length(built) + 1L]] <- rule
+    }
+  }
+
+  if (length(built) == 0) NULL else built
 }
 
 
-#' Maximum length rule
-#'
-#' @param value Integer. Maximum character count.
-#' @param message Character or \code{NULL}. Custom error message.
-#'
-#' @return A validation rule list.
-#'
-#' @examples
-#' \dontrun{
-#' phs_input_text("Title", rules = list(max_length(100)))
-#' }
-#'
-#' @family form-rules
-#' @export
-max_length <- function(value, message = NULL) {
-  validate_numeric(value, "value", min = 1)
-  structure(
-    list(
-      type = "max_length",
-      value = as.integer(value),
-      message = message %||% sprintf("Must be at most %d characters", value)
-    ),
-    class = "phs_form_rule"
+# Build one rule object from its entry in the rules list. Returns NULL when the
+# rule is switched off, for example required = FALSE.
+build_single_rule <- function(rule_name, entry, spec, arg_name) {
+  arg <- sprintf("%s$%s", arg_name, rule_name)
+  parts <- split_rule_entry(entry, spec, arg)
+
+  # An on-or-off rule set to FALSE is simply absent.
+  if (!isTRUE(spec$takes_value) && identical(parts$value, FALSE)) {
+    return(NULL)
+  }
+
+  value <- NULL
+  if (isTRUE(spec$takes_value)) {
+    if (is.null(parts$value)) {
+      stop(
+        sprintf(
+          "Rule \"%s\" needs a value, for example %s = %s.",
+          rule_name, rule_name, rule_value_hint(rule_name)
+        ),
+        call. = FALSE
+      )
+    }
+    value <- spec$check(parts$value, arg)
+  } else if (!is.null(parts$value) && !identical(parts$value, TRUE)) {
+    stop(
+      sprintf(
+        "Rule \"%s\" is either on or off, so its value must be TRUE or FALSE.",
+        rule_name
+      ),
+      call. = FALSE
+    )
+  }
+
+  if (!is.null(parts$when) && !is.function(parts$when)) {
+    stop(
+      sprintf("`when` on rule \"%s\" must be a function.", rule_name),
+      call. = FALSE
+    )
+  }
+  if (!is.null(parts$message)) {
+    validate_string(parts$message, sprintf("%s message", arg))
+  }
+
+  rule <- list(
+    type = rule_name,
+    value = value,
+    message = parts$message %||% spec$message(value),
+    when = parts$when
   )
+  # A custom rule carries its function where the engine expects to find it.
+  if (identical(rule_name, "custom")) {
+    rule$func <- value
+    rule$value <- NULL
+  }
+
+  structure(rule, class = "phs_form_rule")
 }
 
 
-#' Minimum length rule
-#'
-#' @param value Integer. Minimum character count.
-#' @param message Character or \code{NULL}. Custom error message.
-#'
-#' @return A validation rule list.
-#'
-#' @examples
-#' \dontrun{
-#' phs_input_text("Title", rules = list(min_length(3)))
-#' }
-#'
-#' @family form-rules
-#' @export
-min_length <- function(value, message = NULL) {
-  validate_numeric(value, "value", min = 0)
-  structure(
-    list(
-      type = "min_length",
-      value = as.integer(value),
-      message = message %||% sprintf("Must be at least %d characters", value)
-    ),
-    class = "phs_form_rule"
-  )
+# Split a rules-list entry into value, message and when. The long form is a
+# plain list, the short form is the value itself. A function is always a value,
+# never a long form, so the `custom` rule stays unambiguous.
+split_rule_entry <- function(entry, spec, arg) {
+  is_long_form <- is.list(entry) && !is.function(entry) &&
+    !inherits(entry, "phs_form_rule")
+
+  if (!is_long_form) {
+    return(list(value = entry, message = NULL, when = NULL))
+  }
+
+  allowed <- c("value", "message", "when")
+  unknown <- setdiff(names(entry), allowed)
+  if (length(unknown) > 0) {
+    stop(
+      sprintf(
+        "Unknown setting%s %s in `%s`. A rule accepts %s.",
+        if (length(unknown) > 1) "s" else "",
+        paste(sprintf("\"%s\"", unknown), collapse = ", "),
+        arg, paste(allowed, collapse = ", ")
+      ),
+      call. = FALSE
+    )
+  }
+
+  list(value = entry$value, message = entry$message, when = entry$when)
 }
 
 
-#' Pattern match rule
-#'
-#' @param regex Character. Regular expression to match against.
-#' @param message Character or \code{NULL}. Custom error message.
-#'
-#' @return A validation rule list.
-#'
-#' @examples
-#' \dontrun{
-#' phs_input_text("Postcode", rules = list(pattern("^[A-Z]{1,2}[0-9]")))
-#' }
-#'
-#' @family form-rules
-#' @export
-pattern <- function(regex, message = NULL) {
-  validate_string(regex, "regex")
-  structure(
-    list(
-      type = "pattern",
-      value = regex,
-      message = message %||% "Invalid format"
-    ),
-    class = "phs_form_rule"
-  )
-}
-
-
-#' Email format rule
-#'
-#' @param message Character or \code{NULL}. Custom error message.
-#'
-#' @return A validation rule list.
-#'
-#' @examples
-#' \dontrun{
-#' phs_input_text("Email", rules = list(required(), email()))
-#' }
-#'
-#' @family form-rules
-#' @export
-email <- function(message = NULL) {
-  structure(
-    list(
-      type = "email",
-      message = message %||% "Must be a valid email address"
-    ),
-    class = "phs_form_rule"
-  )
-}
-
-
-#' URL format rule
-#'
-#' @param message Character or \code{NULL}. Custom error message.
-#'
-#' @return A validation rule list.
-#'
-#' @examples
-#' \dontrun{
-#' phs_input_text("Website", rules = list(url_rule()))
-#' }
-#'
-#' @family form-rules
-#' @export
-url_rule <- function(message = NULL) {
-  structure(
-    list(
-      type = "url",
-      message = message %||% "Must be a valid URL"
-    ),
-    class = "phs_form_rule"
-  )
-}
-
-
-#' Minimum value rule
-#'
-#' @param value Numeric. Minimum allowed value.
-#' @param message Character or \code{NULL}. Custom error message.
-#'
-#' @return A validation rule list.
-#'
-#' @examples
-#' \dontrun{
-#' phs_input_number("Age", rules = list(min_value(0)))
-#' }
-#'
-#' @family form-rules
-#' @export
-min_value <- function(value, message = NULL) {
-  validate_numeric(value, "value")
-  structure(
-    list(
-      type = "min",
-      value = value,
-      message = message %||% sprintf("Must be at least %s", value)
-    ),
-    class = "phs_form_rule"
-  )
-}
-
-
-#' Maximum value rule
-#'
-#' @param value Numeric. Maximum allowed value.
-#' @param message Character or \code{NULL}. Custom error message.
-#'
-#' @return A validation rule list.
-#'
-#' @examples
-#' \dontrun{
-#' phs_input_number("Age", rules = list(max_value(120)))
-#' }
-#'
-#' @family form-rules
-#' @export
-max_value <- function(value, message = NULL) {
-  validate_numeric(value, "value")
-  structure(
-    list(
-      type = "max",
-      value = value,
-      message = message %||% sprintf("Must be at most %s", value)
-    ),
-    class = "phs_form_rule"
-  )
-}
-
-
-#' Custom validation rule
-#'
-#' @description
-#' Creates a validation rule with an arbitrary R function. The function
-#' receives the field value and all form values, and should return
-#' \code{NULL} (valid) or an error message string (invalid).
-#'
-#' @param func Function with signature \code{function(value, all_values)}.
-#'   Must return \code{NULL} for valid input or a character string error
-#'   message for invalid input.
-#'
-#' @return A validation rule list.
-#'
-#' @examples
-#' \dontrun{
-#' phs_input_text("title", "Title", rules = list(
-#'   custom(function(value, all_values) {
-#'     if (nchar(value) > 0 && !grepl("^[A-Z]", value)) {
-#'       "Must start with an uppercase letter"
-#'     }
-#'   })
-#' ))
-#' }
-#'
-#' @family form-rules
-#' @export
-custom <- function(func) {
-  validate_function(func, "func")
-  structure(
-    list(
-      type = "custom",
-      func = func
-    ),
-    class = "phs_form_rule"
+# A short example value, used only to make the missing-value error concrete.
+rule_value_hint <- function(rule_name) {
+  switch(rule_name,
+    min_length = "3",
+    max_length = "100",
+    pattern    = "\"^[A-Z]\"",
+    min_value  = "0",
+    max_value  = "100",
+    custom     = "function(value, all_values) NULL",
+    "..."
   )
 }
 
@@ -300,9 +379,9 @@ custom <- function(func) {
 #'
 #' @description
 #' Converts a list of validation rules to a JSON string for the
-#' \code{data-rules} attribute on form field wrappers. Only includes
-#' rules that can be checked client-side (excludes \code{custom} and
-#' rules with \code{when} conditions).
+#' \code{data-rules} attribute on form field wrappers. Only includes rules the
+#' browser can check on its own, so \code{custom} rules and any rule carrying a
+#' \code{when} condition are left to the server.
 #'
 #' @param rules List of \code{phs_form_rule} objects, or \code{NULL}.
 #'
@@ -311,8 +390,7 @@ custom <- function(func) {
 rules_to_client_json <- function(rules) {
   if (is.null(rules) || length(rules) == 0) return(NULL)
 
-  client_types <- c("required", "max_length", "min_length", "pattern",
-                     "email", "url", "min", "max")
+  client_types <- client_rule_types()
 
   client_rules <- Filter(function(r) {
     r$type %in% client_types && is.null(r$when)
@@ -363,7 +441,7 @@ validate_single_field <- function(field_id, value, rules, all_values) {
   if (is.null(rules) || length(rules) == 0) return(NULL)
 
   for (rule in rules) {
-    # Check conditional (when)
+    # Skip a conditional rule whose condition is not met.
     if (!is.null(rule$when) && !isTRUE(rule$when(all_values))) next
 
     error <- switch(rule$type,
@@ -373,8 +451,8 @@ validate_single_field <- function(field_id, value, rules, all_values) {
       "pattern" = if (!is_empty_value(value) && !grepl(rule$value, as.character(value))) rule$message,
       "email" = if (!is_empty_value(value) && !grepl("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", as.character(value), perl = TRUE)) rule$message,
       "url" = if (!is_empty_value(value) && !grepl("^https?://", as.character(value))) rule$message,
-      "min" = if (!is_empty_value(value) && is.numeric(value) && value < rule$value) rule$message,
-      "max" = if (!is_empty_value(value) && is.numeric(value) && value > rule$value) rule$message,
+      "min_value" = if (!is_empty_value(value) && is.numeric(value) && value < rule$value) rule$message,
+      "max_value" = if (!is_empty_value(value) && is.numeric(value) && value > rule$value) rule$message,
       "custom" = rule$func(value, all_values),
       NULL
     )

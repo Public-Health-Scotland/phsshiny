@@ -71,10 +71,10 @@ app <- phs_app(
       ),
       phs_section("Key Metrics",
         layout = "columns",
-        phs_kpi("Total admissions",
-          data = hospital_data, column = "Admissions", agg = "sum"),
-        phs_kpi("National total",
-          data = hospital_data, column = "Admissions", agg = "sum",
+        phs_kpi(title = "Total admissions",
+          data = hospital_data, column = "Admissions", calc = "sum"),
+        phs_kpi(title = "National total",
+          data = hospital_data, column = "Admissions", calc = "sum",
           filters = NULL) # opts out of all page filters
       ),
       phs_section("Data",
@@ -131,8 +131,8 @@ that page automatically receives the filtered data.
 ```{r}
 # All of these filter automatically:
 phs_table(hospital_data)
-phs_chart(render_func = function(data) { ... }, data = hospital_data)
-phs_kpi("Total", data = hospital_data, column = "Admissions", agg = "sum")
+phs_chart(hospital_data, function(data) { ... }, alt_text = "Admissions by board")
+phs_kpi(title = "Total", data = hospital_data, column = "Admissions", calc = "sum")
 ```
 
 ### 3. Instant vs batch mode
@@ -390,10 +390,10 @@ A useful pattern: a filtered metric next to a national/unfiltered one.
 
 ```{r}
 phs_section("Comparison", layout = "columns",
-  phs_kpi("Filtered Total", data = data,
-          column = "Value", agg = "sum"),
-  phs_kpi("National Total", data = data,
-          column = "Value", agg = "sum", filters = NULL)
+  phs_kpi(title = "Filtered Total", data = data,
+          column = "Value", calc = "sum"),
+  phs_kpi(title = "National Total", data = data,
+          column = "Value", calc = "sum", filters = NULL)
 )
 ```
 

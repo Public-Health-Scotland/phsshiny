@@ -339,20 +339,20 @@ test_that("phs_chart accepts filters parameter", {
   render_func <- function(data) plot(data$x, data$y)
   df <- data.frame(x = 1:10, y = 1:10)
 
-  chart1 <- phs_chart(render_func, data = df)
+  chart1 <- phs_chart(render_func = render_func, alt_text = "Test chart", data = df)
   expect_equal(chart1$filters, "all")
 
-  chart2 <- phs_chart(render_func, data = df, filters = NULL)
+  chart2 <- phs_chart(render_func = render_func, alt_text = "Test chart", data = df, filters = NULL)
   expect_null(chart2$filters)
 
-  chart3 <- phs_chart(render_func, data = df, filters = c("f1"))
+  chart3 <- phs_chart(render_func = render_func, alt_text = "Test chart", data = df, filters = c("f1"))
   expect_equal(chart3$filters, "f1")
 })
 
 test_that("phs_kpi supports both static and data-driven modes", {
   df <- data.frame(Value = 1:10)
 
-  kpi_static <- phs_kpi("Title", value = 100)
+  kpi_static <- phs_kpi(title = "Title", value = 100)
   expect_equal(kpi_static$value, 100)
   expect_null(kpi_static$data)
 
@@ -360,11 +360,11 @@ test_that("phs_kpi supports both static and data-driven modes", {
     "Title",
     data = df,
     column = "Value",
-    agg = "sum",
+    calc = "sum",
     format = "number"
   )
   expect_null(kpi_data$value)
   expect_equal(kpi_data$data, df)
   expect_equal(kpi_data$column, "Value")
-  expect_equal(kpi_data$agg, "sum")
+  expect_equal(kpi_data$calc, "sum")
 })

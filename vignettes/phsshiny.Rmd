@@ -83,8 +83,8 @@ app <- phs_publication(
 
   home_page = phs_home_page(
     phs_section("Key findings", layout = "columns",
-      phs_kpi("Total count", sum(my_data$Count)),
-      phs_kpi("Areas", nrow(my_data))
+      phs_kpi(title = "Total count", value = sum(my_data$Count)),
+      phs_kpi(title = "Areas", value = nrow(my_data))
     ),
     phs_section("Overview",
       phs_text("Welcome to my first PHS publication.")

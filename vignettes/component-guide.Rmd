@@ -30,12 +30,12 @@ badge.
 
 ```{r}
 phs_kpi(
-  "New Cases", 35000,
+  title = "New cases",
+  value = 35000,
   subtitle = "per 100,000",
   trend = "+2.1%",
-  trend_direction = "up",
-  icon = "activity",
-  theme = "primary"
+  trend_val = "negative",
+  icon = "activity"
 )
 ```
 
@@ -72,9 +72,11 @@ for side-by-side display:
 
 ```{r}
 phs_section("Key Metrics", layout = "columns",
-  phs_kpi("Cases", 35000, trend = "+2.1%"),
-  phs_kpi("Deaths", 1500, trend = "-0.5%", theme = "success"),
-  phs_kpi("Rate", 45.2, subtitle = "per 100k")
+  phs_kpi(title = "Cases", value = 35000, trend = "+2.1%",
+          trend_val = "negative"),
+  phs_kpi(title = "Deaths", value = 1500, trend = "-0.5%",
+          trend_val = "negative"),
+  phs_kpi(title = "Rate", value = 45.2, subtitle = "per 100k")
 )
 ```
 
@@ -158,32 +160,33 @@ and interactive plotly.
 
 ```{r}
 phs_chart(
-  render_func = function() {
+  rates,
+  function(data) {
     ggplot2::ggplot(data, ggplot2::aes(year, rate)) +
       ggplot2::geom_line()
   },
   title = "Figure 1: Annual trend",
   subtitle = "Scotland, 2020-2024",
   alt_text = "Line chart showing increasing trend from 2020 to 2024",
-  type = "plot",
+  engine = "plot",
   height = "400px"
 )
 ```
 
 ### Chart with data tab
 
-When `data` and `show_data_tab = TRUE` are provided, the chart renders
-inside a tabbed card with "Chart" and "Data" tabs:
+When `show_data_tab = TRUE`, the chart renders inside a tabbed card with
+"Chart" and "Data" tabs, both reading the same filtered data:
 
 ```{r}
 phs_chart(
-  render_func = function() {
+  my_data,
+  function(data) {
     ggplot2::ggplot(data, ggplot2::aes(year, rate)) +
       ggplot2::geom_line()
   },
   title = "Figure 1: Annual trend",
   alt_text = "Line chart showing annual trend",
-  data = my_data,
   show_data_tab = TRUE,
   download = TRUE
 )
@@ -364,7 +367,7 @@ Children stack vertically with section heading and optional description:
 ```{r}
 phs_section("Analysis",
   phs_text("Introduction paragraph."),
-  phs_chart(function() plot(1:10)),
+  phs_chart(admissions, function(data) plot(data), alt_text = "Trend in admissions"),
   phs_text("Conclusion paragraph.")
 )
 ```
@@ -387,9 +390,9 @@ Equal-width columns using `bslib::layout_columns()`:
 
 ```{r}
 phs_section("KPIs", layout = "columns", columns = 3,
-  phs_kpi("A", 100),
-  phs_kpi("B", 200),
-  phs_kpi("C", 300)
+  phs_kpi(title = "A", value = 100),
+  phs_kpi(title = "B", value = 200),
+  phs_kpi(title = "C", value = 300)
 )
 ```
 
@@ -410,10 +413,10 @@ Responsive wrapping grid using `bslib::layout_column_wrap()`:
 
 ```{r}
 phs_section("Metrics", layout = "grid", columns = 2,
-  phs_kpi("A", 100),
-  phs_kpi("B", 200),
-  phs_kpi("C", 300),
-  phs_kpi("D", 400)
+  phs_kpi(title = "A", value = 100),
+  phs_kpi(title = "B", value = 200),
+  phs_kpi(title = "C", value = 300),
+  phs_kpi(title = "D", value = 400)
 )
 ```
 
@@ -449,8 +452,8 @@ Sections without an explicit width default to full width (12 columns).
 ```{r}
 phs_dashboard("Overview", icon = "heart-pulse",
   phs_section("Headline KPIs", layout = "columns", columns = 4,
-    phs_kpi("A", 1234), phs_kpi("B", 5678),
-    phs_kpi("C", 90.1), phs_kpi("D", "82%")
+    phs_kpi(title = "A", value = 1234), phs_kpi(title = "B", value = 5678),
+    phs_kpi(title = "C", value = 90.1), phs_kpi(title = "D", value = "82%")
   ),
   phs_section("Trend over time", width = "two-thirds",
     phs_chart(...)

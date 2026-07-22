@@ -162,18 +162,18 @@ phs_data_explorer(
   pages = list(
     phs_dashboard("Overview",
       phs_section("Headline KPIs", layout = "columns", columns = 3,
-        phs_kpi("Admissions", data = activity_data,
-                column = "Admissions", agg = "sum"),
-        phs_kpi("Bed days",   data = activity_data,
-                column = "BedDays",    agg = "sum"),
-        phs_kpi("Average stay (days)", data = activity_data,
-                column = "LOS",        agg = "mean")
+        phs_kpi(title = "Admissions", data = activity_data,
+                column = "Admissions", calc = "sum"),
+        phs_kpi(title = "Bed days",   data = activity_data,
+                column = "BedDays",    calc = "sum"),
+        phs_kpi(title = "Average stay (days)", data = activity_data,
+                column = "LOS",        calc = "mean")
       ),
       phs_section("Trend", width = "two-thirds",
-        phs_chart(function(data) plot_trend(data), data = activity_data)
+        phs_chart(activity_data, plot_trend, alt_text = "Trend in activity over time")
       ),
       phs_section("By board", width = "third",
-        phs_chart(function(data) plot_by_board(data), data = activity_data)
+        phs_chart(activity_data, plot_by_board, alt_text = "Activity by NHS board")
       )
     )
   )

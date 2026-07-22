@@ -139,21 +139,23 @@ phs_table(hospital_data, caption = "Activity")
 phs_table(function() subset(hospital_data, Board == "NHS Lothian"))
 ```
 
-`phs_table()` requires data. `phs_chart()` can omit it when the render
-function doesn't need it. This will prevent a data tab being available to
-the chart though. The `phs_kpi()` component is either static, taking a 
-literal `value`, or data-driven, taking `data`, `column`, and `agg`.
+`phs_table()` and `phs_chart()` both require data, and both take it as
+their first argument. Declaring it is what lets filters, the data tab and
+the download all see the same data. A visual with no data of its own
+belongs in `phs_custom()`. The `phs_kpi()` component is either static,
+taking a literal `value`, or data-driven, taking `data`, `column`, and
+`calc`.
 
 ```{r}
 # Static KPI
-phs_kpi("Admissions", 12500)
+phs_kpi(title = "Admissions", value = 12500)
 
 # Data-driven KPI: aggregate a column
-phs_kpi("Admissions", data = hospital_data,
-        column = "Admissions", agg = "sum")
+phs_kpi(title = "Admissions", data = hospital_data,
+        column = "Admissions", calc = "sum")
 ```
 
-`agg` is one of `"sum"`, `"mean"`, `"count"`, `"max"`, or `"min"`. Filters
+`calc` is one of `"sum"`, `"mean"`, `"count"`, `"max"`, or `"min"`. Filters
 in scope apply before the aggregation runs, so a data-driven KPI updates
 as the user filters.
 
@@ -163,12 +165,13 @@ current filtered data with `phs_get_data()` and guard empty results with
 
 ```{r}
 phs_chart(
-  data = hospital_data,
-  render_func = function(data) {
+  hospital_data,
+  function(data) {
     phs_require_data(data)        # shows a friendly message if empty
     ggplot2::ggplot(data, ggplot2::aes(Year, Admissions)) +
       ggplot2::geom_line()
-  }
+  },
+  alt_text = "Line chart of admissions by year"
 )
 ```
 

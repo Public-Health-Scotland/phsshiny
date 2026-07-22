@@ -61,7 +61,7 @@ test_that("build_kpi_trend returns NULL when there is nothing to show", {
 # ---- constructor -------------------------------------------------------------
 
 test_that("phs_kpi stores the consolidated trend slots", {
-  k <- phs_kpi("MMR uptake", 0.942, format = "percent",
+  k <- phs_kpi(title = "MMR uptake", value = 0.942, format = "percent",
                trend = 0.92, trend_label = "vs last year",
                trend_val = "positive", tag = "Scotland 2024/25")
   expect_s3_class(k, "phs_kpi")
@@ -72,31 +72,31 @@ test_that("phs_kpi stores the consolidated trend slots", {
 })
 
 test_that("trend_val defaults to neutral and is validated", {
-  expect_equal(phs_kpi("X", 1)$trend_val, "neutral")
-  expect_error(phs_kpi("X", 1, trend_val = "good"), "trend_val")
+  expect_equal(phs_kpi(title = "X", value = 1)$trend_val, "neutral")
+  expect_error(phs_kpi(title = "X", value = 1, trend_val = "good"), "trend_val")
 })
 
 test_that("the removed arguments error (clean break, no shim)", {
-  expect_error(phs_kpi("X", 1, valence = "negative"), "unused argument")
-  expect_error(phs_kpi("X", 1, comparison = 8), "unused argument")
-  expect_error(phs_kpi("X", 1, trend_direction = "up"), "unused argument")
+  expect_error(phs_kpi(title = "X", value = 1, valence = "negative"), "unused argument")
+  expect_error(phs_kpi(title = "X", value = 1, comparison = 8), "unused argument")
+  expect_error(phs_kpi(title = "X", value = 1, trend_direction = "up"), "unused argument")
 })
 
 test_that("trend accepts a single number or a single string", {
-  expect_silent(phs_kpi("X", 10, trend = 8))
-  expect_silent(phs_kpi("X", 10, trend = "+5%"))
-  expect_error(phs_kpi("X", 10, trend = c(1, 2)), "trend")
-  expect_error(phs_kpi("X", 10, trend = TRUE), "trend")
+  expect_silent(phs_kpi(title = "X", value = 10, trend = 8))
+  expect_silent(phs_kpi(title = "X", value = 10, trend = "+5%"))
+  expect_error(phs_kpi(title = "X", value = 10, trend = c(1, 2)), "trend")
+  expect_error(phs_kpi(title = "X", value = 10, trend = TRUE), "trend")
 })
 
 test_that("a numeric trend requires a numeric value", {
-  expect_silent(phs_kpi("X", 0.712, format = "percent", trend = 0.95))
-  expect_error(phs_kpi("X", "71.2%", trend = 0.95), "numeric `value`")
+  expect_silent(phs_kpi(title = "X", value = 0.712, format = "percent", trend = 0.95))
+  expect_error(phs_kpi(title = "X", value = "71.2%", trend = 0.95), "numeric `value`")
   # a string trend has no such constraint
-  expect_silent(phs_kpi("X", "71.2%", trend = "+1.2 pts"))
+  expect_silent(phs_kpi(title = "X", value = "71.2%", trend = "+1.2 pts"))
 })
 
 test_that("tag and trend_label must be strings", {
-  expect_error(phs_kpi("X", 1, tag = 42), "tag")
-  expect_error(phs_kpi("X", 1, trend_label = 42), "trend_label")
+  expect_error(phs_kpi(title = "X", value = 1, tag = 42), "tag")
+  expect_error(phs_kpi(title = "X", value = 1, trend_label = 42), "trend_label")
 })

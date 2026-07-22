@@ -100,8 +100,8 @@ test_that("phs_section honours an explicit columns value", {
 
 test_that("phs_section stores children", {
   section <- phs_section("KPIs",
-    phs_kpi("A", 100),
-    phs_kpi("B", 200)
+    phs_kpi(title = "A", value = 100),
+    phs_kpi(title = "B", value = 200)
   )
   expect_length(section$children, 2)
 })
@@ -127,7 +127,7 @@ test_that("phs_section validates columns range", {
 })
 
 test_that("phs_section accepts NULL title (layout-only section)", {
-  s <- phs_section(layout = "columns", phs_kpi("A", 1))
+  s <- phs_section(layout = "columns", phs_kpi(title = "A", value = 1))
   expect_null(s$title)
 })
 
@@ -160,14 +160,14 @@ test_that("phs_section validates description type", {
 # ==============================================================================
 
 test_that("phs_kpi creates correct S3 class", {
-  kpi <- phs_kpi("Cases", 1234)
+  kpi <- phs_kpi(title = "Cases", value = 1234)
   expect_s3_class(kpi, "phs_kpi")
   expect_s3_class(kpi, "phs_content")
 })
 
 test_that("phs_kpi stores all fields", {
   kpi <- phs_kpi(
-    "Cases", 1234,
+    title = "Cases", value = 1234,
     subtitle = "per 100k",
     tag = "Scotland 2025",
     trend = "+5%",
@@ -184,12 +184,12 @@ test_that("phs_kpi stores all fields", {
 })
 
 test_that("phs_kpi accepts character value", {
-  kpi <- phs_kpi("Wait time", "4.2 weeks")
+  kpi <- phs_kpi(title = "Wait time", value = "4.2 weeks")
   expect_equal(kpi$value, "4.2 weeks")
 })
 
 test_that("phs_kpi allows NULL optional fields", {
-  kpi <- phs_kpi("X", 1)
+  kpi <- phs_kpi(title = "X", value = 1)
   expect_null(kpi$subtitle)
   expect_null(kpi$tag)
   expect_null(kpi$trend)
@@ -198,16 +198,16 @@ test_that("phs_kpi allows NULL optional fields", {
 })
 
 test_that("phs_kpi rejects NULL value", {
-  expect_error(phs_kpi("X", NULL), "value")
+  expect_error(phs_kpi(title = "X"), "value")
 })
 
 test_that("phs_kpi rejects invalid trend_val", {
-  expect_error(phs_kpi("X", 1, trend_val = "rainbow"), "trend_val")
+  expect_error(phs_kpi(title = "X", value = 1, trend_val = "rainbow"), "trend_val")
 })
 
 test_that("phs_kpi accepts all valid trend_val values", {
   for (v in c("positive", "negative", "neutral")) {
-    kpi <- phs_kpi("X", 1, trend_val = v)
+    kpi <- phs_kpi(title = "X", value = 1, trend_val = v)
     expect_equal(kpi$trend_val, v)
   }
 })
@@ -282,108 +282,112 @@ test_that("phs_table page_length stored as integer", {
 # phs_chart
 # ==============================================================================
 
+chart_df <- data.frame(x = 1:10, y = (1:10)^2)
+draw <- function(data) plot(data$x, data$y)
+
 test_that("phs_chart creates correct S3 class", {
-  chart <- phs_chart(function() plot(1:10))
+  chart <- phs_chart(chart_df, draw, alt_text = "A line chart")
   expect_s3_class(chart, "phs_chart")
   expect_s3_class(chart, "phs_content")
 })
 
+test_that("phs_chart takes data first and the drawing function second", {
+  chart <- phs_chart(chart_df, draw, alt_text = "A line chart")
+  expect_equal(chart$data, chart_df)
+  expect_equal(chart$render_func, draw)
+})
+
 test_that("phs_chart stores all fields", {
-  fn <- function() plot(1:10)
   chart <- phs_chart(
-    fn,
-    title = "My Chart",
+    chart_df, draw,
+    title    = "My Chart",
     alt_text = "A line chart",
-    type = "plotly",
-    height = "500px"
+    engine   = "plotly",
+    height   = "500px"
   )
-  expect_equal(chart$render_func, fn)
+  expect_equal(chart$render_func, draw)
   expect_equal(chart$title, "My Chart")
   expect_equal(chart$alt_text, "A line chart")
-  expect_equal(chart$type, "plotly")
+  expect_equal(chart$engine, "plotly")
   expect_equal(chart$height, "500px")
 })
 
 test_that("phs_chart defaults", {
-  chart <- phs_chart(function() NULL)
+  chart <- phs_chart(chart_df, draw, alt_text = "A line chart")
   expect_null(chart$title)
-  expect_null(chart$alt_text)
-  expect_equal(chart$type, "plot")
+  expect_equal(chart$engine, "plot")
   expect_equal(chart$height, "400px")
+  expect_false(chart$show_data_tab)
   expect_null(chart$collapsible_controls)
 })
 
 test_that("phs_chart accepts and stores collapsible_controls", {
-  chart_t <- phs_chart(function() NULL, collapsible_controls = TRUE)
-  chart_f <- phs_chart(function() NULL, collapsible_controls = FALSE)
+  chart_t <- phs_chart(chart_df, draw, alt_text = "A", collapsible_controls = TRUE)
+  chart_f <- phs_chart(chart_df, draw, alt_text = "A", collapsible_controls = FALSE)
   expect_true(chart_t$collapsible_controls)
   expect_false(chart_f$collapsible_controls)
 })
 
 test_that("phs_chart rejects non-logical collapsible_controls", {
   expect_error(
-    phs_chart(function() NULL, collapsible_controls = "yes"),
+    phs_chart(chart_df, draw, alt_text = "A", collapsible_controls = "yes"),
     "collapsible_controls"
   )
 })
 
 test_that("phs_chart rejects non-function render_func", {
-  expect_error(phs_chart("not a function"), "render_func")
-  expect_error(phs_chart(123), "render_func")
+  expect_error(phs_chart(chart_df, "not a function", alt_text = "A"), "render_func")
+  expect_error(phs_chart(chart_df, 123, alt_text = "A"), "render_func")
 })
 
-test_that("phs_chart rejects invalid type", {
+test_that("phs_chart rejects an invalid engine", {
   expect_error(
-    phs_chart(function() NULL, type = "d3"),
-    "type"
+    phs_chart(chart_df, draw, alt_text = "A", engine = "d3"),
+    "engine"
   )
 })
 
-test_that("phs_chart accepts data and show_data_tab", {
-  chart <- phs_chart(
-    function() plot(1:10),
-    data = data.frame(x = 1:10),
-    show_data_tab = TRUE
-  )
 
-  expect_s3_class(chart, "phs_chart")
-  expect_equal(chart$show_data_tab, TRUE)
-  expect_s3_class(chart$data, "data.frame")
+# --- data is required -------------------------------------------------------
+
+test_that("phs_chart requires data", {
+  expect_error(phs_chart(), "`data` is required")
 })
 
-test_that("phs_chart accepts data as a function", {
-  data_fn <- function() data.frame(x = 1:10)
-  chart <- phs_chart(
-    function() plot(1:10),
-    data = data_fn,
-    show_data_tab = TRUE
-  )
-
-  expect_equal(chart$data, data_fn)
+test_that("phs_chart points a lone drawing function at phs_custom", {
+  # `data` accepts a function for reactive sources, so a drawing function
+  # passed on its own would otherwise bind silently to `data`.
+  expect_error(phs_chart(function(data) plot(data)), "phs_custom")
 })
 
 test_that("phs_chart rejects invalid data types", {
-  expect_error(
-    phs_chart(function() NULL, data = "not a data frame"),
-    "data must be a data.frame or function"
-  )
-  expect_error(
-    phs_chart(function() NULL, data = 123),
-    "data must be a data.frame or function"
-  )
+  expect_error(phs_chart("not a data frame", draw, alt_text = "A"), "`data` must be")
+  expect_error(phs_chart(123, draw, alt_text = "A"), "`data` must be")
 })
 
-test_that("phs_chart warns when show_data_tab = TRUE but data is NULL", {
-  expect_warning(
-    phs_chart(function() NULL, show_data_tab = TRUE),
-    "show_data_tab = TRUE but data = NULL"
-  )
+test_that("phs_chart accepts data as a function", {
+  data_fn <- function() chart_df
+  chart <- phs_chart(data_fn, draw, alt_text = "A", show_data_tab = TRUE)
+  expect_equal(chart$data, data_fn)
 })
 
-test_that("phs_chart defaults for data parameters", {
-  chart <- phs_chart(function() NULL)
-  expect_null(chart$data)
-  expect_equal(chart$show_data_tab, FALSE)
+test_that("phs_chart accepts show_data_tab", {
+  chart <- phs_chart(chart_df, draw, alt_text = "A", show_data_tab = TRUE)
+  expect_true(chart$show_data_tab)
+  expect_s3_class(chart$data, "data.frame")
+})
+
+test_that("phs_chart requires alt_text", {
+  expect_error(phs_chart(chart_df, draw), "`alt_text` is required")
+})
+
+test_that("phs_chart accepts NA alt_text for a decorative chart", {
+  chart <- phs_chart(chart_df, draw, alt_text = NA)
+  expect_true(is.na(chart$alt_text))
+})
+
+test_that("phs_chart rejects a non-string alt_text", {
+  expect_error(phs_chart(chart_df, draw, alt_text = 123), "alt_text")
 })
 
 
@@ -478,7 +482,7 @@ test_that("print.phs_content produces output", {
 })
 
 test_that("print.phs_content handles no children", {
-  kpi <- phs_kpi("Cases", 100)
+  kpi <- phs_kpi(title = "Cases", value = 100)
   output <- capture.output(print(kpi))
   expect_true(any(grepl("phs_kpi", output)))
   expect_true(any(grepl("Cases", output)))
@@ -493,12 +497,13 @@ test_that("print.phs_content handles no children", {
 test_that("full page hierarchy can be constructed", {
   page <- phs_page("Summary",
     phs_section("KPIs", layout = "columns",
-      phs_kpi("A", 100, trend = "+5%"),
-      phs_kpi("B", 200, trend = "-3%", trend_val = "negative")
+      phs_kpi(title = "A", value = 100, trend = "+5%"),
+      phs_kpi(title = "B", value = 200, trend = "-3%", trend_val = "negative")
     ),
     phs_section("Data",
       phs_table(mtcars, caption = "Cars"),
-      phs_chart(function() plot(1:10), title = "Chart"),
+      phs_chart(data.frame(x = 1:10), function(data) plot(data), title = "Chart",
+        alt_text = "Test chart"),
       phs_text("Some analysis text here.")
     ),
     icon = "house"
@@ -519,7 +524,7 @@ test_that("full page hierarchy can be constructed", {
 test_that("phs_page accepts leaf content directly (without section)", {
   page <- phs_page("Simple",
     phs_text("Just a text block"),
-    phs_kpi("Metric", 42)
+    phs_kpi(title = "Metric", value = 42)
   )
   expect_length(page$children, 2)
   expect_s3_class(page$children[[1]], "phs_text")

@@ -101,9 +101,10 @@ test_that("phs_table wraps DTOutput in .phs-table-body", {
 
 test_that("phs_chart data tab wraps DTOutput in .phs-table-body", {
   chart <- phs_chart(
+    data.frame(x = 1:5, y = 1:5),
     function(data) plot(data$x, data$y),
     title         = "T",
-    data          = data.frame(x = 1:5, y = 1:5),
+    alt_text      = "Test chart",
     show_data_tab = TRUE
   )
   html <- htmltools::renderTags(materialise(chart)$ui)$html

@@ -55,9 +55,9 @@ app <- phs_publication(
 
   home_page = phs_home_page(
     phs_section("Key findings", layout = "columns",
-      phs_kpi("[Type] new cases", 20000, trend = "+2.0%"),
-      phs_kpi("[Type] new cases", 12000, trend = "+0.1%"),
-      phs_kpi("Mortality", 5000, trend = "-0.5%")
+      phs_kpi(title = "[Type] new cases", value = 20000, trend = "+2.0%"),
+      phs_kpi(title = "[Type] new cases", value = 12000, trend = "+0.1%"),
+      phs_kpi(title = "Mortality", value = 5000, trend = "-0.5%")
     ),
     phs_section("Overview",
       phs_text("[Topic] incidence has risen slightly.")
@@ -171,10 +171,10 @@ app <- phs_data_explorer(
   pages = list(
     phs_page("Summary",
       phs_section("KPIs", layout = "columns",
-        phs_kpi("Admissions", data = activity_data,
-                column = "Admissions", agg = "sum"),
-        phs_kpi("Bed days", data = activity_data,
-                column = "BedDays", agg = "sum")
+        phs_kpi(title = "Admissions", data = activity_data,
+                column = "Admissions", calc = "sum"),
+        phs_kpi(title = "Bed days", data = activity_data,
+                column = "BedDays", calc = "sum")
       )
     ),
     phs_page("Data",
@@ -206,10 +206,10 @@ phs_data_explorer(
   pages = list(
     phs_dashboard("Overview",
       phs_section("Headline KPIs", layout = "columns", columns = 4,
-        phs_kpi("Admissions",    12402),
-        phs_kpi("Mortality",       146),
-        phs_kpi("Mean stay (d)",   4.8),
-        phs_kpi("Beds occupied", "82%")
+        phs_kpi(title = "Admissions", value = 12402),
+        phs_kpi(title = "Mortality", value = 146),
+        phs_kpi(title = "Mean stay (d)", value = 4.8),
+        phs_kpi(title = "Beds occupied", value = "82%")
       ),
       phs_section("Trend",   width = "two-thirds", phs_chart(...)),
       phs_section("By age",  width = "third",     phs_chart(...))
@@ -249,8 +249,8 @@ dropdowns.
 ```{r}
 pages = list(
   phs_topic("Vaccination uptake", icon = "shield-plus",
-    phs_page("MMR", phs_section("Data", phs_kpi("Uptake", "94.2%"))),
-    phs_page("Flu", phs_section("Data", phs_kpi("Uptake", "72.1%")))
+    phs_page("MMR", phs_section("Data", phs_kpi(title = "Uptake", value = "94.2%"))),
+    phs_page("Flu", phs_section("Data", phs_kpi(title = "Uptake", value = "72.1%")))
   ),
   phs_page("Summary", phs_section("Overview", phs_text("Overview text.")))
 )

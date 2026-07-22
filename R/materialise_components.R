@@ -165,7 +165,7 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
       render_body  = function(input, output, session, get_data, set_page_ctx) {
         kpi_value <- shiny::reactive({
           set_page_ctx()  # resolves phs_get_switch_value() to this KPI's page
-          aggregate_column(get_data(), x$column, x$agg)
+          aggregate_column(get_data(), x$column, x$calc)
         })
 
         output[[kpi_id]] <- shiny::renderText(
@@ -452,7 +452,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
   }
 
   # Build the output element based on type
-  if (x$type == "plotly") {
+  if (x$engine == "plotly") {
     if (!requireNamespace("plotly", quietly = TRUE)) {
       stop(
         paste0(
@@ -739,7 +739,13 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
   # The render_body owns chart rendering + optional data-tab table +
   # optional PNG/CSV download handlers. get_data is NULL when x$data is
   # NULL (a chart with a self-contained render_func and no filter binding).
-  render_func_has_data_param <- "data" %in% names(formals(x$render_func))
+  # A decorative chart declares alt_text = NA, which becomes an empty alt
+  # attribute so assistive technology skips it rather than announcing "NA".
+  chart_alt <- if (length(x$alt_text) == 1L && is.na(x$alt_text)) {
+    ""
+  } else {
+    x$alt_text %||% ""
+  }
 
   server_func <- build_data_component_server(
     x            = x,
@@ -748,26 +754,18 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     panel_result = panel_result,
     caption_id   = chart_caption_id,
     render_body  = function(input, output, session, get_data, set_page_ctx) {
-      # Helper: invoke render_func with filtered data when possible. We pass
-      # data only when both (a) get_data is wired and (b) render_func has a
-      # `data` parameter - checking by name prevents silently feeding a
-      # dataframe to functions that accept varargs or unrelated args.
+      # The drawing function always receives the filtered data as its first
+      # argument, so the parameter can be named anything.
       call_render <- function() {
-        if (!is.null(get_data) && render_func_has_data_param) {
-          x$render_func(get_data())
-        } else {
-          x$render_func()
-        }
+        x$render_func(get_data())
       }
 
       # Validation block reused by both renderers.
       validate_data <- function() {
-        if (!is.null(get_data) && render_func_has_data_param) {
-          phs_require_data(get_data())
-        }
+        phs_require_data(get_data())
       }
 
-      if (x$type == "plotly") {
+      if (x$engine == "plotly") {
         output[[chart_id]] <- plotly::renderPlotly({
           set_page_ctx()  # resolves phs_get_switch_value() to this chart's page
           validate_data()
@@ -780,7 +778,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
             validate_data()
             call_render()
           },
-          alt = x$alt_text %||% ""
+          alt = chart_alt
         )
       }
 
@@ -817,7 +815,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
           },
           content = function(file) {
             set_page_ctx()  # call_render() may invoke phs_get_switch_value()
-            if (x$type == "plotly") {
+            if (x$engine == "plotly") {
               if (requireNamespace("webshot2", quietly = TRUE)) {
                 tryCatch({
                   temp_html <- tempfile(fileext = ".html")
@@ -844,8 +842,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
             } else {
               # Static plots: empty filter result becomes a "no data" PNG
               # so the user gets something rather than a broken download.
-              if (!is.null(get_data) && render_func_has_data_param &&
-                  nrow(get_data()) == 0) {
+              if (nrow(get_data()) == 0) {
                 grDevices::png(file, width = 1200, height = 600, res = 96,
                                bg = "white")
                 graphics::plot.new()

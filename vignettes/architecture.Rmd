@@ -70,17 +70,21 @@ adds enough rendering surface to warrant separation), `R/phs_filters.R`
 
 ```{r}
 # A descriptor is just a structured list
-kpi <- phs_kpi("Cases", 35000, trend = "+2.1%")
+kpi <- phs_kpi(title = "Cases", value = 35000, trend = "+2.1%")
 
 class(kpi)
 #> [1] "phs_kpi"     "phs_content"
 
 str(kpi)
-#> List of 8
-#>  $ title          : chr "Cases"
-#>  $ value          : num 35000
-#>  $ trend          : chr "+2.1%"
-#>  $ trend_direction: chr "up"
+#> List of 14
+#>  $ data       : NULL
+#>  $ column     : NULL
+#>  $ calc       : NULL
+#>  $ format     : chr "number"
+#>  $ title      : chr "Cases"
+#>  $ value      : num 35000
+#>  $ trend      : chr "+2.1%"
+#>  $ trend_val  : chr "neutral"
 #>  ...
 ```
 

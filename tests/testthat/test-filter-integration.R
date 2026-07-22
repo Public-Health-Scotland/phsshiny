@@ -33,7 +33,7 @@ test_that("app with filters builds successfully with moduleServer fix", {
             title = "Total",
             data = test_data,
             column = "Value",
-            agg = "sum",
+            calc = "sum",
             format = "number"
           )
         )
@@ -120,7 +120,7 @@ test_that("filter opt-out works correctly", {
     title = "Total",
     data = test_data,
     column = "Value",
-    agg = "sum",
+    calc = "sum",
     filters = NULL  # Explicitly opt out
   )
 

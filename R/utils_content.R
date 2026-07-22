@@ -147,18 +147,18 @@ build_kpi_trend <- function(value_num, trend, trend_label = NULL,
 #'
 #' @param df Data frame or \code{NULL}.
 #' @param column Character. Column name.
-#' @param agg Character. One of sum/mean/median/count/max/min.
+#' @param calc Character. One of sum/mean/median/count/max/min.
 #' @return Numeric scalar, or \code{NA_real_} on any failure.
 #' @keywords internal
-aggregate_column <- function(df, column, agg) {
-  if (is.null(df) || is.null(column) || is.null(agg) ||
+aggregate_column <- function(df, column, calc) {
+  if (is.null(df) || is.null(column) || is.null(calc) ||
         !column %in% names(df)) {
     return(NA_real_)
   }
   col <- df[[column]]
   res <- tryCatch(
     switch(
-      agg,
+      calc,
       sum    = sum(col, na.rm = TRUE),
       mean   = mean(col, na.rm = TRUE),
       median = stats::median(col, na.rm = TRUE),

@@ -64,7 +64,7 @@ test_that("compose_servers calls all server functions", {
 # ==============================================================================
 
 test_that("materialise.phs_kpi returns list with ui and server", {
-  kpi <- phs_kpi("Cases", 1234)
+  kpi <- phs_kpi(title = "Cases", value = 1234)
   result <- materialise(kpi)
   expect_type(result, "list")
   expect_true("ui" %in% names(result))
@@ -120,7 +120,7 @@ test_that("materialise.phs_table without caption has no header", {
 # ==============================================================================
 
 test_that("materialise.phs_chart returns list with ui and server", {
-  chart <- phs_chart(function() plot(1:10))
+  chart <- phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) plot(1:10))
   result <- materialise(chart)
   expect_type(result, "list")
   expect_true("ui" %in% names(result))
@@ -129,7 +129,7 @@ test_that("materialise.phs_chart returns list with ui and server", {
 })
 
 test_that("materialise.phs_chart produces plotOutput", {
-  chart <- phs_chart(function() plot(1:10), title = "My Chart")
+  chart <- phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) plot(1:10), title = "My Chart")
   result <- materialise(chart)
   html <- htmltools::renderTags(result$ui)$html
   expect_true(grepl("shiny-plot-output", html))
@@ -137,14 +137,14 @@ test_that("materialise.phs_chart produces plotOutput", {
 })
 
 test_that("materialise.phs_chart uses custom height", {
-  chart <- phs_chart(function() NULL, height = "600px")
+  chart <- phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) NULL, height = "600px")
   result <- materialise(chart)
   html <- htmltools::renderTags(result$ui)$html
   expect_true(grepl("600px", html))
 })
 
 test_that("materialise.phs_chart uses context for ID", {
-  chart <- phs_chart(function() NULL)
+  chart <- phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) NULL)
   ctx <- list(page_index = 1, section_index = 2, item_index = 3)
   result <- materialise(chart, context = ctx)
   html <- htmltools::renderTags(result$ui)$html
@@ -153,7 +153,7 @@ test_that("materialise.phs_chart uses context for ID", {
 
 test_that("phs_chart with data tab creates navset_card_tab", {
   chart <- phs_chart(
-    function() plot(1:10),
+    alt_text = "Test chart", render_func = function(data) plot(1:10),
     title = "Test Chart",
     data = data.frame(x = 1:10),
     show_data_tab = TRUE
@@ -170,7 +170,7 @@ test_that("phs_chart with data tab creates navset_card_tab", {
 
 test_that("phs_chart without data tab creates standard card", {
   chart <- phs_chart(
-    function() plot(1:10),
+    data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) plot(1:10),
     title = "Test Chart"
   )
 
@@ -184,7 +184,7 @@ test_that("phs_chart without data tab creates standard card", {
 
 test_that("phs_chart data tab renders DT output", {
   chart <- phs_chart(
-    function() plot(1:10),
+    alt_text = "Test chart", render_func = function(data) plot(1:10),
     data = data.frame(x = 1:10, y = 2:11),
     show_data_tab = TRUE
   )
@@ -287,8 +287,8 @@ test_that("materialise.phs_section renders heading", {
 
 test_that("materialise.phs_section materialises children", {
   section <- phs_section("KPIs",
-    phs_kpi("A", 100),
-    phs_kpi("B", 200)
+    phs_kpi(title = "A", value = 100),
+    phs_kpi(title = "B", value = 200)
   )
   result <- materialise(section)
   html <- htmltools::renderTags(result$ui)$html
@@ -309,7 +309,7 @@ test_that("materialise.phs_section composes child servers", {
 test_that("materialise.phs_section returns NULL server if no children need it", {
   section <- phs_section("Text",
     phs_text("Hello"),
-    phs_kpi("A", 1)
+    phs_kpi(title = "A", value = 1)
   )
   result <- materialise(section)
   expect_null(result$server)
@@ -336,7 +336,7 @@ test_that("materialise.phs_section has no description by default", {
 test_that("materialise.phs_section omits the decorative separator", {
   # The visual <hr class="phs-section-separator"> was removed - 
   # section heading + spacing carry the visual separation.
-  section <- phs_section("KPIs", phs_kpi("A", 1))
+  section <- phs_section("KPIs", phs_kpi(title = "A", value = 1))
   result <- materialise(section)
   html <- htmltools::renderTags(result$ui)$html
   expect_false(grepl("phs-section-separator", html))
@@ -344,8 +344,8 @@ test_that("materialise.phs_section omits the decorative separator", {
 
 test_that("materialise.phs_section renders KPI-only sections as a subgrid grid", {
   section <- phs_section("KPIs",
-    phs_kpi("A", 100),
-    phs_kpi("B", 200),
+    phs_kpi(title = "A", value = 100),
+    phs_kpi(title = "B", value = 200),
     layout = "columns"
   )
   result <- materialise(section)
@@ -356,7 +356,7 @@ test_that("materialise.phs_section renders KPI-only sections as a subgrid grid",
 
 test_that("materialise.phs_section does not wrap mixed content in strip", {
   section <- phs_section("Mixed",
-    phs_kpi("A", 100),
+    phs_kpi(title = "A", value = 100),
     phs_text("Some text")
   )
   result <- materialise(section)
@@ -473,8 +473,8 @@ test_that("materialise.phs_page returns NULL server when no children need it", {
 test_that("full page hierarchy materialises end to end", {
   page <- phs_page("Summary",
     phs_section("KPIs", layout = "columns",
-      phs_kpi("A", 100, trend = "+5%"),
-      phs_kpi("B", 200, trend = "-3%", trend_val = "negative")
+      phs_kpi(title = "A", value = 100, trend = "+5%"),
+      phs_kpi(title = "B", value = 200, trend = "-3%", trend_val = "negative")
     ),
     phs_section("Content",
       phs_text("Some analysis."),
@@ -534,7 +534,7 @@ test_that("materialise.phs_table server uses namespaced ID", {
 })
 
 test_that("materialise.phs_chart server uses namespaced ID", {
-  chart <- phs_chart(function() plot(1:10))
+  chart <- phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) plot(1:10))
   page_ns <- shiny::NS("home")
 
   result <- materialise(chart, ns = page_ns, context = list(
@@ -579,7 +579,7 @@ test_that("materialise.phs_table UI and server IDs match", {
 })
 
 test_that("materialise.phs_chart UI and server IDs match", {
-  chart <- phs_chart(function() plot(1:10))
+  chart <- phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) plot(1:10))
   page_ns <- shiny::NS("chartpage")
 
   result <- materialise(chart, ns = page_ns, context = list(

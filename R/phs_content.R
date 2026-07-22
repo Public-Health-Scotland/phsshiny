@@ -87,7 +87,7 @@ NULL
 #' \dontrun{
 #' phs_page("Summary",
 #'   phs_section("Key Findings",
-#'     phs_kpi("Cases", 1234)
+#'     phs_kpi(title = "Cases", value = 1234)
 #'   ),
 #'   icon = "house"
 #' )
@@ -190,10 +190,10 @@ phs_page <- function(title, ..., icon = NULL, id = NULL, subtitle = NULL,
 #' \dontrun{
 #' phs_topic("Vaccination Uptake", icon = "shield-plus",
 #'   phs_page("MMR",
-#'     phs_section("Overview", phs_kpi("Uptake", "94.2%"))
+#'     phs_section("Overview", phs_kpi(title = "Uptake", value = "94.2%"))
 #'   ),
 #'   phs_page("Flu",
-#'     phs_section("Overview", phs_kpi("Uptake", "72.1%"))
+#'     phs_section("Overview", phs_kpi(title = "Uptake", value = "72.1%"))
 #'   )
 #' )
 #' }
@@ -276,8 +276,8 @@ phs_topic <- function(title, ..., icon = NULL, id = NULL) {
 #'     phs_text("Quarterly report on child health indicators.")
 #'   ),
 #'   phs_section("Key Statistics", layout = "columns",
-#'     phs_kpi("MMR Uptake", "94.2%"),
-#'     phs_kpi("Flu Uptake", "72.1%")
+#'     phs_kpi(title = "MMR Uptake", value = "94.2%"),
+#'     phs_kpi(title = "Flu Uptake", value = "72.1%")
 #'   )
 #' )
 #' }
@@ -508,14 +508,37 @@ resolve_section_width <- function(width) {
 #' Create a KPI / value box descriptor
 #'
 #' @description
-#' Defines a key performance indicator displayed as a value box. Supports
-#' both static values and data-driven values computed from filtered data.
-#' Supports trend indicators, icons, and semantic colour themes.
+#' Defines a key performance indicator displayed as a value box. A card
+#' normally computes its number from data, so \code{data} comes first, the
+#' same as \code{\link{phs_table}()} and \code{\link{phs_chart}()}. A static
+#' \code{value} is the exception.
 #'
-#' @param title Character. KPI label (e.g., \code{"New cases"}).
-#' @param value Numeric or character, or \code{NULL}. The main displayed value
-#'   for static KPIs. Must be \code{NULL} if using data-driven KPIs (when
-#'   \code{data} is provided).
+#' \preformatted{
+#' phs_kpi(admissions, column = "n", calc = "sum", title = "Admissions")
+#'
+#' phs_kpi(title = "Boards reporting", value = 14)
+#' }
+#'
+#' Each card carries its own data. Cards in a row are often drawn from
+#' different pre-aggregated tables, so no container supplies it for them.
+#'
+#' @param data Data frame, function, or \code{NULL}. The data the card
+#'   computes from, either a data frame or a function returning one for
+#'   reactive data. Supply this with \code{column} and \code{calc}, or supply
+#'   \code{value} instead for a static card. Default: \code{NULL}.
+#' @param column Character or \code{NULL}. The column to aggregate. Required
+#'   when \code{data} is given.
+#' @param calc Character or \code{NULL}. How to aggregate \code{column}:
+#'   \code{"sum"}, \code{"mean"}, \code{"count"}, \code{"max"}, or
+#'   \code{"min"}. Required when \code{data} is given. Default: \code{NULL}.
+#' @param format Character. How to display the number:
+#'   \code{"number"} (comma-separated), \code{"percent"} (multiply by 100,
+#'   add \%), \code{"currency"} (GBP with £ symbol), or \code{"none"}
+#'   (as-is). Default: \code{"number"}.
+#' @param title Character. KPI label (e.g., \code{"New cases"}). Required.
+#' @param value Numeric or character, or \code{NULL}. The number shown on a
+#'   static card. Supply this instead of \code{data}, never both.
+#'   Default: \code{NULL}.
 #' @param subtitle Character or \code{NULL}. A plain-language summary line
 #'   shown below the value (e.g., \code{"Approaching the 95\% threshold"}).
 #' @param tag Character or \code{NULL}. A short qualifier / source / period
@@ -539,27 +562,14 @@ resolve_section_width <- function(width) {
 #'   cannot go stale.
 #' @param icon Character or \code{NULL}. A \pkg{bsicons} icon name shown as a
 #'   chip in the top-right of the card. Opt-in, no icon is shown by default.
-#' @param data Data frame, function, or \code{NULL}. For data-driven KPIs,
-#'   provide the underlying data (can be a static data frame or a function
-#'   that returns a data frame for reactive data). If provided, \code{value}
-#'   must be \code{NULL}. Default: \code{NULL}.
-#' @param column Character or \code{NULL}. For data-driven KPIs, the column
-#'   name to aggregate. Required when \code{data} is provided.
-#' @param agg Character or \code{NULL}. Aggregation function for data-driven
-#'   KPIs: \code{"sum"}, \code{"mean"}, \code{"count"}, \code{"max"}, or
-#'   \code{"min"}. Required when \code{data} is provided. Default: \code{NULL}.
-#' @param format Character. Format for displaying computed values:
-#'   \code{"number"} (comma-separated), \code{"percent"} (multiply by 100,
-#'   add \%), \code{"currency"} (GBP with £ symbol), or \code{"none"}
-#'   (as-is). Default: \code{"number"}.
-#' @param filters Character vector, \code{NULL}, or missing. Controls which
-#'   page filters apply to this KPI's data:
+#' @param filters Character vector or \code{NULL}. Which page filters apply to
+#'   this card's data:
 #'   \itemize{
-#'     \item \strong{Missing} (default): Apply all page filters automatically
-#'     \item \code{c("filter1", "filter2")}: Apply only specified filters
-#'     \item \code{NULL}: Disable all filters for this KPI
+#'     \item \code{"all"} (default): apply every page filter
+#'     \item \code{c("filter1", "filter2")}: apply only these filters
+#'     \item \code{NULL}: apply no filters
 #'   }
-#'   Only applicable for data-driven KPIs.
+#'   Only meaningful when \code{data} is given.
 #' @param controls Optional \code{\link{phs_control_panel}()} descriptor that
 #'   scopes a control panel to this KPI alone. Defaults to \code{NULL} (the
 #'   KPI inherits page- and app-level controls per the \code{controls}
@@ -569,58 +579,55 @@ resolve_section_width <- function(width) {
 #'
 #' @examples
 #' \dontrun{
-#' # Static KPI with a string trend, shown as written
-#' phs_kpi("New cases", 35000, trend = "+2.1%", trend_val = "negative",
-#'   icon = "activity")
+#' # The common case: the card computes its number from data.
+#' phs_kpi(covid_data, column = "Cases", calc = "sum",
+#'   title = "Total cases", icon = "activity")
 #'
-#' # Static KPI with a numeric trend (a baseline). Passing the raw proportion as
-#' # `value` (not a "71.2%" string) means the change can be computed, and using
-#' # `format = "percent"` to render it.
-#' phs_kpi("A&E 4-hour performance", 0.712, format = "percent",
+#' # Apply only some of the page filters.
+#' phs_kpi(waiting_times, column = "WaitDays", calc = "mean",
+#'   title = "Average wait time", subtitle = "days",
+#'   filters = c("board"))
+#'
+#' # Ignore the page filters entirely, for a national total.
+#' phs_kpi(national_data, column = "Population", calc = "sum",
+#'   title = "National total", filters = NULL)
+#'
+#' # A static card, with a string trend shown as written.
+#' phs_kpi(title = "New cases", value = 35000, trend = "+2.1%",
+#'   trend_val = "negative", icon = "activity")
+#'
+#' # A static card with a numeric trend (a baseline). Pass the raw proportion
+#' # as `value` rather than a "71.2%" string, so the change can be computed,
+#' # and use `format = "percent"` to render it.
+#' phs_kpi(title = "A&E 4-hour performance", value = 0.712, format = "percent",
 #'   trend = 0.95, trend_label = "vs 95% standard", trend_val = "positive",
 #'   subtitle = "Below the 95% standard", tag = "NHS Scotland Q1 2025")
-#'
-#' # Data-driven KPI with automatic filtering
-#' phs_kpi(
-#'   title = "Total Cases",
-#'   data = covid_data,
-#'   column = "Cases",
-#'   agg = "sum",
-#'   format = "number",
-#'   icon = "activity"
-#' )
-#'
-#' # Data-driven KPI with specific filters
-#' phs_kpi(
-#'   title = "Average Wait Time",
-#'   data = waiting_times,
-#'   column = "WaitDays",
-#'   agg = "mean",
-#'   format = "number",
-#'   filters = c("board"),  # Only apply board filter
-#'   subtitle = "days"
-#' )
-#'
-#' # Data-driven KPI with no filters
-#' phs_kpi(
-#'   title = "National Total",
-#'   data = national_data,
-#'   column = "Population",
-#'   agg = "sum",
-#'   format = "number",
-#'   filters = NULL  # Show unfiltered total
-#' )
 #' }
 #'
 #' @seealso \code{\link{phs_section}()}
 #'
 #' @family content
 #' @export
-phs_kpi <- function(title, value = NULL, subtitle = NULL, tag = NULL,
+phs_kpi <- function(data = NULL, column = NULL, calc = NULL,
+                    format = "number", title, subtitle = NULL, tag = NULL,
                     trend = NULL, trend_label = NULL, trend_val = "neutral",
-                    icon = NULL, data = NULL, column = NULL,
-                    agg = NULL, format = "number", filters = "all",
+                    icon = NULL, value = NULL, filters = "all",
                     controls = NULL) {
+  # `data` leads, so a title passed positionally lands here. Name the problem
+  # rather than letting it surface later as a confusing data error.
+  if (is.character(data) && length(data) == 1L) {
+    stop(
+      paste0(
+        "`data` must be a data frame or a function, but a string was given. ",
+        "The card's data comes first now, so name the title: ",
+        "phs_kpi(my_data, column = \"n\", calc = \"sum\", title = \"",
+        data, "\"), or for a static card ",
+        "phs_kpi(title = \"", data, "\", value = ...)."
+      ),
+      call. = FALSE
+    )
+  }
+
   validate_string(title, "title")
   validate_string(subtitle, "subtitle", allow_null = TRUE)
   validate_string(tag, "tag", allow_null = TRUE)
@@ -690,22 +697,22 @@ phs_kpi <- function(title, value = NULL, subtitle = NULL, tag = NULL,
       )
     }
 
-    # column and agg are required for data-driven KPIs
+    # column and calc are required for data-driven KPIs
     if (is.null(column)) {
       stop(
-        "Data-driven KPI requires 'column' parameter (column name to aggregate).",
+        "Data-driven KPI requires a `column` argument (the column to aggregate).",
         call. = FALSE
       )
     }
-    if (is.null(agg)) {
+    if (is.null(calc)) {
       stop(
-        "Data-driven KPI requires 'agg' parameter (aggregation function: sum, mean, count, max, min).",
+        "Data-driven KPI requires a `calc` argument (sum, mean, count, max, min).",
         call. = FALSE
       )
     }
 
     validate_string(column, "column")
-    validate_choice(agg, "agg", c("sum", "mean", "count", "max", "min"))
+    validate_choice(calc, "calc", c("sum", "mean", "count", "max", "min"))
   }
 
   # Validate filters parameter
@@ -743,7 +750,7 @@ phs_kpi <- function(title, value = NULL, subtitle = NULL, tag = NULL,
       icon = icon,
       data = data,
       column = column,
-      agg = agg,
+      calc = calc,
       format = format,
       filters = filters,
       controls = controls
@@ -890,32 +897,50 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #' Create a chart / visualisation descriptor
 #'
 #' @description
-#' Defines a chart or visualisation. Used to provide a render function
-#' that returns a plot object; the framework handles all Shiny wiring
-#' (\code{renderPlot}, \code{plotOutput}, etc.) automatically.
+#' Defines a chart. Pass the data, then a function that draws it. The
+#' framework handles the Shiny wiring (\code{renderPlot},
+#' \code{plotOutput}, and the plotly equivalents) automatically.
 #'
-#' @param render_func Function. A function that returns a plot object.
-#'   For static charts, use \code{function() \{ ... \}}.
-#'   The function is called inside a \code{renderPlot()} (or
-#'   \code{renderPlotly()}) context.
+#' \preformatted{
+#' phs_chart(
+#'   admissions,
+#'   function(data) ggplot2::ggplot(data, ggplot2::aes(year, n)) +
+#'     ggplot2::geom_line(),
+#'   title    = "Admissions over time",
+#'   alt_text = "Admissions rising steadily from 2019 to 2024"
+#' )
+#' }
+#'
+#' The drawing function receives the filtered data as its first argument, so
+#' the parameter can be called anything. Declaring the data on the descriptor
+#' rather than wrangling it inside the drawing function is what lets filters,
+#' the data tab and the CSV download all see the same data. A visual with no
+#' data of its own belongs in \code{\link{phs_custom}()}.
+#'
+#' @param data Data frame or function. The data the chart draws, either a
+#'   data frame or a function returning one for reactive data. Required, and
+#'   passed to \code{render_func} after the page filters have been applied.
+#' @param render_func Function. Draws the chart and returns the plot object.
+#'   Called with the filtered data as its only argument, so
+#'   \code{function(data)}, \code{function(d)} and \code{\\(df)} are all
+#'   equivalent. Runs inside a \code{renderPlot()} or \code{renderPlotly()}
+#'   context.
 #' @param title Character or \code{NULL}. Chart title displayed prominently
 #'   above the chart.
-#' @param subtitle Character or \code{NULL}. Subtitle providing additional
-#'   context, displayed below the title in smaller, muted text.
-#' @param alt_text Character or \code{NULL}. Alternative text for
-#'   accessibility. Describes what the chart shows.
-#' @param type Character. Rendering type: \code{"plot"} for static plots
-#'   (base R, ggplot2) or \code{"plotly"} for interactive plotly charts.
-#'   Default: \code{"plot"}.
+#' @param alt_text Character. A description of what the chart shows, for
+#'   screen reader users. Required, because a chart without one fails
+#'   WCAG 2.1 AA. Pass \code{NA} for a purely decorative chart that adds
+#'   nothing beyond the surrounding text.
+#' @param engine Character. Which renderer draws the chart: \code{"plot"}
+#'   for static plots (base R, ggplot2) or \code{"plotly"} for interactive
+#'   plotly charts. Default: \code{"plot"}.
 #' @param height Character. CSS height of the chart area.
 #'   Default: \code{"400px"}.
-#' @param data Data frame or function, or \code{NULL}. The underlying data
-#'   for the chart. Can be a static data frame or a function that returns
-#'   a data frame (for reactive data). Used to populate the data tab when
-#'   \code{show_data_tab = TRUE}. Default: \code{NULL}.
+#' @param subtitle Character or \code{NULL}. Subtitle providing additional
+#'   context, displayed below the title in smaller, muted text.
 #' @param show_data_tab Logical. Whether to show a "Data" tab alongside
-#'   the chart, displaying the underlying data as a table. Requires
-#'   \code{data} to be provided. Default: \code{FALSE}.
+#'   the chart, displaying the underlying data as a table.
+#'   Default: \code{FALSE}.
 #' @param download Logical. Whether to show a download button for exporting
 #'   the chart as an image. Default: \code{TRUE}.
 #' @param metadata Named list or \code{NULL}. Metadata to display in the
@@ -929,9 +954,8 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #'     \item \code{c("filter1", "filter2")}: Apply only specified filters
 #'     \item \code{NULL}: Disable all filters for this chart
 #'   }
-#'   Only applicable when \code{data} is provided. Filter application occurs
-#'   before the \code{render_func} is called, so the render function receives
-#'   pre-filtered data.
+#'   Filters are applied before \code{render_func} is called, so the drawing
+#'   function always receives filtered data.
 #' @param controls Optional \code{\link{phs_control_panel}()} descriptor that
 #'   scopes a control panel to this chart alone. Defaults to \code{NULL} (the
 #'   chart inherits page- and app-level controls per the \code{controls}
@@ -950,94 +974,110 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #'
 #' @examples
 #' \dontrun{
-#' # Static ggplot2 chart with automatic filtering
+#' # ggplot2 chart, filtered by the page filters automatically
 #' phs_chart(
-#'   render_func = function(data) {
+#'   mtcars,
+#'   function(data) {
 #'     ggplot2::ggplot(data, ggplot2::aes(wt, mpg)) +
 #'       ggplot2::geom_point()
 #'   },
-#'   title = "Weight vs MPG",
-#'   alt_text = "Scatter plot showing inverse relationship",
-#'   data = mtcars  # Will be filtered by page filters
+#'   title    = "Weight vs MPG",
+#'   alt_text = "Scatter plot showing heavier cars reach fewer miles per gallon"
 #' )
+#'
+#' # The parameter name is up to you, only the position matters
+#' phs_chart(mtcars, \(d) plot(d$wt, d$mpg),
+#'   alt_text = "Scatter plot of weight against miles per gallon")
 #'
 #' # Interactive plotly chart
 #' phs_chart(
-#'   render_func = function() { plotly::plot_ly(mtcars, x = ~wt, y = ~mpg) },
-#'   type = "plotly"
+#'   mtcars,
+#'   function(data) plotly::plot_ly(data, x = ~wt, y = ~mpg),
+#'   engine   = "plotly",
+#'   alt_text = "Interactive scatter plot of weight against miles per gallon"
 #' )
 #'
-#' # Chart with data tab
+#' # With a data tab, and ignoring the page filters
 #' phs_chart(
-#'   render_func = function() { plot(mtcars$wt, mtcars$mpg) },
-#'   title = "Weight vs MPG",
-#'   data = mtcars,
-#'   show_data_tab = TRUE
+#'   mtcars,
+#'   function(data) plot(data$wt, data$mpg),
+#'   title         = "Weight vs MPG",
+#'   alt_text      = "Scatter plot of weight against miles per gallon",
+#'   show_data_tab = TRUE,
+#'   filters       = NULL
 #' )
 #'
-#' # Chart with filters disabled
-#' phs_chart(
-#'   render_func = function(data) { plot(data$wt, data$mpg) },
-#'   data = mtcars,
-#'   filters = NULL  # Don't apply page filters
-#' )
+#' # A decorative chart that the surrounding text already explains
+#' phs_chart(mtcars, function(data) plot(data$wt), alt_text = NA)
 #' }
 #'
 #' @seealso \code{\link{phs_section}()}, \code{\link{phs_table}()}
 #'
 #' @family content
 #' @export
-phs_chart <- function(render_func, title = NULL, subtitle = NULL,
-                      alt_text = NULL, type = "plot", height = "400px",
-                      data = NULL, show_data_tab = FALSE, download = TRUE,
+phs_chart <- function(data, render_func, title = NULL, alt_text,
+                      engine = "plot", height = "400px", subtitle = NULL,
+                      show_data_tab = FALSE, download = TRUE,
                       metadata = NULL, filters = "all", controls = NULL,
                       collapsible_controls = NULL) {
-  validate_function(render_func, "render_func")
-  validate_string(title, "title", allow_null = TRUE)
-  validate_string(subtitle, "subtitle", allow_null = TRUE)
-  validate_string(alt_text, "alt_text", allow_null = TRUE)
-  validate_choice(type, "type", c("plot", "plotly"))
-  validate_string(height, "height")
-
-  # Validate data parameter
-  if (!is.null(data)) {
-    if (!is.data.frame(data) && !is.function(data)) {
-      stop(
-        "data must be a data.frame or function returning a data.frame",
-        call. = FALSE
-      )
-    }
+  # Check for a missing `data` before touching it, so the message names the
+  # argument rather than surfacing R's own "argument is missing" error.
+  if (missing(data)) {
+    stop(
+      paste0(
+        "`data` is required. A chart declares the data it draws so that ",
+        "filters, the data tab and the download all see it. A chart with no ",
+        "data of its own belongs in phs_custom()."
+      ),
+      call. = FALSE
+    )
   }
-  validate_logical(show_data_tab, "show_data_tab")
-  validate_logical(download, "download")
-  validate_list(metadata, "metadata", allow_null = TRUE)
-
-  # Warn if show_data_tab is TRUE but data is NULL
-  if (isTRUE(show_data_tab) && is.null(data)) {
-    warning(
-      "show_data_tab = TRUE but data = NULL. Data tab will not be shown.",
+  # `data` leads, so a drawing function passed alone lands here. `data` accepts
+  # a function for reactive sources, which would otherwise make this a silent
+  # mis-binding rather than an error.
+  if (is.function(data) && missing(render_func)) {
+    stop(
+      paste0(
+        "`phs_chart()` takes the data first and the drawing function second, ",
+        "for example phs_chart(admissions, function(data) ...). A chart with ",
+        "no data of its own belongs in phs_custom()."
+      ),
+      call. = FALSE
+    )
+  }
+  if (!is.data.frame(data) && !is.function(data)) {
+    stop(
+      "`data` must be a data frame, or a function returning one.",
       call. = FALSE
     )
   }
 
-  # Warn at definition time if data is provided but render_func has parameters
-  # and none are named 'data'. The framework passes filtered data to a parameter
-  # specifically named 'data'; a differently-named parameter will be silently
-  # ignored, producing a chart that never responds to filters.
-  if (!is.null(data)) {
-    func_params <- names(formals(render_func))
-    if (length(func_params) > 0 && !"data" %in% func_params) {
-      warning(
-        "render_func has parameter(s) [",
-        paste(func_params, collapse = ", "),
-        "] but none named 'data'. ",
-        "Filtered data is passed to a parameter called 'data', rename ",
-        "the receiving parameter to 'data' or the chart will not respond ",
-        "to page filters.",
-        call. = FALSE
-      )
-    }
+  validate_function(render_func, "render_func")
+  validate_string(title, "title", allow_null = TRUE)
+  validate_string(subtitle, "subtitle", allow_null = TRUE)
+  validate_choice(engine, "engine", c("plot", "plotly"))
+  validate_string(height, "height")
+
+  # Alt text is required, because a chart without a description fails
+  # WCAG 2.1 AA. `NA` is the deliberate opt-out for a decorative chart that
+  # adds nothing a screen reader needs, which is the model WCAG itself uses.
+  if (missing(alt_text)) {
+    stop(
+      paste0(
+        "`alt_text` is required. Describe what the chart shows, for example ",
+        "alt_text = \"Admissions rising steadily from 2019 to 2024\". ",
+        "For a purely decorative chart, pass alt_text = NA."
+      ),
+      call. = FALSE
+    )
   }
+  if (!identical(alt_text, NA) && !is.na(alt_text[1])) {
+    validate_string(alt_text, "alt_text")
+  }
+
+  validate_logical(show_data_tab, "show_data_tab")
+  validate_logical(download, "download")
+  validate_list(metadata, "metadata", allow_null = TRUE)
 
   # Validate filters parameter
   # - "all" = apply all page filters (default)
@@ -1045,14 +1085,6 @@ phs_chart <- function(render_func, title = NULL, subtitle = NULL,
   # - c("id1", "id2") = apply specific filters
   if (!is.null(filters) && !identical(filters, "all") && !is.character(filters)) {
     stop("'filters' must be \"all\", a character vector, or NULL", call. = FALSE)
-  }
-
-  # Warn if specific filters specified but no data provided
-  if (!is.null(filters) && !identical(filters, "all") && is.null(data)) {
-    warning(
-      "filters parameter specified but data = NULL. Filters will have no effect.",
-      call. = FALSE
-    )
   }
 
   if (!is.null(controls) && !inherits(controls, "phs_control_panel")) {
@@ -1068,13 +1100,13 @@ phs_chart <- function(render_func, title = NULL, subtitle = NULL,
 
   structure(
     list(
+      data                 = data,
       render_func          = render_func,
       title                = title,
-      subtitle             = subtitle,
-      alt_text             = alt_text,
-      type                 = type,
+      alt_text             = if (identical(alt_text, NA)) NA else alt_text,
+      engine               = engine,
       height               = height,
-      data                 = data,
+      subtitle             = subtitle,
       show_data_tab        = show_data_tab,
       download             = download,
       metadata             = metadata,

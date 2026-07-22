@@ -23,38 +23,6 @@ test_that("materialise.default includes class name in error", {
 
 
 # ==============================================================================
-# detect_trend_direction (helper)
-# ==============================================================================
-
-test_that("detect_trend_direction detects positive trends", {
-  expect_equal(detect_trend_direction("+2.1%"), "up")
-  expect_equal(detect_trend_direction("+100"), "up")
-  expect_equal(detect_trend_direction("5%"), "up")
-})
-
-test_that("detect_trend_direction detects negative trends", {
-  expect_equal(detect_trend_direction("-0.5%"), "down")
-  expect_equal(detect_trend_direction("-3"), "down")
-})
-
-test_that("detect_trend_direction detects neutral", {
-  expect_equal(detect_trend_direction("0%"), "neutral")
-  expect_equal(detect_trend_direction("no change"), "neutral")
-  expect_equal(detect_trend_direction(NULL), "neutral")
-  expect_equal(detect_trend_direction(""), "neutral")
-})
-
-test_that("detect_trend_direction is defensive against malformed input", {
-  # protection from character(0) crashing with `argument is of length zero` 
-  # via the `if (!nzchar(x))` branch- should return "neutral" silently.
-  expect_equal(detect_trend_direction(character(0)), "neutral")
-  expect_equal(detect_trend_direction(NA_character_), "neutral")
-  expect_equal(detect_trend_direction(c("+5", "-3")), "neutral")
-  expect_equal(detect_trend_direction(42L), "neutral")  # non-character
-})
-
-
-# ==============================================================================
 # compose_servers
 # ==============================================================================
 
@@ -104,74 +72,9 @@ test_that("materialise.phs_kpi returns list with ui and server", {
   expect_null(result$server)
 })
 
-test_that("materialise.phs_kpi produces flat KPI card output", {
-  kpi <- phs_kpi("Cases", 1234)
-  result <- materialise(kpi)
-  html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("Cases", html))
-  expect_true(grepl("1234", html))
-  expect_true(grepl("phs-kpi-card", html))
-  expect_true(grepl("phs-kpi-label", html))
-  expect_true(grepl("phs-kpi-value", html))
-})
-
-test_that("materialise.phs_kpi includes trend badge", {
-  kpi <- phs_kpi("Cases", 100, trend = "+5%")
-  result <- materialise(kpi)
-  html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("phs-trend-badge", html))
-  expect_true(grepl("\\+5%", html))
-})
-
-test_that("materialise.phs_kpi uses explicit trend direction", {
-  kpi <- phs_kpi("Cases", 100, trend = "+5%", trend_direction = "down")
-  result <- materialise(kpi)
-  html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("phs-trend-negative", html))
-})
-
-test_that("materialise.phs_kpi auto-detects trend direction", {
-  kpi_up <- phs_kpi("A", 1, trend = "+5%")
-  kpi_down <- phs_kpi("B", 2, trend = "-3%")
-  result_up <- materialise(kpi_up)
-  result_down <- materialise(kpi_down)
-  html_up <- htmltools::renderTags(result_up$ui)$html
-  html_down <- htmltools::renderTags(result_down$ui)$html
-  expect_true(grepl("phs-trend-positive", html_up))
-  expect_true(grepl("phs-trend-negative", html_down))
-})
-
-test_that("materialise.phs_kpi without trend has no badge", {
-  kpi <- phs_kpi("Cases", 100)
-  result <- materialise(kpi)
-  html <- htmltools::renderTags(result$ui)$html
-  expect_false(grepl("phs-trend-badge", html))
-})
-
-test_that("materialise.phs_kpi includes subtitle", {
-  kpi <- phs_kpi("Rate", 520, subtitle = "per 100,000")
-  result <- materialise(kpi)
-  html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("per 100,000", html))
-  expect_true(grepl("phs-kpi-subtitle", html))
-})
-
-test_that("materialise.phs_kpi has aria-label for accessibility", {
-  kpi <- phs_kpi("Cases", 42)
-  result <- materialise(kpi)
-  html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("aria-label", html))
-  expect_true(grepl("KPI: Cases", html))
-})
-
-test_that("materialise.phs_kpi renders without error when icon provided", {
-  kpi <- phs_kpi("Cases", 100, icon = "activity")
-  result <- materialise(kpi)
-  html <- htmltools::renderTags(result$ui)$html
-  # Flat design: icon is accepted by constructor but not rendered visually
-  expect_true(grepl("phs-kpi-card", html))
-  expect_true(grepl("Cases", html))
-})
+# The KPI card's rendered behaviour (anatomy classes, trend pill, icon chip,
+# suppression rules, accessible label) is covered in test-materialise_kpi.R.
+# This file keeps only the structural ui/server contract above.
 
 
 # ==============================================================================
@@ -439,7 +342,7 @@ test_that("materialise.phs_section omits the decorative separator", {
   expect_false(grepl("phs-section-separator", html))
 })
 
-test_that("materialise.phs_section wraps KPI-only sections in strip", {
+test_that("materialise.phs_section renders KPI-only sections as a subgrid grid", {
   section <- phs_section("KPIs",
     phs_kpi("A", 100),
     phs_kpi("B", 200),
@@ -447,7 +350,8 @@ test_that("materialise.phs_section wraps KPI-only sections in strip", {
   )
   result <- materialise(section)
   html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("phs-kpi-strip", html))
+  expect_true(grepl("phs-kpi-grid", html))
+  expect_false(grepl("phs-kpi-strip", html))
 })
 
 test_that("materialise.phs_section does not wrap mixed content in strip", {
@@ -570,7 +474,7 @@ test_that("full page hierarchy materialises end to end", {
   page <- phs_page("Summary",
     phs_section("KPIs", layout = "columns",
       phs_kpi("A", 100, trend = "+5%"),
-      phs_kpi("B", 200, trend = "-3%", theme = "danger")
+      phs_kpi("B", 200, trend = "-3%", trend_val = "negative")
     ),
     phs_section("Content",
       phs_text("Some analysis."),

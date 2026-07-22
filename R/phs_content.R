@@ -516,18 +516,29 @@ resolve_section_width <- function(width) {
 #' @param value Numeric or character, or \code{NULL}. The main displayed value
 #'   for static KPIs. Must be \code{NULL} if using data-driven KPIs (when
 #'   \code{data} is provided).
-#' @param subtitle Character or \code{NULL}. Additional context shown below
-#'   the value (e.g., \code{"per 100,000 population"}).
-#' @param trend Character or \code{NULL}. Trend text (e.g., \code{"+2.1\%"},
-#'   \code{"-5 from previous year"}).
-#' @param trend_direction Character or \code{NULL}. One of \code{"up"},
-#'   \code{"down"}, or \code{"neutral"}. If \code{NULL}, auto-detected from
-#'   the \code{trend} string.
-#' @param icon Character or \code{NULL}. A \pkg{bsicons} icon name for the
-#'   value box showcase area.
-#' @param theme Character. Semantic colour theme: \code{"primary"},
-#'   \code{"success"}, \code{"danger"}, \code{"info"}, or \code{"warning"}.
-#'   Default: \code{"primary"}.
+#' @param subtitle Character or \code{NULL}. A plain-language summary line
+#'   shown below the value (e.g., \code{"Approaching the 95\% threshold"}).
+#' @param tag Character or \code{NULL}. A short qualifier / source / period
+#'   note pinned to the bottom of the card (e.g., \code{"Scotland 2024/25"}).
+#' @param trend Number, character string, or \code{NULL}. The trend shown in
+#'   the pill, with two modes. A \strong{number} is a baseline, and the change
+#'   from \code{value} is computed automatically (for example
+#'   \code{value = 0.86, trend = 0.85} shows a rise of one point). A
+#'   \strong{string} is shown as written (for example
+#'   \code{trend = "-0.2 days"}), with the arrow taken from an explicit leading
+#'   \code{+} or \code{-}. \code{NULL} draws no pill.
+#' @param trend_label Character or \code{NULL}. The comparison note appended
+#'   inside the pill for a numeric \code{trend} (for example
+#'   \code{"vs 95\% target"}). Ignored for a string \code{trend}.
+#' @param trend_val Character. The meaning of an \emph{increase} in the value,
+#'   used to colour the pill: \code{"positive"} (an increase is good, so up is
+#'   green and down is rust), \code{"negative"} (an increase is bad, so up is
+#'   rust and down is green), or \code{"neutral"} (no good or bad meaning, a
+#'   graphite pill). Default: \code{"neutral"}. Because it is a rule rather than
+#'   a fixed outcome, the pill colour is recomputed on every data refresh and
+#'   cannot go stale.
+#' @param icon Character or \code{NULL}. A \pkg{bsicons} icon name shown as a
+#'   chip in the top-right of the card. Opt-in, no icon is shown by default.
 #' @param data Data frame, function, or \code{NULL}. For data-driven KPIs,
 #'   provide the underlying data (can be a static data frame or a function
 #'   that returns a data frame for reactive data). If provided, \code{value}
@@ -558,11 +569,16 @@ resolve_section_width <- function(width) {
 #'
 #' @examples
 #' \dontrun{
-#' # Static KPI (backward compatible)
-#' phs_kpi("New cases", 35000, trend = "+2.1%", icon = "activity")
-#' phs_kpi("Wait time", "4.2 weeks",
-#'   trend = "-0.3 weeks", theme = "success"
-#' )
+#' # Static KPI with a string trend, shown as written
+#' phs_kpi("New cases", 35000, trend = "+2.1%", trend_val = "negative",
+#'   icon = "activity")
+#'
+#' # Static KPI with a numeric trend (a baseline). Passing the raw proportion as
+#' # `value` (not a "71.2%" string) means the change can be computed, and using
+#' # `format = "percent"` to render it.
+#' phs_kpi("A&E 4-hour performance", 0.712, format = "percent",
+#'   trend = 0.95, trend_label = "vs 95% standard", trend_val = "positive",
+#'   subtitle = "Below the 95% standard", tag = "NHS Scotland Q1 2025")
 #'
 #' # Data-driven KPI with automatic filtering
 #' phs_kpi(
@@ -600,28 +616,50 @@ resolve_section_width <- function(width) {
 #'
 #' @family content
 #' @export
-phs_kpi <- function(title, value = NULL, subtitle = NULL, trend = NULL,
-                    trend_direction = NULL, icon = NULL,
-                    theme = "primary", data = NULL, column = NULL,
+phs_kpi <- function(title, value = NULL, subtitle = NULL, tag = NULL,
+                    trend = NULL, trend_label = NULL, trend_val = "neutral",
+                    icon = NULL, data = NULL, column = NULL,
                     agg = NULL, format = "number", filters = "all",
                     controls = NULL) {
   validate_string(title, "title")
   validate_string(subtitle, "subtitle", allow_null = TRUE)
-  validate_string(trend, "trend", allow_null = TRUE)
-  validate_choice(
-    trend_direction, "trend_direction",
-    c("up", "down", "neutral"),
-    allow_null = TRUE
-  )
+  validate_string(tag, "tag", allow_null = TRUE)
+  validate_string(trend_label, "trend_label", allow_null = TRUE)
   validate_string(icon, "icon", allow_null = TRUE)
   validate_choice(
-    theme, "theme",
-    c("primary", "success", "danger", "info", "warning")
+    trend_val, "trend_val",
+    c("positive", "negative", "neutral")
   )
   validate_choice(
     format, "format",
     c("number", "percent", "currency", "none")
   )
+
+  # `trend` is one mechanism with two modes: a single number (a baseline, from
+  # which the change to `value` is computed) or a single string (shown as
+  # written). NULL draws no pill.
+  if (!is.null(trend)) {
+    ok <- length(trend) == 1L && !is.na(trend) &&
+      (is.numeric(trend) || is.character(trend))
+    if (!ok) {
+      stop(
+        "`trend` must be a single number (a baseline) or a single string.",
+        call. = FALSE
+      )
+    }
+    # A numeric trend differences the value, so a static KPI needs a numeric
+    # value, not a pre-formatted string like "94.2%".
+    if (is.numeric(trend) && !is.null(value) && !is.numeric(value)) {
+      stop(
+        paste0(
+          "A numeric `trend` requires a numeric `value`. Pass the raw number ",
+          "and use `format` to render it, for example value = 0.712, ",
+          "format = \"percent\"."
+        ),
+        call. = FALSE
+      )
+    }
+  }
 
   # Determine KPI type: static vs data-driven
   is_static <- !is.null(value)
@@ -698,10 +736,11 @@ phs_kpi <- function(title, value = NULL, subtitle = NULL, trend = NULL,
       title = title,
       value = value,
       subtitle = subtitle,
+      tag = tag,
       trend = trend,
-      trend_direction = trend_direction,
+      trend_label = trend_label,
+      trend_val = trend_val,
       icon = icon,
-      theme = theme,
       data = data,
       column = column,
       agg = agg,

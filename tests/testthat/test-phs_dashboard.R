@@ -313,9 +313,11 @@ test_that("phs_section accepts named width and stores resolved span", {
 # Section layout - rows, columns, grid
 # ==============================================================================
 
+# These exercise the GENERIC section layout, so they use non-KPI children:
+# an all-KPI section takes the dedicated .phs-kpi-grid path instead.
 test_that("layout='columns' emits row-fill grid attributes", {
   s <- phs_section("X", layout = "columns", columns = 3,
-    phs_kpi("A", 1), phs_kpi("B", 2), phs_kpi("C", 3))
+    phs_text("A"), phs_text("B"), phs_text("C"))
   html <- as.character(materialise(s)$ui)
   expect_match(html, "phs-section__layout--columns", fixed = TRUE)
   expect_match(html, 'data-columns="3"', fixed = TRUE)
@@ -324,7 +326,7 @@ test_that("layout='columns' emits row-fill grid attributes", {
 
 test_that("layout='rows' always renders as a single column regardless of columns arg", {
   s <- phs_section("X", layout = "rows", columns = 3,
-    phs_kpi("1", 1), phs_kpi("2", 2), phs_kpi("3", 3))
+    phs_text("1"), phs_text("2"), phs_text("3"))
   html <- as.character(materialise(s)$ui)
   expect_match(html, "phs-section__layout--rows", fixed = TRUE)
   expect_match(html, 'data-columns="1"', fixed = TRUE)
@@ -334,7 +336,7 @@ test_that("layout='rows' always renders as a single column regardless of columns
 
 test_that("layout='grid' emits the auto-fit grid class", {
   s <- phs_section("X", layout = "grid", columns = 3,
-    phs_kpi("A", 1), phs_kpi("B", 2), phs_kpi("C", 3))
+    phs_text("A"), phs_text("B"), phs_text("C"))
   html <- as.character(materialise(s)$ui)
   expect_match(html, "phs-section__layout--grid", fixed = TRUE)
   expect_match(html, 'data-columns="3"', fixed = TRUE)

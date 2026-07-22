@@ -28,11 +28,39 @@
 # phs_kpi -> flat KPI card
 # ==============================================================================
 
+# Build the trend pill span from a resolved trend list, or NULL for no pill.
+# The pill is self-describing for screen readers: a good/bad pill shows a
+# decorative arrow (a11y = "deco") plus a visually-hidden direction word, so
+# direction is conveyed as text and never depends on colour or arrow shape.
+# A neutral pill shows no arrow. This works identically for static and reactive.
+build_kpi_pill_ui <- function(trend) {
+  if (is.null(trend) || is.null(trend$text)) return(NULL)
+  direction_word <- NULL
+  arrow <- NULL
+  if (trend$sentiment %in% c("good", "bad")) {
+    arrow <- switch(
+      trend$direction,
+      up   = bsicons::bs_icon("arrow-up", a11y = "deco"),
+      down = bsicons::bs_icon("arrow-down", a11y = "deco"),
+      NULL
+    )
+    word <- switch(trend$direction, up = "Up ", down = "Down ", NULL)
+    if (!is.null(word)) {
+      direction_word <- htmltools::tags$span(class = "visually-hidden", word)
+    }
+  }
+  htmltools::tags$span(
+    class = paste0("phs-kpi-pill phs-kpi-pill--", trend$sentiment),
+    direction_word,
+    arrow,
+    trend$text
+  )
+}
+
 #' @rdname materialise
 #' @keywords internal
 materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
                                 context = list(), ...) {
-  # Determine if this is a static or data-driven KPI
   is_data_driven <- !is.null(x$data)
 
   # Component panel setup (only materialised for data-driven KPIs)
@@ -63,73 +91,56 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
     NULL
   }
 
-  # Build trend indicator if present
-  trend_ui <- NULL
-  if (!is.null(x$trend)) {
-    # Defensive: constructors validate trend_direction to a single
-    # value or NULL, but coerce anything that isn't a scalar string
-    # back through detect_trend_direction() so a corrupt descriptor
-    # never reaches `switch()` with character(0).
-    direction <- if (is.character(x$trend_direction) &&
-                     length(x$trend_direction) == 1L &&
-                     !is.na(x$trend_direction)) {
-      x$trend_direction
-    } else {
-      detect_trend_direction(x$trend)
-    }
-
-    trend_class <- switch(
-      direction,
-      up = "phs-trend-positive",
-      down = "phs-trend-negative",
-      "phs-trend-neutral"
-    )
-
-    trend_icon <- switch(
-      direction,
-      up = bsicons::bs_icon("arrow-up"),
-      down = bsicons::bs_icon("arrow-down"),
-      bsicons::bs_icon("arrow-right")
-    )
-
-    trend_ui <- htmltools::tags$div(
-      class = paste("phs-trend-badge", trend_class),
-      trend_icon,
-      x$trend
+  # Shared chrome: title + optional icon chip, optional subtitle + tag.
+  icon_ui <- if (!is.null(x$icon)) {
+    htmltools::tags$div(
+      class = "phs-kpi-icon",
+      bsicons::bs_icon(x$icon, a11y = "deco")
     )
   }
-
-  # Build subtitle
+  head_ui <- htmltools::tags$div(
+    class = "phs-kpi-head",
+    htmltools::tags$div(class = "phs-kpi-title", x$title),
+    icon_ui
+  )
   subtitle_ui <- if (!is.null(x$subtitle)) {
     htmltools::tags$div(class = "phs-kpi-subtitle", x$subtitle)
-  } else {
-    NULL
+  }
+  tag_ui <- if (!is.null(x$tag)) {
+    htmltools::tags$div(class = "phs-kpi-tag", x$tag)
   }
 
-  # Build KPI card UI
   if (is_data_driven) {
-    # For data-driven KPIs, use a reactive output
-    # Reuse the ID computed earlier for the panel setup
     kpi_id        <- kpi_id_for_panel
     namespaced_id <- ns(kpi_id)
+    pill_out_id   <- paste0(kpi_id, "_pill")
 
-    # Build flat KPI card with reactive value output.
-    # If an inline panel is present, wrap both the panel and the KPI tile
-    # so the panel sits directly above the tile without affecting layout width.
+    # A numeric trend (a baseline) depends on the reactive value, so its pill is
+    # rendered server-side. A string trend is static and can be built inline.
+    reactive_pill <- is.numeric(x$trend)
+    pill_slot <- if (reactive_pill) {
+      shiny::uiOutput(ns(pill_out_id), inline = TRUE)
+    } else if (!is.null(x$trend)) {
+      build_kpi_pill_ui(
+        build_kpi_trend(NULL, x$trend, x$trend_label, x$trend_val, x$format)
+      )
+    }
+
     kpi_card <- htmltools::tags$div(
       class = "phs-kpi-card",
       role = "group",
       `aria-label` = paste("KPI:", x$title),
-      htmltools::tags$div(class = "phs-kpi-label", x$title),
+      head_ui,
       htmltools::tags$div(
-        class = "phs-kpi-row",
+        class = "phs-kpi-figure",
         htmltools::tags$div(
           class = "phs-kpi-value",
           shiny::textOutput(namespaced_id, inline = TRUE)
         ),
-        trend_ui
+        pill_slot
       ),
-      subtitle_ui
+      subtitle_ui,
+      tag_ui
     )
 
     ui <- if (!is.null(panel_result)) {
@@ -142,9 +153,9 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
       kpi_card
     }
 
-    # Server: scaffolding (page_id stash, panel module, filtered-data reactive) is delegated 
-    # to build_data_component_server; this callback only owns the KPI-specific 
-    # aggregation + format step.
+    # Server scaffolding (page_id stash, panel module, filtered-data reactive)
+    # is delegated to build_data_component_server. This callback owns the
+    # aggregation, formatting, and (when reactive) the trend pill.
     server_func <- build_data_component_server(
       x            = x,
       component_id = kpi_id,
@@ -152,50 +163,57 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
       panel_result = panel_result,
       caption_id   = NULL,  # KPIs don't render a filter caption
       render_body  = function(input, output, session, get_data, set_page_ctx) {
-        output[[kpi_id]] <- shiny::renderText({
+        kpi_value <- shiny::reactive({
           set_page_ctx()  # resolves get_switch_value() to this KPI's page
-          df <- get_data()
-          if (!x$column %in% names(df)) {
-            return("\u2014")  # em dash for missing column
-          }
-          col_data <- df[[x$column]]
-          value <- tryCatch(
-            switch(
-              x$agg,
-              sum   = sum(col_data, na.rm = TRUE),
-              mean  = mean(col_data, na.rm = TRUE),
-              count = length(col_data),
-              max   = max(col_data, na.rm = TRUE),
-              min   = min(col_data, na.rm = TRUE),
-              NA  # unknown aggregation
-            ),
-            error = function(e) {
-              warning(
-                sprintf("KPI '%s' computation failed: %s", x$title, e$message),
-                call. = FALSE
-              )
-              NA
-            }
-          )
-          format_kpi_value(value, x$format)
+          aggregate_column(get_data(), x$column, x$agg)
         })
+
+        output[[kpi_id]] <- shiny::renderText(
+          format_kpi_value(kpi_value(), x$format)
+        )
+
+        if (reactive_pill) {
+          output[[pill_out_id]] <- shiny::renderUI({
+            set_page_ctx()
+            build_kpi_pill_ui(
+              build_kpi_trend(kpi_value(), x$trend, x$trend_label,
+                              x$trend_val, x$format)
+            )
+          })
+        }
       }
     )
 
     list(ui = ui, server = server_func)
   } else {
-    # Static KPI (backward compatible)
+    # Static KPI. A numeric value is formatted, a pre-formatted string is shown
+    # as written (and cannot drive a numeric trend, which the constructor
+    # guards).
+    value_display <- if (is.numeric(x$value)) {
+      format_kpi_value(x$value, x$format)
+    } else {
+      x$value
+    }
+    value_num <- if (is.numeric(x$value)) x$value else NA_real_
+
+    trend <- build_kpi_trend(value_num, x$trend, x$trend_label,
+                             x$trend_val, x$format)
+
+    # The card is a labelled group. Its value, pill (which carries the
+    # direction word), subtitle and tag are read as content, the same a11y
+    # model as the data-driven path.
     ui <- htmltools::tags$div(
       class = "phs-kpi-card",
       role = "group",
       `aria-label` = paste("KPI:", x$title),
-      htmltools::tags$div(class = "phs-kpi-label", x$title),
+      head_ui,
       htmltools::tags$div(
-        class = "phs-kpi-row",
-        htmltools::tags$div(class = "phs-kpi-value", x$value),
-        trend_ui
+        class = "phs-kpi-figure",
+        htmltools::tags$div(class = "phs-kpi-value", value_display),
+        build_kpi_pill_ui(trend)
       ),
-      subtitle_ui
+      subtitle_ui,
+      tag_ui
     )
 
     list(ui = ui, server = NULL)

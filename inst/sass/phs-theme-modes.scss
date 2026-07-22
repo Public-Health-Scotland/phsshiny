@@ -148,21 +148,22 @@
   // Section separator
   --phs-color-section-separator: #{$separator-color};
 
-  // KPI labels
-  --phs-kpi-label-color: #{$label-color};
-  --phs-kpi-label-size: 1rem;
-  --phs-kpi-label-weight: 600;
-  --phs-kpi-label-spacing: 0;
-  --phs-kpi-label-transform: none;
-
-  // KPI values
-  --phs-kpi-value-size: 2rem;
-  --phs-kpi-value-weight: 600;
+  // KPI title + hero value
+  --phs-kpi-title-color: #{$heading-color};
   --phs-kpi-value-color: #{$heading-color};
 
-  // KPI delta
-  --phs-kpi-delta-size: 1rem;
-  --phs-kpi-delta-weight: 600;
+  // KPI icon chip (brand tint)
+  --phs-kpi-icon-bg: #{$phs-purple-10};
+  --phs-kpi-icon-fg: #{$phs-purple};
+
+  // KPI trend pill tints (light tint background with AAA-contrast text).
+  // Sentiment drives these, not a brand theme. See resolve_pill_sentiment().
+  --phs-kpi-pill-good-bg: #{$phs-green-10};
+  --phs-kpi-pill-good-fg: #{$phs-aaa-green};
+  --phs-kpi-pill-bad-bg: #{$phs-rust-10};
+  --phs-kpi-pill-bad-fg: #{$phs-aaa-rust};
+  --phs-kpi-pill-neutral-bg: #{$phs-graphite-10};
+  --phs-kpi-pill-neutral-fg: #{$grey-dark};
 
   // Cards
   --phs-card-border: 1px solid #{$border-color};
@@ -373,11 +374,21 @@
   // Section separator
   --phs-color-section-separator: #3d3d5c;
 
-  // KPI labels
-  --phs-kpi-label-color: #8888a0;
-
-  // KPI values
+  // KPI title + hero value
+  --phs-kpi-title-color: #e8e8e8;
   --phs-kpi-value-color: #e8e8e8;
+
+  // KPI icon chip (dark mode)
+  --phs-kpi-icon-bg: rgba(#{red($phs-purple-50)}, #{green($phs-purple-50)}, #{blue($phs-purple-50)}, 0.22);
+  --phs-kpi-icon-fg: #{$phs-purple-30};
+
+  // KPI trend pill tints (dark mode), translucent tint with lighter text
+  --phs-kpi-pill-good-bg: rgba(#{red($phs-green-80)}, #{green($phs-green-80)}, #{blue($phs-green-80)}, 0.2);
+  --phs-kpi-pill-good-fg: #{$phs-green-30};
+  --phs-kpi-pill-bad-bg: rgba(#{red($phs-rust-80)}, #{green($phs-rust-80)}, #{blue($phs-rust-80)}, 0.2);
+  --phs-kpi-pill-bad-fg: #{$phs-rust-30};
+  --phs-kpi-pill-neutral-bg: rgba(#{red($phs-graphite-50)}, #{green($phs-graphite-50)}, #{blue($phs-graphite-50)}, 0.2);
+  --phs-kpi-pill-neutral-fg: #{$phs-graphite-30};
 
   // Cards
   --phs-card-border: 1px solid #3d3d5c;

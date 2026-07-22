@@ -117,7 +117,7 @@ test_that("build_publication_app handles multi-page with varied content", {
       phs_page("Summary",
         phs_section("KPIs", layout = "columns",
           phs_kpi("Metric A", 1234, trend = "+5%"),
-          phs_kpi("Metric B", 567, trend = "-2%", theme = "danger")
+          phs_kpi("Metric B", 567, trend = "-2%", trend_val = "negative")
         ),
         phs_section("Text",
           phs_text("Some analysis text.")

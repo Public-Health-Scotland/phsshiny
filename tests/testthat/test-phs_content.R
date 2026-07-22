@@ -169,18 +169,18 @@ test_that("phs_kpi stores all fields", {
   kpi <- phs_kpi(
     "Cases", 1234,
     subtitle = "per 100k",
+    tag = "Scotland 2025",
     trend = "+5%",
-    trend_direction = "up",
-    icon = "activity",
-    theme = "success"
+    trend_val = "negative",
+    icon = "activity"
   )
   expect_equal(kpi$title, "Cases")
   expect_equal(kpi$value, 1234)
   expect_equal(kpi$subtitle, "per 100k")
+  expect_equal(kpi$tag, "Scotland 2025")
   expect_equal(kpi$trend, "+5%")
-  expect_equal(kpi$trend_direction, "up")
+  expect_equal(kpi$trend_val, "negative")
   expect_equal(kpi$icon, "activity")
-  expect_equal(kpi$theme, "success")
 })
 
 test_that("phs_kpi accepts character value", {
@@ -188,16 +188,12 @@ test_that("phs_kpi accepts character value", {
   expect_equal(kpi$value, "4.2 weeks")
 })
 
-test_that("phs_kpi defaults to primary theme", {
-  kpi <- phs_kpi("X", 1)
-  expect_equal(kpi$theme, "primary")
-})
-
 test_that("phs_kpi allows NULL optional fields", {
   kpi <- phs_kpi("X", 1)
   expect_null(kpi$subtitle)
+  expect_null(kpi$tag)
   expect_null(kpi$trend)
-  expect_null(kpi$trend_direction)
+  expect_null(kpi$trend_label)
   expect_null(kpi$icon)
 })
 
@@ -205,28 +201,14 @@ test_that("phs_kpi rejects NULL value", {
   expect_error(phs_kpi("X", NULL), "value")
 })
 
-test_that("phs_kpi rejects invalid theme", {
-  expect_error(phs_kpi("X", 1, theme = "rainbow"), "theme")
+test_that("phs_kpi rejects invalid trend_val", {
+  expect_error(phs_kpi("X", 1, trend_val = "rainbow"), "trend_val")
 })
 
-test_that("phs_kpi rejects invalid trend_direction", {
-  expect_error(
-    phs_kpi("X", 1, trend_direction = "sideways"),
-    "trend_direction"
-  )
-})
-
-test_that("phs_kpi accepts all valid themes", {
-  for (t in c("primary", "success", "danger", "info", "warning")) {
-    kpi <- phs_kpi("X", 1, theme = t)
-    expect_equal(kpi$theme, t)
-  }
-})
-
-test_that("phs_kpi accepts all valid trend directions", {
-  for (td in c("up", "down", "neutral")) {
-    kpi <- phs_kpi("X", 1, trend_direction = td)
-    expect_equal(kpi$trend_direction, td)
+test_that("phs_kpi accepts all valid trend_val values", {
+  for (v in c("positive", "negative", "neutral")) {
+    kpi <- phs_kpi("X", 1, trend_val = v)
+    expect_equal(kpi$trend_val, v)
   }
 })
 
@@ -512,7 +494,7 @@ test_that("full page hierarchy can be constructed", {
   page <- phs_page("Summary",
     phs_section("KPIs", layout = "columns",
       phs_kpi("A", 100, trend = "+5%"),
-      phs_kpi("B", 200, trend = "-3%", theme = "danger")
+      phs_kpi("B", 200, trend = "-3%", trend_val = "negative")
     ),
     phs_section("Data",
       phs_table(mtcars, caption = "Cars"),

@@ -125,30 +125,30 @@ materialise.phs_section <- function(x, ns = shiny::NS(NULL),
 
   effective_cols <- if (x$layout == "rows") 1L else x$columns
 
-  section_content <- htmltools::tags$div(
-    class          = layout_classes,
-    `data-columns` = effective_cols,
-    `data-layout`  = x$layout,
-    style          = layout_style,
-    !!!child_uis
-  )
+  # A section whose children are all KPIs renders into a dedicated CSS-subgrid
+  # grid: cards must be direct children of the grid that defines the row for the
+  # subgrid alignment to resolve, so bypassing the generic section layout.
+  all_kpis <- length(x$children) > 0 && all(vapply(x$children, function(child) {
+    inherits(child, "phs_kpi")
+  }, logical(1)))
+
+  section_content <- if (all_kpis) {
+    htmltools::tags$div(class = "phs-kpi-grid", !!!child_uis)
+  } else {
+    htmltools::tags$div(
+      class          = layout_classes,
+      `data-columns` = effective_cols,
+      `data-layout`  = x$layout,
+      style          = layout_style,
+      !!!child_uis
+    )
+  }
 
   # Description
   description_ui <- if (!is.null(x$description)) {
     htmltools::tags$p(class = "phs-section-description", x$description)
   } else {
     NULL
-  }
-
-  # KPI-only sections get warm strip background
-  all_kpis <- all(vapply(x$children, function(child) {
-    inherits(child, "phs_kpi")
-  }, logical(1))) && length(x$children) > 0
-
-  if (all_kpis) {
-    section_content <- htmltools::tags$div(
-      class = "phs-kpi-strip", section_content
-    )
   }
 
   # Dashboard-grid placement

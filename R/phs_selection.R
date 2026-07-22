@@ -110,7 +110,6 @@ phs_register_slot <- function(id,
 #' @return The slot's current value, or `default` if unavailable.
 #' @family selection
 #' @keywords internal
-#' @export
 phs_read_selection <- function(id,
                                default = NULL,
                                session = shiny::getDefaultReactiveDomain()) {
@@ -151,7 +150,6 @@ phs_read_selection <- function(id,
 #' @return Invisibly returns `id`.
 #' @family selection
 #' @keywords internal
-#' @export
 phs_set_selection <- function(id,
                               value,
                               session = shiny::getDefaultReactiveDomain()) {
@@ -185,7 +183,6 @@ phs_set_selection <- function(id,
 #' @return A Shiny observer handle.
 #' @family selection
 #' @keywords internal
-#' @export
 phs_on_selection_change <- function(id,
                                     fn,
                                     session = shiny::getDefaultReactiveDomain()) {

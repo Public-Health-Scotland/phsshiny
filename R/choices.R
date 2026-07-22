@@ -7,8 +7,8 @@
 #' \code{c(label = value)} shape so the result can be passed straight to
 #' any select constructor.
 #'
-#' The two generators are \code{\link{month_year_choices}()} for
-#' month-by-month options and \code{\link{quarter_choices}()} for calendar
+#' The two generators are \code{\link{phs_month_year_choices}()} for
+#' month-by-month options and \code{\link{phs_quarter_choices}()} for calendar
 #' or financial-year quarters.
 #'
 #' @name choice-helpers
@@ -32,14 +32,14 @@ NULL
 #' @examples
 #' \dontrun{
 #' phs_input_select("Month",
-#'   choices = month_year_choices("2023-01", "2024-12"),
+#'   choices = phs_month_year_choices("2023-01", "2024-12"),
 #'   rules = list(required = TRUE)
 #' )
 #' }
 #'
 #' @family choices
 #' @export
-month_year_choices <- function(from, to = NULL, reverse = FALSE) {
+phs_month_year_choices <- function(from, to = NULL, reverse = FALSE) {
   from_date <- as.Date(paste0(substr(as.character(from), 1, 7), "-01"))
   if (is.null(to)) {
     to_date <- as.Date(paste0(format(Sys.Date(), "%Y-%m"), "-01"))
@@ -73,14 +73,14 @@ month_year_choices <- function(from, to = NULL, reverse = FALSE) {
 #'
 #' @examples
 #' \dontrun{
-#' phs_input_select("Quarter", choices = quarter_choices("2023-Q1", "2024-Q4"))
+#' phs_input_select("Quarter", choices = phs_quarter_choices("2023-Q1", "2024-Q4"))
 #' phs_input_select("Financial Quarter",
-#'   choices = quarter_choices("2023-Q1", "2024-Q4", financial = TRUE))
+#'   choices = phs_quarter_choices("2023-Q1", "2024-Q4", financial = TRUE))
 #' }
 #'
 #' @family choices
 #' @export
-quarter_choices <- function(from, to = NULL, financial = FALSE,
+phs_quarter_choices <- function(from, to = NULL, financial = FALSE,
                             reverse = FALSE) {
   parse_quarter <- function(x) {
     x <- as.character(x)

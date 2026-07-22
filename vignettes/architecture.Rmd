@@ -536,7 +536,7 @@ Use `phs_invalidate_theme_cache()` during development:
 
 ```{r}
 # After modifying SCSS tokens
-phs_invalidate_theme_cache()
+phsshiny:::phs_invalidate_theme_cache()
 theme <- phs_theme()  # Rebuilds from scratch
 ```
 
@@ -742,10 +742,10 @@ pkgdown::build_site()
 
 ```{r}
 # Invalidate cached theme objects
-phs_invalidate_theme_cache()
+phsshiny:::phs_invalidate_theme_cache()
 
 # Update YAML fallback from SCSS tokens
-generate_brand_yaml()
+phsshiny:::generate_brand_yaml()
 
 # Test both light and dark modes
 ```

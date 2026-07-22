@@ -71,7 +71,7 @@
 #'
 #' @importFrom yaml read_yaml
 #' @family config
-#' @export
+#' @keywords internal
 phs_config <- function(config = NULL, env = "default") {
   # Load package defaults
   default_path <- system.file("config", "default-config.yml", package = "phsshiny")

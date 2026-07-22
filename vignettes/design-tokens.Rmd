@@ -337,6 +337,7 @@ complaining. See `vignette("component-overrides.html")` and
 1. Edit the SCSS source in `inst/sass/phs-brand.scss`.
 2. If adding new CSS custom properties, add them to both light and dark
    sections in `inst/sass/phs-theme-modes.scss`.
-3. Run `generate_brand_yaml()` to update the YAML fallback.
+3. Run `phsshiny:::generate_brand_yaml()` to update the YAML fallback. It is
+   internal, so it needs the three-colons.
 4. Test with both example apps in light and dark modes.
 5. Verify colour contrast with accessibility tools.

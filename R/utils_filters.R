@@ -147,7 +147,7 @@ find_filter_keys <- function(session,
 #' same five-step scaffold:
 #' \enumerate{
 #'   \item Stash the page id on \code{session$userData} so
-#'         \code{phs_get_data()} and \code{get_active_filters()} can find it
+#'         \code{phs_get_data()} and \code{phs_get_active_filters()} can find it
 #'         from \code{phs_custom()} server bodies on the same page.
 #'   \item Run the component's inline control-panel module (when present),
 #'         which registers the panel's filter / switch reactives.
@@ -180,7 +180,7 @@ find_filter_keys <- function(session,
 #'   or \code{NULL} when the descriptor has no \code{$data} (e.g. plot-only
 #'   chart). \code{set_page_ctx} is a zero-arg helper the callback must
 #'   invoke at the top of every reactive (e.g. renderPlot / renderText)
-#'   so that \code{\link{get_switch_value}()} and
+#'   so that \code{\link{phs_get_switch_value}()} and
 #'   \code{\link{phs_get_data}()} resolve to this component's own page.
 #'
 #' @return A \code{function(input, output, session)} ready to attach to the
@@ -200,7 +200,7 @@ build_data_component_server <- function(x,
   function(input, output, session) {
     # `set_page_ctx()` writes this component's page id into
     # session$userData every time a reactive fires, so any user code
-    # (chart render_funcs calling `get_switch_value()`, custom server
+    # (chart render_funcs calling `phs_get_switch_value()`, custom server
     # functions calling `phs_get_data()`) sees the right page even
     # when components on other pages have initialised more recently.
     # Since Shiny is single-threaded, the write is always correct at
@@ -882,14 +882,14 @@ apply_single_filter <- function(df, filter_spec) {
 #' \dontrun{
 #' # In server function
 #' server <- function(input, output, session) {
-#'   active_filters <- get_active_filters(session, page_id = "summary")
+#'   active_filters <- phs_get_active_filters(session, page_id = "summary")
 #'   # active_filters = list(board = "NHS Lothian", year_range = c(2021, 2023))
 #' }
 #' }
 #'
 #' @family filter-access
 #' @export
-get_active_filters <- function(session, page_id = NULL) {
+phs_get_active_filters <- function(session, page_id = NULL) {
   all_keys <- names(session$userData)
 
   # Always include global-scope filters
@@ -1120,7 +1120,7 @@ make_filtered_reactive <- function(data, filters, context) {
 #' )
 #' }
 #'
-#' @seealso \code{\link{phs_custom}()}, \code{\link{get_active_filters}()}
+#' @seealso \code{\link{phs_custom}()}, \code{\link{phs_get_active_filters}()}
 #'
 #' @family filter-access
 #' @export
@@ -1169,7 +1169,7 @@ phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
 #'   render_func = function(data) {
 #'     # `default` removes the need for a trailing %||% and makes the
 #'     # contract explicit at the call site.
-#'     metric <- get_switch_value("metric", default = "counts")
+#'     metric <- phs_get_switch_value("metric", default = "counts")
 #'     col    <- if (metric == "counts") "Admissions" else "Rate"
 #'     barplot(data[[col]])
 #'   },
@@ -1181,12 +1181,12 @@ phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
 #'
 #' @family filter-access
 #' @export
-get_switch_value <- function(id,
+phs_get_switch_value <- function(id,
                              default = NULL,
                              page_id = NULL,
                              session = shiny::getDefaultReactiveDomain()) {
   if (is.null(session)) {
-    warning("get_switch_value() called outside a reactive context",
+    warning("phs_get_switch_value() called outside a reactive context",
             call. = FALSE)
     return(default)
   }

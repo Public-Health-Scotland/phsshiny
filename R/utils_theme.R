@@ -45,7 +45,7 @@
 #' yaml_content <- generate_brand_yaml(output_path = FALSE)
 #' }
 #'
-#' @export
+#' @keywords internal
 generate_brand_yaml <- function(
   scss_path = NULL,
   output_path = NULL,

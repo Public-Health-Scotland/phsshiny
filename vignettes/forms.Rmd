@@ -411,13 +411,13 @@ For month-year or quarter selectors, use the choice helper functions with `phs_i
 
 ```{r}
 phs_input_select("Month",
-  choices = month_year_choices("2023-01", "2024-12"),
+  choices = phs_month_year_choices("2023-01", "2024-12"),
   rules = list(required = TRUE)
 )
 
 # Most recent first
 phs_input_select("Period",
-  choices = month_year_choices("2020-01", reverse = TRUE)
+  choices = phs_month_year_choices("2020-01", reverse = TRUE)
 )
 ```
 
@@ -428,12 +428,12 @@ Values are `"YYYY-MM"` format (e.g., `"2024-03"`) with human-readable labels (e.
 ```{r}
 # Calendar quarters (Jan-Mar = Q1)
 phs_input_select("Quarter",
-  choices = quarter_choices("2023-Q1", "2024-Q4")
+  choices = phs_quarter_choices("2023-Q1", "2024-Q4")
 )
 
 # Scottish financial year quarters (Apr-Jun = Q1)
 phs_input_select("Financial Quarter",
-  choices = quarter_choices("2023-Q1", "2024-Q4", financial = TRUE)
+  choices = phs_quarter_choices("2023-Q1", "2024-Q4", financial = TRUE)
 )
 ```
 

@@ -47,7 +47,7 @@ generate_content_id <- function(page_index, section_index = NULL,
 #' not content, so they auto-generate by default. App producers only
 #' need to set \code{id} explicitly when they want to address the
 #' control programmatically (e.g. cross-page reads via
-#' \code{get_switch_value(id, page_id = ...)}).
+#' \code{phs_get_switch_value(id, page_id = ...)}).
 #'
 #' @param label Character. The field label to slugify.
 #'

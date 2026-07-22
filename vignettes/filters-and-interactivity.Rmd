@@ -99,11 +99,11 @@ flowchart LR
   D --> T["phs_table()"]
   D --> C["phs_chart()"]
   D --> K["phs_kpi()"]
-  G["get_active_filters() /<br/>phs_get_data()"] -. reads .-> S
+  G["phs_get_active_filters() /<br/>phs_get_data()"] -. reads .-> S
 ```
 
 When you do need the filter state in custom code, read it with
-`get_active_filters()`, `get_switch_value()`, or `phs_get_data()`. Then,
+`phs_get_active_filters()`, `phs_get_switch_value()`, or `phs_get_data()`. Then,
 see `vignette("metadata-and-compliance")` for how components surface
 their data source.
 
@@ -474,7 +474,7 @@ phs_control_panel(
 )
 
 # Read the current value inside a render function:
-#   get_switch_value(session, "metric")
+#   phs_get_switch_value(session, "metric")
 ```
 
 
@@ -494,11 +494,11 @@ selections and the filtered data directly:
 ```{r}
 server <- function(input, output, session) {
   # A snapshot of every active filter on this page.
-  filters <- get_active_filters(session, page_id = "my_page")
+  filters <- phs_get_active_filters(session, page_id = "my_page")
   # Returns: list(board = "NHS Lothian", year = c(2021, 2024))
 
   # The value of a single switch.
-  view <- get_switch_value("metric", default = "counts")
+  view <- phs_get_switch_value("metric", default = "counts")
 }
 ```
 

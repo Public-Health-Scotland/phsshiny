@@ -142,8 +142,8 @@ reference:
     desc: Generate time-period choice vectors for select inputs.
     contents:
       - choice-helpers
-      - month_year_choices
-      - quarter_choices
+      - phs_month_year_choices
+      - phs_quarter_choices
 
   - title: Validation rules
     desc: >
@@ -168,8 +168,8 @@ reference:
       - phs_custom
   - subtitle: Adding interactivity
     contents:
-      - get_active_filters
-      - get_switch_value
+      - phs_get_active_filters
+      - phs_get_switch_value
       - phs_get_data
       - phs_require_data
   - subtitle: Navigation interface
@@ -186,17 +186,9 @@ reference:
       - materialise
   - subtitle: Configuration
     contents:
-      - phs_config
       - phs_config_get
       - phs_config_set
-  - subtitle: Interactivity
-    contents:
-      - phs_read_selection
-      - phs_set_selection
-      - phs_on_selection_change
   - subtitle: Styling
     contents:
-      - generate_brand_yaml
       - phs_theme
-      - phs_theme_mode_selector
       - phs_get_theme_mode

@@ -59,7 +59,7 @@ phs_theme_mode_dependency <- function() {
 #' }
 #'
 #' @family theme
-#' @export
+#' @keywords internal
 phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
   options_id <- paste0("phs-theme-options-", id)
 

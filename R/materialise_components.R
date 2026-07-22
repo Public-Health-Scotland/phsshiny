@@ -164,7 +164,7 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
       caption_id   = NULL,  # KPIs don't render a filter caption
       render_body  = function(input, output, session, get_data, set_page_ctx) {
         kpi_value <- shiny::reactive({
-          set_page_ctx()  # resolves get_switch_value() to this KPI's page
+          set_page_ctx()  # resolves phs_get_switch_value() to this KPI's page
           aggregate_column(get_data(), x$column, x$agg)
         })
 
@@ -240,7 +240,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
 
   # Component panel: materialise inline controls that scope to this table only.
   # Filters use {component_id}_filter_* keys (isolated from page filters).
-  # Switches use {page_id}_switch_* keys (page-scoped so get_switch_value() works).
+  # Switches use {page_id}_switch_* keys (page-scoped so phs_get_switch_value() works).
   component_id   <- if (!is.null(x$controls)) paste0("comp_", table_id) else NULL
   context_comp   <- if (!is.null(component_id)) {
     c(context, list(component_id = component_id))
@@ -389,7 +389,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
         },
         server     = x$server,
         escape     = FALSE,
-        set_ctx    = set_page_ctx  # resolves get_switch_value() to this page
+        set_ctx    = set_page_ctx  # resolves phs_get_switch_value() to this page
       )
 
       # CSV export: only registered when download = TRUE on the descriptor.
@@ -769,14 +769,14 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
 
       if (x$type == "plotly") {
         output[[chart_id]] <- plotly::renderPlotly({
-          set_page_ctx()  # resolves get_switch_value() to this chart's page
+          set_page_ctx()  # resolves phs_get_switch_value() to this chart's page
           validate_data()
           call_render()
         })
       } else {
         output[[chart_id]] <- shiny::renderPlot(
           {
-            set_page_ctx()  # resolves get_switch_value() to this chart's page
+            set_page_ctx()  # resolves phs_get_switch_value() to this chart's page
             validate_data()
             call_render()
           },
@@ -816,7 +816,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
             paste0(fname, "_", format(Sys.Date(), "%Y%m%d"), ".png")
           },
           content = function(file) {
-            set_page_ctx()  # call_render() may invoke get_switch_value()
+            set_page_ctx()  # call_render() may invoke phs_get_switch_value()
             if (x$type == "plotly") {
               if (requireNamespace("webshot2", quietly = TRUE)) {
                 tryCatch({
@@ -1346,7 +1346,7 @@ materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
 
   server <- function(input, output, session) {
     # Register a reactive in session$userData so render functions can
-    # read the current switch value via get_switch_value(id).
+    # read the current switch value via phs_get_switch_value(id).
     # The JS handler in phs-filter-panel.js fires
     #   Shiny.setInputValue("{ns(x$id)}", value, {priority: "event"})
     # when a btn-check radio changes.  Inside moduleServer(page_id, ...),

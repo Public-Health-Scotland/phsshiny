@@ -757,6 +757,33 @@ phsshiny:::generate_brand_yaml()
 
 ## Extension points
 
+### Using `phs_custom()`
+
+App producers who need UI or server logic the package doesn't yet cover,
+use `phs_custom()`. It takes a UI object (or a function of `ns`)
+and an optional `function(input, output, session)` server body, and the
+framework materialises it alongside everything else.
+
+```{r}
+phs_custom(
+  ui = function(ns) shiny::plotOutput(ns("my_plot")),
+  server = function(input, output, session) {
+    output$my_plot <- shiny::renderPlot(plot(1:10))
+  }
+)
+```
+
+The `materialise()` function is **not exported**. It is the internal
+bridge between a descriptor layer and the Shiny out, adding methods
+outside the package is not supported. Keeping it internal allows
+the rendering layer to change without breaking apps. Everything
+below this section is an extension point for contributors working on
+the phsshiny package, not for app producers.
+
+If you are regularly using or repeating the same thing in`phs_custom()`, 
+that could be a signal the package is missing something. Raise it as
+an issue rather than working around the boundary.
+
 ### Build pass-throughs
 
 `build_publication.R` and `build_data_explorer.R` are thin wrappers

@@ -188,6 +188,18 @@ Flat design — no card shadows by default:
 | `--phs-shadow-card` | `none` | `none` |
 | `--phs-shadow-dropdown` | `0 2px 8px rgba(0,0,0,0.08)` | `0 2px 8px rgba(0,0,0,0.3)` |
 
+### Border radius
+
+A near-flat radius scale, close to square, in keeping with the wider
+organisational brand. Does not vary between light and dark mode.
+
+| Property | Value | Common use |
+|----------|-------|------------|
+| `--border-radius` | `2px` | Default — buttons, inputs, dropdown menus |
+| `--border-radius-lg` | `4px` | Prominent surfaces — modals, chart/table cards |
+| `--border-radius-sm` | `2px` | Subtle — badges, compact inputs |
+| `--bs-border-radius-pill` | `50rem` | Full pill — KPI trend chips, header status badges |
+
 ### KPI-specific properties
 
 | Property | Default |

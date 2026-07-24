@@ -336,7 +336,7 @@ Common-parameter reference (applies across all three):
 | `all_option` | `"All"` (select / tree) | Label for the wrapper branch in multi-select mode. Toggling it checks every leaf. Silently dropped on single-select. |
 | `search` | `TRUE` | Show the in-panel search box. Auto-suppressed for <=5 leaves on `select` / `tree`; always on for `search`. |
 | `max_select` | `NULL` | Cap on the number of selected items. Multi-select only. |
-| `placeholder` | `NULL` | Trigger placeholder text when no value is selected. Defaults to "Select...". |
+| `placeholder` | `NULL` | Trigger placeholder text when no value is selected. Falls back to "Select..." on `phs_filter_select()` and `phs_filter_select_tree()`, and to "Search..." on `phs_filter_select_search()`. |
 | `optional` | `FALSE` | Hide the filter until added via the panel's "Edit filters" affordance. |
 
 Tree-only parameters (`phs_filter_select_tree()`):

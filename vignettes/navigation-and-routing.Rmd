@@ -47,7 +47,7 @@ pages = list(
 
 Each page has a stable id, auto-generated from its title when one isn't
 supplied. Topic children get a hierarchical id, for example
-`vaccination-uptake/mmr`.
+`vaccination-uptake__mmr`, and its route is `vaccination-uptake/mmr`.
 
 
 ## URL routing

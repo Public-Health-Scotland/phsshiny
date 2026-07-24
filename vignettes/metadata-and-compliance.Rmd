@@ -155,7 +155,8 @@ phs_kpi(title = "Admissions", data = hospital_data,
         column = "Admissions", calc = "sum")
 ```
 
-`calc` is one of `"sum"`, `"mean"`, `"count"`, `"max"`, or `"min"`. Filters
+`calc` is one of `"sum"`, `"mean"`, `"median"`, `"count"`, `"max"`, or
+`"min"`. Filters
 in scope apply before the aggregation runs, so a data-driven KPI updates
 as the user filters.
 

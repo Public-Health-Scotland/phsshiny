@@ -92,8 +92,10 @@ phs_publication(
   title = "[Topic] incidence in Scotland",
   home_page = phs_home_page(
     phs_section("Key findings", layout = "columns",
-      phs_kpi("New cases", 35000, trend = "+2.1%"),
-      phs_kpi("Mortality", 15000, trend = "-0.5%", theme = "success")
+      phs_kpi(title = "New cases", value = 35000, trend = "+2.1%",
+              trend_val = "negative"),
+      phs_kpi(title = "Mortality", value = 15000, trend = "-0.5%",
+              trend_val = "negative")
     ),
     phs_section("Overview",
       phs_text("[Topic] incidence has risen.")

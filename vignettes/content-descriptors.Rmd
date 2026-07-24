@@ -175,7 +175,9 @@ phs_topic("[Topic] uptake", icon = "shield-plus",
 **Key points:**
 
 - Groups related pages under a single navbar dropdown
-- Child page IDs are hierarchical: `"vaccination-uptake/mmr"`, `"vaccination-uptake/flu"`
+- Child page ids join with `__` (`"vaccination-uptake__mmr"`), while the URL
+  route joins with `/` (`#/vaccination-uptake/mmr`). The id is used for Shiny
+  namespacing so it never contains a `/`.
 - Useful for organising many pages without cluttering the main navigation
 
 
@@ -212,7 +214,7 @@ phs_section(
 phs_kpi(
   cases,                       # The data, always first
   column = "n",                # The column to aggregate
-  calc = "sum",                # sum, mean, count, max or min
+  calc = "sum",                # sum, mean, median, count, max or min
   title = "New cases",         # Required label
   subtitle = "per 100,000",    # Optional subtitle
   icon = "activity"            # Optional Bootstrap icon

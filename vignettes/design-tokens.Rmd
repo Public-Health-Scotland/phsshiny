@@ -281,8 +281,8 @@ phs_custom(
 
 ```{r}
 phs_theme_aware_img(
-  light_src = "img/logo-light.png",
-  dark_src = "img/logo-dark.png",
+  asset_light = "logo-light.png",
+  asset_dark = "logo-dark.png",
   alt = "Organisation logo"
 )
 ```

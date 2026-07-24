@@ -372,11 +372,14 @@ Used for navbar tabs and URL routing. Generated from page titles:
 "Vaccination uptake" → "vaccination-uptake"
 ```
 
-Topic child pages get hierarchical IDs:
+A topic's child pages get a hierarchical id and a matching route. The two
+join differently, because the id is used for Shiny namespacing and CSS
+selectors, where a `/` is illegal:
 
 ```{r}
 # Topic "Vaccination uptake" → child "MMR"
-"vaccination-uptake/mmr"
+"vaccination-uptake__mmr"   # page_id, joined with '__'
+"vaccination-uptake/mmr"    # route, joined with '/'
 ```
 
 
@@ -662,7 +665,7 @@ which descriptor raised them.
 | Validator | Accepts | Common option |
 |-----------|---------|---------------|
 | `validate_string(x, name)` | length-1 character | `allow_null = TRUE` |
-| `validate_number(x, name)` | length-1 numeric | `allow_null = TRUE`, `min`, `max` |
+| `validate_numeric(x, name)` | length-1 numeric | `allow_null = TRUE`, `min`, `max` |
 | `validate_logical(x, name)` | length-1 logical | `allow_null = TRUE` |
 | `validate_choice(x, name, choices)` | length-1 character in set | `allow_null = TRUE` |
 | `validate_html_id(x, name)` | valid HTML id slug | — |

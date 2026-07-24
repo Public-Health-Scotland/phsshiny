@@ -29,10 +29,10 @@
 #'
 #' @section Selection model:
 #' Every filter materialiser registers a typed selection slot via
-#' \code{\link{phs_register_slot}()} alongside its reactive in
+#' \code{\link{register_slot}()} alongside its reactive in
 #' \code{session$userData}. Framework code (and future drill-down handlers)
-#' should read through \code{\link{phs_read_selection}()} /
-#' \code{\link{phs_set_selection}()} / \code{\link{phs_on_selection_change}()}
+#' should read through \code{\link{read_selection}()} /
+#' \code{\link{set_selection}()} / \code{\link{on_selection_change}()}
 #' rather than touching raw \code{session$userData} keys directly.
 #'
 #' @section Default values and Clear / Reset semantics:

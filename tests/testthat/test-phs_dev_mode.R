@@ -55,16 +55,16 @@ test_that("phs_dev_mode_set() rejects non-logical input", {
   expect_error(phs_dev_mode_set(NA))
 })
 
-test_that("phs_dev_inform() is silent when dev mode is off", {
+test_that("dev_inform() is silent when dev mode is off", {
   withr::with_options(list(phsshiny.dev_mode = FALSE), {
-    expect_silent(phs_dev_inform("should not appear"))
+    expect_silent(dev_inform("should not appear"))
   })
 })
 
-test_that("phs_dev_inform() emits when dev mode is on", {
+test_that("dev_inform() emits when dev mode is on", {
   withr::with_options(list(phsshiny.dev_mode = TRUE), {
     expect_message(
-      phs_dev_inform("diagnostic visible"),
+      dev_inform("diagnostic visible"),
       "diagnostic visible"
     )
   })

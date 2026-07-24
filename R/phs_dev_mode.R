@@ -79,7 +79,7 @@ phs_dev_mode_set <- function(enabled) {
 #'   to "regularly" - suppresses runaway repeat messages in
 #'   reactive contexts).
 #' @keywords internal
-phs_dev_inform <- function(..., .frequency = "regularly") {
+dev_inform <- function(..., .frequency = "regularly") {
   if (!phs_dev_mode()) return(invisible())
   cli::cli_inform(..., .frequency = .frequency, .frequency_id = "phs_dev")
 }

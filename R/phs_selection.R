@@ -16,9 +16,9 @@
 # Scope: "global" (app-level), "page", or "component"
 #
 # This module is a Shiny-aware integration the framework can expand.
-# Materialiser code calls phs_register_slot() alongside its existing
+# Materialiser code calls register_slot() alongside its existing
 # session$userData reactive registration, application code reads through
-# phs_read_selection().
+# read_selection().
 # ============================================================================
 
 # Internal registry key in session$userData
@@ -58,22 +58,22 @@
 #' @param default The slot's default value, used as the fall-back when the
 #'   slot has no registered reactive or it evaluates to `NULL`.
 #' @param input_id Optional character. The connected Shiny input ID.
-#'   Used by `phs_set_selection()` to call the appropriate `update*Input()` 
+#'   Used by `set_selection()` to call the appropriate `update*Input()` 
 #'   function.
 #' @param input_type Optional character. One of 
 #'   `r paste0("`", .KNOWN_INPUT_TYPES, "`", collapse = ", ")`.
-#'   Selects which update function `phs_set_selection()` dispatches to.
+#'   Selects which update function `set_selection()` dispatches to.
 #' @param session A Shiny session. Defaults to the current reactive domain.
 #'
 #' @return Invisibly returns `id`.
 #' @keywords internal
-phs_register_slot <- function(id,
-                              type,
-                              scope,
-                              default = NULL,
-                              input_id = NULL,
-                              input_type = NULL,
-                              session = shiny::getDefaultReactiveDomain()) {
+register_slot <- function(id,
+                          type,
+                          scope,
+                          default = NULL,
+                          input_id = NULL,
+                          input_type = NULL,
+                          session = shiny::getDefaultReactiveDomain()) {
   if (is.null(session)) return(invisible(id))
   type <- match.arg(type, .VALID_SLOT_TYPES)
   scope <- match.arg(scope, .VALID_SLOT_SCOPES)
@@ -104,15 +104,15 @@ phs_register_slot <- function(id,
 #' @param id Character. The slot key.
 #' @param default A value to return when the slot has no registered reactive
 #'   or it evaluates to `NULL`. Falls back to the registered slot's
-#'   `default` (from `phs_register_slot()`) when omitted.
+#'   `default` (from `register_slot()`) when omitted.
 #' @param session A Shiny session.
 #'
 #' @return The slot's current value, or `default` if unavailable.
 #' @family selection
 #' @keywords internal
-phs_read_selection <- function(id,
-                               default = NULL,
-                               session = shiny::getDefaultReactiveDomain()) {
+read_selection <- function(id,
+                           default = NULL,
+                           session = shiny::getDefaultReactiveDomain()) {
   if (is.null(session)) return(default)
   source <- session$userData[[id]]
   if (is.null(source)) {
@@ -140,7 +140,7 @@ phs_read_selection <- function(id,
 #' programmatic writes work uniformly.
 #'
 #' Typical use: a future chart-click handler calling
-#' `phs_set_selection("global_filter_board", "NHS xxx")` so the board
+#' `set_selection("global_filter_board", "NHS xxx")` so the board
 #' filter UI updates and downstream data components re-render.
 #'
 #' @param id Character. The slot key.
@@ -150,13 +150,13 @@ phs_read_selection <- function(id,
 #' @return Invisibly returns `id`.
 #' @family selection
 #' @keywords internal
-phs_set_selection <- function(id,
-                              value,
-                              session = shiny::getDefaultReactiveDomain()) {
+set_selection <- function(id,
+                          value,
+                          session = shiny::getDefaultReactiveDomain()) {
   if (is.null(session)) return(invisible(id))
   meta <- .phs_slot_meta(id, session)
   if (is.null(meta)) {
-    warning("phs_set_selection: slot '", id, "' is not registered.",
+    warning("set_selection: slot '", id, "' is not registered.",
             call. = FALSE)
     return(invisible(id))
   }
@@ -183,11 +183,11 @@ phs_set_selection <- function(id,
 #' @return A Shiny observer handle.
 #' @family selection
 #' @keywords internal
-phs_on_selection_change <- function(id,
-                                    fn,
-                                    session = shiny::getDefaultReactiveDomain()) {
+on_selection_change <- function(id,
+                                 fn,
+                                 session = shiny::getDefaultReactiveDomain()) {
   shiny::observe({
-    val <- phs_read_selection(id, session = session)
+    val <- read_selection(id, session = session)
     fn(val)
   })
 }
@@ -204,7 +204,7 @@ phs_on_selection_change <- function(id,
 #'
 #' @return A named list of slot metadata entries.
 #' @keywords internal
-phs_list_slots <- function(scope = NULL,
+list_slots <- function(scope = NULL,
                            session = shiny::getDefaultReactiveDomain()) {
   if (is.null(session)) return(list())
   registry <- session$userData[[.SLOT_REGISTRY_KEY]]
@@ -253,7 +253,7 @@ phs_list_slots <- function(scope = NULL,
   )
   if (!isTRUE(ok)) {
     stop(sprintf(
-      "phs_set_selection: value does not conform to slot type '%s'.",
+      "set_selection: value does not conform to slot type '%s'.",
       type
     ), call. = FALSE)
   }
@@ -276,7 +276,7 @@ phs_list_slots <- function(scope = NULL,
     text          = shiny::updateTextInput(session, input_id, value = value),
     numeric       = shiny::updateNumericInput(session, input_id, value = value),
     warning(
-      "phs_set_selection: unknown input_type '", input_type, "'",
+      "set_selection: unknown input_type '", input_type, "'",
       call. = FALSE
     )
   )

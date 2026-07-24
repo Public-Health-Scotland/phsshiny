@@ -74,16 +74,16 @@ phs_dev_mode_set(NULL)
 ```
 
 Internal code that wants to emit a dev-only diagnostic uses
-`phs_dev_inform()`:
+`dev_inform()`:
 
 ```{r}
-phs_dev_inform(c(
+dev_inform(c(
   "SCSS parsing failed - falling back to bundled YAML tokens.",
   "i" = "{conditionMessage(e)}"
 ))
 ```
 
-`phs_dev_inform()` is a silent no-op when dev mode is off, and routes
+`dev_inform()` is a silent no-op when dev mode is off, and routes
 through `cli::cli_inform()` with rate-limiting when on, so a reactive
 loop can fire the same diagnostic without spamming the console.
 

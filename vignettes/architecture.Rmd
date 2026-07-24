@@ -127,10 +127,10 @@ phs_descriptor (non-content descriptors)
 └── phs_switch                     → Display-mode toggle (segmented)
 ```
 
-Filter materialisers register a typed slot via `phs_register_slot()`
+Filter materialisers register a typed slot via `register_slot()`
 alongside their `session$userData` reactive. Framework code reads
-through `phs_read_selection()` / `phs_set_selection()` /
-`phs_on_selection_change()` rather than the raw `session$userData`
+through `read_selection()` / `set_selection()` /
+`on_selection_change()` rather than the raw `session$userData`
 keys. This is the single point where future drill-down and URL-state
 features will hook in. See `R/phs_selection.R`.
 

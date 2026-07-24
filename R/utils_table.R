@@ -18,7 +18,7 @@
 #' Table output placeholder for the active engine (in development)
 #'
 #' @description
-#' UI counterpart to \code{\link{phs_render_table}()}. Returns the output
+#' UI counterpart to \code{\link{render_table}()}. Returns the output
 #' placeholder for the active table engine. The sole call site for table
 #' UI construction, so a new engine swaps its output binding here once.
 #'
@@ -27,7 +27,7 @@
 #'
 #' @return An htmltools tag for the table output.
 #' @keywords internal
-phs_table_output <- function(id, engine = "dt") {
+build_table_output <- function(id, engine = "dt") {
   switch(
     engine,
     dt = DT::DTOutput(id),
@@ -65,7 +65,7 @@ phs_table_output <- function(id, engine = "dt") {
 #' @return Invisibly \code{NULL} - called for the side effect of assigning
 #'   \code{output[[id]]}.
 #' @keywords internal
-phs_render_table <- function(output, id, data_fn, options_fn = NULL,
+render_table <- function(output, id, data_fn, options_fn = NULL,
                              server = FALSE, engine = "dt", escape = FALSE,
                              suspend_when_hidden = TRUE, set_ctx = NULL) {
   if (!identical(engine, "dt")) {
@@ -113,7 +113,7 @@ warn_large_client_table <- function(data, threshold = 5000L) {
   if (!is.data.frame(data) || nrow(data) <= threshold) {
     return(invisible())
   }
-  phs_dev_inform(c(
+  dev_inform(c(
     "!" = "A phs_table is rendering {nrow(data)} rows client-side.",
     "i" = paste(
       "Client-side rendering serialises every row into the page, which can",

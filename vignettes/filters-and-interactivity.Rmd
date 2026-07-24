@@ -512,11 +512,11 @@ app building.
 
 ```{r}
 # Lower-level slot access, normally only needed inside the framework.
-board <- phs_read_selection("global_filter_board")
-phs_on_selection_change("global_filter_board", function(value) {
+board <- read_selection("global_filter_board")
+on_selection_change("global_filter_board", function(value) {
   message("Board changed to: ", paste(value, collapse = ", "))
 })
-phs_set_selection("global_filter_board", "NHS Lothian")
+set_selection("global_filter_board", "NHS Lothian")
 ```
 
 If you find yourself reaching for the selection model in what you think is

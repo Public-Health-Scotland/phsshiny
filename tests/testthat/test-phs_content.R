@@ -355,7 +355,7 @@ test_that("phs_chart defaults", {
   expect_null(chart$title)
   expect_equal(chart$engine, "plot")
   expect_equal(chart$height, "400px")
-  expect_false(chart$show_data_tab)
+  expect_true(chart$show_data_tab)
   expect_null(chart$collapsible_controls)
 })
 

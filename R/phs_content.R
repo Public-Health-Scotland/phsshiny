@@ -958,8 +958,10 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #' @param subtitle Character or \code{NULL}. Subtitle providing additional
 #'   context, displayed below the title in smaller, muted text.
 #' @param show_data_tab Logical. Whether to show a "Data" tab alongside
-#'   the chart, displaying the underlying data as a table.
-#'   Default: \code{FALSE}.
+#'   the chart, displaying the underlying data as a table. On by default,
+#'   because a chart alone is not accessible to every reader and the table
+#'   gives the same information in a form screen readers can navigate.
+#'   Default: \code{TRUE}.
 #' @param download Logical. Whether to show a download button for exporting
 #'   the chart as an image. Default: \code{TRUE}.
 #' @param metadata Named list or \code{NULL}. Metadata to display in the

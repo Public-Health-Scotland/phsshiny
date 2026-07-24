@@ -130,7 +130,7 @@ $phs-ctrl-height: 2.375rem;
     font-size: 1rem;
     font-weight: 700;
     line-height: 1;
-    border-radius: 999px;
+    border-radius: var(--bs-border-radius-pill);
 
     &.d-none {
       display: none !important;
@@ -596,14 +596,15 @@ $phs-ctrl-height: 2.375rem;
 
     // Round the left corners of the first input and right corners of the last
     // to match the container's border-radius without relying on overflow:hidden.
+    // Inset by the container's 1px border so the curves sit flush.
     > .shiny-input-container:first-child input[type="number"] {
-      border-top-left-radius: 3px;
-      border-bottom-left-radius: 3px;
+      border-top-left-radius: calc(var(--border-radius) - 1px);
+      border-bottom-left-radius: calc(var(--border-radius) - 1px);
     }
 
     > .shiny-input-container:last-child input[type="number"] {
-      border-top-right-radius: 3px;
-      border-bottom-right-radius: 3px;
+      border-top-right-radius: calc(var(--border-radius) - 1px);
+      border-bottom-right-radius: calc(var(--border-radius) - 1px);
     }
 
     .phs-range-sep {

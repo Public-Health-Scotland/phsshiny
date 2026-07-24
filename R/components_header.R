@@ -81,10 +81,13 @@ phs_home_header_internal <- function(context) {
       eyebrow,
       htmltools::tags$div(
         class = "phs-page-header__title-row",
-        htmltools::tagAppendAttributes(title_h1, id = "phs-home-h1"),
+        htmltools::tags$div(
+          class = "phs-page-header__text",
+          htmltools::tagAppendAttributes(title_h1, id = "phs-home-h1"),
+          lede
+        ),
         badge
       ),
-      lede,
       meta_strip
     )
   )

@@ -71,7 +71,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
     # e.stopPropagation() in JS keeps the More dropdown open when toggled.
     htmltools::tags$button(
       type = "button",
-      class = "dropdown-item d-flex align-items-center justify-content-between",
+      class = "dropdown-item d-flex align-items-center",
       tabindex = "-1",
       # aria-label overrides the computed name from text content (which would be
       # "circle half Theme Light" - concatenating icon title + text children).
@@ -82,7 +82,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
       `aria-controls` = options_id,
       `data-phs-theme-toggle` = id,
       htmltools::tags$span(
-        class = "d-flex align-items-center gap-2",
+        class = "d-flex align-items-center",
         bsicons::bs_icon("circle-half"), "Theme"
       ),
       htmltools::tags$span(

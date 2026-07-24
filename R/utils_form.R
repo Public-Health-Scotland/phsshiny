@@ -270,8 +270,8 @@ dispatch_action <- function(action, values, session) {
 
   # Execute API call if specified
   if (!is.null(action$api_call)) {
-    # API client integration will be added in Step 5
-    # For now, store the intent for mock/testing
+    # API client integration (mock)
+    # TODO add proper API integration
     result <- tryCatch({
       api_client <- session$userData$phs_api_client
       if (!is.null(api_client)) {

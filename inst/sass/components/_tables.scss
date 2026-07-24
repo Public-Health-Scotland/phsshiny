@@ -153,7 +153,7 @@
 
     input[type="search"] {
       border: 1px solid var(--phs-color-border);
-      border-radius: var(border-radius);
+      border-radius: var(--border-radius);
       padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 3); // 8px 12px
       font-size: 1rem;
       margin-left: map-get($phs-spacing-scale, 2); // 8px

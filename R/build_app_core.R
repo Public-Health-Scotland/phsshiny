@@ -181,7 +181,7 @@ build_app_core <- function(title, subtitle = NULL,
   if (theme_mode) {
     more_items <- c(more_items, list(
       bslib::nav_item(phs_theme_mode_selector()),
-      bslib::nav_item(htmltools::tags$hr())
+      bslib::nav_item(htmltools::tags$hr(class = "dropdown-divider"))
     ))
   }
 
@@ -263,7 +263,7 @@ build_app_core <- function(title, subtitle = NULL,
     if (spec$section == "compliance" &&
         !"compliance" %in% sections_with_content &&
         length(sections_with_content) > 0) {
-      more_items <- c(more_items, list(bslib::nav_item(htmltools::tags$hr())))
+      more_items <- c(more_items, list(bslib::nav_item(htmltools::tags$hr(class = "dropdown-divider"))))
     }
 
     # System pages (about / compliance) opt out of the control panel.

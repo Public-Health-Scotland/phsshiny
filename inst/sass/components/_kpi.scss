@@ -104,7 +104,7 @@
   align-items: center;
   gap: map-get($phs-spacing-scale, 1);
   padding: 0.3rem 0.8rem;
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius-pill);
   font-size: $phs-font-size-base;
   font-weight: $headings-font-weight;
   font-variant-numeric: tabular-nums;

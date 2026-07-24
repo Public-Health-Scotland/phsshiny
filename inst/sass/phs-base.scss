@@ -201,7 +201,9 @@ $dropdown-border-color: $border-color !default;
 $dropdown-border-radius: $border-radius !default;
 $dropdown-border-width: 1px !default;
 $dropdown-divider-bg: $border-color !default;
-$dropdown-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !default;
+// Shadow/elevation lives in the --phs-shadow-dropdown CSS custom property
+// (phs-theme-modes.scss) so it can vary between theme modes.
+$dropdown-box-shadow: none !default;
 $dropdown-link-color: $body-color !default;
 $dropdown-link-hover-color: $primary !default;
 $dropdown-link-hover-bg: $surface-color !default;

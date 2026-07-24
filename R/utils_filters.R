@@ -42,6 +42,82 @@ make_filter_key <- function(id, context) {
 }
 
 
+# Key for the per-session filter registry to live in session$userData.
+.FILTER_REGISTRY_KEY <- ".phs_filter_registry"
+
+
+#' Describe a filter's scope and owner from the materialise context
+#'
+#' @description
+#' A filter belongs to exactly one scope, with page and component scopes
+#' further owned by a specific page or component. Recording the owner is what
+#' lets a page legitimately be called "global" without its filters being
+#' mistaken for app-level ones.
+#'
+#' @param context The materialise context the filter was rendered with.
+#'
+#' @return \code{list(scope, owner)}. \code{owner} is \code{NA} for the
+#'   global scope, which has only one owner by definition.
+#' @keywords internal
+filter_scope_owner <- function(context) {
+  if (identical(context$filter_prefix, "global_filter_")) {
+    return(list(scope = "global", owner = NA_character_))
+  }
+  if (identical(context$scope, "component") && !is.null(context$component_id)) {
+    return(list(scope = "component", owner = context$component_id))
+  }
+  list(scope = "page", owner = context$page_id %||% NA_character_)
+}
+
+
+#' Record that a session key holds a filter's value reactive
+#'
+#' @description
+#' Filter discovery: sibling keys such as \code{global_filter_descriptors}
+#' share the prefix, and a page with id of \code{"global"} produces keys
+#' indistinguishable from app-level ones. Registering each filter as it is
+#' created makes a fixed and reliable system with no guessing.
+#'
+#' Called by every materialiser that writes a filter reactive, immediately
+#' after the assignment.
+#'
+#' @param session Shiny session object.
+#' @param key Character. The \code{session$userData} key holding the reactive.
+#' @param id Character. The filter's bare id.
+#' @param context The materialise context (used to derive scope and owner).
+#'
+#' @return Invisibly \code{key}.
+#' @keywords internal
+record_filter_key <- function(session, key, id, context) {
+  if (is.null(session)) return(invisible(key))
+  where <- filter_scope_owner(context)
+  registry <- session$userData[[.FILTER_REGISTRY_KEY]]
+  if (is.null(registry)) registry <- list()
+  registry[[key]] <- list(
+    id = id, key = key, scope = where$scope, owner = where$owner
+  )
+  session$userData[[.FILTER_REGISTRY_KEY]] <- registry
+  invisible(key)
+}
+
+
+# Registry entries for one scope, optionally restricted to a single owner.
+# Returns a named character vector of id -> key, in registration order.
+registry_keys_for <- function(registry, scope, owner = NULL) {
+  if (length(registry) == 0L) return(character(0))
+  matches <- Filter(function(entry) {
+    if (!identical(entry$scope, scope)) return(FALSE)
+    if (is.null(owner)) return(TRUE)
+    identical(entry$owner, owner)
+  }, registry)
+  if (length(matches) == 0L) return(character(0))
+  stats::setNames(
+    vapply(matches, function(e) e$key, character(1)),
+    vapply(matches, function(e) e$id, character(1))
+  )
+}
+
+
 #' Find filter keys in \code{session$userData} for a set of scopes
 #'
 #' @description
@@ -59,11 +135,12 @@ make_filter_key <- function(id, context) {
 #' Scope precedence (most-local first, which is also the precedence order
 #' for shadowing): \code{component} -> \code{page} -> \code{global}.
 #'
-#' Keys returned are also filtered to those that resolve to a callable
-#' reactive - other \code{session$userData} entries (reactiveValues
-#' containers, plain lists, ids vectors) that happen to share the prefix
-#' are silently skipped, preventing \code{global_filter_descriptors} /
-#' \code{global_filter_rv} false positives.
+#' Keys come from the per-session filter registry (see
+#' \code{\link{record_filter_key}()}), not from scanning
+#' \code{session$userData} for a prefix. Sibling entries such as
+#' \code{global_filter_descriptors} are never candidates, and a page 
+#' with id \code{"global"} keeps its own page scope rather than merging
+#' with the app-level one.
 #'
 #' @param session Shiny session object.
 #' @param scopes Character vector. Subset of \code{c("global", "page", "component")}.
@@ -81,56 +158,30 @@ find_filter_keys <- function(session,
                              scopes = c("global", "page", "component"),
                              page_id = NULL, component_id = NULL) {
   scopes <- match.arg(scopes, several.ok = TRUE)
-  all_keys <- names(session$userData)
+  registry <- session$userData[[.FILTER_REGISTRY_KEY]]
+  if (is.null(registry) || length(registry) == 0L) return(character(0))
 
-  # Build the candidate (id, key) list scope by scope, local-first so
-  # that deduplication keeps the right entry per id. Each prefix
-  # uses startsWith() rather than grep() to avoid regex-special-character
-  # pitfalls in user-supplied page / component ids.
+  # Ask the registry scope by scope, most-local first, so that deduplication
+  # below keeps the right entry per id. Because each entry records its owner,
+  # a page where the id happens to be "global" is still its own page scope.
   candidates <- list()
 
   if ("component" %in% scopes && !is.null(component_id) && nzchar(component_id)) {
-    prefix <- paste0(component_id, "_filter_")
-    keys   <- all_keys[startsWith(all_keys, prefix)]
-    if (length(keys) > 0L) {
-      candidates <- c(candidates, list(stats::setNames(
-        keys, substr(keys, nchar(prefix) + 1L, nchar(keys))
-      )))
-    }
+    candidates <- c(candidates,
+                    list(registry_keys_for(registry, "component", component_id)))
   }
-
   if ("page" %in% scopes && !is.null(page_id) && nzchar(page_id)) {
-    prefix <- paste0(page_id, "_filter_")
-    keys   <- all_keys[startsWith(all_keys, prefix)]
-    if (length(keys) > 0L) {
-      candidates <- c(candidates, list(stats::setNames(
-        keys, substr(keys, nchar(prefix) + 1L, nchar(keys))
-      )))
-    }
+    candidates <- c(candidates,
+                    list(registry_keys_for(registry, "page", page_id)))
   }
-
   if ("global" %in% scopes) {
-    prefix <- "global_filter_"
-    keys   <- all_keys[startsWith(all_keys, prefix)]
-    if (length(keys) > 0L) {
-      candidates <- c(candidates, list(stats::setNames(
-        keys, substr(keys, nchar(prefix) + 1L, nchar(keys))
-      )))
-    }
+    candidates <- c(candidates, list(registry_keys_for(registry, "global")))
   }
 
+  candidates <- Filter(function(x) length(x) > 0L, candidates)
   if (length(candidates) == 0L) return(character(0))
 
   combined <- unlist(candidates)
-
-  # Drop any entries whose value isn't a callable reactive. Catches
-  # `global_filter_descriptors` (a list), `global_filter_rv`
-  # (reactiveValues), `global_filter_ids` (character vector) and
-  # similar non-filter siblings that happen to start with the prefix.
-  callable <- vapply(combined, function(key) {
-    is.function(session$userData[[key]])
-  }, logical(1))
-  combined <- combined[callable]
 
   # Dedup by id (= name): first occurrence wins, and because we appended
   # in most-local-first order, the most local scope keeps its slot.

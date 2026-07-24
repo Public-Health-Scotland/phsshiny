@@ -293,7 +293,11 @@ test_that("apply_page_filters applies page-scoped filter keys", {
   filter_spec <- list(id = "board", column = "Board", operator = "==", value = "A")
   mock_session <- list(
     userData = list(
-      page1_filter_board = function() filter_spec
+      page1_filter_board = function() filter_spec,
+      .phs_filter_registry = list(
+        page1_filter_board = list(id = "board", key = "page1_filter_board",
+                                  scope = "page", owner = "page1")
+      )
     )
   )
 
@@ -311,7 +315,13 @@ test_that("apply_page_filters applies global filter keys before page keys", {
   mock_session <- list(
     userData = list(
       global_filter_board = function() global_spec,
-      page1_filter_year   = function() page_spec
+      page1_filter_year   = function() page_spec,
+      .phs_filter_registry = list(
+        global_filter_board = list(id = "board", key = "global_filter_board",
+                                   scope = "global", owner = NA_character_),
+        page1_filter_year   = list(id = "year", key = "page1_filter_year",
+                                   scope = "page", owner = "page1")
+      )
     )
   )
 
@@ -404,20 +414,33 @@ test_that("spec_to_input_value returns descriptor default for unknown class", {
 find_filter_keys <- phsshiny:::find_filter_keys
 
 # Build a lightweight session stub. session$userData has to behave like
-# an environment that names() can list.
+# an environment that names() can list. Each key is also entered in the
+# filter registry, which is what find_filter_keys() actually reads. Scope
+# and owner are derived from the key using the package's own convention:
+# "global_filter_*" is app level, "comp_*_filter_*" is component level, and
+# anything else belongs to the page named by its prefix.
 make_session_with_keys <- function(keys) {
   ud <- new.env(parent = emptyenv())
+  sess <- list(userData = ud)
   for (nm in keys) {
-    # All values are functions — find_filter_keys filters by is.function().
-    # Capture nm by force to avoid closure aliasing.
     local({
       key <- nm
-      assign(key, function() list(id = sub(".*_filter_", "", key),
-                                  column = "X", operator = "==", value = "v"),
+      id  <- sub(".*_filter_", "", key)
+      assign(key, function() list(id = id, column = "X",
+                                  operator = "==", value = "v"),
              envir = ud)
+      owner <- sub("_filter_.*$", "", key)
+      context <- if (startsWith(key, "global_filter_")) {
+        list(filter_prefix = "global_filter_")
+      } else if (startsWith(key, "comp_")) {
+        list(scope = "component", component_id = owner)
+      } else {
+        list(page_id = owner)
+      }
+      phsshiny:::record_filter_key(sess, key, id, context)
     })
   }
-  list(userData = ud)
+  sess
 }
 
 test_that("find_filter_keys returns global, page and component scopes", {
@@ -466,18 +489,35 @@ test_that("find_filter_keys: component scope shadows page and global", {
   expect_equal(km[["year"]], "comp_x_filter_year")
 })
 
-test_that("find_filter_keys ignores non-callable userData entries that share the prefix", {
-  # session$userData$global_filter_descriptors (a list),
-  # global_filter_rv (reactiveValues), global_filter_ids (character)
-  # all start with "global_filter_" but aren't filter reactives. They
-  # must NOT show up in the key map.
-  ud <- new.env(parent = emptyenv())
-  ud$global_filter_year        <- function() list(id = "year")
-  ud$global_filter_descriptors <- list(year = "stub")
-  ud$global_filter_ids         <- c("year")
-  sess <- list(userData = ud)
+test_that("find_filter_keys ignores userData siblings that share the prefix", {
+  # global_filter_descriptors (a list), global_filter_rv (reactiveValues)
+  # and global_filter_ids (character) all start with "global_filter_" but
+  # are not filters. Discovery reads the registry, so they are never
+  # candidates rather than being detected and discarded.
+  sess <- make_session_with_keys("global_filter_year")
+  sess$userData$global_filter_descriptors <- list(year = "stub")
+  sess$userData$global_filter_ids         <- c("year")
   km <- find_filter_keys(sess, scopes = "global")
   expect_equal(names(km), "year")
+  expect_equal(unname(km), "global_filter_year")
+})
+
+test_that("a page whose id is 'global' keeps its own scope", {
+  # The page prefix is built from the page id, so a page called "global"
+  # produces keys identical in shape to app-level ones. The registry records
+  # scope and owner, so the two stay distinct.
+  sess <- make_session_with_keys(character())
+  phsshiny:::record_filter_key(sess, "global_filter_year", "year",
+                               list(filter_prefix = "global_filter_"))
+  phsshiny:::record_filter_key(sess, "global_filter_board", "board",
+                               list(page_id = "global"))
+
+  only_global <- find_filter_keys(sess, scopes = "global")
+  expect_equal(names(only_global), "year")
+
+  with_page <- find_filter_keys(sess, scopes = c("global", "page"),
+                                page_id = "global")
+  expect_setequal(names(with_page), c("year", "board"))
 })
 
 test_that("find_filter_keys returns empty when no candidate keys exist", {
@@ -520,13 +560,26 @@ make_caption_session <- function(global = list(), page = list(),
                                  global_descs = list(),
                                  component_descs = NULL) {
   ud <- new.env(parent = emptyenv())
+  sess <- list(userData = ud)
 
+  # Each installed filter is also entered in the registry, which is what
+  # discovery reads. Scope and owner come from the prefix the test used.
   install_filter <- function(prefix, specs) {
     for (id in names(specs)) {
       local({
         spec <- specs[[id]]
         spec$id <- id
-        ud[[paste0(prefix, id)]] <- function() spec
+        key <- paste0(prefix, id)
+        ud[[key]] <- function() spec
+        context <- if (identical(prefix, "global_filter_")) {
+          list(filter_prefix = "global_filter_")
+        } else if (startsWith(prefix, "comp_")) {
+          list(scope = "component",
+               component_id = sub("_filter_$", "", prefix))
+        } else {
+          list(page_id = sub("_filter_$", "", prefix))
+        }
+        phsshiny:::record_filter_key(sess, key, id, context)
       })
     }
   }
@@ -540,7 +593,7 @@ make_caption_session <- function(global = list(), page = list(),
   }
   ud$global_filter_descriptors <- global_descs
 
-  list(userData = ud)
+  sess
 }
 
 test_that("caption includes a component-scoped filter when component_id is set", {

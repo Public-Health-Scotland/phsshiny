@@ -8,7 +8,8 @@
 #     They share filter-aware server scaffolding via
 #     build_data_component_server() in utils_filters.R.
 #
-#       materialise.phs_kpi          numeric value with optional trend badge
+#       materialise.phs_kpi_data     computed value with optional trend badge
+#       materialise.phs_kpi_static   literal value with optional trend badge
 #       materialise.phs_table        DT-rendered data frame with optional CSV
 #       materialise.phs_chart        ggplot or plotly with optional data tab
 #       materialise.phs_text         Markdown-rendered prose block
@@ -22,6 +23,36 @@
 #       materialise.phs_filter_range_date   start/end date inputs
 #       materialise.phs_filter_custom       arbitrary filter logic + UI
 #       materialise.phs_switch              segmented toggle (display mode)
+
+
+# Materialise a component's own control panel, when it has one.
+#
+# A data component (KPI, table, chart) can scope a control panel to itself via
+# `controls = phs_control_panel(...)`. The scoping is identical across
+# components, so it lives here. The panel, its filters, and the returned context all
+# use the component's id so the filtered-data reactive can find them.
+#
+# Returns a list of `component_id`, `context_comp` (the context to pass on) and
+# `panel_result` (the materialised panel). All three are NULL / unchanged when
+# the component has no controls.
+build_component_panel <- function(x, base_id, ns, context) {
+  if (is.null(x$controls)) {
+    return(list(component_id = NULL, context_comp = context,
+                panel_result = NULL))
+  }
+  component_id <- paste0("comp_", base_id)
+  panel_ns <- shiny::NS(ns(base_id))   # composed namespace: page + component
+  panel_result <- materialise(x$controls, ns = panel_ns, context = c(
+    context,
+    list(scope = "component", component_id = component_id,
+         page_id = context$page_id)
+  ))
+  list(
+    component_id = component_id,
+    context_comp = c(context, list(component_id = component_id)),
+    panel_result = panel_result
+  )
+}
 
 
 # ==============================================================================
@@ -57,167 +88,146 @@ build_kpi_pill_ui <- function(trend) {
   )
 }
 
-#' @rdname materialise
-#' @keywords internal
-materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
-                                context = list(), ...) {
-  is_data_driven <- !is.null(x$data)
-
-  # Component panel setup (only materialised for data-driven KPIs)
-  kpi_id_for_panel <- generate_content_id(
-    context$page_index %||% 1L,
-    context$section_index,
-    "kpi",
-    context$item_index %||% 1L
-  )
-  component_id <- if (!is.null(x$controls) && is_data_driven) {
-    paste0("comp_", kpi_id_for_panel)
-  } else {
-    NULL
-  }
-  context_comp <- if (!is.null(component_id)) {
-    c(context, list(component_id = component_id))
-  } else {
-    context
-  }
-  panel_result <- if (!is.null(x$controls) && is_data_driven) {
-    panel_ns <- shiny::NS(ns(kpi_id_for_panel))
-    materialise(x$controls, ns = panel_ns, context = c(context, list(
-      scope        = "component",
-      component_id = component_id,
-      page_id      = context$page_id
-    )))
-  } else {
-    NULL
-  }
-
-  # Shared chrome: title + optional icon chip, optional subtitle + tag.
+# Shared KPI card chrome: the header (title plus optional icon chip), and the
+# optional subtitle and tag rows. Both KPI methods assemble the same card, so
+# the pieces that do not depend on the value live here.
+build_kpi_chrome <- function(x) {
   icon_ui <- if (!is.null(x$icon)) {
     htmltools::tags$div(
       class = "phs-kpi-icon",
       bsicons::bs_icon(x$icon, a11y = "deco")
     )
   }
-  head_ui <- htmltools::tags$div(
-    class = "phs-kpi-head",
-    htmltools::tags$div(class = "phs-kpi-title", x$title),
-    icon_ui
+  list(
+    head = htmltools::tags$div(
+      class = "phs-kpi-head",
+      htmltools::tags$div(class = "phs-kpi-title", x$title),
+      icon_ui
+    ),
+    subtitle = if (!is.null(x$subtitle)) {
+      htmltools::tags$div(class = "phs-kpi-subtitle", x$subtitle)
+    },
+    tag = if (!is.null(x$tag)) {
+      htmltools::tags$div(class = "phs-kpi-tag", x$tag)
+    }
   )
-  subtitle_ui <- if (!is.null(x$subtitle)) {
-    htmltools::tags$div(class = "phs-kpi-subtitle", x$subtitle)
-  }
-  tag_ui <- if (!is.null(x$tag)) {
-    htmltools::tags$div(class = "phs-kpi-tag", x$tag)
-  }
+}
 
-  if (is_data_driven) {
-    kpi_id        <- kpi_id_for_panel
-    namespaced_id <- ns(kpi_id)
-    pill_out_id   <- paste0(kpi_id, "_pill")
+# Assemble a KPI card from its value and pill slots. The card is a labelled
+# group - the value, pill (which carries the direction word), subtitle and tag
+# are read as its content. This a11y model is the same for both card types.
+build_kpi_card <- function(x, chrome, value_slot, pill_slot) {
+  htmltools::tags$div(
+    class = "phs-kpi-card",
+    role = "group",
+    `aria-label` = paste("KPI:", x$title),
+    chrome$head,
+    htmltools::tags$div(
+      class = "phs-kpi-figure",
+      htmltools::tags$div(class = "phs-kpi-value", value_slot),
+      pill_slot
+    ),
+    chrome$subtitle,
+    chrome$tag
+  )
+}
 
-    # A numeric trend (a baseline) depends on the reactive value, so its pill is
-    # rendered server-side. A string trend is static and can be built inline.
-    reactive_pill <- is.numeric(x$trend)
-    pill_slot <- if (reactive_pill) {
-      shiny::uiOutput(ns(pill_out_id), inline = TRUE)
-    } else if (!is.null(x$trend)) {
-      build_kpi_pill_ui(
-        build_kpi_trend(NULL, x$trend, x$trend_label, x$trend_val, x$format)
-      )
-    }
+#' @rdname materialise
+#' @keywords internal
+materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
+                                     context = list(), ...) {
+  kpi_id <- generate_content_id(
+    context$page_index %||% 1L,
+    context$section_index,
+    "kpi",
+    context$item_index %||% 1L
+  )
 
-    kpi_card <- htmltools::tags$div(
-      class = "phs-kpi-card",
-      role = "group",
-      `aria-label` = paste("KPI:", x$title),
-      head_ui,
-      htmltools::tags$div(
-        class = "phs-kpi-figure",
-        htmltools::tags$div(
-          class = "phs-kpi-value",
-          shiny::textOutput(namespaced_id, inline = TRUE)
-        ),
-        pill_slot
-      ),
-      subtitle_ui,
-      tag_ui
+  panel  <- build_component_panel(x, kpi_id, ns, context)
+  chrome <- build_kpi_chrome(x)
+
+  namespaced_id <- ns(kpi_id)
+  pill_out_id   <- paste0(kpi_id, "_pill")
+
+  # A numeric trend (a baseline) depends on the reactive value, so its pill is
+  # rendered server-side. A string trend is static and can be built inline.
+  reactive_pill <- is.numeric(x$trend)
+  pill_slot <- if (reactive_pill) {
+    shiny::uiOutput(ns(pill_out_id), inline = TRUE)
+  } else if (!is.null(x$trend)) {
+    build_kpi_pill_ui(
+      build_kpi_trend(NULL, x$trend, x$trend_label, x$trend_val, x$format)
     )
+  }
 
-    ui <- if (!is.null(panel_result)) {
-      htmltools::tags$div(
-        class = "phs-kpi-with-panel",
-        panel_result$ui,
-        kpi_card
-      )
-    } else {
+  value_slot <- shiny::textOutput(namespaced_id, inline = TRUE)
+  kpi_card   <- build_kpi_card(x, chrome, value_slot, pill_slot)
+
+  ui <- if (!is.null(panel$panel_result)) {
+    htmltools::tags$div(
+      class = "phs-kpi-with-panel",
+      panel$panel_result$ui,
       kpi_card
-    }
-
-    # Server scaffolding (page_id stash, panel module, filtered-data reactive)
-    # is delegated to build_data_component_server. This callback owns the
-    # aggregation, formatting, and (when reactive) the trend pill.
-    server_func <- build_data_component_server(
-      x            = x,
-      component_id = kpi_id,
-      context_comp = context_comp,
-      panel_result = panel_result,
-      caption_id   = NULL,  # KPIs don't render a filter caption
-      render_body  = function(input, output, session, get_data, set_page_ctx) {
-        kpi_value <- shiny::reactive({
-          set_page_ctx()  # resolves phs_get_switch_value() to this KPI's page
-          aggregate_column(get_data(), x$column, x$calc)
-        })
-
-        output[[kpi_id]] <- shiny::renderText(
-          format_kpi_value(kpi_value(), x$format)
-        )
-
-        if (reactive_pill) {
-          output[[pill_out_id]] <- shiny::renderUI({
-            set_page_ctx()
-            build_kpi_pill_ui(
-              build_kpi_trend(kpi_value(), x$trend, x$trend_label,
-                              x$trend_val, x$format)
-            )
-          })
-        }
-      }
     )
-
-    list(ui = ui, server = server_func)
   } else {
-    # Static KPI. A numeric value is formatted, a pre-formatted string is shown
-    # as written (and cannot drive a numeric trend, which the constructor
-    # guards).
-    value_display <- if (is.numeric(x$value)) {
-      format_kpi_value(x$value, x$format)
-    } else {
-      x$value
-    }
-    value_num <- if (is.numeric(x$value)) x$value else NA_real_
-
-    trend <- build_kpi_trend(value_num, x$trend, x$trend_label,
-                             x$trend_val, x$format)
-
-    # The card is a labelled group. Its value, pill (which carries the
-    # direction word), subtitle and tag are read as content, the same a11y
-    # model as the data-driven path.
-    ui <- htmltools::tags$div(
-      class = "phs-kpi-card",
-      role = "group",
-      `aria-label` = paste("KPI:", x$title),
-      head_ui,
-      htmltools::tags$div(
-        class = "phs-kpi-figure",
-        htmltools::tags$div(class = "phs-kpi-value", value_display),
-        build_kpi_pill_ui(trend)
-      ),
-      subtitle_ui,
-      tag_ui
-    )
-
-    list(ui = ui, server = NULL)
+    kpi_card
   }
+
+  # Server scaffolding (page_id stash, panel module, filtered-data reactive)
+  # is delegated to build_data_component_server. This callback owns the
+  # aggregation, formatting, and (when reactive) the trend pill.
+  server_func <- build_data_component_server(
+    x            = x,
+    component_id = kpi_id,
+    context_comp = panel$context_comp,
+    panel_result = panel$panel_result,
+    caption_id   = NULL,  # KPIs don't render a filter caption
+    render_body  = function(input, output, session, get_data, set_page_ctx) {
+      kpi_value <- shiny::reactive({
+        set_page_ctx()  # resolves phs_get_switch_value() to this KPI's page
+        aggregate_column(get_data(), x$column, x$calc)
+      })
+
+      output[[kpi_id]] <- shiny::renderText(
+        format_kpi_value(kpi_value(), x$format)
+      )
+
+      if (reactive_pill) {
+        output[[pill_out_id]] <- shiny::renderUI({
+          set_page_ctx()
+          build_kpi_pill_ui(
+            build_kpi_trend(kpi_value(), x$trend, x$trend_label,
+                            x$trend_val, x$format)
+          )
+        })
+      }
+    }
+  )
+
+  list(ui = ui, server = server_func)
+}
+
+#' @rdname materialise
+#' @keywords internal
+materialise.phs_kpi_static <- function(x, ns = shiny::NS(NULL),
+                                       context = list(), ...) {
+  chrome <- build_kpi_chrome(x)
+
+  # A numeric value is formatted; a pre-formatted string is shown as written
+  # (and cannot drive a numeric trend, which the constructor guards).
+  value_display <- if (is.numeric(x$value)) {
+    format_kpi_value(x$value, x$format)
+  } else {
+    x$value
+  }
+  value_num <- if (is.numeric(x$value)) x$value else NA_real_
+
+  pill_slot <- build_kpi_pill_ui(
+    build_kpi_trend(value_num, x$trend, x$trend_label, x$trend_val, x$format)
+  )
+
+  ui <- build_kpi_card(x, chrome, value_display, pill_slot)
+  list(ui = ui, server = NULL)
 }
 
 
@@ -238,25 +248,12 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
 
   namespaced_id <- ns(table_id)
 
-  # Component panel: materialise inline controls that scope to this table only.
-  # Filters use {component_id}_filter_* keys (isolated from page filters).
-  # Switches use {page_id}_switch_* keys (page-scoped so phs_get_switch_value() works).
-  component_id   <- if (!is.null(x$controls)) paste0("comp_", table_id) else NULL
-  context_comp   <- if (!is.null(component_id)) {
-    c(context, list(component_id = component_id))
-  } else {
-    context
-  }
-  panel_result   <- if (!is.null(x$controls)) {
-    panel_ns <- shiny::NS(ns(table_id))   # Composed namespace: page + table
-    materialise(x$controls, ns = panel_ns, context = c(context, list(
-      scope        = "component",
-      component_id = component_id,
-      page_id      = context$page_id
-    )))
-  } else {
-    NULL
-  }
+  # Component panel: inline controls scoped to this table only. Filters use
+  # {component_id}_filter_* keys (isolated from page filters); switches use
+  # {page_id}_switch_* keys (page-scoped so phs_get_switch_value() works).
+  panel        <- build_component_panel(x, table_id, ns, context)
+  context_comp <- panel$context_comp
+  panel_result <- panel$panel_result
 
   # Table card structure (top to bottom):
   #   1. HEADER          - caption + subtitle on the left, optional CSV
@@ -271,7 +268,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
   #                        data" link right (when the app has an about-
   #                        data page). Omitted entirely when neither
   #                        is available.
- 
+
   has_table_title <- !is.null(x$caption) || !is.null(x$subtitle)
   has_filters     <- !is.null(panel_result)
   has_download    <- isTRUE(x$download)
@@ -346,7 +343,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
 
   card_ui <- htmltools::div(
     class = "phs-table-container",
-    phs_card_internal(
+    build_card(
       variant     = "table",
       full_screen = FALSE,
       fill        = FALSE,
@@ -360,7 +357,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
       bslib::card_body(
         class = "p-0",
         fillable = FALSE,
-        htmltools::div(class = "phs-table-body", phs_table_output(namespaced_id))
+        htmltools::div(class = "phs-table-body", build_table_output(namespaced_id))
       ),
       card_footer                                         # metadata
     )
@@ -380,7 +377,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
       # Rendered through the table-engine seam. Defaults to client-side
       # (x$server is FALSE unless explicitly opted in) so the table works
       # behind the Workbench / Connect proxy - see R/utils_table.R.
-      phs_render_table(
+      render_table(
         output     = output,
         id         = table_id,
         data_fn    = get_data,
@@ -433,39 +430,15 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
 
   namespaced_id <- ns(chart_id)
 
-  # Component panel setup (same pattern as phs_table)
-  component_id <- if (!is.null(x$controls)) paste0("comp_", chart_id) else NULL
-  context_comp <- if (!is.null(component_id)) {
-    c(context, list(component_id = component_id))
-  } else {
-    context
-  }
-  panel_result <- if (!is.null(x$controls)) {
-    panel_ns <- shiny::NS(ns(chart_id))
-    materialise(x$controls, ns = panel_ns, context = c(context, list(
-      scope        = "component",
-      component_id = component_id,
-      page_id      = context$page_id
-    )))
-  } else {
-    NULL
-  }
+  # Component panel - inline controls scoped to this chart only (same helper
+  # as phs_table and phs_kpi).
+  panel        <- build_component_panel(x, chart_id, ns, context)
+  context_comp <- panel$context_comp
+  panel_result <- panel$panel_result
 
-  # Build the output element based on type
-  if (x$engine == "plotly") {
-    if (!requireNamespace("plotly", quietly = TRUE)) {
-      stop(
-        paste0(
-          "Package 'plotly' is required for phs_chart(type = 'plotly'). ",
-          "Install it with: install.packages('plotly')"
-        ),
-        call. = FALSE
-      )
-    }
-    output_el <- plotly::plotlyOutput(namespaced_id, height = x$height)
-  } else {
-    output_el <- shiny::plotOutput(namespaced_id, height = x$height)
-  }
+  # The chart output placeholder is built through the chart-engine seam
+  # (R/utils_chart.R), so no materialiser names a plotting backend directly.
+  output_el <- build_chart_output(namespaced_id, x$engine, x$height)
 
   # Three rows of chart-card chrome, each with one job:
   #
@@ -477,7 +450,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
   #   4. FOOTER  - metadata.
 
   has_title    <- !is.null(x$title) || !is.null(x$subtitle)
-  is_tabbed    <- !is.null(x$data) && isTRUE(x$show_data_tab)
+  is_tabbed    <- isTRUE(x$show_data_tab)
   has_filters  <- !is.null(panel_result)
   title_el     <- if (!is.null(x$title))
     htmltools::tags$div(class = "phs-chart-title", x$title)
@@ -652,7 +625,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         # pushing the whole page horizontally.
         htmltools::tags$div(
           class = "phs-table-body",
-          phs_table_output(paste0(namespaced_id, "_data"))
+          build_table_output(paste0(namespaced_id, "_data"))
         )
       )
     )
@@ -697,7 +670,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
   card_ui <- htmltools::div(
     class = "phs-chart-container",
     `data-phs-tab-download` = if (is_tabbed) TRUE,
-    phs_card_internal(
+    build_card(
       variant     = "chart",
       full_screen = FALSE,
       fill        = FALSE,
@@ -737,8 +710,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
   # Server: scaffolding (page_id stash, panel module, filtered-data
   # reactive, filter caption) is delegated to build_data_component_server.
   # The render_body owns chart rendering + optional data-tab table +
-  # optional PNG/CSV download handlers. get_data is NULL when x$data is
-  # NULL (a chart with a self-contained render_func and no filter binding).
+  # optional PNG/CSV download handlers.
   # A decorative chart declares alt_text = NA, which becomes an empty alt
   # attribute so assistive technology skips it rather than announcing "NA".
   chart_alt <- if (length(x$alt_text) == 1L && is.na(x$alt_text)) {
@@ -754,38 +726,22 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     panel_result = panel_result,
     caption_id   = chart_caption_id,
     render_body  = function(input, output, session, get_data, set_page_ctx) {
-      # The drawing function always receives the filtered data as its first
-      # argument, so the parameter can be named anything.
-      call_render <- function() {
-        x$render_func(get_data())
-      }
-
-      # Validation block reused by both renderers.
-      validate_data <- function() {
-        phs_require_data(get_data())
-      }
-
-      if (x$engine == "plotly") {
-        output[[chart_id]] <- plotly::renderPlotly({
-          set_page_ctx()  # resolves phs_get_switch_value() to this chart's page
-          validate_data()
-          call_render()
-        })
-      } else {
-        output[[chart_id]] <- shiny::renderPlot(
-          {
-            set_page_ctx()  # resolves phs_get_switch_value() to this chart's page
-            validate_data()
-            call_render()
-          },
-          alt = chart_alt
-        )
-      }
+      # Rendered through the chart-engine seam (R/utils_chart.R), which owns
+      # the engine choice, the empty-data message, and the alt text.
+      render_chart(
+        output      = output,
+        id          = chart_id,
+        data_fn     = get_data,
+        render_func = x$render_func,
+        engine      = x$engine,
+        alt_text    = chart_alt,
+        set_ctx     = set_page_ctx  # resolves phs_get_switch_value() to this page
+      )
 
       # Data tab: shows the filtered data alongside the chart when show_data_tab = TRUE.
-      if (!is.null(x$data) && isTRUE(x$show_data_tab)) {
+      if (isTRUE(x$show_data_tab)) {
         data_tab_id <- paste0(chart_id, "_data")
-        phs_render_table(
+        render_table(
           output              = output,
           id                  = data_tab_id,
           data_fn             = get_data,
@@ -799,10 +755,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         )
       }
 
-      # PNG download: re-runs render_func into a PNG device. Plotly takes
-      # a different path because plotly objects are htmlwidgets, not base
-      # graphics - webshot2 captures them when available; otherwise we
-      # write a placeholder PNG explaining the missing dependency.
+      # PNG download, written through the chart-engine seam.
       if (isTRUE(x$download)) {
         output[[paste0(chart_id, "_download")]] <- shiny::downloadHandler(
           filename = function() {
@@ -814,68 +767,13 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
             paste0(fname, "_", format(Sys.Date(), "%Y%m%d"), ".png")
           },
           content = function(file) {
-            set_page_ctx()  # call_render() may invoke phs_get_switch_value()
-            if (x$engine == "plotly") {
-              if (requireNamespace("webshot2", quietly = TRUE)) {
-                tryCatch({
-                  temp_html <- tempfile(fileext = ".html")
-                  htmlwidgets::saveWidget(call_render(), temp_html)
-                  webshot2::webshot(temp_html, file,
-                                    vwidth = 1200, vheight = 600)
-                  unlink(temp_html)
-                }, error = function(e) {
-                  grDevices::png(file, width = 1200, height = 600, res = 96)
-                  plot.new()
-                  text(0.5, 0.5,
-                       "Unable to export plotly chart.\nPlease use browser screenshot.",
-                       cex = 1.2)
-                  grDevices::dev.off()
-                })
-              } else {
-                grDevices::png(file, width = 1200, height = 600, res = 96)
-                plot.new()
-                text(0.5, 0.5,
-                     "Install 'webshot2' package for plotly export.",
-                     cex = 1.2)
-                grDevices::dev.off()
-              }
-            } else {
-              # Static plots: empty filter result becomes a "no data" PNG
-              # so the user gets something rather than a broken download.
-              if (nrow(get_data()) == 0) {
-                grDevices::png(file, width = 1200, height = 600, res = 96,
-                               bg = "white")
-                graphics::plot.new()
-                graphics::text(0.5, 0.5,
-                               "No data matches the current filters.",
-                               cex = 1.2)
-                grDevices::dev.off()
-                return(invisible(NULL))
-              }
-
-              grDevices::png(file, width = 1200, height = 600, res = 96,
-                             bg = "white")
-              tryCatch({
-                result <- call_render()
-                # ggplot needs explicit print to commit to the device;
-                # base R draws as a side effect of the render call.
-                if (inherits(result, "ggplot")) {
-                  print(result)
-                } else if (inherits(result, c("grob", "gTree"))) {
-                  grid::grid.draw(result)
-                }
-              }, error = function(e) {
-                plot.new()
-                text(0.5, 0.5, paste("Error exporting chart:", e$message),
-                     cex = 1.2)
-              })
-              grDevices::dev.off()
-            }
+            set_page_ctx()  # render_func may invoke phs_get_switch_value()
+            write_chart_png(file, x$render_func, get_data, x$engine)
           }
         )
 
         # CSV download for the data tab.
-        if (!is.null(x$data) && isTRUE(x$show_data_tab)) {
+        if (isTRUE(x$show_data_tab)) {
           output[[paste0(chart_id, "_download_table")]] <- shiny::downloadHandler(
             filename = function() {
               fname <- if (!is.null(x$title)) {
@@ -895,7 +793,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
   )
 
   # Attach tab-download dependency if tabbed chart has downloads
-  if (!is.null(x$data) && isTRUE(x$show_data_tab) && isTRUE(x$download)) {
+  if (isTRUE(x$show_data_tab) && isTRUE(x$download)) {
     card_ui <- htmltools::attachDependencies(
       card_ui,
       phs_tab_download_dependency(),
@@ -991,7 +889,7 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
     session$userData[[fkey]] <- shiny::reactive({
       build_filter_spec(x, input[[x$id]])
     })
-    phs_register_slot(
+    register_slot(
       fkey,
       type       = "flat",
       scope      = .infer_slot_scope(fkey, context),
@@ -1044,7 +942,7 @@ materialise.phs_filter_select_scoped <- function(x, ns = shiny::NS(NULL),
       build_filter_spec(x, list(level = lvl_scalar, value = sel_value))
     })
 
-    phs_register_slot(
+    register_slot(
       fkey,
       type    = "scoped",
       scope   = .infer_slot_scope(fkey, context),
@@ -1181,7 +1079,7 @@ materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
     # Range filter has two numeric inputs rather than a single one, so we
     # don't expose input_id/input_type for the generic dispatcher; reset
     # paths go through reset_single_filter().
-    phs_register_slot(
+    register_slot(
       fkey,
       type    = "range",
       scope   = .infer_slot_scope(fkey, context),
@@ -1214,7 +1112,7 @@ materialise.phs_filter_range_date <- function(x, ns = shiny::NS(NULL),
     session$userData[[fkey]] <- shiny::reactive({
       build_filter_spec(x, input[[x$id]])
     })
-    phs_register_slot(
+    register_slot(
       fkey,
       type       = "range",
       scope      = .infer_slot_scope(fkey, context),
@@ -1266,7 +1164,7 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
     # Custom slot: the descriptor owns the UI shape and reset semantics
     # (see x$reset_func / custom_filter_default_is_auto_handled), so no
     # generic input dispatcher is registered here.
-    phs_register_slot(
+    register_slot(
       fkey,
       type    = "custom",
       scope   = .infer_slot_scope(fkey, context),
@@ -1355,7 +1253,7 @@ materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
     # phs-control-panel.js), so the generic update dispatcher doesn't apply.
     # The slot metadata is still useful for selection-listing / future
     # drill-down hooks.
-    phs_register_slot(
+    register_slot(
       switch_key,
       type    = "flat",
       scope   = .infer_slot_scope(switch_key, context),

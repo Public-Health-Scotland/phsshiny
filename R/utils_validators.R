@@ -721,6 +721,39 @@ validate_function <- function(x, arg_name, allow_null = FALSE) {
   return(invisible(x))
 }
 
+#' Validate the data argument of a data component
+#'
+#' @description
+#' The single place that decides what the \code{data} argument of a data
+#' component may be. This current expects a data frame, or a function 
+#' returning a data frame for reactive data. This is likely going to
+#' expand, so a new accepted shape is added here rather than in every
+#' component constructor.
+#'
+#' @param data The value passed as \code{data}.
+#' @param arg_name Character. Argument name for the error message.
+#' @param required Logical. When \code{TRUE}, \code{NULL} is rejected. When
+#'   \code{FALSE}, \code{NULL} passes (the component has opted out of data).
+#'
+#' @return Invisibly \code{data}.
+#' @keywords internal
+validate_data_arg <- function(data, arg_name = "data", required = FALSE) {
+  if (is.null(data)) {
+    if (isTRUE(required)) {
+      stop(sprintf("`%s` is required.", arg_name), call. = FALSE)
+    }
+    return(invisible(data))
+  }
+  if (!is.data.frame(data) && !is.function(data)) {
+    stop(
+      sprintf("`%s` must be a data frame, or a function returning one.",
+              arg_name),
+      call. = FALSE
+    )
+  }
+  invisible(data)
+}
+
 #' Assert a condition with custom error message
 #'
 #' @param condition Logical. Condition that must be TRUE.

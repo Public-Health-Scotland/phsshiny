@@ -76,3 +76,26 @@ test_that("a mixed section keeps the generic section layout", {
   expect_true(grepl("phs-section__layout", html))
   expect_false(grepl("phs-kpi-grid", html))
 })
+
+
+test_that("a data-driven KPI with controls renders its panel", {
+  panel <- phs_control_panel(
+    phs_filter_select(id = "b", column = "b", label = "B", choices = c("x", "y"))
+  )
+  kpi <- phs_kpi(
+    data.frame(b = c("x", "y"), n = 1:2), column = "n", calc = "sum",
+    title = "Filtered", controls = panel
+  )
+  html <- render_kpi(kpi)
+  expect_true(grepl("phs-kpi-with-panel", html))
+  expect_true(grepl("phs-control", html))
+})
+
+test_that("median is a usable aggregation for a data-driven KPI", {
+  kpi <- phs_kpi(data.frame(n = c(1, 2, 9)), column = "n", calc = "median",
+                 title = "Median")
+  # The card renders a text output slot - the value is computed server-side.
+  expect_true(grepl("phs-kpi-value", render_kpi(kpi)))
+  # The aggregation core returns the median.
+  expect_equal(aggregate_column(data.frame(n = c(1, 2, 9)), "n", "median"), 2)
+})

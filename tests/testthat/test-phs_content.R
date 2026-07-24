@@ -212,6 +212,44 @@ test_that("phs_kpi accepts all valid trend_val values", {
   }
 })
 
+test_that("phs_kpi carries a subclass for its shape", {
+  static <- phs_kpi(title = "X", value = 1)
+  driven <- phs_kpi(data.frame(n = 1:3), column = "n", calc = "sum", title = "Y")
+  expect_s3_class(static, "phs_kpi_static")
+  expect_s3_class(static, "phs_kpi")
+  expect_s3_class(driven, "phs_kpi_data")
+  expect_s3_class(driven, "phs_kpi")
+  expect_false(inherits(static, "phs_kpi_data"))
+  expect_false(inherits(driven, "phs_kpi_static"))
+})
+
+test_that("phs_kpi rejects a value that is not a single element", {
+  expect_error(phs_kpi(title = "X", value = c(1, 2)), "value")
+  expect_error(phs_kpi(title = "X", value = character(0)), "value")
+})
+
+test_that("phs_kpi accepts calc = median", {
+  kpi <- phs_kpi(data.frame(n = 1:3), column = "n", calc = "median", title = "M")
+  expect_equal(kpi$calc, "median")
+})
+
+test_that("phs_kpi rejects controls on a static card", {
+  panel <- phs_control_panel(phs_switch(id = "m", label = "Mode",
+                                        choices = c("a", "b")))
+  expect_error(
+    phs_kpi(title = "X", value = 1, controls = panel),
+    "static"
+  )
+})
+
+test_that("a data-driven KPI accepts controls", {
+  panel <- phs_control_panel(phs_switch(id = "m", label = "Mode",
+                                        choices = c("a", "b")))
+  kpi <- phs_kpi(data.frame(n = 1:3), column = "n", calc = "sum",
+                 title = "Y", controls = panel)
+  expect_s3_class(kpi$controls, "phs_control_panel")
+})
+
 
 # ==============================================================================
 # phs_table
@@ -484,9 +522,18 @@ test_that("print.phs_content produces output", {
 test_that("print.phs_content handles no children", {
   kpi <- phs_kpi(title = "Cases", value = 100)
   output <- capture.output(print(kpi))
-  expect_true(any(grepl("phs_kpi", output)))
+  # The canonical type prints, not the internal subclass.
+  expect_true(any(grepl("<phs_kpi>", output, fixed = TRUE)))
+  expect_false(any(grepl("phs_kpi_static", output, fixed = TRUE)))
   expect_true(any(grepl("Cases", output)))
   expect_false(any(grepl("children", output)))
+})
+
+test_that("print.phs_content shows the canonical type for both KPI shapes", {
+  static <- phs_kpi(title = "A", value = 1)
+  driven <- phs_kpi(data.frame(n = 1:3), column = "n", calc = "sum", title = "B")
+  expect_true(any(grepl("<phs_kpi>", capture.output(print(static)), fixed = TRUE)))
+  expect_true(any(grepl("<phs_kpi>", capture.output(print(driven)), fixed = TRUE)))
 })
 
 

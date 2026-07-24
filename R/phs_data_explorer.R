@@ -71,6 +71,11 @@ phs_data_explorer <- function(title, subtitle = NULL,
                                metadata = list(),
                                config = NULL, theme_mode = TRUE,
                                banner = NULL, ...) {
+  validate_string(title, "title")
+  validate_string(subtitle, "subtitle", allow_null = TRUE)
+  validate_list(metadata, "metadata")
+  validate_logical(theme_mode, "theme_mode")
+
   phs_app(
     type = "data_explorer",
     title = title,

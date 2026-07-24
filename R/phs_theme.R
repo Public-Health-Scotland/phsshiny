@@ -47,14 +47,8 @@ phs_theme <- function(
     brand = NULL,
     ...
 ) {
-  # Validate preset
-  valid_presets <- c("phs", "phs-dark")
-  if (!preset %in% valid_presets) {
-    stop(
-      "Invalid preset. Must be one of: ",
-      paste(valid_presets, collapse = ", ")
-    )
-  }
+  validate_choice(preset, "preset", c("phs", "phs-dark"))
+  validate_string(brand, "brand", allow_null = TRUE)
 
   # Check theme cache - keyed by (preset, brand)
   # Additional ... args are rare and not cached (force rebuild)
@@ -84,7 +78,7 @@ phs_theme <- function(
       # Fallback is the documented behaviour, only surface a
       # diagnostic when the developer has dev mode on so deployed
       # apps stay quiet.
-      phs_dev_inform(c(
+      dev_inform(c(
         "SCSS parsing failed; falling back to bundled YAML tokens.",
         "i" = "{conditionMessage(e)}"
       ))

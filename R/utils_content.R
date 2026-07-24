@@ -27,26 +27,26 @@ direction_from_delta <- function(delta, tol = 0) {
 }
 
 
-#' Resolve a KPI pill's sentiment from direction and valence
+#' Resolve a KPI pill's sentiment from direction and trend_val
 #'
 #' @description
 #' Sentiment (\code{"good"} / \code{"bad"} / \code{"neutral"}) is a function of
-#' the observed \code{direction} and the stable \code{valence} rule
+#' the observed \code{direction} and the stable \code{trend_val} rule
 #' (the meaning of an \emph{increase}). Colour is therefore recomputed each
 #' render and never encodes a fixed outcome that could go stale on a refresh.
 #'
 #' @param direction Character. \code{"up"}, \code{"down"}, or \code{"neutral"}.
-#' @param valence Character. \code{"positive"} (an increase is good),
-#'   \code{"negative"} (an increase is bad), or \code{"neutral"} (no valence).
+#' @param trend_val Character. \code{"positive"} (an increase is good),
+#'   \code{"negative"} (an increase is bad), or \code{"neutral"} (no meaning).
 #'
 #' @return Character: \code{"good"}, \code{"bad"}, or \code{"neutral"}.
 #'
 #' @keywords internal
-resolve_pill_sentiment <- function(direction, valence) {
-  if (identical(valence, "neutral") || identical(direction, "neutral")) {
+resolve_pill_sentiment <- function(direction, trend_val) {
+  if (identical(trend_val, "neutral") || identical(direction, "neutral")) {
     return("neutral")
   }
-  good_on_up <- identical(valence, "positive")
+  good_on_up <- identical(trend_val, "positive")
   is_good <- (direction == "up" && good_on_up) ||
     (direction == "down" && !good_on_up)
   if (is_good) "good" else "bad"
@@ -398,7 +398,10 @@ build_dt_options <- function(data, page_length = 10L, searchable = FALSE) {
 #'
 #' @keywords internal
 format_kpi_value <- function(value, format = "number") {
-  if (is.na(value) || is.null(value)) {
+  # Guard NULL and non-scalar before is.na(), which returns logical(0) for
+  # NULL and a vector for a length > 1 value, either of which breaks the if.
+  # aggregate_column() can return a zero-length value, so this is reachable.
+  if (is.null(value) || length(value) != 1L || is.na(value)) {
     return("\u2014")  # Em dash for missing values
   }
 

@@ -529,8 +529,9 @@ resolve_section_width <- function(width) {
 #' @param column Character or \code{NULL}. The column to aggregate. Required
 #'   when \code{data} is given.
 #' @param calc Character or \code{NULL}. How to aggregate \code{column}:
-#'   \code{"sum"}, \code{"mean"}, \code{"count"}, \code{"max"}, or
-#'   \code{"min"}. Required when \code{data} is given. Default: \code{NULL}.
+#'   \code{"sum"}, \code{"mean"}, \code{"median"}, \code{"count"},
+#'   \code{"max"}, or \code{"min"}. Required when \code{data} is given.
+#'   Default: \code{NULL}.
 #' @param format Character. How to display the number:
 #'   \code{"number"} (comma-separated), \code{"percent"} (multiply by 100,
 #'   add \%), \code{"currency"} (GBP with £ symbol), or \code{"none"}
@@ -575,7 +576,10 @@ resolve_section_width <- function(width) {
 #'   KPI inherits page- and app-level controls per the \code{controls}
 #'   argument).
 #'
-#' @return An object of class \code{c("phs_kpi", "phs_content")}.
+#' @return An object of class \code{"phs_kpi"} (inheriting from
+#'   \code{"phs_content"}). A data-driven card also carries
+#'   \code{"phs_kpi_data"} and a static card \code{"phs_kpi_static"}, so the
+#'   two shapes render through separate methods.
 #'
 #' @examples
 #' \dontrun{
@@ -687,15 +691,15 @@ phs_kpi <- function(data = NULL, column = NULL, calc = NULL,
     )
   }
 
+  # A static value must be a single element, so a malformed vector is caught
+  # here rather than at render time inside format_kpi_value().
+  if (is_static && length(value) != 1L) {
+    stop("`value` must be a single value.", call. = FALSE)
+  }
+
   # Data-driven KPI validation
   if (is_data_driven) {
-    # Validate data parameter
-    if (!is.data.frame(data) && !is.function(data)) {
-      stop(
-        "'data' must be a data.frame or a function returning a data.frame.",
-        call. = FALSE
-      )
-    }
+    validate_data_arg(data, "data")
 
     # column and calc are required for data-driven KPIs
     if (is.null(column)) {
@@ -706,13 +710,14 @@ phs_kpi <- function(data = NULL, column = NULL, calc = NULL,
     }
     if (is.null(calc)) {
       stop(
-        "Data-driven KPI requires a `calc` argument (sum, mean, count, max, min).",
+        "Data-driven KPI requires a `calc` argument (sum, mean, median, count, max, min).",
         call. = FALSE
       )
     }
 
     validate_string(column, "column")
-    validate_choice(calc, "calc", c("sum", "mean", "count", "max", "min"))
+    validate_choice(calc, "calc",
+                    c("sum", "mean", "median", "count", "max", "min"))
   }
 
   # Validate filters parameter
@@ -737,6 +742,25 @@ phs_kpi <- function(data = NULL, column = NULL, calc = NULL,
       call. = FALSE
     )
   }
+  # A control panel filters a component's data. A static card has no data,
+  # so a panel can't change anything. Rejecting it here keeps the
+  # two card types transparent and makes a dropped-panel bug impossible.
+  if (is_static && !is.null(controls)) {
+    stop(
+      paste0(
+        "A static KPI (one given `value`) cannot take `controls`, because a ",
+        "control panel has no data to act on. Use a data-driven KPI, or drop ",
+        "the panel."
+      ),
+      call. = FALSE
+    )
+  }
+
+  # The subclass records whether the card is data-driven or static, so each
+  # materialise method handles exactly one shape and there is no runtime flag
+  # to branch on. "phs_kpi" stays in the vector because layout and filter code
+  # tests for it.
+  subclass <- if (is_data_driven) "phs_kpi_data" else "phs_kpi_static"
 
   structure(
     list(
@@ -755,7 +779,7 @@ phs_kpi <- function(data = NULL, column = NULL, calc = NULL,
       filters = filters,
       controls = controls
     ),
-    class = c("phs_kpi", "phs_content")
+    class = c(subclass, "phs_kpi", "phs_content")
   )
 }
 
@@ -847,12 +871,7 @@ phs_kpi <- function(data = NULL, column = NULL, calc = NULL,
 phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
                       metadata = NULL, page_length = 10L, searchable = FALSE,
                       filters = "all", controls = NULL, server = FALSE) {
-  if (!is.data.frame(data) && !is.function(data)) {
-    stop(
-      "'data' must be a data.frame or a function returning a data.frame.",
-      call. = FALSE
-    )
-  }
+  validate_data_arg(data, "data", required = TRUE)
   validate_string(caption, "caption", allow_null = TRUE)
   validate_string(subtitle, "subtitle", allow_null = TRUE)
   validate_logical(download, "download")
@@ -1015,9 +1034,9 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #'
 #' @family content
 #' @export
-phs_chart <- function(data, render_func, title = NULL, alt_text,
-                      engine = "plot", height = "400px", subtitle = NULL,
-                      show_data_tab = FALSE, download = TRUE,
+phs_chart <- function(data, render_func, title = NULL, subtitle = NULL,
+                      alt_text, engine = "plot", height = "400px", 
+                      show_data_tab = TRUE, download = TRUE,
                       metadata = NULL, filters = "all", controls = NULL,
                       collapsible_controls = NULL) {
   # Check for a missing `data` before touching it, so the message names the
@@ -1045,12 +1064,7 @@ phs_chart <- function(data, render_func, title = NULL, alt_text,
       call. = FALSE
     )
   }
-  if (!is.data.frame(data) && !is.function(data)) {
-    stop(
-      "`data` must be a data frame, or a function returning one.",
-      call. = FALSE
-    )
-  }
+  validate_data_arg(data, "data", required = TRUE)
 
   validate_function(render_func, "render_func")
   validate_string(title, "title", allow_null = TRUE)
@@ -1380,7 +1394,11 @@ phs_control_panel <- function(..., items = NULL,
 #' @keywords internal
 #' @export
 print.phs_content <- function(x, ...) {
-  type <- sub("^phs_", "", class(x)[1])
+  # The canonical type is the class just before "phs_content", so a KPI prints
+  # as <phs_kpi> whichever subclass (phs_kpi_data / phs_kpi_static) it carries.
+  classes <- class(x)
+  base_type <- classes[max(1L, length(classes) - 1L)]
+  type <- sub("^phs_", "", base_type)
   title <- x$title %||% "(untitled)"
   n_children <- length(x$children %||% list())
 

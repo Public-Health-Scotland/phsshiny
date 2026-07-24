@@ -76,6 +76,11 @@ test_that("phs_config() merges app config over defaults", {
   expect_true("compliance" %in% names(config))
 })
 
+test_that("phs_config() rejects a non-character env", {
+  expect_error(phs_config(env = 123), "env")
+  expect_error(phs_config(env = c("default", "production")), "env")
+})
+
 test_that("phs_config() supports environment-specific config", {
   temp_yaml <- tempfile(fileext = ".yml")
   writeLines(
@@ -129,6 +134,18 @@ test_that("phs_config_get() returns NULL for missing keys without default", {
   expect_null(value)
 })
 
+test_that("phs_config_get() rejects a non-character key", {
+  expect_error(phs_config_get(key = 123), "key")
+  expect_error(phs_config_get(key = c("a", "b")), "key")
+})
+
+test_that("phs_config_get() rejects a non-list config", {
+  expect_error(
+    phs_config_get("theme.preset", config = "not-a-list"),
+    "config"
+  )
+})
+
 test_that("phs_config_get() accepts external config parameter", {
   external_config <- list(
     custom = list(nested = list(value = "found-it"))
@@ -150,6 +167,11 @@ test_that("phs_config_get() loads defaults if no config loaded", {
 # ==============================================================================
 # phs_config_set() tests
 # ==============================================================================
+
+test_that("phs_config_set() rejects a non-character key", {
+  expect_error(phs_config_set(key = 123, value = "x"), "key")
+  expect_error(phs_config_set(key = c("a", "b"), value = "x"), "key")
+})
 
 test_that("phs_config_set() sets simple keys", {
   phs_config()

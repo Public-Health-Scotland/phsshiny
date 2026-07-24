@@ -252,6 +252,12 @@ test_that("format_kpi_value handles NA and NULL", {
   expect_equal(format_kpi_value(NA, "percent"), "\u2014")
 })
 
+test_that("format_kpi_value returns the dash for non-scalar input", {
+  # aggregate_column() can return a zero-length value
+  expect_equal(format_kpi_value(numeric(0), "number"), "\u2014")
+  expect_equal(format_kpi_value(c(1, 2), "number"), "\u2014")
+})
+
 test_that("format_kpi_value supports none format", {
   expect_equal(format_kpi_value(1234.56, "none"), "1234.56")
   expect_equal(format_kpi_value(100, "none"), "100")

@@ -24,6 +24,64 @@ test_that("phs_data_explorer equivalent to phs_app(type='data_explorer')", {
 
 
 # ==============================================================================
+# Input validation
+# ==============================================================================
+
+test_that("phs_data_explorer rejects a non-character title", {
+  expect_error(
+    phs_data_explorer(
+      title = 123,
+      pages = list(phs_page("Home", phs_text("Hello")))
+    ),
+    "title"
+  )
+})
+
+test_that("phs_data_explorer rejects a non-character subtitle", {
+  expect_error(
+    phs_data_explorer(
+      title = "Test",
+      subtitle = 123,
+      pages = list(phs_page("Home", phs_text("Hello")))
+    ),
+    "subtitle"
+  )
+})
+
+test_that("phs_data_explorer rejects non-list metadata", {
+  expect_error(
+    phs_data_explorer(
+      title = "Test",
+      pages = list(phs_page("Home", phs_text("Hello"))),
+      metadata = "not-a-list"
+    ),
+    "metadata"
+  )
+})
+
+test_that("phs_data_explorer rejects a non-logical theme_mode", {
+  expect_error(
+    phs_data_explorer(
+      title = "Test",
+      pages = list(phs_page("Home", phs_text("Hello"))),
+      theme_mode = "yes"
+    ),
+    "theme_mode"
+  )
+})
+
+test_that("phs_data_explorer accepts valid input unchanged", {
+  app <- phs_data_explorer(
+    title = "Test Explorer",
+    subtitle = "A subtitle",
+    metadata = list(contact = list(email = "test@phs.scot")),
+    theme_mode = TRUE,
+    pages = list(phs_page("Home", phs_text("Hello")))
+  )
+  expect_s3_class(app, "shiny.appobj")
+})
+
+# ==============================================================================
 # phs_data_explorer with filters
 # ==============================================================================
 

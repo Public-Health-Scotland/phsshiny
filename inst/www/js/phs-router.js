@@ -175,14 +175,17 @@
   // =========================================================================
 
   /**
-   * Update the URL hash for page navigation. Home uses `/#`, other pages
-   * use `#/page-id`.
+   * Update the URL hash for page navigation. Always uses pushState so
+   * the Back button steps through the app's own pages.
    *
-   * Initial load lands on a clean pathname with no hash. Normalising
-   * `/` → `/#` is a state correction, not real navigation, so it uses
-   * replaceState — pushState here would add a ghost entry and force the
-   * user to press Back twice to leave the app. All later navigations
-   * use pushState so Back works as expected.
+   * This can't branch on `!window.location.hash` to decide between
+   * replaceState/pushState: a URL ending in a bare "#" (what the home
+   * page's hash normalises to) reads back as `location.hash === ""`
+   * per the URL spec, identical to "no hash at all". Branching on that
+   * emptiness causes the first real navigation away from home to
+   * be silently replaceState'd instead of pushState'd, so a Back button
+   * does nothing after a single click. See normalizeInitialUrl() for
+   * the one legitimate replaceState case.
    */
   function setHashForPage(pageId) {
     if (!pageId || suppressHashUpdate) return;
@@ -192,13 +195,24 @@
     var newUrl = window.location.pathname + buildHash(pageId, "");
 
     if (window.location.pathname + window.location.hash !== newUrl) {
-      // No existing hash means we are normalising a clean URL on first load.
-      // Use replaceState to avoid creating a ghost history entry.
-      if (!window.location.hash) {
-        history.replaceState(null, "", newUrl);
-      } else {
-        history.pushState(null, "", newUrl);
-      }
+      history.pushState(null, "", newUrl);
+    }
+  }
+
+  /**
+   * One-time correction of a bare URL (no hash at all) to the home hash on
+   * initial load. Uses replaceState so this normalisation doesn't become
+   * a Back-button step — pushState here would add a ghost entry
+   * and force the user to press Back twice to leave the app. Only called
+   * once, from the shiny:connected handler, before any real navigation can
+   * occur - every actual navigation goes through setHashForPage() above,
+   * which always pushes.
+   */
+  function normalizeInitialUrl(pageId) {
+    if (!pageId || window.location.hash) return;
+    var newUrl = window.location.pathname + buildHash(pageId, "");
+    if (window.location.pathname + window.location.hash !== newUrl) {
+      history.replaceState(null, "", newUrl);
     }
   }
 
@@ -398,13 +412,11 @@
 
     // Normalise the URL immediately on connect.
     // shiny:inputchanged is unreliable for the initial tab binding (it may not
-    // fire a "changed" event for the default value). Calling setHashForPage
-    // here ensures /# appears on every page load, even when no hash was present
-    // in the original URL. setHashForPage uses replaceState when there is no
-    // existing hash, so no ghost history entry is created.
-    if (!window.location.hash) {
-      setHashForPage(defaultTab || HOME_TAB_ID);
-    }
+    // fire a "changed" event for the default value). Calling
+    // normalizeInitialUrl() here ensures /# appears on every page load, even
+    // when no hash was present in the original URL. It replaceState's (no
+    // ghost history entry) and is a no-op if a hash is already present.
+    normalizeInitialUrl(defaultTab || HOME_TAB_ID);
 
     // If the URL contains a non-home page hash, navigate to that page.
     // Suppress focus movement for this initial hash restore — it is a URL

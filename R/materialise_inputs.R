@@ -27,7 +27,7 @@ materialise.phs_input_text <- function(x, ns = shiny::NS(NULL),
     placeholder = x$placeholder,
     width = x$width %||% "100%"
   )
-  list(ui = build_input_wrapper(x, ns, inner), server = NULL)
+  materialised(build_input_wrapper(x, ns, inner), NULL)
 }
 
 
@@ -72,7 +72,7 @@ materialise.phs_input_textarea <- function(x, ns = shiny::NS(NULL),
     inner
   }
 
-  list(ui = build_input_wrapper(x, ns, inner_with_counter), server = NULL)
+  materialised(build_input_wrapper(x, ns, inner_with_counter), NULL)
 }
 
 
@@ -92,7 +92,7 @@ materialise.phs_input_number <- function(x, ns = shiny::NS(NULL),
     step = x$step %||% NA,
     width = "100%"
   )
-  list(ui = build_input_wrapper(x, ns, inner), server = NULL)
+  materialised(build_input_wrapper(x, ns, inner), NULL)
 }
 
 
@@ -132,7 +132,7 @@ materialise.phs_input_checkbox <- function(x, ns = shiny::NS(NULL),
     )
   )
 
-  list(ui = ui, server = NULL)
+  materialised(ui, NULL)
 }
 
 
@@ -177,10 +177,10 @@ materialise.phs_input_checkbox_group <- function(x, ns = shiny::NS(NULL),
     inner <- inner_input
   }
 
-  list(
-    ui = build_input_wrapper(x, ns, inner,
+  materialised(
+    build_input_wrapper(x, ns, inner,
                              slot_classes = "phs-input-field--checkbox-group"),
-    server = NULL
+    NULL
   )
 }
 
@@ -250,7 +250,7 @@ materialise.phs_input_select_scoped <- function(x, ns = shiny::NS(NULL),
     }, ignoreInit = TRUE)
   }
 
-  list(ui = inner, server = server)
+  materialised(inner, server)
 }
 
 
@@ -274,9 +274,9 @@ materialise_select_tree <- function(x, ns) {
 
   # Tree-select's external label is the button's accessible name (via
   # aria-labelledby).
-  list(
-    ui = build_tree_select_wrapper(x, ns, inner, label_id),
-    server = NULL
+  materialised(
+    build_tree_select_wrapper(x, ns, inner, label_id),
+    NULL
   )
 }
 
@@ -364,10 +364,10 @@ materialise.phs_input_date <- function(x, ns = shiny::NS(NULL),
     max = x$max,
     width = "100%"
   )
-  list(
-    ui = build_input_wrapper(x, ns, inner,
+  materialised(
+    build_input_wrapper(x, ns, inner,
                              slot_classes = "phs-input-field--date"),
-    server = NULL
+    NULL
   )
 }
 
@@ -386,10 +386,10 @@ materialise.phs_input_range_date <- function(x, ns = shiny::NS(NULL),
     separator = " \u2013 ",
     width = "100%"
   )
-  list(
-    ui = build_input_wrapper(x, ns, inner,
+  materialised(
+    build_input_wrapper(x, ns, inner,
                              slot_classes = "phs-input-field--date-range"),
-    server = NULL
+    NULL
   )
 }
 
@@ -407,9 +407,9 @@ materialise.phs_input_range <- function(x, ns = shiny::NS(NULL),
     step = x$step,
     width = "100%"
   )
-  list(
-    ui = build_input_wrapper(x, ns, inner,
+  materialised(
+    build_input_wrapper(x, ns, inner,
                              slot_classes = "phs-input-field--range"),
-    server = NULL
+    NULL
   )
 }

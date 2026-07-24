@@ -204,7 +204,7 @@ materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
     }
   )
 
-  list(ui = ui, server = server_func)
+  materialised(ui, server_func)
 }
 
 #' @rdname materialise
@@ -227,7 +227,7 @@ materialise.phs_kpi_static <- function(x, ns = shiny::NS(NULL),
   )
 
   ui <- build_kpi_card(x, chrome, value_display, pill_slot)
-  list(ui = ui, server = NULL)
+  materialised(ui, NULL)
 }
 
 
@@ -409,7 +409,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
     }
   )
 
-  list(ui = card_ui, server = server_func)
+  materialised(card_ui, server_func)
 }
 
 
@@ -810,7 +810,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  list(ui = card_ui, server = server_func)
+  materialised(card_ui, server_func)
 }
 
 
@@ -849,7 +849,7 @@ materialise.phs_text <- function(x, ns = shiny::NS(NULL),
     htmltools::HTML(rendered_html)
   )
 
-  list(ui = ui, server = NULL)
+  materialised(ui, NULL)
 }
 
 
@@ -889,6 +889,7 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
     session$userData[[fkey]] <- shiny::reactive({
       build_filter_spec(x, input[[x$id]])
     })
+    record_filter_key(session, fkey, x$id, context)
     register_slot(
       fkey,
       type       = "flat",
@@ -900,7 +901,7 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  list(ui = ui, server = server)
+  materialised(ui, server)
 }
 
 
@@ -941,6 +942,7 @@ materialise.phs_filter_select_scoped <- function(x, ns = shiny::NS(NULL),
       }
       build_filter_spec(x, list(level = lvl_scalar, value = sel_value))
     })
+    record_filter_key(session, fkey, x$id, context)
 
     register_slot(
       fkey,
@@ -998,7 +1000,7 @@ materialise.phs_filter_select_scoped <- function(x, ns = shiny::NS(NULL),
     }, ignoreInit = TRUE)
   }
 
-  list(ui = ui, server = server)
+  materialised(ui, server)
 }
 
 
@@ -1076,6 +1078,7 @@ materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
       }
       build_filter_spec(x, c(val_min, val_max))
     })
+    record_filter_key(session, fkey, x$id, context)
     # Range filter has two numeric inputs rather than a single one, so we
     # don't expose input_id/input_type for the generic dispatcher; reset
     # paths go through reset_single_filter().
@@ -1088,7 +1091,7 @@ materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  list(ui = ui, server = server)
+  materialised(ui, server)
 }
 
 
@@ -1112,6 +1115,7 @@ materialise.phs_filter_range_date <- function(x, ns = shiny::NS(NULL),
     session$userData[[fkey]] <- shiny::reactive({
       build_filter_spec(x, input[[x$id]])
     })
+    record_filter_key(session, fkey, x$id, context)
     register_slot(
       fkey,
       type       = "range",
@@ -1123,7 +1127,7 @@ materialise.phs_filter_range_date <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  list(ui = ui, server = server)
+  materialised(ui, server)
 }
 
 
@@ -1161,6 +1165,7 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
     session$userData[[fkey]] <- shiny::reactive({
       build_filter_spec(x, input[[x$id]])
     })
+    record_filter_key(session, fkey, x$id, context)
     # Custom slot: the descriptor owns the UI shape and reset semantics
     # (see x$reset_func / custom_filter_default_is_auto_handled), so no
     # generic input dispatcher is registered here.
@@ -1173,7 +1178,7 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  list(ui = ui, server = server)
+  materialised(ui, server)
 }
 
 
@@ -1262,5 +1267,5 @@ materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  list(ui = ui, server = server)
+  materialised(ui, server)
 }

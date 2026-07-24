@@ -304,7 +304,7 @@ materialise.phs_form <- function(x, ns = shiny::NS(NULL),
     })
   }
 
-  list(ui = ui, server = server_func)
+  materialised(ui, server_func)
 }
 
 
@@ -544,7 +544,7 @@ materialise.phs_composite_input <- function(x, ns = shiny::NS(NULL),
 
   # Compose child servers
   combined_server <- compose_servers(child_results)
-  list(ui = ui, server = combined_server)
+  materialised(ui, combined_server)
 }
 
 
@@ -572,7 +572,7 @@ materialise.phs_form_section <- function(x, ns = shiny::NS(NULL),
   )
 
   combined_server <- compose_servers(child_results)
-  list(ui = ui, server = combined_server)
+  materialised(ui, combined_server)
 }
 
 
@@ -594,7 +594,7 @@ materialise.phs_form_step <- function(x, ns = shiny::NS(NULL),
   )
 
   combined_server <- compose_servers(child_results)
-  list(ui = ui, server = combined_server)
+  materialised(ui, combined_server)
 }
 
 
@@ -651,6 +651,6 @@ materialise.phs_form_actions <- function(x, ns = shiny::NS(NULL),
     htmltools::tagList(buttons)
   )
 
-  list(ui = ui, server = NULL)
+  materialised(ui, NULL)
 }
 

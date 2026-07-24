@@ -601,3 +601,53 @@ test_that("materialise.phs_chart UI and server IDs match", {
   expect_true(exists("pg1-sec1-chart1", envir = test_env$output) ||
               any(grepl("pg1-sec1-chart1", ls(test_env$output))))
 })
+
+
+# ============================================================================
+# materialised() - the return-shape contract
+# ============================================================================
+
+test_that("materialised returns ui and server for an ordinary descriptor", {
+  srv <- function(input, output, session) NULL
+  res <- phsshiny:::materialised(htmltools::tags$div("x"), srv)
+  expect_setequal(names(res), c("ui", "server"))
+  expect_identical(res$server, srv)
+})
+
+test_that("materialised omits the page fields unless a page_id is given", {
+  res <- phsshiny:::materialised(htmltools::tags$div("x"))
+  expect_false("page_id" %in% names(res))
+  expect_false("route" %in% names(res))
+  expect_null(res$server)
+})
+
+test_that("materialised carries page_id and route for a page", {
+  res <- phsshiny:::materialised(htmltools::tags$div("x"), NULL,
+                                 page_id = "summary", route = "topic/summary")
+  expect_equal(res$page_id, "summary")
+  expect_equal(res$route, "topic/summary")
+})
+
+test_that("materialised defaults route to page_id", {
+  res <- phsshiny:::materialised(htmltools::tags$div("x"), NULL,
+                                 page_id = "summary")
+  expect_equal(res$route, "summary")
+})
+
+test_that("materialised carries child_pages for a topic", {
+  kids <- list(list(ui = "a"), list(ui = "b"))
+  res <- phsshiny:::materialised(htmltools::tags$div("x"), NULL,
+                                 page_id = "t", child_pages = kids)
+  expect_length(res$child_pages, 2)
+})
+
+test_that("a page materialises with the page fields the router needs", {
+  page <- phs_page("Summary", phs_text("hello"))
+  res  <- materialise(page, context = list(page_index = 1L))
+  expect_true(all(c("ui", "server", "page_id", "route") %in% names(res)))
+})
+
+test_that("a leaf descriptor materialises without page fields", {
+  res <- materialise(phs_text("hello"))
+  expect_setequal(names(res), c("ui", "server"))
+})

@@ -6,11 +6,15 @@
 #' declarative content descriptors (Layer 2) and the rendered Shiny
 #' application (Layer 4).
 #'
-#' Each method returns a list with two elements:
+#' Every method returns through \code{\link{materialised}()}, which defines
+#' the shape:
 #' \describe{
 #'   \item{ui}{A Shiny UI element (htmltools tag, tagList, or bslib component).}
 #'   \item{server}{A function with signature \code{function(input, output,
 #'     session)}, or \code{NULL} if no server logic is needed.}
+#'   \item{page_id, route}{Only for descriptors that become a navigable page.
+#'     \code{\link{build_app_core}()} reads these to build the route registry.
+#'     Absent for every other descriptor.}
 #' }
 #'
 #' @param x A content descriptor object inheriting from \code{"phs_content"}.
@@ -21,13 +25,56 @@
 #'   \code{config}.
 #' @param ... Additional arguments passed to methods.
 #'
-#' @return A list with \code{$ui} and \code{$server} elements.
+#' @return A list with \code{$ui} and \code{$server}, plus \code{$page_id} and
+#'   \code{$route} for page-like descriptors.
 #'
 #' @importFrom graphics plot.new text
 #'
 #' @name materialise
 #' @keywords internal
 NULL
+
+
+#' Build a materialise result
+#'
+#' @description
+#' The single constructor for what a \code{\link{materialise}()} method
+#' returns. Most descriptors produce a \code{ui} and an optional
+#' \code{server}. A descriptor that becomes a navigable page also carries its
+#' \code{page_id} and \code{route}, which \code{\link{build_app_core}()} uses
+#' to build the route registry for the client-side router.
+#'
+#' Going through this constructor means the contract is declared in one place
+#' rather than inferred from what each method happens to return, and the two
+#' page-only fields are visibly optional rather than a shape some callers know
+#' about and others do not.
+#'
+#' @param ui A Shiny UI element.
+#' @param server A \code{function(input, output, session)}, or \code{NULL}.
+#' @param page_id Character or \code{NULL}. The id-safe page identifier, for
+#'   page-like descriptors only.
+#' @param route Character or \code{NULL}. The URL route for the page. Defaults
+#'   to \code{page_id} when a \code{page_id} is given without one.
+#' @param child_pages List or \code{NULL}. A topic returns its already
+#'   materialised child pages here, because each child has to be wrapped in
+#'   its own module using its own page id rather than the topic's.
+#'
+#' @return A list with \code{ui} and \code{server}, plus \code{page_id} and
+#'   \code{route} when \code{page_id} is supplied, and \code{child_pages} for
+#'   a topic.
+#' @keywords internal
+materialised <- function(ui, server = NULL, page_id = NULL, route = NULL,
+                         child_pages = NULL) {
+  result <- list(ui = ui, server = server)
+  if (!is.null(page_id)) {
+    result$page_id <- page_id
+    result$route <- route %||% page_id
+  }
+  if (!is.null(child_pages)) {
+    result$child_pages <- child_pages
+  }
+  result
+}
 
 
 #' @rdname materialise
@@ -62,7 +109,7 @@ materialise.phs_custom <- function(x, ns = shiny::NS(NULL),
   # UI can be a function taking ns, or a raw tag.
   ui <- if (is.function(x$ui)) x$ui(ns) else x$ui
 
-  list(ui = ui, server = x$server)
+  materialised(ui, x$server)
 }
 
 

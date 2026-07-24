@@ -184,7 +184,7 @@ materialise.phs_section <- function(x, ns = shiny::NS(NULL),
   # Compose child server functions
   combined_server <- compose_servers(children_results)
 
-  list(ui = ui, server = combined_server)
+  materialised(ui, combined_server)
 }
 
 
@@ -350,7 +350,7 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
 
   combined_server <- compose_servers(all_servers)
 
-  list(ui = page_ui, server = combined_server, page_id = page_id, route = route)
+  materialised(page_ui, combined_server, page_id = page_id, route = route)
 }
 
 
@@ -396,11 +396,11 @@ materialise.phs_topic <- function(x, ns = shiny::NS(NULL),
   # wrapped in its own moduleServer() with the correct page_id
   # This prevents namespace mismatches where child page UI uses page_id
   # but server runs in topic_id module context
-  list(
-    ui = topic_ui,
-    server = NULL,  # No server for topic itself
-    page_id = topic_id,
-    child_pages = children_results  # Return children for individual wrapping
+  materialised(
+    topic_ui,
+    server      = NULL,             # a topic has no server of its own
+    page_id     = topic_id,
+    child_pages = children_results  # wrapped individually by the caller
   )
 }
 
@@ -785,6 +785,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
             if (!isTRUE(added_rv[[fid]])) return(NULL)
             build_filter_spec(filter, read_filter_input(input, filter))
           })
+          record_filter_key(session, fkey, fid, filter_context)
         })
       }
       # Global filters: every page reads from the authoritative cross-page
@@ -798,6 +799,8 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
             if (is.null(rv)) return(NULL)
             rv[[fid]]
           })
+          record_filter_key(session, fkey, fid,
+                            list(filter_prefix = "global_filter_"))
         })
       }
       NULL
@@ -1013,5 +1016,5 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     })
   }
 
-  list(ui = ui, server = server)
+  materialised(ui, server)
 }

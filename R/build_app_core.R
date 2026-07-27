@@ -418,6 +418,22 @@ build_app_core <- function(title, subtitle = NULL,
     append = TRUE
   )
 
+  # Favicon found by browsers at "/favicon.ico" (the site root), but
+  # .onLoad() registers the package's www/ under the "phsshiny/" resource
+  # prefix, so the file can't be found (404s) unless a <link rel="icon"> tag
+  # names the path explicitly. Shiny pulls any tags$head() content found in
+  # the ui into the actual <head>.
+  ui <- htmltools::tagList(
+    htmltools::tags$head(
+      htmltools::tags$link(
+        rel  = "icon",
+        type = "image/x-icon",
+        href = "phsshiny/favicon.ico"
+      )
+    ),
+    ui
+  )
+
   # ==========================================================================
   # Step 10: Build server
   # ==========================================================================

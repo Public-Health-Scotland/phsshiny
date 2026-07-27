@@ -27,7 +27,9 @@ phs_input_date(
 
 \item{max}{Date, character, or \code{NULL}. Latest selectable date.}
 
-\item{rules}{List of validation rules or \code{NULL}. Default: \code{NULL}.}
+\item{rules}{Named list of validation rules, or \code{NULL}. See
+\link{form_rules} for the supported rules and how to write them.
+Default: \code{NULL}.}
 
 \item{help_text}{Character or \code{NULL}. Help text.}
 

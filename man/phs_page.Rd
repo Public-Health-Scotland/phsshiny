@@ -63,7 +63,7 @@ as a tab in the navbar and contains one or more content descriptors
 \dontrun{
 phs_page("Summary",
   phs_section("Key Findings",
-    phs_kpi("Cases", 1234)
+    phs_kpi(title = "Cases", value = 1234)
   ),
   icon = "house"
 )

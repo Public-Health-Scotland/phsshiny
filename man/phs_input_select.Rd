@@ -49,7 +49,9 @@ may select. \code{NULL} (default) means no limit. When set, the widget
 displays a \code{"X / N selected"} progress counter and disables further
 selection once the limit is reached.}
 
-\item{rules}{List of validation rules or \code{NULL}. Default: \code{NULL}.}
+\item{rules}{Named list of validation rules, or \code{NULL}. See
+\link{form_rules} for the supported rules and how to write them.
+Default: \code{NULL}.}
 
 \item{help_text}{Character or \code{NULL}. Help text.}
 

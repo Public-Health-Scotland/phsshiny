@@ -57,7 +57,9 @@ selection once the limit is reached.}
 \item{multi_level}{Logical. Constrain multi-select to a single tree
 depth at a time. Default: \code{FALSE}.}
 
-\item{rules}{List of validation rules or \code{NULL}. Default: \code{NULL}.}
+\item{rules}{Named list of validation rules, or \code{NULL}. See
+\link{form_rules} for the supported rules and how to write them.
+Default: \code{NULL}.}
 
 \item{help_text}{Character or \code{NULL}. Help text.}
 

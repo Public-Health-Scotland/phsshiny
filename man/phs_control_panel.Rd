@@ -111,7 +111,7 @@ phs_control_panel(
 \seealso{
 \code{\link{phs_page}()}, \code{\link{phs_app}()},
   \code{\link{phs_filter_select}()}, \code{\link{phs_filter_range}()},
-  \code{\link{phs_switch}()}, \code{\link{get_switch_value}()}
+  \code{\link{phs_switch}()}, \code{\link{phs_get_switch_value}()}
 
 Other filters: 
 \code{\link{phs_filter_custom}()},

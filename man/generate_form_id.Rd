@@ -22,7 +22,7 @@ the user omits the \code{id} parameter. IDs are framework plumbing,
 not content, so they auto-generate by default. App producers only
 need to set \code{id} explicitly when they want to address the
 control programmatically (e.g. cross-page reads via
-\code{get_switch_value(id, page_id = ...)}).
+\code{phs_get_switch_value(id, page_id = ...)}).
 }
 \examples{
 \dontrun{

@@ -23,7 +23,7 @@ A function that, when called inside a Shiny server with
 \description{
 Factory function that creates a Shiny reactive for filtered data.
 Used by \code{materialise.phs_table()}, \code{materialise.phs_chart()},
-and \code{materialise.phs_kpi()} to avoid code duplication.
+and \code{materialise.phs_kpi_data()} to avoid code duplication.
 
 Applies filters in order: page/global filters first (controlled by the
 \code{filters} argument), then component-level filters from the component's

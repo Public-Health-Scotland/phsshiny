@@ -87,3 +87,4 @@ Other config:
 \code{\link{phs_config_set}()}
 }
 \concept{config}
+\keyword{internal}

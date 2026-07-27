@@ -14,8 +14,8 @@ A JSON string, or \code{NULL} if no client-checkable rules exist.
 }
 \description{
 Converts a list of validation rules to a JSON string for the
-\code{data-rules} attribute on form field wrappers. Only includes
-rules that can be checked client-side (excludes \code{custom} and
-rules with \code{when} conditions).
+\code{data-rules} attribute on form field wrappers. Only includes rules the
+browser can check on its own, so \code{custom} rules and any rule carrying a
+\code{when} condition are left to the server.
 }
 \keyword{internal}

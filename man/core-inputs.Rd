@@ -16,10 +16,10 @@ Every primitive accepts a uniform set of concerns:
   \item \strong{value / choices} - type-appropriate initial state
   \item \strong{affordances} - \code{help_text}, \code{placeholder},
         \code{width} where applicable
-  \item \strong{validation} - optional \code{rules} list (see
-        \code{\link{required}()}, \code{\link{max_length}()}, etc.).
-        Rules drive client-side blur validation and a required-asterisk in
-        the label.
+  \item \strong{validation} - optional \code{rules} list, written as
+        \code{rules = list(required = TRUE, max_length = 200)}. See
+        \link{form_rules}. Rules drive client-side blur validation and a
+        required-asterisk in the label.
   \item \strong{conditional visibility} - optional \code{visible_when}
         function. Receives the current form values and returns
         \code{TRUE}/\code{FALSE}.
@@ -33,7 +33,7 @@ summaries) live on top of core inputs in \code{phs_filter_*()} wrappers.
 \itemize{
   \item \strong{phs_input_text} - Single-line text
   \item \strong{phs_input_textarea} - Multi-line text (with char counter
-        when a \code{max_length()} rule is present)
+        when a \code{max_length} rule is present)
   \item \strong{phs_input_number} - Numeric scalar
   \item \strong{phs_input_checkbox} - Single checkbox (boolean)
   \item \strong{phs_input_checkbox_group} - Multiple checkboxes

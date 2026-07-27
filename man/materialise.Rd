@@ -6,7 +6,8 @@
 \alias{materialise}
 \alias{materialise.default}
 \alias{materialise.phs_custom}
-\alias{materialise.phs_kpi}
+\alias{materialise.phs_kpi_data}
+\alias{materialise.phs_kpi_static}
 \alias{materialise.phs_table}
 \alias{materialise.phs_chart}
 \alias{materialise.phs_text}
@@ -44,7 +45,9 @@ materialise(x, ns = shiny::NS(NULL), context = list(), ...)
 
 \method{materialise}{phs_custom}(x, ns = shiny::NS(NULL), context = list(), ...)
 
-\method{materialise}{phs_kpi}(x, ns = shiny::NS(NULL), context = list(), ...)
+\method{materialise}{phs_kpi_data}(x, ns = shiny::NS(NULL), context = list(), ...)
+
+\method{materialise}{phs_kpi_static}(x, ns = shiny::NS(NULL), context = list(), ...)
 
 \method{materialise}{phs_table}(x, ns = shiny::NS(NULL), context = list(), ...)
 
@@ -117,7 +120,8 @@ Used for module-level ID isolation.}
 \item{...}{Additional arguments passed to methods.}
 }
 \value{
-A list with \code{$ui} and \code{$server} elements.
+A list with \code{$ui} and \code{$server}, plus \code{$page_id} and
+  \code{$route} for page-like descriptors.
 }
 \description{
 S3 generic and methods that convert content descriptor objects into Shiny
@@ -125,11 +129,15 @@ UI elements and server functions. This is the bridge between the
 declarative content descriptors (Layer 2) and the rendered Shiny
 application (Layer 4).
 
-Each method returns a list with two elements:
+Every method returns through \code{\link{materialised}()}, which defines
+the shape:
 \describe{
   \item{ui}{A Shiny UI element (htmltools tag, tagList, or bslib component).}
   \item{server}{A function with signature \code{function(input, output,
     session)}, or \code{NULL} if no server logic is needed.}
+  \item{page_id, route}{Only for descriptors that become a navigable page.
+    \code{\link{build_app_core}()} reads these to build the route registry.
+    Absent for every other descriptor.}
 }
 }
 \keyword{internal}

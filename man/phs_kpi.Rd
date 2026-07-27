@@ -5,70 +5,84 @@
 \title{Create a KPI / value box descriptor}
 \usage{
 phs_kpi(
-  title,
-  value = NULL,
-  subtitle = NULL,
-  trend = NULL,
-  trend_direction = NULL,
-  icon = NULL,
-  theme = "primary",
   data = NULL,
   column = NULL,
-  agg = NULL,
+  calc = NULL,
   format = "number",
+  title,
+  subtitle = NULL,
+  tag = NULL,
+  trend = NULL,
+  trend_label = NULL,
+  trend_val = "neutral",
+  icon = NULL,
+  value = NULL,
   filters = "all",
   controls = NULL
 )
 }
 \arguments{
-\item{title}{Character. KPI label (e.g., \code{"New cases"}).}
+\item{data}{Data frame, function, or \code{NULL}. The data the card
+computes from, either a data frame or a function returning one for
+reactive data. Supply this with \code{column} and \code{calc}, or supply
+\code{value} instead for a static card. Default: \code{NULL}.}
 
-\item{value}{Numeric or character, or \code{NULL}. The main displayed value
-for static KPIs. Must be \code{NULL} if using data-driven KPIs (when
-\code{data} is provided).}
+\item{column}{Character or \code{NULL}. The column to aggregate. Required
+when \code{data} is given.}
 
-\item{subtitle}{Character or \code{NULL}. Additional context shown below
-the value (e.g., \code{"per 100,000 population"}).}
+\item{calc}{Character or \code{NULL}. How to aggregate \code{column}:
+\code{"sum"}, \code{"mean"}, \code{"median"}, \code{"count"},
+\code{"max"}, or \code{"min"}. Required when \code{data} is given.
+Default: \code{NULL}.}
 
-\item{trend}{Character or \code{NULL}. Trend text (e.g., \code{"+2.1\%"},
-\code{"-5 from previous year"}).}
-
-\item{trend_direction}{Character or \code{NULL}. One of \code{"up"},
-\code{"down"}, or \code{"neutral"}. If \code{NULL}, auto-detected from
-the \code{trend} string.}
-
-\item{icon}{Character or \code{NULL}. A \pkg{bsicons} icon name for the
-value box showcase area.}
-
-\item{theme}{Character. Semantic colour theme: \code{"primary"},
-\code{"success"}, \code{"danger"}, \code{"info"}, or \code{"warning"}.
-Default: \code{"primary"}.}
-
-\item{data}{Data frame, function, or \code{NULL}. For data-driven KPIs,
-provide the underlying data (can be a static data frame or a function
-that returns a data frame for reactive data). If provided, \code{value}
-must be \code{NULL}. Default: \code{NULL}.}
-
-\item{column}{Character or \code{NULL}. For data-driven KPIs, the column
-name to aggregate. Required when \code{data} is provided.}
-
-\item{agg}{Character or \code{NULL}. Aggregation function for data-driven
-KPIs: \code{"sum"}, \code{"mean"}, \code{"count"}, \code{"max"}, or
-\code{"min"}. Required when \code{data} is provided. Default: \code{NULL}.}
-
-\item{format}{Character. Format for displaying computed values:
+\item{format}{Character. How to display the number:
 \code{"number"} (comma-separated), \code{"percent"} (multiply by 100,
 add \%), \code{"currency"} (GBP with £ symbol), or \code{"none"}
 (as-is). Default: \code{"number"}.}
 
-\item{filters}{Character vector, \code{NULL}, or missing. Controls which
-page filters apply to this KPI's data:
+\item{title}{Character. KPI label (e.g., \code{"New cases"}). Required.}
+
+\item{subtitle}{Character or \code{NULL}. A plain-language summary line
+shown below the value (e.g., \code{"Approaching the 95\% threshold"}).}
+
+\item{tag}{Character or \code{NULL}. A short qualifier / source / period
+note pinned to the bottom of the card (e.g., \code{"Scotland 2024/25"}).}
+
+\item{trend}{Number, character string, or \code{NULL}. The trend shown in
+the pill, with two modes. A \strong{number} is a baseline, and the change
+from \code{value} is computed automatically (for example
+\code{value = 0.86, trend = 0.85} shows a rise of one point). A
+\strong{string} is shown as written (for example
+\code{trend = "-0.2 days"}), with the arrow taken from an explicit leading
+\code{+} or \code{-}. \code{NULL} draws no pill.}
+
+\item{trend_label}{Character or \code{NULL}. The comparison note appended
+inside the pill for a numeric \code{trend} (for example
+\code{"vs 95\% target"}). Ignored for a string \code{trend}.}
+
+\item{trend_val}{Character. The meaning of an \emph{increase} in the value,
+used to colour the pill: \code{"positive"} (an increase is good, so up is
+green and down is rust), \code{"negative"} (an increase is bad, so up is
+rust and down is green), or \code{"neutral"} (no good or bad meaning, a
+graphite pill). Default: \code{"neutral"}. Because it is a rule rather than
+a fixed outcome, the pill colour is recomputed on every data refresh and
+cannot go stale.}
+
+\item{icon}{Character or \code{NULL}. A \pkg{bsicons} icon name shown as a
+chip in the top-right of the card. Opt-in, no icon is shown by default.}
+
+\item{value}{Numeric or character, or \code{NULL}. The number shown on a
+static card. Supply this instead of \code{data}, never both.
+Default: \code{NULL}.}
+
+\item{filters}{Character vector or \code{NULL}. Which page filters apply to
+this card's data:
 \itemize{
-  \item \strong{Missing} (default): Apply all page filters automatically
-  \item \code{c("filter1", "filter2")}: Apply only specified filters
-  \item \code{NULL}: Disable all filters for this KPI
+  \item \code{"all"} (default): apply every page filter
+  \item \code{c("filter1", "filter2")}: apply only these filters
+  \item \code{NULL}: apply no filters
 }
-Only applicable for data-driven KPIs.}
+Only meaningful when \code{data} is given.}
 
 \item{controls}{Optional \code{\link{phs_control_panel}()} descriptor that
 scopes a control panel to this KPI alone. Defaults to \code{NULL} (the
@@ -76,51 +90,51 @@ KPI inherits page- and app-level controls per the \code{controls}
 argument).}
 }
 \value{
-An object of class \code{c("phs_kpi", "phs_content")}.
+An object of class \code{"phs_kpi"} (inheriting from
+  \code{"phs_content"}). A data-driven card also carries
+  \code{"phs_kpi_data"} and a static card \code{"phs_kpi_static"}, so the
+  two shapes render through separate methods.
 }
 \description{
-Defines a key performance indicator displayed as a value box. Supports
-both static values and data-driven values computed from filtered data.
-Supports trend indicators, icons, and semantic colour themes.
+Defines a key performance indicator displayed as a value box. A card
+normally computes its number from data, so \code{data} comes first, the
+same as \code{\link{phs_table}()} and \code{\link{phs_chart}()}. A static
+\code{value} is the exception.
+
+\preformatted{
+phs_kpi(admissions, column = "n", calc = "sum", title = "Admissions")
+
+phs_kpi(title = "Boards reporting", value = 14)
+}
+
+Each card carries its own data. Cards in a row are often drawn from
+different pre-aggregated tables, so no container supplies it for them.
 }
 \examples{
 \dontrun{
-# Static KPI (backward compatible)
-phs_kpi("New cases", 35000, trend = "+2.1\%", icon = "activity")
-phs_kpi("Wait time", "4.2 weeks",
-  trend = "-0.3 weeks", theme = "success"
-)
+# The common case: the card computes its number from data.
+phs_kpi(covid_data, column = "Cases", calc = "sum",
+  title = "Total cases", icon = "activity")
 
-# Data-driven KPI with automatic filtering
-phs_kpi(
-  title = "Total Cases",
-  data = covid_data,
-  column = "Cases",
-  agg = "sum",
-  format = "number",
-  icon = "activity"
-)
+# Apply only some of the page filters.
+phs_kpi(waiting_times, column = "WaitDays", calc = "mean",
+  title = "Average wait time", subtitle = "days",
+  filters = c("board"))
 
-# Data-driven KPI with specific filters
-phs_kpi(
-  title = "Average Wait Time",
-  data = waiting_times,
-  column = "WaitDays",
-  agg = "mean",
-  format = "number",
-  filters = c("board"),  # Only apply board filter
-  subtitle = "days"
-)
+# Ignore the page filters entirely, for a national total.
+phs_kpi(national_data, column = "Population", calc = "sum",
+  title = "National total", filters = NULL)
 
-# Data-driven KPI with no filters
-phs_kpi(
-  title = "National Total",
-  data = national_data,
-  column = "Population",
-  agg = "sum",
-  format = "number",
-  filters = NULL  # Show unfiltered total
-)
+# A static card, with a string trend shown as written.
+phs_kpi(title = "New cases", value = 35000, trend = "+2.1\%",
+  trend_val = "negative", icon = "activity")
+
+# A static card with a numeric trend (a baseline). Pass the raw proportion
+# as `value` rather than a "71.2\%" string, so the change can be computed,
+# and use `format = "percent"` to render it.
+phs_kpi(title = "A&E 4-hour performance", value = 0.712, format = "percent",
+  trend = 0.95, trend_label = "vs 95\% standard", trend_val = "positive",
+  subtitle = "Below the 95\% standard", tag = "NHS Scotland Q1 2025")
 }
 
 }

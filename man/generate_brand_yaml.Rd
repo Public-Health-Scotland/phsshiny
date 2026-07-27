@@ -56,3 +56,4 @@ yaml_content <- generate_brand_yaml(output_path = FALSE)
 }
 
 }
+\keyword{internal}

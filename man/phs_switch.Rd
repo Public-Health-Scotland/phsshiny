@@ -13,7 +13,7 @@ phs_switch(id = NULL, label, choices, selected = NULL, optional = FALSE)
 
 \item{choices}{Named or unnamed character vector of option values.
 When named, names are shown to users and values are stored/returned
-by \code{get_switch_value()}.}
+by \code{phs_get_switch_value()}.}
 
 \item{selected}{Character or \code{NULL}. Default selected value.
 When \code{NULL} the first choice is selected.}
@@ -31,7 +31,7 @@ filters, a switch does not remove rows from data; it signals a change in
 \emph{how} data is displayed.
 
 Switch values are stored in \code{session$userData} under a key derived
-from the page scope and switch ID. Use \code{\link{get_switch_value}()} to
+from the page scope and switch ID. Use \code{\link{phs_get_switch_value}()} to
 read the current value inside \code{render_func} or custom server code.
 
 A \code{phs_switch} is placed inside \code{\link{phs_control_panel}()},
@@ -53,7 +53,7 @@ phs_control_panel(
 # Read the switch value inside a chart render function
 phs_chart(
   render_func = function(data) {
-    metric <- get_switch_value("metric") \%||\% "counts"
+    metric <- phs_get_switch_value("metric") \%||\% "counts"
     col    <- if (metric == "counts") "Admissions" else "Rate"
     barplot(data[[col]], names.arg = data[["Year"]])
   },
@@ -63,7 +63,7 @@ phs_chart(
 
 }
 \seealso{
-\code{\link{phs_control_panel}()}, \code{\link{get_switch_value}()}
+\code{\link{phs_control_panel}()}, \code{\link{phs_get_switch_value}()}
 
 Other filters: 
 \code{\link{phs_control_panel}()},

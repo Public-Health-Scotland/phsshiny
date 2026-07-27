@@ -29,7 +29,8 @@ child becomes a column). Default: \code{"columns"}.}
 \item{columns}{Integer (1-4). Number of columns when \code{layout =
 "columns"}. Default: \code{2L}.}
 
-\item{rules}{List of validation rules or \code{NULL}. Composite-level
+\item{rules}{Named list of validation rules, or \code{NULL}. See
+\link{form_rules}. Composite-level
 (cross-field) validation.}
 
 \item{visible_when}{Function or \code{NULL}. Conditional visibility.}

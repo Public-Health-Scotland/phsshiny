@@ -9,4 +9,12 @@ application development and delivery. This package works from the
 foundations, providing PHS theming across reusable components to full app
 templates, with compliance features, performance optimisation, and more.
 }
+\section{Extending the package}{
+
+\code{\link{phs_custom}()} is the supported way to add UI or server logic
+the descriptors do not cover. The \code{materialise()} function converts
+descriptors into Shiny output and is internal by design, this is so that
+the rendering layer can be updated and make changes without breaking apps.
+}
+
 \keyword{internal}

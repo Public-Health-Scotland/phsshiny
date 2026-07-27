@@ -41,8 +41,8 @@ phs_home_page(
     phs_text("Quarterly report on child health indicators.")
   ),
   phs_section("Key Statistics", layout = "columns",
-    phs_kpi("MMR Uptake", "94.2\%"),
-    phs_kpi("Flu Uptake", "72.1\%")
+    phs_kpi(title = "MMR Uptake", value = "94.2\%"),
+    phs_kpi(title = "Flu Uptake", value = "72.1\%")
   )
 )
 }

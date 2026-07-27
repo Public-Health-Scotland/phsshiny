@@ -25,7 +25,7 @@ test_that("build_table_output rejects an unknown engine", {
 
 test_that("render_table assigns a render function to output[[id]]", {
   # An environment gives the reference semantics that a shinyoutput has,
-  # without needing a running session - the shinyoutput guard is skipped.
+  # without needing a running session.
   output <- new.env()
   render_table(
     output,
@@ -44,9 +44,11 @@ test_that("render_table rejects an unknown engine", {
 })
 
 test_that("warn_large_client_table informs above the threshold", {
-  # Mock dev_inform rather than asserting on the emitted message:
-  # dev_inform throttles by frequency id, so message emission is not
-  # deterministic across a test session. The decision to inform is.
+  # Replace dev_inform with a stand-in that just records whether it was
+  # called, rather than checking the message text. dev_inform limits how
+  # often a repeated message is shown, keyed by an id, so the message
+  # itself is not guaranteed to appear every time the test runs, but
+  # whether the code decided to call dev_inform at all is.
   informed <- FALSE
   testthat::local_mocked_bindings(
     dev_inform = function(...) informed <<- TRUE

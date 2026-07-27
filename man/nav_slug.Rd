@@ -10,7 +10,9 @@ nav_slug(title)
 \item{title}{Character. The human-readable title to slugify.}
 }
 \value{
-Character string. A slug like \code{"vaccination-uptake"}.
+Character string. A slug like \code{"vaccination-uptake"}, or
+  \code{"page"} when the title has no characters left once stripping
+  is done (e.g. it was empty, or made up entirely of punctuation).
 }
 \description{
 Lower-cases a human-readable title and reduces it to a deterministic

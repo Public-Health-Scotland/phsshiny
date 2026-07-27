@@ -21,6 +21,52 @@ This guide explains the internal architecture of phsshiny for developers
 who need to extend the framework, add new components, or understand how
 the build system works. For using the package, see `vignette("phsshiny")`.
 
+
+## Glossary
+
+A few terms recur throughout this guide and the other developer-facing
+vignettes. They are defined once here rather than re-explained at every
+occurrence.
+
+- **reactive** — a value that Shiny keeps up to date on its own. Read it
+  inside a render function or an observer, and that code re-runs
+  automatically whenever the reactive's value changes, instead of you
+  writing the update logic by hand. phsshiny stores filter and switch
+  selections as reactives, so every table, chart, and KPI watching one
+  updates as soon as the user changes it.
+- **descriptor** — the plain R object produced by functions like
+  `phs_kpi()` or `phs_page()`. It records what should appear on the page
+  without any Shiny code running yet, and only becomes part of a working
+  app once passed through materialise.
+- **materialise** — both the step, and the name of the internal function
+  (`materialise()`), that turns a descriptor into a real Shiny UI element
+  and, where needed, its matching server logic. Every content type has
+  its own materialise method, chosen by dispatch.
+- **namespace** — the naming scope Shiny gives each page via
+  `shiny::NS()`, so that two pages can each have, say, an input called
+  "board" without the two colliding as the same underlying Shiny id.
+- **dispatch** — R's mechanism, used here through S3 classes, for
+  choosing which specific version of a function runs based on the class
+  of the object passed to it. Calling `materialise()` on a `phs_kpi`
+  descriptor runs the KPI-specific method, on a `phs_table` descriptor
+  the table-specific one, and so on, without the caller needing to say
+  which.
+- **hook** — a function Shiny runs automatically at a fixed point in an
+  app's life, without the app producer calling it directly. The
+  `onStart` hook is one example, firing immediately before an app starts
+  serving requests.
+- **suspend** — Shiny pausing recalculation of an output the reader
+  isn't currently viewing (a hidden tab, for example), so the app avoids
+  redoing work nobody can see. It resumes automatically once the output
+  becomes visible again.
+- **invalidation** — marking a cached result as out of date, so it is
+  rebuilt from scratch next time it's needed rather than reused.
+  phsshiny caches built theme objects and calls
+  `phs_invalidate_theme_cache()` to invalidate that cache when the
+  underlying SCSS tokens change and the cached version would otherwise
+  go stale.
+
+
 ## Four-layer architecture
 
 phsshiny separates concerns into four layers:
@@ -208,6 +254,36 @@ context <- list(
   config = list(...)   # App configuration
 )
 ```
+
+### Context narrows, never rebuilds
+
+`materialise.phs_page` and `materialise.phs_dashboard` sit at the
+boundary between the app-level context and a page's children. Both
+build the child context with `utils::modifyList(context, list(...))`
+rather than constructing a fresh list:
+
+```{r}
+# In materialise.phs_page / materialise.phs_dashboard:
+child_context <- utils::modifyList(context, list(
+  section_index = i,
+  item_index    = 1L,
+  page_id       = page_id,
+  # ... page-specific overrides
+))
+materialise(x$children[[i]], ns = page_ns, context = child_context)
+```
+
+`modifyList()` overrides the page-specific keys (`section_index`,
+`page_id`, and so on) while preserving every field the app set further
+up the tree — `app_meta`, `current_data_release`, `global_controls`,
+`publication_subtype`, `home_page_id`. Rebuilding the list from scratch
+at this boundary would silently drop those app-level fields, and the
+failure mode is invisible. A leaf materialiser sees `NULL` instead of
+an error. This contract is locked by
+`tests/testthat/test-context-contract.R`, which asserts that a sentinel
+value (a marker used only to check that the context survives the
+journey), set in the app-level context, reaches a leaf descriptor
+unchanged.
 
 ### Namespace isolation
 
@@ -687,8 +763,8 @@ lock-step.
 
 Data components (`phs_kpi`, `phs_table`, `phs_chart`) share a single
 server scaffold via `build_data_component_server()` in
-`R/utils_filters.R`. It wires the filtered-data reactive
-(`make_filtered_reactive()`), the per-component filter caption
+`R/utils_filters.R`. It wires the filtered-data-and-outcomes bundle
+(`make_filtered_bundle()`), the per-component filter caption
 (`build_component_filter_caption()`), and the panel module's
 `session$userData` lookup, so the per-type server bodies only need to
 worry about type-specific rendering.

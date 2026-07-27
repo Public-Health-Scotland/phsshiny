@@ -122,9 +122,9 @@ registry_keys_for <- function(registry, scope, owner = NULL) {
 #'
 #' @description
 #' Single source of truth for "which filter keys are visible at this point?".
-#' Used by \code{apply_page_filters()}, \code{apply_component_filters()},
-#' and \code{build_component_filter_caption()} so they all see the same
-#' set of keys and don't disagree ordering, scope rules, or deduplication.
+#' Used by \code{apply_page_filters()} and \code{apply_component_filters()}
+#' so they both see the same set of keys and don't disagree on ordering,
+#' scope rules, or deduplication.
 #'
 #' Returns a named character vector mapping bare filter id -> full
 #' \code{session$userData} key. The mapping is deduplicated by id: if a
@@ -194,18 +194,24 @@ find_filter_keys <- function(session,
 #' @description
 #' Factory that returns the \code{function(input, output, session)} server
 #' body shared by every data-rendering component (\code{phs_kpi},
-#' \code{phs_table}, \code{phs_chart}). Each component used to inline the
-#' same five-step scaffold:
+#' \code{phs_table}, \code{phs_chart}). It runs the same five steps for
+#' each one:
 #' \enumerate{
 #'   \item Stash the page id on \code{session$userData} so
 #'         \code{phs_get_data()} and \code{phs_get_active_filters()} can find it
 #'         from \code{phs_custom()} server bodies on the same page.
 #'   \item Run the component's inline control-panel module (when present),
 #'         which registers the panel's filter / switch reactives.
-#'   \item Build a filtered-data reactive via
-#'         \code{make_filtered_reactive(x$data, x$filters, context_comp)}.
+#'   \item Build one filtered-data-and-outcomes bundle via
+#'         \code{make_filtered_bundle(x$data, x$filters, context_comp)},
+#'         then split it into a data reactive and an outcomes reactive so
+#'         the render body and the caption are guaranteed to agree.
 #'   \item Wire a filter-caption \code{renderUI} when the component opts
-#'         into any filters and supplies a \code{caption_id}.
+#'         into any filters and supplies a \code{caption_id}. The caption
+#'         is an ordinary suspend-when-hidden output. It depends on the
+#'         same bundle the renderer does, so a hidden page's tables and
+#'         charts (and their captions) simply do not recompute until
+#'         shown.
 #'   \item Run the type-specific render body (DT::renderDT,
 #'         plotly::renderPlotly, shiny::renderText, ...).
 #' }
@@ -273,21 +279,27 @@ build_data_component_server <- function(x,
       shiny::moduleServer(component_id, panel_result$server)
     }
 
-    # Filtered-data reactive. NULL when the descriptor opts out of data
-    # (e.g. a chart whose render_func draws from a fixed source). The
-    # factory inside make_filtered_reactive already handles
-    # functions / data frames / NULL data inputs.
-    get_data <- if (!is.null(x$data)) {
-      make_filtered_reactive(x$data, x$filters, context_comp)(session)
+    # One computation, two views: get_data and get_outcomes both come
+    # from the same call, so a component's rendered data and its
+    # "Filtered by" caption can never disagree with each other. NULL when
+    # the descriptor opts out of data (e.g. a chart whose render_func
+    # draws from a fixed source). The factory inside make_filtered_bundle
+    # already handles functions / data frames / NULL data inputs.
+    bundle <- if (!is.null(x$data)) {
+      make_filtered_bundle(x$data, x$filters, context_comp)(session)
     } else {
       NULL
     }
+    get_data     <- if (!is.null(bundle)) shiny::reactive(bundle()$data)     else NULL
+    get_outcomes <- if (!is.null(bundle)) shiny::reactive(bundle()$outcomes) else NULL
 
     # Filter caption: visible summary of which filters are active. Wired
-    # here only when the caller passed both a caption slot id AND the
-    # component opts into the filter system. The renderUI is forced to
-    # update even when its tab is hidden so a freshly-revealed tab shows
-    # the current state immediately.
+    # here only when the caller passed both a caption slot id and the
+    # component has not opted out of filters (x$filters is not NULL). A
+    # component that opts out of page filters but still has its own
+    # component-scoped control panel shows no caption at all, even though
+    # that panel's filters do narrow its data (they are still applied via
+    # apply_component_filters() inside the `bundle` above).
     if (!is.null(caption_id) && !is.null(x$filters)) {
       # Component-scoped panel (when present) registers its descriptors
       # under <component_id>_filter_descriptors in session$userData via
@@ -301,17 +313,18 @@ build_data_component_server <- function(x,
       }
       caption_r <- build_component_filter_caption(
         session                      = session,
-        page_id                      = context_comp$page_id,
         component_filters            = x$filters,
         filter_descriptors           = context_comp$filter_descriptors %||% list(),
-        data_r                       = get_data,
-        component_id                 = context_comp$component_id,
+        outcomes_r                   = get_outcomes,
         component_filter_descriptors = comp_descs
       )
+      # The caption follows Shiny's default suspend-when-hidden
+      # behaviour. It depends on the same bundle the renderer does, so it
+      # only recomputes once its page becomes visible, same as any other
+      # output. Forcing it to update while hidden would run the whole
+      # filter pipeline for every table and chart on every page,
+      # including pages nobody is looking at.
       output[[caption_id]] <- shiny::renderUI({ caption_r() })
-      if (inherits(output, "shinyoutput")) {
-        shiny::outputOptions(output, caption_id, suspendWhenHidden = FALSE)
-      }
     }
 
     # Type-specific rendering: caller decides which renderXxx to use and
@@ -335,6 +348,28 @@ build_data_component_server <- function(x,
 # declared with `selected = 2025` is *not* a no-filter (rows are
 # excluded) but the value still matches the descriptor's default, so
 # the per-filter Clear button stays hidden.
+
+# TRUE when `val` is a range / date-range value carrying a stray NA from
+# a partially-cleared input - e.g. c(2020, NA) after clearing just the
+# max numericInput box, or c(<date>, NA) from a cleared dateRangeInput
+# side. filter_is_no_filter()'s own `val[1] <= min && val[2] >= max`
+# comparison cannot short-circuit past an NA once the other side already
+# evaluates TRUE (R only stops an `&&` test early when one side is
+# false, and a true side paired with an unknown (NA) side leaves the
+# result unknown too, so `TRUE && NA` is `NA`, not FALSE), which reaches `if
+# (NA)` and errors - surfacing to the user as a session disconnect. Every
+# site that reads a live range/date-range input directly (rather than
+# going through build_filter_spec() only after checking this) should
+# treat such a value as "no filter" (write/return NULL) rather than
+# reaching build_filter_spec() with it. Only phs_filter_range /
+# phs_filter_range_date can produce this shape - a cleared select or
+# custom value is never a spurious per-side NA, and for phs_filter_custom
+# in particular NA may be a legitimate value the escape hatch wants to
+# keep.
+filter_range_val_cleared <- function(filter, val) {
+  inherits(filter, c("phs_filter_range", "phs_filter_range_date")) &&
+    is.atomic(val) && length(val) > 0L && any(is.na(val))
+}
 
 # `TRUE` when the value would let every row through unchanged.
 # Range / date-range filters report no-filter as soon as the value
@@ -470,7 +505,20 @@ prune_to_single_level <- function(choices, val) {
 }
 
 
-# Build a filter spec, or NULL when the filter is not restricting rows
+#' Build a filter spec from a filter descriptor and input value
+#'
+#' @description
+#' Internal helper that converts a filter descriptor and its current input
+#' value into an `apply`-ready spec, or returns `NULL` when the filter is
+#' not restricting rows.
+#'
+#' @param filter A filter descriptor (e.g., `phs_filter_select`).
+#' @param val The current input value for the filter.
+#'
+#' @return A list with keys `id`, `column`, `operator`, and `value`
+#'   (and `filter_func` for custom filters), or `NULL` if the filter
+#'   is not active.
+#' @keywords internal
 build_filter_spec <- function(filter, val) {
   if (filter_is_no_filter(filter, val)) return(NULL)
 
@@ -706,6 +754,117 @@ spec_to_input_value <- function(spec, filter) {
 }
 
 
+#' Apply a set of filters and record what happened to each
+#'
+#' @description
+#' The single apply loop shared by \code{\link{apply_page_filters}()} and
+#' \code{\link{apply_component_filters}()}. Returns the filtered data
+#' alongside a per-filter outcome record, so the user-facing disclosure is
+#' derived from what actually happened rather than re-deriving its own
+#' answer from a second pass over the data.
+#'
+#' Three outcomes, deliberately distinct:
+#' \describe{
+#'   \item{\code{applied}}{The filter narrowed the rows.}
+#'   \item{\code{skipped}}{The column is absent from this dataset. Data is
+#'     returned unfiltered. This is intentional - filters match across
+#'     datasets by column name, and a dataset lacking the column is simply
+#'     not narrowed by that filter.}
+#'   \item{\code{failed}}{Reading the filter or applying it threw. Data is
+#'     returned unfiltered, but this is a bug rather than a design, so it
+#'     is disclosed differently and reported through
+#'     \code{\link{dev_inform}()}.}
+#' }
+#'
+#' @param df Data frame to filter.
+#' @param session Shiny session (or a list with a \code{userData} member).
+#' @param key_map Named character vector of \code{id -> userData key}, as
+#'   returned by \code{\link{find_filter_keys}()}.
+#'
+#' @return \code{list(data = <data.frame>, outcomes = <list>)}. Each
+#'   outcome is \code{list(id, spec, outcome, reason)}.
+#'
+#' @keywords internal
+apply_filter_set <- function(df, session, key_map) {
+  outcomes <- list()
+
+  record <- function(id, spec, outcome, reason = NULL) {
+    list(id = id, spec = spec, outcome = outcome, reason = reason)
+  }
+
+  for (id in names(key_map)) {
+    filter_reactive <- session$userData[[key_map[[id]]]]
+
+    # A registered key whose value is not a reactive is not readable.
+    # Nothing to apply and nothing to disclose.
+    if (!is.function(filter_reactive)) next
+
+    spec <- tryCatch(filter_reactive(), error = function(e) e)
+
+    # shiny::req() / shiny::validate() raise a condition called
+    # "shiny.silent.error" (Shiny's own marker for "this reactive isn't
+    # ready yet", not a real problem), but R still files that condition
+    # under the ordinary "error" class - so the generic check below would
+    # otherwise misclassify completely normal Shiny control flow (e.g. a
+    # filter reactive that isn't ready yet) as a bug. Treat it exactly
+    # like a NULL spec: not restricting rows, no outcome recorded, data
+    # left unfiltered by this filter. No dev_inform() either - this isn't
+    # a failure to diagnose.
+    if (inherits(spec, "shiny.silent.error")) next
+
+    if (inherits(spec, "error")) {
+      outcomes <- c(outcomes, list(record(
+        id, NULL, "failed",
+        sprintf("could not be read: %s", conditionMessage(spec))
+      )))
+      # Passed as a cli value ("{msg}"), not spliced into the template -
+      # see dev_inform(). Explicit `.id` keeps this throttled separately
+      # from the "failed to apply" diagnostic below.
+      msg <- sprintf("Filter '%s' could not be read: %s",
+                     id, conditionMessage(spec))
+      dev_inform("{msg}", .id = "phs_filter_read_error")
+      next
+    }
+
+    # NULL spec means "this filter is not restricting rows" - the
+    # universal opt-out from build_filter_spec(). Not an event.
+    if (is.null(spec)) next
+
+    missing <- filter_missing_columns(df, spec)
+    if (length(missing) > 0L) {
+      outcomes <- c(outcomes, list(record(
+        id, spec, "skipped",
+        sprintf('column "%s" absent from this dataset', missing[[1L]])
+      )))
+      next
+    }
+
+    result <- tryCatch(apply_single_filter(df, spec), error = function(e) e)
+
+    # Same fail-open treatment as the read site above. A phs_filter_custom()
+    # `filter_func` that calls req()/validate() to say "nothing to apply
+    # yet" is normal control flow, not a bug.
+    if (inherits(result, "shiny.silent.error")) next
+
+    if (inherits(result, "error")) {
+      outcomes <- c(outcomes, list(record(
+        id, spec, "failed", conditionMessage(result)
+      )))
+      # Same cli-value precaution as above, and for the same reason - see
+      # dev_inform().
+      msg <- sprintf("Filter '%s' failed and was not applied: %s",
+                     id, conditionMessage(result))
+      dev_inform("{msg}", .id = "phs_filter_apply_error")
+    } else {
+      df <- result
+      outcomes <- c(outcomes, list(record(id, spec, "applied")))
+    }
+  }
+
+  list(data = df, outcomes = outcomes)
+}
+
+
 #' Apply Page Filters to Data
 #'
 #' @description
@@ -719,64 +878,93 @@ spec_to_input_value <- function(spec, filter) {
 #' @param filters Character vector of filter IDs to apply, or \code{NULL}
 #'   to apply all filters. Default: \code{NULL} (all filters).
 #' @param page_id Character. The page ID to scope filter reads. If \code{NULL},
-#'   uses global filter scope (backward compatibility). Default: \code{NULL}.
+#'   uses global filter scope. Default: \code{NULL}.
 #'
-#' @return Filtered data frame.
+#' @return \code{list(data = <data.frame>, outcomes = <list>)}. See
+#'   \code{\link{apply_filter_set}()} for the outcome shape.
 #'
 #' @keywords internal
 apply_page_filters <- function(df, session, filters = NULL, page_id = NULL) {
-  if (is.null(df) || !is.data.frame(df)) return(df)
-  if (nrow(df) == 0L)                    return(df)
+  empty <- list(data = df, outcomes = list())
+
+  # A NULL / non-data-frame `df` has no columns to classify against, so
+  # every filter would be misclassified as "skipped" - return empty
+  # outcomes rather than fabricate a disclosure. A zero-row data frame is
+  # different. Its columns are still present, so filters still classify
+  # (and apply) accurately. Do not early-return on nrow(df) == 0L - a
+  # component whose data has been filtered down to zero rows is exactly
+  # the case where the "Filtered by" disclosure matters most, and an
+  # early return here would silently drop it.
+  if (is.null(df) || !is.data.frame(df)) return(empty)
 
   # Source-of-truth scope walk: global + page, deduplicated by id so a
   # page-scoped filter shadows a like-named global filter rather than
-  # both being applied. When `filters` is NULL all visible ids participate;
-  # otherwise the intersection with the requested set is taken.
+  # both being applied. When `filters` is NULL all visible ids
+  # participate, otherwise the intersection with the requested set is
+  # taken.
   key_map <- find_filter_keys(session,
                               scopes  = c("global", "page"),
                               page_id = page_id)
-  if (length(key_map) == 0L) return(df)
+  if (length(key_map) == 0L) return(empty)
 
   if (!is.null(filters)) {
     key_map <- key_map[names(key_map) %in% filters]
-    if (length(key_map) == 0L) return(df)
+    if (length(key_map) == 0L) return(empty)
   }
 
-  # Apply each filter sequentially (additive AND logic).
-  for (key in key_map) {
-    filter_reactive <- session$userData[[key]]
+  apply_filter_set(df, session, key_map)
+}
 
-    filter_spec <- tryCatch(
-      filter_reactive(),
-      error = function(e) {
-        warning(
-          sprintf("Failed to get filter value for '%s': %s", key, e$message),
-          call. = FALSE
-        )
+
+#' Columns a filter spec needs but the data does not have
+#'
+#' @description
+#' Single source of truth for "can this filter be applied to this data
+#' frame?". Returns the required columns that are absent, so a caller can
+#' classify the filter as \code{skipped} before attempting it rather than
+#' discovering the problem by catching an error.
+#'
+#' An absent column is a deliberate no-op, not a failure: filters match
+#' across datasets by column name, and a dataset that lacks the column is
+#' simply not narrowed by that filter. See
+#' \code{vignette("filters-and-interactivity", package = "phsshiny")}.
+#'
+#' @param df Data frame the filter would be applied to.
+#' @param filter_spec List as produced by \code{\link{build_filter_spec}()}.
+#'
+#' @return Character vector of absent column names, or \code{character(0)}
+#'   when nothing is missing or the spec imposes no column requirement.
+#'   A spec with no column for a column-based operator is malformed rather
+#'   than skippable, so it returns \code{character(0)} and surfaces as a
+#'   failure when applied.
+#'
+#' @keywords internal
+filter_missing_columns <- function(df, filter_spec) {
+  operator <- filter_spec$operator %||% "=="
+
+  # A custom filter owns its own predicate and declares no columns.
+  if (identical(operator, "custom")) return(character(0))
+
+  cols <- if (identical(operator, "scoped")) {
+    if (!is.null(filter_spec$column$by_level)) {
+      # Records mode: only the column for the level the user picked is
+      # checked. If the level is not in the mapping (defensive against
+      # malformed specs), no column is required.
+      if (filter_spec$value$level %in% names(filter_spec$column$by_level)) {
+        unname(filter_spec$column$by_level[[filter_spec$value$level]])
+      } else {
         NULL
       }
-    )
-
-    if (is.null(filter_spec)) next
-
-    df <- tryCatch(
-      apply_single_filter(df, filter_spec),
-      error = function(e) {
-        warning(
-          sprintf(
-            "Filter '%s' not applied to component \u2014 column '%s' not in dataset: %s",
-            filter_spec$id,
-            filter_spec$column %||% "(unknown)",
-            e$message
-          ),
-          call. = FALSE
-        )
-        df  # Return unfiltered rather than crashing
-      }
-    )
+    } else {
+      # Lookup mode: both the level column and the value column are read.
+      c(filter_spec$column$level, filter_spec$column$value)
+    }
+  } else {
+    filter_spec$column
   }
 
-  df
+  if (is.null(cols) || length(cols) == 0L) return(character(0))
+  setdiff(as.character(cols), names(df))
 }
 
 
@@ -1023,96 +1211,98 @@ get_all_active_filters <- function(session, page_id, section_id = NULL) {
 #' @param component_id Character. The component's unique ID (e.g.
 #'   \code{"comp_p1s1t1"}), used as the key prefix.
 #'
-#' @return Filtered data frame.
+#' @return \code{list(data = <data.frame>, outcomes = <list>)}. See
+#'   \code{\link{apply_filter_set}()} for the outcome shape.
 #'
 #' @keywords internal
 apply_component_filters <- function(df, session, component_id) {
-  if (is.null(df) || !is.data.frame(df)) return(df)
-  if (nrow(df) == 0L)                    return(df)
+  empty <- list(data = df, outcomes = list())
+
+  # See the matching comment in apply_page_filters(). NULL / non-data-frame
+  # is the only case where outcomes are genuinely unknowable. A zero-row
+  # `df` is common here specifically because apply_page_filters() may have
+  # already narrowed it to zero rows - that must not stop this component's
+  # own filters from being classified and disclosed.
+  if (is.null(df) || !is.data.frame(df)) return(empty)
 
   key_map <- find_filter_keys(session,
                               scopes       = "component",
                               component_id = component_id)
-  if (length(key_map) == 0L) return(df)
+  if (length(key_map) == 0L) return(empty)
 
-  for (key in key_map) {
-    filter_reactive <- session$userData[[key]]
-
-    filter_spec <- tryCatch(
-      filter_reactive(),
-      error = function(e) {
-        warning(
-          sprintf("Failed to read component filter '%s': %s", key, e$message),
-          call. = FALSE
-        )
-        NULL
-      }
-    )
-    if (is.null(filter_spec)) next
-
-    df <- tryCatch(
-      apply_single_filter(df, filter_spec),
-      error = function(e) {
-        warning(
-          sprintf(
-            "Component filter '%s' not applied \u2014 column '%s' not found: %s",
-            filter_spec$id %||% key,
-            filter_spec$column %||% "(unknown)",
-            e$message
-          ),
-          call. = FALSE
-        )
-        df
-      }
-    )
-  }
-
-  df
+  apply_filter_set(df, session, key_map)
 }
 
 
-#' Create a Filtered Data Reactive
+#' Create a filtered data + outcomes reactive
 #'
 #' @description
-#' Factory function that creates a Shiny reactive for filtered data.
-#' Used by \code{materialise.phs_table()}, \code{materialise.phs_chart()},
-#' and \code{materialise.phs_kpi_data()} to avoid code duplication.
+#' The single computation behind both the data a component renders and the
+#' disclosure it shows. Returning them together guarantees they cannot
+#' disagree, because the caption reports what the apply step actually did
+#' rather than re-deriving its own answer from a second pass over the data.
 #'
-#' Applies filters in order: page/global filters first (controlled by the
-#' \code{filters} argument), then component-level filters from the component's
-#' own inline panel (when \code{context$component_id} is set).
+#' @param data Data frame, or a zero-argument function returning one.
+#' @param filters \code{"all"}, a character vector of filter ids, or
+#'   \code{NULL} to opt out of page filters entirely.
+#' @param context List. May carry \code{page_id} and \code{component_id},
+#'   both resolved once by the caller before this function runs (see
+#'   \code{\link{build_data_component_server}()} for why the same page id
+#'   must hold for every reactive fire). A \code{NULL} \code{page_id} does
+#'   not mean "use whichever page is current" - it makes
+#'   \code{\link{find_filter_keys}()} skip page scope entirely, so only
+#'   global-scoped filters are matched.
 #'
-#' @param data Data frame or function returning a data frame.
-#' @param filters \code{"all"} (apply all page filters), \code{NULL}
-#'   (disable filtering), or character vector of specific filter IDs.
-#' @param context Materialisation context containing \code{page_id} and
-#'   optionally \code{component_id} (set when the component has an inline panel).
+#' @return A function that, given \code{session}, returns a reactive
+#'   yielding \code{list(data = <data.frame>, outcomes = <list>)}.
 #'
-#' @return A function that, when called inside a Shiny server with
-#'   \code{session} available, returns a reactive expression yielding
-#'   the filtered data frame.
+#' @keywords internal
+make_filtered_bundle <- function(data, filters, context) {
+  function(session) {
+    shiny::reactive({
+      df       <- if (is.function(data)) data() else data
+      outcomes <- list()
+
+      if (!is.null(filters)) {
+        filter_ids <- if (identical(filters, "all")) NULL else filters
+        # context$page_id was already resolved by the caller and must not
+        # be re-read from session$userData here - see
+        # build_data_component_server() for why.
+        res <- apply_page_filters(df, session, filters = filter_ids,
+                                  page_id = context$page_id)
+        df       <- res$data
+        outcomes <- c(outcomes, res$outcomes)
+      }
+
+      if (!is.null(context$component_id)) {
+        res <- apply_component_filters(df, session, context$component_id)
+        df       <- res$data
+        outcomes <- c(outcomes, res$outcomes)
+      }
+
+      list(data = df, outcomes = outcomes)
+    })
+  }
+}
+
+
+#' Create a filtered data reactive
+#'
+#' @description
+#' Data-only view over \code{\link{make_filtered_bundle}()}. This is the
+#' shape \code{\link{phs_get_data}()} returns to app authors, so it yields
+#' a data frame and nothing else.
+#'
+#' @inheritParams make_filtered_bundle
+#'
+#' @return A function that, given \code{session}, returns a reactive
+#'   yielding the filtered data frame.
 #'
 #' @keywords internal
 make_filtered_reactive <- function(data, filters, context) {
   function(session) {
-    shiny::reactive({
-      df <- if (is.function(data)) data() else data
-
-      # Apply page/global filters unless disabled
-      if (!is.null(filters)) {
-        filter_ids <- if (identical(filters, "all")) NULL else filters
-        page_id    <- context$page_id
-        df <- apply_page_filters(df, session, filters = filter_ids,
-                                 page_id = page_id)
-      }
-
-      # Apply component-level filters (from inline panel, if present)
-      if (!is.null(context$component_id)) {
-        df <- apply_component_filters(df, session, context$component_id)
-      }
-
-      df
-    })
+    bundle <- make_filtered_bundle(data, filters, context)(session)
+    shiny::reactive(bundle()$data)
   }
 }
 
@@ -1138,9 +1328,11 @@ make_filtered_reactive <- function(data, filters, context) {
 #' @param filters \code{"all"} (default) to apply all active page filters,
 #'   \code{NULL} to return data unfiltered, or a character vector of specific
 #'   filter IDs to apply.
-#' @param page_id Character or \code{NULL}. The page ID used to scope filter
-#'   reads. If \code{NULL} (default), the value is read automatically from
-#'   \code{session$userData[["phs_page_id"]]}.
+#' @param page_id Character or \code{NULL}. Which page's filters to read.
+#'   Leave as \code{NULL} (the default) and the current page is detected
+#'   automatically, the moment this function is called. Set it explicitly
+#'   only if you want to read another page's filters instead of the one
+#'   this code is running on.
 #'
 #' @return A Shiny reactive expression returning a filtered data frame. Call
 #'   it with \code{data_r()} inside a render function.
@@ -1176,11 +1368,14 @@ make_filtered_reactive <- function(data, filters, context) {
 #' @family filter-access
 #' @export
 phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
+  # Resolved now, at call time, not inside the reactive, so a later
+  # re-fire cannot pick up another page's id after a different component
+  # has since initialised. See build_data_component_server() for the full
+  # explanation.
   if (is.null(page_id)) {
     page_id <- session$userData[["phs_page_id"]]
   }
-  context <- list(page_id = page_id)
-  make_filtered_reactive(data, filters, context)(session)
+  make_filtered_reactive(data, filters, list(page_id = page_id))(session)
 }
 
 
@@ -1301,63 +1496,48 @@ phs_require_data <- function(data,
 #' Build Filter Caption for Components
 #'
 #' @description
-#' Generates a mandatory caption showing which filters are applied to a
-#' specific data component (table, chart, or KPI). Displayed below the
-#' component title to inform users how the data is being filtered.
-#'
-#' Covers global, page-scoped AND component-scoped active filters. If a
-#' filter targets a column absent from this component's data, a "not
-#' applied" disclosure is included (governance requirement - active
-#' filters must always be disclosed).
-#'
-#' Filter ids are deduplicated across scopes via
-#' \code{\link{find_filter_keys}()}: when the same id appears in more
-#' than one scope (e.g. a page filter shadows a global filter of the
-#' same name), the more-local scope wins. This eliminates the
-#' historical "Year: ... | Year: ..." duplication bug.
+#' Builds the "Filtered by" caption shown under a table, chart, or KPI,
+#' covering global, page-scoped, and component-scoped filters together.
+#' The caption never works out its own answer - it reads the same
+#' \code{applied} / \code{skipped} / \code{failed} outcome that
+#' \code{\link{apply_filter_set}()} already recorded for each filter, so
+#' what it discloses can never drift from what actually happened to the
+#' data. A \code{skipped} filter (its column is absent from this
+#' component's data) is still shown as "not applied", because active
+#' filters must always be disclosed even when they had no effect on this
+#' dataset. A \code{failed} filter is shown separately and never hidden.
 #'
 #' @param session Shiny session object.
-#' @param page_id Character. The page ID.
-#' @param component_filters \code{"all"}, \code{NULL}, or character vector
-#'   of specific filter IDs applied to this component.
-#' @param filter_descriptors List of filter descriptor objects (page-level).
-#' @param data_r Optional reactive or function returning the current data frame.
-#'   When provided, column-missing "not applied" disclosures are generated.
-#'   Default: \code{NULL} (no column-missing checks).
-#' @param component_id Character or \code{NULL}. When set, component-scoped
-#'   filters under \code{<component_id>_filter_*} keys are included in the
-#'   caption alongside global / page filters. Default: \code{NULL}.
+#' @param component_filters \code{"all"}, or a character vector of filter
+#'   ids applied to this component. \code{NULL} means no caption is shown.
+#' @param filter_descriptors List of page-level filter descriptor objects,
+#'   used to look up each filter's label.
+#' @param outcomes_r Reactive returning the per-filter outcome record from
+#'   \code{\link{make_filtered_bundle}()}, or \code{NULL} when the
+#'   component holds no data. See \code{\link{build_data_component_server}()}
+#'   for the one case where a component's own filters narrow its data but
+#'   no caption is shown at all.
 #' @param component_filter_descriptors List or \code{NULL}. Descriptor
-#'   objects for the component-scoped panel, used to look up labels for
-#'   component-scoped filter ids. Default: \code{NULL}.
+#'   objects for the component-scoped panel, used to label
+#'   component-scoped filter ids.
 #'
 #' @return A reactive that returns an HTML tag, or \code{NULL} if no
 #'   caption is needed.
 #'
 #' @keywords internal
-build_component_filter_caption <- function(session, page_id,
+build_component_filter_caption <- function(session,
                                             component_filters,
                                             filter_descriptors,
-                                            data_r = NULL,
-                                            component_id = NULL,
+                                            outcomes_r = NULL,
                                             component_filter_descriptors = NULL) {
   shiny::reactive({
     if (is.null(component_filters)) return(NULL)
-
-    # Collect in-scope userData keys via the helper. Deduplication
-    # by id is done by find_filter_keys() (component > page > global
-    # precedence) so the caption can never iterate the same filter
-    # twice.
-    key_map <- find_filter_keys(session,
-                                scopes       = c("global", "page", "component"),
-                                page_id      = page_id,
-                                component_id = component_id)
 
     # Descriptor lookup:
     #   - Global descriptors:    read from session$userData$global_filter_descriptors,
     #                            set once by build_app_core. Visible to every page.
     #   - Page descriptors:      passed in via filter_descriptors. session$userData
-    #                            is intentionally NOT used as a lookup source here
+    #                            is intentionally not used as a lookup source here
     #                            because it's shared across all page module sessions -
     #                            another page's panel server may have overwritten it
     #                            before this reactive runs.
@@ -1374,58 +1554,55 @@ build_component_filter_caption <- function(session, page_id,
       list()
     }
 
-    all_filter_ids <- names(key_map)
-    if (!identical(component_filters, "all")) {
-      all_filter_ids <- intersect(all_filter_ids, component_filters)
-    }
-    if (length(all_filter_ids) == 0) return(NULL)
-
-    data_cols <- if (!is.null(data_r)) {
-      tryCatch(names(data_r()), error = function(e) NULL)
-    } else {
-      NULL
-    }
+    outcomes <- if (is.null(outcomes_r)) list() else outcomes_r()
+    if (length(outcomes) == 0L) return(NULL)
 
     active_parts  <- character(0)
     skipped_parts <- character(0)
+    failed_parts  <- character(0)
 
-    for (filter_id in all_filter_ids) {
-      key             <- key_map[[filter_id]]
-      filter_reactive <- session$userData[[key]]
-      if (!is.function(filter_reactive)) next
-
-      spec <- tryCatch(filter_reactive(), error = function(e) NULL)
-      if (is.null(spec)) next
-
-      desc  <- desc_map[[filter_id]]
+    for (outcome in outcomes) {
+      filter_id <- outcome$id
+      spec      <- outcome$spec
+      # A NULL or zero-length id should never happen in practice (every
+      # producer in apply_filter_set() sets a real id), but asking a list
+      # for a name it does not have with `[[` raises an error rather than
+      # quietly returning nothing - guard it explicitly so a malformed
+      # outcome degrades to an unlabelled entry instead of crashing the
+      # caption.
+      desc  <- if (!is.null(filter_id) && length(filter_id) == 1L) {
+        desc_map[[filter_id]]
+      } else {
+        NULL
+      }
       label <- if (!is.null(desc)) desc$label else filter_id
 
+      # The disclosure is derived from what the apply step actually did.
+      # A skipped filter is the intentional cross-dataset no-op. A failed
+      # one is a bug and is never abbreviated away.
+      if (identical(outcome$outcome, "skipped")) {
+        # outcome$reason %||% fallback: apply_filter_set() always sets a
+        # reason for a "skipped" outcome today, but sprintf() silently
+        # returns character(0) (dropping the whole disclosure) if `reason`
+        # is ever NULL - a silent-failure shape not worth leaving latent
+        # on a governance path.
+        skipped_parts <- c(skipped_parts,
+          sprintf("%s not applied \u2014 %s", label,
+                  outcome$reason %||% "not applied to this dataset"))
+        next
+      }
+      if (identical(outcome$outcome, "failed")) {
+        failed_parts <- c(failed_parts,
+          sprintf("%s could not be applied", label))
+        next
+      }
+      if (is.null(spec)) next
+
       # Scoped filters carry a two-column shape (level + value) and a
-      # list value; they need their own column-presence check and their
-      # own caption-text formatter -- the generic %in% / as.character
-      # paths produce length-2 logicals and unreadable coercion output.
+      # list value, so they need their own caption-text formatter. The
+      # generic %in% / as.character paths would otherwise produce
+      # length-2 logicals and unreadable coercion output.
       if (identical(spec$operator, "scoped")) {
-        # The column-spec shape varies by mode:
-        #   record mode  -> spec$column$by_level is a named vector of
-        #                    columns - only the one for spec$value$level
-        #                    is touched in the apply step.
-        #   lookup  mode -> spec$column$level / spec$column$value - both
-        #                    are required to apply.
-        # The caption's "column absent" disclosure mirrors that.
-        if (!is.null(data_cols)) {
-          required_cols <- if (!is.null(spec$column$by_level)) {
-            spec$column$by_level[[spec$value$level]]
-          } else {
-            c(spec$column$level, spec$column$value)
-          }
-          missing_cols <- setdiff(required_cols, data_cols)
-          if (length(missing_cols) > 0L) {
-            skipped_parts <- c(skipped_parts,
-              sprintf('%s not applied \u2014 column "%s" absent from this dataset',
-                      label, missing_cols[[1L]]))
-            next
-          }
-        }
         # In records mode the level label is the level entry (the names
         # of the descriptor's `levels` map), in lookup mode it's the
         # value found in the level_column. Either way `spec$value$level`
@@ -1443,16 +1620,6 @@ build_component_filter_caption <- function(session, page_id,
         next
       }
 
-      if (!is.null(data_cols) &&
-          !is.null(spec$column) &&
-          spec$operator != "custom" &&
-          !spec$column %in% data_cols) {
-        skipped_parts <- c(skipped_parts,
-          sprintf('%s not applied \u2014 column "%s" absent from this dataset',
-                  label, spec$column))
-        next
-      }
-
       val <- spec$value
       # Exhaustive - no truncation. Range / date values are joined with an
       # en-dash, list values sorted alphabetically for deterministic display.
@@ -1466,7 +1633,10 @@ build_component_filter_caption <- function(session, page_id,
       active_parts <- c(active_parts, paste0(label, ": ", val_text))
     }
 
-    if (length(active_parts) == 0 && length(skipped_parts) == 0) return(NULL)
+    if (length(active_parts) == 0 && length(skipped_parts) == 0 &&
+        length(failed_parts) == 0) {
+      return(NULL)
+    }
 
     caption_parts <- list()
 
@@ -1493,9 +1663,20 @@ build_component_filter_caption <- function(session, page_id,
       }
     }
 
+    if (length(failed_parts) > 0L) {
+      caption_parts <- c(caption_parts, list(
+        htmltools::tags$span(
+          class = "phs-filter-caption-failed",
+          bsicons::bs_icon("exclamation-triangle-fill"),
+          paste(failed_parts, collapse = " | ")
+        )
+      ))
+    }
+
     htmltools::tags$div(
       class        = "phs-component-filter-caption",
-      `aria-label` = paste(c(active_parts, skipped_parts), collapse = "; "),
+      `aria-label` = paste(c(active_parts, skipped_parts, failed_parts),
+                           collapse = "; "),
       `aria-live`  = "polite",
       caption_parts
     )

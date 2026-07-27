@@ -56,9 +56,6 @@ build_table_output <- function(id, engine = "dt") {
 #' @param server Logical. \code{FALSE} (default) renders client-side.
 #' @param engine Character. Table engine. Only \code{"dt"} today.
 #' @param escape Logical. Forwarded to \code{DT::datatable(escape = )}.
-#' @param suspend_when_hidden Logical. Forwarded to
-#'   \code{shiny::outputOptions(suspendWhenHidden = )}. \code{FALSE} keeps a
-#'   table inside a hidden tab up to date.
 #' @param set_ctx Optional function called at the top of the render
 #'   expression (used to set the render-time page context).
 #'
@@ -67,7 +64,7 @@ build_table_output <- function(id, engine = "dt") {
 #' @keywords internal
 render_table <- function(output, id, data_fn, options_fn = NULL,
                              server = FALSE, engine = "dt", escape = FALSE,
-                             suspend_when_hidden = TRUE, set_ctx = NULL) {
+                             set_ctx = NULL) {
   if (!identical(engine, "dt")) {
     stop(sprintf("Unknown table engine: \"%s\".", engine), call. = FALSE)
   }
@@ -88,11 +85,6 @@ render_table <- function(output, id, data_fn, options_fn = NULL,
       selection = "none"
     )
   })
-
-  # Guard: in unit tests `output` is a plain list, not a shinyoutput.
-  if (inherits(output, "shinyoutput")) {
-    shiny::outputOptions(output, id, suspendWhenHidden = suspend_when_hidden)
-  }
 
   invisible(NULL)
 }

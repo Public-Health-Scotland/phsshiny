@@ -12,7 +12,6 @@ render_table(
   server = FALSE,
   engine = "dt",
   escape = FALSE,
-  suspend_when_hidden = TRUE,
   set_ctx = NULL
 )
 }
@@ -32,10 +31,6 @@ Defaults to \code{\link{build_dt_options}()} with package defaults.}
 \item{engine}{Character. Table engine. Only \code{"dt"} today.}
 
 \item{escape}{Logical. Forwarded to \code{DT::datatable(escape = )}.}
-
-\item{suspend_when_hidden}{Logical. Forwarded to
-\code{shiny::outputOptions(suspendWhenHidden = )}. \code{FALSE} keeps a
-table inside a hidden tab up to date.}
 
 \item{set_ctx}{Optional function called at the top of the render
 expression (used to set the render-time page context).}

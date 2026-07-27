@@ -215,18 +215,24 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
   filter_panel_result <- controls_bundle$filter_panel_result
   filter_descriptors  <- controls_bundle$filter_descriptors
 
-  # Materialise all children
+  # Materialise all children.
+  #
+  # The child context narrows the parent rather than replacing it.
+  # Page-specific keys are overridden, but everything the app set
+  # (app_meta, app_data, current_data_release, global_controls, etc.) is
+  # preserved. Rebuilding this list from scratch drops app-level fields
+  # silently - the symptom is a NULL at a leaf materialiser, never an
+  # error. This behaviour is checked by
+  # tests/testthat/test-context-contract.R.
   children_results <- lapply(seq_along(x$children), function(i) {
-    child_context <- list(
-      page_index = context$page_index %||% 1L,
-      section_index = i,
-      item_index = 1L,
-      config = context$config,
-      has_about_data_page = context$has_about_data_page,
-      has_filters = !is.null(effective_controls),
-      page_id = page_id,  # Pass page_id for filter application
-      filter_descriptors = filter_descriptors  # Pass for component captions
-    )
+    child_context <- utils::modifyList(context, list(
+      page_index          = context$page_index %||% 1L,
+      section_index       = i,
+      item_index          = 1L,
+      has_filters         = !is.null(effective_controls),
+      page_id             = page_id,
+      filter_descriptors  = filter_descriptors
+    ))
     materialise(x$children[[i]], ns = page_ns, context = child_context)
   })
 
@@ -783,7 +789,12 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
           fkey   <- paste0(filter_prefix, fid)
           session$userData[[fkey]] <- shiny::reactive({
             if (!isTRUE(added_rv[[fid]])) return(NULL)
-            build_filter_spec(filter, read_filter_input(input, filter))
+            val <- read_filter_input(input, filter)
+            # A cleared range/date-range box can leave a stray NA on one
+            # side. filter_range_val_cleared() catches this so it is
+            # treated as "no filter" here, not passed to build_filter_spec().
+            if (filter_range_val_cleared(filter, val)) return(NULL)
+            build_filter_spec(filter, val)
           })
           record_filter_key(session, fkey, fid, filter_context)
         })
@@ -835,7 +846,15 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
             if (is.null(nav_rv) || nav_rv() != page_id) return()
             rv <- session$userData$global_filter_rv
             if (is.null(rv)) return()
-            rv[[fid]] <- build_filter_spec(filter, read_filter_input(input, filter))
+            val <- read_filter_input(input, filter)
+            # filter_range_val_cleared() catches a cleared range/date box.
+            # Write NULL here rather than a bare return(), so a stale
+            # spec from before the box was cleared does not stay applied.
+            if (filter_range_val_cleared(filter, val)) {
+              rv[[fid]] <- NULL
+              return()
+            }
+            rv[[fid]] <- build_filter_spec(filter, val)
           }) |> shiny::bindEvent(
             lapply(input_ids, function(iid) input[[iid]]),
             ignoreInit = TRUE

@@ -750,7 +750,6 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
           },
           server              = FALSE,
           escape              = TRUE,  # data tab shows raw rows escape HTML
-          suspend_when_hidden = FALSE,
           set_ctx             = set_page_ctx
         )
       }
@@ -1113,7 +1112,12 @@ materialise.phs_filter_range_date <- function(x, ns = shiny::NS(NULL),
 
   server <- function(input, output, session) {
     session$userData[[fkey]] <- shiny::reactive({
-      build_filter_spec(x, input[[x$id]])
+      # A cleared dateRangeInput sends NA for just the cleared side (e.g.
+      # c(<date>, NA)). filter_range_val_cleared() catches this so it is
+      # treated as "no filter" here, not passed to build_filter_spec().
+      val <- input[[x$id]]
+      if (is.null(val) || filter_range_val_cleared(x, val)) return(NULL)
+      build_filter_spec(x, val)
     })
     record_filter_key(session, fkey, x$id, context)
     register_slot(

@@ -30,9 +30,9 @@ Named character vector: names are bare filter ids, values are
 }
 \description{
 Single source of truth for "which filter keys are visible at this point?".
-Used by \code{apply_page_filters()}, \code{apply_component_filters()},
-and \code{build_component_filter_caption()} so they all see the same
-set of keys and don't disagree ordering, scope rules, or deduplication.
+Used by \code{apply_page_filters()} and \code{apply_component_filters()}
+so they both see the same set of keys and don't disagree on ordering,
+scope rules, or deduplication.
 
 Returns a named character vector mapping bare filter id -> full
 \code{session$userData} key. The mapping is deduplicated by id: if a

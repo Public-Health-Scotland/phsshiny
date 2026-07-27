@@ -1,5 +1,5 @@
-# Modular-audit guards. These tests don't check rendered output; they
-# enforce structural invariants the package promises to maintain so
+# Modular-audit guards. These tests don't check rendered output. Instead
+# they enforce structural invariants the package promises to maintain so
 # the override surface against bslib + DT internals stays explicit and
 # bounded.
 #
@@ -25,7 +25,7 @@ read_scss_files <- function() {
 
 # --- !important budget ------------------------------------------------------
 test_that("!important usage stays within budget", {
-  # Current baseline as of PR4: 95 instances. Concentrated in:
+  # Current total: 95 instances. Concentrated in:
   #   _tables.scss (34) - DT runtime-inline-style overrides
   #   _cards.scss  (20) - bslib card chrome (overflow, padding)
   #   _navbar.scss (14) - Bootstrap navbar overrides
@@ -56,7 +56,7 @@ test_that("every phs-*.js module has a top-level try/catch safety net", {
 })
 
 # --- inline-style audit -----------------------------------------------------
-# Public-facing materialiser files should be class-driven; the form
+# Public-facing materialiser files should be class-driven. The form
 # system is experimental and exempt.
 test_that("core materialise / component files have no inline style attrs", {
   core_files <- c(
@@ -81,6 +81,17 @@ test_that("core materialise / component files have no inline style attrs", {
   }
 })
 
+# --- Filter-caption performance guard ---------------------------------------
+test_that("R/utils_filters.R contains no suspendWhenHidden override", {
+  f <- "../../R/utils_filters.R"
+  skip_if_not(file.exists(f), "utils_filters.R not found at expected path")
+  src <- paste(readLines(f, warn = FALSE), collapse = "\n")
+  expect_false(
+    grepl("suspendWhenHidden\\s*=", src),
+    info = "suspendWhenHidden override reintroduced in R/utils_filters.R"
+  )
+})
+
 # --- DT scroll-boundary symmetry -------------------------------------------
 # `.phs-table-body` is the single scroll boundary for wide DT tables (see
 # `_cards.scss`). Both `phs_table` and `phs_chart(show_data_tab = TRUE)`
@@ -93,8 +104,8 @@ test_that("phs_table wraps DTOutput in .phs-table-body", {
   tbl <- phs_table(data.frame(x = 1:3, y = letters[1:3]))
   html <- htmltools::renderTags(materialise(tbl)$ui)$html
   # `.phs-table-body` div should wrap the DT shiny output. Use a broad
-  # match because htmltools may reorder attributes; the class token
-  # itself is the invariant.
+  # match because htmltools may reorder attributes. The class token
+  # itself is what must stay present.
   expect_match(html, 'class="[^"]*\\bphs-table-body\\b[^"]*"',
                label = "phs_table output wraps DTOutput in .phs-table-body")
 })
@@ -112,9 +123,11 @@ test_that("phs_chart data tab wraps DTOutput in .phs-table-body", {
                label = "phs_chart data tab wraps DTOutput in .phs-table-body")
   # The wrapper must live inside the data tab-pane so the scroll
   # boundary is per-tab rather than wrapping the whole card body.
-  # Walk the DOM rather than relying on text-order which htmltools is
-  # free to reshuffle. xml2 is a Suggests-only dependency, so skip
-  # this part of the assertion when the package isn't available.
+  # Walk the page structure (the DOM, short for Document Object Model,
+  # the tree of nested elements a browser builds from HTML) rather than
+  # relying on text-order, which htmltools is free to reshuffle. xml2 is
+  # a Suggests-only dependency, so skip this part of the assertion when
+  # the package isn't available.
   skip_if_not_installed("xml2")
   doc <- xml2::read_html(paste0("<div>", html, "</div>"))
   data_panes <- xml2::xml_find_all(

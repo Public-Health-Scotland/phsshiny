@@ -26,8 +26,11 @@ If a function, receives \code{ns} (namespace function) as argument
 and should return htmltools tags.}
 
 \item{filter_func}{Function. Filtering logic with signature
-\code{function(df, value)}. Receives dataframe and filter value,
-returns filtered dataframe.}
+\code{function(df, value)}. Receives the data frame and the current
+filter value, and returns the filtered data frame. Must cope with a
+data frame that already has zero rows, because filters run one
+after another and an earlier filter may have already narrowed the
+data down to nothing.}
 
 \item{column}{Character or \code{NULL}. Data column name (optional).
 Used for documentation purposes. Default: \code{NULL}.}

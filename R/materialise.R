@@ -109,7 +109,27 @@ materialise.phs_custom <- function(x, ns = shiny::NS(NULL),
   # UI can be a function taking ns, or a raw tag.
   ui <- if (is.function(x$ui)) x$ui(ns) else x$ui
 
-  materialised(ui, x$server)
+  # phs_custom() lets an app producer write their own server code from
+  # scratch, so unlike every other component type, nothing records which
+  # page this one belongs to. Wrapping the user's server here is the
+  # only chance to do that. Without it, phs_get_data() and
+  # phs_get_switch_value() called inside the user's code would pick up
+  # whichever page's built-in component happened to start most
+  # recently, rather than this one.
+  page_id <- context$page_id
+  server <- if (is.null(x$server)) {
+    NULL
+  } else {
+    user_server <- x$server
+    function(input, output, session) {
+      if (!is.null(session) && !is.null(page_id)) {
+        session$userData[["phs_page_id"]] <- page_id
+      }
+      user_server(input, output, session)
+    }
+  }
+
+  materialised(ui, server)
 }
 
 

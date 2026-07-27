@@ -94,11 +94,12 @@ hands each data component a pre-filtered copy of the stored data.
 ```mermaid
 flowchart LR
   F["Filter inputs<br/>phs_filter_*"] --> S[("session$userData<br/>page-scoped slots")]
-  S --> R["make_filtered_reactive()"]
-  R --> D{"filtered data"}
+  S --> R["make_filtered_bundle()"]
+  R --> D{"filtered data<br/>+ outcomes"}
   D --> T["phs_table()"]
   D --> C["phs_chart()"]
   D --> K["phs_kpi()"]
+  D --> CAP["\"Filtered by\" caption"]
   G["phs_get_active_filters() /<br/>phs_get_data()"] -. reads .-> S
 ```
 
@@ -213,7 +214,7 @@ The `selected` argument doubles as the filter's documented default. The
 per-filter "Clear" button hides whenever the input value matches `selected`
 (i.e. there is nothing to clear back to). This is independent from
 "is any filter applied?" — a filter declared with
-`selected = c("2024", "2025")` IS restricting the data, but pressing
+`selected = c("2024", "2025")` *is* restricting the data, but pressing
 Clear can only restore that selection, so the button is hidden.
 
 Passing tree-shaped choices (a nested list) to `phs_filter_select()`
@@ -396,6 +397,51 @@ phs_section("Comparison", layout = "columns",
           column = "Value", calc = "sum", filters = NULL)
 )
 ```
+
+
+## Filter disclosure — the "Filtered by" caption
+
+Below every filtered table and chart is a caption line, e.g. `Filtered
+by: NHS Board: NHS Lothian, NHS Tayside`. A number without its filter
+context is easy to misread, so the caption is how a reader confirms
+what shaped the data they're looking at.
+
+A filter meeting a component's data ends in exactly one of three
+outcomes, and the caption discloses whichever one actually happened -
+it never re-derives its own opinion from a second look at the data:
+
+| Outcome | What happened | Data | Caption |
+|---------|----------------|------|---------|
+| `applied` | the filter narrowed the rows | filtered | listed after "Filtered by:" |
+| `skipped` | the filter's column is absent from this component's data - the intended cross-dataset behaviour described above | unfiltered | disclosed as "… not applied — column \"X\" absent from this dataset" |
+| `failed`  | reading or applying the filter raised an unexpected error | unfiltered | disclosed separately as "… could not be applied", and reported to the developer console via `dev_inform()` |
+
+The data a component renders and the outcome record its caption reads
+come from the *same* apply step, so whenever a caption is shown, the two
+can never disagree. This matters most for `failed`. It is the one case
+with no other user-facing disclosure, since `dev_inform()` is silent in
+a deployed app. The caption text stays a fixed phrase for `failed`
+rather than showing the underlying error, because that message can be
+an arbitrary internal detail (e.g. a raw R error) that isn't safe or
+meaningful to show a reader.
+
+One case renders no caption at all, rather than a disagreeing one. A
+component declared with `filters = NULL` (opting out of page/global
+filters) that *also* carries its own component-scoped
+`controls = phs_control_panel(...)` still has that panel's filters
+applied to its data - but the framework only wires the caption when the
+component's own `filters` argument is non-`NULL`, so the narrowing goes
+completely undisclosed. No caption is shown at all in that case, so
+there is nothing that could disagree with the data.
+
+You will not normally touch this machinery directly -
+`phs_table()`/`phs_chart()`/`phs_kpi()` wire it up automatically for any
+component that hasn't opted out (`filters = NULL`). The caption output
+is an ordinary suspend-when-hidden output like any other in the app
+(Shiny pauses recalculation for outputs the reader is not currently
+viewing), so nothing about it forces a hidden page's tables and charts
+to keep recomputing every time a filter changes somewhere else in the
+app.
 
 
 ## App-level global controls

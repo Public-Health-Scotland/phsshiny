@@ -2,31 +2,31 @@
 % Please edit documentation in R/utils_filters.R
 \name{make_filtered_reactive}
 \alias{make_filtered_reactive}
-\title{Create a Filtered Data Reactive}
+\title{Create a filtered data reactive}
 \usage{
 make_filtered_reactive(data, filters, context)
 }
 \arguments{
-\item{data}{Data frame or function returning a data frame.}
+\item{data}{Data frame, or a zero-argument function returning one.}
 
-\item{filters}{\code{"all"} (apply all page filters), \code{NULL}
-(disable filtering), or character vector of specific filter IDs.}
+\item{filters}{\code{"all"}, a character vector of filter ids, or
+\code{NULL} to opt out of page filters entirely.}
 
-\item{context}{Materialisation context containing \code{page_id} and
-optionally \code{component_id} (set when the component has an inline panel).}
+\item{context}{List. May carry \code{page_id} and \code{component_id},
+both resolved once by the caller before this function runs (see
+\code{\link{build_data_component_server}()} for why the same page id
+must hold for every reactive fire). A \code{NULL} \code{page_id} does
+not mean "use whichever page is current" - it makes
+\code{\link{find_filter_keys}()} skip page scope entirely, so only
+global-scoped filters are matched.}
 }
 \value{
-A function that, when called inside a Shiny server with
-  \code{session} available, returns a reactive expression yielding
-  the filtered data frame.
+A function that, given \code{session}, returns a reactive
+  yielding the filtered data frame.
 }
 \description{
-Factory function that creates a Shiny reactive for filtered data.
-Used by \code{materialise.phs_table()}, \code{materialise.phs_chart()},
-and \code{materialise.phs_kpi_data()} to avoid code duplication.
-
-Applies filters in order: page/global filters first (controlled by the
-\code{filters} argument), then component-level filters from the component's
-own inline panel (when \code{context$component_id} is set).
+Data-only view over \code{\link{make_filtered_bundle}()}. This is the
+shape \code{\link{phs_get_data}()} returns to app authors, so it yields
+a data frame and nothing else.
 }
 \keyword{internal}

@@ -866,7 +866,14 @@ body > .selectize-dropdown {
   color: var(--phs-color-text-muted, #{$grey-dark});
 }
 
-.phs-filter-caption-skipped {
+// .phs-filter-caption-skipped: a filter whose column is absent from this
+// component's data (intentional cross-dataset no-op).
+// .phs-filter-caption-failed: shown when reading or applying a filter raises
+// an unexpected error. Never abbreviated - this is the case where a reader
+// would otherwise be misled about what shaped the number.
+// Both currently share identical chrome, only the disclosed text differs.
+.phs-filter-caption-skipped,
+.phs-filter-caption-failed {
   display: inline-flex;
   align-items: center;
   gap: map-get($phs-spacing-scale, 1);

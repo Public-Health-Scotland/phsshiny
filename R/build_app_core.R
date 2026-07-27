@@ -71,7 +71,7 @@ build_app_core <- function(title, subtitle = NULL,
   # data-history file was missing.
   if (!is.null(metadata$publication_subtype) &&
       length(data_release_history) == 0L &&
-      is.null(getOption("phsshiny.suppress_state_file_warnings"))) {
+      !isTRUE(getOption("phsshiny.suppress_state_file_warnings"))) {
     warning(
       "Publication subtype is set but `meta/phs-data-history.yml` was not found. ",
       "The header meta-strip will fall back to `metadata$publication_date`. ",
@@ -438,6 +438,17 @@ build_app_core <- function(title, subtitle = NULL,
   # Step 10: Build server
   # ==========================================================================
 
+  # Raw R error text (object names, column names, server paths) must not
+  # reach end users of a deployed app, though app producers working
+  # locally still need the full text. Setting this inside onStart,
+  # rather than at shinyApp() construction, means the option is set
+  # freshly each time the app is actually run, evaluated live from
+  # phs_dev_mode(), consistent with dev_inform().
+
+  on_start <- function() {
+    options(shiny.sanitize.errors = !phs_dev_mode())
+  }
+
   server <- function(input, output, session) {
     # Internal link navigation observer
     shiny::observeEvent(input[[NAV_GOTO_INPUT]], {
@@ -510,5 +521,9 @@ build_app_core <- function(title, subtitle = NULL,
   # Step 11: Return app
   # ==========================================================================
 
-  shiny::shinyApp(ui = ui, server = server)
+  shiny::shinyApp(
+    ui      = ui,
+    server  = server,
+    onStart = on_start
+  )
 }

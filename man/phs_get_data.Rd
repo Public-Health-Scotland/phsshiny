@@ -17,9 +17,11 @@ to filter. Can be a reactive-style function (e.g. \code{function() { ... }}).}
 \code{NULL} to return data unfiltered, or a character vector of specific
 filter IDs to apply.}
 
-\item{page_id}{Character or \code{NULL}. The page ID used to scope filter
-reads. If \code{NULL} (default), the value is read automatically from
-\code{session$userData[["phs_page_id"]]}.}
+\item{page_id}{Character or \code{NULL}. Which page's filters to read.
+Leave as \code{NULL} (the default) and the current page is detected
+automatically, the moment this function is called. Set it explicitly
+only if you want to read another page's filters instead of the one
+this code is running on.}
 }
 \value{
 A Shiny reactive expression returning a filtered data frame. Call

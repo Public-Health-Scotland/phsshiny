@@ -6,54 +6,45 @@
 \usage{
 build_component_filter_caption(
   session,
-  page_id,
   component_filters,
   filter_descriptors,
-  data_r = NULL,
-  component_id = NULL,
+  outcomes_r = NULL,
   component_filter_descriptors = NULL
 )
 }
 \arguments{
 \item{session}{Shiny session object.}
 
-\item{page_id}{Character. The page ID.}
+\item{component_filters}{\code{"all"}, or a character vector of filter
+ids applied to this component. \code{NULL} means no caption is shown.}
 
-\item{component_filters}{\code{"all"}, \code{NULL}, or character vector
-of specific filter IDs applied to this component.}
+\item{filter_descriptors}{List of page-level filter descriptor objects,
+used to look up each filter's label.}
 
-\item{filter_descriptors}{List of filter descriptor objects (page-level).}
-
-\item{data_r}{Optional reactive or function returning the current data frame.
-When provided, column-missing "not applied" disclosures are generated.
-Default: \code{NULL} (no column-missing checks).}
-
-\item{component_id}{Character or \code{NULL}. When set, component-scoped
-filters under \code{<component_id>_filter_*} keys are included in the
-caption alongside global / page filters. Default: \code{NULL}.}
+\item{outcomes_r}{Reactive returning the per-filter outcome record from
+\code{\link{make_filtered_bundle}()}, or \code{NULL} when the
+component holds no data. See \code{\link{build_data_component_server}()}
+for the one case where a component's own filters narrow its data but
+no caption is shown at all.}
 
 \item{component_filter_descriptors}{List or \code{NULL}. Descriptor
-objects for the component-scoped panel, used to look up labels for
-component-scoped filter ids. Default: \code{NULL}.}
+objects for the component-scoped panel, used to label
+component-scoped filter ids.}
 }
 \value{
 A reactive that returns an HTML tag, or \code{NULL} if no
   caption is needed.
 }
 \description{
-Generates a mandatory caption showing which filters are applied to a
-specific data component (table, chart, or KPI). Displayed below the
-component title to inform users how the data is being filtered.
-
-Covers global, page-scoped AND component-scoped active filters. If a
-filter targets a column absent from this component's data, a "not
-applied" disclosure is included (governance requirement - active
-filters must always be disclosed).
-
-Filter ids are deduplicated across scopes via
-\code{\link{find_filter_keys}()}: when the same id appears in more
-than one scope (e.g. a page filter shadows a global filter of the
-same name), the more-local scope wins. This eliminates the
-historical "Year: ... | Year: ..." duplication bug.
+Builds the "Filtered by" caption shown under a table, chart, or KPI,
+covering global, page-scoped, and component-scoped filters together.
+The caption never works out its own answer - it reads the same
+\code{applied} / \code{skipped} / \code{failed} outcome that
+\code{\link{apply_filter_set}()} already recorded for each filter, so
+what it discloses can never drift from what actually happened to the
+data. A \code{skipped} filter (its column is absent from this
+component's data) is still shown as "not applied", because active
+filters must always be disclosed even when they had no effect on this
+dataset. A \code{failed} filter is shown separately and never hidden.
 }
 \keyword{internal}

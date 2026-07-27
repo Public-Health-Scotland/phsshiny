@@ -52,3 +52,7 @@ rsconnect/
 *_cache/
 /cache/
 .Rproj.user
+
+# Example applications (dev)
+inst/examples
+tests/testthat/test-example-apps.R

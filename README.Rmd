@@ -46,7 +46,7 @@ if (file.exists("man/figures/README-hero.png")) {
 - **Pages and dashboards** with `phs_page()`, `phs_topic()`, and `phs_dashboard()`, plus bookmarkable routing and an optional table of contents.
 - **Content** through `phs_kpi()`, `phs_chart()`, `phs_table()`, and `phs_text()`.
 - **Filters and interactivity** through `phs_control_panel()` and the `phs_filter_*()` family, binding to data components with no server code.
-- **Forms** with `phs_form()` and composable validation rules.
+- **Forms** (experimental) with composable validation rules, sharing input components with the filter system.
 - **Theming, configuration, metadata, and compliance** handled by the framework.
 
 ## Installation

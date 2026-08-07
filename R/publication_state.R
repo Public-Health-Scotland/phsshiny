@@ -561,7 +561,7 @@ register_builtin_state_schemas <- function() {
 #' @seealso \code{\link{phs_read_app_history}()},
 #'   \code{\link{phs_create_data_release}()}.
 #' @family state
-#' @keywords internal
+#' @export
 phs_create_app_release <- function(version, date = Sys.Date(),
                                     notes = NULL, path = NULL) {
   validate_string(version, "version")
@@ -581,7 +581,7 @@ phs_create_app_release <- function(version, date = Sys.Date(),
 #' @return List of release entries (newest first). Empty list when no
 #'   file is present.
 #' @family state
-#' @keywords internal
+#' @export
 phs_read_app_history <- function(path = NULL) {
   read_state_file(get_state_schema("app_history"), path = path)
 }
@@ -591,7 +591,7 @@ phs_read_app_history <- function(path = NULL) {
 #' @inheritParams phs_create_app_release
 #' @return Named list (the entry) or \code{NULL} when not found.
 #' @family state
-#' @keywords internal
+#' @export
 phs_read_app_release <- function(version, path = NULL) {
   validate_string(version, "version")
   history <- phs_read_app_history(path = path)
@@ -649,7 +649,7 @@ phs_read_app_release <- function(version, path = NULL) {
 #' @seealso \code{\link{phs_read_data_history}()},
 #'   \code{\link{phs_create_app_release}()}.
 #' @family state
-#' @keywords internal
+#' @export
 phs_create_data_release <- function(date = Sys.Date(),
                                      period_covered = NULL,
                                      next_update    = NULL,
@@ -685,7 +685,7 @@ phs_create_data_release <- function(date = Sys.Date(),
 #' @return List of data-release entries (newest first). Empty list when
 #'   no file is present.
 #' @family state
-#' @keywords internal
+#' @export
 phs_read_data_history <- function(path = NULL) {
   read_state_file(get_state_schema("data_history"), path = path)
 }
@@ -695,7 +695,7 @@ phs_read_data_history <- function(path = NULL) {
 #' @inheritParams phs_create_data_release
 #' @return Named list (the entry) or \code{NULL} when not found.
 #' @family state
-#' @keywords internal
+#' @export
 phs_read_data_release <- function(date, path = NULL) {
   date <- tryCatch(as.Date(date), error = function(e) as.Date(NA))
   if (is.na(date)) stop("`date` could not be coerced to Date", call. = FALSE)

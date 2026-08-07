@@ -19,7 +19,7 @@ knitr::opts_chunk$set(
 
 This guide documents the visual design of every phsshiny component: how it
 renders, how it responds to theme changes, and how it adapts on mobile.
-For API usage, see `vignette("content-descriptors.html")`.
+For API usage, see `vignette("content-descriptors")`.
 
 
 ## KPI cards

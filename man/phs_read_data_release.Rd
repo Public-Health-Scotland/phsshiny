@@ -32,4 +32,3 @@ Other state:
 \code{\link{phs_read_data_history}()}
 }
 \concept{state}
-\keyword{internal}

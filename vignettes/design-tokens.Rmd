@@ -340,8 +340,8 @@ purple buttons) use the `--phs-color-on-primary` CSS custom property
 which can be themed independently in dark mode.
 
 The alias is what stops `bslib::color_contrast_warnings` from
-complaining. See `vignette("component-overrides.html")` and
-`vignette("dev-mode.html")` for details.
+complaining. See `vignette("component-overrides")` and
+`vignette("dev-mode")` for details.
 
 
 ## Adding or modifying tokens

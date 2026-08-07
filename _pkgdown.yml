@@ -8,7 +8,7 @@ home:
 
 navbar:
   structure:
-    left: [intro, guides, tutorials, developer, reference]
+    left: [intro, tutorials, guides, developer, reference]
   components:
     guides:
       text: Guides
@@ -27,16 +27,15 @@ navbar:
           href: articles/publication-state.html
         - text: Customisation
           href: articles/customisation.html
+        - text: Dev mode
+          href: articles/dev-mode.html
+        - text: Forms
+          href: articles/forms.html
     tutorials:
       text: Tutorials
       menu:
-        - text: App producer tutorials
         - text: Build a publication
           href: articles/tutorial-build-a-publication.html
-        - text: --- 
-        - text: Developer tutorials
-        - text: Create a component
-          href: articles/tutorial-create-a-component.html
     developer:
       text: Developer
       menu:
@@ -50,19 +49,16 @@ navbar:
           href: articles/design-tokens.html
         - text: JavaScript API
           href: articles/javascript-api.html
-        - text: --- 
-        - text: Other
-        - text: Dev mode
-          href: articles/dev-mode.html
-        - text: Forms
-          href: articles/forms.html
+        - text: ---
+        - text: Tutorial
+        - text: Create a component
+          href: articles/tutorial-create-a-component.html
 
 articles:
   - title: Tutorials
     navbar: Tutorials
     contents:
       - tutorial-build-a-publication
-      - tutorial-create-a-component
   - title: Guides
     navbar: Guides
     contents:
@@ -73,6 +69,8 @@ articles:
       - metadata-and-compliance
       - publication-state
       - customisation
+      - dev-mode
+      - forms
   - title: Developer
     navbar: Developer
     contents:
@@ -81,8 +79,7 @@ articles:
       - component-overrides
       - design-tokens
       - javascript-api
-      - dev-mode
-      - forms
+      - tutorial-create-a-component
 
 reference:
   - title: Application builders
@@ -158,6 +155,19 @@ reference:
       section covers working with the theme system for content.
     contents:
       - phs_theme_aware_img
+
+  - title: Publication state
+    desc: >
+      Record what an application released and when its data was
+      updated. These read and write the governance files an app's
+      about pages surface.
+    contents:
+      - phs_create_app_release
+      - phs_read_app_history
+      - phs_read_app_release
+      - phs_create_data_release
+      - phs_read_data_history
+      - phs_read_data_release
 
   - title: Custom and advanced components
     desc: >

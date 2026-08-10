@@ -25,6 +25,8 @@ navbar:
           href: articles/metadata-and-compliance.html
         - text: Publication state
           href: articles/publication-state.html
+        - text: Data contracts
+          href: articles/data-contracts.html
         - text: Customisation
           href: articles/customisation.html
         - text: Dev mode
@@ -68,6 +70,7 @@ articles:
       - filters-and-interactivity
       - metadata-and-compliance
       - publication-state
+      - data-contracts
       - customisation
       - dev-mode
       - forms
@@ -168,6 +171,24 @@ reference:
       - phs_create_data_release
       - phs_read_data_history
       - phs_read_data_release
+  - title: Data contracts
+    desc: >
+      Describe a data product, its columns, and its disclosure control
+      status, without holding any of the data itself. Written where the
+      data is produced and read wherever it is used.
+    contents:
+      - phs_data_contract
+      - phs_data_column
+      - phs_disclosure_control
+      - phs_data_source
+      - phs_accreditation
+      - phs_data_metadata
+      - write_data_contract
+      - read_data_contract
+      - check_data_contract
+      - draft_data_contract
+      - write_contract_metadata
+      - compare_data_contracts
 
   - title: Custom and advanced components
     desc: >

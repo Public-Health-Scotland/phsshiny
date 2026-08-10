@@ -243,3 +243,42 @@ test_that("component SCSS uses tokens not bare hex colours", {
     }
   }
 })
+
+# The contract files describe and check a data product and know nothing about
+# an application. Keeping them free of the user interface packages is what
+# makes moving them to a companion package a file move rather than a rewrite.
+# The policy layer is deliberately not in this set, because deciding what
+# happens on a mismatch is a property of the application framework.
+
+test_that("the contract files do not reach into the user interface packages", {
+  files <- list.files("../../R", pattern = "^phs_data_contract.*\\.R$",
+                      full.names = TRUE)
+  # An installed copy of the package keeps only the compiled R directory,
+  # not the individual source files this pattern matches, so this guard
+  # has nothing to check there. Skip rather than fail in that case, the
+  # same way the other file-based guards above do.
+  skip_if(length(files) == 0, "contract R files not found at expected path")
+
+  for (f in files) {
+    src <- paste(readLines(f, warn = FALSE), collapse = "\n")
+    src <- gsub("#[^\n]*", "", src)   # comments may mention anything
+
+    expect_false(grepl("shiny::|bslib::|htmltools::|DT::|plotly::", src),
+                 info = paste("reaches into the framework:", basename(f)))
+  }
+})
+
+test_that("the contract files do not read configuration or session state", {
+  files <- list.files("../../R", pattern = "^phs_data_contract.*\\.R$",
+                      full.names = TRUE)
+  skip_if(length(files) == 0, "contract R files not found at expected path")
+
+  for (f in files) {
+    src <- paste(readLines(f, warn = FALSE), collapse = "\n")
+    src <- gsub("#[^\n]*", "", src)
+
+    expect_false(grepl("phs_config_get|session\\$userData|getDefaultReactiveDomain",
+                       src),
+                 info = paste("reads ambient state:", basename(f)))
+  }
+})

@@ -59,6 +59,13 @@ default:
     show_data_updated: true
     show_contact: false
 
+  data:
+    # How strictly a mismatch between a dataset and its contract is
+    # treated. "report" tells the developer and lets the app carry on.
+    # "block" stops with an error naming the dataset. See
+    # contract_level() in R/utils_contract_policy.R.
+    contract_level: report
+
   footer:
     show_app_version: true
     publichealthscotland_url: "https://publichealthscotland.scot"

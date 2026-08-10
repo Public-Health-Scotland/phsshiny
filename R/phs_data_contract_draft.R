@@ -15,7 +15,12 @@
 #' grain (the column or columns that together identify one row) is
 #' proposed by looking for the smallest set of columns with no duplicate
 #' combination of values, up to a bound described in the "Proposing a
-#' grain" section below.
+#' grain" section below. That proposal is written as a real answer, not
+#' left blank, since it is often right and an author starting from a
+#' guess that needs checking has less work than one starting from
+#' nothing. It carries a comment above it saying it was inferred rather
+#' than confirmed, so it gets checked against what one row of the
+#' product actually represents rather than trusted outright.
 #'
 #' Two answers cannot be worked out from the data on its own, and are
 #' left blank in the written file, each under a comment explaining what
@@ -87,17 +92,33 @@ draft_data_contract <- function(data, path, name = NULL) {
     column_names
   )
 
+  grain <- propose_grain(data)
+
   out <- list(
     contract_version   = .phs_contract_file_version,
     name               = name,
     columns            = lapply(columns, column_to_yaml_list),
-    grain              = propose_grain(data),
+    grain              = grain,
     lowest_geography   = "",
     disclosure_control = list(status = ""),
     version            = 1L
   )
 
   yaml_text <- yaml::as.yaml(out)
+  # "not_applicable" is a definite fact read straight off the data (a
+  # duplicate row, or no rows at all), not a guess, so it is written with
+  # no caveat comment above it. Every other grain came from the bounded
+  # search described in the "Proposing a grain" section above, which can
+  # settle on a column that is unique by chance, so that case gets the
+  # comment.
+  if (!identical(grain, "not_applicable")) {
+    yaml_text <- sub(
+      "\ngrain:",
+      paste0("\n", .grain_prompt, "grain:"),
+      yaml_text,
+      fixed = TRUE
+    )
+  }
   yaml_text <- sub(
     "\nlowest_geography:",
     paste0("\n", .geography_prompt, "lowest_geography:"),
@@ -136,6 +157,14 @@ draft_data_contract <- function(data, path, name = NULL) {
 # itself, since that is where the person filling the answer in will be
 # reading. Wrapped by hand at a width that reads comfortably in a text
 # editor.
+
+.grain_prompt <- paste0(
+  "# This grain was inferred from the data, by finding the columns with\n",
+  "# no repeated combination of values across the rows. A column can turn\n",
+  "# up unique by chance in one extract rather than because it genuinely\n",
+  "# identifies a row, so check this against what one row of the product\n",
+  "# actually represents before relying on it.\n"
+)
 
 .geography_prompt <- paste0(
   "# The finest geography this product may be shown at, for example \"S08\"\n",
@@ -344,7 +373,9 @@ derive_contract_name <- function(path) {
 #'       \code{column_description_changed}, \code{column_null_changed},
 #'       \code{column_lookup_changed}, \code{column_order_changed},
 #'       \code{grain_changed}, \code{lowest_geography_changed},
-#'       \code{disclosure_control_changed}, or \code{accreditation_changed}.
+#'       \code{disclosure_control_changed}, \code{accreditation_changed},
+#'       \code{conforms_to_changed}, \code{legal_basis_changed}, or
+#'       \code{name_changed}.
 #'     \item \code{column} - the name of the column the change is about,
 #'       or \code{NA} when the change is not about a column at all (a
 #'       change to the grain, the geography, the disclosure control
@@ -409,6 +440,14 @@ derive_contract_name <- function(path) {
 #' was none, is \code{"informational"}. Moving to a weaker claim, or to
 #' no designation at all, is \code{"breaking"}, since a specific claim
 #' the old contract made no longer holds.
+#'
+#' A changed \code{conforms_to} (the standard or code of practice the
+#' product claims to follow) or \code{legal_basis} (the power the
+#' product is produced under) is always \code{"breaking"}, in either
+#' direction, gaining, losing or swapping the value, since a reader of
+#' the old contract relied on a specific claim that no longer holds. A
+#' changed \code{name} is \code{"informational"}, since it is a label
+#' rather than a claim about the data.
 #'
 #' @family contracts
 #' @export
@@ -540,6 +579,32 @@ compare_data_contracts <- function(old, new) {
     changes <- c(changes, list(list(
       change = "accreditation_changed", column = NA_character_,
       severity = accreditation_change_severity(old_designation, new_designation)
+    )))
+  }
+
+  # conforms_to and legal_basis are each compared as a whole value, so
+  # gaining one (NULL to a vector), losing one (a vector to NULL), and
+  # swapping one vector for a different one are all caught by the same
+  # check. Both are breaking in every direction, since either one names a
+  # specific claim (a standard followed, a power relied on) that a reader
+  # of the old contract took as still holding.
+  if (!identical(old$conforms_to, new$conforms_to)) {
+    changes <- c(changes, list(list(
+      change = "conforms_to_changed", column = NA_character_, severity = "breaking"
+    )))
+  }
+
+  if (!identical(old$legal_basis, new$legal_basis)) {
+    changes <- c(changes, list(list(
+      change = "legal_basis_changed", column = NA_character_, severity = "breaking"
+    )))
+  }
+
+  # A contract's own name is a label rather than a claim about the data,
+  # so a change to it is reported for visibility without being breaking.
+  if (!identical(old$name, new$name)) {
+    changes <- c(changes, list(list(
+      change = "name_changed", column = NA_character_, severity = "informational"
     )))
   }
 

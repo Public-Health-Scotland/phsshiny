@@ -475,6 +475,37 @@ phs_data_metadata <- function(...) {
 # phs_data_contract
 # ==============================================================================
 
+# The tabular metadata standard (see phs_data_column()'s own
+# documentation) restricts a column's `name` property to RFC 6570
+# variable-name syntax: letters, digits, underscore, or a
+# percent-encoded byte, with no spaces, and the name must not begin
+# with an underscore. Checked here, in the constructor, rather than
+# where a contract is emitted to that standard, so a name a conformant
+# tool would reject is caught where the contract is written, not where
+# it is published.
+validate_contract_column_name <- function(name) {
+  if (grepl("^_", name)) {
+    stop(sprintf(
+      paste(
+        "column name '%s' is not allowed. The tabular metadata standard",
+        "does not permit a column name to begin with an underscore."
+      ),
+      name
+    ), call. = FALSE)
+  }
+  if (!grepl("^(?:[A-Za-z0-9_]|%[0-9A-Fa-f]{2})+$", name, perl = TRUE)) {
+    stop(sprintf(
+      paste(
+        "column name '%s' is not allowed. The tabular metadata standard",
+        "only permits letters, digits, underscores and percent-encoded",
+        "characters in a column name, with no spaces."
+      ),
+      name
+    ), call. = FALSE)
+  }
+  invisible(name)
+}
+
 #' Describe a data product as a contract
 #'
 #' @description
@@ -487,7 +518,11 @@ phs_data_metadata <- function(...) {
 #' @param name Character. The name of the data product.
 #' @param columns A named list of \code{\link{phs_data_column}()}
 #'   objects, one per column in the product. The list names are the
-#'   column names, and each name must be used only once.
+#'   column names, and each name must be used only once. A column name
+#'   must not begin with an underscore, and may only hold letters,
+#'   digits, underscores and percent-encoded characters, with no spaces,
+#'   the syntax the tabular metadata standard requires of a column's
+#'   \code{name} property.
 #' @param grain Character vector. The column or columns that together
 #'   identify a single row of the data, for example \code{c("year",
 #'   "hb_name")} when the product holds one row per year per health
@@ -548,6 +583,9 @@ phs_data_contract <- function(name, columns, grain, lowest_geography,
   if (is.null(column_names) || any(!nzchar(column_names))) {
     stop("'columns' must be a named list, with every column given a name",
          call. = FALSE)
+  }
+  for (col_name in column_names) {
+    validate_contract_column_name(col_name)
   }
   dup_columns <- unique(column_names[duplicated(column_names)])
   if (length(dup_columns) > 0L) {

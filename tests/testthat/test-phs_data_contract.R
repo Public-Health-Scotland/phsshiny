@@ -294,3 +294,35 @@ test_that("metadata arguments must all be named", {
 test_that("a column's null markers cannot include NA", {
   expect_error(phs_data_column("string", null = c("", NA)), "null")
 })
+
+test_that("a column name may not begin with an underscore", {
+  expect_error(
+    phs_data_contract(
+      "A", columns = list(`_id` = phs_data_column("integer")),
+      grain = "not_applicable", lowest_geography = "not_applicable",
+      disclosure_control = phs_disclosure_control("not_required")
+    ),
+    "_id"
+  )
+})
+
+test_that("a column name may not contain a space", {
+  expect_error(
+    phs_data_contract(
+      "A", columns = list(`a b` = phs_data_column("integer")),
+      grain = "not_applicable", lowest_geography = "not_applicable",
+      disclosure_control = phs_disclosure_control("not_required")
+    ),
+    "a b"
+  )
+})
+
+test_that("a column name of letters, digits and underscores is accepted", {
+  ct <- phs_data_contract(
+    "A", columns = list(hb_name_2 = phs_data_column("integer")),
+    grain = "not_applicable", lowest_geography = "not_applicable",
+    disclosure_control = phs_disclosure_control("not_required")
+  )
+
+  expect_equal(names(ct$columns), "hb_name_2")
+})

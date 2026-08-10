@@ -22,7 +22,11 @@ phs_data_contract(
 
 \item{columns}{A named list of \code{\link{phs_data_column}()}
 objects, one per column in the product. The list names are the
-column names, and each name must be used only once.}
+column names, and each name must be used only once. A column name
+must not begin with an underscore, and may only hold letters,
+digits, underscores and percent-encoded characters, with no spaces,
+the syntax the tabular metadata standard requires of a column's
+\code{name} property.}
 
 \item{grain}{Character vector. The column or columns that together
 identify a single row of the data, for example \code{c("year",

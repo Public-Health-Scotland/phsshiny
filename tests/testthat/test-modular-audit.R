@@ -249,36 +249,73 @@ test_that("component SCSS uses tokens not bare hex colours", {
 # makes moving them to a companion package a file move rather than a rewrite.
 # The policy layer is deliberately not in this set, because deciding what
 # happens on a mismatch is a property of the application framework.
+#
+# Reading R/*.R files from disk only finds them in a source checkout. An
+# installed copy of the package (the tree R CMD check runs tests against)
+# keeps no individual source files, only the compiled package, so a guard
+# built that way never runs there. Reaching each function through the
+# loaded namespace instead works in both trees, because the namespace holds
+# every function the package defines regardless of where it was installed
+# from, and deparse() rebuilds a function's code from its parsed body
+# rather than from stored source text, so it needs no file to read.
+#
+# The list below is every function defined in R/phs_data_contract.R,
+# R/phs_data_contract_check.R, R/phs_data_contract_draft.R,
+# R/phs_data_contract_emit.R and R/phs_data_contract_file.R. It is written
+# out by hand, rather than discovered from the files, for the same reason
+# the functions are reached by name rather than by file. Renaming or
+# removing one of these functions without updating the list below fails
+# this test loudly (the name will not be found in the namespace), rather
+# than letting the function quietly drop out of what gets checked.
+
+contract_function_names <- c(
+  # R/phs_data_contract.R
+  "phs_data_column", "is_missing_value", "phs_disclosure_control",
+  "phs_data_source", "phs_accreditation", "phs_data_metadata",
+  "validate_contract_column_name", "phs_data_contract",
+  # R/phs_data_contract_check.R
+  "check_data_contract", "column_type_matches", "column_is_whole_number",
+  "column_is_gyear",
+  # R/phs_data_contract_draft.R
+  "draft_data_contract", "column_type_prompt", "draft_data_column",
+  "r_type_to_contract_type", "propose_grain", "derive_contract_name",
+  "compare_data_contracts", "geography_change_severity",
+  "column_lookup_changes", "accreditation_rank",
+  "accreditation_change_severity",
+  # R/phs_data_contract_emit.R
+  "write_contract_metadata", "column_to_table_schema_entry",
+  "grain_to_primary_key", "disclosure_control_term_value",
+  "accreditation_term_value", "build_table_schema_record",
+  "sort_json_keys", "contract_as_dataset_record", "source_derivation_entry",
+  # R/phs_data_contract_file.R
+  "write_data_contract", "read_data_contract", "check_no_blank_answers",
+  "contract_path_for", "strip_extension", "yaml_scalar",
+  "column_to_yaml_list", "disclosure_to_yaml_list",
+  "accreditation_to_yaml_list", "data_source_to_yaml_list",
+  "metadata_to_yaml_list", "contract_to_yaml_list", "with_contract_context",
+  "column_from_yaml_list", "disclosure_from_yaml_list",
+  "accreditation_from_yaml_list", "data_source_from_yaml_list",
+  "metadata_from_yaml_list", "contract_from_yaml_list"
+)
+
+contract_function_source <- function(name) {
+  fn <- get(name, envir = asNamespace("phsshiny"), inherits = FALSE)
+  paste(deparse(fn), collapse = "\n")
+}
 
 test_that("the contract files do not reach into the user interface packages", {
-  files <- list.files("../../R", pattern = "^phs_data_contract.*\\.R$",
-                      full.names = TRUE)
-  # An installed copy of the package keeps only the compiled R directory,
-  # not the individual source files this pattern matches, so this guard
-  # has nothing to check there. Skip rather than fail in that case, the
-  # same way the other file-based guards above do.
-  skip_if(length(files) == 0, "contract R files not found at expected path")
-
-  for (f in files) {
-    src <- paste(readLines(f, warn = FALSE), collapse = "\n")
-    src <- gsub("#[^\n]*", "", src)   # comments may mention anything
-
+  for (name in contract_function_names) {
+    src <- contract_function_source(name)
     expect_false(grepl("shiny::|bslib::|htmltools::|DT::|plotly::", src),
-                 info = paste("reaches into the framework:", basename(f)))
+                 info = paste("reaches into the framework:", name))
   }
 })
 
 test_that("the contract files do not read configuration or session state", {
-  files <- list.files("../../R", pattern = "^phs_data_contract.*\\.R$",
-                      full.names = TRUE)
-  skip_if(length(files) == 0, "contract R files not found at expected path")
-
-  for (f in files) {
-    src <- paste(readLines(f, warn = FALSE), collapse = "\n")
-    src <- gsub("#[^\n]*", "", src)
-
+  for (name in contract_function_names) {
+    src <- contract_function_source(name)
     expect_false(grepl("phs_config_get|session\\$userData|getDefaultReactiveDomain",
                        src),
-                 info = paste("reads ambient state:", basename(f)))
+                 info = paste("reads ambient state:", name))
   }
 })

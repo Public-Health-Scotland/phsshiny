@@ -22,7 +22,9 @@ A list of changes, empty when \code{old} and \code{new}
       \code{column_description_changed}, \code{column_null_changed},
       \code{column_lookup_changed}, \code{column_order_changed},
       \code{grain_changed}, \code{lowest_geography_changed},
-      \code{disclosure_control_changed}, or \code{accreditation_changed}.
+      \code{disclosure_control_changed}, \code{accreditation_changed},
+      \code{conforms_to_changed}, \code{legal_basis_changed}, or
+      \code{name_changed}.
     \item \code{column} - the name of the column the change is about,
       or \code{NA} when the change is not about a column at all (a
       change to the grain, the geography, the disclosure control
@@ -102,6 +104,14 @@ leaving a developmental state, or gaining a designation where there
 was none, is \code{"informational"}. Moving to a weaker claim, or to
 no designation at all, is \code{"breaking"}, since a specific claim
 the old contract made no longer holds.
+
+A changed \code{conforms_to} (the standard or code of practice the
+product claims to follow) or \code{legal_basis} (the power the
+product is produced under) is always \code{"breaking"}, in either
+direction, gaining, losing or swapping the value, since a reader of
+the old contract relied on a specific claim that no longer holds. A
+changed \code{name} is \code{"informational"}, since it is a label
+rather than a claim about the data.
 }
 
 \seealso{

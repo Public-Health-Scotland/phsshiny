@@ -67,7 +67,11 @@ a contract file to sit beside it. Each column's type, and whether it allows a
 missing value, is read straight from the values the column holds. A grain
 (the column or columns that together identify a single row, the general
 term for this is a primary key) is proposed too, by looking for the
-smallest set of columns with no duplicate combination of values.
+smallest set of columns with no duplicate combination of values. That
+proposal is written as a real answer rather than left blank, since it is
+often right, but it carries a comment above it saying it was inferred
+rather than confirmed, so it gets checked against what one row of the
+product actually represents.
 
 ```{r}
 library(phsshiny)
@@ -117,6 +121,11 @@ columns:
     type: integer
     required: yes
     'null': ''
+# This grain was inferred from the data, by finding the columns with
+# no repeated combination of values across the rows. A column can turn
+# up unique by chance in one extract rather than because it genuinely
+# identifies a row, so check this against what one row of the product
+# actually represents before relying on it.
 grain:
 - year
 - hb_name

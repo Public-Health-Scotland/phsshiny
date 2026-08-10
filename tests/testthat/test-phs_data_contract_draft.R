@@ -90,6 +90,39 @@ test_that("not_applicable is written for a dataset with duplicate rows", {
   expect_equal(parsed$grain, "not_applicable")
 })
 
+test_that("a proposed grain is written with a comment saying it was inferred", {
+  dir <- withr::local_tempdir()
+  # Neither year nor hb identifies a row alone, but year and hb together
+  # do, so a real grain (not "not_applicable") is proposed here.
+  data <- data.frame(
+    year  = c(2023L, 2023L, 2024L, 2024L),
+    hb    = c("A", "B", "A", "B"),
+    value = c(10, 20, 10, 20)
+  )
+  path <- file.path(dir, "grain-comment.contract.yml")
+
+  draft_data_contract(data, path)
+  lines <- readLines(path)
+  grain_at <- which(lines == "grain:")
+
+  expect_length(grain_at, 1)
+  expect_true(grepl("^#", lines[grain_at - 1]))
+  expect_true(any(grepl("inferred", lines, fixed = TRUE) & grepl("^#", lines)))
+})
+
+test_that("not_applicable is written with no caveat comment, since it is not a guess", {
+  dir <- withr::local_tempdir()
+  data <- data.frame(year = c(2023, 2023), hb = c("A", "A"), value = c(10, 10))
+  path <- file.path(dir, "dup-no-comment.contract.yml")
+
+  draft_data_contract(data, path)
+  lines <- readLines(path)
+  grain_at <- which(grepl("^grain:", lines))
+
+  expect_length(grain_at, 1)
+  expect_false(grepl("^#", lines[grain_at - 1]))
+})
+
 test_that("the two answers a machine cannot know are left blank, each under a comment", {
   dir <- withr::local_tempdir()
   data <- data.frame(year = c(2023L, 2024L), hb = c("A", "B"), stringsAsFactors = FALSE)
@@ -712,4 +745,104 @@ test_that("a reorder is not reported separately when a column was also removed",
 test_that("something that is not a contract is reported clearly", {
   expect_error(compare_data_contracts("not a contract", base_contract()), "phs_data_contract")
   expect_error(compare_data_contracts(base_contract(), "not a contract"), "phs_data_contract")
+})
+
+test_that("gaining a conforms_to claim is a breaking change", {
+  old <- base_contract()
+  new <- base_contract(
+    conforms_to = "https://code.statisticsauthority.gov.uk/the-code/"
+  )
+
+  found <- compare_data_contracts(old, new)
+
+  expect_length(found, 1)
+  expect_equal(found[[1]]$change, "conforms_to_changed")
+  expect_true(is.na(found[[1]]$column))
+  expect_equal(found[[1]]$severity, "breaking")
+})
+
+test_that("losing a conforms_to claim is a breaking change", {
+  old <- base_contract(
+    conforms_to = "https://code.statisticsauthority.gov.uk/the-code/"
+  )
+  new <- base_contract()
+
+  found <- compare_data_contracts(old, new)
+
+  expect_length(found, 1)
+  expect_equal(found[[1]]$change, "conforms_to_changed")
+  expect_true(is.na(found[[1]]$column))
+  expect_equal(found[[1]]$severity, "breaking")
+})
+
+test_that("swapping a conforms_to claim for a different one is a breaking change", {
+  old <- base_contract(
+    conforms_to = "https://code.statisticsauthority.gov.uk/the-code/"
+  )
+  new <- base_contract(
+    conforms_to = "https://www.opendata.nhs.scot/"
+  )
+
+  found <- compare_data_contracts(old, new)
+
+  expect_length(found, 1)
+  expect_equal(found[[1]]$change, "conforms_to_changed")
+  expect_true(is.na(found[[1]]$column))
+  expect_equal(found[[1]]$severity, "breaking")
+})
+
+test_that("gaining a legal_basis claim is a breaking change", {
+  old <- base_contract()
+  new <- base_contract(
+    legal_basis = "http://www.legislation.gov.uk/id/ukpga/2007/18"
+  )
+
+  found <- compare_data_contracts(old, new)
+
+  expect_length(found, 1)
+  expect_equal(found[[1]]$change, "legal_basis_changed")
+  expect_true(is.na(found[[1]]$column))
+  expect_equal(found[[1]]$severity, "breaking")
+})
+
+test_that("losing a legal_basis claim is a breaking change", {
+  old <- base_contract(
+    legal_basis = "http://www.legislation.gov.uk/id/ukpga/2007/18"
+  )
+  new <- base_contract()
+
+  found <- compare_data_contracts(old, new)
+
+  expect_length(found, 1)
+  expect_equal(found[[1]]$change, "legal_basis_changed")
+  expect_true(is.na(found[[1]]$column))
+  expect_equal(found[[1]]$severity, "breaking")
+})
+
+test_that("swapping a legal_basis claim for a different one is a breaking change", {
+  old <- base_contract(
+    legal_basis = "http://www.legislation.gov.uk/id/ukpga/2007/18"
+  )
+  new <- base_contract(
+    legal_basis = "http://www.legislation.gov.uk/id/ukpga/2000/8"
+  )
+
+  found <- compare_data_contracts(old, new)
+
+  expect_length(found, 1)
+  expect_equal(found[[1]]$change, "legal_basis_changed")
+  expect_true(is.na(found[[1]]$column))
+  expect_equal(found[[1]]$severity, "breaking")
+})
+
+test_that("a contract's name changing is an informational change", {
+  old <- base_contract(name = "Admissions")
+  new <- base_contract(name = "Hospital Admissions")
+
+  found <- compare_data_contracts(old, new)
+
+  expect_length(found, 1)
+  expect_equal(found[[1]]$change, "name_changed")
+  expect_true(is.na(found[[1]]$column))
+  expect_equal(found[[1]]$severity, "informational")
 })

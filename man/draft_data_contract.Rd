@@ -28,7 +28,12 @@ whether it allows a missing value, is read straight from the data. A
 grain (the column or columns that together identify one row) is
 proposed by looking for the smallest set of columns with no duplicate
 combination of values, up to a bound described in the "Proposing a
-grain" section below.
+grain" section below. That proposal is written as a real answer, not
+left blank, since it is often right and an author starting from a
+guess that needs checking has less work than one starting from
+nothing. It carries a comment above it saying it was inferred rather
+than confirmed, so it gets checked against what one row of the
+product actually represents rather than trusted outright.
 
 Two answers cannot be worked out from the data on its own, and are
 left blank in the written file, each under a comment explaining what

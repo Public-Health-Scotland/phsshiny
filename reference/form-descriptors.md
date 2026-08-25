@@ -2,7 +2,7 @@
 
 Declarative form system for phsshiny. Forms follow the same descriptor
 pattern as other content descriptors:
-[`phs_form()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form.md)
+[`phs_form()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form.md)
 creates an object that the framework materialises into Shiny UI and
 server code.
 
@@ -21,7 +21,7 @@ automatically.
 ## Multi-step forms
 
 When the component includes
-[`phs_form_step()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_step.md)
+[`phs_form_step()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_step.md)
 descriptors, the form renders as a multi-step wizard with step
 indicator, next/previous navigation, and per-step validation.
 

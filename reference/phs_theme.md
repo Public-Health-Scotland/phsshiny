@@ -49,8 +49,8 @@ colour combinations meet WCAG 2.1 AA+ contrast requirements.
 [`bs_theme()`](https://rstudio.github.io/bslib/reference/bs_theme.html)
 
 Other theme:
-[`phs_get_theme_mode()`](https://public-health-scotland.github.io/phsshiny/reference/phs_get_theme_mode.md),
-[`phs_theme_mode_selector()`](https://public-health-scotland.github.io/phsshiny/reference/phs_theme_mode_selector.md)
+[`phs_get_theme_mode()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_theme_mode.md),
+[`phs_theme_mode_selector()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_theme_mode_selector.md)
 
 ## Examples
 

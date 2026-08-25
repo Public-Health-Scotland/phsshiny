@@ -42,7 +42,7 @@ phs_render_table(
 - options_fn:
 
   Function mapping the data frame to a DT options list. Defaults to
-  [`build_dt_options()`](https://public-health-scotland.github.io/phsshiny/reference/build_dt_options.md)
+  [`build_dt_options()`](https://code.publichealthscotland.scot/phsshiny/reference/build_dt_options.md)
   with package defaults.
 
 - server:

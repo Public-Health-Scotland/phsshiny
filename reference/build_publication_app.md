@@ -2,12 +2,12 @@
 
 Internal builder that assembles a complete publication app from content
 descriptors. Delegates to
-[`build_app_core()`](https://public-health-scotland.github.io/phsshiny/reference/build_app_core.md).
+[`build_app_core()`](https://code.publichealthscotland.scot/phsshiny/reference/build_app_core.md).
 
 This function exists as an extension point for publication-specific
 logic (e.g., pre-processing metadata, adding publication-only defaults).
 Currently a thin pass-through to
-[`build_app_core()`](https://public-health-scotland.github.io/phsshiny/reference/build_app_core.md).
+[`build_app_core()`](https://code.publichealthscotland.scot/phsshiny/reference/build_app_core.md).
 
 ## Usage
 

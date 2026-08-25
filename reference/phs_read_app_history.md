@@ -26,8 +26,8 @@ present.
 ## See also
 
 Other state:
-[`phs_create_app_release()`](https://public-health-scotland.github.io/phsshiny/reference/phs_create_app_release.md),
-[`phs_create_data_release()`](https://public-health-scotland.github.io/phsshiny/reference/phs_create_data_release.md),
-[`phs_read_app_release()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_app_release.md),
-[`phs_read_data_history()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_data_history.md),
-[`phs_read_data_release()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_data_release.md)
+[`phs_create_app_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_create_app_release.md),
+[`phs_create_data_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_create_data_release.md),
+[`phs_read_app_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_app_release.md),
+[`phs_read_data_history()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_data_history.md),
+[`phs_read_data_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_data_release.md)

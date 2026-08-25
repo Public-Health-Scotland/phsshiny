@@ -101,7 +101,7 @@ phs_kpi(
 - controls:
 
   Optional
-  [`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md)
+  [`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md)
   descriptor that scopes a control panel to this KPI alone. Defaults to
   `NULL` (the KPI inherits page- and app-level controls per the
   `controls` argument).
@@ -112,15 +112,15 @@ An object of class `c("phs_kpi", "phs_content")`.
 
 ## See also
 
-[`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md)
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md)
 
 Other content:
-[`phs_banner()`](https://public-health-scotland.github.io/phsshiny/reference/phs_banner.md),
-[`phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md),
-[`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md),
-[`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md),
-[`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md),
-[`phs_text()`](https://public-health-scotland.github.io/phsshiny/reference/phs_text.md)
+[`phs_banner()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_banner.md),
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md),
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md),
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md),
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md),
+[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md)
 
 ## Examples
 

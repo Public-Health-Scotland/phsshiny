@@ -28,9 +28,9 @@ Named list of filter values (filter ID -\> value).
 ## See also
 
 Other filter-access:
-[`get_switch_value()`](https://public-health-scotland.github.io/phsshiny/reference/get_switch_value.md),
-[`phs_get_data()`](https://public-health-scotland.github.io/phsshiny/reference/phs_get_data.md),
-[`phs_require_data()`](https://public-health-scotland.github.io/phsshiny/reference/phs_require_data.md)
+[`get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/get_switch_value.md),
+[`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md),
+[`phs_require_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_require_data.md)
 
 ## Examples
 

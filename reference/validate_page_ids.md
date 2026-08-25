@@ -13,7 +13,7 @@ that would break URL-based routing:
     will silently shadow the user page or vice-versa.
 
 IDs are not known until after
-[`materialise()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+[`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
 has run because auto-generated IDs are derived from page titles during
 materialisation. Call this function immediately after materialising
 content pages, before assembling the UI.

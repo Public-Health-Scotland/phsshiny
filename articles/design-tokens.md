@@ -15,7 +15,7 @@ Tokens flow through three layers:
 2.  **CSS custom properties** (`--phs-color-primary`, `--phs-color-bg`)
     — runtime values that change between light and dark mode
 3.  **R theme builder**
-    ([`phs_theme()`](https://public-health-scotland.github.io/phsshiny/reference/phs_theme.md))
+    ([`phs_theme()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_theme.md))
     — maps tokens to Bootstrap 5 variables via bslib
 
 ## Colour palette
@@ -319,7 +319,7 @@ complaining. See `vignette("component-overrides.html")` and
 2.  If adding new CSS custom properties, add them to both light and dark
     sections in `inst/sass/phs-theme-modes.scss`.
 3.  Run
-    [`generate_brand_yaml()`](https://public-health-scotland.github.io/phsshiny/reference/generate_brand_yaml.md)
+    [`generate_brand_yaml()`](https://code.publichealthscotland.scot/phsshiny/reference/generate_brand_yaml.md)
     to update the YAML fallback.
 4.  Test with both example apps in light and dark modes.
 5.  Verify colour contrast with accessibility tools.

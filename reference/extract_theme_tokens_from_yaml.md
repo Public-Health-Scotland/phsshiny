@@ -2,7 +2,7 @@
 
 Converts YAML brand data (e.g., from `_brand.yml`) into the same
 standardised token list produced by
-[`extract_theme_tokens()`](https://public-health-scotland.github.io/phsshiny/reference/extract_theme_tokens.md).
+[`extract_theme_tokens()`](https://code.publichealthscotland.scot/phsshiny/reference/extract_theme_tokens.md).
 
 ## Usage
 
@@ -20,4 +20,4 @@ extract_theme_tokens_from_yaml(brand_tokens)
 ## Value
 
 Named list with the same structure as
-[`extract_theme_tokens()`](https://public-health-scotland.github.io/phsshiny/reference/extract_theme_tokens.md).
+[`extract_theme_tokens()`](https://code.publichealthscotland.scot/phsshiny/reference/extract_theme_tokens.md).

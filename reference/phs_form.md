@@ -2,9 +2,9 @@
 
 Defines a form container with inputs, validation, and submission
 handling. Forms are content-level descriptors that can be placed inside
-[`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md)
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md)
 or
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md).
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md).
 
 ## Usage
 
@@ -31,17 +31,17 @@ phs_form(
 - ...:
 
   Form children: `phs_input` descriptors,
-  [`phs_form_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_section.md),
-  [`phs_form_step()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_step.md),
+  [`phs_form_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_section.md),
+  [`phs_form_step()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_step.md),
   or
-  [`phs_form_actions()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_actions.md).
+  [`phs_form_actions()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_actions.md).
 
 - on_submit:
 
   Function or `phs_action` descriptor. Submission handler. Function
   signature: `function(values, action)` where `values` is a named list
   and `action` is the button ID. Alternatively, use
-  [`phs_action()`](https://public-health-scotland.github.io/phsshiny/reference/phs_action.md)
+  [`phs_action()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_action.md)
   for declarative submission.
 
 - validation:
@@ -86,10 +86,10 @@ for prototypes but not testing or production.
 ## See also
 
 Other forms:
-[`phs_action()`](https://public-health-scotland.github.io/phsshiny/reference/phs_action.md),
-[`phs_form_actions()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_actions.md),
-[`phs_form_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_section.md),
-[`phs_form_step()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_step.md)
+[`phs_action()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_action.md),
+[`phs_form_actions()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_actions.md),
+[`phs_form_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_section.md),
+[`phs_form_step()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_step.md)
 
 ## Examples
 

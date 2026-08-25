@@ -2,10 +2,10 @@
 
 Factory function that creates a Shiny reactive for filtered data. Used
 by
-[`materialise.phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md),
-[`materialise.phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md),
+[`materialise.phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md),
+[`materialise.phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md),
 and
-[`materialise.phs_kpi()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+[`materialise.phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
 to avoid code duplication.
 
 Applies filters in order: page/global filters first (controlled by the

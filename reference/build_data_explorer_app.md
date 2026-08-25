@@ -2,11 +2,11 @@
 
 Internal builder that assembles a complete data explorer app from
 content descriptors. Delegates to
-[`build_app_core()`](https://public-health-scotland.github.io/phsshiny/reference/build_app_core.md).
+[`build_app_core()`](https://code.publichealthscotland.scot/phsshiny/reference/build_app_core.md).
 
 This function exists as an extension point for explorer-specific logic.
 Currently a thin pass-through to
-[`build_app_core()`](https://public-health-scotland.github.io/phsshiny/reference/build_app_core.md).
+[`build_app_core()`](https://code.publichealthscotland.scot/phsshiny/reference/build_app_core.md).
 
 ## Usage
 

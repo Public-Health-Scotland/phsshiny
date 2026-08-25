@@ -2,7 +2,7 @@
 
 Recursively counts atomic (leaf) entries in a flat / grouped / tree
 choices object. Used by
-[`build_tree_select_inner()`](https://public-health-scotland.github.io/phsshiny/reference/build_tree_select_inner.md)
+[`build_tree_select_inner()`](https://code.publichealthscotland.scot/phsshiny/reference/build_tree_select_inner.md)
 to decide whether the in-panel search input is worth showing.
 
 ## Usage

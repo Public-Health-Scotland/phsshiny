@@ -25,12 +25,12 @@ Invisibly returns the updated configuration.
 
 ## See also
 
-[`phs_config()`](https://public-health-scotland.github.io/phsshiny/reference/phs_config.md),
-[`phs_config_get()`](https://public-health-scotland.github.io/phsshiny/reference/phs_config_get.md)
+[`phs_config()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config.md),
+[`phs_config_get()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config_get.md)
 
 Other config:
-[`phs_config()`](https://public-health-scotland.github.io/phsshiny/reference/phs_config.md),
-[`phs_config_get()`](https://public-health-scotland.github.io/phsshiny/reference/phs_config_get.md)
+[`phs_config()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config.md),
+[`phs_config_get()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config_get.md)
 
 ## Examples
 

@@ -156,7 +156,7 @@ app <- phs_publication(
 ### Table-level metadata
 
 Each
-[`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md)
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)
 can carry metadata that feeds into the auto-generated “About the data”
 page:
 
@@ -179,7 +179,7 @@ scans all tables for metadata and generates a structured data page.
 ## Custom content
 
 The
-[`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md)
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
 descriptor is an escape hatch for content that doesn’t fit the standard
 descriptors. Use it when you need:
 

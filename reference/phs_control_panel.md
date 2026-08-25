@@ -2,14 +2,14 @@
 
 Creates an always-visible control bar containing any mix of data-filter
 inputs
-([`phs_filter_select`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select.md),
-[`phs_filter_select_tree`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_tree.md),
-[`phs_filter_select_search`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_search.md),
-[`phs_filter_range`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_range.md),
-[`phs_filter_range_date`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_range_date.md),
-[`phs_filter_custom`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_custom.md))
+([`phs_filter_select`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md),
+[`phs_filter_select_tree`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md),
+[`phs_filter_select_search`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_search.md),
+[`phs_filter_range`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range.md),
+[`phs_filter_range_date`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range_date.md),
+[`phs_filter_custom`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_custom.md))
 and view-mode switches
-([`phs_switch`](https://public-health-scotland.github.io/phsshiny/reference/phs_switch.md)).
+([`phs_switch`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md)).
 
 When filters are present they automatically apply to all data-displaying
 components (tables, charts, KPIs) unless a component opts out via its
@@ -34,14 +34,14 @@ phs_control_panel(
 - ...:
 
   Any mix of
-  [`phs_filter_select`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select.md),
-  [`phs_filter_select_tree`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_tree.md),
-  [`phs_filter_select_search`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_search.md),
-  [`phs_filter_range`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_range.md),
-  [`phs_filter_range_date`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_range_date.md),
-  [`phs_filter_custom`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_custom.md),
+  [`phs_filter_select`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md),
+  [`phs_filter_select_tree`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md),
+  [`phs_filter_select_search`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_search.md),
+  [`phs_filter_range`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range.md),
+  [`phs_filter_range_date`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range_date.md),
+  [`phs_filter_custom`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_custom.md),
   and
-  [`phs_switch`](https://public-health-scotland.github.io/phsshiny/reference/phs_switch.md)
+  [`phs_switch`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md)
   descriptors. Alternatively, pass a list via the `filters` named
   argument.
 
@@ -92,24 +92,24 @@ conditions. A component with `filters = NULL` receives no filtering.
 
 ## See also
 
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md),
-[`phs_app()`](https://public-health-scotland.github.io/phsshiny/reference/phs_app.md),
-[`phs_filter_select()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select.md),
-[`phs_filter_range()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_range.md),
-[`phs_switch()`](https://public-health-scotland.github.io/phsshiny/reference/phs_switch.md),
-[`get_switch_value()`](https://public-health-scotland.github.io/phsshiny/reference/get_switch_value.md)
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md),
+[`phs_app()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_app.md),
+[`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md),
+[`phs_filter_range()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range.md),
+[`phs_switch()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md),
+[`get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/get_switch_value.md)
 
 Other filters:
-[`phs_filter_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_custom.md),
-[`phs_filter_range()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_range.md),
-[`phs_filter_range_date()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_range_date.md),
-[`phs_filter_select()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select.md),
-[`phs_filter_select_scoped()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_scoped.md),
-[`phs_filter_select_search()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_search.md),
-[`phs_filter_select_tree()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_tree.md),
-[`phs_scoped_lookup()`](https://public-health-scotland.github.io/phsshiny/reference/phs_scoped_lookup.md),
-[`phs_switch()`](https://public-health-scotland.github.io/phsshiny/reference/phs_switch.md),
-[`phs_tree_group()`](https://public-health-scotland.github.io/phsshiny/reference/phs_tree_group.md)
+[`phs_filter_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_custom.md),
+[`phs_filter_range()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range.md),
+[`phs_filter_range_date()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range_date.md),
+[`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md),
+[`phs_filter_select_scoped()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_scoped.md),
+[`phs_filter_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_search.md),
+[`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md),
+[`phs_scoped_lookup()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_scoped_lookup.md),
+[`phs_switch()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md),
+[`phs_tree_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.md)
 
 ## Examples
 

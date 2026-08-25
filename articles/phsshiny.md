@@ -35,18 +35,18 @@ remotes::install_github("public-health-scotland/phsshiny")
 
 A phsshiny app starts with an app-type (see
 `vignette("app-types.Rmd")`), such as
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md).
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md).
 This includes a number of fields that are required, like a title, which
 will populate areas in the app and start to build up the metadata that
 is required. The app is then given some structure with pages and
 sections which take components for content (see
 `vignette("content-descriptors.Rmd")`). These components include
-[`phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md)
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)
 that takes standard visualisation code - keeping the app’s content
 entirely under your control. It is also possible to define
 interactivity, such as using filters for controlling the content in some
 way (see
-[`vignette("filters-and-interactivity")`](https://public-health-scotland.github.io/phsshiny/articles/filters-and-interactivity.md)).
+[`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)).
 
 The content provided is then built into a fully functional app, with
 some standard features and various aspects of compliance covered
@@ -109,7 +109,7 @@ no Shiny UI or server code.
 
 ## What just happened
 
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
 is a function that creates an app to the agreed specification from all
 the details and content provided.
 
@@ -140,18 +140,18 @@ minimise efforts for all app producers to benefit.
 
 ## Where to go next
 
-| You want to                                      | Read                                                                                                                                     |
-|--------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
-| Build a publication step by step                 | [`vignette("tutorial-build-a-publication")`](https://public-health-scotland.github.io/phsshiny/articles/tutorial-build-a-publication.md) |
-| See every component in one place                 | [`vignette("content-descriptors")`](https://public-health-scotland.github.io/phsshiny/articles/content-descriptors.md)                   |
-| Structure pages, dashboards, and routing         | [`vignette("navigation-and-routing")`](https://public-health-scotland.github.io/phsshiny/articles/navigation-and-routing.md)             |
-| Add filters, switches, and interactivity         | [`vignette("filters-and-interactivity")`](https://public-health-scotland.github.io/phsshiny/articles/filters-and-interactivity.md)       |
-| Understand metadata, about, and compliance pages | [`vignette("metadata-and-compliance")`](https://public-health-scotland.github.io/phsshiny/articles/metadata-and-compliance.md)           |
-| Document data refreshes and app releases         | [`vignette("publication-state")`](https://public-health-scotland.github.io/phsshiny/articles/publication-state.md)                       |
-| Customise theme, colours, and fonts              | [`vignette("customisation")`](https://public-health-scotland.github.io/phsshiny/articles/customisation.md)                               |
+| You want to                                      | Read                                                                                                                                   |
+|--------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
+| Build a publication step by step                 | [`vignette("tutorial-build-a-publication")`](https://code.publichealthscotland.scot/phsshiny/articles/tutorial-build-a-publication.md) |
+| See every component in one place                 | [`vignette("content-descriptors")`](https://code.publichealthscotland.scot/phsshiny/articles/content-descriptors.md)                   |
+| Structure pages, dashboards, and routing         | [`vignette("navigation-and-routing")`](https://code.publichealthscotland.scot/phsshiny/articles/navigation-and-routing.md)             |
+| Add filters, switches, and interactivity         | [`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)       |
+| Understand metadata, about, and compliance pages | [`vignette("metadata-and-compliance")`](https://code.publichealthscotland.scot/phsshiny/articles/metadata-and-compliance.md)           |
+| Document data refreshes and app releases         | [`vignette("publication-state")`](https://code.publichealthscotland.scot/phsshiny/articles/publication-state.md)                       |
+| Customise theme, colours, and fonts              | [`vignette("customisation")`](https://code.publichealthscotland.scot/phsshiny/articles/customisation.md)                               |
 
 The package is designed to be open and encourages contributions. If
 you’re interested in developing or extending the package itself, there
 is specific documentation available, with the
-[`vignette("architecture")`](https://public-health-scotland.github.io/phsshiny/articles/architecture.md)
+[`vignette("architecture")`](https://code.publichealthscotland.scot/phsshiny/articles/architecture.md)
 being the best place to start.

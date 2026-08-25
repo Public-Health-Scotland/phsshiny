@@ -2,8 +2,8 @@
 
 Ensures the `rules` parameter accepted by every input primitive is
 either `NULL` or a list whose elements were produced by
-[`required()`](https://public-health-scotland.github.io/phsshiny/reference/required.md),
-[`max_length()`](https://public-health-scotland.github.io/phsshiny/reference/max_length.md)
+[`required()`](https://code.publichealthscotland.scot/phsshiny/reference/required.md),
+[`max_length()`](https://code.publichealthscotland.scot/phsshiny/reference/max_length.md)
 etc.
 
 ## Usage

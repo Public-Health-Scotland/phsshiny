@@ -18,15 +18,15 @@ tested without a running Shiny session.
 - **phs_dashboard** - A sibling of `phs_page` for data-explorer apps.
   Places sections on a 12-column CSS grid where each section's `width`
   controls how many columns it spans. See
-  [`phs_dashboard()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dashboard.md).
+  [`phs_dashboard()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dashboard.md).
 
 - **phs_topic** - Groups multiple pages or dashboards under a single
   navbar dropdown.
 
 - **phs_control_panel** - An always-visible control bar containing
   filter and switch descriptors (see
-  [`phs_filter_select`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select.md),
-  [`phs_switch`](https://public-health-scotland.github.io/phsshiny/reference/phs_switch.md)).
+  [`phs_filter_select`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md),
+  [`phs_switch`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md)).
 
 - **phs_section** - A titled group within a page or dashboard. Controls
   how its children flow (`"rows"`, `"columns"`, `"grid"`). When inside a

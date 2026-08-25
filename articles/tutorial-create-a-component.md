@@ -3,9 +3,9 @@
 This tutorial is for people interested in developing or extending
 phsshiny, not for app producers. It walks through adding a new content
 descriptor, describing the descriptor pattern, the
-[`materialise()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+[`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
 generic, styling, and tests, and how they fit together. Read
-[`vignette("architecture")`](https://public-health-scotland.github.io/phsshiny/articles/architecture.md)
+[`vignette("architecture")`](https://code.publichealthscotland.scot/phsshiny/articles/architecture.md)
 first for the layers this builds on.
 
 The worked example is a small `phs_widget` that shows a title and a
@@ -67,14 +67,14 @@ print.phs_widget <- function(x, ...) {
 
 ## 3 - add the materialise method
 
-[`materialise()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+[`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
 is the generic that turns a descriptor into Shiny UI and server. Pick
 the file by the descriptor’s role:
 
 - A leaf renderer (a single self-contained widget, like `phs_widget`)
   goes in `R/materialise_components.R`.
 - A structural arranger (one that iterates children via
-  [`materialise()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+  [`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
   and glues the results, like `phs_section`) goes in
   `R/materialise_layout.R`.
 - A change to the generic itself, the `default` error path, or
@@ -112,7 +112,7 @@ is what keeps that true across every app.
 Style with CSS custom properties rather than hardcoded colours, where
 possible. This means the component will inherit light and dark mode and
 future updates to the core design tokens. Find out more in
-[`vignette("design-tokens")`](https://public-health-scotland.github.io/phsshiny/articles/design-tokens.md).
+[`vignette("design-tokens")`](https://code.publichealthscotland.scot/phsshiny/articles/design-tokens.md).
 
 Create `inst/sass/components/_widget.scss`:
 

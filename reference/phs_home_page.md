@@ -5,9 +5,9 @@ to `phs_page("Home", ..., id = "home", icon = "house")` but ensures a
 consistent ID and icon across all PHS applications.
 
 Publications
-([`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md))
+([`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md))
 require a home page. Data explorers
-([`phs_data_explorer()`](https://public-health-scotland.github.io/phsshiny/reference/phs_data_explorer.md))
+([`phs_data_explorer()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_explorer.md))
 treat it as optional.
 
 ## Usage
@@ -34,7 +34,7 @@ phs_home_page(..., title = "Home", icon = "house", controls = FALSE)
 - controls:
 
   Either a
-  [`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md)
+  [`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md)
   descriptor, `NULL`, or `FALSE`. The home page defaults to `FALSE` (no
   control panel) - landing pages typically present static narrative plus
   headline KPIs that don't take filters. Pass an explicit
@@ -48,16 +48,16 @@ A `phs_page` descriptor with `id = "home"`.
 
 ## See also
 
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md),
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md),
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
 
 Other pages:
-[`phs_dashboard()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dashboard.md),
-[`phs_internal_link()`](https://public-health-scotland.github.io/phsshiny/reference/phs_internal_link.md),
-[`phs_navigate()`](https://public-health-scotland.github.io/phsshiny/reference/phs_navigate.md),
-[`phs_navigate_back()`](https://public-health-scotland.github.io/phsshiny/reference/phs_navigate_back.md),
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md),
-[`phs_topic()`](https://public-health-scotland.github.io/phsshiny/reference/phs_topic.md)
+[`phs_dashboard()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dashboard.md),
+[`phs_internal_link()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_internal_link.md),
+[`phs_navigate()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_navigate.md),
+[`phs_navigate_back()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_navigate_back.md),
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md),
+[`phs_topic()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_topic.md)
 
 ## Examples
 

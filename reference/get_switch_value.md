@@ -1,13 +1,13 @@
 # Read a switch control value
 
 Reads the current value of a
-[`phs_switch()`](https://public-health-scotland.github.io/phsshiny/reference/phs_switch.md)
+[`phs_switch()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md)
 control from within a reactive context, such as inside `render_func` of
-[`phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md)
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)
 or inside a
-[`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md)
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
 server function. The switch must have been declared in the same page's
-[`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md).
+[`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md).
 
 ## Usage
 
@@ -25,7 +25,7 @@ get_switch_value(
 - id:
 
   Character. The switch ID (as passed to
-  [`phs_switch`](https://public-health-scotland.github.io/phsshiny/reference/phs_switch.md)`(id = ...)`).
+  [`phs_switch`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md)`(id = ...)`).
 
 - default:
 
@@ -56,13 +56,13 @@ yet been registered or the value is not available.
 
 ## See also
 
-[`phs_switch()`](https://public-health-scotland.github.io/phsshiny/reference/phs_switch.md),
-[`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md)
+[`phs_switch()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md),
+[`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md)
 
 Other filter-access:
-[`get_active_filters()`](https://public-health-scotland.github.io/phsshiny/reference/get_active_filters.md),
-[`phs_get_data()`](https://public-health-scotland.github.io/phsshiny/reference/phs_get_data.md),
-[`phs_require_data()`](https://public-health-scotland.github.io/phsshiny/reference/phs_require_data.md)
+[`get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/get_active_filters.md),
+[`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md),
+[`phs_require_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_require_data.md)
 
 ## Examples
 

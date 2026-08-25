@@ -5,11 +5,11 @@
 The phsshiny control panel lets you add interactive filtering to any
 page without writing Shiny server code. Filters are declared as **filter
 descriptors** inside a
-[`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md),
+[`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md),
 and the framework automatically binds them to data-displaying components
-([`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md),
-[`phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md),
-[`phs_kpi()`](https://public-health-scotland.github.io/phsshiny/reference/phs_kpi.md)).
+([`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md),
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md),
+[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md)).
 
 Key features:
 
@@ -97,20 +97,20 @@ flowchart LR
 ```
 
 When you do need the filter state in custom code, read it with
-[`get_active_filters()`](https://public-health-scotland.github.io/phsshiny/reference/get_active_filters.md),
-[`get_switch_value()`](https://public-health-scotland.github.io/phsshiny/reference/get_switch_value.md),
+[`get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/get_active_filters.md),
+[`get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/get_switch_value.md),
 or
-[`phs_get_data()`](https://public-health-scotland.github.io/phsshiny/reference/phs_get_data.md).
+[`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md).
 Then, see
-[`vignette("metadata-and-compliance")`](https://public-health-scotland.github.io/phsshiny/articles/metadata-and-compliance.md)
+[`vignette("metadata-and-compliance")`](https://code.publichealthscotland.scot/phsshiny/articles/metadata-and-compliance.md)
 for how components surface their data source.
 
 ### 1. Declare filters in a control panel
 
 Filters live inside a
-[`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md)
+[`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md)
 attached to a
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md)
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
 (or component) via `controls = …`. Each descriptor needs an `id`, the
 data `column` it filters on, a `label`, and type-specific parameters.
 
@@ -161,19 +161,19 @@ phs_control_panel(
 The select family is split into three explicit constructors. Pick the
 one that matches the shape of your data.
 
-| Constructor                                                                                                             | Pattern                                  | Use when                                                            |
-|-------------------------------------------------------------------------------------------------------------------------|------------------------------------------|---------------------------------------------------------------------|
-| [`phs_filter_select()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select.md)               | Flat dropdown (optional visual grouping) | Single attribute, up to ~50 options                                 |
-| [`phs_filter_select_tree()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_tree.md)     | Hierarchical tree-select                 | Genuine tree-shaped data, want expand/collapse, `multi_level`, etc. |
-| [`phs_filter_select_search()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_search.md) | Type-ahead / search-first combobox       | Hundreds+ options and users know what they want                     |
+| Constructor                                                                                                           | Pattern                                  | Use when                                                            |
+|-----------------------------------------------------------------------------------------------------------------------|------------------------------------------|---------------------------------------------------------------------|
+| [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md)               | Flat dropdown (optional visual grouping) | Single attribute, up to ~50 options                                 |
+| [`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md)     | Hierarchical tree-select                 | Genuine tree-shaped data, want expand/collapse, `multi_level`, etc. |
+| [`phs_filter_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_search.md) | Type-ahead / search-first combobox       | Hundreds+ options and users know what they want                     |
 
 Plus the range and custom variants:
 
-| Constructor                                                                                                       | Pattern                     | Use when                              |
-|-------------------------------------------------------------------------------------------------------------------|-----------------------------|---------------------------------------|
-| [`phs_filter_range()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_range.md)           | Numeric min/max             | Continuous numeric range              |
-| [`phs_filter_range_date()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_range_date.md) | Date min/max                | Date range                            |
-| [`phs_filter_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_custom.md)         | Custom UI + filter function | Escape hatch for anything not covered |
+| Constructor                                                                                                     | Pattern                     | Use when                              |
+|-----------------------------------------------------------------------------------------------------------------|-----------------------------|---------------------------------------|
+| [`phs_filter_range()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range.md)           | Numeric min/max             | Continuous numeric range              |
+| [`phs_filter_range_date()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range_date.md) | Date min/max                | Date range                            |
+| [`phs_filter_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_custom.md)         | Custom UI + filter function | Escape hatch for anything not covered |
 
 ### `phs_filter_select()` — flat dropdown
 
@@ -222,9 +222,9 @@ from “is any filter applied?” — a filter declared with
 Clear can only restore that selection, so the button is hidden.
 
 Passing tree-shaped choices (a nested list) to
-[`phs_filter_select()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select.md)
+[`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md)
 raises an error — use
-[`phs_filter_select_tree()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_tree.md)
+[`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md)
 for hierarchical data.
 
 ### `phs_filter_select_tree()` — hierarchical tree-select
@@ -256,7 +256,7 @@ phs_filter_select_tree(
 For labelled but non-selectable headings inside a tree (e.g. separating
 “Health boards” from “GP practices” under a “Scotland” parent), wrap the
 children in
-[`phs_tree_group()`](https://public-health-scotland.github.io/phsshiny/reference/phs_tree_group.md):
+[`phs_tree_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.md):
 
 ``` r
 phs_filter_select_tree(
@@ -278,7 +278,7 @@ phs_filter_select_tree(
 ```
 
 A
-[`phs_tree_group()`](https://public-health-scotland.github.io/phsshiny/reference/phs_tree_group.md)
+[`phs_tree_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.md)
 is purely visual. Its children sit at the same depth as the group, so
 the resulting filter value is still a leaf.
 
@@ -475,17 +475,17 @@ flowchart TB
 A control panel defaults to `scope = "page"`, meaning its filters apply
 to every filter-respecting component on the page. You can also attach a
 component-scoped panel directly to a single
-[`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md)
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)
 /
-[`phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md)
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)
 /
-[`phs_kpi()`](https://public-health-scotland.github.io/phsshiny/reference/phs_kpi.md)
+[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md)
 via `controls = phs_control_panel(...)` - those filters only affect that
 component.
 
 ## Switches
 
-[`phs_switch()`](https://public-health-scotland.github.io/phsshiny/reference/phs_switch.md)
+[`phs_switch()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md)
 lives in the same panel as filters but toggles a display mode
 (e.g. “Counts” vs “Rates”) rather than filtering rows. It renders as a
 segmented button group and is excluded from reset/apply logic. This is
@@ -510,13 +510,13 @@ Most apps never need this section. The whole point of the filter system
 is that tables, charts, and KPIs receive filtered data automatically.
 You only reach for these helpers when you step outside the declarative
 descriptors and write your own UI or server logic with
-[`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md),
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md),
 and you need to know what the user has selected.
 
 There are two levels, and almost all custom code wants the first.
 
 **The basic helpers.** Inside a
-[`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md)
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
 server, read the current selections and the filtered data directly:
 
 ``` r

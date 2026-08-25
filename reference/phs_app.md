@@ -42,18 +42,18 @@ phs_app(
 - home_page:
 
   A
-  [`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md)
+  [`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
   or
-  [`phs_home_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_home_page.md)
+  [`phs_home_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_home_page.md)
   descriptor for the landing page. Required for publications; optional
   for data explorers.
 
 - pages:
 
   List of
-  [`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md)
+  [`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
   or
-  [`phs_topic()`](https://public-health-scotland.github.io/phsshiny/reference/phs_topic.md)
+  [`phs_topic()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_topic.md)
   descriptors. The content pages of the application. About and
   compliance pages (accessibility, privacy, data, statistics) are added
   automatically.
@@ -62,11 +62,11 @@ phs_app(
 
   A [`list()`](https://rdrr.io/r/base/list.html) of filter and switch
   descriptors
-  ([`phs_filter_select`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select.md),
-  [`phs_filter_range`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_range.md),
+  ([`phs_filter_select`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md),
+  [`phs_filter_range`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range.md),
   etc.), or `NULL`. Global filters apply to every component on every
   page that includes a
-  [`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md)
+  [`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md)
   (unless the panel sets `global_controls = FALSE` or a component opts
   out with `filters = NULL`). Global filter values persist across page
   navigation. Default: `NULL`.
@@ -95,7 +95,7 @@ phs_app(
   :   Character. Type of publication (e.g. "Annual report", "Statistical
       release"). Shown in the header. Fixed automatically by the
       official-statistics subtypes, see
-      [`phs_official_stats()`](https://public-health-scotland.github.io/phsshiny/reference/phs_official_stats.md).
+      [`phs_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats.md).
 
   publication_info
 
@@ -143,7 +143,7 @@ phs_app(
 - config:
 
   List, character, or `NULL`. Configuration overrides. Passed to
-  [`phs_config()`](https://public-health-scotland.github.io/phsshiny/reference/phs_config.md).
+  [`phs_config()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config.md).
   If a character string, treated as a path to a YAML file.
 
 - theme_mode:
@@ -153,7 +153,7 @@ phs_app(
 - banner:
 
   A
-  [`phs_banner()`](https://public-health-scotland.github.io/phsshiny/reference/phs_banner.md)
+  [`phs_banner()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_banner.md)
   object or `NULL`. Optional application-wide banner displayed between
   navbar and header for notifying users about app status (test, beta,
   prerelease, etc.). Default: `NULL` (no banner).
@@ -169,22 +169,22 @@ A Shiny app object
 
 ## See also
 
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md),
-[`phs_home_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_home_page.md),
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md),
-[`phs_topic()`](https://public-health-scotland.github.io/phsshiny/reference/phs_topic.md),
-[`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md),
-[`phs_kpi()`](https://public-health-scotland.github.io/phsshiny/reference/phs_kpi.md),
-[`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md),
-[`phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md),
-[`phs_text()`](https://public-health-scotland.github.io/phsshiny/reference/phs_text.md)
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md),
+[`phs_home_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_home_page.md),
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md),
+[`phs_topic()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_topic.md),
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md),
+[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md),
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md),
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md),
+[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md)
 
 Other app-builders:
-[`phs_accredited_official_stats()`](https://public-health-scotland.github.io/phsshiny/reference/phs_accredited_official_stats.md),
-[`phs_data_explorer()`](https://public-health-scotland.github.io/phsshiny/reference/phs_data_explorer.md),
-[`phs_official_stats()`](https://public-health-scotland.github.io/phsshiny/reference/phs_official_stats.md),
-[`phs_official_stats_in_dev()`](https://public-health-scotland.github.io/phsshiny/reference/phs_official_stats_in_dev.md),
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+[`phs_accredited_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_accredited_official_stats.md),
+[`phs_data_explorer()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_explorer.md),
+[`phs_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats.md),
+[`phs_official_stats_in_dev()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats_in_dev.md),
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
 
 ## Examples
 

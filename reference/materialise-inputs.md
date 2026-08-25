@@ -3,7 +3,7 @@
 S3 methods that convert `phs_input_*` descriptors into Shiny UI tags.
 Each method returns a `list(ui, server)` pair, matching the contract of
 every other
-[`materialise()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+[`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
 method in phsshiny.
 
 Core inputs do not produce server-side observers themselves - they are

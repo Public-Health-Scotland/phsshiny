@@ -4,7 +4,7 @@ Dispatches on `metadata$publication_subtype` (set by the subtype
 wrappers `phs_accredited_official_stats`, `phs_official_stats`,
 `phs_official_stats_in_dev`). Falls back to a generic text pill when no
 subtype is set but a free-text `publication_type` is supplied via
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md).
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md).
 
 ## Usage
 

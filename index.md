@@ -33,27 +33,27 @@ to cover:
 ## What you can build
 
 - **App templates** with
-  [`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md),
-  [`phs_data_explorer()`](https://public-health-scotland.github.io/phsshiny/reference/phs_data_explorer.md),
+  [`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md),
+  [`phs_data_explorer()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_explorer.md),
   and the official-statistics subtypes.
 - **Pages and dashboards** with
-  [`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md),
-  [`phs_topic()`](https://public-health-scotland.github.io/phsshiny/reference/phs_topic.md),
+  [`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md),
+  [`phs_topic()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_topic.md),
   and
-  [`phs_dashboard()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dashboard.md),
+  [`phs_dashboard()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dashboard.md),
   plus bookmarkable routing and an optional table of contents.
 - **Content** through
-  [`phs_kpi()`](https://public-health-scotland.github.io/phsshiny/reference/phs_kpi.md),
-  [`phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md),
-  [`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md),
+  [`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md),
+  [`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md),
+  [`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md),
   and
-  [`phs_text()`](https://public-health-scotland.github.io/phsshiny/reference/phs_text.md).
+  [`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md).
 - **Filters and interactivity** through
-  [`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md)
+  [`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md)
   and the `phs_filter_*()` family, binding to data components with no
   server code.
 - **Forms** with
-  [`phs_form()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form.md)
+  [`phs_form()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form.md)
   and composable validation rules.
 - **Theming, configuration, metadata, and compliance** handled by the
   framework.
@@ -139,8 +139,8 @@ Review help files for functions with `?<function_name>` in an R console.
 ## Licence
 
 This package is available under the [MIT
-Licence](https://public-health-scotland.github.io/phsshiny/LICENSE).
-This covers both the codebase and any sample code in the documentation.
+Licence](https://code.publichealthscotland.scot/phsshiny/LICENSE). This
+covers both the codebase and any sample code in the documentation.
 
 © Public Health Scotland, 2026. The documentation in this package is
 licensed under the [Open Government Licence

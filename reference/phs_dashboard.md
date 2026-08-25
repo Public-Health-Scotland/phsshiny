@@ -1,19 +1,19 @@
 # Create a dashboard page descriptor
 
 A `phs_dashboard` is a sibling of
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md)
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
 intended for
-[`phs_data_explorer()`](https://public-health-scotland.github.io/phsshiny/reference/phs_data_explorer.md)
+[`phs_data_explorer()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_explorer.md)
 apps. Where `phs_page` stacks sections vertically in a single reading
 column, a dashboard places sections on a 12-column CSS grid - sections
 control their own width via the `width` argument on
-[`phs_section`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md).
+[`phs_section`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md).
 Dashboards inherit the same compact header and rhythm as content pages,
 so navigating between page-mode and dashboard-mode tabs feels
 continuous.
 
 Dashboards may also be used inside a
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
 (e.g. an interactive companion to a release), while pages may also
 appear inside a `phs_data_explorer` (e.g. a long-form methodology page).
 The package does not enforce strict mode separation. However, more
@@ -46,7 +46,7 @@ phs_dashboard(
   `phs_section` (or other `phs_content`) descriptors that make up the
   dashboard body. Sections place themselves on the dashboard grid via
   the `width` argument; see
-  [`phs_section`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md).
+  [`phs_section`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md).
 
 - id:
 
@@ -66,16 +66,16 @@ phs_dashboard(
 - controls:
 
   A
-  [`phs_control_panel`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md)
+  [`phs_control_panel`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md)
   descriptor or `NULL`/`FALSE`. Same semantics as
-  [`phs_page`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md)`(controls = ...)`:
+  [`phs_page`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)`(controls = ...)`:
   `NULL` renders an implicit panel if the app declared
   `global_controls`; `FALSE` opts out.
 
 - compact_charts:
 
   Logical. When `TRUE`, every
-  [`phs_chart`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md)
+  [`phs_chart`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)
   on this dashboard collapses its filter panel, Chart/Data toggle and
   download button(s) into a "Controls" dropdown that's closed by
   default. The "Filtered by:" caption stays visible at all times for
@@ -91,17 +91,17 @@ An object of class `c("phs_dashboard", "phs_content")`.
 
 ## See also
 
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md),
-[`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md),
-[`phs_data_explorer()`](https://public-health-scotland.github.io/phsshiny/reference/phs_data_explorer.md)
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md),
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md),
+[`phs_data_explorer()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_explorer.md)
 
 Other pages:
-[`phs_home_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_home_page.md),
-[`phs_internal_link()`](https://public-health-scotland.github.io/phsshiny/reference/phs_internal_link.md),
-[`phs_navigate()`](https://public-health-scotland.github.io/phsshiny/reference/phs_navigate.md),
-[`phs_navigate_back()`](https://public-health-scotland.github.io/phsshiny/reference/phs_navigate_back.md),
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md),
-[`phs_topic()`](https://public-health-scotland.github.io/phsshiny/reference/phs_topic.md)
+[`phs_home_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_home_page.md),
+[`phs_internal_link()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_internal_link.md),
+[`phs_navigate()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_navigate.md),
+[`phs_navigate_back()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_navigate_back.md),
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md),
+[`phs_topic()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_topic.md)
 
 ## Examples
 

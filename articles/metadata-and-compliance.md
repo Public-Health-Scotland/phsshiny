@@ -17,7 +17,7 @@ At the moment, there are three places metadata lives:
 3.  Publication-state files (`meta/phs-app-history.yml` and
     `meta/phs-data-history.yml`). These track release and data-update
     history over time and are covered in
-    [`vignette("publication-state")`](https://public-health-scotland.github.io/phsshiny/articles/publication-state.md).
+    [`vignette("publication-state")`](https://code.publichealthscotland.scot/phsshiny/articles/publication-state.md).
 
 All the metadata content is optional while decisions are still being
 made and implemented. The expectation is that this will gain structure
@@ -73,7 +73,7 @@ What each argument does:
 The official-statistics subtype wrappers set `publication_type` and
 `publication_subtype` for you and refuse a custom `publication_type`.
 See
-[`vignette("app-types")`](https://public-health-scotland.github.io/phsshiny/articles/app-types.md).
+[`vignette("app-types")`](https://code.publichealthscotland.scot/phsshiny/articles/app-types.md).
 
 When a publication-state file is present, its values take precedence
 over the matching metadata keys for the home-page meta strip. The
@@ -81,11 +81,11 @@ metadata keys are the fallback for apps that do not track state files.
 
 ## Component-level metadata
 
-[`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md)
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)
 and
-[`phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md)
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)
 accept their own `metadata` list,
-[`phs_kpi()`](https://public-health-scotland.github.io/phsshiny/reference/phs_kpi.md)
+[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md)
 does not take a `metadata` argument just now. Metadata is rendered as a
 small caption in the card footer, and it feeds the automatic about-data
 page.
@@ -129,12 +129,12 @@ phs_table(hospital_data, caption = "Activity")
 phs_table(function() subset(hospital_data, Board == "NHS Lothian"))
 ```
 
-[`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md)
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)
 requires data.
-[`phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md)
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)
 can omit it when the render function doesn’t need it. This will prevent
 a data tab being available to the chart though. The
-[`phs_kpi()`](https://public-health-scotland.github.io/phsshiny/reference/phs_kpi.md)
+[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md)
 component is either static, taking a literal `value`, or data-driven,
 taking `data`, `column`, and `agg`.
 
@@ -154,11 +154,11 @@ Filters in scope apply before the aggregation runs, so a data-driven KPI
 updates as the user filters.
 
 Inside a
-[`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md)
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
 server or a chart render function, read the current filtered data with
-[`phs_get_data()`](https://public-health-scotland.github.io/phsshiny/reference/phs_get_data.md)
+[`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md)
 and guard empty results with
-[`phs_require_data()`](https://public-health-scotland.github.io/phsshiny/reference/phs_require_data.md).
+[`phs_require_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_require_data.md).
 
 ``` r
 phs_chart(
@@ -172,7 +172,7 @@ phs_chart(
 ```
 
 See
-[`vignette("filters-and-interactivity")`](https://public-health-scotland.github.io/phsshiny/articles/filters-and-interactivity.md)
+[`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)
 for how data and filters fit together.
 
 ## About and compliance pages
@@ -235,7 +235,7 @@ The accessibility, privacy, cookies, terms, and contact pages render
 from markdown templates in `inst/templates/`, with the app title and
 contact details substituted in. You can disable any page, or replace the
 template content, through config. See
-[`vignette("customisation")`](https://public-health-scotland.github.io/phsshiny/articles/customisation.md).
+[`vignette("customisation")`](https://code.publichealthscotland.scot/phsshiny/articles/customisation.md).
 
 ## What is still implicit
 

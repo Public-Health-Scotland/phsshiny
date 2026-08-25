@@ -31,5 +31,5 @@ A Shiny observer handle.
 ## See also
 
 Other selection:
-[`phs_read_selection()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_selection.md),
-[`phs_set_selection()`](https://public-health-scotland.github.io/phsshiny/reference/phs_set_selection.md)
+[`phs_read_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_selection.md),
+[`phs_set_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_set_selection.md)

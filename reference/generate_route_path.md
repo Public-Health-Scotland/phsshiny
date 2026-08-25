@@ -3,7 +3,7 @@
 Slugifies a title into the \*\*URL-facing\*\* route path. Scoped pages
 join with `"/"` so the address bar shows a hierarchical path
 (`/#/topic/page`). This is the presentation counterpart to
-[`generate_nav_id()`](https://public-health-scotland.github.io/phsshiny/reference/generate_nav_id.md):
+[`generate_nav_id()`](https://code.publichealthscotland.scot/phsshiny/reference/generate_nav_id.md):
 the id is what the DOM and Shiny see, the route is what the user sees.
 The route registry maps one to the other (see `R/build_app_core.R`).
 
@@ -31,4 +31,4 @@ Character string, e.g. `"vaccination-uptake"` or
 
 ## See also
 
-[`generate_nav_id()`](https://public-health-scotland.github.io/phsshiny/reference/generate_nav_id.md)
+[`generate_nav_id()`](https://code.publichealthscotland.scot/phsshiny/reference/generate_nav_id.md)

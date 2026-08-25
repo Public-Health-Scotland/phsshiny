@@ -17,7 +17,7 @@ the choice data.
 
 - **phs_filter_select_tree** - Hierarchical tree-select for genuine
   tree-shaped data, supporting `expand_level`, `multi_level`, and
-  [`phs_tree_group()`](https://public-health-scotland.github.io/phsshiny/reference/phs_tree_group.md)
+  [`phs_tree_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.md)
   headings.
 
 - **phs_filter_select_search** - Type-ahead / search-first selector for
@@ -35,14 +35,14 @@ the choice data.
 ## Selection model
 
 Every filter materialiser registers a typed selection slot via
-[`phs_register_slot()`](https://public-health-scotland.github.io/phsshiny/reference/phs_register_slot.md)
+[`phs_register_slot()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_register_slot.md)
 alongside its reactive in `session$userData`. Framework code (and future
 drill-down handlers) should read through
-[`phs_read_selection()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_selection.md)
+[`phs_read_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_selection.md)
 /
-[`phs_set_selection()`](https://public-health-scotland.github.io/phsshiny/reference/phs_set_selection.md)
+[`phs_set_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_set_selection.md)
 /
-[`phs_on_selection_change()`](https://public-health-scotland.github.io/phsshiny/reference/phs_on_selection_change.md)
+[`phs_on_selection_change()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_on_selection_change.md)
 rather than touching raw `session$userData` keys directly.
 
 ## Default values and Clear / Reset semantics
@@ -69,13 +69,13 @@ represents a filter (not no-filter) but Clear can only restore "2024".
 When filters are defined in a `phs_control_panel`, they automatically
 apply to all data components on the page:
 
-- [`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md) -
+- [`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md) -
   Rows filtered before display
 
-- [`phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md) -
+- [`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md) -
   Data filtered before plotting
 
-- [`phs_kpi()`](https://public-health-scotland.github.io/phsshiny/reference/phs_kpi.md) -
+- [`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md) -
   Values computed from filtered data
 
 Components can opt out or select specific filters:

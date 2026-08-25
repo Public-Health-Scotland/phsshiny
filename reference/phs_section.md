@@ -97,16 +97,16 @@ columns adapt to the viewport based on a 240px minimum tile width.
 
 ## See also
 
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md),
-[`phs_dashboard()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dashboard.md)
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md),
+[`phs_dashboard()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dashboard.md)
 
 Other content:
-[`phs_banner()`](https://public-health-scotland.github.io/phsshiny/reference/phs_banner.md),
-[`phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md),
-[`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md),
-[`phs_kpi()`](https://public-health-scotland.github.io/phsshiny/reference/phs_kpi.md),
-[`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md),
-[`phs_text()`](https://public-health-scotland.github.io/phsshiny/reference/phs_text.md)
+[`phs_banner()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_banner.md),
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md),
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md),
+[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md),
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md),
+[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md)
 
 ## Examples
 

@@ -12,15 +12,15 @@ of contents works, and how to move around an app from code.
 
 Three functions build the navigation structure. They are covered in more
 detail in
-[`vignette("content-descriptors")`](https://public-health-scotland.github.io/phsshiny/articles/content-descriptors.md),
+[`vignette("content-descriptors")`](https://code.publichealthscotland.scot/phsshiny/articles/content-descriptors.md),
 introduced here for context:
 
-- [`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md)
+- [`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
   is a standard page in the app with a tab in the navbar.
-- [`phs_dashboard()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dashboard.md)
+- [`phs_dashboard()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dashboard.md)
   is a page designed to work better with multiple interactive components
   on a grid, also with a tab in the navbar.
-- [`phs_topic()`](https://public-health-scotland.github.io/phsshiny/reference/phs_topic.md)
+- [`phs_topic()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_topic.md)
   is an optional group for related pages which collects the included
   pages inside a navbar dropdown.
 
@@ -60,7 +60,7 @@ with a section anchor reopens the page and scrolls to that section.
 
 It’s possible to add additional navigation in. In UI or markdown
 content, link to another page with
-[`phs_internal_link()`](https://public-health-scotland.github.io/phsshiny/reference/phs_internal_link.md).
+[`phs_internal_link()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_internal_link.md).
 It renders an accessible in-app link that moves to the specified page
 (switches tabs) without a full reload.
 
@@ -70,7 +70,7 @@ phs_internal_link("See the data", target_id = "about-data")
 
 Where custom Shiny server code has been written, it’s possible to add in
 routing with
-[`phs_navigate()`](https://public-health-scotland.github.io/phsshiny/reference/phs_navigate.md).
+[`phs_navigate()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_navigate.md).
 
 ``` r
 # Go to a page by id
@@ -94,7 +94,7 @@ and the route is derived automatically.
 
 A long page with several sections may want to opt into a table of
 contents by passing `toc = TRUE` to
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md).
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md).
 This links the section titles to a table of contents, and allows direct
 navigation to the scroll-location within that page.
 
@@ -111,7 +111,7 @@ phs_page("Annual analysis",
 The table of contents:
 
 - Lists every top-level
-  [`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md)
+  [`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md)
   that has a title. Nested sub-sections are not included.
 - Renders as a sticky right-column sidebar on wide viewports, and
   collapses to an accessible disclosure accordion below the `lg`
@@ -148,5 +148,5 @@ exposes proper roles and a “skip to main content” link, tab changes move
 focus to the new page heading, and the table of contents uses the ARIA
 disclosure pattern with a visible focus ring. See the accessibility
 notes in
-[`vignette("filters-and-interactivity")`](https://public-health-scotland.github.io/phsshiny/articles/filters-and-interactivity.md)
+[`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)
 and the project accessibility statement for the full picture.

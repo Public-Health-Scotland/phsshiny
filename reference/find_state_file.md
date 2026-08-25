@@ -11,7 +11,7 @@ Resolves a state file's path with the precedence:
 Returns the absolute path string when the file exists, or `NULL`
 otherwise. Callers decide what to do with NULL (read returns an empty
 list, write paths come from
-[`state_file_path()`](https://public-health-scotland.github.io/phsshiny/reference/state_file_path.md)
+[`state_file_path()`](https://code.publichealthscotland.scot/phsshiny/reference/state_file_path.md)
 directly so they can create the file).
 
 ## Usage

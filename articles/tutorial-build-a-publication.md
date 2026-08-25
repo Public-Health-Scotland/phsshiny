@@ -1,7 +1,7 @@
 # Tutorial - build a publication
 
 The [get
-started](https://public-health-scotland.github.io/phsshiny/articles/phsshiny.md)
+started](https://code.publichealthscotland.scot/phsshiny/articles/phsshiny.md)
 article shows the destination in five minutes. This tutorial walks
 through the same destination one decision at a time, so you can see
 which descriptor solves which problem. By the end you will have a
@@ -12,10 +12,10 @@ wired in.
 
 Two templates cover the common cases:
 
-- [`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+- [`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
   for statistical releases. With a home page as the default entry, and
   long form content across pages with methodology and notes.
-- [`phs_data_explorer()`](https://public-health-scotland.github.io/phsshiny/reference/phs_data_explorer.md)
+- [`phs_data_explorer()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_explorer.md)
   for interactive tools, where the home page is optional.
 
 Interactivity and features work the same across both, so the choice is
@@ -48,7 +48,7 @@ phs_official_stats_in_dev(
 ```
 
 Each wrapper is a thin alias for
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
 that fixes the publication type. They exist so the choice is visible at
 the call site, not buried in an argument.
 
@@ -56,9 +56,9 @@ the call site, not buried in an argument.
 
 A publication is a navbar of pages. The home page is required, and
 everything else is a
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md)
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
 (or a group of pages with
-[`phs_topic()`](https://public-health-scotland.github.io/phsshiny/reference/phs_topic.md)).
+[`phs_topic()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_topic.md)).
 
 ``` r
 pages <- list(
@@ -86,7 +86,7 @@ pages <- list(
 ```
 
 See
-[`vignette("navigation-and-routing")`](https://public-health-scotland.github.io/phsshiny/articles/navigation-and-routing.md)
+[`vignette("navigation-and-routing")`](https://code.publichealthscotland.scot/phsshiny/articles/navigation-and-routing.md)
 for topics, dashboards, and the table of contents.
 
 ## 3 - add filters
@@ -115,7 +115,7 @@ Tables, charts, and KPIs apply every visible filter by default, with no
 server code. Pass `controls = FALSE` on a page to suppress the panel
 there, and `filters = NULL` on a component to opt it out individually.
 See
-[`vignette("filters-and-interactivity")`](https://public-health-scotland.github.io/phsshiny/articles/filters-and-interactivity.md).
+[`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md).
 
 ## 4 - wire data history
 
@@ -134,9 +134,9 @@ updates:
 ```
 
 See
-[`vignette("publication-state")`](https://public-health-scotland.github.io/phsshiny/articles/publication-state.md)
+[`vignette("publication-state")`](https://code.publichealthscotland.scot/phsshiny/articles/publication-state.md)
 for the full schema and
-[`vignette("metadata-and-compliance")`](https://public-health-scotland.github.io/phsshiny/articles/metadata-and-compliance.md)
+[`vignette("metadata-and-compliance")`](https://code.publichealthscotland.scot/phsshiny/articles/metadata-and-compliance.md)
 for how it feeds the pages.
 
 ## 5 - run, deploy, iterate
@@ -196,5 +196,5 @@ phs_data_explorer(
 ```
 
 From here, the [Get
-started](https://public-health-scotland.github.io/phsshiny/articles/phsshiny.md)
+started](https://code.publichealthscotland.scot/phsshiny/articles/phsshiny.md)
 “where to go next” table points to the reference articles for each area.

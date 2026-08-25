@@ -97,7 +97,7 @@ phs_chart(
 - controls:
 
   Optional
-  [`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md)
+  [`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md)
   descriptor that scopes a control panel to this chart alone. Defaults
   to `NULL` (the chart inherits page- and app-level controls per the
   `controls` argument).
@@ -109,7 +109,7 @@ phs_chart(
   that is closed by default. The "Filtered by:" caption stays visible at
   all times for governance. When `FALSE`, controls always render inline.
   When `NULL` (default), the chart inherits the parent
-  [`phs_dashboard`](https://public-health-scotland.github.io/phsshiny/reference/phs_dashboard.md)`(compact_charts = ...)`
+  [`phs_dashboard`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dashboard.md)`(compact_charts = ...)`
   setting - so opting in at the dashboard level flips every chart unless
   the chart sets its own value.
 
@@ -119,16 +119,16 @@ An object of class `c("phs_chart", "phs_content")`.
 
 ## See also
 
-[`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md),
-[`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md)
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md),
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)
 
 Other content:
-[`phs_banner()`](https://public-health-scotland.github.io/phsshiny/reference/phs_banner.md),
-[`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md),
-[`phs_kpi()`](https://public-health-scotland.github.io/phsshiny/reference/phs_kpi.md),
-[`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md),
-[`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md),
-[`phs_text()`](https://public-health-scotland.github.io/phsshiny/reference/phs_text.md)
+[`phs_banner()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_banner.md),
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md),
+[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md),
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md),
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md),
+[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md)
 
 ## Examples
 

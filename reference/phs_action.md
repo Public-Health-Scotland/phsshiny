@@ -45,10 +45,10 @@ A `phs_action` descriptor.
 ## See also
 
 Other forms:
-[`phs_form()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form.md),
-[`phs_form_actions()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_actions.md),
-[`phs_form_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_section.md),
-[`phs_form_step()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_step.md)
+[`phs_form()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form.md),
+[`phs_form_actions()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_actions.md),
+[`phs_form_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_section.md),
+[`phs_form_step()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_step.md)
 
 ## Examples
 

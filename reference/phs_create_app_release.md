@@ -41,15 +41,15 @@ Invisible list of all release entries (newest first).
 
 ## See also
 
-[`phs_read_app_history()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_app_history.md),
-[`phs_create_data_release()`](https://public-health-scotland.github.io/phsshiny/reference/phs_create_data_release.md).
+[`phs_read_app_history()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_app_history.md),
+[`phs_create_data_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_create_data_release.md).
 
 Other state:
-[`phs_create_data_release()`](https://public-health-scotland.github.io/phsshiny/reference/phs_create_data_release.md),
-[`phs_read_app_history()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_app_history.md),
-[`phs_read_app_release()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_app_release.md),
-[`phs_read_data_history()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_data_history.md),
-[`phs_read_data_release()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_data_release.md)
+[`phs_create_data_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_create_data_release.md),
+[`phs_read_app_history()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_app_history.md),
+[`phs_read_app_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_app_release.md),
+[`phs_read_data_history()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_data_history.md),
+[`phs_read_data_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_data_release.md)
 
 ## Examples
 

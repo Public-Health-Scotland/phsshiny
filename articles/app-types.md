@@ -4,7 +4,7 @@
 
 There are two application templates currently available in the package.
 They all share the same engine, building on
-[`phs_app()`](https://public-health-scotland.github.io/phsshiny/reference/phs_app.md).
+[`phs_app()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_app.md).
 They all take the same content descriptors, the same filter and control
 system, the same PHS branding, the same metadata, and the same theme
 mode support.
@@ -12,14 +12,14 @@ mode support.
 The template sets conventions and defaults, ensuring the varied
 compliance requirements are covered, it doesn’t define capabilities.
 
-| Feature                     | Publication                                                                                                                | Data explorer                                                                                             |
-|-----------------------------|----------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
-| **Primary purpose**         | Present data with a narrative                                                                                              | Explore data interactively                                                                                |
-| **Home page**               | Required                                                                                                                   | Optional                                                                                                  |
-| **Home-page header**        | Publication header (eyebrow, accreditation mark, meta strip)                                                               | Standard page header                                                                                      |
-| **Filter / control panels** | Fully supported (global or per page)                                                                                       | Fully supported (global or per page)                                                                      |
-| Entry function              | [`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md) or a subtype wrapper | [`phs_data_explorer()`](https://public-health-scotland.github.io/phsshiny/reference/phs_data_explorer.md) |
-| Typical use                 | Statistical releases, reports                                                                                              | Interactive dashboards, MI tools                                                                          |
+| Feature                     | Publication                                                                                                              | Data explorer                                                                                           |
+|-----------------------------|--------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| **Primary purpose**         | Present data with a narrative                                                                                            | Explore data interactively                                                                              |
+| **Home page**               | Required                                                                                                                 | Optional                                                                                                |
+| **Home-page header**        | Publication header (eyebrow, accreditation mark, meta strip)                                                             | Standard page header                                                                                    |
+| **Filter / control panels** | Fully supported (global or per page)                                                                                     | Fully supported (global or per page)                                                                    |
+| Entry function              | [`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md) or a subtype wrapper | [`phs_data_explorer()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_explorer.md) |
+| Typical use                 | Statistical releases, reports                                                                                            | Interactive dashboards, MI tools                                                                        |
 
 The data explorer type is intentionally minimal at this stage. In
 practice it behaves like a publication that makes the home page optional
@@ -78,21 +78,21 @@ app <- phs_publication(
 A publication can carry filters in exactly the same way as a data
 explorer, either app-wide through `global_controls`, per page through
 `controls`, or connected directly to components. See
-[`vignette("filters-and-interactivity")`](https://public-health-scotland.github.io/phsshiny/articles/filters-and-interactivity.md).
+[`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md).
 
 ### Publication subtypes
 
 PHS publications fall into regulatory categories. There are three thin
 wrappers around
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
 that fix the publication type and apply any matching accreditation mark
 or details. Each wrapper refuses a custom `metadata$publication_type`.
 
-| Wrapper                                                                                                                           | Fixed type                         | Mark            | Default banner                                     |
-|-----------------------------------------------------------------------------------------------------------------------------------|------------------------------------|-----------------|----------------------------------------------------|
-| [`phs_accredited_official_stats()`](https://public-health-scotland.github.io/phsshiny/reference/phs_accredited_official_stats.md) | Accredited official statistics     | OSR badge image | None                                               |
-| [`phs_official_stats()`](https://public-health-scotland.github.io/phsshiny/reference/phs_official_stats.md)                       | Official statistics                | Header label    | None                                               |
-| [`phs_official_stats_in_dev()`](https://public-health-scotland.github.io/phsshiny/reference/phs_official_stats_in_dev.md)         | Official statistics in development | Header label    | Development banner, auto-injected and overrideable |
+| Wrapper                                                                                                                         | Fixed type                         | Mark            | Default banner                                     |
+|---------------------------------------------------------------------------------------------------------------------------------|------------------------------------|-----------------|----------------------------------------------------|
+| [`phs_accredited_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_accredited_official_stats.md) | Accredited official statistics     | OSR badge image | None                                               |
+| [`phs_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats.md)                       | Official statistics                | Header label    | None                                               |
+| [`phs_official_stats_in_dev()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats_in_dev.md)         | Official statistics in development | Header label    | Development banner, auto-injected and overrideable |
 
 ``` r
 app <- phs_accredited_official_stats(
@@ -105,9 +105,9 @@ app <- phs_accredited_official_stats(
 
 The wrapper functions are designed to add additional compliance coverage
 but act in the same way as
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md).
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md).
 Where any reporting type does not map to one of the three wrappers,
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
 should be used directly, supplying your own `metadata$publication_type`.
 
 ### What the framework adds
@@ -123,7 +123,7 @@ should be used directly, supplying your own `metadata$publication_type`.
   link for keyboard navigation.
 
 See
-[`vignette("metadata-and-compliance")`](https://public-health-scotland.github.io/phsshiny/articles/metadata-and-compliance.md)
+[`vignette("metadata-and-compliance")`](https://code.publichealthscotland.scot/phsshiny/articles/metadata-and-compliance.md)
 for how metadata feeds these pages.
 
 ## Data explorer template
@@ -192,13 +192,13 @@ app <- phs_data_explorer(
 ### Dashboard pages
 
 Any app type can use
-[`phs_dashboard()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dashboard.md)
+[`phs_dashboard()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dashboard.md)
 in place of
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md)
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
 for an intelligence-style layout. Where a page stacks its sections in a
 single reading column, a dashboard places them on a responsive grid, and
 each section sets its own width through the `width` argument on
-[`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md).
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md).
 
 ``` r
 phs_data_explorer(
@@ -222,7 +222,7 @@ phs_data_explorer(
 
 Dashboards and pages can be mixed freely within either app type. The
 package does not enforce strict separation. See
-[`vignette("content-descriptors")`](https://public-health-scotland.github.io/phsshiny/articles/content-descriptors.md)
+[`vignette("content-descriptors")`](https://code.publichealthscotland.scot/phsshiny/articles/content-descriptors.md)
 for the full dashboard reference.
 
 ### Per-page controls
@@ -246,7 +246,7 @@ app <- phs_data_explorer(
 ## Grouping pages with topics
 
 Both templates support
-[`phs_topic()`](https://public-health-scotland.github.io/phsshiny/reference/phs_topic.md)
+[`phs_topic()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_topic.md)
 to group related pages under navbar dropdowns.
 
 ``` r
@@ -262,11 +262,11 @@ pages <- list(
 
 ## The generic entry point
 
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
 and
-[`phs_data_explorer()`](https://public-health-scotland.github.io/phsshiny/reference/phs_data_explorer.md)
+[`phs_data_explorer()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_explorer.md)
 are convenience wrappers around
-[`phs_app()`](https://public-health-scotland.github.io/phsshiny/reference/phs_app.md).
+[`phs_app()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_app.md).
 
 ``` r
 # These are equivalent:
@@ -285,7 +285,7 @@ phs_app(
 ```
 
 Use
-[`phs_app()`](https://public-health-scotland.github.io/phsshiny/reference/phs_app.md)
+[`phs_app()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_app.md)
 directly when you want the generic entry point.
 
 ## Choosing the right template

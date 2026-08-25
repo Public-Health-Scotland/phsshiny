@@ -50,10 +50,10 @@ for prototypes but not testing or production.
 ## See also
 
 Other forms:
-[`phs_action()`](https://public-health-scotland.github.io/phsshiny/reference/phs_action.md),
-[`phs_form()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form.md),
-[`phs_form_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_section.md),
-[`phs_form_step()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_step.md)
+[`phs_action()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_action.md),
+[`phs_form()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form.md),
+[`phs_form_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_section.md),
+[`phs_form_step()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_step.md)
 
 ## Examples
 

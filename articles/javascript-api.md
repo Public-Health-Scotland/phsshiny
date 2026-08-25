@@ -93,9 +93,9 @@ The theme system sets these attributes on `document.documentElement`:
 ### Using from R
 
 In a
-[`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md)
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
 server function, read the theme mode reactively using
-[`phs_get_theme_mode()`](https://public-health-scotland.github.io/phsshiny/reference/phs_get_theme_mode.md):
+[`phs_get_theme_mode()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_theme_mode.md):
 
 ``` r
 phs_custom(
@@ -201,7 +201,7 @@ browser back button returns to the previous tab.
 ### Programmatic navigation from R
 
 Use
-[`phs_internal_link()`](https://public-health-scotland.github.io/phsshiny/reference/phs_internal_link.md)
+[`phs_internal_link()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_internal_link.md)
 to create navigation links:
 
 ``` r

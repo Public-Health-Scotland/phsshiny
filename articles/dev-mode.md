@@ -10,7 +10,7 @@ phsshiny ships diagnostics that are useful while iterating on the
 framework but unwelcome on a deployed app, such as SCSS-parsing fallback
 notices, state-file resolution hints, and future accessibility audits. A
 single switch
-([`phs_dev_mode()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dev_mode.md))
+([`phs_dev_mode()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dev_mode.md))
 decides whether they fire.
 
 The default is sensible:
@@ -23,13 +23,13 @@ The default is sensible:
 
 ## Resolution order
 
-[`phs_dev_mode()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dev_mode.md)
+[`phs_dev_mode()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dev_mode.md)
 walks three sources and returns the first match:
 
 1.  **`options("phsshiny.dev_mode")`** — explicit override, highest
     priority. Set this from your `.Rprofile` to lock dev mode on for
     your local sessions, or use
-    [`phs_dev_mode_set()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dev_mode_set.md)
+    [`phs_dev_mode_set()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dev_mode_set.md)
     in code.
 2.  **`Sys.getenv("PHSSHINY_DEV_MODE")`** — deployment override. Posit
     Connect lets you set environment variables per app, setting
@@ -63,7 +63,7 @@ phs_dev_mode_set(NULL)
 ```
 
 Internal code that wants to emit a dev-only diagnostic uses
-[`phs_dev_inform()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dev_inform.md):
+[`phs_dev_inform()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dev_inform.md):
 
 ``` r
 phs_dev_inform(c(
@@ -72,7 +72,7 @@ phs_dev_inform(c(
 ))
 ```
 
-[`phs_dev_inform()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dev_inform.md)
+[`phs_dev_inform()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dev_inform.md)
 is a silent no-op when dev mode is off, and routes through
 [`cli::cli_inform()`](https://cli.r-lib.org/reference/cli_abort.html)
 with rate-limiting when on, so a reactive loop can fire the same
@@ -80,12 +80,12 @@ diagnostic without spamming the console.
 
 ## What dev mode surfaces today
 
-| Diagnostic                             | Where                                                                                     | Behaviour when off                                                             |
-|----------------------------------------|-------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
-| SCSS parse failure                     | [`phs_theme()`](https://public-health-scotland.github.io/phsshiny/reference/phs_theme.md) | Silently falls back to the bundled YAML token map.                             |
-| State-file schema hints                | `R/publication_state.R` (planned)                                                         | YAML schema mismatches still error, only the “did you mean …” hints are gated. |
-| Filter announcer build errors          | `materialise.phs_control_panel`                                                           | Always logged regardless of dev mode (these signal real bugs).                 |
-| Future contrast / accessibility audits | `R/utils_theme.R` (planned)                                                               | Audits don’t run, computed-style checks are skipped.                           |
+| Diagnostic                             | Where                                                                                   | Behaviour when off                                                             |
+|----------------------------------------|-----------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
+| SCSS parse failure                     | [`phs_theme()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_theme.md) | Silently falls back to the bundled YAML token map.                             |
+| State-file schema hints                | `R/publication_state.R` (planned)                                                       | YAML schema mismatches still error, only the “did you mean …” hints are gated. |
+| Filter announcer build errors          | `materialise.phs_control_panel`                                                         | Always logged regardless of dev mode (these signal real bugs).                 |
+| Future contrast / accessibility audits | `R/utils_theme.R` (planned)                                                             | Audits don’t run, computed-style checks are skipped.                           |
 
 ## bslib contrast warnings
 

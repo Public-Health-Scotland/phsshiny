@@ -2,10 +2,10 @@
 
 Single source of truth for "which filter keys are visible at this
 point?". Used by
-[`apply_page_filters()`](https://public-health-scotland.github.io/phsshiny/reference/apply_page_filters.md),
-[`apply_component_filters()`](https://public-health-scotland.github.io/phsshiny/reference/apply_component_filters.md),
+[`apply_page_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/apply_page_filters.md),
+[`apply_component_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/apply_component_filters.md),
 and
-[`build_component_filter_caption()`](https://public-health-scotland.github.io/phsshiny/reference/build_component_filter_caption.md)
+[`build_component_filter_caption()`](https://code.publichealthscotland.scot/phsshiny/reference/build_component_filter_caption.md)
 so they all see the same set of keys and don't disagree ordering, scope
 rules, or deduplication.
 

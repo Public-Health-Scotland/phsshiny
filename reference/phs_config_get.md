@@ -24,7 +24,7 @@ phs_config_get(key, default = NULL, config = NULL)
 
   List. Optional configuration to query. If NULL, uses the current
   configuration loaded by
-  [`phs_config()`](https://public-health-scotland.github.io/phsshiny/reference/phs_config.md).
+  [`phs_config()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config.md).
 
 ## Value
 
@@ -32,11 +32,11 @@ The configuration value, or `default` if not found.
 
 ## See also
 
-[`phs_config()`](https://public-health-scotland.github.io/phsshiny/reference/phs_config.md)
+[`phs_config()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config.md)
 
 Other config:
-[`phs_config()`](https://public-health-scotland.github.io/phsshiny/reference/phs_config.md),
-[`phs_config_set()`](https://public-health-scotland.github.io/phsshiny/reference/phs_config_set.md)
+[`phs_config()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config.md),
+[`phs_config_set()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config_set.md)
 
 ## Examples
 

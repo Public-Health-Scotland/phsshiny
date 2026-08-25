@@ -3,39 +3,39 @@
 ### Tutorials
 
 - [Tutorial - build a
-  publication](https://public-health-scotland.github.io/phsshiny/articles/tutorial-build-a-publication.md):
+  publication](https://code.publichealthscotland.scot/phsshiny/articles/tutorial-build-a-publication.md):
 - [Tutorial - create a
-  component](https://public-health-scotland.github.io/phsshiny/articles/tutorial-create-a-component.md):
+  component](https://code.publichealthscotland.scot/phsshiny/articles/tutorial-create-a-component.md):
 
 ### Guides
 
 - [App
-  types](https://public-health-scotland.github.io/phsshiny/articles/app-types.md):
+  types](https://code.publichealthscotland.scot/phsshiny/articles/app-types.md):
 - [Navigation and
-  routing](https://public-health-scotland.github.io/phsshiny/articles/navigation-and-routing.md):
+  routing](https://code.publichealthscotland.scot/phsshiny/articles/navigation-and-routing.md):
 - [Content
-  descriptors](https://public-health-scotland.github.io/phsshiny/articles/content-descriptors.md):
+  descriptors](https://code.publichealthscotland.scot/phsshiny/articles/content-descriptors.md):
 - [Filters and
-  interactivity](https://public-health-scotland.github.io/phsshiny/articles/filters-and-interactivity.md):
+  interactivity](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md):
 - [Metadata and
-  compliance](https://public-health-scotland.github.io/phsshiny/articles/metadata-and-compliance.md):
+  compliance](https://code.publichealthscotland.scot/phsshiny/articles/metadata-and-compliance.md):
 - [Publication state - app and data
-  history](https://public-health-scotland.github.io/phsshiny/articles/publication-state.md):
-- [Customisation](https://public-health-scotland.github.io/phsshiny/articles/customisation.md):
+  history](https://code.publichealthscotland.scot/phsshiny/articles/publication-state.md):
+- [Customisation](https://code.publichealthscotland.scot/phsshiny/articles/customisation.md):
 
 ### Developer
 
 - [Architecture and developer
-  guide](https://public-health-scotland.github.io/phsshiny/articles/architecture.md):
+  guide](https://code.publichealthscotland.scot/phsshiny/articles/architecture.md):
 - [Component design
-  guide](https://public-health-scotland.github.io/phsshiny/articles/component-guide.md):
+  guide](https://code.publichealthscotland.scot/phsshiny/articles/component-guide.md):
 - [Component overrides over bslib and
-  DT](https://public-health-scotland.github.io/phsshiny/articles/component-overrides.md):
+  DT](https://code.publichealthscotland.scot/phsshiny/articles/component-overrides.md):
 - [Design tokens
-  reference](https://public-health-scotland.github.io/phsshiny/articles/design-tokens.md):
+  reference](https://code.publichealthscotland.scot/phsshiny/articles/design-tokens.md):
 - [JavaScript API
-  reference](https://public-health-scotland.github.io/phsshiny/articles/javascript-api.md):
+  reference](https://code.publichealthscotland.scot/phsshiny/articles/javascript-api.md):
 - [Developer
-  mode](https://public-health-scotland.github.io/phsshiny/articles/dev-mode.md):
+  mode](https://code.publichealthscotland.scot/phsshiny/articles/dev-mode.md):
 - [Forms and user
-  input](https://public-health-scotland.github.io/phsshiny/articles/forms.md):
+  input](https://code.publichealthscotland.scot/phsshiny/articles/forms.md):

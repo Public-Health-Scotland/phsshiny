@@ -6,16 +6,16 @@ compliance pages, and consistent PHS branding.
 
 The data explorer type is intentionally minimal at this stage. It
 behaves like
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
 but makes `home_page` optional and omits the publication-specific
 home-page header chrome. Filters and control panels work identically
 across all app types.
 
 Data explorer apps typically include page-level filters via
-[`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md)
+[`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md)
 with
-[`phs_filter_select()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select.md),
-[`phs_filter_range()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_range.md),
+[`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md),
+[`phs_filter_range()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range.md),
 etc. Filters are defined per page and automatically bind to data
 components (tables, charts, KPIs).
 
@@ -50,18 +50,18 @@ phs_data_explorer(
 - home_page:
 
   A
-  [`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md)
+  [`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
   or
-  [`phs_home_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_home_page.md)
+  [`phs_home_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_home_page.md)
   descriptor for the landing page. Required for publications; optional
   for data explorers.
 
 - pages:
 
   List of
-  [`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md)
+  [`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
   or
-  [`phs_topic()`](https://public-health-scotland.github.io/phsshiny/reference/phs_topic.md)
+  [`phs_topic()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_topic.md)
   descriptors. The content pages of the application. About and
   compliance pages (accessibility, privacy, data, statistics) are added
   automatically.
@@ -70,11 +70,11 @@ phs_data_explorer(
 
   A [`list()`](https://rdrr.io/r/base/list.html) of filter and switch
   descriptors
-  ([`phs_filter_select`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select.md),
-  [`phs_filter_range`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_range.md),
+  ([`phs_filter_select`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md),
+  [`phs_filter_range`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range.md),
   etc.), or `NULL`. Global filters apply to every component on every
   page that includes a
-  [`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md)
+  [`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md)
   (unless the panel sets `global_controls = FALSE` or a component opts
   out with `filters = NULL`). Global filter values persist across page
   navigation. Default: `NULL`.
@@ -103,7 +103,7 @@ phs_data_explorer(
   :   Character. Type of publication (e.g. "Annual report", "Statistical
       release"). Shown in the header. Fixed automatically by the
       official-statistics subtypes, see
-      [`phs_official_stats()`](https://public-health-scotland.github.io/phsshiny/reference/phs_official_stats.md).
+      [`phs_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats.md).
 
   publication_info
 
@@ -151,7 +151,7 @@ phs_data_explorer(
 - config:
 
   List, character, or `NULL`. Configuration overrides. Passed to
-  [`phs_config()`](https://public-health-scotland.github.io/phsshiny/reference/phs_config.md).
+  [`phs_config()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config.md).
   If a character string, treated as a path to a YAML file.
 
 - theme_mode:
@@ -161,7 +161,7 @@ phs_data_explorer(
 - banner:
 
   A
-  [`phs_banner()`](https://public-health-scotland.github.io/phsshiny/reference/phs_banner.md)
+  [`phs_banner()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_banner.md)
   object or `NULL`. Optional application-wide banner displayed between
   navbar and header for notifying users about app status (test, beta,
   prerelease, etc.). Default: `NULL` (no banner).
@@ -177,17 +177,17 @@ A Shiny app object
 
 ## See also
 
-[`phs_app()`](https://public-health-scotland.github.io/phsshiny/reference/phs_app.md),
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md),
-[`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md),
-[`phs_filter_select()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select.md)
+[`phs_app()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_app.md),
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md),
+[`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md),
+[`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md)
 
 Other app-builders:
-[`phs_accredited_official_stats()`](https://public-health-scotland.github.io/phsshiny/reference/phs_accredited_official_stats.md),
-[`phs_app()`](https://public-health-scotland.github.io/phsshiny/reference/phs_app.md),
-[`phs_official_stats()`](https://public-health-scotland.github.io/phsshiny/reference/phs_official_stats.md),
-[`phs_official_stats_in_dev()`](https://public-health-scotland.github.io/phsshiny/reference/phs_official_stats_in_dev.md),
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+[`phs_accredited_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_accredited_official_stats.md),
+[`phs_app()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_app.md),
+[`phs_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats.md),
+[`phs_official_stats_in_dev()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats_in_dev.md),
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
 
 ## Examples
 

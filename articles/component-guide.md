@@ -50,7 +50,7 @@ phs_kpi(
 ### Layout
 
 KPI cards are typically placed in a
-[`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md)
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md)
 with `layout = "columns"` for side-by-side display:
 
 ``` r
@@ -299,15 +299,15 @@ CSS classes: `.phs-control-panel`, `.phs-control-body`,
 
 The select-filter family is split into three explicit constructors. Pick
 the one whose shape matches your data;
-[`phs_filter_select()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select.md)
+[`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md)
 errors on hierarchical choices and points to
-[`phs_filter_select_tree()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_tree.md).
+[`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md).
 
-| Constructor                                                                                                             | Shape                                                                                                                                  | Notable params                                                  |
-|-------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
-| [`phs_filter_select()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select.md)               | Flat vector, named vector, or named list of vectors (visual grouping)                                                                  | `multiple`, `all_option`, `search`, `max_select`, `placeholder` |
-| [`phs_filter_select_tree()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_tree.md)     | Nested list; [`phs_tree_group()`](https://public-health-scotland.github.io/phsshiny/reference/phs_tree_group.md) for labelled headings | \+ `expand_level`, `multi_level`                                |
-| [`phs_filter_select_search()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_search.md) | Flat or grouped, optimised for high cardinality                                                                                        | `show_group_labels`, `min_chars`, `max_results`                 |
+| Constructor                                                                                                           | Shape                                                                                                                                | Notable params                                                  |
+|-----------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
+| [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md)               | Flat vector, named vector, or named list of vectors (visual grouping)                                                                | `multiple`, `all_option`, `search`, `max_select`, `placeholder` |
+| [`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md)     | Nested list; [`phs_tree_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.md) for labelled headings | \+ `expand_level`, `multi_level`                                |
+| [`phs_filter_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_search.md) | Flat or grouped, optimised for high cardinality                                                                                      | `show_group_labels`, `min_chars`, `max_results`                 |
 
 Common-parameter reference (applies across all three):
 
@@ -322,7 +322,7 @@ Common-parameter reference (applies across all three):
 | `optional`              | `FALSE`                 | Hide the filter until added via the panel’s “Edit filters” affordance.                                               |
 
 Tree-only parameters
-([`phs_filter_select_tree()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_tree.md)):
+([`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md)):
 
 | Parameter            | Default | Purpose                                                                                                       |
 |----------------------|---------|---------------------------------------------------------------------------------------------------------------|
@@ -331,7 +331,7 @@ Tree-only parameters
 | `multi_level`        | `FALSE` | Constrain live selection to one tree depth. Combined with `max_select`, enforces “N items at the same level”. |
 
 Search-only parameters
-([`phs_filter_select_search()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_search.md)):
+([`phs_filter_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_search.md)):
 
 | Parameter           | Default | Purpose                                                                            |
 |---------------------|---------|------------------------------------------------------------------------------------|
@@ -340,7 +340,7 @@ Search-only parameters
 | `max_results`       | `50L`   | Maximum visible search results.                                                    |
 
 See
-[`vignette("filters-and-interactivity")`](https://public-health-scotland.github.io/phsshiny/articles/filters-and-interactivity.md)
+[`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)
 for the complete filter system guide.
 
 ## Sections and layouts
@@ -427,9 +427,9 @@ phs_section("Metrics",
 
 ## Dashboards and the grid
 
-[`phs_dashboard()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dashboard.md)
+[`phs_dashboard()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dashboard.md)
 is a sibling of
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md)
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
 aimed at information-dense requirements. Sections are arranged on a
 12-column CSS grid, with each section’s `width` controlling how many
 columns it occupies. Sections without an explicit width default to full
@@ -471,9 +471,9 @@ collapses to full width to keep dashboards usable on narrow screens.
 ## Page-level table of contents
 
 Pass `toc = TRUE` to
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md)
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
 to render a right-column sidebar listing every top-level
-[`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md)
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md)
 as an anchor link. The TOC collapses into an ARIA disclosure pattern
 below the `lg` breakpoint (below 992px) so it doesn’t crowd the main
 content.
@@ -497,11 +497,11 @@ on long, deeply-sectioned pages. An `IntersectionObserver` in
 The three publication-subtype wrappers each render distinct chrome on
 the home-page header:
 
-| Wrapper                                                                                                                           | Badge / banner                                       |
-|-----------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
-| [`phs_accredited_official_stats()`](https://public-health-scotland.github.io/phsshiny/reference/phs_accredited_official_stats.md) | OSR mark (right-aligned SVG)                         |
-| [`phs_official_stats()`](https://public-health-scotland.github.io/phsshiny/reference/phs_official_stats.md)                       | Standardised purple “Official statistics” pill       |
-| [`phs_official_stats_in_dev()`](https://public-health-scotland.github.io/phsshiny/reference/phs_official_stats_in_dev.md)         | Purple pill plus an auto-injected development banner |
+| Wrapper                                                                                                                         | Badge / banner                                       |
+|---------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
+| [`phs_accredited_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_accredited_official_stats.md) | OSR mark (right-aligned SVG)                         |
+| [`phs_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats.md)                       | Standardised purple “Official statistics” pill       |
+| [`phs_official_stats_in_dev()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats_in_dev.md)         | Purple pill plus an auto-injected development banner |
 
 ## Page-level components
 
@@ -555,9 +555,9 @@ Three-row footer with metadata, compliance, and PHS branding:
     └──────────────────────────────────────────────────────┘
 
 Footer content is generated from `metadata` passed to
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
 or
-[`phs_data_explorer()`](https://public-health-scotland.github.io/phsshiny/reference/phs_data_explorer.md).
+[`phs_data_explorer()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_explorer.md).
 
 ## Responsive behaviour
 

@@ -24,7 +24,7 @@ phs_theme_aware_img(
 
   Character. Light-mode asset filename (e.g. `"phs-logo.svg"`) or full
   path. Resolved via
-  [`resolve_asset_path()`](https://public-health-scotland.github.io/phsshiny/reference/resolve_asset_path.md).
+  [`resolve_asset_path()`](https://code.publichealthscotland.scot/phsshiny/reference/resolve_asset_path.md).
   Required.
 
 - asset_dark:
@@ -65,7 +65,7 @@ used for all theme modes (single image).
 
 ## See also
 
-[`resolve_asset_path()`](https://public-health-scotland.github.io/phsshiny/reference/resolve_asset_path.md)
+[`resolve_asset_path()`](https://code.publichealthscotland.scot/phsshiny/reference/resolve_asset_path.md)
 for resolving asset paths.
 
 ## Examples

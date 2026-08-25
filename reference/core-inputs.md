@@ -3,7 +3,7 @@
 Declarative descriptors for the core input primitives. These are inert
 S3 objects (plain lists with a class) that carry no Shiny dependencies
 and double as the building blocks for
-[`phs_form()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form.md)
+[`phs_form()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form.md)
 bodies and filter/control panels.
 
 Every primitive accepts a uniform set of concerns:
@@ -15,8 +15,8 @@ Every primitive accepts a uniform set of concerns:
 - **affordances** - `help_text`, `placeholder`, `width` where applicable
 
 - **validation** - optional `rules` list (see
-  [`required()`](https://public-health-scotland.github.io/phsshiny/reference/required.md),
-  [`max_length()`](https://public-health-scotland.github.io/phsshiny/reference/max_length.md),
+  [`required()`](https://code.publichealthscotland.scot/phsshiny/reference/required.md),
+  [`max_length()`](https://code.publichealthscotland.scot/phsshiny/reference/max_length.md),
   etc.). Rules drive client-side blur validation and a required-asterisk
   in the label.
 
@@ -31,7 +31,7 @@ summaries) live on top of core inputs in `phs_filter_*()` wrappers.
 - **phs_input_text** - Single-line text
 
 - **phs_input_textarea** - Multi-line text (with char counter when a
-  [`max_length()`](https://public-health-scotland.github.io/phsshiny/reference/max_length.md)
+  [`max_length()`](https://code.publichealthscotland.scot/phsshiny/reference/max_length.md)
   rule is present)
 
 - **phs_input_number** - Numeric scalar

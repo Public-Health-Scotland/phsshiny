@@ -49,12 +49,12 @@ phs_page(
 - controls:
 
   Either a
-  [`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md)
+  [`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md)
   descriptor, `NULL` (default), or `FALSE`. The default (`NULL`) renders
   an implicit control panel iff the app declares `global_controls`, so
   that app-level filters always have UI to manage them. Pages that
   contribute their own filters should pass an explicit
-  [`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md).
+  [`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md).
   Pass `FALSE` to suppress the panel on this page even when global
   filters exist; a warning is emitted if data components would still be
   affected by those hidden filters.
@@ -63,7 +63,7 @@ phs_page(
 
   Logical. When `TRUE`, renders a sticky table-of-contents sidebar on
   the right listing every top-level
-  [`phs_section`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md)
+  [`phs_section`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md)
   with a non-empty title. Each link scrolls to the corresponding section
   anchor and the active section is highlighted. On small viewports the
   sidebar collapses to a `<details>` accordion above the main content.
@@ -76,17 +76,17 @@ An object of class `c("phs_page", "phs_content")`.
 
 ## See also
 
-[`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md),
-[`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md),
-[`phs_app()`](https://public-health-scotland.github.io/phsshiny/reference/phs_app.md)
+[`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md),
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md),
+[`phs_app()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_app.md)
 
 Other pages:
-[`phs_dashboard()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dashboard.md),
-[`phs_home_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_home_page.md),
-[`phs_internal_link()`](https://public-health-scotland.github.io/phsshiny/reference/phs_internal_link.md),
-[`phs_navigate()`](https://public-health-scotland.github.io/phsshiny/reference/phs_navigate.md),
-[`phs_navigate_back()`](https://public-health-scotland.github.io/phsshiny/reference/phs_navigate_back.md),
-[`phs_topic()`](https://public-health-scotland.github.io/phsshiny/reference/phs_topic.md)
+[`phs_dashboard()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dashboard.md),
+[`phs_home_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_home_page.md),
+[`phs_internal_link()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_internal_link.md),
+[`phs_navigate()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_navigate.md),
+[`phs_navigate_back()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_navigate_back.md),
+[`phs_topic()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_topic.md)
 
 ## Examples
 

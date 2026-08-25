@@ -35,8 +35,8 @@ A Shiny UI element containing the theme mode buttons.
 ## See also
 
 Other theme:
-[`phs_get_theme_mode()`](https://public-health-scotland.github.io/phsshiny/reference/phs_get_theme_mode.md),
-[`phs_theme()`](https://public-health-scotland.github.io/phsshiny/reference/phs_theme.md)
+[`phs_get_theme_mode()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_theme_mode.md),
+[`phs_theme()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_theme.md)
 
 ## Examples
 

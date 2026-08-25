@@ -40,7 +40,7 @@ phs_footer_internal(metadata = list(), config = NULL, custom_content = list())
 
   List or `NULL`. Configuration to read compliance settings from. If
   `NULL`, uses
-  [`phs_config()`](https://public-health-scotland.github.io/phsshiny/reference/phs_config.md).
+  [`phs_config()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config.md).
 
 - custom_content:
 

@@ -4,9 +4,9 @@ Flattens the "flat" shape of choices (atomic vector or named list of
 atomics) into parallel `labels` / `values` character vectors. Tree-shape
 (nested list) choices are not supported here - the caller should detect
 tree mode via
-[`detect_select_mode()`](https://public-health-scotland.github.io/phsshiny/reference/detect_select_mode.md)
+[`detect_select_mode()`](https://code.publichealthscotland.scot/phsshiny/reference/detect_select_mode.md)
 and pass the nested list directly to
-[`build_tree_html()`](https://public-health-scotland.github.io/phsshiny/reference/build_tree_html.md).
+[`build_tree_html()`](https://code.publichealthscotland.scot/phsshiny/reference/build_tree_html.md).
 
 ## Usage
 

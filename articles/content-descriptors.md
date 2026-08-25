@@ -13,7 +13,7 @@ nested to build complex page layouts.
 ### Hierarchy
 
 Inside one of the app types (see
-[`vignette("app-types")`](https://public-health-scotland.github.io/phsshiny/articles/app-types.md)),
+[`vignette("app-types")`](https://code.publichealthscotland.scot/phsshiny/articles/app-types.md)),
 the content descriptors are added in the following structure:
 
     phs_page() / phs_dashboard()
@@ -36,15 +36,15 @@ the content descriptors are added in the following structure:
       ├── phs_page()
       └── phs_dashboard()
 
-[`phs_tree_group()`](https://public-health-scotland.github.io/phsshiny/reference/phs_tree_group.md)
+[`phs_tree_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.md)
 is a non-selectable label inside the `choices` argument of
-[`phs_filter_select_tree()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_tree.md)
+[`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md)
 (or
-[`phs_input_select_tree()`](https://public-health-scotland.github.io/phsshiny/reference/phs_input_select_tree.md)
+[`phs_input_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_select_tree.md)
 in form contexts). It lets you split a branch’s children into named
 groups (e.g. “Health Boards” and “GP Practices” under a “Scotland”
 parent). See
-[`vignette("filters-and-interactivity")`](https://public-health-scotland.github.io/phsshiny/articles/filters-and-interactivity.md)
+[`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)
 for examples.
 
 ``` mermaid
@@ -90,7 +90,7 @@ phs_page(
 - The `title` is the only required field, used as the label in the
   navbar.
 - Children can be
-  [`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md)
+  [`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md)
   objects or leaf descriptors directly.
 - `icon` uses [Bootstrap Icons](https://icons.getbootstrap.com/) names.
 - `id` must start with a letter, including only letters, numbers, or
@@ -98,7 +98,7 @@ phs_page(
   (e.g. `"Quick glance"` → `"quick-glance"`).
 - `toc = TRUE` adds a right-column anchor list of the page’s top-level
   sections. See
-  [`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md)
+  [`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md)
   below.
 - Pass `controls = FALSE` to suppress the implicit panel a page would
   otherwise inherit from app-level `global_controls`.
@@ -114,7 +114,7 @@ phs_home_page(
 **Key points:**
 
 - Convenience wrapper for
-  [`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md)
+  [`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
   with `id = "home"` and `icon = "house"`
 - Required for publications, and optional for data explorers
 - Accepts a custom `title` (default: `"Home"`)
@@ -122,9 +122,9 @@ phs_home_page(
 ### `phs_dashboard()` — grid dashboard page
 
 A
-[`phs_dashboard()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dashboard.md)
+[`phs_dashboard()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dashboard.md)
 slots into the navbar in the same way as a
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md),
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md),
 but wraps its sections in a grid so each section can place itself by
 `width`. Used for intelligence dashboards where lots of data points are
 necessary to be viewed at once using multiple related visualisations.
@@ -156,11 +156,11 @@ phs_dashboard(
   `"two-thirds"`, `"half"`, `"third"`, `"quarter"`) or an integer 1–12.
 - On narrow screens every section collapses to full width, so dashboards
   remain usable on small viewports.
-- [`phs_dashboard()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dashboard.md)
+- [`phs_dashboard()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dashboard.md)
   works in any app type. It is most at home in a
-  [`phs_data_explorer()`](https://public-health-scotland.github.io/phsshiny/reference/phs_data_explorer.md),
+  [`phs_data_explorer()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_explorer.md),
   but a
-  [`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+  [`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
   can use it too.
 - A dashboard does not render a table of contents.
 
@@ -384,7 +384,7 @@ app <- phs_publication(
 ## Filtering and interactivity
 
 Pages can include a
-[`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md)
+[`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md)
 with filter descriptors. Filters automatically bind to data components
 (tables, charts, KPIs) on the page:
 
@@ -410,7 +410,7 @@ phs_page("Dashboard",
 ```
 
 See
-[`vignette("filters-and-interactivity")`](https://public-health-scotland.github.io/phsshiny/articles/filters-and-interactivity.md)
+[`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)
 for the complete guide.
 
 ## Printing descriptors

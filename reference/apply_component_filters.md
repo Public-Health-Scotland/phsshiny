@@ -4,7 +4,7 @@ Applies filters from a component's own inline panel (scope =
 "component"). These filters are stored with a `{component_id}_filter_*`
 key prefix in `session$userData`, keeping them isolated from page-level
 filters. Called after
-[`apply_page_filters()`](https://public-health-scotland.github.io/phsshiny/reference/apply_page_filters.md)
+[`apply_page_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/apply_page_filters.md)
 so component filters compose with (rather than replace) the page-level
 filter results.
 

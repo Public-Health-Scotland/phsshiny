@@ -13,7 +13,7 @@ implicitly from the shape of `choices`:
   as the `.phs-tree-select` custom component with collapsible branches.
 
 See
-[`detect_select_mode`](https://public-health-scotland.github.io/phsshiny/reference/detect_select_mode.md)
+[`detect_select_mode`](https://code.publichealthscotland.scot/phsshiny/reference/detect_select_mode.md)
 for the detection rule.
 
 ## Usage
@@ -105,15 +105,15 @@ A `phs_input_select` descriptor.
 ## See also
 
 Other inputs:
-[`phs_composite_input()`](https://public-health-scotland.github.io/phsshiny/reference/phs_composite_input.md),
-[`phs_input_checkbox()`](https://public-health-scotland.github.io/phsshiny/reference/phs_input_checkbox.md),
-[`phs_input_checkbox_group()`](https://public-health-scotland.github.io/phsshiny/reference/phs_input_checkbox_group.md),
-[`phs_input_date()`](https://public-health-scotland.github.io/phsshiny/reference/phs_input_date.md),
-[`phs_input_number()`](https://public-health-scotland.github.io/phsshiny/reference/phs_input_number.md),
-[`phs_input_range()`](https://public-health-scotland.github.io/phsshiny/reference/phs_input_range.md),
-[`phs_input_range_date()`](https://public-health-scotland.github.io/phsshiny/reference/phs_input_range_date.md),
-[`phs_input_select_scoped()`](https://public-health-scotland.github.io/phsshiny/reference/phs_input_select_scoped.md),
-[`phs_input_select_search()`](https://public-health-scotland.github.io/phsshiny/reference/phs_input_select_search.md),
-[`phs_input_select_tree()`](https://public-health-scotland.github.io/phsshiny/reference/phs_input_select_tree.md),
-[`phs_input_text()`](https://public-health-scotland.github.io/phsshiny/reference/phs_input_text.md),
-[`phs_input_textarea()`](https://public-health-scotland.github.io/phsshiny/reference/phs_input_textarea.md)
+[`phs_composite_input()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_composite_input.md),
+[`phs_input_checkbox()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_checkbox.md),
+[`phs_input_checkbox_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_checkbox_group.md),
+[`phs_input_date()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_date.md),
+[`phs_input_number()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_number.md),
+[`phs_input_range()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_range.md),
+[`phs_input_range_date()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_range_date.md),
+[`phs_input_select_scoped()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_select_scoped.md),
+[`phs_input_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_select_search.md),
+[`phs_input_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_select_tree.md),
+[`phs_input_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_text.md),
+[`phs_input_textarea()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_textarea.md)

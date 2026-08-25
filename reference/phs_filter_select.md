@@ -14,7 +14,7 @@ For single-select, `all_option` is silently ignored - a single-select
 filter is exclusionary by definition (the user must pick exactly one
 value), so a generic "show everything" option doesn't fit. Use
 `multiple = TRUE` if you need an "all" affordance, or
-[`phs_switch()`](https://public-health-scotland.github.io/phsshiny/reference/phs_switch.md)
+[`phs_switch()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md)
 when the need is to toggle options (an aggregation / faceting concern,
 not a filter concern).
 
@@ -141,30 +141,30 @@ renders, semantics stay flat in both cases.
   `list(East = c("Fife", "Lothian"), South = "Borders")`.
 
 Hierarchical (tree) data requires
-[`phs_filter_select_tree()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_tree.md),
+[`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md),
 which exposes tree-only options like `expand_level` and `multi_level`
 and supports
-[`phs_tree_group()`](https://public-health-scotland.github.io/phsshiny/reference/phs_tree_group.md)
+[`phs_tree_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.md)
 headings.
 
 ## See also
 
-[`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md),
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md),
-[`phs_switch()`](https://public-health-scotland.github.io/phsshiny/reference/phs_switch.md)
+[`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md),
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md),
+[`phs_switch()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md)
 for view-mode toggles (aggregation / facet).
 
 Other filters:
-[`phs_control_panel()`](https://public-health-scotland.github.io/phsshiny/reference/phs_control_panel.md),
-[`phs_filter_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_custom.md),
-[`phs_filter_range()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_range.md),
-[`phs_filter_range_date()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_range_date.md),
-[`phs_filter_select_scoped()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_scoped.md),
-[`phs_filter_select_search()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_search.md),
-[`phs_filter_select_tree()`](https://public-health-scotland.github.io/phsshiny/reference/phs_filter_select_tree.md),
-[`phs_scoped_lookup()`](https://public-health-scotland.github.io/phsshiny/reference/phs_scoped_lookup.md),
-[`phs_switch()`](https://public-health-scotland.github.io/phsshiny/reference/phs_switch.md),
-[`phs_tree_group()`](https://public-health-scotland.github.io/phsshiny/reference/phs_tree_group.md)
+[`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md),
+[`phs_filter_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_custom.md),
+[`phs_filter_range()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range.md),
+[`phs_filter_range_date()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range_date.md),
+[`phs_filter_select_scoped()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_scoped.md),
+[`phs_filter_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_search.md),
+[`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md),
+[`phs_scoped_lookup()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_scoped_lookup.md),
+[`phs_switch()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md),
+[`phs_tree_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.md)
 
 ## Examples
 

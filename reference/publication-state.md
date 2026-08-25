@@ -44,7 +44,7 @@ the required / optional fields per entry. Schemas register at package
 load via `.onLoad` into an internal registry, and consumers never see
 the schema layer directly. Adding a new file type later (e.g.
 `phs-data-quality.yml`) is a single
-[`register_state_schema()`](https://public-health-scotland.github.io/phsshiny/reference/register_state_schema.md)
+[`register_state_schema()`](https://code.publichealthscotland.scot/phsshiny/reference/register_state_schema.md)
 call plus a thin CRUD wrapper - validation, path discovery, atomic
 writes, sort order, and template generation are all inherited from the
 generic helpers below.

@@ -28,7 +28,7 @@ about_app_page(config = NULL, metadata = list(), app_release_history = list())
 - app_release_history:
 
   List. Output of
-  [`phs_read_app_history()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_app_history.md).
+  [`phs_read_app_history()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_app_history.md).
   Newest first. Default [`list()`](https://rdrr.io/r/base/list.html) (no
   history).
 

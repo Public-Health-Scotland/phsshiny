@@ -32,12 +32,12 @@ An `htmltools` tag (anchor element).
 ## See also
 
 Other pages:
-[`phs_dashboard()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dashboard.md),
-[`phs_home_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_home_page.md),
-[`phs_navigate()`](https://public-health-scotland.github.io/phsshiny/reference/phs_navigate.md),
-[`phs_navigate_back()`](https://public-health-scotland.github.io/phsshiny/reference/phs_navigate_back.md),
-[`phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page.md),
-[`phs_topic()`](https://public-health-scotland.github.io/phsshiny/reference/phs_topic.md)
+[`phs_dashboard()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dashboard.md),
+[`phs_home_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_home_page.md),
+[`phs_navigate()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_navigate.md),
+[`phs_navigate_back()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_navigate_back.md),
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md),
+[`phs_topic()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_topic.md)
 
 ## Examples
 

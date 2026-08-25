@@ -35,7 +35,7 @@ about_data_page(
 - data_release_history:
 
   List. Output of
-  [`phs_read_data_history()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_data_history.md).
+  [`phs_read_data_history()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_data_history.md).
   Newest first. Default [`list()`](https://rdrr.io/r/base/list.html).
 
 ## Value

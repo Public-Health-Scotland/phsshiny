@@ -92,7 +92,7 @@ parts:
     has already set it explicitly.
 
 See
-[`vignette("dev-mode")`](https://public-health-scotland.github.io/phsshiny/articles/dev-mode.md)
+[`vignette("dev-mode")`](https://code.publichealthscotland.scot/phsshiny/articles/dev-mode.md)
 for how to re-enable the warnings while developing custom utility-class
 combinations.
 

@@ -7,6 +7,6 @@ no path segment). Users can bookmark or share URLs that link directly to
 a specific page. Browser back/forward navigation is also supported.
 
 This is automatically included in all PHS apps built via
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
 or
-[`phs_data_explorer()`](https://public-health-scotland.github.io/phsshiny/reference/phs_data_explorer.md).
+[`phs_data_explorer()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_explorer.md).

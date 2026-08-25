@@ -18,7 +18,7 @@ history_entries_to_df(entries, columns)
 - entries:
 
   List of state-file entries (e.g. from
-  [`phs_read_app_history()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_app_history.md)).
+  [`phs_read_app_history()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_app_history.md)).
 
 - columns:
 

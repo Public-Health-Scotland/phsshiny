@@ -2,9 +2,9 @@
 
 Internal pipeline that assembles a complete PHS app from content
 descriptors. Both
-[`build_publication_app()`](https://public-health-scotland.github.io/phsshiny/reference/build_publication_app.md)
+[`build_publication_app()`](https://code.publichealthscotland.scot/phsshiny/reference/build_publication_app.md)
 and
-[`build_data_explorer_app()`](https://public-health-scotland.github.io/phsshiny/reference/build_data_explorer_app.md)
+[`build_data_explorer_app()`](https://code.publichealthscotland.scot/phsshiny/reference/build_data_explorer_app.md)
 delegate here.
 
 The build flow is, in order:

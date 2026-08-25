@@ -2,13 +2,13 @@
 
 Returns a Shiny reactive expression providing data filtered by the
 active page-level filters. Intended for use inside
-[`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md)
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
 server functions, allowing custom chart or table components to
 participate in the same filter system as
-[`phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md),
-[`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md),
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md),
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md),
 and
-[`phs_kpi()`](https://public-health-scotland.github.io/phsshiny/reference/phs_kpi.md).
+[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md).
 
 The framework automatically writes the current page ID into
 `session$userData[["phs_page_id"]]` from every chart, table, and KPI
@@ -31,7 +31,7 @@ phs_get_data(data, session, filters = "all", page_id = NULL)
 - session:
 
   Shiny session object (the `session` argument inside your
-  [`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md)
+  [`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
   server function).
 
 - filters:
@@ -53,13 +53,13 @@ with `data_r()` inside a render function.
 
 ## See also
 
-[`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md),
-[`get_active_filters()`](https://public-health-scotland.github.io/phsshiny/reference/get_active_filters.md)
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md),
+[`get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/get_active_filters.md)
 
 Other filter-access:
-[`get_active_filters()`](https://public-health-scotland.github.io/phsshiny/reference/get_active_filters.md),
-[`get_switch_value()`](https://public-health-scotland.github.io/phsshiny/reference/get_switch_value.md),
-[`phs_require_data()`](https://public-health-scotland.github.io/phsshiny/reference/phs_require_data.md)
+[`get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/get_active_filters.md),
+[`get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/get_switch_value.md),
+[`phs_require_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_require_data.md)
 
 ## Examples
 

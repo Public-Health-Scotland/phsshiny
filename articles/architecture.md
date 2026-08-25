@@ -5,7 +5,7 @@
 This guide explains the internal architecture of phsshiny for developers
 who need to extend the framework, add new components, or understand how
 the build system works. For using the package, see
-[`vignette("phsshiny")`](https://public-health-scotland.github.io/phsshiny/articles/phsshiny.md).
+[`vignette("phsshiny")`](https://code.publichealthscotland.scot/phsshiny/articles/phsshiny.md).
 
 ## Four-layer architecture
 
@@ -37,7 +37,7 @@ phsshiny separates concerns into four layers:
 - **Layer 2** defines inert S3 objects. These can be created, inspected,
   printed, and tested without a running Shiny session.
 - **Layer 3** is the bridge. The
-  [`materialise()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+  [`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
   S3 generic builds the descriptor class and returns
   `list(ui = ..., server = ...)`.
 - **Layer 4** is the assembled Shiny application, a
@@ -76,8 +76,8 @@ str(kpi)
     side effects, no Shiny dependencies, and no rendering logic.
 2.  **Validation at creation time** for all inputs in the constructor
     using internal validators
-    ([`validate_string()`](https://public-health-scotland.github.io/phsshiny/reference/validate_string.md),
-    [`validate_choice()`](https://public-health-scotland.github.io/phsshiny/reference/validate_choice.md),
+    ([`validate_string()`](https://code.publichealthscotland.scot/phsshiny/reference/validate_string.md),
+    [`validate_choice()`](https://code.publichealthscotland.scot/phsshiny/reference/validate_choice.md),
     etc.). Errors are caught early, as part of the build, not at render
     time.
 3.  **Composable** from nesting descriptors — pages contain sections,
@@ -111,26 +111,26 @@ str(kpi)
     └── phs_switch                     → Display-mode toggle (segmented)
 
 Filter materialisers register a typed slot via
-[`phs_register_slot()`](https://public-health-scotland.github.io/phsshiny/reference/phs_register_slot.md)
+[`phs_register_slot()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_register_slot.md)
 alongside their `session$userData` reactive. Framework code reads
 through
-[`phs_read_selection()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_selection.md)
+[`phs_read_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_selection.md)
 /
-[`phs_set_selection()`](https://public-health-scotland.github.io/phsshiny/reference/phs_set_selection.md)
+[`phs_set_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_set_selection.md)
 /
-[`phs_on_selection_change()`](https://public-health-scotland.github.io/phsshiny/reference/phs_on_selection_change.md)
+[`phs_on_selection_change()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_on_selection_change.md)
 rather than the raw `session$userData` keys. This is the single point
 where future drill-down and URL-state features will hook in. See
 `R/phs_selection.R`.
 
 See
-[`vignette("content-descriptors")`](https://public-health-scotland.github.io/phsshiny/articles/content-descriptors.md)
+[`vignette("content-descriptors")`](https://code.publichealthscotland.scot/phsshiny/articles/content-descriptors.md)
 for more details.
 
 ## Materialisation system
 
 The
-[`materialise()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+[`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
 S3 generic converts descriptors to Shiny UI and server.
 
 ``` r
@@ -149,7 +149,7 @@ list(
 **Key files** (split by role to keep each file focused):
 
 - `R/materialise.R`:
-  - [`materialise()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+  - [`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
     S3 generic
   - `materialise.default` (the “unknown class” error path)
   - `materialise.phs_custom` (escape hatch)
@@ -174,20 +174,20 @@ list(
 
 ### How it works
 
-1.  [`build_app_core()`](https://public-health-scotland.github.io/phsshiny/reference/build_app_core.md)
+1.  [`build_app_core()`](https://code.publichealthscotland.scot/phsshiny/reference/build_app_core.md)
     calls
-    [`materialise()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+    [`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
     on each page descriptor.
-2.  [`materialise.phs_page()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+2.  [`materialise.phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
     iterates over children and calls
-    [`materialise()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+    [`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
     recursively.
-3.  [`materialise.phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+3.  [`materialise.phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
     arranges child results using the chosen layout (`rows`, `columns`,
     `grid`).
 4.  Leaf methods
-    ([`materialise.phs_kpi()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md),
-    [`materialise.phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md),
+    ([`materialise.phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md),
+    [`materialise.phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md),
     etc.) produce the final UI + server.
 
 ``` mermaid
@@ -228,7 +228,7 @@ materialise(child, ns = page_ns, context = child_context)
 ## Build flow
 
 The
-[`build_app_core()`](https://public-health-scotland.github.io/phsshiny/reference/build_app_core.md)
+[`build_app_core()`](https://code.publichealthscotland.scot/phsshiny/reference/build_app_core.md)
 function assembles a complete app in 11 steps.
 
 **Key files:** `R/build_app_core.R`
@@ -260,11 +260,11 @@ flowchart LR
     shared `base_context` list (config, metadata, app type, publication
     subtype, home-page id, data-release history) once and threads it
     through every
-    [`materialise()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+    [`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
     call. Pages own the per-page header rendering via
-    [`phs_home_header_internal()`](https://public-health-scotland.github.io/phsshiny/reference/phs_home_header_internal.md)
+    [`phs_home_header_internal()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_home_header_internal.md)
     (home page) or
-    [`phs_page_header_internal()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page_header_internal.md)
+    [`phs_page_header_internal()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page_header_internal.md)
     (content pages).
 
 5.  **Build combined “More” dropdown** - materialises about and
@@ -288,7 +288,7 @@ flowchart LR
 
 7.  **Build banner** - builds the optional banner block (test / beta /
     prerelease / custom / development). The
-    [`phs_official_stats_in_dev()`](https://public-health-scotland.github.io/phsshiny/reference/phs_official_stats_in_dev.md)
+    [`phs_official_stats_in_dev()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats_in_dev.md)
     wrapper auto-injects a development banner if not manually included.
 
 8.  **Build footer** - assembles the footer from metadata and config.
@@ -321,7 +321,7 @@ Adding a new content descriptor follows a six-step pattern:
 1.  Define the constructor
 2.  Add a print method
 3.  Add the
-    [`materialise()`](https://public-health-scotland.github.io/phsshiny/reference/materialise.md)
+    [`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
     method
 4.  Add styling with SCSS
 5.  Write tests
@@ -329,7 +329,7 @@ Adding a new content descriptor follows a six-step pattern:
 
 A full worked example, with the accessibility and theming rationale at
 each step, is in
-[`vignette("tutorial-create-a-component")`](https://public-health-scotland.github.io/phsshiny/articles/tutorial-create-a-component.md).
+[`vignette("tutorial-create-a-component")`](https://code.publichealthscotland.scot/phsshiny/articles/tutorial-create-a-component.md).
 
 ## Configuration system
 
@@ -365,7 +365,7 @@ phs_config_set("app.title", "New Title")
 
 1.  Add the default value to `inst/config/default-config.yml`
 2.  Add a fallback in
-    [`get_builtin_defaults()`](https://public-health-scotland.github.io/phsshiny/reference/get_builtin_defaults.md)
+    [`get_builtin_defaults()`](https://code.publichealthscotland.scot/phsshiny/reference/get_builtin_defaults.md)
     in `R/phs_config.R`
 3.  Access via `phs_config_get("category.key")`
 4.  Document the option
@@ -458,7 +458,7 @@ The server function is collected and called during app initialisation.
 The routing system is the approach used to map the application content
 to a specific URL, allowing a user to navigate to a specific page,
 bookmark, and share content more directly. See more in
-[`vignette("navigation-and-routing")`](https://public-health-scotland.github.io/phsshiny/articles/navigation-and-routing.md).
+[`vignette("navigation-and-routing")`](https://code.publichealthscotland.scot/phsshiny/articles/navigation-and-routing.md).
 
 **Key files:** - `inst/www/js/phs-router.js` — client-side routing -
 `R/route_constants.R` — shared constants - `R/build_app_core.R` —
@@ -483,7 +483,7 @@ Hash-based URL routing:
 ### Programmatic navigation
 
 From R code (e.g., in
-[`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md)
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
 server):
 
 ``` r
@@ -553,9 +553,9 @@ foundation of the theme system.
 
 ### Theme caching
 
-[`phs_theme()`](https://public-health-scotland.github.io/phsshiny/reference/phs_theme.md)
+[`phs_theme()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_theme.md)
 caches built theme objects keyed by `(preset, brand)`. Use
-[`phs_invalidate_theme_cache()`](https://public-health-scotland.github.io/phsshiny/reference/phs_invalidate_theme_cache.md)
+[`phs_invalidate_theme_cache()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_invalidate_theme_cache.md)
 during development:
 
 ``` r
@@ -577,12 +577,12 @@ framework relies on.
 `R/build_publication.R`, `R/build_data_explorer.R`.
 
 The three subtype wrappers
-([`phs_accredited_official_stats()`](https://public-health-scotland.github.io/phsshiny/reference/phs_accredited_official_stats.md),
-[`phs_official_stats()`](https://public-health-scotland.github.io/phsshiny/reference/phs_official_stats.md),
-[`phs_official_stats_in_dev()`](https://public-health-scotland.github.io/phsshiny/reference/phs_official_stats_in_dev.md))
+([`phs_accredited_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_accredited_official_stats.md),
+[`phs_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats.md),
+[`phs_official_stats_in_dev()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats_in_dev.md))
 are thin aliases that fix the `type` argument and apply subtype-specific
 defaults before delegating to
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md):
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md):
 
     phs_accredited_official_stats(title, ...)
         │ delegates to an internal subtype helper
@@ -601,10 +601,10 @@ defaults before delegating to
     build_app_core(title, home_page, pages, metadata, config, banner, ...)
 
 Each wrapper has a constrained signature — for example,
-[`phs_accredited_official_stats()`](https://public-health-scotland.github.io/phsshiny/reference/phs_accredited_official_stats.md)
+[`phs_accredited_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_accredited_official_stats.md)
 does not expose `metadata$publication_type`, because the type is fixed
 by the wrapper itself. Generic
-[`phs_publication()`](https://public-health-scotland.github.io/phsshiny/reference/phs_publication.md)
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
 keeps the free-text field for reporting types that don’t map to a
 subtype.
 
@@ -625,11 +625,11 @@ Each page owns its header. `materialise.phs_page` emits:
 The header is rendered by one of three internal builders, chosen by the
 page’s role:
 
-| Page role                 | Builder                                                                                                                                   | Chrome                                                        |
-|---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|
-| Home page (publication)   | [`phs_home_header_internal()`](https://public-health-scotland.github.io/phsshiny/reference/phs_home_header_internal.md)                   | Pub-bar, eyebrow, display H1, lede, meta-strip, subtype badge |
-| Content page (any)        | [`phs_page_header_internal()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page_header_internal.md)                   | Eyebrow, H1, optional subtitle, subtype badge                 |
-| Dashboard (data explorer) | [`phs_page_header_internal()`](https://public-health-scotland.github.io/phsshiny/reference/phs_page_header_internal.md) (compact variant) | Eyebrow, H1, optional subtitle                                |
+| Page role                 | Builder                                                                                                                                 | Chrome                                                        |
+|---------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|
+| Home page (publication)   | [`phs_home_header_internal()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_home_header_internal.md)                   | Pub-bar, eyebrow, display H1, lede, meta-strip, subtype badge |
+| Content page (any)        | [`phs_page_header_internal()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page_header_internal.md)                   | Eyebrow, H1, optional subtitle, subtype badge                 |
+| Dashboard (data explorer) | [`phs_page_header_internal()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page_header_internal.md) (compact variant) | Eyebrow, H1, optional subtitle                                |
 
 The meta-strip resolves its values from `context$current_data_release`
 (populated from `phs-data-history.yml` in step 2 of the build flow) and
@@ -643,7 +643,7 @@ Three pieces collaborate:
 1.  **Descriptor side** — `build_toc_from_page(page, page_id)` in
     `R/toc_sidebar.R` walks the page’s titled top-level sections,
     generates stable slug-based anchor IDs (de-duplicated via
-    [`ensure_unique_ids()`](https://public-health-scotland.github.io/phsshiny/reference/ensure_unique_ids.md)),
+    [`ensure_unique_ids()`](https://code.publichealthscotland.scot/phsshiny/reference/ensure_unique_ids.md)),
     and builds the `<aside>` with the ARIA disclosure pattern.
 2.  **Materialiser side** — `materialise.phs_page` lifts the per-page
     header out of `<main>` for TOC pages so the header spans both grid
@@ -667,15 +667,15 @@ state files. Each schema declares:
 - the resolver (which entry is “current today”)
 
 CRUD helpers
-([`phs_create_app_release()`](https://public-health-scotland.github.io/phsshiny/reference/phs_create_app_release.md),
-[`phs_read_app_history()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_app_history.md),
-[`phs_create_data_release()`](https://public-health-scotland.github.io/phsshiny/reference/phs_create_data_release.md),
-[`phs_read_data_history()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_data_history.md))
+([`phs_create_app_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_create_app_release.md),
+[`phs_read_app_history()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_app_history.md),
+[`phs_create_data_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_create_data_release.md),
+[`phs_read_data_history()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_data_history.md))
 all dispatch through the registry so adding a third state file is a
 small, structured change.
 
 Files are read once per
-[`build_app_core()`](https://public-health-scotland.github.io/phsshiny/reference/build_app_core.md)
+[`build_app_core()`](https://code.publichealthscotland.scot/phsshiny/reference/build_app_core.md)
 call (step 2) and the resolved values are threaded through the build
 context. Tests can short-circuit the file reads by passing explicit
 history values into the context.
@@ -711,11 +711,11 @@ lock-step.
 
 Data components (`phs_kpi`, `phs_table`, `phs_chart`) share a single
 server scaffold via
-[`build_data_component_server()`](https://public-health-scotland.github.io/phsshiny/reference/build_data_component_server.md)
+[`build_data_component_server()`](https://code.publichealthscotland.scot/phsshiny/reference/build_data_component_server.md)
 in `R/utils_filters.R`. It wires the filtered-data reactive
-([`make_filtered_reactive()`](https://public-health-scotland.github.io/phsshiny/reference/make_filtered_reactive.md)),
+([`make_filtered_reactive()`](https://code.publichealthscotland.scot/phsshiny/reference/make_filtered_reactive.md)),
 the per-component filter caption
-([`build_component_filter_caption()`](https://public-health-scotland.github.io/phsshiny/reference/build_component_filter_caption.md)),
+([`build_component_filter_caption()`](https://code.publichealthscotland.scot/phsshiny/reference/build_component_filter_caption.md)),
 and the panel module’s `session$userData` lookup, so the per-type server
 bodies only need to worry about type-specific rendering.
 
@@ -787,7 +787,7 @@ generate_brand_yaml()
 
 `build_publication.R` and `build_data_explorer.R` are thin wrappers
 around
-[`build_app_core()`](https://public-health-scotland.github.io/phsshiny/reference/build_app_core.md).
+[`build_app_core()`](https://code.publichealthscotland.scot/phsshiny/reference/build_app_core.md).
 They exist as extension points for template-specific logic (for example
 publication-only metadata processing or explorer-specific control
 defaults). Currently they pass through directly.
@@ -803,5 +803,5 @@ be customised via config or replaced entirely.
 Currently two presets: `"phs"` (standard with auto dark mode) and
 `"phs-dark"` (forced dark mode). Additional presets could be added by
 extending the
-[`phs_theme()`](https://public-health-scotland.github.io/phsshiny/reference/phs_theme.md)
+[`phs_theme()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_theme.md)
 function.

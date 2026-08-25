@@ -16,7 +16,7 @@ resolve_current_data_release(history, today = Sys.Date())
 - history:
 
   List of data-release entries (newest first), e.g. the output of
-  [`phs_read_data_history()`](https://public-health-scotland.github.io/phsshiny/reference/phs_read_data_history.md).
+  [`phs_read_data_history()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_data_history.md).
 
 - today:
 

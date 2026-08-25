@@ -27,8 +27,8 @@ Character string: "light", "dark", or "auto".
 ## See also
 
 Other theme:
-[`phs_theme()`](https://public-health-scotland.github.io/phsshiny/reference/phs_theme.md),
-[`phs_theme_mode_selector()`](https://public-health-scotland.github.io/phsshiny/reference/phs_theme_mode_selector.md)
+[`phs_theme()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_theme.md),
+[`phs_theme_mode_selector()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_theme_mode_selector.md)
 
 ## Examples
 

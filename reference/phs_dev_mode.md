@@ -18,7 +18,7 @@ Logical scalar.
 
 ## See also
 
-[`phs_dev_mode_set()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dev_mode_set.md)
+[`phs_dev_mode_set()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dev_mode_set.md)
 
 Other dev:
-[`phs_dev_mode_set()`](https://public-health-scotland.github.io/phsshiny/reference/phs_dev_mode_set.md)
+[`phs_dev_mode_set()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_dev_mode_set.md)

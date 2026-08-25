@@ -5,11 +5,11 @@ shared by every data-rendering component (`phs_kpi`, `phs_table`,
 `phs_chart`). Each component used to inline the same five-step scaffold:
 
 1.  Stash the page id on `session$userData` so
-    [`phs_get_data()`](https://public-health-scotland.github.io/phsshiny/reference/phs_get_data.md)
+    [`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md)
     and
-    [`get_active_filters()`](https://public-health-scotland.github.io/phsshiny/reference/get_active_filters.md)
+    [`get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/get_active_filters.md)
     can find it from
-    [`phs_custom()`](https://public-health-scotland.github.io/phsshiny/reference/phs_custom.md)
+    [`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
     server bodies on the same page.
 
 2.  Run the component's inline control-panel module (when present),
@@ -77,9 +77,9 @@ build_data_component_server(
   the descriptor has no `$data` (e.g. plot-only chart). `set_page_ctx`
   is a zero-arg helper the callback must invoke at the top of every
   reactive (e.g. renderPlot / renderText) so that
-  [`get_switch_value()`](https://public-health-scotland.github.io/phsshiny/reference/get_switch_value.md)
+  [`get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/get_switch_value.md)
   and
-  [`phs_get_data()`](https://public-health-scotland.github.io/phsshiny/reference/phs_get_data.md)
+  [`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md)
   resolve to this component's own page.
 
 ## Value

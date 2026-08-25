@@ -34,7 +34,7 @@ A named character vector for `phs_input_select(choices=)`.
 ## See also
 
 Other choices:
-[`month_year_choices()`](https://public-health-scotland.github.io/phsshiny/reference/month_year_choices.md)
+[`month_year_choices()`](https://code.publichealthscotland.scot/phsshiny/reference/month_year_choices.md)
 
 ## Examples
 

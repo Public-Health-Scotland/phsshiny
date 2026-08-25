@@ -7,7 +7,7 @@ scoped under a parent the join uses `"__"` (double underscore), which a
 slug can never contain, so the result is unambiguous and free of the
 `"/"` that is illegal in CSS selectors and Shiny output ids. The
 matching pretty URL is produced separately by
-[`generate_route_path()`](https://public-health-scotland.github.io/phsshiny/reference/generate_route_path.md).
+[`generate_route_path()`](https://code.publichealthscotland.scot/phsshiny/reference/generate_route_path.md).
 
 ## Usage
 
@@ -33,7 +33,7 @@ Character string, e.g. `"vaccination-uptake"` or
 
 ## See also
 
-[`generate_route_path()`](https://public-health-scotland.github.io/phsshiny/reference/generate_route_path.md)
+[`generate_route_path()`](https://code.publichealthscotland.scot/phsshiny/reference/generate_route_path.md)
 
 ## Examples
 

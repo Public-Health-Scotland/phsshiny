@@ -1,7 +1,7 @@
 # Build a history-table section for an about page
 
 Returns a
-[`phs_section()`](https://public-health-scotland.github.io/phsshiny/reference/phs_section.md)
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md)
 containing the table when the history is non-empty; returns `NULL`
 otherwise so callers can drop it from the section list with a single
 `Filter(Negate(is.null), ...)`.

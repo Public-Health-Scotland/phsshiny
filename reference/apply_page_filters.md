@@ -2,10 +2,10 @@
 
 Applies all active filters to a dataframe in scope order: global filters
 first, then page-level filters (AND logic). Used internally by
-[`phs_table()`](https://public-health-scotland.github.io/phsshiny/reference/phs_table.md),
-[`phs_chart()`](https://public-health-scotland.github.io/phsshiny/reference/phs_chart.md),
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md),
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md),
 and
-[`phs_kpi()`](https://public-health-scotland.github.io/phsshiny/reference/phs_kpi.md)
+[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md)
 to automatically filter data based on filter state.
 
 ## Usage

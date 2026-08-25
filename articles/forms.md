@@ -61,7 +61,7 @@ It’s worth noting that:
 
 - **`ID` is optional** — they’re auto-generated from the label (e.g.,
   “Your Name” becomes `your_name`)
-- **[`phs_form_actions()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_actions.md)
+- **[`phs_form_actions()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_actions.md)
   is auto-injected** when omitted (adding a ‘Submit’ button)
 - **The `label` is the first argument** for all inputs, keeping the
   structure clean
@@ -144,7 +144,7 @@ phs_input_checkbox("Publicly accessible", value = FALSE)
 ### Hierarchical select
 
 For hierarchical choices, there is the dedicated
-[`phs_input_select_tree()`](https://public-health-scotland.github.io/phsshiny/reference/phs_input_select_tree.md)
+[`phs_input_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_select_tree.md)
 constructor — it makes the intent explicit and exposes tree-only
 parameters like `expand_level`, `max_select`, and `multi_level`.
 
@@ -174,7 +174,7 @@ phs_input_select_tree("Health topic",
 
 For very large choice lists where users know what they’re searching for,
 use
-[`phs_input_select_search()`](https://public-health-scotland.github.io/phsshiny/reference/phs_input_select_search.md)
+[`phs_input_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_select_search.md)
 instead — it forces type-ahead search on and (with grouped choices)
 surfaces the group label as a result suffix.
 
@@ -251,7 +251,7 @@ phs_form(
 ## Multi-step forms
 
 Wrap fields in
-[`phs_form_step()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_step.md)
+[`phs_form_step()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_step.md)
 to create a wizard-style form with a progress tracker.
 
 ``` r
@@ -314,7 +314,7 @@ phs_form_actions(
 ```
 
 If you omit
-[`phs_form_actions()`](https://public-health-scotland.github.io/phsshiny/reference/phs_form_actions.md)
+[`phs_form_actions()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form_actions.md)
 from your form, a default submit button is auto-injected.
 
 ## Dynamic default values

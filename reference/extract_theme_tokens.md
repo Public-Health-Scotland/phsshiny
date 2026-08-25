@@ -1,9 +1,9 @@
 # Extract standardised theme tokens from parsed SCSS data
 
 Converts the output of
-[`parse_scss_variables()`](https://public-health-scotland.github.io/phsshiny/reference/parse_scss_variables.md)
+[`parse_scss_variables()`](https://code.publichealthscotland.scot/phsshiny/reference/parse_scss_variables.md)
 into a standardised token list consumed by
-[`build_phs_theme()`](https://public-health-scotland.github.io/phsshiny/reference/build_phs_theme.md).
+[`build_phs_theme()`](https://code.publichealthscotland.scot/phsshiny/reference/build_phs_theme.md).
 
 ## Usage
 
@@ -16,7 +16,7 @@ extract_theme_tokens(parsed)
 - parsed:
 
   List. Output from
-  [`parse_scss_variables()`](https://public-health-scotland.github.io/phsshiny/reference/parse_scss_variables.md).
+  [`parse_scss_variables()`](https://code.publichealthscotland.scot/phsshiny/reference/parse_scss_variables.md).
 
 ## Value
 

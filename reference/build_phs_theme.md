@@ -1,11 +1,11 @@
 # Build a PHS theme from standardised tokens
 
 Shared theme constructor used by both the SCSS and YAML code paths in
-[`phs_theme()`](https://public-health-scotland.github.io/phsshiny/reference/phs_theme.md).
+[`phs_theme()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_theme.md).
 Accepts the token list produced by
-[`extract_theme_tokens()`](https://public-health-scotland.github.io/phsshiny/reference/extract_theme_tokens.md)
+[`extract_theme_tokens()`](https://code.publichealthscotland.scot/phsshiny/reference/extract_theme_tokens.md)
 or
-[`extract_theme_tokens_from_yaml()`](https://public-health-scotland.github.io/phsshiny/reference/extract_theme_tokens_from_yaml.md),
+[`extract_theme_tokens_from_yaml()`](https://code.publichealthscotland.scot/phsshiny/reference/extract_theme_tokens_from_yaml.md),
 creates a
 [`bslib::bs_theme()`](https://rstudio.github.io/bslib/reference/bs_theme.html),
 attaches SCSS rules, and optionally forces dark mode.

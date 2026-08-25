@@ -31,7 +31,7 @@ A named character vector for `phs_input_select(choices=)`.
 ## See also
 
 Other choices:
-[`quarter_choices()`](https://public-health-scotland.github.io/phsshiny/reference/quarter_choices.md)
+[`quarter_choices()`](https://code.publichealthscotland.scot/phsshiny/reference/quarter_choices.md)
 
 ## Examples
 

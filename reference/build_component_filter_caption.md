@@ -10,7 +10,7 @@ applied" disclosure is included (governance requirement - active filters
 must always be disclosed).
 
 Filter ids are deduplicated across scopes via
-[`find_filter_keys()`](https://public-health-scotland.github.io/phsshiny/reference/find_filter_keys.md):
+[`find_filter_keys()`](https://code.publichealthscotland.scot/phsshiny/reference/find_filter_keys.md):
 when the same id appears in more than one scope (e.g. a page filter
 shadows a global filter of the same name), the more-local scope wins.
 This eliminates the historical "Year: ... \| Year: ..." duplication bug.

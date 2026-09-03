@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_data_contract.R
 \name{phs_accreditation}
 \alias{phs_accreditation}
-\title{Record the official statistics designation of a data product}
+\title{Record the designation of a data product}
 \usage{
 phs_accreditation(designation, issuer = NULL, date = NULL)
 }
@@ -11,8 +11,7 @@ phs_accreditation(designation, issuer = NULL, date = NULL)
 \code{"accredited_official_statistics"} (a subset of official
 statistics, independently reviewed and confirmed against the Code of
 Practice for Statistics, formerly called National Statistics),
-\code{"official_statistics"} (the umbrella category, produced by a
-body that follows the Code), \code{"official_statistics_in_development"}
+\code{"official_statistics"}, \code{"official_statistics_in_development"}
 (a subset of official statistics still being tested with users,
 formerly called experimental statistics), or
 \code{"not_official_statistics"} (the product carries none of the
@@ -29,19 +28,16 @@ was conferred or last reviewed. Default \code{NULL}.}
 An object of class \code{phs_accreditation}.
 }
 \description{
-States which official statistics designation a data product carries,
-and who conferred it. Carried by \code{\link{phs_data_contract}()}.
+States which designation a data product carries, and the issuer.
+Carried by \code{\link{phs_data_contract}()}.
 
-Three of the four designations are those set out by the UK Statistics
+The active designations supported are those set out by the UK Statistics
 Authority's Office for Statistics Regulation in the Code of Practice
 for Statistics (\url{https://code.statisticsauthority.gov.uk/the-code/}).
 Official statistics is the umbrella category the Code describes, and
 accredited official statistics and official statistics in development
-are both subsets of it, not separate tiers beneath it. The fourth
-value, \code{"not_official_statistics"}, is not a designation the Code
-confers. It records that a product carries none of the other three,
-even if it is published by a body that produces official statistics
-elsewhere.
+are both subsets of it. The fourth value, \code{"not_official_statistics"}, 
+is not a designation from the Code, but a specific note that it's absent.
 }
 \seealso{
 Other contracts: 

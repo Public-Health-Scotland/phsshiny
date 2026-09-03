@@ -317,9 +317,9 @@ test_that("validate_file_path() handles NULL", {
 
 test_that("validate_color() accepts hex colours", {
   expect_equal(validate_color("#FF0000", "colour"), "#FF0000")
-  expect_equal(validate_color("#abc", "colour"), "#ABC")  # Normalized to uppercase
+  expect_equal(validate_color("#abc", "colour"), "#ABC") # Normalized to uppercase
   expect_equal(validate_color("#aabbcc", "colour"), "#AABBCC")
-  expect_equal(validate_color("#aabbccdd", "colour"), "#AABBCCDD")  # With alpha
+  expect_equal(validate_color("#aabbccdd", "colour"), "#AABBCCDD") # With alpha
 })
 
 test_that("validate_color() accepts named colours", {
@@ -338,7 +338,7 @@ test_that("validate_color() rejects invalid colours", {
     "must be a valid colour"
   )
   expect_error(
-    validate_color("#12345", "colour"),  # Wrong length
+    validate_color("#12345", "colour"), # Wrong length
     "must be a valid colour"
   )
 })

@@ -38,10 +38,12 @@ phs_filter_select(
   label = "Geography",
   choices = list(
     Scotland = list(
-      phs_tree_group("Primary care",
+      phs_tree_group(
+        "Primary care",
         "Dental care", "Disease screening", "Eye care", "General practice"
       ),
-      phs_tree_group("Urgent and unscheduled care",
+      phs_tree_group(
+        "Urgent and unscheduled care",
         "Emergency department", "Minor injuries unit", "Single specialty"
       )
     )

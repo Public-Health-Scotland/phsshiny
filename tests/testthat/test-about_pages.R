@@ -81,8 +81,10 @@ test_that("about_data_page returns phs_page with update info", {
 
 test_that("about_data_page extracts table metadata from pages", {
   pages <- list(
-    phs_page("Summary",
-      phs_section("Data",
+    phs_page(
+      "Summary",
+      phs_section(
+        "Data",
         phs_table(
           data.frame(x = 1),
           caption = "Table 1",
@@ -98,9 +100,12 @@ test_that("about_data_page extracts table metadata from pages", {
 
 test_that("about_data_page traverses phs_topic children", {
   pages <- list(
-    phs_topic("My Topic",
-      phs_page("Sub 1",
-        phs_section("Data",
+    phs_topic(
+      "My Topic",
+      phs_page(
+        "Sub 1",
+        phs_section(
+          "Data",
           phs_table(
             data.frame(x = 1),
             caption = "Table A",
@@ -224,8 +229,8 @@ test_that("about pages disabled via config", {
 # exercise the helpers and the integration into the two about-page
 # generators.
 
-history_entries_to_df  <- phsshiny:::history_entries_to_df
-build_history_section  <- phsshiny:::build_history_section
+history_entries_to_df <- phsshiny:::history_entries_to_df
+build_history_section <- phsshiny:::build_history_section
 
 
 test_that("history_entries_to_df returns 0-row df with correct columns when empty", {
@@ -247,14 +252,14 @@ test_that("history_entries_to_df maps fields to columns and applies display labe
   ))
   expect_equal(names(df), c("Version", "Date", "Notes"))
   expect_equal(df$Version, c("1.0.0", "0.9.0"))
-  expect_equal(df$Notes,   c("Initial.", "Beta."))
+  expect_equal(df$Notes, c("Initial.", "Beta."))
 })
 
 test_that("history_entries_to_df fills missing optional fields with empty string", {
   # Empty string rather than NA so DT renders the cell as blank in the
   # about-page table (DT's default NA rendering is the literal "NA").
   entries <- list(
-    list(version = "1.0.0", date = "2026-05-10"),  # missing notes
+    list(version = "1.0.0", date = "2026-05-10"), # missing notes
     list(version = "0.9.0", date = "2025-12-01", notes = "Beta.")
   )
   df <- history_entries_to_df(entries, list(
@@ -338,8 +343,10 @@ test_that("about_data_page appends update-history section when history is non-em
     pages = list(),
     metadata = list(data_sources = c("SMR01")),
     data_release_history = list(
-      list(date = "2026-05-10", period_covered = "Q1 2026",
-           sources = c("SMR01"))
+      list(
+        date = "2026-05-10", period_covered = "Q1 2026",
+        sources = c("SMR01")
+      )
     )
   )
   expect_s3_class(page, "phs_page")

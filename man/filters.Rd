@@ -15,7 +15,7 @@ All filters store their state in the session.
 The select family is split into variants that are chosen by the
 shape of the choice data.
 \itemize{
-  \item \strong{phs_filter_select} - Flat dropdown (>50 options). 
+  \item \strong{phs_filter_select} - Flat dropdown (>50 options).
     Accepts a vector, named vector, or named list of vectors
     (visual grouping with flat semantics).
   \item \strong{phs_filter_select_tree} - Hierarchical tree-select for

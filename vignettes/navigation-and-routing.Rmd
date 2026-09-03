@@ -35,9 +35,10 @@ detail in `vignette("content-descriptors")`, introduced here for context:
   the included pages inside a navbar dropdown.
 
 ```{r}
-pages = list(
+pages <- list(
   phs_page("Summary", phs_section("Overview", phs_text("..."))),
-  phs_topic("[Topic] activity", icon = "shield-plus",
+  phs_topic("[Topic] activity",
+    icon = "shield-plus",
     phs_page("[Group A]", phs_section(...)),
     phs_page("[Group B]", phs_section(...))
   ),
@@ -106,10 +107,11 @@ a table of contents, and allows direct navigation to the scroll-location
 within that page.
 
 ```{r}
-phs_page("Annual analysis", toc = TRUE,
-  phs_section("Headline trends",   phs_text("...")),
-  phs_section("By health board",   phs_text("...")),
-  phs_section("By deprivation",    phs_text("...")),
+phs_page("Annual analysis",
+  toc = TRUE,
+  phs_section("Headline trends", phs_text("...")),
+  phs_section("By health board", phs_text("...")),
+  phs_section("By deprivation", phs_text("...")),
   phs_section("Methodology notes", phs_text("..."))
 )
 ```

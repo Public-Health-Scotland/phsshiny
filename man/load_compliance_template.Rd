@@ -29,7 +29,7 @@ Reads a markdown template, applies \code{{{placeholder}}} substitutions,
 and splits it into a page title (the first \code{# Heading} line) and
 the remaining body. The template's H1 is the editorial source of truth
 for what the page is called - it lives in the markdown so a maintainer
-can edit page wording in one place. The first \code{# Heading} line is 
+can edit page wording in one place. The first \code{# Heading} line is
 consumed as the title and stripped from the body to avoid a duplicate H1.
 }
 \keyword{internal}

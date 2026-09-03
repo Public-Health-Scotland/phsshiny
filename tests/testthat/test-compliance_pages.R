@@ -78,8 +78,10 @@ test_that("compliance_privacy_page includes app title", {
 
 test_that("extract_table_metadata finds nested table metadata", {
   pages <- list(
-    phs_page("Page 1",
-      phs_section("S1",
+    phs_page(
+      "Page 1",
+      phs_section(
+        "S1",
         phs_table(
           data.frame(a = 1),
           caption = "Table A",
@@ -88,8 +90,10 @@ test_that("extract_table_metadata finds nested table metadata", {
         phs_table(data.frame(b = 1), caption = "Table B")
       )
     ),
-    phs_page("Page 2",
-      phs_section("S2",
+    phs_page(
+      "Page 2",
+      phs_section(
+        "S2",
         phs_table(
           data.frame(c = 1),
           caption = "Table C",
@@ -107,8 +111,10 @@ test_that("extract_table_metadata finds nested table metadata", {
 
 test_that("extract_table_metadata returns empty for no metadata", {
   pages <- list(
-    phs_page("Page 1",
-      phs_section("S1",
+    phs_page(
+      "Page 1",
+      phs_section(
+        "S1",
         phs_table(data.frame(a = 1))
       )
     )

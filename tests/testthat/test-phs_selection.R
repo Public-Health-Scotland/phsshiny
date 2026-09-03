@@ -7,15 +7,20 @@
 # exercised by the materialiser integration tests.
 
 fake_session <- function() {
-  structure(
+  self_env <- new.env(parent = emptyenv())
+  session <- structure(
     list(
       userData = new.env(parent = emptyenv()),
       sendInputMessage = function(id, message) {
-        attr(self_env, "last_message") <<- list(id = id, message = message)
+        self_env$last_message <- list(id = id, message = message)
       }
     ),
     class = "ShinySession"
   )
+  # Exposes the captured message so tests can assert on the last
+  # sendInputMessage() call (e.g. for the "tree-select" dispatch path).
+  attr(session, "self_env") <- self_env
+  session
 }
 
 test_that("register_slot stores metadata in session$userData", {

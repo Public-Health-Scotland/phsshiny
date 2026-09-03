@@ -66,7 +66,7 @@ or in a responsive grid.
 
 Multi-column layouts collapse on narrow viewports following a single
 standardised heuristic - users cannot override, this helps apps look
-consistent across PHS. The collapse applies to \code{"columns"} layouts 
+consistent across PHS. The collapse applies to \code{"columns"} layouts
 (and to \code{"rows"} but trivially, since \code{"rows"} is already one
 column at every width):
 
@@ -86,20 +86,24 @@ tile width.
 \examples{
 \dontrun{
 # 4-up KPI strip (layout-only section, no heading).
-phs_section(layout = "columns", columns = 4,
-  phs_kpi(...), phs_kpi(...), phs_kpi(...), phs_kpi(...))
+phs_section(
+  layout = "columns", columns = 4,
+  phs_kpi(...), phs_kpi(...), phs_kpi(...), phs_kpi(...)
+)
 
 # 8/4 chart split inside a phs_dashboard - `width` controls placement
 # on the parent dashboard's 12-column grid.
-phs_section("Trend",          width = "two-thirds", phs_chart(...))
-phs_section("By health board", width = "third",     phs_chart(...))
+phs_section("Trend", width = "two-thirds", phs_chart(...))
+phs_section("By health board", width = "third", phs_chart(...))
 
 # Auto-fit grid: as many columns as fit at >=240px each, collapsing
 # into fewer as the viewport narrows. Useful for KPI walls
 # where the exact column count is less important than tile size.
-phs_section("Indicators", layout = "grid", columns = 4,
+phs_section("Indicators",
+  layout = "grid", columns = 4,
   phs_kpi(...), phs_kpi(...), phs_kpi(...),
-  phs_kpi(...), phs_kpi(...), phs_kpi(...))
+  phs_kpi(...), phs_kpi(...), phs_kpi(...)
+)
 }
 
 }

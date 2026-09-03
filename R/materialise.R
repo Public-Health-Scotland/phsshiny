@@ -131,5 +131,3 @@ materialise.phs_custom <- function(x, ns = shiny::NS(NULL),
 
   materialised(ui, server)
 }
-
-

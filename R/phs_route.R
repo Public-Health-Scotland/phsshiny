@@ -26,7 +26,7 @@ NULL
 #' @family pages
 #' @export
 phs_navigate <- function(path, query = NULL,
-                          session = shiny::getDefaultReactiveDomain()) {
+                         session = shiny::getDefaultReactiveDomain()) {
   validate_string(path, "path")
   if (!is.null(session)) {
     session$sendCustomMessage("phs-navigate", list(

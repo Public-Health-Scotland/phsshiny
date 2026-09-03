@@ -7,6 +7,7 @@
 
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![R-CMD-check](https://github.com/Public-Health-Scotland/phsshiny/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Public-Health-Scotland/phsshiny/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 Documentation site: <https://public-health-scotland.github.io/phsshiny/>
@@ -48,8 +49,8 @@ to cover:
 - **Filters and interactivity** through `phs_control_panel()` and the
   `phs_filter_*()` family, binding to data components with no server
   code.
-- **Forms** (experimental) with composable validation rules, sharing input
-  components with the filter system.
+- **Forms** (experimental) with composable validation rules, sharing
+  input components with the filter system.
 - **Theming, configuration, metadata, and compliance** handled by the
   framework.
 

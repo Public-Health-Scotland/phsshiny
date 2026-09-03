@@ -210,7 +210,8 @@ test_that("phs_app accepts phs_topic in pages", {
     title = "Test",
     home_page = phs_home_page(phs_text("Welcome")),
     pages = list(
-      phs_topic("Data",
+      phs_topic(
+        "Data",
         phs_page("Table 1", phs_text("Hi")),
         phs_page("Table 2", phs_text("Hello"))
       )

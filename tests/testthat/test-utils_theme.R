@@ -242,7 +242,8 @@ test_that("resolve_scss_functions() handles non-character input", {
 
 test_that("resolve_scss_functions() respects custom spacing_base", {
   result <- phsshiny:::resolve_scss_functions(
-    "map-get($phs-spacing-scale, 4)", spacing_base = 8
+    "map-get($phs-spacing-scale, 4)",
+    spacing_base = 8
   )
   expect_equal(result, "32px")
 })
@@ -297,7 +298,7 @@ test_that("build_yaml_structure() has expected top-level keys", {
   structure <- phsshiny:::build_yaml_structure(parsed)
 
   expect_true(all(c("meta", "color", "typography", "spacing", "layout") %in%
-    names(structure)))
+                    names(structure)))
 })
 
 test_that("build_yaml_structure() uses default metadata", {
@@ -529,8 +530,10 @@ test_that("phs_theme_env exists as an environment", {
 
 test_that("phs_theme_env starts empty", {
   # Clear any cached data from previous tests
-  rm(list = ls(envir = phsshiny:::phs_theme_env),
-     envir = phsshiny:::phs_theme_env)
+  rm(
+    list = ls(envir = phsshiny:::phs_theme_env),
+    envir = phsshiny:::phs_theme_env
+  )
 
   expect_equal(length(ls(envir = phsshiny:::phs_theme_env)), 0)
 })
@@ -589,10 +592,13 @@ test_that("expand_scss_imports() recursively expands nested imports", {
   main_file <- file.path(temp_dir, "main.scss")
   partial_file <- file.path(temp_dir, "_partial.scss")
 
-  on.exit({
-    unlink(main_file)
-    unlink(partial_file)
-  }, add = TRUE)
+  on.exit(
+    {
+      unlink(main_file)
+      unlink(partial_file)
+    },
+    add = TRUE
+  )
 
   # Create a partial with some content
   writeLines(c(

@@ -97,8 +97,9 @@ phs_filter_custom(
   default_value = FALSE,
   ui = function(ns) {
     shiny::checkboxInput(ns("high_readmissions"),
-                         "Show only high readmission rates (>10\%)",
-                         value = FALSE)
+      "Show only high readmission rates (>10\%)",
+      value = FALSE
+    )
   },
   filter_func = function(df, value) {
     if (isTRUE(value)) df[df$ReadmissionRate > 10, ] else df
@@ -113,10 +114,13 @@ phs_filter_custom(
   default_value = as.Date("2020-01-01"),
   ui = function(ns) {
     shiny::dateInput(ns("since"), "Since",
-                     value = as.Date("2020-01-01"))
+      value = as.Date("2020-01-01")
+    )
   },
   filter_func = function(df, value) {
-    if (is.null(value)) return(df)
+    if (is.null(value)) {
+      return(df)
+    }
     df[df$AdmissionDate >= value, ]
   },
   reset_func = function(session, value) {

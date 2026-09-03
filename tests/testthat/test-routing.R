@@ -148,11 +148,12 @@ test_that("phs_router_dependency returns valid htmlDependency", {
   dep <- phs_router_dependency()
   expect_s3_class(dep, "html_dependency")
   expect_equal(dep$name, "phs-router")
-  expect_null(dep$head)  # no registry supplied -> no inline script
+  expect_null(dep$head) # no registry supplied -> no inline script
 
   # Verify JS file exists in package
   js_path <- system.file(
-    "www/js/phs-router.js", package = "phsshiny"
+    "www/js/phs-router.js",
+    package = "phsshiny"
   )
   expect_true(nzchar(js_path))
 })
@@ -177,7 +178,8 @@ test_that("phs_router_dependency emits an empty object for an empty registry", {
 # ==============================================================================
 
 test_that("build_route_registry maps id-safe page ids to slash routes", {
-  topic <- phs_topic("Vaccination Uptake",
+  topic <- phs_topic(
+    "Vaccination Uptake",
     phs_page("Flu", phs_text("x"))
   )
   res <- materialise(topic, context = list(page_index = 1L))
@@ -197,7 +199,8 @@ test_that("build_route_registry skips topics and keeps explicit-id routes flat",
 })
 
 test_that("a nested topic+page+control panel+table emits no slash in any id", {
-  topic <- phs_topic("Vaccination Uptake",
+  topic <- phs_topic(
+    "Vaccination Uptake",
     phs_page("Flu",
       phs_section("S", phs_table(data.frame(a = 1:3))),
       controls = phs_control_panel(
@@ -205,9 +208,9 @@ test_that("a nested topic+page+control panel+table emits no slash in any id", {
       )
     )
   )
-  res   <- materialise(topic, context = list(page_index = 1L))
+  res <- materialise(topic, context = list(page_index = 1L))
   child <- res$child_pages[[1]]
-  html  <- as.character(htmltools::renderTags(child$ui)$html)
+  html <- as.character(htmltools::renderTags(child$ui)$html)
 
   ids <- regmatches(html, gregexpr('id="[^"]*"', html))[[1]]
   expect_gt(length(ids), 0)

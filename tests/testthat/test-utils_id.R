@@ -168,7 +168,7 @@ test_that("validate_page_ids detects duplicates inside topic children", {
 test_that("validate_page_ids detects duplicate between top-level and topic child", {
   results <- list(
     make_page_result("summary"),
-    make_topic_result(c("summary"))   # same ID as top-level page
+    make_topic_result(c("summary")) # same ID as top-level page
   )
   expect_error(
     validate_page_ids(results),
@@ -266,14 +266,18 @@ test_that("validate_descriptor_ids ignores empty / NULL ids", {
 # ============================================================================
 
 test_that("phs_filter_select auto-generates id from label", {
-  f <- phs_filter_select(column = "Board", label = "Health Board",
-                          choices = c("A", "B"))
+  f <- phs_filter_select(
+    column = "Board", label = "Health Board",
+    choices = c("A", "B")
+  )
   expect_equal(f$id, "health_board")
 })
 
 test_that("phs_filter_select accepts an explicit id and trusts it", {
-  f <- phs_filter_select("custom_id", column = "Board", label = "Health Board",
-                          choices = c("A", "B"))
+  f <- phs_filter_select("custom_id",
+    column = "Board", label = "Health Board",
+    choices = c("A", "B")
+  )
   expect_equal(f$id, "custom_id")
 })
 
@@ -283,17 +287,21 @@ test_that("phs_filter_range auto-generates id from label", {
 })
 
 test_that("phs_filter_range_date auto-generates id from label", {
-  f <- phs_filter_range_date(column = "Date", label = "Admission Date",
-                              start = "2020-01-01", end = "2024-12-31")
+  f <- phs_filter_range_date(
+    column = "Date", label = "Admission Date",
+    start = "2020-01-01", end = "2024-12-31"
+  )
   expect_equal(f$id, "admission_date")
 })
 
 test_that("phs_filter_select_scoped auto-generates id from label", {
-  records <- data.frame(hb_name = c("NHS Lothian", "NHS GGC"),
-                        stringsAsFactors = FALSE)
+  records <- data.frame(
+    hb_name = c("NHS Lothian", "NHS GGC"),
+    stringsAsFactors = FALSE
+  )
   f <- phs_filter_select_scoped(
     label = "Geography",
-    data  = records,
+    data = records,
     levels = c("Health Board" = "hb_name")
   )
   expect_equal(f$id, "geography")
@@ -321,26 +329,36 @@ test_that("phs_filter_custom auto-generates id from label", {
 test_that("phs_control_panel materialise errors on duplicate descriptor ids", {
   # Two filters share the same label -> same auto-generated id
   panel <- phs_control_panel(
-    phs_filter_select(column = "A", label = "Year",
-                       choices = c("2020", "2021")),
-    phs_filter_select(column = "B", label = "Year",
-                       choices = c("2022", "2023"))
+    phs_filter_select(
+      column = "A", label = "Year",
+      choices = c("2020", "2021")
+    ),
+    phs_filter_select(
+      column = "B", label = "Year",
+      choices = c("2022", "2023")
+    )
   )
   expect_error(
-    materialise(panel, ns = shiny::NS("p"),
-                context = list(page_id = "p", scope = "page")),
+    materialise(panel,
+      ns = shiny::NS("p"),
+      context = list(page_id = "p", scope = "page")
+    ),
     "Duplicate descriptor ids"
   )
 })
 
 test_that("phs_control_panel materialise accepts a mixed-id panel", {
   panel <- phs_control_panel(
-    phs_filter_select(column = "A", label = "Health Board",
-                       choices = c("Lothian", "GGC")),
+    phs_filter_select(
+      column = "A", label = "Health Board",
+      choices = c("Lothian", "GGC")
+    ),
     phs_switch(label = "Metric", choices = c("Count", "Rate"))
   )
-  expect_silent(materialise(panel, ns = shiny::NS("p"),
-                            context = list(page_id = "p", scope = "page")))
+  expect_silent(materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(page_id = "p", scope = "page")
+  ))
 })
 
 

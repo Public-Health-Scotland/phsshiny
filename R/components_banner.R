@@ -58,7 +58,10 @@ phs_banner <- function(type = "test",
   # Default messages by type
   default_messages <- list(
     test = "Test version - this is a test environment. Data and functionality may not be accurate.",
-    prerelease = "Pre-release Access (PRA) - you are viewing an early access version of this application.",
+    prerelease = paste0(
+      "Pre-release Access (PRA) - you are viewing an early access version ",
+      "of this application."
+    ),
     beta = "Beta version - this application is in beta testing. Please report any issues.",
     development = "Development version - this application is in development."
   )

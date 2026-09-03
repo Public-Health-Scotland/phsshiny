@@ -20,7 +20,7 @@ Character. A valid, non-empty id.
 }
 \description{
 Centralised resolver used by every control (e.g. filter / switch)
-constructor. Returns the explicit id if the caller provided one, 
+constructor. Returns the explicit id if the caller provided one,
 otherwise slugifies the label. Validates the result so downstream can
 trust that an id exists and is well-formed.
 

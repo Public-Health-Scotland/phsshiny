@@ -89,7 +89,7 @@ phs_theme_mode_selector <- function(id = "phs_theme_mode", name = id) {
         class = "d-flex align-items-center gap-2",
         htmltools::tags$span(
           class = "phs-theme-current-label text-muted",
-          "Light",  # Default; JS updates to stored mode on init and on every change
+          "Light", # Default; JS updates to stored mode on init and on every change
         ),
         bsicons::bs_icon("caret-down-fill", class = "phs-theme-caret")
       )
@@ -175,5 +175,5 @@ phs_get_theme_mode <- function(input, id = "phs_theme_mode") {
     return(mode)
   }
 
-  return("light")
+  "light"
 }

@@ -38,8 +38,8 @@ NULL
 # constructor makes it trivial to localise / theme later.
 .history_display_configs <- list(
   app_history = list(
-    title   = "Release history",
-    intro   = paste(
+    title = "Release history",
+    intro = paste(
       "Code releases for this app, newest first. Each entry records a",
       "version, release date, and an optional one-line note.",
       "Edit `meta/phs-app-history.yml` (via",
@@ -52,8 +52,8 @@ NULL
     )
   ),
   data_history = list(
-    title   = "Data update history",
-    intro   = paste(
+    title = "Data update history",
+    intro = paste(
       "Data refreshes for this publication, newest first. Each entry",
       "records the refresh date, period the data covers, the planned",
       "next update, the source identifiers, and an optional note.",
@@ -92,7 +92,7 @@ NULL
 #'
 #' @keywords internal
 history_entries_to_df <- function(entries, columns) {
-  field_names    <- names(columns)
+  field_names <- names(columns)
   display_labels <- unlist(columns, use.names = FALSE)
 
   if (length(entries) == 0L) {
@@ -102,7 +102,7 @@ history_entries_to_df <- function(entries, columns) {
         display_labels
       ),
       stringsAsFactors = FALSE,
-      check.names      = FALSE
+      check.names = FALSE
     )
     return(df)
   }
@@ -118,10 +118,14 @@ history_entries_to_df <- function(entries, columns) {
       # round-trips through download -> re-parse to NA via read.csv's
       # default na.strings = "NA" (so consumers re-parsing the CSV
       # don't accidentally read "" as a literal value).
-      if (is.null(val) || length(val) == 0L) return("")
+      if (is.null(val) || length(val) == 0L) {
+        return("")
+      }
       # Vector-valued fields (sources) flatten with "; ". Single values
       # convert via as.character (Date -> ISO-8601, numeric -> string).
-      if (length(val) > 1L) return(paste(unlist(val), collapse = "; "))
+      if (length(val) > 1L) {
+        return(paste(unlist(val), collapse = "; "))
+      }
       as.character(val)
     }, character(1))
   })
@@ -148,7 +152,9 @@ history_entries_to_df <- function(entries, columns) {
 #' @return A \code{phs_section} descriptor, or \code{NULL}.
 #' @keywords internal
 build_history_section <- function(schema_name, entries) {
-  if (length(entries) == 0L) return(NULL)
+  if (length(entries) == 0L) {
+    return(NULL)
+  }
 
   cfg <- .history_display_configs[[schema_name]]
   if (is.null(cfg)) {
@@ -169,7 +175,7 @@ build_history_section <- function(schema_name, entries) {
       page_length = 10L,
       searchable  = FALSE,
       download    = TRUE,
-      filters     = NULL  # history tables don't participate in page filters
+      filters     = NULL # history tables don't participate in page filters
     )
   )
 }
@@ -199,7 +205,7 @@ build_history_section <- function(schema_name, entries) {
 #'
 #' @keywords internal
 about_app_page <- function(config = NULL, metadata = list(),
-                            app_release_history = list()) {
+                           app_release_history = list()) {
   app_title <- metadata$title %||% "this application"
   description <- metadata$description
   contact <- metadata$contact
@@ -285,8 +291,7 @@ about_app_page <- function(config = NULL, metadata = list(),
 #'
 #' @keywords internal
 about_data_page <- function(pages = list(), metadata = list(),
-                              data_release_history = list()) {
-  app_title <- metadata$title %||% "this application"
+                            data_release_history = list()) {
   data_sources <- metadata$data_sources
   data_updated <- metadata$data_updated
   update_frequency <- metadata$update_frequency
@@ -299,8 +304,8 @@ about_data_page <- function(pages = list(), metadata = list(),
   # justify rendering the page. The about-data page would otherwise be
   # an empty container.
   if (is.null(data_sources) && is.null(data_updated) &&
-      is.null(update_frequency) && length(table_metas) == 0 &&
-      !has_history) {
+        is.null(update_frequency) && length(table_metas) == 0 &&
+        !has_history) {
     return(NULL)
   }
 
@@ -333,7 +338,8 @@ about_data_page <- function(pages = list(), metadata = list(),
   }
   if (length(update_parts) > 0) {
     sections <- c(sections, list(
-      phs_section("Updates",
+      phs_section(
+        "Updates",
         phs_text(paste(update_parts, collapse = "\n"))
       )
     ))
@@ -349,7 +355,7 @@ about_data_page <- function(pages = list(), metadata = list(),
   }
 
   # Update-history section (newest-first table from phs-data-history.yml).
-  # Appended last so the prose / source / table-metadata material stays at 
+  # Appended last so the prose / source / table-metadata material stays at
   # the top of the page.
   history_section <- build_history_section("data_history", data_release_history)
   if (!is.null(history_section)) sections <- c(sections, list(history_section))

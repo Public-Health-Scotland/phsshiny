@@ -46,7 +46,7 @@ build_toc_from_page <- function(page, page_id = page$id) {
   for (i in seq_along(page$children)) {
     child <- page$children[[i]]
     if (inherits(child, "phs_section") &&
-        !is.null(child$title) && nzchar(child$title)) {
+          !is.null(child$title) && nzchar(child$title)) {
       entries[[length(entries) + 1L]] <- list(
         position = i,
         title    = child$title
@@ -111,9 +111,9 @@ build_toc_from_page <- function(page, page_id = page$id) {
   # tests are reproducible, and hot-reload doesn't desync the pair.
   # Falls back to "page" if no id is available (defensive only - the
   # materialiser always provides one).
-  id_suffix      <- if (is.null(page_id) || !nzchar(page_id)) "page" else page_id
+  id_suffix <- if (is.null(page_id) || !nzchar(page_id)) "page" else page_id
   toc_heading_id <- paste0("phs-toc-heading-", id_suffix)
-  toc_nav_id     <- paste0("phs-toc-nav-",     id_suffix)
+  toc_nav_id <- paste0("phs-toc-nav-", id_suffix)
 
   # Default state at narrow viewports is closed. At wide viewports the
   # CSS rule `.phs-toc > .phs-toc__nav { display: block }` force-shows
@@ -123,10 +123,10 @@ build_toc_from_page <- function(page, page_id = page$id) {
   aside <- htmltools::tags$aside(
     class = "phs-toc",
     htmltools::tags$button(
-      type             = "button",
-      class            = "phs-toc__toggle",
-      `aria-expanded`  = "false",
-      `aria-controls`  = toc_nav_id,
+      type = "button",
+      class = "phs-toc__toggle",
+      `aria-expanded` = "false",
+      `aria-controls` = toc_nav_id,
       htmltools::tags$span(
         class = "phs-toc__toggle-label",
         "On this page"
@@ -141,10 +141,10 @@ build_toc_from_page <- function(page, page_id = page$id) {
       )
     ),
     htmltools::tags$nav(
-      class             = "phs-toc__nav",
-      id                = toc_nav_id,
+      class = "phs-toc__nav",
+      id = toc_nav_id,
       `aria-labelledby` = toc_heading_id,
-      hidden            = NA,
+      hidden = NA,
       htmltools::tags$p(
         id    = toc_heading_id,
         class = "phs-toc__title",

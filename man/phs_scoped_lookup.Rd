@@ -31,8 +31,8 @@ for reference / lookup tables.
 \examples{
 \dontrun{
 phs_filter_select_scoped(
-  label  = "Area",
-  data   = geography_lookup,
+  label = "Area",
+  data = geography_lookup,
   levels = phs_scoped_lookup(
     level_column = "area_type",
     value_column = "area_name"

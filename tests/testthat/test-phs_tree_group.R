@@ -1,8 +1,10 @@
 # Tests for phs_tree_group() constructor and tree-renderer integration.
 
 test_that("phs_tree_group() validates label and stores children", {
-  g <- phs_tree_group("Health Boards",
-                      "NHS Lothian", "NHS GGC", "NHS Tayside")
+  g <- phs_tree_group(
+    "Health Boards",
+    "NHS Lothian", "NHS GGC", "NHS Tayside"
+  )
   expect_s3_class(g, c("phs_tree_group", "phs_choice"))
   expect_equal(g$label, "Health Boards")
   expect_length(g$children, 3L)
@@ -57,14 +59,16 @@ test_that("phs_tree_group children render inside a phs-tree-group-children ul", 
     id = "geography", column = "Area", label = "Geography",
     choices = list(
       Scotland = list(
-        phs_tree_group("Health Boards",
-                       "NHS Lothian", "NHS GGC")
+        phs_tree_group(
+          "Health Boards",
+          "NHS Lothian", "NHS GGC"
+        )
       )
     ),
     multiple = TRUE
   )
   html <- htmltools::renderTags(materialise(filter)$ui)$html
-  doc  <- xml2::read_html(paste0("<div>", html, "</div>"))
+  doc <- xml2::read_html(paste0("<div>", html, "</div>"))
 
   # The group <li> contains a <ul.phs-tree-group-children>.
   group_li <- xml2::xml_find_first(
@@ -75,7 +79,8 @@ test_that("phs_tree_group children render inside a phs-tree-group-children ul", 
     group_li, ".//ul[contains(@class, 'phs-tree-group-children')]"
   )
   expect_false(is.na(xml2::xml_attr(child_ul, "class")),
-               info = "phs-tree-group must contain a phs-tree-group-children ul")
+    info = "phs-tree-group must contain a phs-tree-group-children ul"
+  )
 
   # The group's leaves live inside that sub-list.
   leaves <- xml2::xml_find_all(
@@ -89,10 +94,14 @@ test_that("phs_filter_select_tree renders phs_tree_group as a heading row", {
     id = "geography", column = "Area", label = "Geography",
     choices = list(
       Scotland = list(
-        phs_tree_group("Health Boards",
-                       "NHS Ayrshire and Arran", "NHS Lothian"),
-        phs_tree_group("GP Practices",
-                       "Surgery X", "Surgery Y")
+        phs_tree_group(
+          "Health Boards",
+          "NHS Ayrshire and Arran", "NHS Lothian"
+        ),
+        phs_tree_group(
+          "GP Practices",
+          "Surgery X", "Surgery Y"
+        )
       )
     ),
     multiple = TRUE
@@ -109,8 +118,10 @@ test_that("phs_filter_select_tree renders phs_tree_group as a heading row", {
   expect_match(html, 'class="phs-tree-node phs-tree-group" role="presentation"')
 
   # Leaves under each group are still rendered
-  for (leaf in c("NHS Ayrshire and Arran", "NHS Lothian",
-                 "Surgery X", "Surgery Y")) {
+  for (leaf in c(
+    "NHS Ayrshire and Arran", "NHS Lothian",
+    "Surgery X", "Surgery Y"
+  )) {
     expect_match(html, leaf)
   }
 })

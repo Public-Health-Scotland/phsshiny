@@ -121,7 +121,7 @@ test_that("filter descriptors inherit from their primitive input classes", {
 test_that("phs_filter_select validates inputs", {
   expect_error(
     phs_filter_select(
-      id = 123,  # Invalid: not character
+      id = 123, # Invalid: not character
       column = "Board",
       label = "Board",
       choices = c("A", "B")
@@ -135,7 +135,7 @@ test_that("phs_filter_select validates inputs", {
       column = "Board",
       label = "Board",
       choices = c("A", "B"),
-      multiple = "yes"  # Invalid: not logical
+      multiple = "yes" # Invalid: not logical
     ),
     "must be TRUE or FALSE"
   )
@@ -148,8 +148,10 @@ test_that("phs_filter_select validates inputs", {
 })
 
 test_that("phs_filter_select auto-derives choices from data", {
-  df <- data.frame(Board = c("GGC", "Lothian", "GGC", "Tayside"),
-                   stringsAsFactors = FALSE)
+  df <- data.frame(
+    Board = c("GGC", "Lothian", "GGC", "Tayside"),
+    stringsAsFactors = FALSE
+  )
   filter <- phs_filter_select(
     id = "board", column = "Board", label = "Board",
     data = df
@@ -168,7 +170,7 @@ test_that("phs_filter_select without all_option defaults selected to first choic
   )
 
   expect_equal(filter$choices, c("Lothian", "GGC"))
-  expect_equal(filter$selected, "Lothian")  # Defaults to first choice
+  expect_equal(filter$selected, "Lothian") # Defaults to first choice
   expect_null(filter$all_option)
 })
 
@@ -178,10 +180,10 @@ test_that("phs_filter_select single-select silently drops all_option", {
     column = "Board",
     label = "Board",
     choices = c("Lothian", "GGC"),
-    all_option = "All Boards"  # ignored: multiple defaults to FALSE
+    all_option = "All Boards" # ignored: multiple defaults to FALSE
   )
   expect_null(filter$all_option)
-  expect_equal(filter$selected, "Lothian")  # first choice, single-select
+  expect_equal(filter$selected, "Lothian") # first choice, single-select
 })
 
 test_that("phs_filter_select supports multiple selection", {
@@ -252,7 +254,7 @@ test_that("phs_filter_range validates inputs", {
       id = "year",
       column = "Year",
       label = "Year",
-      min = 2024,  # Invalid: min >= max
+      min = 2024, # Invalid: min >= max
       max = 2020,
       value = c(2021, 2023)
     ),
@@ -266,7 +268,7 @@ test_that("phs_filter_range validates inputs", {
       label = "Year",
       min = 2020,
       max = 2024,
-      value = c(2021)  # Invalid: length 1
+      value = c(2021) # Invalid: length 1
     ),
     "value must be a numeric vector of length 2"
   )
@@ -304,7 +306,7 @@ test_that("phs_filter_range_date validates date inputs", {
       column = "Date",
       label = "Date",
       start = as.Date("2024-01-01"),
-      end = as.Date("2020-12-31"),  # Invalid: start >= end
+      end = as.Date("2020-12-31"), # Invalid: start >= end
       value = c(as.Date("2021-01-01"), as.Date("2023-12-31"))
     ),
     "start must be before end"
@@ -361,7 +363,7 @@ test_that("phs_filter_custom validates functions", {
     phs_filter_custom(
       id = "custom",
       label = "Custom",
-      ui = "not a function",  # Invalid
+      ui = "not a function", # Invalid
       filter_func = function(df, val) df
     ),
     "must be a function"
@@ -372,7 +374,7 @@ test_that("phs_filter_custom validates functions", {
       id = "custom",
       label = "Custom",
       ui = function(ns) shiny::div(),
-      filter_func = "not a function"  # Invalid
+      filter_func = "not a function" # Invalid
     ),
     "must be a function"
   )
@@ -401,8 +403,10 @@ test_that("phs_filter_custom column is optional", {
 # and the materialiser warns at startup when neither path is set up.
 
 test_that("phs_filter_custom: reset_func defaults to NULL", {
-  f <- phs_filter_custom("c", "C", ui = function(ns) shiny::div(),
-                          filter_func = function(d, v) d)
+  f <- phs_filter_custom("c", "C",
+    ui = function(ns) shiny::div(),
+    filter_func = function(d, v) d
+  )
   expect_null(f$reset_func)
 })
 
@@ -410,18 +414,22 @@ test_that("phs_filter_custom: reset_func accepts a function", {
   rf <- function(session, value) {
     shiny::updateDateInput(session, "c", value = value)
   }
-  f <- phs_filter_custom("c", "C", ui = function(ns) shiny::div(),
-                          filter_func = function(d, v) d,
-                          default_value = as.Date("2020-01-01"),
-                          reset_func    = rf)
+  f <- phs_filter_custom("c", "C",
+    ui = function(ns) shiny::div(),
+    filter_func = function(d, v) d,
+    default_value = as.Date("2020-01-01"),
+    reset_func = rf
+  )
   expect_identical(f$reset_func, rf)
 })
 
 test_that("phs_filter_custom: reset_func rejects non-function", {
   expect_error(
-    phs_filter_custom("c", "C", ui = function(ns) shiny::div(),
-                       filter_func = function(d, v) d,
-                       reset_func  = "not a function"),
+    phs_filter_custom("c", "C",
+      ui = function(ns) shiny::div(),
+      filter_func = function(d, v) d,
+      reset_func = "not a function"
+    ),
     "must be a function"
   )
 })
@@ -449,30 +457,36 @@ test_that("custom_filter_default_is_auto_handled accepts the four heuristic shap
   expect_false(is_auto(as.POSIXct("2020-01-01")))
   expect_false(is_auto(factor("a")))
   expect_false(is_auto(list(a = 1)))
-  expect_false(is_auto(c(TRUE, FALSE)))   # logical vector ≠ logical scalar
+  expect_false(is_auto(c(TRUE, FALSE))) # logical vector ≠ logical scalar
 })
 
 test_that("materialise.phs_filter_custom warns when default isn't auto-handled and no reset_func", {
   # Date default + no reset_func -> heuristic can't reset, warning fires
   f_bad <- phs_filter_custom(
-    id            = "since",
-    label         = "Since",
-    ui            = function(ns) shiny::dateInput(ns("since"), "Since",
-                                                   value = as.Date("2020-01-01")),
-    filter_func   = function(df, value) df,
+    id = "since",
+    label = "Since",
+    ui = function(ns) {
+      shiny::dateInput(ns("since"), "Since",
+        value = as.Date("2020-01-01")
+      )
+    },
+    filter_func = function(df, value) df,
     default_value = as.Date("2020-01-01")
   )
   expect_warning(materialise(f_bad), "reset heuristic doesn't auto-handle")
 
   # Same descriptor but with reset_func: no warning.
   f_good <- phs_filter_custom(
-    id            = "since",
-    label         = "Since",
-    ui            = function(ns) shiny::dateInput(ns("since"), "Since",
-                                                   value = as.Date("2020-01-01")),
-    filter_func   = function(df, value) df,
+    id = "since",
+    label = "Since",
+    ui = function(ns) {
+      shiny::dateInput(ns("since"), "Since",
+        value = as.Date("2020-01-01")
+      )
+    },
+    filter_func = function(df, value) df,
     default_value = as.Date("2020-01-01"),
-    reset_func    = function(session, value) {
+    reset_func = function(session, value) {
       shiny::updateDateInput(session, "since", value = value)
     }
   )
@@ -495,13 +509,17 @@ test_that("reset_phs_filter_custom routes through reset_func when supplied", {
   # set, call it with (session, value) and return invisibly".
   invocations <- list()
   rf <- function(session, value) {
-    invocations[[length(invocations) + 1L]] <<- list(session = session,
-                                                     value   = value)
+    invocations[[length(invocations) + 1L]] <<- list(
+      session = session,
+      value = value
+    )
   }
-  f <- phs_filter_custom("c", "C", ui = function(ns) shiny::div(),
-                          filter_func   = function(d, v) d,
-                          default_value = as.Date("2020-01-01"),
-                          reset_func    = rf)
+  f <- phs_filter_custom("c", "C",
+    ui = function(ns) shiny::div(),
+    filter_func = function(d, v) d,
+    default_value = as.Date("2020-01-01"),
+    reset_func = rf
+  )
   fake_session <- list(stub = TRUE)
   phsshiny:::reset_phs_filter_custom(fake_session, f, as.Date("2020-01-01"))
   expect_length(invocations, 1L)

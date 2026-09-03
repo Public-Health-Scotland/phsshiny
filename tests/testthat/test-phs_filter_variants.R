@@ -13,7 +13,7 @@
 tree_choices <- list(
   Scotland = list(
     phs_tree_group("Health Boards", "NHS Lothian", "NHS GGC"),
-    phs_tree_group("HSCPs",         "Edinburgh", "Glasgow City")
+    phs_tree_group("HSCPs", "Edinburgh", "Glasgow City")
   )
 )
 
@@ -124,7 +124,8 @@ test_that("phs_filter_select_search accepts grouped choices", {
     "HSCP"         = c("Edinburgh", "Glasgow City")
   )
   x <- phs_filter_select_search(
-    "area", "area", "Area", choices = grouped
+    "area", "area", "Area",
+    choices = grouped
   )
   expect_equal(x$choices, grouped)
 })
@@ -132,7 +133,8 @@ test_that("phs_filter_select_search accepts grouped choices", {
 test_that("phs_filter_select_search rejects tree-shape choices", {
   expect_error(
     phs_filter_select_search(
-      "area", "area", "Area", choices = tree_choices
+      "area", "area", "Area",
+      choices = tree_choices
     ),
     "tree"
   )
@@ -211,7 +213,8 @@ test_that("phs_filter_select errors when given tree-shaped choices", {
 
 test_that("phs_input_select_tree mirrors the filter constructor", {
   x <- phs_input_select_tree(
-    "Geography", id = "geo", choices = tree_choices, multiple = TRUE
+    "Geography",
+    id = "geo", choices = tree_choices, multiple = TRUE
   )
   expect_s3_class(x, "phs_input_select_tree")
   expect_s3_class(x, "phs_input_select")
@@ -228,7 +231,8 @@ test_that("phs_input_select_tree rejects flat choices", {
 
 test_that("phs_input_select_search constructs a type-ahead descriptor", {
   x <- phs_input_select_search(
-    "Area", id = "area",
+    "Area",
+    id = "area",
     choices = c("Edinburgh", "Glasgow", "Aberdeen"),
     show_group_labels = TRUE,
     min_chars = 2, max_results = 25
@@ -243,7 +247,8 @@ test_that("phs_input_select_search constructs a type-ahead descriptor", {
 
 test_that("phs_input_range_date creates a valid descriptor", {
   x <- phs_input_range_date(
-    "Date range", id = "dates",
+    "Date range",
+    id = "dates",
     start = "2020-01-01", end = "2024-12-31"
   )
   expect_s3_class(x, "phs_input_range_date")
@@ -310,8 +315,10 @@ test_that("single-select grouped choices do not render a chevron toggle", {
   # ... but no chevron toggle is emitted inside the branch.
   branch_html <- regmatches(
     html,
-    regexpr('<li[^>]*class="phs-tree-node phs-tree-branch[^"]*"[^>]*>.*?</li>',
-            html)
+    regexpr(
+      '<li[^>]*class="phs-tree-node phs-tree-branch[^"]*"[^>]*>.*?</li>',
+      html
+    )
   )
   if (length(branch_html) && nzchar(branch_html)) {
     expect_false(grepl("phs-tree-toggle", branch_html, fixed = TRUE))
@@ -335,9 +342,9 @@ test_that("multi-select branches still render a chevron toggle", {
 
 # Wide-format records fixture: one row per practice, columns per level.
 practice_records <- data.frame(
-  hb_name    = c("NHS Lothian", "NHS Lothian", "NHS GGC",       "NHS GGC",       "NHS Tayside"),
-  hscp_name  = c("Edinburgh",   "Edinburgh",   "Glasgow City",  "Glasgow City",  "Dundee"),
-  practice   = c("Practice A",  "Practice B",  "Practice C",    "Practice D",    "Practice E"),
+  hb_name = c("NHS Lothian", "NHS Lothian", "NHS GGC", "NHS GGC", "NHS Tayside"),
+  hscp_name = c("Edinburgh", "Edinburgh", "Glasgow City", "Glasgow City", "Dundee"),
+  practice = c("Practice A", "Practice B", "Practice C", "Practice D", "Practice E"),
   admissions = c(120, 80, 150, 95, 110),
   stringsAsFactors = FALSE
 )
@@ -349,8 +356,8 @@ practice_levels <- c(
 
 # Long-format lookup fixture: one row per (level, value).
 geography_lookup <- data.frame(
-  area_type = c("Health Board", "Health Board", "HSCP",      "HSCP",         "GP Practice"),
-  area_name = c("NHS Lothian",  "NHS GGC",      "Edinburgh", "Glasgow City", "Practice A"),
+  area_type = c("Health Board", "Health Board", "HSCP", "HSCP", "GP Practice"),
+  area_name = c("NHS Lothian", "NHS GGC", "Edinburgh", "Glasgow City", "Practice A"),
   stringsAsFactors = FALSE
 )
 
@@ -367,33 +374,41 @@ test_that("phs_filter_select_scoped (records mode) constructs with sensible defa
   expect_equal(x$selected_level, "Health Board")
   expect_null(x$selected_value)
   expect_equal(names(x$level_choices), c("Health Board", "HSCP", "GP Practice"))
-  expect_setequal(x$level_choices$`Health Board`,
-                  c("NHS Lothian", "NHS GGC", "NHS Tayside"))
+  expect_setequal(
+    x$level_choices$`Health Board`,
+    c("NHS Lothian", "NHS GGC", "NHS Tayside")
+  )
 })
 
 test_that("phs_filter_select_scoped (lookup mode) constructs via phs_scoped_lookup()", {
   x <- phs_filter_select_scoped(
-    label  = "Geography",
-    data   = geography_lookup,
-    levels = phs_scoped_lookup(level_column = "area_type",
-                                value_column = "area_name")
+    label = "Geography",
+    data = geography_lookup,
+    levels = phs_scoped_lookup(
+      level_column = "area_type",
+      value_column = "area_name"
+    )
   )
   expect_s3_class(x, "phs_filter_select_scoped")
   expect_equal(x$mode, "lookup")
   expect_equal(x$level_column, "area_type")
   expect_equal(x$value_column, "area_name")
   # Levels derived from first-appearance order in the lookup
-  expect_equal(names(x$level_choices),
-               c("Health Board", "HSCP", "GP Practice"))
-  expect_setequal(x$level_choices$`Health Board`,
-                  c("NHS Lothian", "NHS GGC"))
+  expect_equal(
+    names(x$level_choices),
+    c("Health Board", "HSCP", "GP Practice")
+  )
+  expect_setequal(
+    x$level_choices$`Health Board`,
+    c("NHS Lothian", "NHS GGC")
+  )
 })
 
 test_that("phs_filter_select_scoped errors clearly on malformed levels", {
   expect_error(
     phs_filter_select_scoped(
       label = "x", data = practice_records,
-      levels = c("Health Board", "HSCP")     # unnamed
+      levels = c("Health Board", "HSCP") # unnamed
     ),
     "named character vector"
   )
@@ -406,7 +421,7 @@ test_that("phs_filter_select_scoped errors clearly on malformed levels", {
   )
   expect_error(
     phs_filter_select_scoped(
-      label = "x", data = list(),             # not a data frame
+      label = "x", data = list(), # not a data frame
       levels = c("Health Board" = "hb_name")
     ),
     "data frame"
@@ -427,7 +442,7 @@ test_that("phs_filter_select_scoped errors when selected_level not declared", {
 test_that("phs_filter_select_scoped materialises into a fieldset compound", {
   x <- phs_filter_select_scoped(
     label = "Geography",
-    data  = practice_records,
+    data = practice_records,
     levels = practice_levels
   )
   out <- materialise(x)
@@ -445,7 +460,7 @@ test_that("phs_filter_select_scoped materialises into a fieldset compound", {
 test_that("scoped slot: aggregate selection is no-filter; specific value filters", {
   x <- phs_filter_select_scoped(
     label = "Geography",
-    data  = practice_records,
+    data = practice_records,
     levels = practice_levels
   )
   expect_true(phsshiny:::filter_is_no_filter(
@@ -459,7 +474,7 @@ test_that("scoped slot: aggregate selection is no-filter; specific value filters
 test_that("scoped records-mode spec carries by_level column map", {
   x <- phs_filter_select_scoped(
     label = "Geography",
-    data  = practice_records,
+    data = practice_records,
     levels = practice_levels
   )
   spec <- phsshiny:::build_filter_spec(
@@ -477,9 +492,11 @@ test_that("scoped records-mode spec carries by_level column map", {
 test_that("scoped lookup-mode spec carries level + value column names", {
   x <- phs_filter_select_scoped(
     label = "Geography",
-    data  = geography_lookup,
-    levels = phs_scoped_lookup(level_column = "area_type",
-                                value_column = "area_name")
+    data = geography_lookup,
+    levels = phs_scoped_lookup(
+      level_column = "area_type",
+      value_column = "area_name"
+    )
   )
   spec <- phsshiny:::build_filter_spec(
     x, list(level = "Health Board", value = "NHS Lothian")
@@ -493,7 +510,7 @@ test_that("scoped lookup-mode spec carries level + value column names", {
 test_that("apply_single_filter scoped (records mode) filters by per-level column", {
   x <- phs_filter_select_scoped(
     label = "Geography",
-    data  = practice_records,
+    data = practice_records,
     levels = practice_levels
   )
   spec <- phsshiny:::build_filter_spec(
@@ -507,14 +524,16 @@ test_that("apply_single_filter scoped (records mode) filters by per-level column
 test_that("apply_single_filter scoped (lookup mode) matches level + value columns", {
   x <- phs_filter_select_scoped(
     label = "Geography",
-    data  = geography_lookup,
-    levels = phs_scoped_lookup(level_column = "area_type",
-                                value_column = "area_name")
+    data = geography_lookup,
+    levels = phs_scoped_lookup(
+      level_column = "area_type",
+      value_column = "area_name"
+    )
   )
   viz <- data.frame(
-    area_type = c("Health Board", "Health Board", "HSCP",      "GP Practice"),
-    area_name = c("NHS Lothian",  "NHS GGC",      "Edinburgh", "Practice A"),
-    n         = 1:4,
+    area_type = c("Health Board", "Health Board", "HSCP", "GP Practice"),
+    area_name = c("NHS Lothian", "NHS GGC", "Edinburgh", "Practice A"),
+    n = 1:4,
     stringsAsFactors = FALSE
   )
   spec <- phsshiny:::build_filter_spec(
@@ -532,7 +551,7 @@ test_that("apply_single_filter scoped (lookup mode) matches level + value column
 test_that("top_level prepends a synthesised entry with no real values", {
   x <- phs_filter_select_scoped(
     label = "Geography",
-    data  = practice_records,
+    data = practice_records,
     levels = practice_levels,
     top_level = "Scotland"
   )
@@ -578,15 +597,15 @@ test_that("top_level renders all_label and produces no-filter spec when picked",
 test_that("paired level_label + value_label hide the legend and render sub-labels", {
   x <- phs_filter_select_scoped(
     label = "Geography",
-    data  = practice_records,
+    data = practice_records,
     levels = practice_levels,
     level_label = "Level",
     value_label = "Area"
   )
   out <- materialise(x)
   html <- as.character(htmltools::renderTags(out$ui)$html)
-  expect_match(html, "visually-hidden")              # legend hidden
-  expect_match(html, "phs-scoped-select-sub-label")  # sub-labels rendered
+  expect_match(html, "visually-hidden") # legend hidden
+  expect_match(html, "phs-scoped-select-sub-label") # sub-labels rendered
   expect_match(html, ">Level<")
   expect_match(html, ">Area<")
 })
@@ -623,7 +642,7 @@ test_that("an empty level (zero real values) renders all_label as the default", 
   records_with_empty$empty_col <- NA_character_
   x <- phs_filter_select_scoped(
     label = "Geo",
-    data  = records_with_empty,
+    data = records_with_empty,
     levels = c("Empty" = "empty_col", "Health Board" = "hb_name"),
     all_label = "All"
   )
@@ -641,7 +660,7 @@ test_that("an empty level (zero real values) renders all_label as the default", 
 test_that("phs_input_select_scoped constructs and inherits the form-input class chain", {
   x <- phs_input_select_scoped(
     label = "Geography",
-    data  = practice_records,
+    data = practice_records,
     levels = practice_levels
   )
   expect_s3_class(x, "phs_input_select_scoped")
@@ -652,7 +671,7 @@ test_that("phs_input_select_scoped constructs and inherits the form-input class 
 test_that("phs_input_select_scoped materialises into the same fieldset compound", {
   x <- phs_input_select_scoped(
     label = "Geography",
-    data  = practice_records,
+    data = practice_records,
     levels = practice_levels
   )
   out <- materialise(x)
@@ -678,22 +697,24 @@ test_that("phs_scoped_lookup returns an S3 object with the expected shape", {
 test_that("phs_scoped_lookup level_order overrides discovery order", {
   x <- phs_filter_select_scoped(
     label = "Geography",
-    data  = geography_lookup,
+    data = geography_lookup,
     levels = phs_scoped_lookup(
       level_column = "area_type",
       value_column = "area_name",
       level_order  = c("GP Practice", "HSCP", "Health Board")
     )
   )
-  expect_equal(names(x$level_choices),
-               c("GP Practice", "HSCP", "Health Board"))
+  expect_equal(
+    names(x$level_choices),
+    c("GP Practice", "HSCP", "Health Board")
+  )
 })
 
 test_that("phs_scoped_lookup level_order errors on values absent from data", {
   expect_error(
     phs_filter_select_scoped(
       label = "Geography",
-      data  = geography_lookup,
+      data = geography_lookup,
       levels = phs_scoped_lookup(
         level_column = "area_type",
         value_column = "area_name",

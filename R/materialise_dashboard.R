@@ -16,17 +16,21 @@
 materialise.phs_dashboard <- function(x, ns = shiny::NS(NULL),
                                       context = list(), ...) {
   page_id <- x$id %||% generate_nav_id(
-    x$title, parent = context$parent_id
+    x$title,
+    parent = context$parent_id
   )
-  route <- x$route %||% x$id %||% generate_route_path(
-    x$title, parent = context$parent_route
+  # generate_route_path() is defined in R/utils_id.R; lintr can't resolve
+  # internal cross-file references, hence the nolint below.
+  route <- x$route %||% x$id %||% generate_route_path( # nolint: object_usage_linter.
+    x$title,
+    parent = context$parent_route
   )
   page_ns <- shiny::NS(page_id)
 
-  controls_bundle     <- resolve_page_controls(x, page_id, page_ns, context)
-  effective_controls  <- controls_bundle$effective_controls
+  controls_bundle <- resolve_page_controls(x, page_id, page_ns, context)
+  effective_controls <- controls_bundle$effective_controls
   filter_panel_result <- controls_bundle$filter_panel_result
-  filter_descriptors  <- controls_bundle$filter_descriptors
+  filter_descriptors <- controls_bundle$filter_descriptors
 
   # Materialise children. Narrows the parent context - see the equivalent
   # block in materialise.phs_page for why this must not be a fresh list.

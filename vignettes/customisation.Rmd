@@ -201,8 +201,10 @@ fit the standard descriptors. Use it when you need:
 - Embedded third-party widgets
 
 ```{r}
-phs_page("Advanced",
-  phs_section("Custom widget",
+phs_page(
+  "Advanced",
+  phs_section(
+    "Custom widget",
     phs_custom(
       ui = shiny::tagList(
         shiny::selectInput("dataset", "Dataset",

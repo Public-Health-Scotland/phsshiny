@@ -10,16 +10,16 @@
 
 # Internal accessors -----------------------------------------------------------
 
-new_state_schema             <- phsshiny:::new_state_schema
-register_state_schema        <- phsshiny:::register_state_schema
-get_state_schema             <- phsshiny:::get_state_schema
-unregister_state_schema      <- phsshiny:::unregister_state_schema
-parse_state_yaml             <- phsshiny:::parse_state_yaml
-validate_state_collection    <- phsshiny:::validate_state_collection
-sort_state_collection        <- phsshiny:::sort_state_collection
-read_state_file              <- phsshiny:::read_state_file
-write_state_entry            <- phsshiny:::write_state_entry
-find_state_file              <- phsshiny:::find_state_file
+new_state_schema <- phsshiny:::new_state_schema
+register_state_schema <- phsshiny:::register_state_schema
+get_state_schema <- phsshiny:::get_state_schema
+unregister_state_schema <- phsshiny:::unregister_state_schema
+parse_state_yaml <- phsshiny:::parse_state_yaml
+validate_state_collection <- phsshiny:::validate_state_collection
+sort_state_collection <- phsshiny:::sort_state_collection
+read_state_file <- phsshiny:::read_state_file
+write_state_entry <- phsshiny:::write_state_entry
+find_state_file <- phsshiny:::find_state_file
 resolve_current_data_release <- phsshiny:::resolve_current_data_release
 
 
@@ -45,7 +45,8 @@ test_that("new_state_schema auto-includes entry_key in required_fields", {
 
 test_that("register / get / unregister round-trip", {
   s <- new_state_schema("demo_reg", "demo.yml", "items", "id",
-                        required_fields = "date")
+    required_fields = "date"
+  )
   on.exit(unregister_state_schema("demo_reg"), add = TRUE)
   register_state_schema(s)
   expect_identical(get_state_schema("demo_reg"), s)
@@ -107,7 +108,7 @@ test_that("validate_state_collection rejects entries missing required fields", {
   parsed <- list(
     schema_version = 1L,
     releases = list(
-      list(version = "1.0.0")  # missing `date`
+      list(version = "1.0.0") # missing `date`
     )
   )
   expect_error(
@@ -136,15 +137,17 @@ test_that("sort_state_collection orders desc by default (newest first)", {
     list(version = "0.5.0", date = "2024-06-01")
   )
   sorted <- sort_state_collection(s, entries)
-  expect_equal(vapply(sorted, `[[`, character(1), "version"),
-               c("1.0.0", "0.9.0", "0.5.0"))
+  expect_equal(
+    vapply(sorted, `[[`, character(1), "version"),
+    c("1.0.0", "0.9.0", "0.5.0")
+  )
 })
 
 test_that("sort_state_collection coerces Date order_by values via format()", {
   s <- get_state_schema("data_history")
   entries <- list(
     list(date = as.Date("2024-06-01")),
-    list(date = "2026-05-10"),       # mixed character + Date stays consistent
+    list(date = "2026-05-10"), # mixed character + Date stays consistent
     list(date = as.Date("2025-12-01"))
   )
   sorted <- sort_state_collection(s, entries)
@@ -160,19 +163,19 @@ test_that("sort_state_collection coerces Date order_by values via format()", {
 
 test_that("app_history schema is registered with the documented shape", {
   s <- get_state_schema("app_history")
-  expect_equal(s$filename,        "phs-app-history.yml")
-  expect_equal(s$collection_key,  "releases")
-  expect_equal(s$entry_key,       "version")
-  expect_equal(s$order_by,        "date")
+  expect_equal(s$filename, "phs-app-history.yml")
+  expect_equal(s$collection_key, "releases")
+  expect_equal(s$entry_key, "version")
+  expect_equal(s$order_by, "date")
   expect_setequal(s$required_fields, c("version", "date"))
 })
 
 test_that("data_history schema is registered with the documented shape", {
   s <- get_state_schema("data_history")
-  expect_equal(s$filename,        "phs-data-history.yml")
-  expect_equal(s$collection_key,  "updates")
-  expect_equal(s$entry_key,       "date")
-  expect_equal(s$order_by,        "date")
+  expect_equal(s$filename, "phs-data-history.yml")
+  expect_equal(s$collection_key, "updates")
+  expect_equal(s$entry_key, "date")
+  expect_equal(s$order_by, "date")
 })
 
 
@@ -183,7 +186,8 @@ test_that("data_history schema is registered with the documented shape", {
 test_that("read_state_file returns an empty list when no file exists", {
   expect_equal(
     read_state_file(get_state_schema("app_history"),
-                    path = file.path(tempdir(), "does-not-exist.yml")),
+      path = file.path(tempdir(), "does-not-exist.yml")
+    ),
     list()
   )
 })
@@ -243,8 +247,10 @@ test_that("write_state_entry appends and re-sorts (newest first)", {
   write_state_entry(s, list(version = "0.2.0", date = "2026-05-10"), path = target)
 
   out <- read_state_file(s, path = target)
-  expect_equal(vapply(out, `[[`, character(1), "version"),
-               c("0.2.0", "0.1.0"))
+  expect_equal(
+    vapply(out, `[[`, character(1), "version"),
+    c("0.2.0", "0.1.0")
+  )
 })
 
 test_that("write_state_entry refuses duplicate entry-keys", {
@@ -279,7 +285,7 @@ test_that("phs_create_app_release writes and phs_read_app_history reads", {
   history <- phs_read_app_history(path = target)
   expect_length(history, 1L)
   expect_equal(history[[1L]]$version, "1.0.0")
-  expect_equal(history[[1L]]$notes,   "Initial.")
+  expect_equal(history[[1L]]$notes, "Initial.")
 })
 
 test_that("phs_read_app_release returns one entry by version (or NULL)", {
@@ -333,11 +339,13 @@ test_that("phs_create_data_release writes all optional fields", {
 
   entry <- phs_read_data_release("2026-05-10", path = target)
   expect_equal(entry$period_covered, "Q1 2026")
-  expect_equal(entry$next_update,    "2026-08-12")
+  expect_equal(entry$next_update, "2026-08-12")
   # YAML round-trip preserves source vector membership; the parser may
   # return it as a list, so compare by identity-of-content.
-  expect_equal(unlist(entry$sources, use.names = FALSE),
-               c("SMR01", "NRS Mortality"))
+  expect_equal(
+    unlist(entry$sources, use.names = FALSE),
+    c("SMR01", "NRS Mortality")
+  )
   expect_equal(entry$notes, "Provisional.")
 })
 
@@ -347,9 +355,11 @@ test_that("phs_create_data_release sources must be character or NULL", {
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   target <- file.path(dir, "phs-data-history.yml")
   expect_error(
-    phs_create_data_release(date = "2026-05-10",
-                              sources = list("a"),  # not character
-                              path    = target),
+    phs_create_data_release(
+      date = "2026-05-10",
+      sources = list("a"), # not character
+      path = target
+    ),
     "must be a character vector"
   )
 })
@@ -361,9 +371,9 @@ test_that("phs_create_data_release sources must be character or NULL", {
 
 test_that("resolve_current_data_release picks newest past-or-present entry", {
   history <- list(
-    list(date = "2026-08-12", period_covered = "Q3 2026"),  # future
-    list(date = "2026-05-10", period_covered = "Q2 2026"),  # current
-    list(date = "2026-02-10", period_covered = "Q1 2026")   # past
+    list(date = "2026-08-12", period_covered = "Q3 2026"), # future
+    list(date = "2026-05-10", period_covered = "Q2 2026"), # current
+    list(date = "2026-02-10", period_covered = "Q1 2026") # past
   )
   current <- resolve_current_data_release(history, today = as.Date("2026-06-15"))
   expect_equal(current$period_covered, "Q2 2026")

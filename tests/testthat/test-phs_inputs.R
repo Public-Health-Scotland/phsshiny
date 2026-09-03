@@ -233,8 +233,10 @@ test_that("phs_input_select: all_option silently ignored on single-select", {
 })
 
 test_that("phs_input_select: all_option accepted for multi-select", {
-  x <- phs_input_select("Region", choices = c("A", "B"),
-                        multiple = TRUE, all_option = "All regions")
+  x <- phs_input_select("Region",
+    choices = c("A", "B"),
+    multiple = TRUE, all_option = "All regions"
+  )
   expect_equal(x$all_option, "All regions")
 })
 
@@ -309,8 +311,10 @@ test_that("phs_input_select_tree: tree mode uses aria-labelledby on trigger", {
 
 test_that("phs_input_select_tree: all_option wraps choices under a branch", {
   tree <- list(Group = list("A", "B"))
-  x <- phs_input_select_tree("Choose", choices = tree,
-                             multiple = TRUE, all_option = "All items")
+  x <- phs_input_select_tree("Choose",
+    choices = tree,
+    multiple = TRUE, all_option = "All items"
+  )
   html <- as.character(materialise(x, ns = shiny::NS(NULL))$ui)
   expect_match(html, "All items")
   expect_no_match(html, "data-has-all-option", fixed = TRUE)
@@ -319,8 +323,10 @@ test_that("phs_input_select_tree: all_option wraps choices under a branch", {
 
 test_that("phs_input_select: grouped mode with all_option injects sentinel", {
   groups <- list(North = c("Lothian"), South = c("Ayrshire"))
-  x <- phs_input_select("Region", choices = groups,
-                        multiple = TRUE, all_option = "All regions")
+  x <- phs_input_select("Region",
+    choices = groups,
+    multiple = TRUE, all_option = "All regions"
+  )
   html <- as.character(materialise(x, ns = shiny::NS(NULL))$ui)
   expect_match(html, "All regions")
 })
@@ -502,7 +508,8 @@ test_that("build_input_wrapper: no help div when help_text is NULL", {
 # ==============================================================================
 
 test_that("phs_composite_input creates correct S3 class", {
-  input <- phs_composite_input("Address",
+  input <- phs_composite_input(
+    "Address",
     phs_input_text("Line 1"),
     phs_input_text("Line 2")
   )
@@ -511,7 +518,8 @@ test_that("phs_composite_input creates correct S3 class", {
 })
 
 test_that("phs_composite_input auto-generates id", {
-  input <- phs_composite_input("Postal Address",
+  input <- phs_composite_input(
+    "Postal Address",
     phs_input_text("Line 1")
   )
   expect_equal(input$id, "postal_address")

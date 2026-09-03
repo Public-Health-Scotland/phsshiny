@@ -52,7 +52,8 @@ phs_modal <- function(title,
   validate_string(title, "title")
   if (is.null(session)) {
     stop("phs_modal() must be called from within a Shiny server function",
-         call. = FALSE)
+      call. = FALSE
+    )
   }
 
   # Convert character body to paragraph tag
@@ -72,7 +73,7 @@ phs_modal <- function(title,
   modal <- htmltools::tagQuery(modal)$
     find(".modal-content")$
     addClass("phs-modal")$
-    allTags()
+  allTags()
 
   shiny::showModal(modal, session = session)
 
@@ -151,7 +152,8 @@ phs_confirm <- function(title,
   validate_string(id, "id")
   if (is.null(session)) {
     stop("phs_confirm() must be called from within a Shiny server function",
-         call. = FALSE)
+      call. = FALSE
+    )
   }
 
   ns <- session$ns
@@ -172,7 +174,10 @@ phs_confirm <- function(title,
       ns(id),
       confirm_label,
       class = paste("btn", btn_class, "phs-confirm-btn"),
-      onclick = "Shiny.setInputValue(this.id, true, {priority: 'event'}); $(this).closest('.modal').modal('hide');"
+      onclick = paste0(
+        "Shiny.setInputValue(this.id, true, {priority: 'event'}); ",
+        "$(this).closest('.modal').modal('hide');"
+      )
     )
   )
 
@@ -187,7 +192,7 @@ phs_confirm <- function(title,
   modal <- htmltools::tagQuery(modal)$
     find(".modal-content")$
     addClass("phs-modal phs-confirm-dialog")$
-    allTags()
+  allTags()
 
   shiny::showModal(modal, session = session)
 

@@ -56,9 +56,11 @@ for prototypes but not testing or production.
 \dontrun{
 phs_composite_input("Refresh schedule",
   phs_input_select("Frequency",
-    choices = c("Daily", "Weekly", "Monthly")),
+    choices = c("Daily", "Weekly", "Monthly")
+  ),
   phs_input_select("Day",
-    choices = c("Monday", "Tuesday", "Wednesday")),
+    choices = c("Monday", "Tuesday", "Wednesday")
+  ),
   phs_input_text("Time", placeholder = "HH:MM"),
   layout = "columns", columns = 3
 )

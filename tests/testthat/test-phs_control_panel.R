@@ -6,8 +6,10 @@
 
 test_that("phs_control_panel creates valid descriptor", {
   panel <- phs_control_panel(
-    phs_filter_select("board", column = "Board", label = "Board",
-                      choices = c("A", "B"), all_option = NULL),
+    phs_filter_select("board",
+      column = "Board", label = "Board",
+      choices = c("A", "B"), all_option = NULL
+    ),
     title = "Filters"
   )
 
@@ -26,8 +28,10 @@ test_that("phs_control_panel accepts empty item list", {
 test_that("phs_control_panel accepts items = list(...) for list-based API", {
   panel <- phs_control_panel(
     items = list(
-      phs_filter_select("board", column = "Board", label = "Board",
-                        choices = c("A", "B"), all_option = NULL)
+      phs_filter_select("board",
+        column = "Board", label = "Board",
+        choices = c("A", "B"), all_option = NULL
+      )
     ),
     title = "Filters"
   )
@@ -59,7 +63,8 @@ test_that("phs_control_panel accepts multiple filters", {
     phs_filter_select("f1", "Col1", "Filter 1", c("A", "B")),
     phs_filter_range("f2", "Col2", "Filter 2", min = 1, max = 10),
     phs_filter_select("f3", "Col3", "Filter 3", c("X", "Y", "Z"),
-                      multiple = TRUE, all_option = NULL)
+      multiple = TRUE, all_option = NULL
+    )
   )
 
   expect_length(panel$items, 3)
@@ -116,7 +121,7 @@ test_that("phs_control_panel accepts global_controls=FALSE", {
 })
 
 test_that("phs_control_panel stores global_controls as logical", {
-  panel_true  <- phs_control_panel(global_controls = TRUE)
+  panel_true <- phs_control_panel(global_controls = TRUE)
   panel_false <- phs_control_panel(global_controls = FALSE)
   expect_true(is.logical(panel_true$global_controls))
   expect_true(is.logical(panel_false$global_controls))
@@ -135,8 +140,6 @@ test_that("phs_control_panel rejects 'scope' argument (now absorbed as item, fai
     "filter or switch descriptor"
   )
 })
-
-
 
 
 # ==============================================================================
@@ -191,7 +194,7 @@ test_that("phs_page validates controls parameter", {
 # ==============================================================================
 
 test_that("materialise.phs_page renders an implicit panel when globals exist", {
-  page <- phs_page("Summary", phs_text("Hi"))  # controls = NULL
+  page <- phs_page("Summary", phs_text("Hi")) # controls = NULL
   globals <- list(
     phs_filter_select("board", "Board", "NHS Board", c("A", "B"))
   )
@@ -206,8 +209,8 @@ test_that("materialise.phs_page renders an implicit panel when globals exist", {
 })
 
 test_that("materialise.phs_page omits panel when no globals and no local controls", {
-  page <- phs_page("Summary", phs_text("Hi"))  # controls = NULL, no globals
-  res  <- materialise(page, context = list(page_index = 1L))
+  page <- phs_page("Summary", phs_text("Hi")) # controls = NULL, no globals
+  res <- materialise(page, context = list(page_index = 1L))
   rendered <- as.character(res$ui)
   expect_false(grepl("phs-control-body", rendered, fixed = TRUE))
 })
@@ -217,7 +220,7 @@ test_that("materialise.phs_page warns when controls = FALSE hides a live global 
     "Hospital Activity",
     phs_table(data.frame(board = c("A", "B"), n = 1:2))
   )
-  page$controls <- FALSE  # simulate explicit suppression
+  page$controls <- FALSE # simulate explicit suppression
   globals <- list(
     phs_filter_select("board", "board", "NHS Board", c("A", "B"))
   )
@@ -252,7 +255,8 @@ test_that("phs_page subtitle defaults to NULL", {
 
 test_that("phs_page accepts a subtitle string", {
   page <- phs_page("My Page", phs_text("Content"),
-                   subtitle = "Quarterly admissions view")
+    subtitle = "Quarterly admissions view"
+  )
   expect_equal(page$subtitle, "Quarterly admissions view")
 })
 
@@ -295,7 +299,8 @@ test_that("system pages always render with no control panel even with global_con
     pages = list(phs_page("Data", phs_text("Hello"))),
     global_controls = list(
       phs_filter_select("board", "board", "Health board",
-                        choices = c("Lothian", "GGC"))
+        choices = c("Lothian", "GGC")
+      )
     ),
     metadata = list(
       description = "Test description.",
@@ -305,8 +310,10 @@ test_that("system pages always render with no control panel even with global_con
   # Confirm none of the compliance / about <main> regions contain a .phs-control-panel.
   ui_html <- as.character(htmltools::renderTags(app$ui)$html)
   # Compliance pages live inside their own <main id="main-content-{id}">.
-  for (page_id in c("about", "accessibility", "privacy", "cookies",
-                    "terms", "contact")) {
+  for (page_id in c(
+    "about", "accessibility", "privacy", "cookies",
+    "terms", "contact"
+  )) {
     pattern <- paste0(
       'id="main-content-', page_id, '"[^>]*>.*?phs-control-panel'
     )

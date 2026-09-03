@@ -36,7 +36,7 @@ build_input_wrapper <- function(descriptor, ns, inner,
                                 slot_classes = NULL,
                                 described_extra = NULL) {
   input_id <- ns(descriptor$id)
-  help_id  <- paste0(input_id, "-help")
+  help_id <- paste0(input_id, "-help")
   error_id <- paste0(input_id, "-error")
 
   has_help <- !is.null(descriptor$help_text) && nzchar(descriptor$help_text)
@@ -93,7 +93,6 @@ build_input_wrapper <- function(descriptor, ns, inner,
         )
       }
     ),
-
     if (has_help) {
       htmltools::tags$div(
         id = help_id,
@@ -101,9 +100,7 @@ build_input_wrapper <- function(descriptor, ns, inner,
         descriptor$help_text
       )
     },
-
     attach_aria_describedby(inner, paste(described_by, collapse = " ")),
-
     htmltools::tags$div(
       id = error_id,
       class = "phs-input-error phs-form-field-error",
@@ -129,7 +126,9 @@ build_input_wrapper <- function(descriptor, ns, inner,
 #' @param ns Namespace function.
 #' @keywords internal
 wrap_conditional_visibility <- function(ui, descriptor, ns) {
-  if (is.null(descriptor$visible_when)) return(ui)
+  if (is.null(descriptor$visible_when)) {
+    return(ui)
+  }
 
   htmltools::tags$div(
     id = paste0(ns(descriptor$id), "-container"),
@@ -159,7 +158,9 @@ wrap_conditional_visibility <- function(ui, descriptor, ns) {
 #' @return The tag with \code{aria-describedby} set.
 #' @keywords internal
 attach_aria_describedby <- function(tag, described_by) {
-  if (is.null(described_by) || !nzchar(described_by)) return(tag)
+  if (is.null(described_by) || !nzchar(described_by)) {
+    return(tag)
+  }
 
   # Tag lists have no attribs slot; apply the attribute to the first child
   # tag (by convention the input control itself, with auxiliary nodes such
@@ -174,7 +175,9 @@ attach_aria_describedby <- function(tag, described_by) {
     return(tag)
   }
 
-  if (!inherits(tag, "shiny.tag")) return(tag)
+  if (!inherits(tag, "shiny.tag")) {
+    return(tag)
+  }
 
   existing <- tag$attribs[["aria-describedby"]]
   if (!is.null(existing) && nzchar(existing)) {
@@ -204,9 +207,12 @@ resolve_choices <- function(choices) {
 
   if (is.list(choices)) {
     values <- vapply(choices, function(x) {
-      if (is.list(x)) stop("Nested choices are not supported by resolve_choices; ",
-                           "use detect_select_mode() to branch on tree shape",
-                           call. = FALSE)
+      if (is.list(x)) {
+        stop("Nested choices are not supported by resolve_choices; ",
+          "use detect_select_mode() to branch on tree shape",
+          call. = FALSE
+        )
+      }
       as.character(x)[[1L]]
     }, character(1))
     labels <- names(choices) %||% values
@@ -250,13 +256,19 @@ resolve_choices <- function(choices) {
 #' @return One of \code{"flat"}, \code{"grouped"}, or \code{"tree"}.
 #' @keywords internal
 detect_select_mode <- function(choices) {
-  if (is.null(choices) || length(choices) == 0L) return("flat")
-  if (!is.list(choices)) return("flat")
+  if (is.null(choices) || length(choices) == 0L) {
+    return("flat")
+  }
+  if (!is.list(choices)) {
+    return("flat")
+  }
   # `phs_tree_group` is a list with extra class
   has_nested <- any(vapply(choices, function(v) {
     is.list(v) || inherits(v, "phs_tree_group")
   }, logical(1)))
-  if (has_nested) return("tree")
+  if (has_nested) {
+    return("tree")
+  }
   "grouped"
 }
 
@@ -273,13 +285,21 @@ detect_select_mode <- function(choices) {
 #' @return Integer count of leaves.
 #' @keywords internal
 count_tree_leaves <- function(choices) {
-  if (is.null(choices) || length(choices) == 0L) return(0L)
-  if (!is.list(choices)) return(length(choices))
+  if (is.null(choices) || length(choices) == 0L) {
+    return(0L)
+  }
+  if (!is.list(choices)) {
+    return(length(choices))
+  }
   sum(vapply(choices, function(v) {
     # `phs_tree_group` is structural-only, children are leaves
-    if (inherits(v, "phs_tree_group")) count_tree_leaves(v$children)
-    else if (is.list(v))               count_tree_leaves(v)
-    else                               length(v)
+    if (inherits(v, "phs_tree_group")) {
+      count_tree_leaves(v$children)
+    } else if (is.list(v)) {
+      count_tree_leaves(v)
+    } else {
+      length(v)
+    }
   }, integer(1)))
 }
 
@@ -327,7 +347,7 @@ count_tree_leaves <- function(choices) {
 build_tree_html <- function(tree, input_id, selected, depth = 0,
                             max_expand = 1,
                             mode = c("multi", "single")) {
-  mode       <- match.arg(mode)
+  mode <- match.arg(mode)
   tree_names <- names(tree)
 
   items <- lapply(seq_along(tree), function(i) {
@@ -343,19 +363,24 @@ build_tree_html <- function(tree, input_id, selected, depth = 0,
         group_children <- stats::setNames(
           group_children,
           vapply(group_children, function(ch) {
-            if (inherits(ch, "phs_tree_group")) ch$label
-            else if (is.character(ch) && length(ch) == 1L) ch
-            else ""
+            if (inherits(ch, "phs_tree_group")) {
+              ch$label
+            } else if (is.character(ch) && length(ch) == 1L) {
+              ch
+            } else {
+              ""
+            }
           }, character(1))
         )
       }
       child_items <- build_tree_html(
         group_children, input_id, selected, depth,
-        max_expand, mode = mode
+        max_expand,
+        mode = mode
       )
       return(htmltools::tags$li(
         class = "phs-tree-node phs-tree-group",
-        role  = "presentation",
+        role = "presentation",
         htmltools::tags$div(
           class = "phs-tree-row",
           htmltools::tags$span(
@@ -385,7 +410,7 @@ build_tree_html <- function(tree, input_id, selected, depth = 0,
       # without a chevron - the user picks a leaf, so expand/collapse of
       # a parent has no semantic meaning and a chevron next to a heading
       # reads as a misleading affordance.
-      is_single  <- identical(mode, "single")
+      is_single <- identical(mode, "single")
       is_expanded <- if (is_single) TRUE else depth < max_expand
       row_children <- if (is_single) {
         list(
@@ -421,7 +446,9 @@ build_tree_html <- function(tree, input_id, selected, depth = 0,
           role = "group",
           style = if (!is_expanded) "display: none;" else NULL,
           build_tree_html(value, input_id, selected, depth + 1,
-                          max_expand, mode = mode)
+            max_expand,
+            mode = mode
+          )
         )
       )
     } else {
@@ -431,10 +458,10 @@ build_tree_html <- function(tree, input_id, selected, depth = 0,
         is_selected <- length(selected) > 0L &&
           identical(as.character(leaf_value), as.character(selected[[1L]]))
         htmltools::tags$li(
-          class            = "phs-tree-node phs-tree-leaf phs-tree-leaf--option",
-          role             = "option",
-          `data-value`     = leaf_value,
-          `aria-selected`  = if (is_selected) "true" else "false",
+          class = "phs-tree-node phs-tree-leaf phs-tree-leaf--option",
+          role = "option",
+          `data-value` = leaf_value,
+          `aria-selected` = if (is_selected) "true" else "false",
           htmltools::tags$div(
             class = "phs-tree-row",
             htmltools::tags$span(class = "phs-tree-label", label)
@@ -519,8 +546,10 @@ build_tree_select_inner <- function(x, ns, label_id) {
   # on `is_checked` / leaf-value resolution.
   if (identical(mode, "grouped")) {
     choices <- lapply(choices, function(v) {
-      if (is.list(v)) return(v)
-      vc  <- as.character(v)
+      if (is.list(v)) {
+        return(v)
+      }
+      vc <- as.character(v)
       nms <- names(v)
       if (is.null(nms)) nms <- vc
       nms[!nzchar(nms)] <- vc[!nzchar(nms)]
@@ -537,11 +566,12 @@ build_tree_select_inner <- function(x, ns, label_id) {
   }
 
   selected_vals <- if (!is.null(x$selected)) as.character(x$selected) else character(0L)
-  max_expand    <- as.integer(x$expand_level %||% 1L)
-  tree_mode     <- if (isTRUE(x$multiple)) "multi" else "single"
-  tree_html     <- build_tree_html(choices, ns(x$id), selected_vals,
-                                   depth = 0L, max_expand = max_expand,
-                                   mode  = tree_mode)
+  max_expand <- as.integer(x$expand_level %||% 1L)
+  tree_mode <- if (isTRUE(x$multiple)) "multi" else "single"
+  tree_html <- build_tree_html(choices, ns(x$id), selected_vals,
+    depth = 0L, max_expand = max_expand,
+    mode = tree_mode
+  )
 
   placeholder <- x$placeholder %||% "Select\u2026"
 
@@ -554,8 +584,8 @@ build_tree_select_inner <- function(x, ns, label_id) {
   show_search <- isTRUE(x$search) && count_tree_leaves(choices) > 5L
 
   # Single-select uses listbox semantics (each leaf is role="option");
-  # multi-select keeps tree semantics. The outer chrome 
-  # (trigger + panel + search) is shared so visual sizing / spacing stays 
+  # multi-select keeps tree semantics. The outer chrome
+  # (trigger + panel + search) is shared so visual sizing / spacing stays
   # identical between modes.
   tree_role <- if (identical(tree_mode, "single")) "listbox" else "tree"
   multiselectable_attr <- if (identical(tree_mode, "single")) {
@@ -591,16 +621,16 @@ build_tree_select_inner <- function(x, ns, label_id) {
   }
   do.call(htmltools::tags$div, c(container_attrs, list(
     htmltools::tags$button(
-      class             = "phs-tree-select-trigger form-select",
-      type              = "button",
-      `aria-haspopup`   = tree_role,
-      `aria-expanded`   = "false",
+      class = "phs-tree-select-trigger form-select",
+      type = "button",
+      `aria-haspopup` = tree_role,
+      `aria-expanded` = "false",
       `aria-labelledby` = label_id,
       htmltools::tags$span(class = "phs-tree-select-display", placeholder)
     ),
     htmltools::tags$div(
-      class        = "phs-tree-select-panel",
-      hidden       = NA,
+      class = "phs-tree-select-panel",
+      hidden = NA,
       `aria-label` = paste(x$label, "options"),
       if (show_search) {
         htmltools::tags$input(
@@ -639,7 +669,7 @@ build_tree_select_inner <- function(x, ns, label_id) {
 # build_tree_select_inner only reads the fields it needs, so a thin list
 # is sufficient and keeps this helper internal.
 .scoped_inner_desc <- function(id, choices, selected, multiple, search,
-                                placeholder = NULL, all_option = NULL) {
+                               placeholder = NULL, all_option = NULL) {
   list(
     id          = id,
     label       = NULL,
@@ -659,10 +689,10 @@ build_tree_select_inner <- function(x, ns, label_id) {
 #
 # Rule: always prepend the all_label (filter spec value = NULL).
 .scoped_value_choice_set <- function(x, level, current_selection = NULL) {
-  values         <- .scoped_values_at(x, level)
-  value_choices  <- c(x$all_label, values)
-  selected       <- if (!is.null(current_selection) &&
-                        current_selection %in% values) {
+  values <- .scoped_values_at(x, level)
+  value_choices <- c(x$all_label, values)
+  selected <- if (!is.null(current_selection) &&
+                    current_selection %in% values) {
     current_selection
   } else {
     x$all_label
@@ -691,14 +721,14 @@ build_tree_select_inner <- function(x, ns, label_id) {
 #' @return An htmltools \code{<fieldset>} containing the full compound.
 #' @keywords internal
 build_scoped_select_inner <- function(x, ns, label_id) {
-  level_id   <- paste0(x$id, "_level")
-  value_id   <- paste0(x$id, "_value")
+  level_id <- paste0(x$id, "_level")
+  value_id <- paste0(x$id, "_value")
   value_slot <- paste0(x$id, "_value_slot")
-  live_id    <- paste0(x$id, "_live")
+  live_id <- paste0(x$id, "_live")
 
   # Level dropdown: ordered list of level labels (including the
   # synthesised top_level.
-  level_labels  <- names(x$level_choices)
+  level_labels <- names(x$level_choices)
   level_choices <- stats::setNames(level_labels, level_labels)
   level_desc <- .scoped_inner_desc(
     id          = level_id,
@@ -713,7 +743,8 @@ build_scoped_select_inner <- function(x, ns, label_id) {
   # selected level. Selecting all_label resolves to value = NULL
   # (no row restriction) in the filter spec.
   value_set <- .scoped_value_choice_set(x, x$selected_level,
-                                        current_selection = x$selected_value)
+    current_selection = x$selected_value
+  )
   initial_selected <- value_set$selected
   value_desc <- .scoped_inner_desc(
     id          = value_id,
@@ -739,22 +770,22 @@ build_scoped_select_inner <- function(x, ns, label_id) {
   #   * Otherwise -> legend shown normally, sub-controls get aria-label
   #     for screen reader nuance.
   per_input_labels <- !is.null(x$level_label) && !is.null(x$value_label)
-  legend_class     <- if (per_input_labels) "visually-hidden" else NULL
+  legend_class <- if (per_input_labels) "visually-hidden" else NULL
 
   level_sub_label_id <- ns(paste0(x$id, "_level_label"))
   value_sub_label_id <- ns(paste0(x$id, "_value_label"))
 
   htmltools::tags$fieldset(
-    class               = "phs-scoped-select",
-    `data-scoped-id`    = ns(x$id),
+    class = "phs-scoped-select",
+    `data-scoped-id` = ns(x$id),
     `data-scoped-level` = ns(level_id),
     `data-scoped-value` = ns(value_id),
-    `data-scoped-live`  = ns(live_id),
+    `data-scoped-live` = ns(live_id),
     htmltools::tags$legend(id = label_id, class = legend_class, x$label),
     htmltools::tags$div(
       class = "phs-scoped-select-pair",
       htmltools::tags$div(
-        class        = "phs-scoped-select-level",
+        class = "phs-scoped-select-level",
         `aria-label` = if (per_input_labels) NULL else "Level",
         if (per_input_labels) {
           htmltools::tags$label(
@@ -764,8 +795,10 @@ build_scoped_select_inner <- function(x, ns, label_id) {
             x$level_label
           )
         },
-        build_tree_select_inner(level_desc, ns,
-                                if (per_input_labels) level_sub_label_id else label_id)
+        build_tree_select_inner(
+          level_desc, ns,
+          if (per_input_labels) level_sub_label_id else label_id
+        )
       ),
       htmltools::tags$span(
         class         = "phs-scoped-select-arrow",
@@ -773,8 +806,8 @@ build_scoped_select_inner <- function(x, ns, label_id) {
         "\u2192"
       ),
       htmltools::tags$div(
-        id           = ns(value_slot),
-        class        = "phs-scoped-select-value phs-scoped-select-value-slot",
+        id = ns(value_slot),
+        class = "phs-scoped-select-value phs-scoped-select-value-slot",
         `aria-label` = if (per_input_labels) NULL else "Value",
         if (per_input_labels) {
           htmltools::tags$label(

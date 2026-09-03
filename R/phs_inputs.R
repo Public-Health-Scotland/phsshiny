@@ -283,7 +283,8 @@ phs_input_checkbox_group <- function(label, id = NULL, choices = NULL,
 
   if (!is.null(choices) && !is.character(choices) && !is.list(choices)) {
     stop("'choices' must be a character vector, a named list, or NULL",
-         call. = FALSE)
+      call. = FALSE
+    )
   }
 
   structure(
@@ -378,7 +379,8 @@ phs_input_select <- function(label, id = NULL, choices = NULL, selected = NULL,
 
   if (!is.null(choices) && !is.character(choices) && !is.list(choices)) {
     stop("'choices' must be a character vector, a list, or NULL",
-         call. = FALSE)
+      call. = FALSE
+    )
   }
 
   if (!is.null(max_select)) {
@@ -459,8 +461,8 @@ phs_input_select_tree <- function(label, id = NULL, choices = NULL,
   }
 
   if (!isTRUE(multiple)) {
-    all_option  <- NULL
-    max_select  <- NULL
+    all_option <- NULL
+    max_select <- NULL
     multi_level <- FALSE
   }
 
@@ -575,24 +577,24 @@ phs_input_select_search <- function(label, id = NULL, choices = NULL,
 phs_input_select_scoped <- function(label,
                                     data,
                                     levels,
-                                    id             = NULL,
-                                    top_level      = NULL,
-                                    all_label      = "All",
+                                    id = NULL,
+                                    top_level = NULL,
+                                    all_label = "All",
                                     selected_level = NULL,
                                     selected_value = NULL,
-                                    level_label    = NULL,
-                                    value_label    = NULL,
-                                    multiple       = FALSE,
-                                    search         = TRUE,
-                                    rules          = NULL,
-                                    help_text      = NULL,
-                                    width          = NULL,
-                                    visible_when   = NULL) {
+                                    level_label = NULL,
+                                    value_label = NULL,
+                                    multiple = FALSE,
+                                    search = TRUE,
+                                    rules = NULL,
+                                    help_text = NULL,
+                                    width = NULL,
+                                    visible_when = NULL) {
   validate_string(label, "label")
   if (is.null(id)) id <- generate_form_id(label)
   validate_string(id, "id")
   validate_string(all_label, "all_label")
-  validate_string(top_level,   "top_level",   allow_null = TRUE)
+  validate_string(top_level, "top_level", allow_null = TRUE)
   validate_string(level_label, "level_label", allow_null = TRUE)
   validate_string(value_label, "value_label", allow_null = TRUE)
   validate_string(help_text, "help_text", allow_null = TRUE)
@@ -686,8 +688,8 @@ phs_input_date <- function(label, id = NULL, value = NULL, min = NULL,
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   if (!is.null(value)) value <- as.Date(value)
-  if (!is.null(min))   min   <- as.Date(min)
-  if (!is.null(max))   max   <- as.Date(max)
+  if (!is.null(min)) min <- as.Date(min)
+  if (!is.null(max)) max <- as.Date(max)
 
   structure(
     list(
@@ -738,9 +740,9 @@ phs_input_range_date <- function(label, id = NULL, start = NULL, end = NULL,
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   if (!is.null(start)) start <- as.Date(start)
-  if (!is.null(end))   end   <- as.Date(end)
-  if (!is.null(min))   min   <- as.Date(min)
-  if (!is.null(max))   max   <- as.Date(max)
+  if (!is.null(end)) end <- as.Date(end)
+  if (!is.null(min)) min <- as.Date(min)
+  if (!is.null(max)) max <- as.Date(max)
 
   structure(
     list(

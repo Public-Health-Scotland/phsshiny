@@ -29,7 +29,7 @@ test_that("phs_navbar_internal logo has alt text", {
   navbar <- phs_navbar_internal()
   html <- htmltools::renderTags(navbar)$html
   expect_true(grepl("Public Health Scotland", html) ||
-              grepl("alt=", html, fixed = TRUE))
+                grepl("alt=", html, fixed = TRUE))
 })
 
 test_that("phs_navbar_internal works without theme mode", {

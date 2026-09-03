@@ -112,7 +112,7 @@ phs_config <- function(config = NULL, env = "default") {
   # Store in package environment for retrieval
   assign("current_config", merged, envir = phs_config_env)
 
-  return(merged)
+  merged
 }
 
 #' Get a configuration value by key
@@ -177,7 +177,7 @@ phs_config_get <- function(key, default = NULL, config = NULL) {
     }
   }
 
-  return(value)
+  value
 }
 
 #' Set a configuration value
@@ -232,7 +232,7 @@ phs_config_set <- function(key, value) {
         lst[[keys[1]]] <- list()
       }
       lst[[keys[1]]] <- set_nested_value(lst[[keys[1]]], keys[-1], val)
-      return(lst)
+      lst
     }
     config <- set_nested_value(config, keys, value)
   }
@@ -240,7 +240,7 @@ phs_config_set <- function(key, value) {
   # Store updated config
   assign("current_config", config, envir = phs_config_env)
 
-  return(invisible(config))
+  invisible(config)
 }
 
 #' Deep merge two configuration lists
@@ -266,7 +266,7 @@ merge_config <- function(base, override) {
     }
   }
 
-  return(base)
+  base
 }
 
 #' Get built-in default configuration

@@ -217,9 +217,9 @@ test_that("merge_config() combines two lists", {
   result <- phsshiny:::merge_config(base, override)
 
   expect_equal(result$a, 1)
-  expect_equal(result$b, 3)  # Overridden
+  expect_equal(result$b, 3) # Overridden
 
-  expect_equal(result$c, 4)  # Added
+  expect_equal(result$c, 4) # Added
 })
 
 test_that("merge_config() handles nested lists", {
@@ -234,8 +234,8 @@ test_that("merge_config() handles nested lists", {
   result <- phsshiny:::merge_config(base, override)
 
   expect_equal(result$theme$preset, "custom")
-  expect_equal(result$theme$color, "blue")  # Preserved
-  expect_true(result$metadata$show)  # Preserved
+  expect_equal(result$theme$color, "blue") # Preserved
+  expect_true(result$metadata$show) # Preserved
 })
 
 test_that("merge_config() handles empty override", {

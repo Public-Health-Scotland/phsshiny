@@ -56,6 +56,8 @@ build_table_output <- function(id, engine = "dt") {
 #' @param server Logical. \code{FALSE} (default) renders client-side.
 #' @param engine Character. Table engine. Only \code{"dt"} today.
 #' @param escape Logical. Forwarded to \code{DT::datatable(escape = )}.
+#'   \code{TRUE} by default, so markup in a free-text column renders as
+#'   text rather than running on the page.
 #' @param set_ctx Optional function called at the top of the render
 #'   expression (used to set the render-time page context).
 #'
@@ -63,7 +65,7 @@ build_table_output <- function(id, engine = "dt") {
 #'   \code{output[[id]]}.
 #' @keywords internal
 render_table <- function(output, id, data_fn, options_fn = NULL,
-                             server = FALSE, engine = "dt", escape = FALSE,
+                             server = FALSE, engine = "dt", escape = TRUE,
                              set_ctx = NULL) {
   if (!identical(engine, "dt")) {
     stop(sprintf("Unknown table engine: \"%s\".", engine), call. = FALSE)

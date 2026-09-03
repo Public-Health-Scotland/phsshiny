@@ -92,6 +92,21 @@ test_that("R/utils_filters.R contains no suspendWhenHidden override", {
   )
 })
 
+# --- Table escaping guard ---------------------------------------------------
+# Every table renders through the seam in R/utils_table.R, which escapes
+# cell content by default. Passing escape = FALSE anywhere would let a
+# free-text column run markup on the page, so no call site may opt out.
+test_that("no R source passes escape = FALSE", {
+  r_dir <- "../../R"
+  skip_if_not(dir.exists(r_dir), "R/ not found at expected path")
+  files <- list.files(r_dir, pattern = "\\.R$", full.names = TRUE)
+  offenders <- Filter(function(f) {
+    src <- paste(readLines(f, warn = FALSE), collapse = "\n")
+    grepl("escape\\s*=\\s*FALSE", src)
+  }, files)
+  expect_length(offenders, 0)
+})
+
 # --- DT scroll-boundary symmetry -------------------------------------------
 # `.phs-table-body` is the single scroll boundary for wide DT tables (see
 # `_cards.scss`). Both `phs_table` and `phs_chart(show_data_tab = TRUE)`

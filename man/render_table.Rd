@@ -11,7 +11,7 @@ render_table(
   options_fn = NULL,
   server = FALSE,
   engine = "dt",
-  escape = FALSE,
+  escape = TRUE,
   set_ctx = NULL
 )
 }
@@ -30,7 +30,9 @@ Defaults to \code{\link{build_dt_options}()} with package defaults.}
 
 \item{engine}{Character. Table engine. Only \code{"dt"} today.}
 
-\item{escape}{Logical. Forwarded to \code{DT::datatable(escape = )}.}
+\item{escape}{Logical. Forwarded to \code{DT::datatable(escape = )}.
+\code{TRUE} by default, so markup in a free-text column renders as
+text rather than running on the page.}
 
 \item{set_ctx}{Optional function called at the top of the render
 expression (used to set the render-time page context).}

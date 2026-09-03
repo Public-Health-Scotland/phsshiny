@@ -35,6 +35,22 @@ test_that("render_table assigns a render function to output[[id]]", {
   expect_true(is.function(output[["tbl"]]))
 })
 
+test_that("render_table escapes cell content by default", {
+  # A free-text column can carry markup, and an unescaped table would run
+  # it on a PHS owned page. The seam therefore escapes by default, 
+  # matching what the data tab already does with the same data.
+  output <- new.env()
+  render_table(
+    output,
+    id      = "tbl",
+    data_fn = function() data.frame(x = "<b>bold</b>")
+  )
+  payload <- output[["tbl"]](shiny::MockShinySession$new(), "tbl")
+  payload <- paste(as.character(payload), collapse = "")
+  expect_true(grepl("&lt;b&gt;", payload, fixed = TRUE))
+  expect_false(grepl("<b>", payload, fixed = TRUE))
+})
+
 test_that("render_table rejects an unknown engine", {
   expect_error(
     render_table(new.env(), "tbl", function() data.frame(x = 1),

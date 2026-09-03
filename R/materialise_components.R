@@ -385,7 +385,6 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
           build_dt_options(data, x$page_length, x$searchable)
         },
         server     = x$server,
-        escape     = FALSE,
         set_ctx    = set_page_ctx  # resolves phs_get_switch_value() to this page
       )
 
@@ -749,7 +748,6 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
             build_dt_options(data, page_length = 10L)
           },
           server              = FALSE,
-          escape              = TRUE,  # data tab shows raw rows escape HTML
           set_ctx             = set_page_ctx
         )
       }

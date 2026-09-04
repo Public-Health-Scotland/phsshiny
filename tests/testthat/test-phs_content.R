@@ -448,8 +448,8 @@ test_that("phs_text treats non-md content as inline", {
 })
 
 test_that("phs_text rejects non-string content", {
-  expect_error(phs_text(123), "content")
-  expect_error(phs_text(NULL), "content")
+  expect_error(phs_text(123), "Piece 1")
+  expect_error(phs_text(NULL), "Piece 1")
 })
 
 

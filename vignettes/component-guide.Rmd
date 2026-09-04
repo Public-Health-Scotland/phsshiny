@@ -244,7 +244,8 @@ phs_text(
 ```
 
 Links to external websites are ordinary Markdown links, as in the first
-example.
+example. To load a longer block from a Markdown file, use
+`phs_text_file("methodology.md")` instead.
 
 ### Visual structure
 

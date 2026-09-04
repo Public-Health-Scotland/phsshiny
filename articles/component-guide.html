@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9005</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9006</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -423,6 +423,19 @@ accessibility, however more is planned to meet these requirements.</li>
 <p>Markdown text rendered in a styled container:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Some **bold** text and a [link](https://www.phs.scot)."</span><span class="op">)</span></span></code></pre></div>
+<p>To link to another page in the app, give <code><a href="../reference/phs_text.html">phs_text()</a></code> any
+supporting text with a <code><a href="../reference/phs_internal_link.html">phs_internal_link()</a></code> among them.
+Pieces are joined exactly as written, so include the spaces around the
+link:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span></span>
+<span>  <span class="st">"Definitions are on the "</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_internal_link.html">phs_internal_link</a></span><span class="op">(</span><span class="st">"about the data"</span>, target_id <span class="op">=</span> <span class="st">"about-data"</span><span class="op">)</span>,</span>
+<span>  <span class="st">" page."</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Links to external websites are ordinary Markdown links, as in the
+first example. To load a longer block from a Markdown file, use
+<code>phs_text_file("methodology.md")</code> instead.</p>
 <div class="section level3">
 <h3 id="visual-structure-2">Visual structure<a class="anchor" aria-label="anchor" href="#visual-structure-2"></a>
 </h3>
@@ -441,7 +454,7 @@ the markdown renderer. Links within text blocks use
 <h3 id="table-support">Table support<a class="anchor" aria-label="anchor" href="#table-support"></a>
 </h3>
 <p>Markdown tables are styled with PHS design tokens:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"</span></span>
 <span><span class="st">| Area | Count |</span></span>
 <span><span class="st">|------|-------|</span></span>
@@ -454,7 +467,7 @@ the markdown renderer. Links within text blocks use
 <h2 id="custom-content">Custom content<a class="anchor" aria-label="anchor" href="#custom-content"></a>
 </h2>
 <p>The escape hatch for arbitrary Shiny UI/server code:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_custom.html">phs_custom</a></span><span class="op">(</span></span>
 <span>  ui <span class="op">=</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/htmltools/reference/tagList.html" class="external-link">tagList</a></span><span class="op">(</span></span>
 <span>    <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/selectInput.html" class="external-link">selectInput</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"Choose"</span>, choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -479,7 +492,7 @@ the parent app.</p>
 filters and switches. It lays out horizontally on wide viewports and
 collapses to a toggle on narrow ones. Attach it to a page via
 <code>controls = phs_control_panel(...)</code>.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Dashboard"</span>,</span>
 <span>  controls <span class="op">=</span> <span class="fu"><a href="../reference/phs_control_panel.html">phs_control_panel</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/phs_filter_select.html">phs_filter_select</a></span><span class="op">(</span><span class="st">"board"</span>,</span>
@@ -696,7 +709,7 @@ complete filter system guide.</p>
 </h3>
 <p>Children stack vertically with section heading and optional
 description:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Analysis"</span>,</span>
 <span>  <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Introduction paragraph."</span><span class="op">)</span>,</span>
@@ -717,7 +730,7 @@ description:</p>
 <h3 id="columns-layout">Columns layout<a class="anchor" aria-label="anchor" href="#columns-layout"></a>
 </h3>
 <p>Equal-width columns using <code><a href="https://rstudio.github.io/bslib/reference/layout_columns.html" class="external-link">bslib::layout_columns()</a></code>:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"KPIs"</span>,</span>
 <span>  layout <span class="op">=</span> <span class="st">"columns"</span>, columns <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="fl">100</span><span class="op">)</span>,</span>
@@ -738,7 +751,7 @@ description:</p>
 </h3>
 <p>Responsive wrapping grid using
 <code><a href="https://rstudio.github.io/bslib/reference/layout_column_wrap.html" class="external-link">bslib::layout_column_wrap()</a></code>:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Metrics"</span>,</span>
 <span>  layout <span class="op">=</span> <span class="st">"grid"</span>, columns <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="fl">100</span><span class="op">)</span>,</span>
@@ -794,7 +807,7 @@ aimed at information-dense requirements. Sections are arranged on a
 12-column CSS grid, with each section’s <code>width</code> controlling
 how many columns it occupies. Sections without an explicit width default
 to full width (12 columns).</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_dashboard.html">phs_dashboard</a></span><span class="op">(</span><span class="st">"Overview"</span>,</span>
 <span>  icon <span class="op">=</span> <span class="st">"heart-pulse"</span>,</span>
 <span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Headline KPIs"</span>,</span>
@@ -863,7 +876,7 @@ right-column sidebar listing every top-level <code><a href="../reference/phs_sec
 as an anchor link. The TOC collapses into an ARIA disclosure pattern
 below the <code>lg</code> breakpoint (below 992px) so it doesn’t crowd
 the main content.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Annual analysis"</span>,</span>
 <span>  toc <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Headline trends"</span>, <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"..."</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -934,7 +947,7 @@ automatically.</p>
 <h3 id="banner">Banner<a class="anchor" aria-label="anchor" href="#banner"></a>
 </h3>
 <p>Optional banner for test/beta/prerelease environments:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
 <span>  title <span class="op">=</span> <span class="st">"My Publication"</span>,</span>
 <span>  banner <span class="op">=</span> <span class="fu"><a href="../reference/phs_banner.html">phs_banner</a></span><span class="op">(</span><span class="st">"test"</span><span class="op">)</span></span>

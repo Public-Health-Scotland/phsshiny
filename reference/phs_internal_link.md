@@ -1,8 +1,19 @@
-# Create an internal navigation link
+# Create a link to another page in the app
 
-Generates an anchor tag that navigates to another page or tab within the
-application. The link uses JavaScript-based tab switching via
-`Shiny.setInputValue()`, targeting the `"phs-nav"` navbar.
+Builds a link that switches to another page of the application without a
+full reload. The link carries the target page id, and the app's
+navigation script handles the click.
+
+The usual place for a link is inside prose, so pass the result to
+[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md)
+as one of its pieces. It cannot be given directly to
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
+or
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md),
+which only accept content descriptors. Inside your own Shiny UI, for
+example within
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md),
+use it like any other tag.
 
 ## Usage
 
@@ -18,8 +29,9 @@ phs_internal_link(label, target_id, class = NULL)
 
 - target_id:
 
-  Character. Navigation ID of the target page. Use the page's nav ID
-  (e.g., `"accessibility"`, `"vaccine-uptake/flu"`, `"about-data"`).
+  Character. Id of the target page, for example `"accessibility"` or
+  `"about-data"`. Pages nested under a topic join their ids with two
+  underscores, for example `"vaccination_uptake__flu"`.
 
 - class:
 
@@ -27,7 +39,10 @@ phs_internal_link(label, target_id, class = NULL)
 
 ## Value
 
-An `htmltools` tag (anchor element).
+An `htmltools` anchor tag that also carries the class
+`phs_internal_link`, which is how
+[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md)
+tells it apart from other tags.
 
 ## See also
 
@@ -43,13 +58,16 @@ Other pages:
 
 ``` r
 if (FALSE) { # \dontrun{
-# Link to the accessibility page
-phs_internal_link("View accessibility statement", "accessibility")
+# Inside a sentence in a text block
+phs_text(
+  "Read the ",
+  phs_internal_link("accessibility statement", "accessibility"),
+  " before publishing."
+)
 
-# Link to a subpage
-phs_internal_link("See flu data", "vaccination-uptake/flu")
-
-# Link to the "About the data" page
-phs_internal_link("About this data", "about-data")
+# Inside your own UI
+phs_custom(ui = htmltools::tags$p(
+  phs_internal_link("About this data", "about-data")
+))
 } # }
 ```

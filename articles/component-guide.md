@@ -209,6 +209,25 @@ Markdown text rendered in a styled container:
 phs_text("Some **bold** text and a [link](https://www.phs.scot).")
 ```
 
+To link to another page in the app, give
+[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md)
+any supporting text with a
+[`phs_internal_link()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_internal_link.md)
+among them. Pieces are joined exactly as written, so include the spaces
+around the link:
+
+``` r
+phs_text(
+  "Definitions are on the ",
+  phs_internal_link("about the data", target_id = "about-data"),
+  " page."
+)
+```
+
+Links to external websites are ordinary Markdown links, as in the first
+example. To load a longer block from a Markdown file, use
+`phs_text_file("methodology.md")` instead.
+
 ### Visual structure
 
     ┌──────────────────────────────────────┐

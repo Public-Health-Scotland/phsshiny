@@ -1,8 +1,17 @@
-# Create a custom UI escape hatch
+# Include custom Shiny UI the framework does not describe
 
-Allows advanced users to inject arbitrary Shiny UI and server code into
-a PHS application. Use this when the standard content descriptors do not
-cover your use case.
+Wraps your own Shiny UI, and optionally server code, so it can sit
+alongside the standard content descriptors in a page or section. Reach
+for it when the framework has no descriptor for what you need, such as a
+bespoke input, a widget from another package, or a piece of
+interactivity with its own server logic.
+
+It is not the way to add prose or links. Prose and links to other pages
+belong in
+[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md),
+and tables, charts and indicators have their own descriptors. Content
+passed here is used as given, so it gets none of the framework's
+accessibility checks or styling unless you add them yourself.
 
 ## Usage
 
@@ -28,7 +37,8 @@ An object of class `c("phs_custom", "phs_content")`.
 
 ## See also
 
-[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md)
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md),
+[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md)
 
 Other content:
 [`phs_banner()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_banner.md),
@@ -36,16 +46,19 @@ Other content:
 [`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md),
 [`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md),
 [`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md),
-[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md)
+[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md),
+[`phs_text_file()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text_file.md)
 
 ## Examples
 
 ``` r
 if (FALSE) { # \dontrun{
+# A plot the framework has no descriptor for, with the server code
+# that draws it
 phs_custom(
-  ui = shiny::sliderInput("n", "N", 1, 100, 50),
+  ui = shiny::plotOutput("custom_plot"),
   server = function(input, output, session) {
-    # Custom server logic
+    output$custom_plot <- shiny::renderPlot(plot(1:10))
   }
 )
 } # }

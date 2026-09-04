@@ -56,17 +56,36 @@ Switching tabs updates the URL, and loading a URL or using the browser
 back and forward buttons restores the matching tab. Bookmarking a URL
 with a section anchor reopens the page and scrolls to that section.
 
-### Moving around from code
+### Linking to another page from text
 
-It’s possible to add additional navigation in. In UI or markdown
-content, link to another page with
-[`phs_internal_link()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_internal_link.md).
-It renders an accessible in-app link that moves to the specified page
-(switches tabs) without a full reload.
+To link to another page from within text, pass
+[`phs_internal_link()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_internal_link.md)
+to
+[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md)
+as one of its pieces. The pieces are joined exactly as written, so
+include the spaces around the link. The result is an accessible in-app
+link that switches to the target page without a full reload.
 
 ``` r
-phs_internal_link("See the data", target_id = "about-data")
+phs_text(
+  "Definitions are on the ",
+  phs_internal_link("about the data", target_id = "about-data"),
+  " page."
+)
 ```
+
+The link is a piece of text, not a block of content, so it cannot be
+passed directly to
+[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
+or
+[`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md).
+Inside your own Shiny UI, for example within
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md),
+you can use it like any other tag.
+
+Links to other websites are ordinary Markdown links inside
+[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md),
+such as `[PHS website](https://www.publichealthscotland.scot)`.
 
 Where custom Shiny server code has been written, it’s possible to add in
 routing with

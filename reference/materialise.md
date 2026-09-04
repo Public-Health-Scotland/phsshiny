@@ -39,6 +39,9 @@ materialise(x, ns = shiny::NS(NULL), context = list(), ...)
 # S3 method for class 'phs_text'
 materialise(x, ns = shiny::NS(NULL), context = list(), ...)
 
+# S3 method for class 'phs_text_file'
+materialise(x, ns = shiny::NS(NULL), context = list(), ...)
+
 # S3 method for class 'phs_filter_select'
 materialise(x, ns = shiny::NS(NULL), context = list(), ...)
 

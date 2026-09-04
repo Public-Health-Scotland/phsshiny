@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9005</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9006</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -152,14 +152,26 @@ browser back and forward buttons restores the matching tab. Bookmarking
 a URL with a section anchor reopens the page and scrolls to that
 section.</p>
 <div class="section level3">
-<h3 id="moving-around-from-code">Moving around from code<a class="anchor" aria-label="anchor" href="#moving-around-from-code"></a>
+<h3 id="linking-to-another-page-from-text">Linking to another page from text<a class="anchor" aria-label="anchor" href="#linking-to-another-page-from-text"></a>
 </h3>
-<p>It’s possible to add additional navigation in. In UI or markdown
-content, link to another page with <code><a href="../reference/phs_internal_link.html">phs_internal_link()</a></code>. It
-renders an accessible in-app link that moves to the specified page
-(switches tabs) without a full reload.</p>
+<p>To link to another page from within text, pass
+<code><a href="../reference/phs_internal_link.html">phs_internal_link()</a></code> to <code><a href="../reference/phs_text.html">phs_text()</a></code> as one of
+its pieces. The pieces are joined exactly as written, so include the
+spaces around the link. The result is an accessible in-app link that
+switches to the target page without a full reload.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_internal_link.html">phs_internal_link</a></span><span class="op">(</span><span class="st">"See the data"</span>, target_id <span class="op">=</span> <span class="st">"about-data"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span></span>
+<span>  <span class="st">"Definitions are on the "</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_internal_link.html">phs_internal_link</a></span><span class="op">(</span><span class="st">"about the data"</span>, target_id <span class="op">=</span> <span class="st">"about-data"</span><span class="op">)</span>,</span>
+<span>  <span class="st">" page."</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The link is a piece of text, not a block of content, so it cannot be
+passed directly to <code><a href="../reference/phs_page.html">phs_page()</a></code> or
+<code><a href="../reference/phs_section.html">phs_section()</a></code>. Inside your own Shiny UI, for example within
+<code><a href="../reference/phs_custom.html">phs_custom()</a></code>, you can use it like any other tag.</p>
+<p>Links to other websites are ordinary Markdown links inside
+<code><a href="../reference/phs_text.html">phs_text()</a></code>, such as
+<code>[PHS website](https://www.publichealthscotland.scot)</code>.</p>
 <p>Where custom Shiny server code has been written, it’s possible to add
 in routing with <code><a href="../reference/phs_navigate.html">phs_navigate()</a></code>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">

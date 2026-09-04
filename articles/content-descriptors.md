@@ -297,7 +297,7 @@ phs_chart(
 phs_text("Some **bold** text and a [link](https://www.phs.scot).")
 
 # From a markdown file
-phs_text("methodology.md")
+phs_text_file("methodology.md")
 ```
 
 **Key points:**

@@ -5,7 +5,7 @@ meta:
   link:
     website: https://www.publichealthscotland.scot
     github: https://github.com/Public-Health-Scotland
-  version: 0.0.0.9005
+  version: 0.0.0.9006
 color:
   palette:
     phs-purple: '#3F3685'

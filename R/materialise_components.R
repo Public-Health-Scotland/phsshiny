@@ -950,25 +950,41 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
 #' @keywords internal
 materialise.phs_text <- function(x, ns = shiny::NS(NULL),
                                  context = list(), ...) {
-  if (x$is_file) {
-    if (!file.exists(x$content)) {
-      warning(
-        sprintf("Markdown file not found: %s", x$content),
-        call. = FALSE
-      )
-      md_content <- paste("*File not found:", x$content, "*")
-    } else {
-      md_content <- paste(
-        readLines(x$content, warn = FALSE),
-        collapse = "\n"
-      )
-    }
-  } else {
-    md_content <- x$content
+  render_text_block(x$content)
+}
+
+#' @rdname materialise
+#' @keywords internal
+materialise.phs_text_file <- function(x, ns = shiny::NS(NULL),
+                                      context = list(), ...) {
+  # A missing file renders a visible note and warns rather than stopping,
+  # so one absent file does not take down every other page of the app.
+  if (!file.exists(x$path)) {
+    warning(
+      sprintf("Markdown file not found: %s", x$path),
+      call. = FALSE
+    )
+    return(render_text_block(paste("*File not found:", x$path, "*")))
   }
 
+  render_text_block(paste(readLines(x$path, warn = FALSE), collapse = "\n"))
+}
+
+#' Render Markdown into a styled text block
+#'
+#' Shared by the inline and file forms of a text block so both render
+#' through the same container and the same Markdown settings.
+#'
+#' @param md Character. Markdown text.
+#'
+#' @return \code{list(ui, server)}, the shape every materialise method
+#'   returns.
+#'
+#' @keywords internal
+#' @noRd
+render_text_block <- function(md) {
   rendered_html <- markdown::markdownToHTML(
-    text = md_content,
+    text = md,
     fragment.only = TRUE
   )
 

@@ -2,47 +2,59 @@
 % Please edit documentation in R/utils_links.R
 \name{phs_internal_link}
 \alias{phs_internal_link}
-\title{Create an internal navigation link}
+\title{Create a link to another page in the app}
 \usage{
 phs_internal_link(label, target_id, class = NULL)
 }
 \arguments{
 \item{label}{Character. The link text displayed to the user.}
 
-\item{target_id}{Character. Navigation ID of the target page.
-Use the page's nav ID (e.g., \code{"accessibility"},
-\code{"vaccine-uptake/flu"}, \code{"about-data"}).}
+\item{target_id}{Character. Id of the target page, for example
+\code{"accessibility"} or \code{"about-data"}. Pages nested under a
+topic join their ids with two underscores, for example
+\code{"vaccination_uptake__flu"}.}
 
 \item{class}{Character or \code{NULL}. Additional CSS classes.}
 }
 \value{
-An \code{htmltools} tag (anchor element).
+An \code{htmltools} anchor tag that also carries the class
+  \code{phs_internal_link}, which is how \code{phs_text()} tells it
+  apart from other tags.
 }
 \description{
-Generates an anchor tag that navigates to another page or tab within the
-application. The link uses JavaScript-based tab switching via
-\code{Shiny.setInputValue()}, targeting the \code{"phs-nav"} navbar.
+Builds a link that switches to another page of the application without
+a full reload. The link carries the target page id, and the app's
+navigation script handles the click.
+
+The usual place for a link is inside prose, so pass the result to
+\code{\link{phs_text}()} as one of its pieces. It cannot be given
+directly to \code{\link{phs_page}()} or \code{\link{phs_section}()},
+which only accept content descriptors. Inside your own Shiny UI, for
+example within \code{\link{phs_custom}()}, use it like any other tag.
 }
 \examples{
 \dontrun{
-# Link to the accessibility page
-phs_internal_link("View accessibility statement", "accessibility")
+# Inside a sentence in a text block
+phs_text(
+  "Read the ",
+  phs_internal_link("accessibility statement", "accessibility"),
+  " before publishing."
+)
 
-# Link to a subpage
-phs_internal_link("See flu data", "vaccination-uptake/flu")
-
-# Link to the "About the data" page
-phs_internal_link("About this data", "about-data")
+# Inside your own UI
+phs_custom(ui = htmltools::tags$p(
+  phs_internal_link("About this data", "about-data")
+))
 }
 
 }
 \seealso{
-Other pages: 
-\code{\link{phs_dashboard}()},
-\code{\link{phs_home_page}()},
-\code{\link{phs_navigate}()},
-\code{\link{phs_navigate_back}()},
-\code{\link{phs_page}()},
-\code{\link{phs_topic}()}
+Other pages:
+\code{\link[=phs_dashboard]{phs_dashboard()}},
+\code{\link[=phs_home_page]{phs_home_page()}},
+\code{\link[=phs_navigate]{phs_navigate()}},
+\code{\link[=phs_navigate_back]{phs_navigate_back()}},
+\code{\link[=phs_page]{phs_page()}},
+\code{\link[=phs_topic]{phs_topic()}}
 }
 \concept{pages}

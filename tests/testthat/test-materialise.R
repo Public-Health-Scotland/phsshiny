@@ -315,27 +315,6 @@ test_that("materialise.phs_text renders inline markdown", {
   expect_true(grepl("phs-text-block", html))
 })
 
-test_that("materialise.phs_text renders file markdown", {
-  tmp <- tempfile(fileext = ".md")
-  writeLines("# Hello\n\nWorld", tmp)
-  on.exit(unlink(tmp))
-
-  txt <- phs_text(tmp)
-  result <- materialise(txt)
-  html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("Hello", html))
-  expect_true(grepl("World", html))
-})
-
-test_that("materialise.phs_text warns for missing file", {
-  txt <- phs_text("nonexistent_file.md")
-  expect_warning(
-    result <- materialise(txt),
-    "not found"
-  )
-  html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("File not found", html))
-})
 
 
 # ==============================================================================

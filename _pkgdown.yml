@@ -118,6 +118,7 @@ reference:
       - phs_chart
       - phs_table
       - phs_text
+      - phs_text_file
       - phs_banner
 
   - title: Filters and controls

@@ -1066,17 +1066,15 @@ phs_chart <- function(render_func, title = NULL, subtitle = NULL,
 #' as given, so include the spaces you want around a link. The Markdown is
 #' rendered to HTML when the app is built.
 #'
-#' A single string ending in \code{.md}, \code{.markdown} or \code{.Rmd}
-#' is read as a file path instead of inline text.
+#' Every string is treated as prose, never as a file name. To read a
+#' block from a Markdown file use \code{\link{phs_text_file}()}.
 #'
 #' Links to other websites need nothing special. Write them as ordinary
 #' Markdown links, for example
 #' \code{[PHS](https://www.publichealthscotland.scot)}.
 #'
 #' @param ... One or more pieces of text. Each piece is a character string
-#'   of Markdown or a \code{\link{phs_internal_link}()} result. A lone
-#'   string ending in \code{.md}, \code{.markdown} or \code{.Rmd} is
-#'   treated as a file path.
+#'   of Markdown or a \code{\link{phs_internal_link}()} result.
 #'
 #' @return An object of class \code{c("phs_text", "phs_content")}.
 #'
@@ -1091,12 +1089,10 @@ phs_chart <- function(render_func, title = NULL, subtitle = NULL,
 #'   phs_internal_link("about the data", "about-data"),
 #'   " page."
 #' )
-#'
-#' # From a file
-#' phs_text("methodology.md")
 #' }
 #'
-#' @seealso \code{\link{phs_section}()}, \code{\link{phs_internal_link}()}
+#' @seealso \code{\link{phs_text_file}()}, \code{\link{phs_section}()},
+#'   \code{\link{phs_internal_link}()}
 #'
 #' @family content
 #' @export
@@ -1116,19 +1112,44 @@ phs_text <- function(...) {
     collapse = ""
   )
 
-  # Only a lone string can be a file path. With several pieces a string is
-  # always prose, because a sentence can mention a file name without
-  # meaning to load it.
-  is_file <- length(pieces) == 1L &&
-    is.character(pieces[[1L]]) &&
-    grepl("\\.(md|markdown|Rmd)$", content, ignore.case = TRUE)
+  structure(
+    list(content = content),
+    class = c("phs_text", "phs_content")
+  )
+}
+
+#' Create a text block from a Markdown file
+#'
+#' @description
+#' Defines a block of prose read from a Markdown file when the app is
+#' built. Use it for longer content such as a methodology section that is
+#' easier to maintain in its own file next to the app. For short inline
+#' prose, and for links to other pages, use \code{\link{phs_text}()}.
+#'
+#' A missing file renders a visible "File not found" note and raises a
+#' warning, so one absent file does not stop the rest of the app.
+#'
+#' @param path Character. Path to a Markdown file, either absolute or
+#'   relative to the app's working directory.
+#'
+#' @return An object of class
+#'   \code{c("phs_text_file", "phs_text", "phs_content")}.
+#'
+#' @examples
+#' \dontrun{
+#' phs_text_file("methodology.md")
+#' }
+#'
+#' @seealso \code{\link{phs_text}()}, \code{\link{phs_section}()}
+#'
+#' @family content
+#' @export
+phs_text_file <- function(path) {
+  validate_string(path, "path")
 
   structure(
-    list(
-      content = content,
-      is_file = is_file
-    ),
-    class = c("phs_text", "phs_content")
+    list(path = path),
+    class = c("phs_text_file", "phs_text", "phs_content")
   )
 }
 

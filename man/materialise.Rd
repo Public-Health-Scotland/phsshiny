@@ -10,6 +10,7 @@
 \alias{materialise.phs_table}
 \alias{materialise.phs_chart}
 \alias{materialise.phs_text}
+\alias{materialise.phs_text_file}
 \alias{materialise.phs_filter_select}
 \alias{materialise.phs_filter_select_scoped}
 \alias{materialise.phs_filter_range}
@@ -51,6 +52,8 @@ materialise(x, ns = shiny::NS(NULL), context = list(), ...)
 \method{materialise}{phs_chart}(x, ns = shiny::NS(NULL), context = list(), ...)
 
 \method{materialise}{phs_text}(x, ns = shiny::NS(NULL), context = list(), ...)
+
+\method{materialise}{phs_text_file}(x, ns = shiny::NS(NULL), context = list(), ...)
 
 \method{materialise}{phs_filter_select}(x, ns = shiny::NS(NULL), context = list(), ...)
 

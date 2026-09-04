@@ -51,6 +51,7 @@ Other content:
 \code{\link[=phs_kpi]{phs_kpi()}},
 \code{\link[=phs_section]{phs_section()}},
 \code{\link[=phs_table]{phs_table()}},
-\code{\link[=phs_text]{phs_text()}}
+\code{\link[=phs_text]{phs_text()}},
+\code{\link[=phs_text_file]{phs_text_file()}}
 }
 \concept{content}

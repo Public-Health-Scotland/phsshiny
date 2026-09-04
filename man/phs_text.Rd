@@ -8,9 +8,7 @@ phs_text(...)
 }
 \arguments{
 \item{...}{One or more pieces of text. Each piece is a character string
-of Markdown or a \code{\link{phs_internal_link}()} result. A lone
-string ending in \code{.md}, \code{.markdown} or \code{.Rmd} is
-treated as a file path.}
+of Markdown or a \code{\link{phs_internal_link}()} result.}
 }
 \value{
 An object of class \code{c("phs_text", "phs_content")}.
@@ -22,8 +20,8 @@ result of \code{\link{phs_internal_link}()}. Pieces are joined exactly
 as given, so include the spaces you want around a link. The Markdown is
 rendered to HTML when the app is built.
 
-A single string ending in \code{.md}, \code{.markdown} or \code{.Rmd}
-is read as a file path instead of inline text.
+Every string is treated as prose, never as a file name. To read a
+block from a Markdown file use \code{\link{phs_text_file}()}.
 
 Links to other websites need nothing special. Write them as ordinary
 Markdown links, for example
@@ -40,14 +38,12 @@ phs_text(
   phs_internal_link("about the data", "about-data"),
   " page."
 )
-
-# From a file
-phs_text("methodology.md")
 }
 
 }
 \seealso{
-\code{\link{phs_section}()}, \code{\link{phs_internal_link}()}
+\code{\link{phs_text_file}()}, \code{\link{phs_section}()},
+  \code{\link{phs_internal_link}()}
 
 Other content:
 \code{\link[=phs_banner]{phs_banner()}},
@@ -55,6 +51,7 @@ Other content:
 \code{\link[=phs_custom]{phs_custom()}},
 \code{\link[=phs_kpi]{phs_kpi()}},
 \code{\link[=phs_section]{phs_section()}},
-\code{\link[=phs_table]{phs_table()}}
+\code{\link[=phs_table]{phs_table()}},
+\code{\link[=phs_text_file]{phs_text_file()}}
 }
 \concept{content}

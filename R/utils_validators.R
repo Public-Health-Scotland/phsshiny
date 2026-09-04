@@ -788,6 +788,65 @@ assert_that <- function(condition, message) {
   invisible(NULL)
 }
 
+#' Check that every child of a container is a content descriptor
+#'
+#' Pages, sections and dashboards all hold a list of content descriptors,
+#' and this is the one place that explains a wrong child, so the advice
+#' reads the same wherever the mistake is made. Raw Shiny UI and plain
+#' strings each get their own message because the fix differs from a
+#' generic wrong type. Text and links to other pages belong in
+#' phs_text(), and only UI the framework does not describe goes through
+#' phs_custom().
+#'
+#' @param children List of candidate children.
+#' @param where Character. Where the children were given, used in the
+#'   message, for example "page 'Summary'" or "phs_section()".
+#' @param hint Character or NULL. An extra sentence appended to every
+#'   message, for a container with its own positional rules.
+#'
+#' @return Invisibly, NULL. Errors on the first child that is not a
+#'   content descriptor.
+#'
+#' @keywords internal
+#' @noRd
+validate_content_children <- function(children, where, hint = NULL) {
+  for (i in seq_along(children)) {
+    child <- children[[i]]
+    if (inherits(child, "phs_content")) next
+
+    classes <- paste(class(child), collapse = "/")
+    message <- if (inherits(child, c("shiny.tag", "shiny.tag.list"))) {
+      sprintf(
+        paste0(
+          "Item %d in %s is raw Shiny UI ('%s'), not a content descriptor. ",
+          "To add text or a link to another page, use phs_text(). ",
+          "To include custom UI the framework does not describe, ",
+          "wrap it in phs_custom()."
+        ),
+        i, where, classes
+      )
+    } else if (is.character(child)) {
+      sprintf(
+        paste0(
+          "Item %d in %s is a character string, not a content descriptor. ",
+          "Wrap text in phs_text()."
+        ),
+        i, where
+      )
+    } else {
+      sprintf(
+        paste0(
+          "Item %d in %s must be a content descriptor ",
+          "(phs_section, phs_table, phs_kpi, etc.), not '%s'."
+        ),
+        i, where, classes
+      )
+    }
+    stop(paste(c(message, hint), collapse = " "), call. = FALSE)
+  }
+  invisible(NULL)
+}
+
 
 #' Validate children collected from ... with actionable error messages
 #'

@@ -93,18 +93,7 @@ phs_dashboard <- function(title, ..., id = NULL, icon = NULL,
   }
 
   children <- list(...)
-  for (i in seq_along(children)) {
-    assert_that(
-      inherits(children[[i]], "phs_content"),
-      sprintf(
-        paste0(
-          "Item %d in dashboard '%s' must be a content descriptor ",
-          "(phs_section, phs_chart, phs_kpi, etc.), not '%s'."
-        ),
-        i, title, paste(class(children[[i]]), collapse = "/")
-      )
-    )
-  }
+  validate_content_children(children, sprintf("dashboard '%s'", title))
 
   structure(
     list(

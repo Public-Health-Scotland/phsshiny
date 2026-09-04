@@ -1,28 +1,40 @@
-#' Create an internal navigation link
+#' Create a link to another page in the app
 #'
 #' @description
-#' Generates an anchor tag that navigates to another page or tab within the
-#' application. The link uses JavaScript-based tab switching via
-#' \code{Shiny.setInputValue()}, targeting the \code{"phs-nav"} navbar.
+#' Builds a link that switches to another page of the application without
+#' a full reload. The link carries the target page id, and the app's
+#' navigation script handles the click.
+#'
+#' The usual place for a link is inside prose, so pass the result to
+#' \code{\link{phs_text}()} as one of its pieces. It cannot be given
+#' directly to \code{\link{phs_page}()} or \code{\link{phs_section}()},
+#' which only accept content descriptors. Inside your own Shiny UI, for
+#' example within \code{\link{phs_custom}()}, use it like any other tag.
 #'
 #' @param label Character. The link text displayed to the user.
-#' @param target_id Character. Navigation ID of the target page.
-#'   Use the page's nav ID (e.g., \code{"accessibility"},
-#'   \code{"vaccine-uptake/flu"}, \code{"about-data"}).
+#' @param target_id Character. Id of the target page, for example
+#'   \code{"accessibility"} or \code{"about-data"}. Pages nested under a
+#'   topic join their ids with two underscores, for example
+#'   \code{"vaccination_uptake__flu"}.
 #' @param class Character or \code{NULL}. Additional CSS classes.
 #'
-#' @return An \code{htmltools} tag (anchor element).
+#' @return An \code{htmltools} anchor tag that also carries the class
+#'   \code{phs_internal_link}, which is how \code{phs_text()} tells it
+#'   apart from other tags.
 #'
 #' @examples
 #' \dontrun{
-#' # Link to the accessibility page
-#' phs_internal_link("View accessibility statement", "accessibility")
+#' # Inside a sentence in a text block
+#' phs_text(
+#'   "Read the ",
+#'   phs_internal_link("accessibility statement", "accessibility"),
+#'   " before publishing."
+#' )
 #'
-#' # Link to a subpage
-#' phs_internal_link("See flu data", "vaccination-uptake/flu")
-#'
-#' # Link to the "About the data" page
-#' phs_internal_link("About this data", "about-data")
+#' # Inside your own UI
+#' phs_custom(ui = htmltools::tags$p(
+#'   phs_internal_link("About this data", "about-data")
+#' ))
 #' }
 #'
 #' @family pages
@@ -36,7 +48,7 @@ phs_internal_link <- function(label, target_id, class = NULL) {
     collapse = " "
   )
 
-  htmltools::tags$a(
+  link <- htmltools::tags$a(
     href = "#",
     onclick = sprintf(
       "Shiny.setInputValue('%s', '%s', {priority: 'event'}); return false;",
@@ -46,4 +58,9 @@ phs_internal_link <- function(label, target_id, class = NULL) {
     class = css_class,
     label
   )
+
+  # The marker class lets phs_text() accept this link and nothing else that
+  # happens to be a tag. htmltools still renders it as a plain anchor.
+  class(link) <- c("phs_internal_link", class(link))
+  link
 }

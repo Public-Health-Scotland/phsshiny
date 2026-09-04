@@ -4,24 +4,42 @@
 \alias{phs_text}
 \title{Create a text / Markdown content descriptor}
 \usage{
-phs_text(content)
+phs_text(...)
 }
 \arguments{
-\item{content}{Character. Either inline Markdown text or a file path
-ending in \code{.md}, \code{.markdown}, or \code{.Rmd}.}
+\item{...}{One or more pieces of text. Each piece is a character string
+of Markdown or a \code{\link{phs_internal_link}()} result. A lone
+string ending in \code{.md}, \code{.markdown} or \code{.Rmd} is
+treated as a file path.}
 }
 \value{
 An object of class \code{c("phs_text", "phs_content")}.
 }
 \description{
-Defines a block of Markdown text. Accepts either inline Markdown or a
-file path to a \code{.md} file. The text is rendered to HTML at
-materialisation time.
+Defines a block of prose. Give it one or more pieces. A piece is either
+a string of Markdown or, for a link to another page in the app, the
+result of \code{\link{phs_internal_link}()}. Pieces are joined exactly
+as given, so include the spaces you want around a link. The Markdown is
+rendered to HTML when the app is built.
+
+A single string ending in \code{.md}, \code{.markdown} or \code{.Rmd}
+is read as a file path instead of inline text.
+
+Links to other websites need nothing special. Write them as ordinary
+Markdown links, for example
+\code{[PHS](https://www.publichealthscotland.scot)}.
 }
 \examples{
 \dontrun{
 # Inline Markdown
 phs_text("This publication presents **key findings** on cancer incidence.")
+
+# A link to another page in the app, inside a sentence
+phs_text(
+  "Definitions are on the ",
+  phs_internal_link("about the data", "about-data"),
+  " page."
+)
 
 # From a file
 phs_text("methodology.md")
@@ -29,14 +47,14 @@ phs_text("methodology.md")
 
 }
 \seealso{
-\code{\link{phs_section}()}
+\code{\link{phs_section}()}, \code{\link{phs_internal_link}()}
 
-Other content: 
-\code{\link{phs_banner}()},
-\code{\link{phs_chart}()},
-\code{\link{phs_custom}()},
-\code{\link{phs_kpi}()},
-\code{\link{phs_section}()},
-\code{\link{phs_table}()}
+Other content:
+\code{\link[=phs_banner]{phs_banner()}},
+\code{\link[=phs_chart]{phs_chart()}},
+\code{\link[=phs_custom]{phs_custom()}},
+\code{\link[=phs_kpi]{phs_kpi()}},
+\code{\link[=phs_section]{phs_section()}},
+\code{\link[=phs_table]{phs_table()}}
 }
 \concept{content}

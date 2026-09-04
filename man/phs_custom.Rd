@@ -2,7 +2,7 @@
 % Please edit documentation in R/phs_content.R
 \name{phs_custom}
 \alias{phs_custom}
-\title{Create a custom UI escape hatch}
+\title{Include custom Shiny UI the framework does not describe}
 \usage{
 phs_custom(ui, server = NULL)
 }
@@ -17,30 +17,40 @@ session)}, or \code{NULL} if no server logic is needed.}
 An object of class \code{c("phs_custom", "phs_content")}.
 }
 \description{
-Allows advanced users to inject arbitrary Shiny UI and server code into
-a PHS application. Use this when the standard content descriptors do not
-cover your use case.
+Wraps your own Shiny UI, and optionally server code, so it can sit
+alongside the standard content descriptors in a page or section. Reach
+for it when the framework has no descriptor for what you need, such as
+a bespoke input, a widget from another package, or a piece of
+interactivity with its own server logic.
+
+It is not the way to add prose or links. Prose and links to other pages
+belong in \code{\link{phs_text}()}, and tables, charts and indicators
+have their own descriptors. Content passed here is used as given, so it
+gets none of the framework's accessibility checks or styling unless you
+add them yourself.
 }
 \examples{
 \dontrun{
+# A plot the framework has no descriptor for, with the server code
+# that draws it
 phs_custom(
-  ui = shiny::sliderInput("n", "N", 1, 100, 50),
+  ui = shiny::plotOutput("custom_plot"),
   server = function(input, output, session) {
-    # Custom server logic
+    output$custom_plot <- shiny::renderPlot(plot(1:10))
   }
 )
 }
 
 }
 \seealso{
-\code{\link{phs_section}()}
+\code{\link{phs_section}()}, \code{\link{phs_text}()}
 
-Other content: 
-\code{\link{phs_banner}()},
-\code{\link{phs_chart}()},
-\code{\link{phs_kpi}()},
-\code{\link{phs_section}()},
-\code{\link{phs_table}()},
-\code{\link{phs_text}()}
+Other content:
+\code{\link[=phs_banner]{phs_banner()}},
+\code{\link[=phs_chart]{phs_chart()}},
+\code{\link[=phs_kpi]{phs_kpi()}},
+\code{\link[=phs_section]{phs_section()}},
+\code{\link[=phs_table]{phs_table()}},
+\code{\link[=phs_text]{phs_text()}}
 }
 \concept{content}

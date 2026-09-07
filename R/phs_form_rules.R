@@ -18,16 +18,16 @@
 #' set.
 #'
 #' \tabular{llll}{
-#'   \strong{Rule}      \tab \strong{Value}              \tab \strong{In browser} \tab \strong{Default message} \cr
-#'   \code{required}    \tab \code{TRUE} or \code{FALSE} \tab yes                 \tab This field is required \cr
-#'   \code{min_length}  \tab whole number                \tab yes                 \tab Must be at least n characters \cr
-#'   \code{max_length}  \tab whole number                \tab yes                 \tab Must be at most n characters \cr
-#'   \code{pattern}     \tab regular expression          \tab yes                 \tab Invalid format \cr
-#'   \code{email}       \tab \code{TRUE} or \code{FALSE} \tab yes                 \tab Must be a valid email address \cr
-#'   \code{url}         \tab \code{TRUE} or \code{FALSE} \tab yes                 \tab Must be a valid URL \cr
-#'   \code{min_value}   \tab number                      \tab yes                 \tab Must be at least n \cr
-#'   \code{max_value}   \tab number                      \tab yes                 \tab Must be at most n \cr
-#'   \code{custom}      \tab function                    \tab no, server only     \tab supplied by the function
+#'   \strong{Rule} \tab \strong{Value} \tab \strong{In browser} \tab \strong{Default message} \cr
+#'   \code{required} \tab \code{TRUE} or \code{FALSE} \tab yes \tab This field is required \cr
+#'   \code{min_length} \tab whole number \tab yes \tab Must be at least n characters \cr
+#'   \code{max_length} \tab whole number \tab yes \tab Must be at most n characters \cr
+#'   \code{pattern} \tab regular expression \tab yes \tab Invalid format \cr
+#'   \code{email} \tab \code{TRUE} or \code{FALSE} \tab yes \tab Must be a valid email address \cr
+#'   \code{url} \tab \code{TRUE} or \code{FALSE} \tab yes \tab Must be a valid URL \cr
+#'   \code{min_value} \tab number \tab yes \tab Must be at least n \cr
+#'   \code{max_value} \tab number \tab yes \tab Must be at most n \cr
+#'   \code{custom} \tab function \tab no, server only \tab supplied by the function
 #' }
 #'
 #' Setting a \code{TRUE} or \code{FALSE} rule to \code{FALSE} removes it, so a
@@ -440,6 +440,12 @@ is_empty_value <- function(value) {
 }
 
 
+# Deliberately permissive. The address has to look like a local part, an
+# at sign and a dotted domain, with no spaces. Anything stricter rejects
+# addresses that are valid in practice.
+EMAIL_PATTERN <- "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+
+
 #' Validate a single field value against its rules
 #'
 #' @param field_id Character. The field identifier (for error mapping).
@@ -458,15 +464,21 @@ validate_single_field <- function(field_id, value, rules, all_values) {
     # Skip a conditional rule whose condition is not met.
     if (!is.null(rule$when) && !isTRUE(rule$when(all_values))) next
 
+    # Every rule apart from "required" and "custom" only has an opinion
+    # about a value that is actually there, so the emptiness test is made
+    # once here rather than repeated in each branch.
+    filled <- !is_empty_value(value)
+    text <- as.character(value)
+
     error <- switch(rule$type,
-      "required" = if (is_empty_value(value)) rule$message,
-      "max_length" = if (!is_empty_value(value) && nchar(as.character(value)) > rule$value) rule$message,
-      "min_length" = if (!is_empty_value(value) && nchar(as.character(value)) < rule$value) rule$message,
-      "pattern" = if (!is_empty_value(value) && !grepl(rule$value, as.character(value))) rule$message,
-      "email" = if (!is_empty_value(value) && !grepl("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", as.character(value), perl = TRUE)) rule$message,
-      "url" = if (!is_empty_value(value) && !grepl("^https?://", as.character(value))) rule$message,
-      "min_value" = if (!is_empty_value(value) && is.numeric(value) && value < rule$value) rule$message,
-      "max_value" = if (!is_empty_value(value) && is.numeric(value) && value > rule$value) rule$message,
+      "required" = if (!filled) rule$message,
+      "max_length" = if (filled && nchar(text) > rule$value) rule$message,
+      "min_length" = if (filled && nchar(text) < rule$value) rule$message,
+      "pattern" = if (filled && !grepl(rule$value, text)) rule$message,
+      "email" = if (filled && !grepl(EMAIL_PATTERN, text, perl = TRUE)) rule$message,
+      "url" = if (filled && !grepl("^https?://", text)) rule$message,
+      "min_value" = if (filled && is.numeric(value) && value < rule$value) rule$message,
+      "max_value" = if (filled && is.numeric(value) && value > rule$value) rule$message,
       "custom" = rule$func(value, all_values),
       NULL
     )

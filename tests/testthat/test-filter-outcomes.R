@@ -27,7 +27,7 @@ test_that("filter_missing_columns imposes no requirement on a custom filter", {
   expect_equal(phsshiny:::filter_missing_columns(df, spec), character(0))
 })
 
-test_that("filter_missing_columns ignores a custom filter's documentation-only column even when absent", {
+test_that("filter_missing_columns ignores a custom filter's documented column when absent", {
   df <- data.frame(Value = 1:2)
   spec <- list(
     id = "odd", column = "WeirdColumn", operator = "custom",
@@ -189,7 +189,7 @@ test_that("apply_page_filters records a throwing filter as failed, not skipped",
   expect_match(res$outcomes[[1]]$reason, "upstream exploded")
 })
 
-test_that("apply_page_filters stays fail-open when the thrown message contains braces, with dev mode on", {
+test_that("apply_page_filters stays fail-open when a thrown message has braces in dev mode", {
   # dev_inform() passes its message through cli::cli_inform(), which reads
   # curly braces as a request to insert a value into the text (a feature
   # called glue interpolation). The message here is built from the error
@@ -292,7 +292,7 @@ test_that("apply_page_filters returns the bundle shape when there are no filters
   expect_length(res$outcomes, 0)
 })
 
-test_that("apply_page_filters returns the empty bundle when the requested filter ids match none of the discovered keys", {
+test_that("apply_page_filters returns the empty bundle when no requested filter id is found", {
   # make_filtered_reactive() hits this path whenever a component names
   # specific filter ids (`filters = c("some_id")`) that don't correspond
   # to any registered filter - a live production path, not a hypothetical.
@@ -317,7 +317,7 @@ test_that("apply_page_filters returns the bundle shape for a NULL data frame", {
   expect_length(res$outcomes, 0)
 })
 
-test_that("apply_page_filters filters a zero-row source frame and still records an applied outcome", {
+test_that("apply_page_filters filters a zero-row frame and still records it as applied", {
   # Governance requirement: the caption discloses what shaped the numbers
   # even when there are no numbers. A zero-row source is not a reason to
   # skip the apply loop - the columns are still present, so the filter
@@ -354,7 +354,7 @@ test_that("apply_component_filters returns the same bundle shape", {
   expect_equal(res$outcomes[[1]]$outcome, "applied")
 })
 
-test_that("apply_component_filters records an absent column as skipped and leaves data unfiltered", {
+test_that("apply_component_filters skips an absent column and leaves data unfiltered", {
   df <- data.frame(Value = 1:3)
   ud <- new.env(parent = emptyenv())
   sess <- list(userData = ud)
@@ -404,7 +404,7 @@ test_that("apply_component_filters returns the bundle shape for a NULL data fram
   expect_length(res$outcomes, 0)
 })
 
-test_that("apply_component_filters filters a zero-row source frame and still records an applied outcome", {
+test_that("apply_component_filters filters a zero-row frame and records it as applied", {
   df <- data.frame(Board = character(0), Value = integer(0))
   ud <- new.env(parent = emptyenv())
   sess <- list(userData = ud)
@@ -455,7 +455,7 @@ test_that("make_filtered_bundle yields data and outcomes together", {
   expect_equal(out$outcomes[[1]]$outcome, "skipped")
 })
 
-test_that("make_filtered_bundle still records component-scoped outcomes when page filters reduce data to zero rows", {
+test_that("make_filtered_bundle records component outcomes when page filters empty the data", {
   # The apply_page_filters() narrows the frame to zero rows, then hands
   # that empty frame to apply_component_filters(). If the component-level
   # function bails on an empty frame, the component's own filter silently

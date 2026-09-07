@@ -352,7 +352,10 @@ test_that("phs_chart accepts filters parameter", {
   chart2 <- phs_chart(render_func = render_func, alt_text = "Test chart", data = df, filters = NULL)
   expect_null(chart2$filters)
 
-  chart3 <- phs_chart(render_func = render_func, alt_text = "Test chart", data = df, filters = c("f1"))
+  chart3 <- phs_chart(
+    render_func = render_func, alt_text = "Test chart",
+    data = df, filters = c("f1")
+  )
   expect_equal(chart3$filters, "f1")
 })
 

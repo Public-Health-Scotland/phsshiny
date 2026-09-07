@@ -10,19 +10,19 @@
 capture_ctx <- function(store) {
   structure(
     list(store = store),
-    class = c("ctx_probe", "phs_content")
+    class = c("phs_ctx_probe", "phs_content")
   )
 }
 
-materialise.ctx_probe <- function(x, ns = shiny::NS(NULL),
-                                  context = list(), ...) {
+materialise.phs_ctx_probe <- function(x, ns = shiny::NS(NULL),
+                                      context = list(), ...) {
   x$store$seen <- context
   phsshiny:::materialised(htmltools::tags$div(), NULL)
 }
 
 test_that("phs_page passes app-level context fields through to children", {
   store <- new.env(parent = emptyenv())
-  registerS3method("materialise", "ctx_probe", materialise.ctx_probe,
+  registerS3method("materialise", "phs_ctx_probe", materialise.phs_ctx_probe,
     envir = asNamespace("phsshiny")
   )
 
@@ -47,7 +47,7 @@ test_that("phs_page passes app-level context fields through to children", {
 # near-duplicate.
 test_that("phs_page still overrides page-specific context keys", {
   store <- new.env(parent = emptyenv())
-  registerS3method("materialise", "ctx_probe", materialise.ctx_probe,
+  registerS3method("materialise", "phs_ctx_probe", materialise.phs_ctx_probe,
     envir = asNamespace("phsshiny")
   )
 
@@ -66,7 +66,7 @@ test_that("phs_page still overrides page-specific context keys", {
 
 test_that("phs_dashboard passes app-level context fields through to children", {
   store <- new.env(parent = emptyenv())
-  registerS3method("materialise", "ctx_probe", materialise.ctx_probe,
+  registerS3method("materialise", "phs_ctx_probe", materialise.phs_ctx_probe,
     envir = asNamespace("phsshiny")
   )
 

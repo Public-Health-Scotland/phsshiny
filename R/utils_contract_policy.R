@@ -86,6 +86,7 @@ report_contract_mismatch <- function(data, contract, source_label, level) {
   # contain a curly brace, which dev_inform() would otherwise try to
   # fill in as a placeholder of its own (see dev_inform()'s own
   # documentation for why).
+  # nolint next: object_usage_linter. Read by the "{msg}" template below.
   msg <- sprintf(
     "'%s' does not match its contract (%d problem(s)): %s",
     source_label, length(findings), paste(detail_lines, collapse = "; ")

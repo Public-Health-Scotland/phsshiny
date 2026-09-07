@@ -70,7 +70,7 @@ test_that("dev_inform() emits when dev mode is on", {
   })
 })
 
-test_that("dev_inform() limits repeated messages separately for each call site, not shared globally", {
+test_that("dev_inform() limits repeated messages per call site rather than globally", {
   # A second call must still emit even though the first call already used
   # up its own repeat-limit window, because each call site is tracked on
   # its own rather than sharing one window between them.

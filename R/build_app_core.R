@@ -265,7 +265,8 @@ build_app_core <- function(title, subtitle = NULL,
     if (spec$section == "compliance" &&
       !"compliance" %in% sections_with_content &&
       length(sections_with_content) > 0) {
-      more_items <- c(more_items, list(bslib::nav_item(htmltools::tags$hr(class = "dropdown-divider"))))
+      divider <- htmltools::tags$hr(class = "dropdown-divider")
+      more_items <- c(more_items, list(bslib::nav_item(divider)))
     }
 
     # System pages (about / compliance) opt out of the control panel.
@@ -308,12 +309,11 @@ build_app_core <- function(title, subtitle = NULL,
 
   banner_ui <- NULL
 
-  # Priority 1: Explicit banner component (passed to app builder)
+  # A banner passed to the app builder wins. Failing that, configuration
+  # can switch one on per environment.
   if (!is.null(banner)) {
     banner_ui <- banner
-  }
-  # Priority 2: Config-based banner (fallback for environment-based toggling)
-  else if (isTRUE(phs_config_get("app.banner.enabled"))) {
+  } else if (isTRUE(phs_config_get("app.banner.enabled"))) {
     banner_ui <- phs_banner(
       type = phs_config_get("app.banner.type") %||% "test",
       message = phs_config_get("app.banner.message"),

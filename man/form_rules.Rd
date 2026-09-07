@@ -22,16 +22,16 @@ and an unknown rule name is an error naming the rule and listing the valid
 set.
 
 \tabular{llll}{
-  \strong{Rule}      \tab \strong{Value}              \tab \strong{In browser} \tab \strong{Default message} \cr
-  \code{required}    \tab \code{TRUE} or \code{FALSE} \tab yes                 \tab This field is required \cr
-  \code{min_length}  \tab whole number                \tab yes                 \tab Must be at least n characters \cr
-  \code{max_length}  \tab whole number                \tab yes                 \tab Must be at most n characters \cr
-  \code{pattern}     \tab regular expression          \tab yes                 \tab Invalid format \cr
-  \code{email}       \tab \code{TRUE} or \code{FALSE} \tab yes                 \tab Must be a valid email address \cr
-  \code{url}         \tab \code{TRUE} or \code{FALSE} \tab yes                 \tab Must be a valid URL \cr
-  \code{min_value}   \tab number                      \tab yes                 \tab Must be at least n \cr
-  \code{max_value}   \tab number                      \tab yes                 \tab Must be at most n \cr
-  \code{custom}      \tab function                    \tab no, server only     \tab supplied by the function
+  \strong{Rule} \tab \strong{Value} \tab \strong{In browser} \tab \strong{Default message} \cr
+  \code{required} \tab \code{TRUE} or \code{FALSE} \tab yes \tab This field is required \cr
+  \code{min_length} \tab whole number \tab yes \tab Must be at least n characters \cr
+  \code{max_length} \tab whole number \tab yes \tab Must be at most n characters \cr
+  \code{pattern} \tab regular expression \tab yes \tab Invalid format \cr
+  \code{email} \tab \code{TRUE} or \code{FALSE} \tab yes \tab Must be a valid email address \cr
+  \code{url} \tab \code{TRUE} or \code{FALSE} \tab yes \tab Must be a valid URL \cr
+  \code{min_value} \tab number \tab yes \tab Must be at least n \cr
+  \code{max_value} \tab number \tab yes \tab Must be at most n \cr
+  \code{custom} \tab function \tab no, server only \tab supplied by the function
 }
 
 Setting a \code{TRUE} or \code{FALSE} rule to \code{FALSE} removes it, so a

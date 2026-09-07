@@ -126,7 +126,10 @@ test_that("materialise.phs_table without caption has no header", {
 # ==============================================================================
 
 test_that("materialise.phs_chart returns list with ui and server", {
-  chart <- phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) plot(1:10))
+  chart <- phs_chart(
+    data = data.frame(x = 1:10), alt_text = "Test chart",
+    render_func = function(data) plot(1:10)
+  )
   result <- materialise(chart)
   expect_type(result, "list")
   expect_true("ui" %in% names(result))
@@ -135,7 +138,10 @@ test_that("materialise.phs_chart returns list with ui and server", {
 })
 
 test_that("materialise.phs_chart produces plotOutput", {
-  chart <- phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) plot(1:10), title = "My Chart")
+  chart <- phs_chart(
+    data = data.frame(x = 1:10), alt_text = "Test chart",
+    render_func = function(data) plot(1:10), title = "My Chart"
+  )
   result <- materialise(chart)
   html <- htmltools::renderTags(result$ui)$html
   expect_true(grepl("shiny-plot-output", html))
@@ -143,14 +149,20 @@ test_that("materialise.phs_chart produces plotOutput", {
 })
 
 test_that("materialise.phs_chart uses custom height", {
-  chart <- phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) NULL, height = "600px")
+  chart <- phs_chart(
+    data = data.frame(x = 1:10), alt_text = "Test chart",
+    render_func = function(data) NULL, height = "600px"
+  )
   result <- materialise(chart)
   html <- htmltools::renderTags(result$ui)$html
   expect_true(grepl("600px", html))
 })
 
 test_that("materialise.phs_chart uses context for ID", {
-  chart <- phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) NULL)
+  chart <- phs_chart(
+    data = data.frame(x = 1:10), alt_text = "Test chart",
+    render_func = function(data) NULL
+  )
   ctx <- list(page_index = 1, section_index = 2, item_index = 3)
   result <- materialise(chart, context = ctx)
   html <- htmltools::renderTags(result$ui)$html
@@ -535,7 +547,10 @@ test_that("materialise.phs_table server uses namespaced ID", {
 })
 
 test_that("materialise.phs_chart server uses namespaced ID", {
-  chart <- phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) plot(1:10))
+  chart <- phs_chart(
+    data = data.frame(x = 1:10), alt_text = "Test chart",
+    render_func = function(data) plot(1:10)
+  )
   page_ns <- shiny::NS("home")
 
   result <- materialise(chart, ns = page_ns, context = list(
@@ -580,7 +595,10 @@ test_that("materialise.phs_table UI and server IDs match", {
 })
 
 test_that("materialise.phs_chart UI and server IDs match", {
-  chart <- phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) plot(1:10))
+  chart <- phs_chart(
+    data = data.frame(x = 1:10), alt_text = "Test chart",
+    render_func = function(data) plot(1:10)
+  )
   page_ns <- shiny::NS("chartpage")
 
   result <- materialise(chart, ns = page_ns, context = list(

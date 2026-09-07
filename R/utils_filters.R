@@ -897,6 +897,7 @@ apply_filter_set <- function(df, session, key_map) {
       # Passed as a cli value ("{msg}"), not spliced into the template -
       # see dev_inform(). Explicit `.id` keeps this throttled separately
       # from the "failed to apply" diagnostic below.
+      # nolint next: object_usage_linter. Read by the "{msg}" template below.
       msg <- sprintf(
         "Filter '%s' could not be read: %s",
         id, conditionMessage(spec)

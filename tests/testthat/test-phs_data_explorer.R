@@ -211,7 +211,10 @@ test_that("phs_data_explorer handles multi-page with varied content", {
         "Charts",
         phs_section(
           "Plots",
-          phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) plot(1:10), title = "Chart")
+          phs_chart(
+            data = data.frame(x = 1:10), alt_text = "Test chart",
+            render_func = function(data) plot(1:10), title = "Chart"
+          )
         )
       )
     )
@@ -259,7 +262,10 @@ test_that("build_data_explorer_app composes server functions", {
         phs_section(
           "S1",
           phs_table(data.frame(a = 1), caption = "T1"),
-          phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) plot(1:5), title = "C1")
+          phs_chart(
+            data = data.frame(x = 1:10), alt_text = "Test chart",
+            render_func = function(data) plot(1:5), title = "C1"
+          )
         )
       )
     )

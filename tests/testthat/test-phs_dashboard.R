@@ -51,7 +51,8 @@ test_that("compact_charts dashboards wrap chart controls in an ARIA disclosure",
     phs_section(
       "S",
       phs_chart(
-        render_func = function(data) plot(1:10), data = data.frame(x = 1:10), alt_text = "Test chart",
+        render_func = function(data) plot(1:10),
+        data = data.frame(x = 1:10), alt_text = "Test chart",
         show_data_tab = TRUE, title = "T"
       )
     ),
@@ -72,7 +73,8 @@ test_that("collapsible_controls = FALSE on a chart overrides the dashboard opt-i
     phs_section(
       "S",
       phs_chart(
-        render_func = function(data) plot(1:10), data = data.frame(x = 1:10), alt_text = "Test chart",
+        render_func = function(data) plot(1:10),
+        data = data.frame(x = 1:10), alt_text = "Test chart",
         show_data_tab = TRUE, title = "T",
         collapsible_controls = FALSE
       )
@@ -89,7 +91,8 @@ test_that("collapsible_controls = TRUE on a chart works without a dashboard", {
     phs_section(
       "S",
       phs_chart(
-        render_func = function(data) plot(1:10), data = data.frame(x = 1:10), alt_text = "Test chart",
+        render_func = function(data) plot(1:10),
+        data = data.frame(x = 1:10), alt_text = "Test chart",
         show_data_tab = TRUE, title = "T",
         collapsible_controls = TRUE
       )
@@ -327,7 +330,9 @@ test_that("unsupported widths are rejected with a clear message", {
 test_that("phs_section title is now optional and the H2 is omitted when NULL", {
   s <- phs_section(
     layout = "columns", columns = 3,
-    phs_kpi(title = "A", value = 1), phs_kpi(title = "B", value = 2), phs_kpi(title = "C", value = 3)
+    phs_kpi(title = "A", value = 1),
+    phs_kpi(title = "B", value = 2),
+    phs_kpi(title = "C", value = 3)
   )
   expect_null(s$title)
 

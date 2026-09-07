@@ -568,7 +568,6 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
   download_buttons <- if (isTRUE(x$download)) {
     if (is_tabbed) {
       download_id_image <- paste0(namespaced_id, "_download")
-      download_id_table <- paste0(namespaced_id, "_download_table")
       htmltools::tagList(
         htmltools::tags$div(
           id = paste0(namespaced_id, "_btn_image"),
@@ -1264,7 +1263,6 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
 #' @keywords internal
 materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
                                    context = list(), ...) {
-  scope <- context$scope %||% "page"
   switch_key <- paste0(
     context$switch_prefix %||% paste0(context$page_id %||% "global", "_switch_"),
     x$id

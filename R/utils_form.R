@@ -287,11 +287,12 @@ dispatch_action <- function(action, values, session) {
         }
       },
       error = function(e) {
-        # Handle error
+        # A failed call reports through the form's own feedback and
+        # yields no result, so the caller sees NULL rather than an error.
         if (!is.null(action$on_error)) {
           handle_action_feedback(action$on_error, e, session)
         }
-        return(NULL)
+        NULL
       }
     )
   }
@@ -367,7 +368,12 @@ build_error_summary <- function(errors, ns = identity, children = NULL) {
       htmltools::tags$a(
         href = paste0("#", ns_id),
         onclick = sprintf(
-          "event.preventDefault(); var el = document.getElementById('%s'); if(el){el.focus(); el.scrollIntoView({behavior:'smooth',block:'center'});}",
+          paste0(
+            "event.preventDefault(); ",
+            "var el = document.getElementById('%s'); ",
+            "if(el){el.focus(); ",
+            "el.scrollIntoView({behavior:'smooth',block:'center'});}"
+          ),
           ns_id
         ),
         paste0(label, ": ", errors[[field_id]])

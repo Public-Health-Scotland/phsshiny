@@ -686,7 +686,10 @@ phs_kpi <- function(data = NULL, column = NULL, calc = NULL,
   # Validation: must be one or the other, not both or neither
   if (is_static && is_data_driven) {
     stop(
-      "Cannot specify both 'value' and 'data'. Use 'value' for static KPIs or 'data' for data-driven KPIs.",
+      paste(
+        "Cannot specify both 'value' and 'data'.",
+        "Use 'value' for a static KPI or 'data' for one computed from data."
+      ),
       call. = FALSE
     )
   }

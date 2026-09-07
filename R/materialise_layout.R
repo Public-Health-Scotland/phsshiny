@@ -443,17 +443,14 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   # Global items injected into this panel (from context, set by materialise.phs_page)
   global_items <- context$global_items %||% list()
   global_filter_items <- Filter(function(f) !inherits(f, "phs_switch"), global_items)
-  global_switch_items <- Filter(function(f) inherits(f, "phs_switch"), global_items)
 
   # Page-level items from the descriptor
   page_items <- x$items
   page_filter_items <- Filter(function(f) !inherits(f, "phs_switch"), page_items)
-  page_switch_items <- Filter(function(f) inherits(f, "phs_switch"), page_items)
 
   # All items combined (global first, then page)
   all_items <- c(global_items, page_items)
   filter_items <- c(global_filter_items, page_filter_items)
-  switch_items <- c(global_switch_items, page_switch_items)
 
   # Uniqueness check - every control must have a distinct ID.
   # IDs auto-generate from `label` so two controls sharing a label collide here
@@ -912,7 +909,8 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         {
           for (f in filter_items) {
             reset_single_filter(session, f)
-            if (isTRUE(f$optional) && f$id %in% vapply(page_filter_items, `[[`, character(1), "id")) {
+            page_ids <- vapply(page_filter_items, `[[`, character(1), "id")
+            if (isTRUE(f$optional) && f$id %in% page_ids) {
               added_rv[[f$id]] <- FALSE
               session$sendCustomMessage("phs_edit_filter_state", list(
                 row_id = ns(paste0("edit_filter_row_", f$id)),

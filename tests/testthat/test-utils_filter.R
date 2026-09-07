@@ -443,7 +443,10 @@ make_session_with_keys <- function(keys) {
       id <- sub(".*_filter_", "", key)
       assign(key, function() {
         list(
-          id = id, column = "X",
+          # `id` comes from the enclosing local(), which the linter
+          # cannot follow through assign().
+          id = id, # nolint: object_usage_linter.
+          column = "X",
           operator = "==", value = "v"
         )
       },
@@ -639,7 +642,7 @@ test_that("caption includes a component-scoped filter alongside a global one", {
   })
 })
 
-test_that("caption renders a page-scoped and a component-scoped filter sharing an id as two distinct entries", {
+test_that("caption renders page-scoped and component-scoped filters sharing an id separately", {
   # There is no union-wide dedup across scopes: apply_page_filters() dedups
   # global + page by id, and apply_component_filters() separately dedups
   # within component scope, but the two outcome lists are then concatenated

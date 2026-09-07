@@ -90,7 +90,7 @@ validate_string <- function(x, arg_name,
     )
   }
 
-  return(invisible(x))
+  invisible(x)
 }
 
 #' Validate that a value is a logical
@@ -138,7 +138,7 @@ validate_logical <- function(x, arg_name, allow_null = FALSE) {
     )
   }
 
-  return(invisible(x))
+  invisible(x)
 }
 
 #' Validate that a value is numeric within range
@@ -207,7 +207,7 @@ validate_numeric <- function(x, arg_name, min = NULL, max = NULL,
     )
   }
 
-  return(invisible(x))
+  invisible(x)
 }
 
 #' Validate a date value
@@ -322,7 +322,7 @@ validate_list <- function(x, arg_name,
     }
   }
 
-  return(invisible(x))
+  invisible(x)
 }
 
 #' Validate that a value is one of allowed choices
@@ -365,7 +365,7 @@ validate_choice <- function(x, arg_name, choices, allow_null = FALSE) {
     )
   }
 
-  return(invisible(x))
+  invisible(x)
 }
 
 #' Validate a data frame
@@ -423,7 +423,7 @@ validate_data_frame <- function(x, arg_name, required_cols = NULL,
     )
   }
 
-  return(invisible(x))
+  invisible(x)
 }
 
 #' Validate a file path
@@ -474,7 +474,7 @@ validate_file_path <- function(x, arg_name, must_exist = TRUE,
     }
   }
 
-  return(invisible(x))
+  invisible(x)
 }
 
 #' Validate a colour value
@@ -565,7 +565,11 @@ validate_css_class <- function(x, arg_name, allow_null = FALSE, allow_empty = TR
     if (!grepl("^[a-zA-Z_-][a-zA-Z0-9_-]*$", cls)) {
       stop(
         sprintf(
-          '`%s` contains invalid CSS class "%s". Classes must start with a letter, underscore, or hyphen, and contain only letters, digits, underscores, and hyphens.',
+          paste(
+            '`%s` contains invalid CSS class "%s".',
+            "Classes must start with a letter, underscore or hyphen, and",
+            "contain only letters, digits, underscores and hyphens."
+          ),
           arg_name, cls
         ),
         call. = FALSE
@@ -627,7 +631,11 @@ validate_html_id <- function(x, arg_name, allow_null = FALSE) {
   if (!grepl("^[a-zA-Z][a-zA-Z0-9_:-]*$", x)) {
     stop(
       sprintf(
-        "`%s` must be a valid HTML ID. Must start with a letter and contain only letters, digits, underscores, hyphens, and colons. Got: \"%s\".",
+        paste(
+          "`%s` must be a valid HTML ID. It has to start with a letter and",
+          "contain only letters, digits, underscores, hyphens and colons.",
+          "Got: \"%s\"."
+        ),
         arg_name, x
       ),
       call. = FALSE
@@ -720,7 +728,7 @@ validate_function <- function(x, arg_name, allow_null = FALSE) {
     )
   }
 
-  return(invisible(x))
+  invisible(x)
 }
 
 #' Validate the data argument of a data component

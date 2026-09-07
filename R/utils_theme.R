@@ -102,7 +102,10 @@ generate_brand_yaml <- function(
   parsed <- parse_scss_variables(scss_content)
 
   # Build YAML structure
-  yaml_data <- build_yaml_structure(parsed, meta)
+  yaml_data <- build_yaml_structure(
+    parsed, meta,
+    version = read_description_version(pkg_paths$description)
+  )
 
   # Convert to YAML string
   # Use write_yaml then read back for consistent formatting
@@ -132,12 +135,14 @@ generate_brand_yaml <- function(
 #' Locates the SCSS and YAML file paths, working both during package development
 #' and when the package is installed.
 #'
-#' @return List with \code{scss} and \code{yaml} paths, or NULL if not found.
+#' @return List with \code{scss}, \code{yaml} and \code{description} paths.
+#'   Any of them is NULL when it cannot be found.
 #'
 #' @keywords internal
 find_package_paths <- function() {
   scss_path <- NULL
   yaml_path <- NULL
+  description_path <- NULL
 
   # Try 1: Check if in a development environment (inst directory exists)
   possible_roots <- c(
@@ -156,6 +161,7 @@ find_package_paths <- function() {
     if (file.exists(inst_scss)) {
       scss_path <- inst_scss
       yaml_path <- inst_yaml
+      description_path <- file.path(root, "DESCRIPTION")
       break
     }
   }
@@ -172,7 +178,35 @@ find_package_paths <- function() {
     }
   }
 
-  list(scss = scss_path, yaml = yaml_path)
+  # The version stamped into the brand file must follow the DESCRIPTION
+  # that sits beside the SCSS being parsed. In development that is the
+  # source tree, which may be ahead of whatever copy is installed. Only an
+  # installed package falls back to its own installed DESCRIPTION.
+  if (is.null(description_path) || !file.exists(description_path)) {
+    installed_description <- system.file("DESCRIPTION", package = "phsshiny")
+    description_path <- if (installed_description != "") {
+      installed_description
+    } else {
+      NULL
+    }
+  }
+
+  list(scss = scss_path, yaml = yaml_path, description = description_path)
+}
+
+#' Read the package version from a DESCRIPTION file
+#'
+#' @param path Character or NULL. Path to a DESCRIPTION file.
+#'
+#' @return Character. The version string, or "unknown" when no file is
+#'   available, so the brand file still validates.
+#'
+#' @keywords internal
+read_description_version <- function(path) {
+  if (is.null(path) || !file.exists(path)) {
+    return("unknown")
+  }
+  as.character(read.dcf(path, fields = "Version")[1, "Version"])
 }
 
 #' Parse SCSS variables from file content
@@ -478,11 +512,13 @@ resolve_scss_functions <- function(value, spacing_base = 4) {
 #'
 #' @param parsed List. Parsed SCSS variables.
 #' @param meta List. Metadata to include.
+#' @param version Character. Package version to stamp into the default
+#'   metadata. Ignored when \code{meta} is supplied.
 #'
 #' @return List. YAML structure.
 #'
 #' @keywords internal
-build_yaml_structure <- function(parsed, meta = NULL) {
+build_yaml_structure <- function(parsed, meta = NULL, version = "unknown") {
   # Default metadata
   if (is.null(meta)) {
     meta <- list(
@@ -494,7 +530,7 @@ build_yaml_structure <- function(parsed, meta = NULL) {
         website = "https://www.publichealthscotland.scot",
         github = "https://github.com/Public-Health-Scotland"
       ),
-      version = as.character(utils::packageVersion("phsshiny"))
+      version = version
     )
   }
 

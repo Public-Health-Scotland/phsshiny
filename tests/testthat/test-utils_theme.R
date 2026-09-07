@@ -277,6 +277,31 @@ test_that("generate_brand_yaml() resolves content-padding to pixels", {
   expect_equal(parsed$layout$`content-padding`, "16px")
 })
 
+test_that("generate_brand_yaml() stamps the version from the source DESCRIPTION", {
+  # A throwaway package root whose DESCRIPTION carries a version that no
+  # installed copy could have, so the only way to see it is by reading the
+  # file beside the SCSS.
+  root <- withr::local_tempdir()
+  dir.create(file.path(root, "inst", "sass"), recursive = TRUE)
+  file.copy(
+    system.file("sass", "phs-brand.scss", package = "phsshiny"),
+    file.path(root, "inst", "sass", "phs-brand.scss")
+  )
+  writeLines(
+    c("Package: phsshiny", "Version: 9.9.9", "Title: Throwaway"),
+    file.path(root, "DESCRIPTION")
+  )
+
+  yaml_str <- withr::with_dir(root, generate_brand_yaml(output_path = FALSE))
+  parsed <- yaml::yaml.load(yaml_str)
+  expect_equal(parsed$meta$version, "9.9.9")
+})
+
+test_that("read_description_version() falls back when no file is available", {
+  expect_equal(read_description_version(NULL), "unknown")
+  expect_equal(read_description_version(tempfile()), "unknown")
+})
+
 test_that("generate_brand_yaml() writes to file when given output_path", {
   temp_file <- tempfile(fileext = ".yml")
   on.exit(unlink(temp_file), add = TRUE)
@@ -298,7 +323,7 @@ test_that("build_yaml_structure() has expected top-level keys", {
   structure <- phsshiny:::build_yaml_structure(parsed)
 
   expect_true(all(c("meta", "color", "typography", "spacing", "layout") %in%
-                    names(structure)))
+    names(structure)))
 })
 
 test_that("build_yaml_structure() uses default metadata", {

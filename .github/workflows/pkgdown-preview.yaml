@@ -9,6 +9,12 @@
 # inside the preview are relative, so it works from a subfolder. Canonical
 # links still point at the live site, which keeps search engines away from
 # previews.
+#
+# Before publishing, .github/scripts/preview_changes.py compares the build
+# with the site currently published and marks what the pull request
+# touches: a summary page, dots on navigation links, banners on added and
+# changed pages, and a button on changed pages that highlights added and
+# removed text. The published site is never annotated, only the preview.
 
 name: pkgdown-preview
 
@@ -53,6 +59,21 @@ jobs:
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
 
+      # The published site is the comparison baseline. Checking out the
+      # branch is cheaper and more reliable than fetching pages over HTTP.
+      - name: Fetch the published site as the baseline
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: baseline
+
+      - name: Mark what this pull request changes
+        env:
+          NUMBER: ${{ github.event.number }}
+        run: |
+          python3 -m pip install --quiet lxml
+          python3 .github/scripts/preview_changes.py --new docs --baseline baseline --pr "$NUMBER"
+
       - name: Publish under the preview folder
         uses: JamesIves/github-pages-deploy-action@v4
         with:
@@ -73,7 +94,7 @@ jobs:
             echo "Preview comment already present"
             exit 0
           fi
-          gh pr comment "$NUMBER" --body "$(printf '%s\nDocumentation preview for this pull request: %s/%s/\n\nRebuilt on every push and removed when the pull request closes. Allow a minute or two after the build finishes for the site to update.' "$marker" "$SITE_URL" "$PREVIEW_PATH")"
+          gh pr comment "$NUMBER" --body "$(printf '%s\nDocumentation preview for this pull request: %s/%s/\n\nWhat changed: %s/%s/preview-changes.html\n\nRebuilt on every push and removed when the pull request closes. Allow a minute or two after the build finishes for the site to update.' "$marker" "$SITE_URL" "$PREVIEW_PATH" "$SITE_URL" "$PREVIEW_PATH")"
 
   remove:
     if: github.event.action == 'closed'

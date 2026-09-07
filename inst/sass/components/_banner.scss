@@ -72,9 +72,9 @@
   }
 }
 
-
 // Banner type-specific colors
-.phs-banner-prerelease, .phs-banner-test {
+.phs-banner-prerelease,
+.phs-banner-test {
   background-color: var(--phs-color-alert-warning-bg);
   color: var(--phs-color-alert-warning-fg);
   border-color: var(--phs-color-alert-warning-fg);
@@ -84,7 +84,8 @@
   }
 }
 
-.phs-banner-beta, .phs-banner-development {
+.phs-banner-beta,
+.phs-banner-development {
   background-color: var(--phs-color-alert-primary-bg);
   color: var(--phs-color-alert-primary-fg);
   border-color: var(--phs-color-alert-primary-border);

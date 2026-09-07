@@ -4,65 +4,65 @@ title: "Feature - "
 labels: ["enhancement"]
 type: "Feature"
 body:
-- type: checkboxes
-  attributes:
-    label: Has an issue already been raised for this feature?
-    options:
-    - label: I have searched the existing issues and found no issues related to this feature
-      required: true
-- type: textarea
-  attributes:
-    label: Description
-    description: A clear and concise description of the feature being requested
-    value: |
-      **Problem statement**: 
-      
-      **Proposed solution**:
+  - type: checkboxes
+    attributes:
+      label: Has an issue already been raised for this feature?
+      options:
+        - label: I have searched the existing issues and found no issues related to this feature
+          required: true
+  - type: textarea
+    attributes:
+      label: Description
+      description: A clear and concise description of the feature being requested
+      value: |
+        **Problem statement**: 
 
-      **Alternative solution(s)**:
-      
-  validations:
-    required: true
-- type: textarea
-  attributes:
-    label: Context
-    description: Explain the expected outcome and who would benefit from this feature.
-  validations:
-    required: false
-- type: textarea
-  attributes:
-    label: Acceptance criteria
-    description: Define what done looks like for this feature.
-    value: |
-      - [ ] User [type] is able to [action] so that [benefit]
-  validations:
-    required: false
-- type: upload
-  attributes:
-    label: Upload images
-    description: If applicable, add screenshots or images to help explain your feature.
-  validations:
-    required: false
-- type: textarea
-  attributes:
-    label: Anything else?
-    description: |
-      Links? References? Anything that will give us more context about the feature.
-  validations:
-    required: false
-- type: input
-  attributes:
-    label: Related issues
-    description: Link to any related issues or discussions.
-    placeholder: "Relates to #"
-- type: checkboxes
-  attributes:
-    label: Confirmation
-    description: Some final details about this issue
-    options:
-      - label: I'm willing/want to contribute via PR
-      - label: I'm willing to test or code review the changes
-- type: markdown
-  attributes:
-    value: |
-      Thanks for taking the time to fill out this feature request and helping to make this project better!
+        **Proposed solution**:
+
+        **Alternative solution(s)**:
+
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Context
+      description: Explain the expected outcome and who would benefit from this feature.
+    validations:
+      required: false
+  - type: textarea
+    attributes:
+      label: Acceptance criteria
+      description: Define what done looks like for this feature.
+      value: |
+        - [ ] User [type] is able to [action] so that [benefit]
+    validations:
+      required: false
+  - type: upload
+    attributes:
+      label: Upload images
+      description: If applicable, add screenshots or images to help explain your feature.
+    validations:
+      required: false
+  - type: textarea
+    attributes:
+      label: Anything else?
+      description: |
+        Links? References? Anything that will give us more context about the feature.
+    validations:
+      required: false
+  - type: input
+    attributes:
+      label: Related issues
+      description: Link to any related issues or discussions.
+      placeholder: "Relates to #"
+  - type: checkboxes
+    attributes:
+      label: Confirmation
+      description: Some final details about this issue
+      options:
+        - label: I'm willing/want to contribute via PR
+        - label: I'm willing to test or code review the changes
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this feature request and helping to make this project better!

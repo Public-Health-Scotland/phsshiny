@@ -16,7 +16,6 @@
 // can reference it without hardcoding 2.375rem in multiple places.
 $phs-ctrl-height: 2.375rem;
 
-
 // Wrapper for KPIs that have an inline component panel.
 // KPI panels sit above the KPI card (not inside a bslib card), so they need
 // explicit top border and rounded corners to join visually with the KPI card.
@@ -31,7 +30,6 @@ $phs-ctrl-height: 2.375rem;
     border-radius: 0 0 4px 4px;
   }
 }
-
 
 // ==============================================================================
 // Base control panel
@@ -67,7 +65,7 @@ $phs-ctrl-height: 2.375rem;
         max-width: 180px;
       }
 
-      // Maintain 32rem across viewports `div.x` bumps specificity 
+      // Maintain 32rem across viewports `div.x` bumps specificity
       // to (0,1,1) to match `> div:not(.phs-control-actions)` above
       > div.phs-filter-item-wrapper--wide,
       > div.phs-optional-filter-wrapper:has(.phs-filter-item-wrapper--wide) {
@@ -83,7 +81,7 @@ $phs-ctrl-height: 2.375rem;
 // ==============================================================================
 // Collapse toggle button
 // ==============================================================================
-// Rendered as the leading child of .phs-control-panel when the panel has multiple 
+// Rendered as the leading child of .phs-control-panel when the panel has multiple
 // items, visible only on narrow widths
 
 .phs-control-toggle {
@@ -102,7 +100,10 @@ $phs-ctrl-height: 2.375rem;
   color: var(--phs-color-primary, #{$phs-purple});
   cursor: pointer;
   text-align: left;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 
   &:hover {
     background-color: $phs-purple-10;
@@ -162,7 +163,6 @@ $phs-ctrl-height: 2.375rem;
   display: flex;
 }
 
-
 // ==============================================================================
 // Input row
 // ==============================================================================
@@ -210,7 +210,7 @@ $phs-ctrl-height: 2.375rem;
   // Compound descriptors (e.g. phs_filter_select_scoped) carry two
   // sub-inputs and an arrow separator, so they need more horizontal
   // room than the standard 240px-capped inputs above. The wrapper is
-  // capped at 16rem and grows to 24rem with a 50/50 split between the 
+  // capped at 16rem and grows to 24rem with a 50/50 split between the
   // inputs (see .phs-scoped-select-pair in _inputs.scss).
   //
   // Related rules for the wide wrapper:
@@ -423,7 +423,6 @@ $phs-ctrl-height: 2.375rem;
   }
 }
 
-
 // ==============================================================================
 // Form controls within the control panel
 // ==============================================================================
@@ -515,7 +514,9 @@ $phs-ctrl-height: 2.375rem;
     line-height: 1;
     border-radius: var(--border-radius);
     cursor: pointer;
-    transition: color 0.15s, background-color 0.15s;
+    transition:
+      color 0.15s,
+      background-color 0.15s;
 
     &:hover {
       color: var(--phs-color-danger, #{$phs-rust});
@@ -539,7 +540,6 @@ $phs-ctrl-height: 2.375rem;
     padding: 6px map-get($phs-spacing-scale, 2);
   }
 }
-
 
 // ==============================================================================
 // Numeric range input
@@ -620,7 +620,6 @@ $phs-ctrl-height: 2.375rem;
   }
 }
 
-
 // ==============================================================================
 // Reset confirmation panel
 // ==============================================================================
@@ -670,7 +669,6 @@ $phs-ctrl-height: 2.375rem;
   }
 }
 
-
 // ==============================================================================
 // Switch control — segmented button group
 // ==============================================================================
@@ -698,16 +696,19 @@ $phs-ctrl-height: 2.375rem;
     align-items: stretch;
 
     .btn-outline-secondary.phs-switch-option {
-      flex: 1;              // Equal width for all options in the group
+      flex: 1; // Equal width for all options in the group
       font-size: $phs-font-size-base;
-      padding: 0 0.75rem;   // Vertical padding removed; height is explicit
+      padding: 0 0.75rem; // Vertical padding removed; height is explicit
       display: flex;
       align-items: center;
       justify-content: center;
       border-color: var(--phs-color-border, #{$grey-medium});
       color: var(--phs-color-fg, #{$phs-dark-grey});
       background-color: var(--phs-color-surface, #ffffff);
-      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+      transition:
+        background-color 0.15s,
+        color 0.15s,
+        border-color 0.15s;
       line-height: 1.5;
 
       &:hover:not(.phs-switch-active) {
@@ -747,7 +748,6 @@ $phs-ctrl-height: 2.375rem;
   }
 }
 
-
 // Heading rows inside the Edit filters dropdown
 .phs-edit-filter-group-heading {
   font-size: 1rem;
@@ -763,7 +763,6 @@ $phs-ctrl-height: 2.375rem;
     margin-top: 0;
   }
 }
-
 
 // ==============================================================================
 // Edit filters panel
@@ -782,7 +781,6 @@ $phs-ctrl-height: 2.375rem;
     border-radius: var(--border-radius);
 
     &.phs-edit-filter-active {
-
       .phs-filter-edit-item {
         border-color: var(--phs-color-danger, #{$phs-rust});
 
@@ -809,7 +807,6 @@ $phs-ctrl-height: 2.375rem;
   }
 }
 
-
 // ==============================================================================
 // Selectize dropdowns appended to <body> (dropdownParent: 'body')
 // ==============================================================================
@@ -821,7 +818,6 @@ body > .selectize-dropdown {
   z-index: 1090 !important;
   font-size: $phs-font-size-base;
 }
-
 
 // ==============================================================================
 // Date picker: always open downward
@@ -841,7 +837,6 @@ body > .selectize-dropdown {
   top: auto !important;
   bottom: auto !important;
 }
-
 
 // ==============================================================================
 // Component filter captions
@@ -874,7 +869,6 @@ body > .selectize-dropdown {
   font-weight: 600;
 }
 
-
 // =============================================================================
 // Narrow-viewport accordion: integration with the TOC
 // =============================================================================
@@ -882,11 +876,10 @@ body > .selectize-dropdown {
 // At narrow viewports (< lg, i.e. < 992px - the same threshold as the
 // TOC accordion and the navbar collapse), the control-panel toggle
 // renders as an accordion alongside the TOC accordion. When both are
-// present they read as a connected pair. These rules are additive 
-// (no overrides of the base `.phs-control-toggle` block). 
+// present they read as a connected pair. These rules are additive
+// (no overrides of the base `.phs-control-toggle` block).
 
 @include media-breakpoint-down(lg) {
-
   // Toggle button- the base rule defines the structural
   // shape; these overrides adapt the colour palette, padding, hover
   // treatment, and the expand-state border.
@@ -932,5 +925,3 @@ body > .selectize-dropdown {
     margin-top: 0;
   }
 }
-
-

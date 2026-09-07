@@ -1,4 +1,5 @@
 ## Description
+
 <!-- What this pull request does and why. Link the issue it addresses, e.g. 'Closes #123' or 'Relates to #456'. -->
 
 Closes #
@@ -13,6 +14,7 @@ Closes #
 - [ ] Release label and `NEWS.md` is updated under the development heading
 
 ## Changes
+
 <!-- The specific changes in this pull request -->
 
 -

@@ -164,7 +164,7 @@ materialise.phs_form <- function(x, ns = shiny::NS(NULL),
       shiny::observeEvent(input[[srv_ns("step_goto")]], {
         target <- as.integer(input[[srv_ns("step_goto")]])
         if (!is.na(target) && target >= 1L && target <= step_count &&
-              target <= max_visited_step()) {
+          target <= max_visited_step()) {
           current_step(target)
           session$sendCustomMessage("phs-form-show-step", list(
             formId = form_ns("form"),

@@ -496,9 +496,9 @@ test_that("find_filter_keys returns empty when no candidate keys exist", {
   sess <- make_session_with_keys(character())
   expect_length(find_filter_keys(sess, scopes = "global"), 0L)
   expect_length(find_filter_keys(sess,
-                  scopes  = c("global", "page"),
-                  page_id = "p1"
-                ), 0L)
+    scopes  = c("global", "page"),
+    page_id = "p1"
+  ), 0L)
 })
 
 test_that("find_filter_keys silently skips scopes whose required id is missing", {

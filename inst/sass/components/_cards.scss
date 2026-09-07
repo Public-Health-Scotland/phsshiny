@@ -17,10 +17,10 @@
 // ----------------------------------------------------------------------------
 //
 // The global focus-ring (defined in `phs-base.scss`) renders OUTSIDE,
-// so any ancestor with `overflow: hidden` will clip it. The bslib's card 
-// chrome (`.bslib-card`, `.card-header`, `.card-body`, `.card-footer`) ships 
-// with `overflow: hidden`. We override to `overflow: visible` here. The 
-// risk/trade-off is that tall internal content could extend past the card's 
+// so any ancestor with `overflow: hidden` will clip it. The bslib's card
+// chrome (`.bslib-card`, `.card-header`, `.card-body`, `.card-footer`) ships
+// with `overflow: hidden`. We override to `overflow: visible` here. The
+// risk/trade-off is that tall internal content could extend past the card's
 // edge — but `_cards.scss` already neutralises overflow on those scroll
 // containers.
 .card,
@@ -108,7 +108,7 @@
     .tab-pane {
       padding: 0 map-get($phs-spacing-scale, 2);
     }
-    
+
     .tab-pane:has(.dataTables_wrapper) {
       .html-fill-container > .html-fill-item {
         min-height: auto;

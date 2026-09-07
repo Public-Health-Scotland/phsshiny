@@ -378,7 +378,7 @@ filter_value_equals_default <- function(filter, val) {
     }
     default <- filter$value
     return(isTRUE(all.equal(val[1], default[1])) &&
-             isTRUE(all.equal(val[2], default[2])))
+      isTRUE(all.equal(val[2], default[2])))
   }
   if (inherits(filter, "phs_filter_range_date")) {
     if (is.null(val) || length(val) != 2L) {
@@ -386,7 +386,7 @@ filter_value_equals_default <- function(filter, val) {
     }
     default <- filter$value
     return(identical(as.Date(val[1]), as.Date(default[1])) &&
-             identical(as.Date(val[2]), as.Date(default[2])))
+      identical(as.Date(val[2]), as.Date(default[2])))
   }
   if (inherits(filter, "phs_filter_custom")) {
     return(identical(val, filter$default_value))
@@ -485,7 +485,7 @@ build_filter_spec <- function(filter, val) {
     # descriptor's choice tree, classify each submitted value by
     # depth, and keep only the values at the deepest level present.
     if (isTRUE(filter$multi_level) && isTRUE(filter$multiple) &&
-          length(val) > 1L) {
+      length(val) > 1L) {
       val <- prune_to_single_level(filter$choices, val)
       if (length(val) == 0L) {
         return(NULL)
@@ -912,7 +912,7 @@ apply_single_filter <- function(df, filter_spec) {
         lvl_col <- column$level
         val_col <- column$value
         if (is.null(lvl_col) || is.null(val_col) ||
-              !lvl_col %in% names(df) || !val_col %in% names(df)) {
+          !lvl_col %in% names(df) || !val_col %in% names(df)) {
           stop(sprintf(
             paste0(
               "phs_filter_select_scoped: data must contain both `%s` ",
@@ -1476,7 +1476,7 @@ build_component_filter_caption <- function(session, page_id,
         # is already the user-facing string.
         lvl_label <- spec$value$level
         value_text <- if (is.null(spec$value$value) ||
-                            length(spec$value$value) == 0L) {
+          length(spec$value$value) == 0L) {
           if (!is.null(desc) && nzchar(desc$all_label %||% "")) {
             desc$all_label
           } else {
@@ -1493,9 +1493,9 @@ build_component_filter_caption <- function(session, page_id,
       }
 
       if (!is.null(data_cols) &&
-            !is.null(spec$column) &&
-            spec$operator != "custom" &&
-            !spec$column %in% data_cols) {
+        !is.null(spec$column) &&
+        spec$operator != "custom" &&
+        !spec$column %in% data_cols) {
         skipped_parts <- c(
           skipped_parts,
           sprintf(
@@ -1510,8 +1510,8 @@ build_component_filter_caption <- function(session, page_id,
       # Exhaustive - no truncation. Range / date values are joined with an
       # en-dash, list values sorted alphabetically for deterministic display.
       val_text <- if (length(val) == 2 &&
-                        (inherits(val, "Date") || (is.numeric(val) &&
-                                                     !identical(spec$operator, "%in%")))) {
+        (inherits(val, "Date") || (is.numeric(val) &&
+          !identical(spec$operator, "%in%")))) {
         paste(val, collapse = " \u2013 ")
       } else {
         paste(sort(as.character(val)), collapse = ", ")

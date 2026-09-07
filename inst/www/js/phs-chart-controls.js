@@ -28,50 +28,50 @@
   "use strict";
 
   try {
-  // Toggle a single chart's controls disclosure.
-  function toggleChartControls(trigger) {
-    var panelId = trigger.getAttribute("aria-controls");
-    if (!panelId) return;
-    var panel = document.getElementById(panelId);
-    if (!panel) return;
+    // Toggle a single chart's controls disclosure.
+    function toggleChartControls(trigger) {
+      var panelId = trigger.getAttribute("aria-controls");
+      if (!panelId) return;
+      var panel = document.getElementById(panelId);
+      if (!panel) return;
 
-    var expanded = trigger.getAttribute("aria-expanded") === "true";
-    var nextExpanded = !expanded;
+      var expanded = trigger.getAttribute("aria-expanded") === "true";
+      var nextExpanded = !expanded;
 
-    trigger.setAttribute("aria-expanded", String(nextExpanded));
-    if (nextExpanded) {
-      panel.removeAttribute("hidden");
-    } else {
-      panel.setAttribute("hidden", "");
+      trigger.setAttribute("aria-expanded", String(nextExpanded));
+      if (nextExpanded) {
+        panel.removeAttribute("hidden");
+      } else {
+        panel.setAttribute("hidden", "");
+      }
     }
-  }
 
-  // Click on the trigger toggles the panel.
-  document.addEventListener("click", function (event) {
-    var trigger = event.target.closest(".phs-chart-controls-trigger");
-    if (!trigger) return;
-    event.preventDefault();
-    toggleChartControls(trigger);
-  });
+    // Click on the trigger toggles the panel.
+    document.addEventListener("click", function (event) {
+      var trigger = event.target.closest(".phs-chart-controls-trigger");
+      if (!trigger) return;
+      event.preventDefault();
+      toggleChartControls(trigger);
+    });
 
-  // Esc inside an open panel closes the panel and returns focus to the
-  // trigger - matches the W3C disclosure pattern. Keyboard users
-  // navigating inside the open panel can collapse it without leaving
-  // the keyboard.
-  document.addEventListener("keydown", function (event) {
-    if (event.key !== "Escape") return;
-    var panel = event.target.closest(".phs-chart-controls-panel");
-    if (!panel || panel.hasAttribute("hidden")) return;
-    var triggerId = panel.getAttribute("aria-labelledby");
-    if (!triggerId) return;
-    var trigger = document.getElementById(triggerId);
-    if (!trigger) return;
-    toggleChartControls(trigger);
-    trigger.focus();
-  });
+    // Esc inside an open panel closes the panel and returns focus to the
+    // trigger - matches the W3C disclosure pattern. Keyboard users
+    // navigating inside the open panel can collapse it without leaving
+    // the keyboard.
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      var panel = event.target.closest(".phs-chart-controls-panel");
+      if (!panel || panel.hasAttribute("hidden")) return;
+      var triggerId = panel.getAttribute("aria-labelledby");
+      if (!triggerId) return;
+      var trigger = document.getElementById(triggerId);
+      if (!trigger) return;
+      toggleChartControls(trigger);
+      trigger.focus();
+    });
   } catch (_phs_err) {
     if (window.console && console.error) {
-      console.error('[phsshiny:phs-chart-controls] init failed:', _phs_err);
+      console.error("[phsshiny:phs-chart-controls] init failed:", _phs_err);
     }
   }
 })();

@@ -88,7 +88,6 @@
         color: var(--phs-color-danger, #{$phs-rust});
         text-decoration: none;
       }
-
     }
   }
 }
@@ -148,7 +147,10 @@
     font-size: 1rem;
     padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 3); // 8px 12px
     border-radius: var(--border-radius);
-    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, background-color 0.15s ease-in-out;
+    transition:
+      border-color 0.15s ease-in-out,
+      box-shadow 0.15s ease-in-out,
+      background-color 0.15s ease-in-out;
 
     &::placeholder {
       color: var(--phs-color-text-muted, #666666);
@@ -188,7 +190,6 @@
       background-color: var(--phs-color-primary, #{$primary});
       border-color: var(--phs-color-primary, #{$primary});
     }
-
   }
 
   .form-check-label {
@@ -269,7 +270,10 @@
   align-items: center;
   flex: 1;
   position: relative;
-  padding-top: map-get($phs-spacing-scale, 1); // 4px space above circle for focus ring
+  padding-top: map-get(
+    $phs-spacing-scale,
+    1
+  ); // 4px space above circle for focus ring
   cursor: pointer;
   user-select: none;
 
@@ -279,7 +283,9 @@
   &:not(:last-child)::after {
     content: "";
     position: absolute;
-    top: calc(#{map-get($phs-spacing-scale, 1)} + 15px); // 4px padding + half of 32px circle - 1px
+    top: calc(
+      #{map-get($phs-spacing-scale, 1)} + 15px
+    ); // 4px padding + half of 32px circle - 1px
     left: 50%;
     width: 100%;
     height: 2px;
@@ -297,7 +303,6 @@
   &:has(+ .phs-form-step-item--completed)::after {
     background-color: var(--phs-color-primary, #{$primary});
   }
-
 
   // Future steps are not clickable
   &:not(.phs-form-step-item--active):not(.phs-form-step-item--completed) {
@@ -318,7 +323,10 @@
   border: 2px solid var(--phs-color-border, #cccccc);
   background-color: var(--phs-color-surface, #ffffff);
   color: var(--phs-color-text-muted, #666666);
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
   // Sit above the connector line
   position: relative;
   z-index: 1;

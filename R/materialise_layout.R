@@ -927,8 +927,8 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
           # Optional page filters that haven't been added don't add a Clear
           # button or data filtering.
           if (isTRUE(f$optional) &&
-                f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
-                !isTRUE(added_rv[[f$id]])) {
+            f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
+            !isTRUE(added_rv[[f$id]])) {
             return(FALSE)
           }
           val <- read_filter_input(input, f)
@@ -1013,8 +1013,8 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
       parts <- character(0)
       for (f in filter_items) {
         if (isTRUE(f$optional) &&
-              f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
-              !isTRUE(added_rv[[f$id]])) {
+          f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
+          !isTRUE(added_rv[[f$id]])) {
           next
         }
         val <- read_filter_input(input, f)
@@ -1032,8 +1032,8 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         )
         if (!is.null(spec)) {
           val_text <- if (length(val) == 2 &&
-                            (inherits(val, "Date") || (is.numeric(val) &&
-                                                         !identical(spec$operator, "%in%")))) {
+            (inherits(val, "Date") || (is.numeric(val) &&
+              !identical(spec$operator, "%in%")))) {
             paste(val, collapse = " \u2013 ")
           } else {
             paste(as.character(val), collapse = ", ")

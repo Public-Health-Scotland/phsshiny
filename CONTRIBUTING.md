@@ -87,3 +87,18 @@ Tests use testthat edition 3 and live in `tests/testthat/`. New behaviour gets i
 ## Documentation
 
 Public functions carry roxygen comments with an example. Longer guidance goes in a vignette. `_pkgdown.yml` lists every exported function under a heading, so add new exports there. The site rebuilds on every merge to `main`.
+
+### Previews on pull requests
+
+Every pull request (PR) gets its own copy of the documentation site, built from the branch and published at `https://code.publichealthscotland.scot/phsshiny/preview/pr-<number>/`. A link will be posted to the PR when it's deployed. Just like the main site, the preview is public, so reviewers who do not use GitHub can read it too. The copy is rebuilt on every push and deleted when the PR closes.
+
+The preview marks what the PR changes, compared with the site as currently published:
+
+- A "Changes in this pull request" link in the navigation bar opens a summary of pages added, changed and removed.
+- Navigation and sidebar links to added pages carry a green dot, and to changed pages an amber dot. The home, reference and articles index pages carry dots on their content links too.
+- Added and changed pages open with a banner saying so.
+- Changed pages have a "Show changes" button. Added text is highlighted and underlined, removed text is struck through. The button swaps back to the plain page.
+
+Pages are compared on their words, so markup, the version number and the footer never count. Expect a few pages to be flagged for small reasons: the reference index changes whenever a function is added, and articles that run code can differ in their output between builds. Treat the marks as a guide to where to look, not as a review in themselves. Nothing from the preview is ever published to the live site.
+
+If a preview looks wrong, close and reopen the pull request to rebuild it from scratch. If a preview folder is left behind, delete it from the `preview/` folder on the `gh-pages` branch. The marking logic lives in `.github/scripts/preview_changes.py`.

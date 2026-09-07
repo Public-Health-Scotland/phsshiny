@@ -4,12 +4,15 @@
 \alias{build_yaml_structure}
 \title{Build YAML structure from parsed SCSS}
 \usage{
-build_yaml_structure(parsed, meta = NULL)
+build_yaml_structure(parsed, meta = NULL, version = "unknown")
 }
 \arguments{
 \item{parsed}{List. Parsed SCSS variables.}
 
 \item{meta}{List. Metadata to include.}
+
+\item{version}{Character. Package version to stamp into the default
+metadata. Ignored when \code{meta} is supplied.}
 }
 \value{
 List. YAML structure.

@@ -11,4 +11,5 @@ find_package_paths()
 
 ## Value
 
-List with `scss` and `yaml` paths, or NULL if not found.
+List with `scss`, `yaml` and `description` paths. Any of them is NULL
+when it cannot be found.

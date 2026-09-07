@@ -1,5 +1,6 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/404.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/CONTRIBUTING.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/LICENSE-text.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/LICENSE.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/articles/app-types.html</loc></url>
@@ -226,6 +227,7 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/print.phs_content.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/publication-state.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/quarter_choices.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/read_description_version.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/read_state_file.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/register_state_schema.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/required.html</loc></url>

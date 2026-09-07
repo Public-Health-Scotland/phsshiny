@@ -236,8 +236,8 @@ phs_form(
   validation = list(
     function(all_values) {
       if (!is.null(all_values$start_date) &&
-            !is.null(all_values$end_date) &&
-            all_values$end_date < all_values$start_date) {
+        !is.null(all_values$end_date) &&
+        all_values$end_date < all_values$start_date) {
         list(end_date = "End date must be after start date")
       }
     }

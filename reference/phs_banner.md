@@ -45,7 +45,8 @@ Other content:
 [`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md),
 [`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md),
 [`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md),
-[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md)
+[`phs_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text.md),
+[`phs_text_file()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_text_file.md)
 
 ## Examples
 

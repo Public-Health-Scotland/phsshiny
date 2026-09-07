@@ -21,6 +21,10 @@ Useful links:
 
 **Maintainer**: Russell McCreath <russell.mccreath@phs.scot>
 
+Authors:
+
+- Russell McCreath <russell.mccreath@phs.scot>
+
 Other contributors:
 
 - Public Health Scotland \[copyright holder\]

@@ -19,6 +19,11 @@ Useful links:
 \author{
 \strong{Maintainer}: Russell McCreath \email{russell.mccreath@phs.scot}
 
+Authors:
+\itemize{
+  \item Russell McCreath \email{russell.mccreath@phs.scot}
+}
+
 Other contributors:
 \itemize{
   \item Public Health Scotland [copyright holder]

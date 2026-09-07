@@ -38,11 +38,17 @@ You should read these Terms of Use carefully before using our application as the
 This should be sent to:
 
 Knowledge Services Team
+
 Public Health Scotland
+
 Gyle Square
+
 1 South Gyle Crescent
+
 Edinburgh
+
 EH12 9EB
+
 [phs.knowledge@phs.scot](mailto:phs.knowledge@phs.scot)
 
 3.3 Upon receipt of notification, the ‘Notice and Takedown’ procedure is then invoked as follows:
@@ -65,7 +71,7 @@ EH12 9EB
 - compatibility
 - security
 
-4.2 The information contained on our site is provided as general information only and does not constitute advice to you. We therefore disclaim all liability and responsibility arising from any reliance placed on such materials by any visitor to our site or by anyone who may be informed of any of its contents.
+  4.2 The information contained on our site is provided as general information only and does not constitute advice to you. We therefore disclaim all liability and responsibility arising from any reliance placed on such materials by any visitor to our site or by anyone who may be informed of any of its contents.
 
 ## 5. Our liability
 
@@ -84,7 +90,7 @@ EH12 9EB
 - wasted management or office time
 - for any other loss or damage of any kind, however arising and whether caused by tort (including negligence), breach of contract or otherwise, even if foreseeable
 
-5.3 We do not warrant that:
+  5.3 We do not warrant that:
 
 - functions within material contained on our site will be uninterrupted or error free
 - defects will be corrected

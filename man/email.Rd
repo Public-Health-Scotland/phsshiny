@@ -22,14 +22,14 @@ phs_input_text("Email", rules = list(required(), email()))
 
 }
 \seealso{
-Other form-rules: 
-\code{\link{custom}()},
-\code{\link{max_length}()},
-\code{\link{max_value}()},
-\code{\link{min_length}()},
-\code{\link{min_value}()},
-\code{\link{pattern}()},
-\code{\link{required}()},
-\code{\link{url_rule}()}
+Other form-rules:
+\code{\link[=custom]{custom()}},
+\code{\link[=max_length]{max_length()}},
+\code{\link[=max_value]{max_value()}},
+\code{\link[=min_length]{min_length()}},
+\code{\link[=min_value]{min_value()}},
+\code{\link[=pattern]{pattern()}},
+\code{\link[=required]{required()}},
+\code{\link[=url_rule]{url_rule()}}
 }
 \concept{form-rules}

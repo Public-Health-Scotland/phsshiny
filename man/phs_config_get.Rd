@@ -42,8 +42,8 @@ value <- phs_config_get("custom.setting", config = my_config)
 \seealso{
 \code{\link{phs_config}()}
 
-Other config: 
-\code{\link{phs_config}()},
-\code{\link{phs_config_set}()}
+Other config:
+\code{\link[=phs_config]{phs_config()}},
+\code{\link[=phs_config_set]{phs_config_set()}}
 }
 \concept{config}

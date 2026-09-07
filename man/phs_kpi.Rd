@@ -127,12 +127,13 @@ phs_kpi(
 \seealso{
 \code{\link{phs_section}()}
 
-Other content: 
-\code{\link{phs_banner}()},
-\code{\link{phs_chart}()},
-\code{\link{phs_custom}()},
-\code{\link{phs_section}()},
-\code{\link{phs_table}()},
-\code{\link{phs_text}()}
+Other content:
+\code{\link[=phs_banner]{phs_banner()}},
+\code{\link[=phs_chart]{phs_chart()}},
+\code{\link[=phs_custom]{phs_custom()}},
+\code{\link[=phs_section]{phs_section()}},
+\code{\link[=phs_table]{phs_table()}},
+\code{\link[=phs_text]{phs_text()}},
+\code{\link[=phs_text_file]{phs_text_file()}}
 }
 \concept{content}

@@ -53,12 +53,12 @@ phs_home_page(
 \seealso{
 \code{\link{phs_page}()}, \code{\link{phs_publication}()}
 
-Other pages: 
-\code{\link{phs_dashboard}()},
-\code{\link{phs_internal_link}()},
-\code{\link{phs_navigate}()},
-\code{\link{phs_navigate_back}()},
-\code{\link{phs_page}()},
-\code{\link{phs_topic}()}
+Other pages:
+\code{\link[=phs_dashboard]{phs_dashboard()}},
+\code{\link[=phs_internal_link]{phs_internal_link()}},
+\code{\link[=phs_navigate]{phs_navigate()}},
+\code{\link[=phs_navigate_back]{phs_navigate_back()}},
+\code{\link[=phs_page]{phs_page()}},
+\code{\link[=phs_topic]{phs_topic()}}
 }
 \concept{pages}

@@ -1,0 +1,17 @@
+# Editor settings for managing files in VS Code, Positron, etc.
+# See https://editorconfig.org for the format.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Generated files keep whatever their generator writes.
+[{*.Rd,README.md}]
+trim_trailing_whitespace = false
+insert_final_newline = false

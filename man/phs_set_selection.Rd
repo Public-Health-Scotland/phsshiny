@@ -30,9 +30,9 @@ Typical use: a future chart-click handler calling
 filter UI updates and downstream data components re-render.
 }
 \seealso{
-Other selection: 
-\code{\link{phs_on_selection_change}()},
-\code{\link{phs_read_selection}()}
+Other selection:
+\code{\link[=phs_on_selection_change]{phs_on_selection_change()}},
+\code{\link[=phs_read_selection]{phs_read_selection()}}
 }
 \concept{selection}
 \keyword{internal}

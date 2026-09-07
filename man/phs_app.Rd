@@ -135,11 +135,11 @@ shiny::runApp(app)
   \code{\link{phs_table}()}, \code{\link{phs_chart}()},
   \code{\link{phs_text}()}
 
-Other app-builders: 
-\code{\link{phs_accredited_official_stats}()},
-\code{\link{phs_data_explorer}()},
-\code{\link{phs_official_stats}()},
-\code{\link{phs_official_stats_in_dev}()},
-\code{\link{phs_publication}()}
+Other app-builders:
+\code{\link[=phs_accredited_official_stats]{phs_accredited_official_stats()}},
+\code{\link[=phs_data_explorer]{phs_data_explorer()}},
+\code{\link[=phs_official_stats]{phs_official_stats()}},
+\code{\link[=phs_official_stats_in_dev]{phs_official_stats_in_dev()}},
+\code{\link[=phs_publication]{phs_publication()}}
 }
 \concept{app-builders}

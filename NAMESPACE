@@ -73,11 +73,15 @@ export(quarter_choices)
 export(required)
 export(url_rule)
 importFrom(bslib,bs_add_rules)
-importFrom(graphics,plot.new)
-importFrom(graphics,text)
+importFrom(graphics,
+  plot.new,
+  text
+)
 importFrom(rlang,"%||%")
 importFrom(sass,sass_file)
 importFrom(stats,setNames)
-importFrom(utils,URLencode)
-importFrom(utils,object.size)
+importFrom(utils,
+  URLencode,
+  object.size
+)
 importFrom(yaml,read_yaml)

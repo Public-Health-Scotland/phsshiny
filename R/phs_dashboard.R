@@ -82,7 +82,7 @@ phs_dashboard <- function(title, ..., id = NULL, icon = NULL,
   # Same controls semantics as phs_page() - share the validation branch so
   # the two descriptors stay interchangeable from the user's perspective.
   if (!is.null(controls) && !isFALSE(controls) &&
-        !inherits(controls, "phs_control_panel")) {
+    !inherits(controls, "phs_control_panel")) {
     assert_that(
       FALSE,
       sprintf(

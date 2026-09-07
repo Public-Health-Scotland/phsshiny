@@ -73,18 +73,18 @@ Form-input mirror of \code{\link{phs_filter_select_tree}()}. Use inside
 \code{\link{phs_form}()} when the choice space is hierarchical.
 }
 \seealso{
-Other inputs: 
-\code{\link{phs_composite_input}()},
-\code{\link{phs_input_checkbox}()},
-\code{\link{phs_input_checkbox_group}()},
-\code{\link{phs_input_date}()},
-\code{\link{phs_input_number}()},
-\code{\link{phs_input_range}()},
-\code{\link{phs_input_range_date}()},
-\code{\link{phs_input_select}()},
-\code{\link{phs_input_select_scoped}()},
-\code{\link{phs_input_select_search}()},
-\code{\link{phs_input_text}()},
-\code{\link{phs_input_textarea}()}
+Other inputs:
+\code{\link[=phs_composite_input]{phs_composite_input()}},
+\code{\link[=phs_input_checkbox]{phs_input_checkbox()}},
+\code{\link[=phs_input_checkbox_group]{phs_input_checkbox_group()}},
+\code{\link[=phs_input_date]{phs_input_date()}},
+\code{\link[=phs_input_number]{phs_input_number()}},
+\code{\link[=phs_input_range]{phs_input_range()}},
+\code{\link[=phs_input_range_date]{phs_input_range_date()}},
+\code{\link[=phs_input_select]{phs_input_select()}},
+\code{\link[=phs_input_select_scoped]{phs_input_select_scoped()}},
+\code{\link[=phs_input_select_search]{phs_input_select_search()}},
+\code{\link[=phs_input_text]{phs_input_text()}},
+\code{\link[=phs_input_textarea]{phs_input_textarea()}}
 }
 \concept{inputs}

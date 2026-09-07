@@ -45,12 +45,12 @@ phs_topic("Vaccination Uptake",
 \seealso{
 \code{\link{phs_page}()}, \code{\link{phs_app}()}
 
-Other pages: 
-\code{\link{phs_dashboard}()},
-\code{\link{phs_home_page}()},
-\code{\link{phs_internal_link}()},
-\code{\link{phs_navigate}()},
-\code{\link{phs_navigate_back}()},
-\code{\link{phs_page}()}
+Other pages:
+\code{\link[=phs_dashboard]{phs_dashboard()}},
+\code{\link[=phs_home_page]{phs_home_page()}},
+\code{\link[=phs_internal_link]{phs_internal_link()}},
+\code{\link[=phs_navigate]{phs_navigate()}},
+\code{\link[=phs_navigate_back]{phs_navigate_back()}},
+\code{\link[=phs_page]{phs_page()}}
 }
 \concept{pages}

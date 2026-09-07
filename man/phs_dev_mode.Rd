@@ -19,8 +19,8 @@ off), otherwise \code{interactive()}.
 \seealso{
 \code{\link{phs_dev_mode_set}()}
 
-Other dev: 
-\code{\link{phs_dev_mode_set}()}
+Other dev:
+\code{\link[=phs_dev_mode_set]{phs_dev_mode_set()}}
 }
 \concept{dev}
 \keyword{internal}

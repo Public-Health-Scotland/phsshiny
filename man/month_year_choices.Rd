@@ -32,7 +32,7 @@ phs_input_select("Month",
 
 }
 \seealso{
-Other choices: 
-\code{\link{quarter_choices}()}
+Other choices:
+\code{\link[=quarter_choices]{quarter_choices()}}
 }
 \concept{choices}

@@ -31,8 +31,8 @@ server <- function(input, output, session) {
 
 }
 \seealso{
-Other theme: 
-\code{\link{phs_theme}()},
-\code{\link{phs_theme_mode_selector}()}
+Other theme:
+\code{\link[=phs_theme]{phs_theme()}},
+\code{\link[=phs_theme_mode_selector]{phs_theme_mode_selector()}}
 }
 \concept{theme}

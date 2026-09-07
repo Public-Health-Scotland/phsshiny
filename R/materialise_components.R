@@ -75,8 +75,8 @@ materialise.phs_kpi <- function(x, ns = shiny::NS(NULL),
     # back through detect_trend_direction() so a corrupt descriptor
     # never reaches `switch()` with character(0).
     direction <- if (is.character(x$trend_direction) &&
-                       length(x$trend_direction) == 1L &&
-                       !is.na(x$trend_direction)) {
+      length(x$trend_direction) == 1L &&
+      !is.na(x$trend_direction)) {
       x$trend_direction
     } else {
       detect_trend_direction(x$trend)
@@ -295,7 +295,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
 
   # Footer right slot ("About this data" link)
   about_data_link <- if (!is.null(x$metadata) && length(x$metadata) > 0L &&
-                           isTRUE(context$has_about_data_page)) {
+    isTRUE(context$has_about_data_page)) {
     phs_internal_link("About this data", PAGE_ID_DATA,
       class = "phs-table-footer__about-link"
     )
@@ -859,7 +859,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
               # Static plots: empty filter result becomes a "no data" PNG
               # so the user gets something rather than a broken download.
               if (!is.null(get_data) && render_func_has_data_param &&
-                    nrow(get_data()) == 0) {
+                nrow(get_data()) == 0) {
                 grDevices::png(file,
                   width = 1200, height = 600, res = 96,
                   bg = "white"
@@ -1308,7 +1308,7 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
   # an explicit reset_func to be reset correctly. Warning at materialise
   # time so the consumer notices their filter won't be reset.
   if (is.null(x$reset_func) &&
-        !custom_filter_default_is_auto_handled(x$default_value)) {
+    !custom_filter_default_is_auto_handled(x$default_value)) {
     warning(
       sprintf(
         paste0(

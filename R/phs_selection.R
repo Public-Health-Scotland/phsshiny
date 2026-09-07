@@ -255,7 +255,7 @@ phs_list_slots <- function(scope = NULL,
     return(ctx_scope)
   }
   if (isTRUE(startsWith(key, "global_filter_")) ||
-        isTRUE(startsWith(key, "global_switch_"))) {
+    isTRUE(startsWith(key, "global_switch_"))) {
     return("global")
   }
   if (!is.null(context$component_id)) {

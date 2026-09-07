@@ -7,7 +7,8 @@
 find_package_paths()
 }
 \value{
-List with \code{scss} and \code{yaml} paths, or NULL if not found.
+List with \code{scss}, \code{yaml} and \code{description} paths.
+  Any of them is NULL when it cannot be found.
 }
 \description{
 Locates the SCSS and YAML file paths, working both during package development

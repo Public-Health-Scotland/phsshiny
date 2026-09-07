@@ -32,11 +32,11 @@ for prototypes but not testing or production.
 }
 
 \seealso{
-Other forms: 
-\code{\link{phs_action}()},
-\code{\link{phs_form}()},
-\code{\link{phs_form_actions}()},
-\code{\link{phs_form_section}()}
+Other forms:
+\code{\link[=phs_action]{phs_action()}},
+\code{\link[=phs_form]{phs_form()}},
+\code{\link[=phs_form_actions]{phs_form_actions()}},
+\code{\link[=phs_form_section]{phs_form_section()}}
 }
 \concept{forms}
 \keyword{internal}

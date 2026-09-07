@@ -50,12 +50,12 @@
 
   // Border radius tokens. Defined here as CSS custom properties - maps
   // directly to the SASS variables declared in phs-base.scss
-  --border-radius:    #{$border-radius};       // 2px - default
-  --border-radius-lg: #{$border-radius-lg};    // 4px - prominent surfaces
-  --border-radius-sm: #{$border-radius-sm};    // 2px - subtle (badges, inputs)
-  --phs-radius:       var(--border-radius);
-  --phs-radius-lg:    var(--border-radius-lg);
-  --phs-radius-sm:    var(--border-radius-sm);
+  --border-radius: #{$border-radius}; // 2px - default
+  --border-radius-lg: #{$border-radius-lg}; // 4px - prominent surfaces
+  --border-radius-sm: #{$border-radius-sm}; // 2px - subtle (badges, inputs)
+  --phs-radius: var(--border-radius);
+  --phs-radius-lg: var(--border-radius-lg);
+  --phs-radius-sm: var(--border-radius-sm);
 
   // Gradients
   --phs-grad-spark: #{$phs-grad-spark};
@@ -125,11 +125,26 @@
   --phs-color-overlay: rgba(0, 0, 0, 0.5);
 
   // Trend indicator colours
-  --phs-color-trend-positive-bg: rgba(#{red($phs-green)}, #{green($phs-green)}, #{blue($phs-green)}, 0.15);
+  --phs-color-trend-positive-bg: rgba(
+    #{red($phs-green)},
+    #{green($phs-green)},
+    #{blue($phs-green)},
+    0.15
+  );
   --phs-color-trend-positive-fg: #{darken($phs-green, 15%)};
-  --phs-color-trend-negative-bg: rgba(#{red($phs-rust)}, #{green($phs-rust)}, #{blue($phs-rust)}, 0.15);
+  --phs-color-trend-negative-bg: rgba(
+    #{red($phs-rust)},
+    #{green($phs-rust)},
+    #{blue($phs-rust)},
+    0.15
+  );
   --phs-color-trend-negative-fg: #{$phs-rust};
-  --phs-color-trend-neutral-bg: rgba(#{red($phs-graphite)}, #{green($phs-graphite)}, #{blue($phs-graphite)}, 0.15);
+  --phs-color-trend-neutral-bg: rgba(
+    #{red($phs-graphite)},
+    #{green($phs-graphite)},
+    #{blue($phs-graphite)},
+    0.15
+  );
   --phs-color-trend-neutral-fg: #{$phs-graphite};
 
   // Shadow — flat design, no card shadows
@@ -180,53 +195,74 @@
 
   // Bootstrap semantic colours
   --bs-primary: #{$phs-purple};
-  --bs-primary-rgb: #{red($phs-purple)}, #{green($phs-purple)}, #{blue($phs-purple)};
+  --bs-primary-rgb:
+    #{red($phs-purple)}, #{green($phs-purple)}, #{blue($phs-purple)};
   --bs-secondary: #{$phs-magenta};
-  --bs-secondary-rgb: #{red($phs-magenta)}, #{green($phs-magenta)}, #{blue($phs-magenta)};
+  --bs-secondary-rgb:
+    #{red($phs-magenta)}, #{green($phs-magenta)}, #{blue($phs-magenta)};
   --bs-success: #{$phs-green};
-  --bs-success-rgb: #{red($phs-green)}, #{green($phs-green)}, #{blue($phs-green)};
+  --bs-success-rgb:
+    #{red($phs-green)}, #{green($phs-green)}, #{blue($phs-green)};
   --bs-info: #{$phs-teal};
   --bs-info-rgb: #{red($phs-teal)}, #{green($phs-teal)}, #{blue($phs-teal)};
   --bs-warning: #{$phs-amber};
-  --bs-warning-rgb: #{red($phs-amber)}, #{green($phs-amber)}, #{blue($phs-amber)};
+  --bs-warning-rgb:
+    #{red($phs-amber)}, #{green($phs-amber)}, #{blue($phs-amber)};
   --bs-danger: #{$phs-rust};
   --bs-danger-rgb: #{red($phs-rust)}, #{green($phs-rust)}, #{blue($phs-rust)};
   --bs-light: #{$grey-light};
-  --bs-light-rgb: #{red($grey-light)}, #{green($grey-light)}, #{blue($grey-light)};
+  --bs-light-rgb:
+    #{red($grey-light)}, #{green($grey-light)}, #{blue($grey-light)};
   --bs-dark: #{$phs-dark-grey};
-  --bs-dark-rgb: #{red($phs-dark-grey)}, #{green($phs-dark-grey)}, #{blue($phs-dark-grey)};
+  --bs-dark-rgb:
+    #{red($phs-dark-grey)}, #{green($phs-dark-grey)}, #{blue($phs-dark-grey)};
 
   // Bootstrap body colours
   --bs-body-color: #{$foreground};
-  --bs-body-color-rgb: #{red($foreground)}, #{green($foreground)}, #{blue($foreground)};
+  --bs-body-color-rgb:
+    #{red($foreground)}, #{green($foreground)}, #{blue($foreground)};
   --bs-body-bg: #{$background};
-  --bs-body-bg-rgb: #{red($background)}, #{green($background)}, #{blue($background)};
+  --bs-body-bg-rgb:
+    #{red($background)}, #{green($background)}, #{blue($background)};
 
   // Bootstrap emphasis colours
   --bs-emphasis-color: #{$foreground};
-  --bs-emphasis-color-rgb: #{red($foreground)}, #{green($foreground)}, #{blue($foreground)};
+  --bs-emphasis-color-rgb:
+    #{red($foreground)}, #{green($foreground)}, #{blue($foreground)};
 
   // Bootstrap secondary colours
   --bs-secondary-color: #{$grey-dark};
-  --bs-secondary-color-rgb: #{red($grey-dark)}, #{green($grey-dark)}, #{blue($grey-dark)};
+  --bs-secondary-color-rgb:
+    #{red($grey-dark)}, #{green($grey-dark)}, #{blue($grey-dark)};
   --bs-secondary-bg: #{$surface-color};
-  --bs-secondary-bg-rgb: #{red($surface-color)}, #{green($surface-color)}, #{blue($surface-color)};
+  --bs-secondary-bg-rgb:
+    #{red($surface-color)}, #{green($surface-color)}, #{blue($surface-color)};
 
   // Bootstrap tertiary colours
   --bs-tertiary-color: #{$grey-medium};
-  --bs-tertiary-color-rgb: #{red($grey-medium)}, #{green($grey-medium)}, #{blue($grey-medium)};
+  --bs-tertiary-color-rgb:
+    #{red($grey-medium)}, #{green($grey-medium)}, #{blue($grey-medium)};
   --bs-tertiary-bg: #{$grey-light};
-  --bs-tertiary-bg-rgb: #{red($grey-light)}, #{green($grey-light)}, #{blue($grey-light)};
+  --bs-tertiary-bg-rgb:
+    #{red($grey-light)}, #{green($grey-light)}, #{blue($grey-light)};
 
   // Bootstrap border colours
   --bs-border-color: #{$border-color};
-  --bs-border-color-translucent: rgba(#{red($border-color)}, #{green($border-color)}, #{blue($border-color)}, 0.175);
+  --bs-border-color-translucent: rgba(
+    #{red($border-color)},
+    #{green($border-color)},
+    #{blue($border-color)},
+    0.175
+  );
 
   // Bootstrap link colours
   --bs-link-color: #{$phs-blue};
-  --bs-link-color-rgb: #{red($phs-blue)}, #{green($phs-blue)}, #{blue($phs-blue)};
+  --bs-link-color-rgb:
+    #{red($phs-blue)}, #{green($phs-blue)}, #{blue($phs-blue)};
   --bs-link-hover-color: #{darken($phs-blue, 15%)};
-  --bs-link-hover-color-rgb: #{red(darken($phs-blue, 15%))}, #{green(darken($phs-blue, 15%))}, #{blue(darken($phs-blue, 15%))};
+  --bs-link-hover-color-rgb:
+    #{red(darken($phs-blue, 15%))}, #{green(darken($phs-blue, 15%))},
+    #{blue(darken($phs-blue, 15%))};
 
   // Bootstrap code colours
   --bs-code-color: #{$phs-magenta};
@@ -248,15 +284,15 @@
   --bslib-card-border: 1px solid #{$border-color};
 
   // Border radius
-  --bs-border-radius:      #{$border-radius};
-  --bs-border-radius-sm:   #{$border-radius-sm};
-  --bs-border-radius-lg:   #{$border-radius-lg};
-  --bs-border-radius-xl:   #{$border-radius-xl};
-  --bs-border-radius-xxl:  #{$border-radius-xl};
-  --bs-border-radius-2xl:  #{$border-radius-xl};
+  --bs-border-radius: #{$border-radius};
+  --bs-border-radius-sm: #{$border-radius-sm};
+  --bs-border-radius-lg: #{$border-radius-lg};
+  --bs-border-radius-xl: #{$border-radius-xl};
+  --bs-border-radius-xxl: #{$border-radius-xl};
+  --bs-border-radius-2xl: #{$border-radius-xl};
   --bs-border-radius-pill: #{$border-radius-pill};
 
-  --bs-btn-border-radius:    #{$border-radius};
+  --bs-btn-border-radius: #{$border-radius};
   --bs-btn-border-radius-sm: #{$border-radius-sm};
   --bs-btn-border-radius-lg: #{$border-radius-lg};
 }
@@ -350,11 +386,26 @@
   --phs-color-overlay: rgba(0, 0, 0, 0.65);
 
   // Trend indicator colours - adjusted for dark mode
-  --phs-color-trend-positive-bg: rgba(#{red($phs-green-80)}, #{green($phs-green-80)}, #{blue($phs-green-80)}, 0.2);
+  --phs-color-trend-positive-bg: rgba(
+    #{red($phs-green-80)},
+    #{green($phs-green-80)},
+    #{blue($phs-green-80)},
+    0.2
+  );
   --phs-color-trend-positive-fg: #{$phs-green-50};
-  --phs-color-trend-negative-bg: rgba(#{red($phs-rust-80)}, #{green($phs-rust-80)}, #{blue($phs-rust-80)}, 0.2);
+  --phs-color-trend-negative-bg: rgba(
+    #{red($phs-rust-80)},
+    #{green($phs-rust-80)},
+    #{blue($phs-rust-80)},
+    0.2
+  );
   --phs-color-trend-negative-fg: #{$phs-rust-50};
-  --phs-color-trend-neutral-bg: rgba(#{red($phs-graphite-50)}, #{green($phs-graphite-50)}, #{blue($phs-graphite-50)}, 0.2);
+  --phs-color-trend-neutral-bg: rgba(
+    #{red($phs-graphite-50)},
+    #{green($phs-graphite-50)},
+    #{blue($phs-graphite-50)},
+    0.2
+  );
   --phs-color-trend-neutral-fg: #{$phs-graphite-50};
 
   // Shadow — flat design
@@ -394,19 +445,26 @@
 
   // Bootstrap semantic colors (lighter for dark mode)
   --bs-primary: #{$phs-purple-50};
-  --bs-primary-rgb: #{red($phs-purple-50)}, #{green($phs-purple-50)}, #{blue($phs-purple-50)};
+  --bs-primary-rgb:
+    #{red($phs-purple-50)}, #{green($phs-purple-50)}, #{blue($phs-purple-50)};
   --bs-secondary: #{$phs-magenta-50};
-  --bs-secondary-rgb: #{red($phs-magenta-50)}, #{green($phs-magenta-50)}, #{blue($phs-magenta-50)};
+  --bs-secondary-rgb:
+    #{red($phs-magenta-50)}, #{green($phs-magenta-50)}, #{blue($phs-magenta-50)};
   --bs-success: #{$phs-green-80};
-  --bs-success-rgb: #{red($phs-green-80)}, #{green($phs-green-80)}, #{blue($phs-green-80)};
+  --bs-success-rgb:
+    #{red($phs-green-80)}, #{green($phs-green-80)}, #{blue($phs-green-80)};
   --bs-info: #{$phs-teal-80};
-  --bs-info-rgb: #{red($phs-teal-80)}, #{green($phs-teal-80)}, #{blue($phs-teal-80)};
+  --bs-info-rgb:
+    #{red($phs-teal-80)}, #{green($phs-teal-80)}, #{blue($phs-teal-80)};
   --bs-warning: #{$phs-amber-80};
-  --bs-warning-rgb: #{red($phs-amber-80)}, #{green($phs-amber-80)}, #{blue($phs-amber-80)};
+  --bs-warning-rgb:
+    #{red($phs-amber-80)}, #{green($phs-amber-80)}, #{blue($phs-amber-80)};
   --bs-danger: #{$phs-rust-80};
-  --bs-danger-rgb: #{red($phs-rust-80)}, #{green($phs-rust-80)}, #{blue($phs-rust-80)};
+  --bs-danger-rgb:
+    #{red($phs-rust-80)}, #{green($phs-rust-80)}, #{blue($phs-rust-80)};
   --bs-light: #{$phs-dark-grey};
-  --bs-light-rgb: #{red($phs-dark-grey)}, #{green($phs-dark-grey)}, #{blue($phs-dark-grey)};
+  --bs-light-rgb:
+    #{red($phs-dark-grey)}, #{green($phs-dark-grey)}, #{blue($phs-dark-grey)};
   --bs-dark: #e8e8e8;
   --bs-dark-rgb: 232, 232, 232;
 
@@ -438,9 +496,11 @@
 
   // Bootstrap link colours
   --bs-link-color: #{$phs-blue-50};
-  --bs-link-color-rgb: #{red($phs-blue-50)}, #{green($phs-blue-50)}, #{blue($phs-blue-50)};
+  --bs-link-color-rgb:
+    #{red($phs-blue-50)}, #{green($phs-blue-50)}, #{blue($phs-blue-50)};
   --bs-link-hover-color: #{$phs-blue-30};
-  --bs-link-hover-color-rgb: #{red($phs-blue-30)}, #{green($phs-blue-30)}, #{blue($phs-blue-30)};
+  --bs-link-hover-color-rgb:
+    #{red($phs-blue-30)}, #{green($phs-blue-30)}, #{blue($phs-blue-30)};
 
   // Bootstrap code colours
   --bs-code-color: #{$phs-magenta-50};

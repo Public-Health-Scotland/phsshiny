@@ -33,7 +33,7 @@ navbar:
         - text: App producer tutorials
         - text: Build a publication
           href: articles/tutorial-build-a-publication.html
-        - text: --- 
+        - text: ---
         - text: Developer tutorials
         - text: Create a component
           href: articles/tutorial-create-a-component.html
@@ -50,7 +50,7 @@ navbar:
           href: articles/design-tokens.html
         - text: JavaScript API
           href: articles/javascript-api.html
-        - text: --- 
+        - text: ---
         - text: Other
         - text: Dev mode
           href: articles/dev-mode.html
@@ -87,9 +87,7 @@ articles:
 reference:
   - title: Application builders
     desc: >
-      Top-level entry points that assemble a complete Shiny app from
-      content descriptors. The official-statistics wrappers fix the
-      publication type and add the matching accreditation mark.
+      Top-level entry points that assemble a complete Shiny app from content descriptors. The official-statistics wrappers fix the publication type and add the matching accreditation mark.
     contents:
       - phs_app
       - phs_publication
@@ -123,8 +121,7 @@ reference:
 
   - title: Filters and controls
     desc: >
-      Declarative control descriptors. Each constructor matches one UI
-      pattern, so pick the variant that fits your data.
+      Declarative control descriptors. Each constructor matches one UI pattern, so pick the variant that fits your data.
     contents:
       - phs_control_panel
       - starts_with("phs_filter_")
@@ -161,16 +158,13 @@ reference:
 
   - title: Theming
     desc: >
-      The PHS theme is applied automatically by the app builders. This
-      section covers working with the theme system for content.
+      The PHS theme is applied automatically by the app builders. This section covers working with the theme system for content.
     contents:
       - phs_theme_aware_img
 
   - title: Custom and advanced components
     desc: >
-      For non-standard requirements only. Most apps use the declarative
-      descriptors above. Reach for these when you write your own UI or
-      server logic and need to read filter or switch state inside it.
+      For non-standard requirements only. Most apps use the declarative descriptors above. Reach for these when you write your own UI or server logic and need to read filter or switch state inside it.
     contents:
       - phs_custom
   - subtitle: Adding interactivity
@@ -186,9 +180,7 @@ reference:
 
   - title: Developer reference
     desc: >
-      Internal extension points for those developing or extending
-      phsshiny. These support the declarative model and are not part of
-      the app-producer surface. Listed here for contributors.
+      Internal extension points for those developing or extending phsshiny. These support the declarative model and are not part of the app-producer surface. Listed here for contributors.
     contents:
       - materialise
   - subtitle: Configuration

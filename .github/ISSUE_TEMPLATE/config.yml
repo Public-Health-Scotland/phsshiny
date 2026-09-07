@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Ask a question
+    url: https://github.com/Public-Health-Scotland/phsshiny/discussions
+    about: Questions about using the package go to Discussions, so issues stay for work that needs doing.
+  - name: 📖 Package documentation
+    url: https://code.publichealthscotland.scot/phsshiny
+    about: Function help, articles and guides for using and developing the package.

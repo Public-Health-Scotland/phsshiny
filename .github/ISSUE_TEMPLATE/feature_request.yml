@@ -4,14 +4,9 @@ title: "Feature - "
 labels: ["enhancement"]
 type: "Feature"
 body:
-- type: markdown
-  attributes:
-    value: |
-      Thanks for taking the time to fill out this feature request and helping to make this project better!
 - type: checkboxes
   attributes:
     label: Has an issue already been raised for this feature?
-    description: Please search to see if an issue already exists for the feature to be requested.
     options:
     - label: I have searched the existing issues and found no issues related to this feature
       required: true
@@ -19,12 +14,12 @@ body:
   attributes:
     label: Description
     description: A clear and concise description of the feature being requested
-    placeholder: |
-      **Problem statement:** 
+    value: |
+      **Problem statement**: 
       
-      **Proposed solution:**
+      **Proposed solution**:
 
-      **Alternative solution(s):**
+      **Alternative solution(s)**:
       
   validations:
     required: true
@@ -38,13 +33,13 @@ body:
   attributes:
     label: Acceptance criteria
     description: Define what done looks like for this feature.
-    placeholder: |
-      - [ ] 
+    value: |
+      - [ ] User [type] is able to [action] so that [benefit]
   validations:
     required: false
 - type: upload
   attributes:
-    label: Upload screenshots
+    label: Upload images
     description: If applicable, add screenshots or images to help explain your feature.
   validations:
     required: false
@@ -67,3 +62,7 @@ body:
     options:
       - label: I'm willing/want to contribute via PR
       - label: I'm willing to test or code review the changes
+- type: markdown
+  attributes:
+    value: |
+      Thanks for taking the time to fill out this feature request and helping to make this project better!

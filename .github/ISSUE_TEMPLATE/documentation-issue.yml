@@ -1,14 +1,14 @@
 name: ✏️ Documentation
-description: Report a gap or issue in documentation, or suggest an improvement
+description: Report a gap or issue, or suggest an improvement to documentation
 title: "Docs - "
 labels: ["documentation"]
+type: "Task"
 body:
 - type: checkboxes
   attributes:
-    label: Has an issue already been raised for this bug?
-    description: Please search to see if an issue already exists for the bug you encountered.
+    label: Has an issue already been raised for this?
     options:
-    - label: I have searched the existing issues and found no issues related to this bug
+    - label: I have searched the existing issues and found none related to this
       required: true
 - type: dropdown
   attributes: 
@@ -18,7 +18,7 @@ body:
       - Missing documentation
       - Unclear or confusing explanation
       - Outdated information
-      - Missing example or code sample
+      - Example or code samples
       - Broken link
       - Other
   validations:
@@ -28,15 +28,14 @@ body:
     label: Where is the documentation this relates to?
     multiple: true
     options:
-      - Missing documentation
-      - Unclear or confusing explanation
-      - Outdated information
-      - Missing example or code sample
-      - Broken link
+      - Function help page
+      - Article or vignette on the package site
+      - README
+      - Text shown inside an app, such as the accessibility or privacy pages
       - Other
   validations:
     required: true
-- type: textarea
+- type: input
   attributes:
     label: Link or path to documentation
   validations:
@@ -67,3 +66,8 @@ body:
     options:
       - label: I'm willing to contribute a documentation improvement via PR
       - label: I'm willing to test or code review the changes
+- type: markdown
+  attributes:
+    value: |
+      Thanks for taking the time to fill out this documentation issue and helping to make this project better!
+

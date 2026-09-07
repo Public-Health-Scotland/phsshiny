@@ -45,11 +45,11 @@ phs_action(
 
 }
 \seealso{
-Other forms: 
-\code{\link{phs_form}()},
-\code{\link{phs_form_actions}()},
-\code{\link{phs_form_section}()},
-\code{\link{phs_form_step}()}
+Other forms:
+\code{\link[=phs_form]{phs_form()}},
+\code{\link[=phs_form_actions]{phs_form_actions()}},
+\code{\link[=phs_form_section]{phs_form_section()}},
+\code{\link[=phs_form_step]{phs_form_step()}}
 }
 \concept{forms}
 \keyword{internal}

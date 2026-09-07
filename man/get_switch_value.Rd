@@ -62,9 +62,9 @@ phs_chart(
 \seealso{
 \code{\link{phs_switch}()}, \code{\link{phs_control_panel}()}
 
-Other filter-access: 
-\code{\link{get_active_filters}()},
-\code{\link{phs_get_data}()},
-\code{\link{phs_require_data}()}
+Other filter-access:
+\code{\link[=get_active_filters]{get_active_filters()}},
+\code{\link[=phs_get_data]{phs_get_data()}},
+\code{\link[=phs_require_data]{phs_require_data()}}
 }
 \concept{filter-access}

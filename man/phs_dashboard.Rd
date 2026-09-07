@@ -90,12 +90,12 @@ phs_dashboard("Cardiovascular surveillance",
 \code{\link{phs_page}()}, \code{\link{phs_section}()},
   \code{\link{phs_data_explorer}()}
 
-Other pages: 
-\code{\link{phs_home_page}()},
-\code{\link{phs_internal_link}()},
-\code{\link{phs_navigate}()},
-\code{\link{phs_navigate_back}()},
-\code{\link{phs_page}()},
-\code{\link{phs_topic}()}
+Other pages:
+\code{\link[=phs_home_page]{phs_home_page()}},
+\code{\link[=phs_internal_link]{phs_internal_link()}},
+\code{\link[=phs_navigate]{phs_navigate()}},
+\code{\link[=phs_navigate_back]{phs_navigate_back()}},
+\code{\link[=phs_page]{phs_page()}},
+\code{\link[=phs_topic]{phs_topic()}}
 }
 \concept{pages}

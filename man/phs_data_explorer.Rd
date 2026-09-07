@@ -156,11 +156,11 @@ shiny::runApp(app)
 \code{\link{phs_app}()}, \code{\link{phs_publication}()},
   \code{\link{phs_control_panel}()}, \code{\link{phs_filter_select}()}
 
-Other app-builders: 
-\code{\link{phs_accredited_official_stats}()},
-\code{\link{phs_app}()},
-\code{\link{phs_official_stats}()},
-\code{\link{phs_official_stats_in_dev}()},
-\code{\link{phs_publication}()}
+Other app-builders:
+\code{\link[=phs_accredited_official_stats]{phs_accredited_official_stats()}},
+\code{\link[=phs_app]{phs_app()}},
+\code{\link[=phs_official_stats]{phs_official_stats()}},
+\code{\link[=phs_official_stats_in_dev]{phs_official_stats_in_dev()}},
+\code{\link[=phs_publication]{phs_publication()}}
 }
 \concept{app-builders}

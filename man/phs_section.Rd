@@ -110,12 +110,13 @@ phs_section("Indicators",
 \seealso{
 \code{\link{phs_page}()}, \code{\link{phs_dashboard}()}
 
-Other content: 
-\code{\link{phs_banner}()},
-\code{\link{phs_chart}()},
-\code{\link{phs_custom}()},
-\code{\link{phs_kpi}()},
-\code{\link{phs_table}()},
-\code{\link{phs_text}()}
+Other content:
+\code{\link[=phs_banner]{phs_banner()}},
+\code{\link[=phs_chart]{phs_chart()}},
+\code{\link[=phs_custom]{phs_custom()}},
+\code{\link[=phs_kpi]{phs_kpi()}},
+\code{\link[=phs_table]{phs_table()}},
+\code{\link[=phs_text]{phs_text()}},
+\code{\link[=phs_text_file]{phs_text_file()}}
 }
 \concept{content}

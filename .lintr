@@ -6,7 +6,8 @@ linters:
       regexes = c(s3_method = "^[a-z][a-z0-9_]*[.](default|phs_[a-z0-9_]*)$")
     ),
     object_length_linter(45L),
-    commented_code_linter = NULL
+    commented_code_linter = NULL,
+    indentation_linter = NULL
   )
 exclusions:
   list(

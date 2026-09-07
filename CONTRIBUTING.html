@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9008</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -146,6 +146,17 @@
 <div class="section level2">
 <h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a></h2>
 <p>Public functions carry roxygen comments with an example. Longer guidance goes in a vignette. <code>_pkgdown.yml</code> lists every exported function under a heading, so add new exports there. The site rebuilds on every merge to <code>main</code>.</p>
+<div class="section level3">
+<h3 id="previews-on-pull-requests">Previews on pull requests<a class="anchor" aria-label="anchor" href="#previews-on-pull-requests"></a></h3>
+<p>Every pull request (PR) gets its own copy of the documentation site, built from the branch and published at <code>https://code.publichealthscotland.scot/phsshiny/preview/pr-&lt;number&gt;/</code>. A link will be posted to the PR when it’s deployed. Just like the main site, the preview is public, so reviewers who do not use GitHub can read it too. The copy is rebuilt on every push and deleted when the PR closes.</p>
+<p>The preview marks what the PR changes, compared with the site as currently published:</p>
+<ul><li>A “Changes in this pull request” link in the navigation bar opens a summary of pages added, changed and removed.</li>
+<li>Navigation and sidebar links to added pages carry a green dot, and to changed pages an amber dot. The home, reference and articles index pages carry dots on their content links too.</li>
+<li>Added and changed pages open with a banner saying so.</li>
+<li>Changed pages have a “Show changes” button. Added text is highlighted and underlined, removed text is struck through. The button swaps back to the plain page.</li>
+</ul><p>Pages are compared on their words, so markup, the version number and the footer never count. Expect a few pages to be flagged for small reasons: the reference index changes whenever a function is added, and articles that run code can differ in their output between builds. Treat the marks as a guide to where to look, not as a review in themselves. Nothing from the preview is ever published to the live site.</p>
+<p>If a preview looks wrong, close and reopen the pull request to rebuild it from scratch. If a preview folder is left behind, delete it from the <code>preview/</code> folder on the <code>gh-pages</code> branch. The marking logic lives in <code>.github/scripts/preview_changes.py</code>.</p>
+</div>
 </div>
 </div>
 

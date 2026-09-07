@@ -12,13 +12,13 @@ Source:
 [`DESCRIPTION`](https://github.com/public-health-scotland/phsshiny/blob/main/DESCRIPTION)
 
 McCreath R (2026). *phsshiny: The Public Health Scotland (PHS) Shiny
-development toolkit*. R package version 0.0.0.9008,
+development toolkit*. R package version 0.0.0.9009,
 <https://github.com/public-health-scotland/phsshiny>.
 
     @Manual{,
       title = {phsshiny: The Public Health Scotland (PHS) Shiny development toolkit},
       author = {Russell McCreath},
       year = {2026},
-      note = {R package version 0.0.0.9008},
+      note = {R package version 0.0.0.9009},
       url = {https://github.com/public-health-scotland/phsshiny},
     }

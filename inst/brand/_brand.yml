@@ -5,68 +5,68 @@ meta:
   link:
     website: https://www.publichealthscotland.scot
     github: https://github.com/Public-Health-Scotland
-  version: 0.0.0.9006
+  version: 0.0.0.9007
 color:
   palette:
-    phs-purple: "#3F3685"
-    phs-magenta: "#9B4394"
-    phs-blue: "#0078D4"
-    phs-green: "#83BB26"
-    phs-graphite: "#948DA3"
-    phs-teal: "#1E7F84"
-    phs-liberty: "#6B5C85"
-    phs-rust: "#C73918"
-    phs-dark-grey: "#333333"
-    phs-purple-80: "#655E9D"
-    phs-purple-50: "#9F9BC2"
-    phs-purple-30: "#C9C7F2"
-    phs-purple-10: "#ECEBF3"
-    phs-magenta-80: "#AF69A9"
-    phs-magenta-50: "#CDA1C9"
-    phs-magenta-30: "#E1C7DF"
-    phs-magenta-10: "#F5ECF4"
-    phs-blue-80: "#3393DD"
-    phs-blue-50: "#80BCEA"
-    phs-blue-30: "#B3D7F2"
-    phs-blue-10: "#E6F2FB"
-    phs-green-80: "#9CC951"
-    phs-green-50: "#C1DD93"
-    phs-green-30: "#DAEBBE"
-    phs-green-10: "#F3F8E9"
-    phs-graphite-80: "#A9A4B5"
-    phs-graphite-50: "#CAC6D1"
-    phs-graphite-30: "#DFDDE3"
-    phs-graphite-10: "#F4F4F6"
-    phs-teal-80: "#4B999D"
-    phs-teal-50: "#8FBFC2"
-    phs-teal-30: "#BCD9DA"
-    phs-teal-10: "#E9F2F3"
-    phs-liberty-80: "#897D9D"
-    phs-liberty-50: "#B5AEC2"
-    phs-liberty-30: "#D3CEDA"
-    phs-liberty-10: "#F0EFF3"
-    phs-rust-80: "#D26146"
-    phs-rust-50: "#E39C8C"
-    phs-rust-30: "#EEC4BA"
-    phs-rust-10: "#F9EBE8"
-    phs-aaa-purple: "#30277C"
-    phs-aaa-magenta: "#883A81"
-    phs-aaa-blue: "#005AA3"
-    phs-aaa-green: "#006631"
-    phs-aaa-rust: "#934106"
-    phs-indigo: "#1F3A8E"
-    phs-plum: "#6B2A6E"
-    phs-amber: "#E08B1F"
-    phs-amber-80: "#E6A24C"
-    phs-amber-50: "#F0C58F"
-    phs-amber-30: "#F5D8A8"
-    phs-amber-10: "#FBEFD8"
-    phs-aaa-amber: "#7D4F12"
-    grey-light: "#F5F5F5"
-    grey-medium: "#CCCCCC"
-    grey-dark: "#666666"
-    phs-ink: "#1B1B1B"
-    phs-canvas: "#FAFAFB"
+    phs-purple: '#3F3685'
+    phs-magenta: '#9B4394'
+    phs-blue: '#0078D4'
+    phs-green: '#83BB26'
+    phs-graphite: '#948DA3'
+    phs-teal: '#1E7F84'
+    phs-liberty: '#6B5C85'
+    phs-rust: '#C73918'
+    phs-dark-grey: '#333333'
+    phs-purple-80: '#655E9D'
+    phs-purple-50: '#9F9BC2'
+    phs-purple-30: '#C9C7F2'
+    phs-purple-10: '#ECEBF3'
+    phs-magenta-80: '#AF69A9'
+    phs-magenta-50: '#CDA1C9'
+    phs-magenta-30: '#E1C7DF'
+    phs-magenta-10: '#F5ECF4'
+    phs-blue-80: '#3393DD'
+    phs-blue-50: '#80BCEA'
+    phs-blue-30: '#B3D7F2'
+    phs-blue-10: '#E6F2FB'
+    phs-green-80: '#9CC951'
+    phs-green-50: '#C1DD93'
+    phs-green-30: '#DAEBBE'
+    phs-green-10: '#F3F8E9'
+    phs-graphite-80: '#A9A4B5'
+    phs-graphite-50: '#CAC6D1'
+    phs-graphite-30: '#DFDDE3'
+    phs-graphite-10: '#F4F4F6'
+    phs-teal-80: '#4B999D'
+    phs-teal-50: '#8FBFC2'
+    phs-teal-30: '#BCD9DA'
+    phs-teal-10: '#E9F2F3'
+    phs-liberty-80: '#897D9D'
+    phs-liberty-50: '#B5AEC2'
+    phs-liberty-30: '#D3CEDA'
+    phs-liberty-10: '#F0EFF3'
+    phs-rust-80: '#D26146'
+    phs-rust-50: '#E39C8C'
+    phs-rust-30: '#EEC4BA'
+    phs-rust-10: '#F9EBE8'
+    phs-aaa-purple: '#30277C'
+    phs-aaa-magenta: '#883A81'
+    phs-aaa-blue: '#005AA3'
+    phs-aaa-green: '#006631'
+    phs-aaa-rust: '#934106'
+    phs-indigo: '#1F3A8E'
+    phs-plum: '#6B2A6E'
+    phs-amber: '#E08B1F'
+    phs-amber-80: '#E6A24C'
+    phs-amber-50: '#F0C58F'
+    phs-amber-30: '#F5D8A8'
+    phs-amber-10: '#FBEFD8'
+    phs-aaa-amber: '#7D4F12'
+    grey-light: '#F5F5F5'
+    grey-medium: '#CCCCCC'
+    grey-dark: '#666666'
+    phs-ink: '#1B1B1B'
+    phs-canvas: '#FAFAFB'
   primary: phs-purple
   secondary: phs-magenta
   tertiary: phs-blue
@@ -74,7 +74,7 @@ color:
   info: phs-teal
   warning: phs-amber
   danger: phs-rust
-  background: "#ffffff"
+  background: '#ffffff'
   foreground: phs-dark-grey
   purple: phs-purple
   magenta: phs-magenta
@@ -134,17 +134,17 @@ color:
   fg: foreground
 typography:
   fonts:
-    - family: Source Sans 3
-      source: google
-      weight:
-        - 300.0
-        - 400.0
-        - 600.0
-        - 700.0
+  - family: Source Sans 3
+    source: google
+    weight:
+    - 300.0
+    - 400.0
+    - 600.0
+    - 700.0
   base:
     family: Source Sans 3
     size: 1rem
-    line-height: "1.5"
+    line-height: '1.5'
   headings:
     family: Source Sans 3
   monospace:
@@ -152,14 +152,14 @@ typography:
 spacing:
   base: 4px
   scale:
-    - 4.0
-    - 8.0
-    - 12.0
-    - 16.0
-    - 24.0
-    - 32.0
-    - 48.0
-    - 64.0
+  - 4.0
+  - 8.0
+  - 12.0
+  - 16.0
+  - 24.0
+  - 32.0
+  - 48.0
+  - 64.0
 layout:
   max-width: 1290px
   content-padding: 16px

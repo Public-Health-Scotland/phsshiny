@@ -62,7 +62,8 @@ as a tab in the navbar and contains one or more content descriptors
 \examples{
 \dontrun{
 phs_page("Summary",
-  phs_section("Key Findings",
+  phs_section(
+    "Key Findings",
     phs_kpi(title = "Cases", value = 1234)
   ),
   icon = "house"
@@ -71,11 +72,14 @@ phs_page("Summary",
 # Page with filter panel
 phs_page("Dashboard",
   controls = phs_control_panel(
-    phs_filter_select("board", column = "Board", label = "NHS Board",
-      choices = c("Borders", "Fife"))
+    phs_filter_select("board",
+      column = "Board", label = "NHS Board",
+      choices = c("Borders", "Fife")
+    )
   ),
-  phs_section("Filtered Data",
-    phs_table(data)  # Automatically filtered
+  phs_section(
+    "Filtered Data",
+    phs_table(data) # Automatically filtered
   ),
   icon = "speedometer2"
 )
@@ -85,12 +89,12 @@ phs_page("Dashboard",
 \seealso{
 \code{\link{phs_control_panel}()}, \code{\link{phs_section}()}, \code{\link{phs_app}()}
 
-Other pages: 
-\code{\link{phs_dashboard}()},
-\code{\link{phs_home_page}()},
-\code{\link{phs_internal_link}()},
-\code{\link{phs_navigate}()},
-\code{\link{phs_navigate_back}()},
-\code{\link{phs_topic}()}
+Other pages:
+\code{\link[=phs_dashboard]{phs_dashboard()}},
+\code{\link[=phs_home_page]{phs_home_page()}},
+\code{\link[=phs_internal_link]{phs_internal_link()}},
+\code{\link[=phs_navigate]{phs_navigate()}},
+\code{\link[=phs_navigate_back]{phs_navigate_back()}},
+\code{\link[=phs_topic]{phs_topic()}}
 }
 \concept{pages}

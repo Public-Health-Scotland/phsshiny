@@ -3,7 +3,7 @@
 .phs-footer {
   background-color: var(--phs-color-footer-bg);
   border-top: 1px solid var(--phs-color-border);
-  padding: map-get($phs-spacing-scale, 8);  // 32px
+  padding: map-get($phs-spacing-scale, 8); // 32px
   margin-top: auto;
   width: 100%;
   font-size: 1rem;
@@ -19,25 +19,24 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: map-get($phs-spacing-scale, 6);  // 24px
-  padding: map-get($phs-spacing-scale, 4) 0;  // 16px top/bottom
+  gap: map-get($phs-spacing-scale, 6); // 24px
+  padding: map-get($phs-spacing-scale, 4) 0; // 16px top/bottom
 
   @include media-breakpoint-down(lg) {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: map-get($phs-spacing-scale, 4);  // 16px
-    padding: map-get($phs-spacing-scale, 3) 0;  // 12px top/bottom
+    gap: map-get($phs-spacing-scale, 4); // 16px
+    padding: map-get($phs-spacing-scale, 3) 0; // 12px top/bottom
   }
 }
 
 // Row 1: App name/version + Compliance links
 .phs-footer-row1 {
-
   .phs-footer-row1-left {
     display: flex;
     align-items: center;
-    gap: map-get($phs-spacing-scale, 3);  // 12px
+    gap: map-get($phs-spacing-scale, 3); // 12px
     flex-wrap: wrap;
   }
 
@@ -68,12 +67,12 @@
   .phs-footer-row1-right {
     display: flex;
     align-items: center;
-    gap: map-get($phs-spacing-scale, 6);  // 24px
+    gap: map-get($phs-spacing-scale, 6); // 24px
     flex-wrap: wrap;
 
     @include media-breakpoint-down(lg) {
       justify-content: center;
-      gap: map-get($phs-spacing-scale, 4);  // 16px
+      gap: map-get($phs-spacing-scale, 4); // 16px
     }
   }
 
@@ -92,7 +91,7 @@
 // Row 2: PHS website link + Social media icons
 .phs-footer-row2 {
   border-bottom: 1px solid var(--phs-color-border);
-  padding-bottom: map-get($phs-spacing-scale, 6);  // 24px
+  padding-bottom: map-get($phs-spacing-scale, 6); // 24px
 
   .phs-footer-row2-left {
     display: flex;
@@ -114,13 +113,14 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: map-get($phs-spacing-scale, 6);  // 24px
-
+    gap: map-get($phs-spacing-scale, 6); // 24px
 
     .phs-footer-social-icon {
       color: var(--phs-color-primary);
       font-size: 1.5rem;
-      transition: color 0.2s ease, transform 0.2s ease;
+      transition:
+        color 0.2s ease,
+        transform 0.2s ease;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -154,7 +154,7 @@
     justify-content: center;
     line-height: 17px;
     flex-direction: column;
-    gap: map-get($phs-spacing-scale, 2);  // 16px
+    gap: map-get($phs-spacing-scale, 2); // 16px
 
     @include media-breakpoint-up(md) {
       justify-content: flex-start;

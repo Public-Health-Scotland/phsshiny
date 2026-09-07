@@ -21,8 +21,8 @@ resolution.
 \seealso{
 \code{\link{phs_dev_mode}()}
 
-Other dev: 
-\code{\link{phs_dev_mode}()}
+Other dev:
+\code{\link[=phs_dev_mode]{phs_dev_mode()}}
 }
 \concept{dev}
 \keyword{internal}

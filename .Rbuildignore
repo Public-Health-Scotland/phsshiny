@@ -16,3 +16,8 @@ $run_dev.*
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
+^CONTRIBUTING\.md$
+^\.githooks$
+^\.editorconfig$
+^\.prettierrc\.yaml$
+^\.prettierignore$

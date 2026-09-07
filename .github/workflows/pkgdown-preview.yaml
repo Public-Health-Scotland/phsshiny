@@ -1,0 +1,119 @@
+# Builds the documentation site for every pull request and publishes it
+# under preview/pr-<number>/ on the live site, so reviewers can read the
+# rendered result. The site is public even though the repository is not,
+# which lets people without a GitHub account take part in a review. The
+# folder is removed when the pull request closes.
+#
+# The preview is built from the pull request branch as it is, not merged
+# into main, because the point is to show what the branch changes. Links
+# inside the preview are relative, so it works from a subfolder. Canonical
+# links still point at the live site, which keeps search engines away from
+# previews.
+#
+# Before publishing, .github/scripts/preview_changes.py compares the build
+# with the site currently published and marks what the pull request
+# touches: a summary page, dots on navigation links, banners on added and
+# changed pages, and a button on changed pages that highlights added and
+# removed text. The published site is never annotated, only the preview.
+
+name: pkgdown-preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# One build per pull request at a time. A newer push cancels an older
+# build that is still running.
+concurrency:
+  group: pkgdown-preview-${{ github.event.number }}
+  cancel-in-progress: true
+
+env:
+  PREVIEW_PATH: preview/pr-${{ github.event.number }}
+  SITE_URL: https://code.publichealthscotland.scot/phsshiny
+
+jobs:
+  publish:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::pkgdown, local::.
+          needs: website
+
+      - name: Build site
+        run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
+        shell: Rscript {0}
+
+      # The published site is the comparison baseline. Checking out the
+      # branch is cheaper and more reliable than fetching pages over HTTP.
+      - name: Fetch the published site as the baseline
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: baseline
+
+      - name: Mark what this pull request changes
+        env:
+          NUMBER: ${{ github.event.number }}
+        run: |
+          python3 -m pip install --quiet lxml
+          python3 .github/scripts/preview_changes.py --new docs --baseline baseline --pr "$NUMBER"
+
+      - name: Publish under the preview folder
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: docs
+          target-folder: ${{ env.PREVIEW_PATH }}
+          clean: true
+          commit-message: "Preview site for pull request #${{ github.event.number }}"
+
+      # One comment per pull request. The link does not change between
+      # pushes, so a comment that already exists is left alone.
+      - name: Leave the link on the pull request
+        env:
+          NUMBER: ${{ github.event.number }}
+        run: |
+          marker="<!-- pkgdown-preview -->"
+          if gh pr view "$NUMBER" --json comments --jq '.comments[].body' | grep -qF "$marker"; then
+            echo "Preview comment already present"
+            exit 0
+          fi
+          gh pr comment "$NUMBER" --body "$(printf '%s\nDocumentation preview for this pull request: %s/%s/\n\nWhat changed: %s/%s/preview-changes.html\n\nRebuilt on every push and removed when the pull request closes. Allow a minute or two after the build finishes for the site to update.' "$marker" "$SITE_URL" "$PREVIEW_PATH" "$SITE_URL" "$PREVIEW_PATH")"
+
+  remove:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+
+      - name: Delete the preview folder
+        env:
+          NUMBER: ${{ github.event.number }}
+        run: |
+          if [ ! -d "$PREVIEW_PATH" ]; then
+            echo "No preview folder to remove"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -rq "$PREVIEW_PATH"
+          git commit -m "Remove preview site for pull request #${NUMBER}"
+          git push

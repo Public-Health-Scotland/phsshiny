@@ -449,37 +449,11 @@ test_that("phs_text creates correct S3 class", {
 test_that("phs_text stores inline content", {
   txt <- phs_text("Some **markdown** text")
   expect_equal(txt$content, "Some **markdown** text")
-  expect_false(txt$is_file)
-})
-
-test_that("phs_text detects .md file path", {
-  txt <- phs_text("methodology.md")
-  expect_true(txt$is_file)
-})
-
-test_that("phs_text detects .markdown file path", {
-  txt <- phs_text("notes.markdown")
-  expect_true(txt$is_file)
-})
-
-test_that("phs_text detects .Rmd file path", {
-  txt <- phs_text("report.Rmd")
-  expect_true(txt$is_file)
-})
-
-test_that("phs_text is case insensitive for extensions", {
-  expect_true(phs_text("file.MD")$is_file)
-  expect_true(phs_text("file.Markdown")$is_file)
-})
-
-test_that("phs_text treats non-md content as inline", {
-  txt <- phs_text("This is just plain text, no markdown file")
-  expect_false(txt$is_file)
 })
 
 test_that("phs_text rejects non-string content", {
-  expect_error(phs_text(123), "content")
-  expect_error(phs_text(NULL), "content")
+  expect_error(phs_text(123), "Piece 1")
+  expect_error(phs_text(NULL), "Piece 1")
 })
 
 

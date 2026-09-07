@@ -73,7 +73,7 @@ phs_modal <- function(title,
   modal <- htmltools::tagQuery(modal)$
     find(".modal-content")$
     addClass("phs-modal")$
-  allTags()
+    allTags()
 
   shiny::showModal(modal, session = session)
 
@@ -192,7 +192,7 @@ phs_confirm <- function(title,
   modal <- htmltools::tagQuery(modal)$
     find(".modal-content")$
     addClass("phs-modal phs-confirm-dialog")$
-  allTags()
+    allTags()
 
   shiny::showModal(modal, session = session)
 

@@ -139,20 +139,7 @@ phs_page <- function(title, ..., icon = NULL, id = NULL, subtitle = NULL,
   }
 
   children <- list(...)
-
-  # Validate that all children are content descriptors
-  for (i in seq_along(children)) {
-    assert_that(
-      inherits(children[[i]], "phs_content"),
-      sprintf(
-        paste0(
-          "Item %d in page '%s' must be a content descriptor ",
-          "(phs_section, phs_table, phs_kpi, etc.), not '%s'."
-        ),
-        i, title, paste(class(children[[i]]), collapse = "/")
-      )
-    )
-  }
+  validate_content_children(children, sprintf("page '%s'", title))
 
   structure(
     list(
@@ -440,19 +427,10 @@ phs_section <- function(..., description = NULL,
   # All remaining positional args must be content descriptors. Catching
   # here gives a clearer error than letting a wrong type leak through
   # to materialise.
-  for (i in seq_along(args)) {
-    assert_that(
-      inherits(args[[i]], "phs_content"),
-      sprintf(
-        paste0(
-          "Item %d in phs_section() must be a content descriptor ",
-          "(phs_kpi, phs_table, phs_chart, ...) or a leading ",
-          "character title; not '%s'."
-        ),
-        i, paste(class(args[[i]]), collapse = "/")
-      )
-    )
-  }
+  validate_content_children(
+    args, "phs_section()",
+    hint = "A section title, if given, must be the first argument and a character string."
+  )
 
   children <- args
 
@@ -1174,12 +1152,21 @@ phs_chart <- function(data, render_func, title = NULL, subtitle = NULL,
 #' Create a text / Markdown content descriptor
 #'
 #' @description
-#' Defines a block of Markdown text. Accepts either inline Markdown or a
-#' file path to a \code{.md} file. The text is rendered to HTML at
-#' materialisation time.
+#' Defines a block of prose. Give it one or more pieces. A piece is either
+#' a string of Markdown or, for a link to another page in the app, the
+#' result of \code{\link{phs_internal_link}()}. Pieces are joined exactly
+#' as given, so include the spaces you want around a link. The Markdown is
+#' rendered to HTML when the app is built.
 #'
-#' @param content Character. Either inline Markdown text or a file path
-#'   ending in \code{.md}, \code{.markdown}, or \code{.Rmd}.
+#' Every string is treated as prose, never as a file name. To read a
+#' block from a Markdown file use \code{\link{phs_text_file}()}.
+#'
+#' Links to other websites need nothing special. Write them as ordinary
+#' Markdown links, for example
+#' \code{[PHS](https://www.publichealthscotland.scot)}.
+#'
+#' @param ... One or more pieces of text. Each piece is a character string
+#'   of Markdown or a \code{\link{phs_internal_link}()} result.
 #'
 #' @return An object of class \code{c("phs_text", "phs_content")}.
 #'
@@ -1188,26 +1175,109 @@ phs_chart <- function(data, render_func, title = NULL, subtitle = NULL,
 #' # Inline Markdown
 #' phs_text("This publication presents **key findings** on cancer incidence.")
 #'
-#' # From a file
-#' phs_text("methodology.md")
+#' # A link to another page in the app, inside a sentence
+#' phs_text(
+#'   "Definitions are on the ",
+#'   phs_internal_link("about the data", "about-data"),
+#'   " page."
+#' )
 #' }
 #'
-#' @seealso \code{\link{phs_section}()}
+#' @seealso \code{\link{phs_text_file}()}, \code{\link{phs_section}()},
+#'   \code{\link{phs_internal_link}()}
 #'
 #' @family content
 #' @export
-phs_text <- function(content) {
-  validate_string(content, "content")
+phs_text <- function(...) {
+  pieces <- list(...)
+  assert_that(
+    length(pieces) > 0L,
+    "phs_text() needs at least one piece of text."
+  )
 
-  # Detect whether content is a file path or inline markdown
-  is_file <- grepl("\\.(md|markdown|Rmd)$", content, ignore.case = TRUE)
+  content <- paste(
+    vapply(
+      seq_along(pieces),
+      function(i) text_piece_as_markdown(pieces[[i]], i),
+      character(1L)
+    ),
+    collapse = ""
+  )
 
   structure(
-    list(
-      content = content,
-      is_file = is_file
-    ),
+    list(content = content),
     class = c("phs_text", "phs_content")
+  )
+}
+
+#' Create a text block from a Markdown file
+#'
+#' @description
+#' Defines a block of prose read from a Markdown file when the app is
+#' built. Use it for longer content such as a methodology section that is
+#' easier to maintain in its own file next to the app. For short inline
+#' prose, and for links to other pages, use \code{\link{phs_text}()}.
+#'
+#' A missing file renders a visible "File not found" note and raises a
+#' warning, so one absent file does not stop the rest of the app.
+#'
+#' @param path Character. Path to a Markdown file, either absolute or
+#'   relative to the app's working directory.
+#'
+#' @return An object of class
+#'   \code{c("phs_text_file", "phs_text", "phs_content")}.
+#'
+#' @examples
+#' \dontrun{
+#' phs_text_file("methodology.md")
+#' }
+#'
+#' @seealso \code{\link{phs_text}()}, \code{\link{phs_section}()}
+#'
+#' @family content
+#' @export
+phs_text_file <- function(path) {
+  validate_string(path, "path")
+
+  structure(
+    list(path = path),
+    class = c("phs_text_file", "phs_text", "phs_content")
+  )
+}
+
+#' Turn one piece of a text block into Markdown
+#'
+#' A link becomes its rendered anchor, which the Markdown renderer passes
+#' through as inline HTML. Only phs_internal_link() results are accepted
+#' among tags, so arbitrary UI cannot slip into a text block.
+#'
+#' @param piece A string or a phs_internal_link() result.
+#' @param i Integer. Position of the piece, for the error message.
+#'
+#' @return A single character string.
+#'
+#' @keywords internal
+#' @noRd
+text_piece_as_markdown <- function(piece, i) {
+  if (inherits(piece, "phs_internal_link")) {
+    return(as.character(piece))
+  }
+  if (is.character(piece)) {
+    assert_that(
+      length(piece) == 1L && !is.na(piece),
+      sprintf("Piece %d of phs_text() must be a single, non-missing string.", i)
+    )
+    return(piece)
+  }
+  stop(
+    sprintf(
+      paste0(
+        "Piece %d of phs_text() must be a character string or a ",
+        "phs_internal_link(), not '%s'."
+      ),
+      i, paste(class(piece), collapse = "/")
+    ),
+    call. = FALSE
   )
 }
 
@@ -1216,12 +1286,20 @@ phs_text <- function(content) {
 # phs_custom
 # ==============================================================================
 
-#' Create a custom UI escape hatch
+#' Include custom Shiny UI the framework does not describe
 #'
 #' @description
-#' Allows advanced users to inject arbitrary Shiny UI and server code into
-#' a PHS application. Use this when the standard content descriptors do not
-#' cover your use case.
+#' Wraps your own Shiny UI, and optionally server code, so it can sit
+#' alongside the standard content descriptors in a page or section. Reach
+#' for it when the framework has no descriptor for what you need, such as
+#' a bespoke input, a widget from another package, or a piece of
+#' interactivity with its own server logic.
+#'
+#' It is not the way to add prose or links. Prose and links to other pages
+#' belong in \code{\link{phs_text}()}, and tables, charts and indicators
+#' have their own descriptors. Content passed here is used as given, so it
+#' gets none of the framework's accessibility checks or styling unless you
+#' add them yourself.
 #'
 #' @param ui A Shiny UI element (\code{tagList}, \code{tags$div}, etc.),
 #'   or a function taking a namespace function \code{ns} and returning UI.
@@ -1232,15 +1310,17 @@ phs_text <- function(content) {
 #'
 #' @examples
 #' \dontrun{
+#' # A plot the framework has no descriptor for, with the server code
+#' # that draws it
 #' phs_custom(
-#'   ui = shiny::sliderInput("n", "N", 1, 100, 50),
+#'   ui = shiny::plotOutput("custom_plot"),
 #'   server = function(input, output, session) {
-#'     # Custom server logic
+#'     output$custom_plot <- shiny::renderPlot(plot(1:10))
 #'   }
 #' )
 #' }
 #'
-#' @seealso \code{\link{phs_section}()}
+#' @seealso \code{\link{phs_section}()}, \code{\link{phs_text}()}
 #'
 #' @family content
 #' @export

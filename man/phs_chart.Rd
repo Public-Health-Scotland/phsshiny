@@ -82,8 +82,8 @@ argument).}
 the chart's filter panel, Chart/Data toggle and download button(s)
 collapse into a "Controls" disclosure that is closed by default.
 The "Filtered by:" caption stays visible at all times for
-governance. When \code{FALSE}, controls always render inline. 
-When \code{NULL} (default), the chart inherits the parent 
+governance. When \code{FALSE}, controls always render inline.
+When \code{NULL} (default), the chart inherits the parent
 \code{\link{phs_dashboard}(compact_charts = ...)} setting -
 so opting in at the dashboard level flips every chart unless the
 chart sets its own value.}
@@ -121,19 +121,20 @@ phs_chart(
     ggplot2::ggplot(data, ggplot2::aes(wt, mpg)) +
       ggplot2::geom_point()
   },
-  title    = "Weight vs MPG",
+  title = "Weight vs MPG",
   alt_text = "Scatter plot showing heavier cars reach fewer miles per gallon"
 )
 
 # The parameter name is up to you, only the position matters
 phs_chart(mtcars, \(d) plot(d$wt, d$mpg),
-  alt_text = "Scatter plot of weight against miles per gallon")
+  alt_text = "Scatter plot of weight against miles per gallon"
+)
 
 # Interactive plotly chart
 phs_chart(
   mtcars,
   function(data) plotly::plot_ly(data, x = ~wt, y = ~mpg),
-  engine   = "plotly",
+  engine = "plotly",
   alt_text = "Interactive scatter plot of weight against miles per gallon"
 )
 
@@ -155,12 +156,13 @@ phs_chart(mtcars, function(data) plot(data$wt), alt_text = NA)
 \seealso{
 \code{\link{phs_section}()}, \code{\link{phs_table}()}
 
-Other content: 
-\code{\link{phs_banner}()},
-\code{\link{phs_custom}()},
-\code{\link{phs_kpi}()},
-\code{\link{phs_section}()},
-\code{\link{phs_table}()},
-\code{\link{phs_text}()}
+Other content:
+\code{\link[=phs_banner]{phs_banner()}},
+\code{\link[=phs_custom]{phs_custom()}},
+\code{\link[=phs_kpi]{phs_kpi()}},
+\code{\link[=phs_section]{phs_section()}},
+\code{\link[=phs_table]{phs_table()}},
+\code{\link[=phs_text]{phs_text()}},
+\code{\link[=phs_text_file]{phs_text_file()}}
 }
 \concept{content}

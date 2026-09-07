@@ -36,20 +36,20 @@ Authority's Office for Statistics Regulation in the Code of Practice
 for Statistics (\url{https://code.statisticsauthority.gov.uk/the-code/}).
 Official statistics is the umbrella category the Code describes, and
 accredited official statistics and official statistics in development
-are both subsets of it. The fourth value, \code{"not_official_statistics"}, 
+are both subsets of it. The fourth value, \code{"not_official_statistics"},
 is not a designation from the Code, but a specific note that it's absent.
 }
 \seealso{
-Other contracts: 
-\code{\link{check_data_contract}()},
-\code{\link{compare_data_contracts}()},
-\code{\link{draft_data_contract}()},
-\code{\link{phs_data_column}()},
-\code{\link{phs_data_contract}()},
-\code{\link{phs_data_metadata}()},
-\code{\link{phs_data_source}()},
-\code{\link{phs_disclosure_control}()},
-\code{\link{write_contract_metadata}()},
-\code{\link{write_data_contract}()}
+Other contracts:
+\code{\link[=check_data_contract]{check_data_contract()}},
+\code{\link[=compare_data_contracts]{compare_data_contracts()}},
+\code{\link[=draft_data_contract]{draft_data_contract()}},
+\code{\link[=phs_data_column]{phs_data_column()}},
+\code{\link[=phs_data_contract]{phs_data_contract()}},
+\code{\link[=phs_data_metadata]{phs_data_metadata()}},
+\code{\link[=phs_data_source]{phs_data_source()}},
+\code{\link[=phs_disclosure_control]{phs_disclosure_control()}},
+\code{\link[=write_contract_metadata]{write_contract_metadata()}},
+\code{\link[=write_data_contract]{write_data_contract()}}
 }
 \concept{contracts}

@@ -24,9 +24,9 @@ in `session$userData`. Safe to call from inside other reactives with
 dependencies tracked.
 }
 \seealso{
-Other selection: 
-\code{\link{on_selection_change}()},
-\code{\link{set_selection}()}
+Other selection:
+\code{\link[=on_selection_change]{on_selection_change()}},
+\code{\link[=set_selection]{set_selection()}}
 }
 \concept{selection}
 \keyword{internal}

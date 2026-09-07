@@ -43,10 +43,10 @@ any, as the \emph{Examples} section below shows.
 }
 \examples{
 contract <- phs_data_contract(
-  name    = "Admissions",
+  name = "Admissions",
   columns = list(year = phs_data_column("integer", required = TRUE)),
-  grain              = "year",
-  lowest_geography   = "not_applicable",
+  grain = "year",
+  lowest_geography = "not_applicable",
   disclosure_control = phs_disclosure_control("not_required")
 )
 data <- data.frame(year = c(2023L, 2024L))
@@ -60,7 +60,8 @@ if (length(findings) > 0) {
       "data does not match its contract (\%d problem(s)): \%s",
       length(findings),
       paste(vapply(findings, function(f) f$detail, character(1)),
-            collapse = "; ")
+        collapse = "; "
+      )
     ),
     call. = FALSE
   )
@@ -68,16 +69,16 @@ if (length(findings) > 0) {
 
 }
 \seealso{
-Other contracts: 
-\code{\link{compare_data_contracts}()},
-\code{\link{draft_data_contract}()},
-\code{\link{phs_accreditation}()},
-\code{\link{phs_data_column}()},
-\code{\link{phs_data_contract}()},
-\code{\link{phs_data_metadata}()},
-\code{\link{phs_data_source}()},
-\code{\link{phs_disclosure_control}()},
-\code{\link{write_contract_metadata}()},
-\code{\link{write_data_contract}()}
+Other contracts:
+\code{\link[=compare_data_contracts]{compare_data_contracts()}},
+\code{\link[=draft_data_contract]{draft_data_contract()}},
+\code{\link[=phs_accreditation]{phs_accreditation()}},
+\code{\link[=phs_data_column]{phs_data_column()}},
+\code{\link[=phs_data_contract]{phs_data_contract()}},
+\code{\link[=phs_data_metadata]{phs_data_metadata()}},
+\code{\link[=phs_data_source]{phs_data_source()}},
+\code{\link[=phs_disclosure_control]{phs_disclosure_control()}},
+\code{\link[=write_contract_metadata]{write_contract_metadata()}},
+\code{\link[=write_data_contract]{write_data_contract()}}
 }
 \concept{contracts}

@@ -22,11 +22,11 @@ List of release entries (newest first). Empty list when no
 Read the app release history (in development)
 }
 \seealso{
-Other state: 
-\code{\link{phs_create_app_release}()},
-\code{\link{phs_create_data_release}()},
-\code{\link{phs_read_app_release}()},
-\code{\link{phs_read_data_history}()},
-\code{\link{phs_read_data_release}()}
+Other state:
+\code{\link[=phs_create_app_release]{phs_create_app_release()}},
+\code{\link[=phs_create_data_release]{phs_create_data_release()}},
+\code{\link[=phs_read_app_release]{phs_read_app_release()}},
+\code{\link[=phs_read_data_history]{phs_read_data_history()}},
+\code{\link[=phs_read_data_release]{phs_read_data_release()}}
 }
 \concept{state}

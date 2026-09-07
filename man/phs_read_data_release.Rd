@@ -24,11 +24,11 @@ Named list (the entry) or \code{NULL} when not found.
 Read a specific data release (in development)
 }
 \seealso{
-Other state: 
-\code{\link{phs_create_app_release}()},
-\code{\link{phs_create_data_release}()},
-\code{\link{phs_read_app_history}()},
-\code{\link{phs_read_app_release}()},
-\code{\link{phs_read_data_history}()}
+Other state:
+\code{\link[=phs_create_app_release]{phs_create_app_release()}},
+\code{\link[=phs_create_data_release]{phs_create_data_release()}},
+\code{\link[=phs_read_app_history]{phs_read_app_history()}},
+\code{\link[=phs_read_app_release]{phs_read_app_release()}},
+\code{\link[=phs_read_data_history]{phs_read_data_history()}}
 }
 \concept{state}

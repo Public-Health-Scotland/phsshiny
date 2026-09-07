@@ -28,12 +28,13 @@ quarter options.
 \dontrun{
 phs_input_select("Quarter", choices = phs_quarter_choices("2023-Q1", "2024-Q4"))
 phs_input_select("Financial Quarter",
-  choices = phs_quarter_choices("2023-Q1", "2024-Q4", financial = TRUE))
+  choices = phs_quarter_choices("2023-Q1", "2024-Q4", financial = TRUE)
+)
 }
 
 }
 \seealso{
-Other choices: 
-\code{\link{phs_month_year_choices}()}
+Other choices:
+\code{\link[=phs_month_year_choices]{phs_month_year_choices()}}
 }
 \concept{choices}

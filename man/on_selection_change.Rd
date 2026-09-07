@@ -22,9 +22,9 @@ changes. Returns the underlying observer handle so callers can `destroy()`
 it if needed.
 }
 \seealso{
-Other selection: 
-\code{\link{read_selection}()},
-\code{\link{set_selection}()}
+Other selection:
+\code{\link[=read_selection]{read_selection()}},
+\code{\link[=set_selection]{set_selection()}}
 }
 \concept{selection}
 \keyword{internal}

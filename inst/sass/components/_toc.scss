@@ -21,7 +21,6 @@
 //     |  <main>   (sections)  |
 //     +-----------------------+
 
-
 // =============================================================================
 // Layout: page-with-toc grid wrapper takes over .phs-main-content's chrome
 // =============================================================================
@@ -45,8 +44,12 @@
   column-gap: map-get($phs-spacing-scale, 8);
   row-gap: 0;
 
-  > .phs-page-header { grid-area: header; }
-  > .phs-toc         { grid-area: toc; }
+  > .phs-page-header {
+    grid-area: header;
+  }
+  > .phs-toc {
+    grid-area: toc;
+  }
   > .phs-main-content {
     grid-area: main;
     // The wrapped takes over <main> width
@@ -70,7 +73,6 @@
   }
 }
 
-
 // =============================================================================
 // TOC sidebar
 // =============================================================================
@@ -80,16 +82,13 @@
   // the user scrolls the main column, accomodating offsets for navbar height.
   position: sticky;
   top: calc(
-    var(--phs-navbar-height, 160px) +
-    var(--phs-banner-height, 0px) +
-    var(--phs-scroll-headroom, #{map-get($phs-spacing-scale, 4)})
+    var(--phs-navbar-height, 160px) + var(--phs-banner-height, 0px) +
+      var(--phs-scroll-headroom, #{map-get($phs-spacing-scale, 4)})
   );
   align-self: start;
   max-height: calc(
-    100vh -
-    var(--phs-navbar-height, 160px) -
-    var(--phs-banner-height, 0px) -
-    #{map-get($phs-spacing-scale, 8)}
+    100vh - var(--phs-navbar-height, 160px) - var(--phs-banner-height, 0px) -
+      #{map-get($phs-spacing-scale, 8)}
   );
   overflow-y: auto;
 
@@ -99,7 +98,6 @@
     overflow: visible;
   }
 }
-
 
 // =============================================================================
 // ARIA disclosure toggle (.phs-toc__toggle + .phs-toc__nav)
@@ -157,14 +155,13 @@
   }
 }
 
-
 // =============================================================================
 // TOC nav (the link list itself)
 // =============================================================================
 
 .phs-toc__nav {
   padding: map-get($phs-spacing-scale, 3) 0 map-get($phs-spacing-scale, 3)
-           map-get($phs-spacing-scale, 4);
+    map-get($phs-spacing-scale, 4);
   border-left: 2px solid var(--phs-color-border, #{$grey-medium});
 
   @include media-breakpoint-down(lg) {
@@ -181,7 +178,7 @@
 // even if [hidden] was set by a previous narrow-viewport collapse.
 //
 // `!important` is required here. Bootstrap's reset (via bslib) ships
-// `[hidden] { display: none !important; }`. We're overriding for a single, 
+// `[hidden] { display: none !important; }`. We're overriding for a single,
 // scoped case.
 @include media-breakpoint-up(lg) {
   .phs-toc > .phs-toc__nav {
@@ -253,7 +250,6 @@
     }
   }
 }
-
 
 // =============================================================================
 // Accordion adjacency: drop bottom border when followed by another accordion

@@ -9,33 +9,33 @@
 // 3. Utility components (compliance, links)
 
 // Page-level layout
-@import 'components/navbar';
-@import 'components/header';
-@import 'components/banner';
-@import 'components/main-content';
-@import 'components/footer';
-@import 'components/control-bar';
+@import "components/navbar";
+@import "components/header";
+@import "components/banner";
+@import "components/main-content";
+@import "components/footer";
+@import "components/control-bar";
 
 // Core input primitives (shared by forms + filters)
-@import 'components/inputs';
+@import "components/inputs";
 
 // Form components
-@import 'components/forms';
+@import "components/forms";
 
 // Content components
-@import 'components/sections';
-@import 'components/section-layout';
-@import 'components/kpi';
-@import 'components/text-block';
-@import 'components/data-card';
-@import 'components/tables';
-@import 'components/cards';
-@import 'components/dashboard';
+@import "components/sections";
+@import "components/section-layout";
+@import "components/kpi";
+@import "components/text-block";
+@import "components/data-card";
+@import "components/tables";
+@import "components/cards";
+@import "components/dashboard";
 
 // Feedback components
-@import 'components/modal';
+@import "components/modal";
 
 // Utility components
-@import 'components/compliance';
-@import 'components/links';
-@import 'components/toc';
+@import "components/compliance";
+@import "components/links";
+@import "components/toc";

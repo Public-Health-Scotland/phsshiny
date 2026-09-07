@@ -31,9 +31,9 @@ server <- function(input, output, session) {
 
 }
 \seealso{
-Other filter-access: 
-\code{\link{phs_get_data}()},
-\code{\link{phs_get_switch_value}()},
-\code{\link{phs_require_data}()}
+Other filter-access:
+\code{\link[=phs_get_data]{phs_get_data()}},
+\code{\link[=phs_get_switch_value]{phs_get_switch_value()}},
+\code{\link[=phs_require_data]{phs_require_data()}}
 }
 \concept{filter-access}

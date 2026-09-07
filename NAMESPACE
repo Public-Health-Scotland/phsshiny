@@ -67,6 +67,7 @@ export(phs_section)
 export(phs_switch)
 export(phs_table)
 export(phs_text)
+export(phs_text_file)
 export(phs_theme)
 export(phs_theme_aware_img)
 export(phs_topic)
@@ -75,11 +76,15 @@ export(read_data_contract)
 export(write_contract_metadata)
 export(write_data_contract)
 importFrom(bslib,bs_add_rules)
-importFrom(graphics,plot.new)
-importFrom(graphics,text)
+importFrom(graphics,
+  plot.new,
+  text
+)
 importFrom(rlang,"%||%")
 importFrom(sass,sass_file)
 importFrom(stats,setNames)
-importFrom(utils,URLencode)
-importFrom(utils,object.size)
+importFrom(utils,
+  URLencode,
+  object.size
+)
 importFrom(yaml,read_yaml)

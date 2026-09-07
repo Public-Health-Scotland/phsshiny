@@ -68,11 +68,14 @@ for prototypes but not testing or production.
 phs_form(
   id = "register",
   phs_input_text("Product Title",
-    rules = list(required = TRUE, max_length = 200)),
+    rules = list(required = TRUE, max_length = 200)
+  ),
   phs_input_select("Product Type",
-    choices = c("Dashboard", "Report", "API")),
+    choices = c("Dashboard", "Report", "API")
+  ),
   phs_input_textarea("Description",
-    rules = list(required = TRUE, max_length = 500)),
+    rules = list(required = TRUE, max_length = 500)
+  ),
   phs_form_actions(submit = "Register"),
   on_submit = function(values, action) {
     api$post("/products", body = values)
@@ -83,32 +86,40 @@ phs_form(
 phs_form(
   id = "edit",
   phs_input_text("Title",
-    value = function(session) get_product_title(session)),
-  on_submit = function(values, action) { ... }
+    value = function(session) get_product_title(session)
+  ),
+  on_submit = function(values, action) {
+    ...
+  }
 )
 
 # Multi-step form
 phs_form(
   id = "register",
-  phs_form_step("Type",
+  phs_form_step(
+    "Type",
     phs_input_select("Product Type",
-      choices = c("Dashboard", "Report"))
+      choices = c("Dashboard", "Report")
+    )
   ),
-  phs_form_step("Details",
+  phs_form_step(
+    "Details",
     phs_input_text("Title", rules = list(required = TRUE)),
     phs_input_textarea("Description")
   ),
-  on_submit = function(values, action) { ... }
+  on_submit = function(values, action) {
+    ...
+  }
 )
 }
 
 }
 \seealso{
-Other forms: 
-\code{\link{phs_action}()},
-\code{\link{phs_form_actions}()},
-\code{\link{phs_form_section}()},
-\code{\link{phs_form_step}()}
+Other forms:
+\code{\link[=phs_action]{phs_action()}},
+\code{\link[=phs_form_actions]{phs_form_actions()}},
+\code{\link[=phs_form_section]{phs_form_section()}},
+\code{\link[=phs_form_step]{phs_form_step()}}
 }
 \concept{forms}
 \keyword{internal}

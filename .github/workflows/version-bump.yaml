@@ -1,0 +1,173 @@
+# Bumps the package version after merge into main or develop
+#
+# The package version lives in two files. DESCRIPTION (main) and
+# generate_brand_yaml() stamps it into inst/brand/_brand.yml. Editing both
+# by hand is easy to forget and easy to get out of step. This job adds a
+# commit per merge that updates both, and regenerates the brand file to
+# keeps it in step with the SCSS design tokens too.
+#
+# How the bump type is chosen
+#
+# The labels on the merged pull request decide it.
+#   no label         a development bump of the fourth number, x.y.z.9001
+#   version: patch   fixes only
+#   version: minor   new features
+#   version: major   a breaking change
+#
+# Any merges into the develop branch always take a development bump. A
+# major, minor or patch bump will also create a git tag and a GitHub release.
+#
+# NEWS.md
+#
+# Authors don't need to know the next number, they write under the heading
+# "# phsshiny (development version)". A release bump renames that heading
+# to the released version and uses the section beneath it as the release
+# notes. The next development bump puts a fresh development heading back
+# on top.
+#
+# What the Agent needs
+#
+# The main branch ruleset forbids direct pushes, and GitHub does not allow
+# the default workflow token to bypass a ruleset. The job therefore pushes
+# with a deploy key that has write access and is listed as a bypass actor
+# on the ruleset. The private half lives in the VERSION_BUMP_DEPLOY_KEY
+# repository secret. The commit is authored by github-actions[bot]. This
+# adds a non-human collaborator, but note that every decision the job
+# acts on was made by a person through a label.
+#
+# A push made with the deploy key starts workflows like any other push, so
+# the check and site workflows run again on the bump commit. This job
+# guards against running on its own commit by looking at the commit
+# message. Releases are created with the default token, which is enough
+# for the API call.
+
+name: version-bump
+
+on:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+# Merges that land close together run one after another, each on top of
+# the previous bump, rather than racing to push.
+concurrency:
+  group: version-bump-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    # The bot's own bump commit must never bump again. The deploy key push
+    # does start workflows, so the commit message is the guard.
+    if: "!startsWith(github.event.head_commit.message, 'Bump version to ')"
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      # Check out the branch tip rather than the triggering commit, so a
+      # queued run builds on the bump the previous run just pushed.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          ssh-key: ${{ secrets.VERSION_BUMP_DEPLOY_KEY }}
+
+      - name: Decide the bump type
+        id: decide
+        run: |
+          type=dev
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            labels=$(gh pr list --state merged --search "${GITHUB_SHA}" \
+              --json labels --jq '.[0].labels[].name' 2>/dev/null || true)
+            case "$labels" in
+              *"version: major"*) type=major ;;
+              *"version: minor"*) type=minor ;;
+              *"version: patch"*) type=patch ;;
+            esac
+          fi
+          echo "type=$type" >> "$GITHUB_OUTPUT"
+          echo "Bump type: $type"
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      # Only the packages the code imports are needed to load the package
+      # and run the brand generator. Test and vignette tooling stays out.
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::desc, any::pkgload
+          dependencies: '"hard"'
+
+      - name: Bump DESCRIPTION and regenerate the brand file
+        id: bump
+        env:
+          BUMP_TYPE: ${{ steps.decide.outputs.type }}
+        run: |
+          d <- desc::desc()
+          d$bump_version(Sys.getenv("BUMP_TYPE"))
+          d$write()
+          pkgload::load_all(quiet = TRUE)
+          generate_brand_yaml()
+          cat(
+            "version=", as.character(d$get_version()), "\n",
+            sep = "", file = Sys.getenv("GITHUB_OUTPUT"), append = TRUE
+          )
+        shell: Rscript {0}
+
+      - name: Update the NEWS.md heading
+        if: hashFiles('NEWS.md') != ''
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+          BUMP_TYPE: ${{ steps.decide.outputs.type }}
+        run: |
+          dev_heading="# phsshiny (development version)"
+          if [ "$BUMP_TYPE" = "dev" ]; then
+            # Reopen development on top of the last release, once.
+            if ! grep -qxF "$dev_heading" NEWS.md; then
+              printf '%s\n\n%s' "$dev_heading" "$(cat NEWS.md)" > NEWS.md
+            fi
+          else
+            # Give the development section its released number. Only the
+            # first development heading changes, older sections stay as they are.
+            awk -v h="$dev_heading" -v v="$VERSION" '
+              !done && $0 == h { $0 = "# phsshiny " v; done = 1 }
+              { print }
+            ' NEWS.md > NEWS.md.tmp && mv NEWS.md.tmp NEWS.md
+          fi
+
+      - name: Commit and push
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add DESCRIPTION inst/brand/_brand.yml
+          if [ -f NEWS.md ]; then git add NEWS.md; fi
+          git commit -m "Bump version to ${VERSION}"
+          git push
+
+      - name: Tag and release
+        if: steps.decide.outputs.type != 'dev'
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          v="v${VERSION}"
+          git tag "$v"
+          git push origin "$v"
+          # Release notes come from the matching NEWS.md section when there
+          # is one, otherwise GitHub writes them from the merged pull requests.
+          if [ -f NEWS.md ] && grep -qxF "# phsshiny ${VERSION}" NEWS.md; then
+            awk -v h="# phsshiny ${VERSION}" '
+              $0 == h { on = 1; next }
+              on && /^# phsshiny / { exit }
+              on { print }
+            ' NEWS.md > release-notes.md
+            gh release create "$v" --title "$v" --notes-file release-notes.md
+          else
+            gh release create "$v" --title "$v" --generate-notes
+          fi

@@ -43,9 +43,9 @@ phs_chart(
 \seealso{
 \code{\link{phs_chart}()}, \code{\link[shiny]{validate}}
 
-Other filter-access: 
-\code{\link{phs_get_active_filters}()},
-\code{\link{phs_get_data}()},
-\code{\link{phs_get_switch_value}()}
+Other filter-access:
+\code{\link[=phs_get_active_filters]{phs_get_active_filters()}},
+\code{\link[=phs_get_data]{phs_get_data()}},
+\code{\link[=phs_get_switch_value]{phs_get_switch_value()}}
 }
 \concept{filter-access}

@@ -113,40 +113,51 @@ different pre-aggregated tables, so no container supplies it for them.
 \examples{
 \dontrun{
 # The common case: the card computes its number from data.
-phs_kpi(covid_data, column = "Cases", calc = "sum",
-  title = "Total cases", icon = "activity")
+phs_kpi(covid_data,
+  column = "Cases", calc = "sum",
+  title = "Total cases", icon = "activity"
+)
 
 # Apply only some of the page filters.
-phs_kpi(waiting_times, column = "WaitDays", calc = "mean",
+phs_kpi(waiting_times,
+  column = "WaitDays", calc = "mean",
   title = "Average wait time", subtitle = "days",
-  filters = c("board"))
+  filters = c("board")
+)
 
 # Ignore the page filters entirely, for a national total.
-phs_kpi(national_data, column = "Population", calc = "sum",
-  title = "National total", filters = NULL)
+phs_kpi(national_data,
+  column = "Population", calc = "sum",
+  title = "National total", filters = NULL
+)
 
 # A static card, with a string trend shown as written.
-phs_kpi(title = "New cases", value = 35000, trend = "+2.1\%",
-  trend_val = "negative", icon = "activity")
+phs_kpi(
+  title = "New cases", value = 35000, trend = "+2.1\%",
+  trend_val = "negative", icon = "activity"
+)
 
 # A static card with a numeric trend (a baseline). Pass the raw proportion
 # as `value` rather than a "71.2\%" string, so the change can be computed,
 # and use `format = "percent"` to render it.
-phs_kpi(title = "A&E 4-hour performance", value = 0.712, format = "percent",
+phs_kpi(
+  title = "A&E 4-hour performance", value = 0.712, format = "percent",
   trend = 0.95, trend_label = "vs 95\% standard", trend_val = "positive",
-  subtitle = "Below the 95\% standard", tag = "NHS Scotland Q1 2025")
+  subtitle = "Below the 95\% standard", tag = "NHS Scotland Q1 2025"
+)
 }
 
 }
 \seealso{
 \code{\link{phs_section}()}
 
-Other content: 
-\code{\link{phs_banner}()},
-\code{\link{phs_chart}()},
-\code{\link{phs_custom}()},
-\code{\link{phs_section}()},
-\code{\link{phs_table}()},
-\code{\link{phs_text}()}
+Other content:
+\code{\link[=phs_banner]{phs_banner()}},
+\code{\link[=phs_chart]{phs_chart()}},
+\code{\link[=phs_custom]{phs_custom()}},
+\code{\link[=phs_section]{phs_section()}},
+\code{\link[=phs_table]{phs_table()}},
+\code{\link[=phs_text]{phs_text()}},
+\code{\link[=phs_text_file]{phs_text_file()}}
 }
 \concept{content}

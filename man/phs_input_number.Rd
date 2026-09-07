@@ -47,18 +47,18 @@ A \code{phs_input_number} descriptor.
 Numeric input
 }
 \seealso{
-Other inputs: 
-\code{\link{phs_composite_input}()},
-\code{\link{phs_input_checkbox}()},
-\code{\link{phs_input_checkbox_group}()},
-\code{\link{phs_input_date}()},
-\code{\link{phs_input_range}()},
-\code{\link{phs_input_range_date}()},
-\code{\link{phs_input_select}()},
-\code{\link{phs_input_select_scoped}()},
-\code{\link{phs_input_select_search}()},
-\code{\link{phs_input_select_tree}()},
-\code{\link{phs_input_text}()},
-\code{\link{phs_input_textarea}()}
+Other inputs:
+\code{\link[=phs_composite_input]{phs_composite_input()}},
+\code{\link[=phs_input_checkbox]{phs_input_checkbox()}},
+\code{\link[=phs_input_checkbox_group]{phs_input_checkbox_group()}},
+\code{\link[=phs_input_date]{phs_input_date()}},
+\code{\link[=phs_input_range]{phs_input_range()}},
+\code{\link[=phs_input_range_date]{phs_input_range_date()}},
+\code{\link[=phs_input_select]{phs_input_select()}},
+\code{\link[=phs_input_select_scoped]{phs_input_select_scoped()}},
+\code{\link[=phs_input_select_search]{phs_input_select_search()}},
+\code{\link[=phs_input_select_tree]{phs_input_select_tree()}},
+\code{\link[=phs_input_text]{phs_input_text()}},
+\code{\link[=phs_input_textarea]{phs_input_textarea()}}
 }
 \concept{inputs}

@@ -51,7 +51,7 @@ phs_chart(
     # `default` removes the need for a trailing \%||\% and makes the
     # contract explicit at the call site.
     metric <- phs_get_switch_value("metric", default = "counts")
-    col    <- if (metric == "counts") "Admissions" else "Rate"
+    col <- if (metric == "counts") "Admissions" else "Rate"
     barplot(data[[col]])
   },
   data = hospital_data
@@ -62,9 +62,9 @@ phs_chart(
 \seealso{
 \code{\link{phs_switch}()}, \code{\link{phs_control_panel}()}
 
-Other filter-access: 
-\code{\link{phs_get_active_filters}()},
-\code{\link{phs_get_data}()},
-\code{\link{phs_require_data}()}
+Other filter-access:
+\code{\link[=phs_get_active_filters]{phs_get_active_filters()}},
+\code{\link[=phs_get_data]{phs_get_data()}},
+\code{\link[=phs_require_data]{phs_require_data()}}
 }
 \concept{filter-access}

@@ -116,21 +116,29 @@ app <- phs_data_explorer(
   pages = list(
     phs_page("Summary",
       controls = phs_control_panel(
-        phs_filter_select("board", column = "Board",
+        phs_filter_select("board",
+          column = "Board",
           label = "NHS Board",
           choices = c("NHS Lothian", "NHS GGC")
         ),
-        phs_filter_range("year", column = "Year",
+        phs_filter_range("year",
+          column = "Year",
           label = "Year", min = 2021, max = 2024
         )
       ),
-      phs_section("Key Metrics", layout = "columns",
-        phs_kpi(title = "Admissions", data = hospital_data,
-          column = "Admissions", calc = "sum"),
-        phs_kpi(title = "National Total", data = hospital_data,
-          column = "Admissions", calc = "sum", filters = NULL)
+      phs_section("Key Metrics",
+        layout = "columns",
+        phs_kpi(
+          title = "Admissions", data = hospital_data,
+          column = "Admissions", calc = "sum"
+        ),
+        phs_kpi(
+          title = "National Total", data = hospital_data,
+          column = "Admissions", calc = "sum", filters = NULL
+        )
       ),
-      phs_section("Activity Data",
+      phs_section(
+        "Activity Data",
         phs_table(hospital_data, caption = "Hospital Activity")
       )
     )
@@ -148,11 +156,11 @@ shiny::runApp(app)
 \code{\link{phs_app}()}, \code{\link{phs_publication}()},
   \code{\link{phs_control_panel}()}, \code{\link{phs_filter_select}()}
 
-Other app-builders: 
-\code{\link{phs_accredited_official_stats}()},
-\code{\link{phs_app}()},
-\code{\link{phs_official_stats}()},
-\code{\link{phs_official_stats_in_dev}()},
-\code{\link{phs_publication}()}
+Other app-builders:
+\code{\link[=phs_accredited_official_stats]{phs_accredited_official_stats()}},
+\code{\link[=phs_app]{phs_app()}},
+\code{\link[=phs_official_stats]{phs_official_stats()}},
+\code{\link[=phs_official_stats_in_dev]{phs_official_stats_in_dev()}},
+\code{\link[=phs_publication]{phs_publication()}}
 }
 \concept{app-builders}

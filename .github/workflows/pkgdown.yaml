@@ -13,6 +13,10 @@ permissions:
 
 jobs:
   pkgdown:
+    # Every merge to main is followed by a version-bump commit, so a push
+    # build runs twice per change. Only the bump commit carries the new
+    # version. Releases and manual runs are unaffected.
+    if: github.event_name != 'push' || startsWith(github.event.head_commit.message, 'Bump version to ')
     runs-on: ubuntu-latest
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}

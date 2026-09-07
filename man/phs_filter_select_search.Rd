@@ -81,16 +81,16 @@ A \code{phs_filter_select_search} descriptor.
 Select filter optimised for very high option counts, forces search on.
 }
 \seealso{
-Other filters: 
-\code{\link{phs_control_panel}()},
-\code{\link{phs_filter_custom}()},
-\code{\link{phs_filter_range}()},
-\code{\link{phs_filter_range_date}()},
-\code{\link{phs_filter_select}()},
-\code{\link{phs_filter_select_scoped}()},
-\code{\link{phs_filter_select_tree}()},
-\code{\link{phs_scoped_lookup}()},
-\code{\link{phs_switch}()},
-\code{\link{phs_tree_group}()}
+Other filters:
+\code{\link[=phs_control_panel]{phs_control_panel()}},
+\code{\link[=phs_filter_custom]{phs_filter_custom()}},
+\code{\link[=phs_filter_range]{phs_filter_range()}},
+\code{\link[=phs_filter_range_date]{phs_filter_range_date()}},
+\code{\link[=phs_filter_select]{phs_filter_select()}},
+\code{\link[=phs_filter_select_scoped]{phs_filter_select_scoped()}},
+\code{\link[=phs_filter_select_tree]{phs_filter_select_tree()}},
+\code{\link[=phs_scoped_lookup]{phs_scoped_lookup()}},
+\code{\link[=phs_switch]{phs_switch()}},
+\code{\link[=phs_tree_group]{phs_tree_group()}}
 }
 \concept{filters}

@@ -28,10 +28,10 @@ register_slot(
 slot has no registered reactive or it evaluates to `NULL`.}
 
 \item{input_id}{Optional character. The connected Shiny input ID.
-Used by `set_selection()` to call the appropriate `update*Input()` 
+Used by `set_selection()` to call the appropriate `update*Input()`
 function.}
 
-\item{input_type}{Optional character. One of 
+\item{input_type}{Optional character. One of
 `r paste0("`", .KNOWN_INPUT_TYPES, "`", collapse = ", ")`.
 Selects which update function `set_selection()` dispatches to.}
 

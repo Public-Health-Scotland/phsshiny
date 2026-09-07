@@ -14,8 +14,7 @@ For general enquiries about Public Health Scotland, visit [publichealthscotland.
 
 If you have a media enquiry relating to this publication, please contact Public Health Scotland Communications and Engagement: [Media Enquiries](https://publichealthscotland.scot/contact-us/media-enquiries/).
 
-**Phone:** 0131 275 6105
-**Email:** [phs.comms@phs.scot](mailto:phs.comms@phs.scot)
+**Phone:** 0131 275 6105 **Email:** [phs.comms@phs.scot](mailto:phs.comms@phs.scot)
 
 ## Alternative formats
 

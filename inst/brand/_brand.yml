@@ -5,7 +5,7 @@ meta:
   link:
     website: https://www.publichealthscotland.scot
     github: https://github.com/Public-Health-Scotland
-  version: 0.0.0.9005
+  version: 0.0.0.9009
 color:
   palette:
     phs-purple: '#3F3685'
@@ -49,15 +49,30 @@ color:
     phs-rust-50: '#E39C8C'
     phs-rust-30: '#EEC4BA'
     phs-rust-10: '#F9EBE8'
+    phs-aaa-purple: '#30277C'
+    phs-aaa-magenta: '#883A81'
+    phs-aaa-blue: '#005AA3'
+    phs-aaa-green: '#006631'
+    phs-aaa-rust: '#934106'
+    phs-indigo: '#1F3A8E'
+    phs-plum: '#6B2A6E'
+    phs-amber: '#E08B1F'
+    phs-amber-80: '#E6A24C'
+    phs-amber-50: '#F0C58F'
+    phs-amber-30: '#F5D8A8'
+    phs-amber-10: '#FBEFD8'
+    phs-aaa-amber: '#7D4F12'
     grey-light: '#F5F5F5'
     grey-medium: '#CCCCCC'
     grey-dark: '#666666'
+    phs-ink: '#1B1B1B'
+    phs-canvas: '#FAFAFB'
   primary: phs-purple
   secondary: phs-magenta
   tertiary: phs-blue
   success: phs-green
   info: phs-teal
-  warning: phs-magenta
+  warning: phs-amber
   danger: phs-rust
   background: '#ffffff'
   foreground: phs-dark-grey
@@ -100,6 +115,21 @@ color:
   rust-50: phs-rust-50
   rust-30: phs-rust-30
   rust-10: phs-rust-10
+  aaa-purple: phs-aaa-purple
+  aaa-magenta: phs-aaa-magenta
+  aaa-blue: phs-aaa-blue
+  aaa-green: phs-aaa-green
+  aaa-rust: phs-aaa-rust
+  indigo: phs-indigo
+  plum: phs-plum
+  amber: phs-amber
+  amber-80: phs-amber-80
+  amber-50: phs-amber-50
+  amber-30: phs-amber-30
+  amber-10: phs-amber-10
+  aaa-amber: phs-aaa-amber
+  ink: phs-ink
+  canvas: phs-canvas
   bg: background
   fg: foreground
 typography:

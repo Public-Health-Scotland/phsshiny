@@ -4,7 +4,12 @@
   line-height: $phs-line-height-base;
   max-width: 75ch; // Optimal reading width
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     color: var(--phs-color-text-heading);
   }
 
@@ -38,7 +43,8 @@
     width: 100%;
     border-collapse: collapse;
 
-    th, td {
+    th,
+    td {
       padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 3); // 8px 12px
       border: 1px solid var(--phs-color-border);
       text-align: left;
@@ -51,7 +57,8 @@
   }
 
   // List styling
-  ul, ol {
+  ul,
+  ol {
     padding-left: 1.5rem;
 
     li + li {

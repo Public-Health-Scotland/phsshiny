@@ -29,15 +29,16 @@ navbar:
           href: articles/data-contracts.html
         - text: Customisation
           href: articles/customisation.html
-        - text: Dev mode
-          href: articles/dev-mode.html
-        - text: Forms
-          href: articles/forms.html
     tutorials:
       text: Tutorials
       menu:
+        - text: App producer tutorials
         - text: Build a publication
           href: articles/tutorial-build-a-publication.html
+        - text: ---
+        - text: Developer tutorials
+        - text: Create a component
+          href: articles/tutorial-create-a-component.html
     developer:
       text: Developer
       menu:
@@ -52,15 +53,18 @@ navbar:
         - text: JavaScript API
           href: articles/javascript-api.html
         - text: ---
-        - text: Tutorial
-        - text: Create a component
-          href: articles/tutorial-create-a-component.html
+        - text: Other
+        - text: Dev mode
+          href: articles/dev-mode.html
+        - text: Forms
+          href: articles/forms.html
 
 articles:
   - title: Tutorials
     navbar: Tutorials
     contents:
       - tutorial-build-a-publication
+      - tutorial-create-a-component
   - title: Guides
     navbar: Guides
     contents:
@@ -72,8 +76,6 @@ articles:
       - publication-state
       - data-contracts
       - customisation
-      - dev-mode
-      - forms
   - title: Developer
     navbar: Developer
     contents:
@@ -82,7 +84,8 @@ articles:
       - component-overrides
       - design-tokens
       - javascript-api
-      - tutorial-create-a-component
+      - dev-mode
+      - forms
 
 reference:
   - title: Application builders
@@ -116,6 +119,7 @@ reference:
       - phs_chart
       - phs_table
       - phs_text
+      - phs_text_file
       - phs_banner
 
   - title: Filters and controls

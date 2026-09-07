@@ -19,7 +19,7 @@ Cookies are small text files that are placed on your computer or mobile device w
 These cookies are strictly necessary for the application to function. They enable core functionality such as session management and theme preferences. The application will not work properly without these cookies.
 
 | Cookie Name | Purpose | Duration |
-|-------------|---------|----------|
+| --- | --- | --- |
 | Theme preference | Remembers your selected theme mode (light/dark/auto) | 1 year |
 | Session cookie | Maintains your session state | Session |
 

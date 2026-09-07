@@ -66,16 +66,16 @@ the standard's own \code{datatype} property when it generates a file to
 that standard.
 }
 \seealso{
-Other contracts: 
-\code{\link{check_data_contract}()},
-\code{\link{compare_data_contracts}()},
-\code{\link{draft_data_contract}()},
-\code{\link{phs_accreditation}()},
-\code{\link{phs_data_contract}()},
-\code{\link{phs_data_metadata}()},
-\code{\link{phs_data_source}()},
-\code{\link{phs_disclosure_control}()},
-\code{\link{write_contract_metadata}()},
-\code{\link{write_data_contract}()}
+Other contracts:
+\code{\link[=check_data_contract]{check_data_contract()}},
+\code{\link[=compare_data_contracts]{compare_data_contracts()}},
+\code{\link[=draft_data_contract]{draft_data_contract()}},
+\code{\link[=phs_accreditation]{phs_accreditation()}},
+\code{\link[=phs_data_contract]{phs_data_contract()}},
+\code{\link[=phs_data_metadata]{phs_data_metadata()}},
+\code{\link[=phs_data_source]{phs_data_source()}},
+\code{\link[=phs_disclosure_control]{phs_disclosure_control()}},
+\code{\link[=write_contract_metadata]{write_contract_metadata()}},
+\code{\link[=write_data_contract]{write_data_contract()}}
 }
 \concept{contracts}

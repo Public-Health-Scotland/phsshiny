@@ -14,8 +14,7 @@ The source code for this application is available on GitHub: [{{app_github_url}}
 
 For questions about this publication, please contact:
 
-**{{contact_name}}**
-[{{contact_email}}](mailto:{{contact_email}})
+**{{contact_name}}** [{{contact_email}}](mailto:{{contact_email}})
 
 ## About Public Health Scotland (PHS)
 

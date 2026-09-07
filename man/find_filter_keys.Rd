@@ -46,7 +46,7 @@ for shadowing): \code{component} -> \code{page} -> \code{global}.
 Keys come from the per-session filter registry (see
 \code{\link{record_filter_key}()}), not from scanning
 \code{session$userData} for a prefix. Sibling entries such as
-\code{global_filter_descriptors} are never candidates, and a page 
+\code{global_filter_descriptors} are never candidates, and a page
 with id \code{"global"} keeps its own page scope rather than merging
 with the app-level one.
 }

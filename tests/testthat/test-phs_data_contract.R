@@ -5,15 +5,17 @@
 
 test_that("a contract holds the shape of a product", {
   ct <- phs_data_contract(
-    name    = "Hospital admissions",
+    name = "Hospital admissions",
     columns = list(
-      year    = phs_data_column("gYear"),
-      hb_name = phs_data_column("string", required = TRUE,
-                                description = "Health board of treatment"),
-      n       = phs_data_column("integer")
+      year = phs_data_column("gYear"),
+      hb_name = phs_data_column("string",
+        required = TRUE,
+        description = "Health board of treatment"
+      ),
+      n = phs_data_column("integer")
     ),
-    grain              = c("year", "hb_name"),
-    lowest_geography   = "S08",
+    grain = c("year", "hb_name"),
+    lowest_geography = "S08",
     disclosure_control = phs_disclosure_control("applied", method = "rounding to 5")
   )
 
@@ -26,43 +28,53 @@ test_that("a contract holds the shape of a product", {
 
 test_that("a contract requires the lowest level of geography", {
   expect_error(
-    phs_data_contract("A", columns = list(x = phs_data_column("integer")),
-                      grain = "x",
-                      disclosure_control = phs_disclosure_control("not_required")),
+    phs_data_contract("A",
+      columns = list(x = phs_data_column("integer")),
+      grain = "x",
+      disclosure_control = phs_disclosure_control("not_required")
+    ),
     "lowest_geography"
   )
 })
 
 test_that("a contract requires a disclosure control statement", {
   expect_error(
-    phs_data_contract("A", columns = list(x = phs_data_column("integer")),
-                      grain = "x", lowest_geography = "not_applicable"),
+    phs_data_contract("A",
+      columns = list(x = phs_data_column("integer")),
+      grain = "x", lowest_geography = "not_applicable"
+    ),
     "disclosure_control"
   )
 })
 
 test_that("a product with no geography says so rather than staying silent", {
-  ct <- phs_data_contract("A", columns = list(x = phs_data_column("integer")),
-                          grain = "x", lowest_geography = "not_applicable",
-                          disclosure_control = phs_disclosure_control("not_required"))
+  ct <- phs_data_contract("A",
+    columns = list(x = phs_data_column("integer")),
+    grain = "x", lowest_geography = "not_applicable",
+    disclosure_control = phs_disclosure_control("not_required")
+  )
 
   expect_equal(ct$lowest_geography, "not_applicable")
 })
 
 test_that("a contract requires the grain to name real columns", {
   expect_error(
-    phs_data_contract("A", columns = list(x = phs_data_column("integer")),
-                      grain = "missing_column", lowest_geography = "not_applicable",
-                      disclosure_control = phs_disclosure_control("not_required")),
+    phs_data_contract("A",
+      columns = list(x = phs_data_column("integer")),
+      grain = "missing_column", lowest_geography = "not_applicable",
+      disclosure_control = phs_disclosure_control("not_required")
+    ),
     "missing_column"
   )
 })
 
 test_that("a product with no natural grain says so", {
-  ct <- phs_data_contract("A", columns = list(x = phs_data_column("integer")),
-                          grain = "not_applicable",
-                          lowest_geography = "not_applicable",
-                          disclosure_control = phs_disclosure_control("not_required"))
+  ct <- phs_data_contract("A",
+    columns = list(x = phs_data_column("integer")),
+    grain = "not_applicable",
+    lowest_geography = "not_applicable",
+    disclosure_control = phs_disclosure_control("not_required")
+  )
 
   expect_equal(ct$grain, "not_applicable")
 })
@@ -70,17 +82,20 @@ test_that("a product with no natural grain says so", {
 test_that("naming a real column not_applicable alongside a grain is refused", {
   expect_error(
     phs_data_contract("A",
-                      columns = list(not_applicable = phs_data_column("integer")),
-                      grain = "not_applicable",
-                      lowest_geography = "not_applicable",
-                      disclosure_control = phs_disclosure_control("not_required")),
+      columns = list(not_applicable = phs_data_column("integer")),
+      grain = "not_applicable",
+      lowest_geography = "not_applicable",
+      disclosure_control = phs_disclosure_control("not_required")
+    ),
     "not_applicable"
   )
 })
 
 test_that("a column accepts the supported types and rejects others", {
-  for (ty in c("integer", "number", "string", "date", "datetime",
-               "boolean", "gYear")) {
+  for (ty in c(
+    "integer", "number", "string", "date", "datetime",
+    "boolean", "gYear"
+  )) {
     expect_equal(phs_data_column(ty)$type, ty)
   }
   expect_error(phs_data_column("blob"), "blob")
@@ -98,8 +113,10 @@ test_that("a column may list several strings that count as missing", {
 })
 
 test_that("disclosure control accepts the three answers and rejects others", {
-  expect_equal(phs_disclosure_control("applied", method = "rounding")$status,
-               "applied")
+  expect_equal(
+    phs_disclosure_control("applied", method = "rounding")$status,
+    "applied"
+  )
   expect_equal(phs_disclosure_control("not_required")$status, "not_required")
   expect_equal(phs_disclosure_control("not_applicable")$status, "not_applicable")
   expect_error(phs_disclosure_control("maybe"), "maybe")
@@ -110,8 +127,10 @@ test_that("saying disclosure control was applied requires saying how", {
 })
 
 test_that("a source records the register its code belongs to", {
-  src <- phs_data_source("SMR01", scheme = "phs.ndc", contribution = "subject",
-                         label = "General acute inpatient and day case")
+  src <- phs_data_source("SMR01",
+    scheme = "phs.ndc", contribution = "subject",
+    label = "General acute inpatient and day case"
+  )
 
   expect_s3_class(src, "phs_data_source")
   expect_equal(src$value, "SMR01")
@@ -153,10 +172,10 @@ test_that("metadata rejects a field it does not recognise", {
 
 test_that("metadata carries several sources", {
   m <- phs_data_metadata(
-    title   = "Hospital admissions with demographic detail",
+    title = "Hospital admissions with demographic detail",
     sources = list(
       phs_data_source("SMR01", scheme = "phs.ndc", contribution = "subject"),
-      phs_data_source("CHI",   scheme = "phs.ndc", contribution = "linkage")
+      phs_data_source("CHI", scheme = "phs.ndc", contribution = "linkage")
     )
   )
 
@@ -173,8 +192,9 @@ test_that("sources must be source records rather than bare strings", {
 
 test_that("an accreditation records who conferred it and when", {
   acc <- phs_accreditation("accredited_official_statistics",
-                           issuer = "Office for Statistics Regulation",
-                           date   = as.Date("2026-03-01"))
+    issuer = "Office for Statistics Regulation",
+    date   = as.Date("2026-03-01")
+  )
 
   expect_s3_class(acc, "phs_accreditation")
   expect_equal(acc$designation, "accredited_official_statistics")
@@ -185,22 +205,26 @@ test_that("an accreditation rejects a designation that is not one of the four", 
 })
 
 test_that("a contract may carry a descriptive record and a conformance claim", {
-  ct <- phs_data_contract("A", columns = list(x = phs_data_column("integer")),
-                          grain = "x", lowest_geography = "not_applicable",
-                          disclosure_control = phs_disclosure_control("not_required"),
-                          metadata = phs_data_metadata(identifier = "SMR01"),
-                          conforms_to = "https://code.statisticsauthority.gov.uk/the-code/",
-                          legal_basis = "http://www.legislation.gov.uk/id/ukpga/2007/18")
+  ct <- phs_data_contract("A",
+    columns = list(x = phs_data_column("integer")),
+    grain = "x", lowest_geography = "not_applicable",
+    disclosure_control = phs_disclosure_control("not_required"),
+    metadata = phs_data_metadata(identifier = "SMR01"),
+    conforms_to = "https://code.statisticsauthority.gov.uk/the-code/",
+    legal_basis = "http://www.legislation.gov.uk/id/ukpga/2007/18"
+  )
 
   expect_equal(ct$metadata$identifier, "SMR01")
   expect_equal(ct$legal_basis, "http://www.legislation.gov.uk/id/ukpga/2007/18")
 })
 
 test_that("a contract carries an accreditation and reads its designation back", {
-  ct <- phs_data_contract("A", columns = list(x = phs_data_column("integer")),
-                          grain = "x", lowest_geography = "not_applicable",
-                          disclosure_control = phs_disclosure_control("not_required"),
-                          accreditation = phs_accreditation("official_statistics"))
+  ct <- phs_data_contract("A",
+    columns = list(x = phs_data_column("integer")),
+    grain = "x", lowest_geography = "not_applicable",
+    disclosure_control = phs_disclosure_control("not_required"),
+    accreditation = phs_accreditation("official_statistics")
+  )
 
   expect_s3_class(ct$accreditation, "phs_accreditation")
   expect_equal(ct$accreditation$designation, "official_statistics")
@@ -216,10 +240,12 @@ test_that("'not_applicable' in grain must stand alone", {
   # would pass against either error, so it would not actually prove
   # this specific check ran.
   expect_error(
-    phs_data_contract("A", columns = list(x = phs_data_column("integer")),
-                      grain = c("not_applicable", "x"),
-                      lowest_geography = "not_applicable",
-                      disclosure_control = phs_disclosure_control("not_required")),
+    phs_data_contract("A",
+      columns = list(x = phs_data_column("integer")),
+      grain = c("not_applicable", "x"),
+      lowest_geography = "not_applicable",
+      disclosure_control = phs_disclosure_control("not_required")
+    ),
     "alongside column names"
   )
 })
@@ -250,39 +276,47 @@ test_that("a contract rejects a duplicated column name", {
 
 test_that("a contract rejects a columns entry that is not a phs_data_column() object", {
   expect_error(
-    phs_data_contract("A", columns = list(x = "not a column"),
-                      grain = "x", lowest_geography = "not_applicable",
-                      disclosure_control = phs_disclosure_control("not_required")),
+    phs_data_contract("A",
+      columns = list(x = "not a column"),
+      grain = "x", lowest_geography = "not_applicable",
+      disclosure_control = phs_disclosure_control("not_required")
+    ),
     "'x'"
   )
 })
 
 test_that("conforms_to must be a non-empty character vector when given", {
   expect_error(
-    phs_data_contract("A", columns = list(x = phs_data_column("integer")),
-                      grain = "x", lowest_geography = "not_applicable",
-                      disclosure_control = phs_disclosure_control("not_required"),
-                      conforms_to = 123),
+    phs_data_contract("A",
+      columns = list(x = phs_data_column("integer")),
+      grain = "x", lowest_geography = "not_applicable",
+      disclosure_control = phs_disclosure_control("not_required"),
+      conforms_to = 123
+    ),
     "conforms_to"
   )
 })
 
 test_that("legal_basis must be a non-empty character vector when given", {
   expect_error(
-    phs_data_contract("A", columns = list(x = phs_data_column("integer")),
-                      grain = "x", lowest_geography = "not_applicable",
-                      disclosure_control = phs_disclosure_control("not_required"),
-                      legal_basis = character(0)),
+    phs_data_contract("A",
+      columns = list(x = phs_data_column("integer")),
+      grain = "x", lowest_geography = "not_applicable",
+      disclosure_control = phs_disclosure_control("not_required"),
+      legal_basis = character(0)
+    ),
     "legal_basis"
   )
 })
 
 test_that("a contract rejects a version below its minimum", {
   expect_error(
-    phs_data_contract("A", columns = list(x = phs_data_column("integer")),
-                      grain = "x", lowest_geography = "not_applicable",
-                      disclosure_control = phs_disclosure_control("not_required"),
-                      version = 0),
+    phs_data_contract("A",
+      columns = list(x = phs_data_column("integer")),
+      grain = "x", lowest_geography = "not_applicable",
+      disclosure_control = phs_disclosure_control("not_required"),
+      version = 0
+    ),
     "version"
   )
 })
@@ -298,7 +332,8 @@ test_that("a column's null markers cannot include NA", {
 test_that("a column name may not begin with an underscore", {
   expect_error(
     phs_data_contract(
-      "A", columns = list(`_id` = phs_data_column("integer")),
+      "A",
+      columns = list(`_id` = phs_data_column("integer")),
       grain = "not_applicable", lowest_geography = "not_applicable",
       disclosure_control = phs_disclosure_control("not_required")
     ),
@@ -309,7 +344,8 @@ test_that("a column name may not begin with an underscore", {
 test_that("a column name may not contain a space", {
   expect_error(
     phs_data_contract(
-      "A", columns = list(`a b` = phs_data_column("integer")),
+      "A",
+      columns = list(`a b` = phs_data_column("integer")),
       grain = "not_applicable", lowest_geography = "not_applicable",
       disclosure_control = phs_disclosure_control("not_required")
     ),
@@ -319,7 +355,8 @@ test_that("a column name may not contain a space", {
 
 test_that("a column name of letters, digits and underscores is accepted", {
   ct <- phs_data_contract(
-    "A", columns = list(hb_name_2 = phs_data_column("integer")),
+    "A",
+    columns = list(hb_name_2 = phs_data_column("integer")),
     grain = "not_applicable", lowest_geography = "not_applicable",
     disclosure_control = phs_disclosure_control("not_required")
   )

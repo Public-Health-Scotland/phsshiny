@@ -89,7 +89,9 @@ filter_scope_owner <- function(context) {
 #' @return Invisibly \code{key}.
 #' @keywords internal
 record_filter_key <- function(session, key, id, context) {
-  if (is.null(session)) return(invisible(key))
+  if (is.null(session)) {
+    return(invisible(key))
+  }
   where <- filter_scope_owner(context)
   registry <- session$userData[[.FILTER_REGISTRY_KEY]]
   if (is.null(registry)) registry <- list()
@@ -104,13 +106,21 @@ record_filter_key <- function(session, key, id, context) {
 # Registry entries for one scope, optionally restricted to a single owner.
 # Returns a named character vector of id -> key, in registration order.
 registry_keys_for <- function(registry, scope, owner = NULL) {
-  if (length(registry) == 0L) return(character(0))
+  if (length(registry) == 0L) {
+    return(character(0))
+  }
   matches <- Filter(function(entry) {
-    if (!identical(entry$scope, scope)) return(FALSE)
-    if (is.null(owner)) return(TRUE)
+    if (!identical(entry$scope, scope)) {
+      return(FALSE)
+    }
+    if (is.null(owner)) {
+      return(TRUE)
+    }
     identical(entry$owner, owner)
   }, registry)
-  if (length(matches) == 0L) return(character(0))
+  if (length(matches) == 0L) {
+    return(character(0))
+  }
   stats::setNames(
     vapply(matches, function(e) e$key, character(1)),
     vapply(matches, function(e) e$id, character(1))
@@ -138,7 +148,7 @@ registry_keys_for <- function(registry, scope, owner = NULL) {
 #' Keys come from the per-session filter registry (see
 #' \code{\link{record_filter_key}()}), not from scanning
 #' \code{session$userData} for a prefix. Sibling entries such as
-#' \code{global_filter_descriptors} are never candidates, and a page 
+#' \code{global_filter_descriptors} are never candidates, and a page
 #' with id \code{"global"} keeps its own page scope rather than merging
 #' with the app-level one.
 #'
@@ -159,7 +169,9 @@ find_filter_keys <- function(session,
                              page_id = NULL, component_id = NULL) {
   scopes <- match.arg(scopes, several.ok = TRUE)
   registry <- session$userData[[.FILTER_REGISTRY_KEY]]
-  if (is.null(registry) || length(registry) == 0L) return(character(0))
+  if (is.null(registry) || length(registry) == 0L) {
+    return(character(0))
+  }
 
   # Ask the registry scope by scope, most-local first, so that deduplication
   # below keeps the right entry per id. Because each entry records its owner,
@@ -167,19 +179,25 @@ find_filter_keys <- function(session,
   candidates <- list()
 
   if ("component" %in% scopes && !is.null(component_id) && nzchar(component_id)) {
-    candidates <- c(candidates,
-                    list(registry_keys_for(registry, "component", component_id)))
+    candidates <- c(
+      candidates,
+      list(registry_keys_for(registry, "component", component_id))
+    )
   }
   if ("page" %in% scopes && !is.null(page_id) && nzchar(page_id)) {
-    candidates <- c(candidates,
-                    list(registry_keys_for(registry, "page", page_id)))
+    candidates <- c(
+      candidates,
+      list(registry_keys_for(registry, "page", page_id))
+    )
   }
   if ("global" %in% scopes) {
     candidates <- c(candidates, list(registry_keys_for(registry, "global")))
   }
 
   candidates <- Filter(function(x) length(x) > 0L, candidates)
-  if (length(candidates) == 0L) return(character(0))
+  if (length(candidates) == 0L) {
+    return(character(0))
+  }
 
   combined <- unlist(candidates)
 
@@ -290,7 +308,7 @@ build_data_component_server <- function(x,
     } else {
       NULL
     }
-    get_data     <- if (!is.null(bundle)) shiny::reactive(bundle()$data)     else NULL
+    get_data <- if (!is.null(bundle)) shiny::reactive(bundle()$data) else NULL
     get_outcomes <- if (!is.null(bundle)) shiny::reactive(bundle()$outcomes) else NULL
 
     # Filter caption: visible summary of which filters are active. Wired
@@ -324,7 +342,9 @@ build_data_component_server <- function(x,
       # output. Forcing it to update while hidden would run the whole
       # filter pipeline for every table and chart on every page,
       # including pages nobody is looking at.
-      output[[caption_id]] <- shiny::renderUI({ caption_r() })
+      output[[caption_id]] <- shiny::renderUI({
+        caption_r()
+      })
     }
 
     # Type-specific rendering: caller decides which renderXxx to use and
@@ -379,23 +399,29 @@ filter_is_no_filter <- function(filter, val) {
   if (inherits(filter, "phs_filter_select_scoped")) {
     # `val` is a list(level, value). The aggregate (`value == NULL`)
     # means "no row restriction"; any specific area selection restricts.
-    if (is.null(val) || !is.list(val)) return(TRUE)
+    if (is.null(val) || !is.list(val)) {
+      return(TRUE)
+    }
     return(is.null(val$value) || length(val$value) == 0L)
   }
-  if (is.null(val) || length(val) == 0L) return(TRUE)
+  if (is.null(val) || length(val) == 0L) {
+    return(TRUE)
+  }
 
   if (inherits(filter, "phs_filter_select")) {
     # No-filter semantics for select filters: "every choice is selected"
     # for multi-select (no rows excluded). Whether the descriptor has an
-    # all_option or not is irrelevant - the all_option is now a tree-branch 
-    # label paired with the same set of children; 
+    # all_option or not is irrelevant - the all_option is now a tree-branch
+    # label paired with the same set of children;
     # branch-checked = all-children-checked, which evaluates the same way.
     #
     # Single-select cannot reach a no-filter state by design (the user
     # must always pick exactly one value, and there is no "all" leaf),
-    # so returns FALSE for single-select. The Clear button still hides 
+    # so returns FALSE for single-select. The Clear button still hides
     # correctly..
-    if (!isTRUE(filter$multiple)) return(FALSE)
+    if (!isTRUE(filter$multiple)) {
+      return(FALSE)
+    }
     # Use the flat-leaf set so the comparison works for flat, grouped, and
     # tree-shaped choices uniformly. Without this the as.character() call
     # on a nested list produces unmatchable rubbish and "all selected"
@@ -431,28 +457,38 @@ filter_is_no_filter <- function(filter, val) {
 # documented default IS the no-filter state by construction.
 filter_value_equals_default <- function(filter, val) {
   if (inherits(filter, "phs_filter_select_scoped")) {
-    if (is.null(val) || !is.list(val)) return(FALSE)
-    same_level <- identical(as.character(val$level),
-                            as.character(filter$selected_level))
+    if (is.null(val) || !is.list(val)) {
+      return(FALSE)
+    }
+    same_level <- identical(
+      as.character(val$level),
+      as.character(filter$selected_level)
+    )
     same_value <- identical(val$value, filter$selected_value)
     return(same_level && same_value)
   }
   if (inherits(filter, "phs_filter_select")) {
     default <- filter$selected
-    if (is.null(default)) return(is.null(val) || length(val) == 0L)
+    if (is.null(default)) {
+      return(is.null(val) || length(val) == 0L)
+    }
     return(setequal(as.character(val), as.character(default)))
   }
   if (inherits(filter, "phs_filter_range")) {
-    if (is.null(val) || length(val) != 2L) return(FALSE)
+    if (is.null(val) || length(val) != 2L) {
+      return(FALSE)
+    }
     default <- filter$value
     return(isTRUE(all.equal(val[1], default[1])) &&
-           isTRUE(all.equal(val[2], default[2])))
+      isTRUE(all.equal(val[2], default[2])))
   }
   if (inherits(filter, "phs_filter_range_date")) {
-    if (is.null(val) || length(val) != 2L) return(FALSE)
+    if (is.null(val) || length(val) != 2L) {
+      return(FALSE)
+    }
     default <- filter$value
     return(identical(as.Date(val[1]), as.Date(default[1])) &&
-           identical(as.Date(val[2]), as.Date(default[2])))
+      identical(as.Date(val[2]), as.Date(default[2])))
   }
   if (inherits(filter, "phs_filter_custom")) {
     return(identical(val, filter$default_value))
@@ -463,7 +499,9 @@ filter_value_equals_default <- function(filter, val) {
 
 # Walk a choice tree and return a value - depth map
 value_depths <- function(choices, depth = 1L, acc = list()) {
-  if (is.null(choices) || length(choices) == 0L) return(acc)
+  if (is.null(choices) || length(choices) == 0L) {
+    return(acc)
+  }
   if (!is.list(choices)) {
     for (v in as.character(choices)) acc[[v]] <- depth
     return(acc)
@@ -498,7 +536,9 @@ prune_to_single_level <- function(choices, val) {
     d <- depths[[v]]
     if (is.null(d)) NA_integer_ else as.integer(d)
   }, integer(1))
-  if (all(is.na(levels))) return(val)
+  if (all(is.na(levels))) {
+    return(val)
+  }
   target <- max(levels, na.rm = TRUE)
   keep <- is.na(levels) | levels == target
   val[keep]
@@ -520,7 +560,9 @@ prune_to_single_level <- function(choices, val) {
 #'   is not active.
 #' @keywords internal
 build_filter_spec <- function(filter, val) {
-  if (filter_is_no_filter(filter, val)) return(NULL)
+  if (filter_is_no_filter(filter, val)) {
+    return(NULL)
+  }
 
   if (inherits(filter, "phs_filter_select_scoped")) {
     # val is a list(level, value). When value is NULL the user has picked
@@ -558,20 +600,28 @@ build_filter_spec <- function(filter, val) {
     # descriptor's choice tree, classify each submitted value by
     # depth, and keep only the values at the deepest level present.
     if (isTRUE(filter$multi_level) && isTRUE(filter$multiple) &&
-        length(val) > 1L) {
+      length(val) > 1L) {
       val <- prune_to_single_level(filter$choices, val)
-      if (length(val) == 0L) return(NULL)
+      if (length(val) == 0L) {
+        return(NULL)
+      }
     }
-    list(id = filter$id, column = filter$column,
-         operator = if (filter$multiple) "%in%" else "==", value = val)
+    list(
+      id = filter$id, column = filter$column,
+      operator = if (filter$multiple) "%in%" else "==", value = val
+    )
   } else if (inherits(filter, "phs_filter_range")) {
     list(id = filter$id, column = filter$column, operator = "between", value = val)
   } else if (inherits(filter, "phs_filter_range_date")) {
-    if (length(val) != 2L) return(NULL)
+    if (length(val) != 2L) {
+      return(NULL)
+    }
     list(id = filter$id, column = filter$column, operator = "date_between", value = val)
   } else if (inherits(filter, "phs_filter_custom")) {
-    list(id = filter$id, column = filter$column, operator = "custom",
-         value = val, filter_func = filter$filter_func)
+    list(
+      id = filter$id, column = filter$column, operator = "custom",
+      value = val, filter_func = filter$filter_func
+    )
   } else {
     NULL
   }
@@ -583,10 +633,18 @@ get_default_input_value <- function(filter) {
   if (inherits(filter, "phs_filter_select_scoped")) {
     return(list(level = filter$selected_level, value = filter$selected_value))
   }
-  if (inherits(filter, "phs_filter_select"))     return(filter$selected)
-  if (inherits(filter, "phs_filter_range"))      return(filter$value)
-  if (inherits(filter, "phs_filter_range_date")) return(filter$value)
-  if (inherits(filter, "phs_filter_custom"))     return(filter$default_value %||% FALSE)
+  if (inherits(filter, "phs_filter_select")) {
+    return(filter$selected)
+  }
+  if (inherits(filter, "phs_filter_range")) {
+    return(filter$value)
+  }
+  if (inherits(filter, "phs_filter_range_date")) {
+    return(filter$value)
+  }
+  if (inherits(filter, "phs_filter_custom")) {
+    return(filter$default_value %||% FALSE)
+  }
   NULL
 }
 
@@ -628,17 +686,22 @@ read_filter_input <- function(input, filter) {
   fid <- filter$id
   if (inherits(filter, "phs_filter_select_scoped")) {
     lvl_raw <- input[[paste0(fid, "_level")]]
-    lvl <- if (length(lvl_raw) == 0L) filter$selected_level
-           else as.character(lvl_raw[[1L]])
+    lvl <- if (length(lvl_raw) == 0L) {
+      filter$selected_level
+    } else {
+      as.character(lvl_raw[[1L]])
+    }
     if (!nzchar(lvl)) lvl <- filter$selected_level
     raw_value <- input[[paste0(fid, "_value")]]
     sel_value <- if (length(raw_value) == 0L) {
       NULL
     } else if (length(raw_value) == 1L &&
-               (identical(as.character(raw_value[[1L]]), "") ||
-                identical(as.character(raw_value[[1L]]),
-                          as.character(filter$all_label)))) {
-      NULL  # aggregate (`all_label`) maps to the no-filter state
+      (identical(as.character(raw_value[[1L]]), "") ||
+        identical(
+          as.character(raw_value[[1L]]),
+          as.character(filter$all_label)
+        ))) {
+      NULL # aggregate (`all_label`) maps to the no-filter state
     } else {
       as.character(raw_value)
     }
@@ -661,13 +724,17 @@ reset_single_filter <- function(session, filter, val = NULL) {
     # Reset both sub-controls. The level update triggers the value
     # re-render via materialise's observer, which (with include_all =
     # TRUE) leaves the aggregate selected automatically.
-    lvl       <- val$level %||% filter$selected_level
+    lvl <- val$level %||% filter$selected_level
     sel_value <- val$value
-    session$sendInputMessage(paste0(fid, "_level"),
-                             list(value = list(as.character(lvl))))
+    session$sendInputMessage(
+      paste0(fid, "_level"),
+      list(value = list(as.character(lvl)))
+    )
     if (!is.null(sel_value)) {
-      session$sendInputMessage(paste0(fid, "_value"),
-                               list(value = list(as.character(sel_value))))
+      session$sendInputMessage(
+        paste0(fid, "_value"),
+        list(value = list(as.character(sel_value)))
+      )
     } else {
       session$sendInputMessage(paste0(fid, "_value"), list(value = list()))
     }
@@ -731,10 +798,18 @@ reset_phs_filter_custom <- function(session, filter, val) {
 
 # Decide whether a phs_filter_custom's default_value can be auto-handled
 custom_filter_default_is_auto_handled <- function(default_value) {
-  if (is.null(default_value)) return(TRUE)        # falls back to FALSE
-  if (is.logical(default_value) && length(default_value) == 1L) return(TRUE)
-  if (is.numeric(default_value)) return(TRUE)
-  if (is.character(default_value)) return(TRUE)   # scalar OR vector
+  if (is.null(default_value)) {
+    return(TRUE)
+  } # falls back to FALSE
+  if (is.logical(default_value) && length(default_value) == 1L) {
+    return(TRUE)
+  }
+  if (is.numeric(default_value)) {
+    return(TRUE)
+  }
+  if (is.character(default_value)) {
+    return(TRUE)
+  } # scalar OR vector
   FALSE
 }
 
@@ -743,7 +818,9 @@ custom_filter_default_is_auto_handled <- function(default_value) {
 # Used by init observers in materialise_filters.R to restore global filter
 # inputs when the user navigates to a page.
 spec_to_input_value <- function(spec, filter) {
-  if (is.null(spec)) return(get_default_input_value(filter))
+  if (is.null(spec)) {
+    return(get_default_input_value(filter))
+  }
   switch(class(filter)[1],
     phs_filter_select     = spec$value,
     phs_filter_range      = spec$value,
@@ -820,8 +897,10 @@ apply_filter_set <- function(df, session, key_map) {
       # Passed as a cli value ("{msg}"), not spliced into the template -
       # see dev_inform(). Explicit `.id` keeps this throttled separately
       # from the "failed to apply" diagnostic below.
-      msg <- sprintf("Filter '%s' could not be read: %s",
-                     id, conditionMessage(spec))
+      msg <- sprintf(
+        "Filter '%s' could not be read: %s",
+        id, conditionMessage(spec)
+      )
       dev_inform("{msg}", .id = "phs_filter_read_error")
       next
     }
@@ -852,8 +931,10 @@ apply_filter_set <- function(df, session, key_map) {
       )))
       # Same cli-value precaution as above, and for the same reason - see
       # dev_inform().
-      msg <- sprintf("Filter '%s' failed and was not applied: %s",
-                     id, conditionMessage(result))
+      msg <- sprintf(
+        "Filter '%s' failed and was not applied: %s",
+        id, conditionMessage(result)
+      )
       dev_inform("{msg}", .id = "phs_filter_apply_error")
     } else {
       df <- result
@@ -895,7 +976,9 @@ apply_page_filters <- function(df, session, filters = NULL, page_id = NULL) {
   # component whose data has been filtered down to zero rows is exactly
   # the case where the "Filtered by" disclosure matters most, and an
   # early return here would silently drop it.
-  if (is.null(df) || !is.data.frame(df)) return(empty)
+  if (is.null(df) || !is.data.frame(df)) {
+    return(empty)
+  }
 
   # Source-of-truth scope walk: global + page, deduplicated by id so a
   # page-scoped filter shadows a like-named global filter rather than
@@ -903,13 +986,18 @@ apply_page_filters <- function(df, session, filters = NULL, page_id = NULL) {
   # participate, otherwise the intersection with the requested set is
   # taken.
   key_map <- find_filter_keys(session,
-                              scopes  = c("global", "page"),
-                              page_id = page_id)
-  if (length(key_map) == 0L) return(empty)
+    scopes  = c("global", "page"),
+    page_id = page_id
+  )
+  if (length(key_map) == 0L) {
+    return(empty)
+  }
 
   if (!is.null(filters)) {
     key_map <- key_map[names(key_map) %in% filters]
-    if (length(key_map) == 0L) return(empty)
+    if (length(key_map) == 0L) {
+      return(empty)
+    }
   }
 
   apply_filter_set(df, session, key_map)
@@ -943,7 +1031,9 @@ filter_missing_columns <- function(df, filter_spec) {
   operator <- filter_spec$operator %||% "=="
 
   # A custom filter owns its own predicate and declares no columns.
-  if (identical(operator, "custom")) return(character(0))
+  if (identical(operator, "custom")) {
+    return(character(0))
+  }
 
   cols <- if (identical(operator, "scoped")) {
     if (!is.null(filter_spec$column$by_level)) {
@@ -963,7 +1053,9 @@ filter_missing_columns <- function(df, filter_spec) {
     filter_spec$column
   }
 
-  if (is.null(cols) || length(cols) == 0L) return(character(0))
+  if (is.null(cols) || length(cols) == 0L) {
+    return(character(0))
+  }
   setdiff(as.character(cols), names(df))
 }
 
@@ -1007,8 +1099,7 @@ apply_single_filter <- function(df, filter_spec) {
   # Dispatch on operator. Equality (`==`) drops NA rows so app producers
   # don't have to handle them per-component; membership (`%in%`) lets
   # NA flow through because `NA %in% x` is `FALSE`.
-  switch(
-    operator,
+  switch(operator,
 
     # Equality (single value)
     "==" = {
@@ -1019,7 +1110,7 @@ apply_single_filter <- function(df, filter_spec) {
     # Membership (multiple values)
     "%in%" = {
       if (length(value) == 0) {
-        return(df[FALSE, , drop = FALSE])  # No values selected = empty result
+        return(df[FALSE, , drop = FALSE]) # No values selected = empty result
       }
       df[df[[column]] %in% value, , drop = FALSE]
     },
@@ -1069,8 +1160,10 @@ apply_single_filter <- function(df, filter_spec) {
         apply_col <- column$by_level[[value$level]]
         if (is.null(apply_col) || !apply_col %in% names(df)) {
           stop(sprintf(
-            paste0("phs_filter_select_scoped: data must contain column ",
-                   "`%s` to apply this filter at level `%s`"),
+            paste0(
+              "phs_filter_select_scoped: data must contain column ",
+              "`%s` to apply this filter at level `%s`"
+            ),
             apply_col %||% "(NULL)", value$level
           ), call. = FALSE)
         }
@@ -1080,10 +1173,12 @@ apply_single_filter <- function(df, filter_spec) {
         lvl_col <- column$level
         val_col <- column$value
         if (is.null(lvl_col) || is.null(val_col) ||
-            !lvl_col %in% names(df) || !val_col %in% names(df)) {
+          !lvl_col %in% names(df) || !val_col %in% names(df)) {
           stop(sprintf(
-            paste0("phs_filter_select_scoped: data must contain both `%s` ",
-                   "and `%s` columns to apply this filter"),
+            paste0(
+              "phs_filter_select_scoped: data must contain both `%s` ",
+              "and `%s` columns to apply this filter"
+            ),
             lvl_col %||% "(NULL)", val_col %||% "(NULL)"
           ), call. = FALSE)
         }
@@ -1136,7 +1231,7 @@ phs_get_active_filters <- function(session, page_id = NULL) {
 
   # Also include page-scope filters when page_id is supplied
   if (!is.null(page_id)) {
-    page_keys   <- grep(paste0("^", page_id, "_filter_"), all_keys, value = TRUE)
+    page_keys <- grep(paste0("^", page_id, "_filter_"), all_keys, value = TRUE)
     filter_keys <- c(filter_keys, page_keys)
   }
 
@@ -1160,8 +1255,6 @@ phs_get_active_filters <- function(session, page_id = NULL) {
 }
 
 
-
-
 #' Get All Active Filter Keys (All Scopes)
 #'
 #' @description
@@ -1181,7 +1274,7 @@ get_all_active_filters <- function(session, page_id, section_id = NULL) {
   all_keys <- names(session$userData)
 
   global_keys <- grep("^global_filter_", all_keys, value = TRUE)
-  page_keys   <- grep(paste0("^", page_id, "_filter_"), all_keys, value = TRUE)
+  page_keys <- grep(paste0("^", page_id, "_filter_"), all_keys, value = TRUE)
 
   section_keys <- if (!is.null(section_id)) {
     grep(
@@ -1223,12 +1316,17 @@ apply_component_filters <- function(df, session, component_id) {
   # `df` is common here specifically because apply_page_filters() may have
   # already narrowed it to zero rows - that must not stop this component's
   # own filters from being classified and disclosed.
-  if (is.null(df) || !is.data.frame(df)) return(empty)
+  if (is.null(df) || !is.data.frame(df)) {
+    return(empty)
+  }
 
   key_map <- find_filter_keys(session,
-                              scopes       = "component",
-                              component_id = component_id)
-  if (length(key_map) == 0L) return(empty)
+    scopes       = "component",
+    component_id = component_id
+  )
+  if (length(key_map) == 0L) {
+    return(empty)
+  }
 
   apply_filter_set(df, session, key_map)
 }
@@ -1260,7 +1358,7 @@ apply_component_filters <- function(df, session, component_id) {
 make_filtered_bundle <- function(data, filters, context) {
   function(session) {
     shiny::reactive({
-      df       <- if (is.function(data)) data() else data
+      df <- if (is.function(data)) data() else data
       outcomes <- list()
 
       if (!is.null(filters)) {
@@ -1268,15 +1366,17 @@ make_filtered_bundle <- function(data, filters, context) {
         # context$page_id was already resolved by the caller and must not
         # be re-read from session$userData here - see
         # build_data_component_server() for why.
-        res <- apply_page_filters(df, session, filters = filter_ids,
-                                  page_id = context$page_id)
-        df       <- res$data
+        res <- apply_page_filters(df, session,
+          filters = filter_ids,
+          page_id = context$page_id
+        )
+        df <- res$data
         outcomes <- c(outcomes, res$outcomes)
       }
 
       if (!is.null(context$component_id)) {
         res <- apply_component_filters(df, session, context$component_id)
-        df       <- res$data
+        df <- res$data
         outcomes <- c(outcomes, res$outcomes)
       }
 
@@ -1345,8 +1445,10 @@ make_filtered_reactive <- function(data, filters, context) {
 #'   server = function(input, output, session) {
 #'     data_r <- phs_get_data(hospital_data, session)
 #'     output$my_chart <- plotly::renderPlotly({
-#'       plotly::plot_ly(data_r(), x = ~Date, y = ~Count,
-#'                       type = "scatter", mode = "lines")
+#'       plotly::plot_ly(data_r(),
+#'         x = ~Date, y = ~Count,
+#'         type = "scatter", mode = "lines"
+#'       )
 #'     })
 #'   }
 #' )
@@ -1416,7 +1518,7 @@ phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
 #'     # `default` removes the need for a trailing %||% and makes the
 #'     # contract explicit at the call site.
 #'     metric <- phs_get_switch_value("metric", default = "counts")
-#'     col    <- if (metric == "counts") "Admissions" else "Rate"
+#'     col <- if (metric == "counts") "Admissions" else "Rate"
 #'     barplot(data[[col]])
 #'   },
 #'   data = hospital_data
@@ -1428,18 +1530,19 @@ phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
 #' @family filter-access
 #' @export
 phs_get_switch_value <- function(id,
-                             default = NULL,
-                             page_id = NULL,
-                             session = shiny::getDefaultReactiveDomain()) {
+                                 default = NULL,
+                                 page_id = NULL,
+                                 session = shiny::getDefaultReactiveDomain()) {
   if (is.null(session)) {
     warning("phs_get_switch_value() called outside a reactive context",
-            call. = FALSE)
+      call. = FALSE
+    )
     return(default)
   }
   if (is.null(page_id)) {
     page_id <- session$userData[["phs_page_id"]] %||% "global"
   }
-  page_key   <- paste0(page_id, "_switch_", id)
+  page_key <- paste0(page_id, "_switch_", id)
   global_key <- paste0("global_switch_", id)
 
   rfn <- session$userData[[page_key]] %||% session$userData[[global_key]]
@@ -1473,8 +1576,9 @@ phs_get_switch_value <- function(id,
 #' phs_chart(
 #'   data = my_data,
 #'   render_func = function(data) {
-#'     phs_require_data(data)  # exit cleanly if filtered to zero rows
-#'     ggplot2::ggplot(data, ggplot2::aes(x, y)) + ggplot2::geom_line()
+#'     phs_require_data(data) # exit cleanly if filtered to zero rows
+#'     ggplot2::ggplot(data, ggplot2::aes(x, y)) +
+#'       ggplot2::geom_line()
 #'   }
 #' )
 #' }
@@ -1526,12 +1630,14 @@ phs_require_data <- function(data,
 #'
 #' @keywords internal
 build_component_filter_caption <- function(session,
-                                            component_filters,
-                                            filter_descriptors,
-                                            outcomes_r = NULL,
-                                            component_filter_descriptors = NULL) {
+                                           component_filters,
+                                           filter_descriptors,
+                                           outcomes_r = NULL,
+                                           component_filter_descriptors = NULL) {
   shiny::reactive({
-    if (is.null(component_filters)) return(NULL)
+    if (is.null(component_filters)) {
+      return(NULL)
+    }
 
     # Descriptor lookup:
     #   - Global descriptors:    read from session$userData$global_filter_descriptors,
@@ -1544,33 +1650,37 @@ build_component_filter_caption <- function(session,
     #   - Component descriptors: passed in via component_filter_descriptors so the
     #                            caption can label component-scoped filters with their
     #                            human-readable label rather than the bare id.
-    global_descs    <- session$userData$global_filter_descriptors %||% list()
+    global_descs <- session$userData$global_filter_descriptors %||% list()
     component_descs <- component_filter_descriptors %||% list()
-    all_descs       <- c(global_descs, filter_descriptors, component_descs)
-    desc_map        <- if (length(all_descs) > 0L) {
-      stats::setNames(all_descs,
-                      vapply(all_descs, `[[`, character(1), "id"))
+    all_descs <- c(global_descs, filter_descriptors, component_descs)
+    desc_map <- if (length(all_descs) > 0L) {
+      stats::setNames(
+        all_descs,
+        vapply(all_descs, `[[`, character(1), "id")
+      )
     } else {
       list()
     }
 
     outcomes <- if (is.null(outcomes_r)) list() else outcomes_r()
-    if (length(outcomes) == 0L) return(NULL)
+    if (length(outcomes) == 0L) {
+      return(NULL)
+    }
 
-    active_parts  <- character(0)
+    active_parts <- character(0)
     skipped_parts <- character(0)
-    failed_parts  <- character(0)
+    failed_parts <- character(0)
 
     for (outcome in outcomes) {
       filter_id <- outcome$id
-      spec      <- outcome$spec
+      spec <- outcome$spec
       # A NULL or zero-length id should never happen in practice (every
       # producer in apply_filter_set() sets a real id), but asking a list
       # for a name it does not have with `[[` raises an error rather than
       # quietly returning nothing - guard it explicitly so a malformed
       # outcome degrades to an unlabelled entry instead of crashing the
       # caption.
-      desc  <- if (!is.null(filter_id) && length(filter_id) == 1L) {
+      desc <- if (!is.null(filter_id) && length(filter_id) == 1L) {
         desc_map[[filter_id]]
       } else {
         NULL
@@ -1586,14 +1696,20 @@ build_component_filter_caption <- function(session,
         # returns character(0) (dropping the whole disclosure) if `reason`
         # is ever NULL - a silent-failure shape not worth leaving latent
         # on a governance path.
-        skipped_parts <- c(skipped_parts,
-          sprintf("%s not applied \u2014 %s", label,
-                  outcome$reason %||% "not applied to this dataset"))
+        skipped_parts <- c(
+          skipped_parts,
+          sprintf(
+            "%s not applied \u2014 %s", label,
+            outcome$reason %||% "not applied to this dataset"
+          )
+        )
         next
       }
       if (identical(outcome$outcome, "failed")) {
-        failed_parts <- c(failed_parts,
-          sprintf("%s could not be applied", label))
+        failed_parts <- c(
+          failed_parts,
+          sprintf("%s could not be applied", label)
+        )
         next
       }
       if (is.null(spec)) next
@@ -1609,14 +1725,19 @@ build_component_filter_caption <- function(session,
         # is already the user-facing string.
         lvl_label <- spec$value$level
         value_text <- if (is.null(spec$value$value) ||
-                          length(spec$value$value) == 0L) {
-          if (!is.null(desc) && nzchar(desc$all_label %||% "")) desc$all_label
-          else "All"
+          length(spec$value$value) == 0L) {
+          if (!is.null(desc) && nzchar(desc$all_label %||% "")) {
+            desc$all_label
+          } else {
+            "All"
+          }
         } else {
           paste(sort(as.character(spec$value$value)), collapse = ", ")
         }
-        active_parts <- c(active_parts,
-                          sprintf("%s: %s (%s)", label, value_text, lvl_label))
+        active_parts <- c(
+          active_parts,
+          sprintf("%s: %s (%s)", label, value_text, lvl_label)
+        )
         next
       }
 
@@ -1624,8 +1745,8 @@ build_component_filter_caption <- function(session,
       # Exhaustive - no truncation. Range / date values are joined with an
       # en-dash, list values sorted alphabetically for deterministic display.
       val_text <- if (length(val) == 2 &&
-                      (inherits(val, "Date") || (is.numeric(val) &&
-                       !identical(spec$operator, "%in%")))) {
+        (inherits(val, "Date") || (is.numeric(val) &&
+          !identical(spec$operator, "%in%")))) {
         paste(val, collapse = " \u2013 ")
       } else {
         paste(sort(as.character(val)), collapse = ", ")
@@ -1634,7 +1755,7 @@ build_component_filter_caption <- function(session,
     }
 
     if (length(active_parts) == 0 && length(skipped_parts) == 0 &&
-        length(failed_parts) == 0) {
+      length(failed_parts) == 0) {
       return(NULL)
     }
 
@@ -1674,10 +1795,11 @@ build_component_filter_caption <- function(session,
     }
 
     htmltools::tags$div(
-      class        = "phs-component-filter-caption",
+      class = "phs-component-filter-caption",
       `aria-label` = paste(c(active_parts, skipped_parts, failed_parts),
-                           collapse = "; "),
-      `aria-live`  = "polite",
+        collapse = "; "
+      ),
+      `aria-live` = "polite",
       caption_parts
     )
   })
@@ -1701,7 +1823,9 @@ page_has_filtered_components <- function(node) {
   }
   children <- node$children %||% list()
   for (child in children) {
-    if (page_has_filtered_components(child)) return(TRUE)
+    if (page_has_filtered_components(child)) {
+      return(TRUE)
+    }
   }
   FALSE
 }

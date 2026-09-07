@@ -192,19 +192,25 @@ test_that("phs_data_explorer handles multi-page with varied content", {
       shiny::selectInput("board", "Board", choices = c("All", "NHS Lothian"))
     ),
     pages = list(
-      phs_page("Summary",
-        phs_section("KPIs", layout = "columns",
+      phs_page(
+        "Summary",
+        phs_section("KPIs",
+          layout = "columns",
           phs_kpi(title = "Metric A", value = 1234),
           phs_kpi(title = "Metric B", value = 567)
         )
       ),
-      phs_page("Surveillance",
-        phs_section("Tables",
+      phs_page(
+        "Surveillance",
+        phs_section(
+          "Tables",
           phs_table(data.frame(x = 1:3, y = 4:6), caption = "Surveillance data")
         )
       ),
-      phs_page("Charts",
-        phs_section("Plots",
+      phs_page(
+        "Charts",
+        phs_section(
+          "Plots",
           phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) plot(1:10), title = "Chart")
         )
       )
@@ -248,8 +254,10 @@ test_that("build_data_explorer_app composes server functions", {
   app <- build_data_explorer_app(
     title = "Test",
     pages = list(
-      phs_page("Summary",
-        phs_section("S1",
+      phs_page(
+        "Summary",
+        phs_section(
+          "S1",
           phs_table(data.frame(a = 1), caption = "T1"),
           phs_chart(data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) plot(1:5), title = "C1")
         )

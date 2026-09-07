@@ -135,8 +135,8 @@ test_that("phs_chart data tab wraps DTOutput in .phs-table-body", {
   chart <- phs_chart(
     data.frame(x = 1:5, y = 1:5),
     function(data) plot(data$x, data$y),
-    title         = "T",
-    alt_text      = "Test chart",
+    title = "T",
+    alt_text = "Test chart",
     show_data_tab = TRUE
   )
   html <- htmltools::renderTags(materialise(chart)$ui)$html
@@ -340,15 +340,20 @@ test_that("the contract files do not reach into the user interface packages", {
   for (name in contract_function_names) {
     src <- contract_function_source(name)
     expect_false(grepl("shiny::|bslib::|htmltools::|DT::|plotly::", src),
-                 info = paste("reaches into the framework:", name))
+      info = paste("reaches into the framework:", name)
+    )
   }
 })
 
 test_that("the contract files do not read configuration or session state", {
   for (name in contract_function_names) {
     src <- contract_function_source(name)
-    expect_false(grepl("phs_config_get|session\\$userData|getDefaultReactiveDomain",
-                       src),
-                 info = paste("reads ambient state:", name))
+    expect_false(
+      grepl(
+        "phs_config_get|session\\$userData|getDefaultReactiveDomain",
+        src
+      ),
+      info = paste("reads ambient state:", name)
+    )
   }
 })

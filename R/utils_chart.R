@@ -28,8 +28,7 @@
 #' @return An htmltools tag for the chart output.
 #' @keywords internal
 build_chart_output <- function(id, engine = "plot", height = "400px") {
-  switch(
-    engine,
+  switch(engine,
     plot = shiny::plotOutput(id, height = height),
     plotly = {
       if (!requireNamespace("plotly", quietly = TRUE)) {
@@ -76,12 +75,11 @@ render_chart <- function(output, id, data_fn, render_func,
   draw <- function() {
     if (!is.null(set_ctx)) set_ctx()
     data <- data_fn()
-    phs_require_data(data)  # short-circuits to a message when empty
+    phs_require_data(data) # short-circuits to a message when empty
     render_func(data)
   }
 
-  switch(
-    engine,
+  switch(engine,
     plot = {
       output[[id]] <- shiny::renderPlot(draw(), alt = alt_text)
     },
@@ -117,16 +115,19 @@ write_chart_png <- function(file, render_func, data_fn, engine = "plot") {
   }
   if (identical(engine, "plotly")) {
     if (requireNamespace("webshot2", quietly = TRUE)) {
-      tryCatch({
-        temp_html <- tempfile(fileext = ".html")
-        htmlwidgets::saveWidget(render_func(data_fn()), temp_html)
-        webshot2::webshot(temp_html, file, vwidth = 1200, vheight = 600)
-        unlink(temp_html)
-      }, error = function(e) {
-        chart_png_placeholder(
-          file, "Unable to export plotly chart.\nPlease use browser screenshot."
-        )
-      })
+      tryCatch(
+        {
+          temp_html <- tempfile(fileext = ".html")
+          htmlwidgets::saveWidget(render_func(data_fn()), temp_html)
+          webshot2::webshot(temp_html, file, vwidth = 1200, vheight = 600)
+          unlink(temp_html)
+        },
+        error = function(e) {
+          chart_png_placeholder(
+            file, "Unable to export plotly chart.\nPlease use browser screenshot."
+          )
+        }
+      )
     } else {
       chart_png_placeholder(file, "Install 'webshot2' package for plotly export.")
     }
@@ -141,20 +142,24 @@ write_chart_png <- function(file, render_func, data_fn, engine = "plot") {
   }
 
   grDevices::png(file, width = 1200, height = 600, res = 96, bg = "white")
-  tryCatch({
-    result <- render_func(data)
-    # ggplot needs an explicit print to commit to the device; base R draws as
-    # a side effect of the render call.
-    if (inherits(result, "ggplot")) {
-      print(result)
-    } else if (inherits(result, c("grob", "gTree"))) {
-      grid::grid.draw(result)
+  tryCatch(
+    {
+      result <- render_func(data)
+      # ggplot needs an explicit print to commit to the device; base R draws as
+      # a side effect of the render call.
+      if (inherits(result, "ggplot")) {
+        print(result)
+      } else if (inherits(result, c("grob", "gTree"))) {
+        grid::grid.draw(result)
+      }
+    },
+    error = function(e) {
+      graphics::plot.new()
+      graphics::text(0.5, 0.5, paste("Error exporting chart:", e$message),
+        cex = 1.2
+      )
     }
-  }, error = function(e) {
-    graphics::plot.new()
-    graphics::text(0.5, 0.5, paste("Error exporting chart:", e$message),
-                   cex = 1.2)
-  })
+  )
   grDevices::dev.off()
   invisible(NULL)
 }

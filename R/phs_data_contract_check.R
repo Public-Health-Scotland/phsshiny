@@ -42,10 +42,10 @@
 #'
 #' @examples
 #' contract <- phs_data_contract(
-#'   name    = "Admissions",
+#'   name = "Admissions",
 #'   columns = list(year = phs_data_column("integer", required = TRUE)),
-#'   grain              = "year",
-#'   lowest_geography   = "not_applicable",
+#'   grain = "year",
+#'   lowest_geography = "not_applicable",
 #'   disclosure_control = phs_disclosure_control("not_required")
 #' )
 #' data <- data.frame(year = c(2023L, 2024L))
@@ -59,7 +59,8 @@
 #'       "data does not match its contract (%d problem(s)): %s",
 #'       length(findings),
 #'       paste(vapply(findings, function(f) f$detail, character(1)),
-#'             collapse = "; ")
+#'         collapse = "; "
+#'       )
 #'     ),
 #'     call. = FALSE
 #'   )
@@ -110,7 +111,7 @@ check_data_contract <- function(data, contract) {
   # check, since it is a single fact about the data's shape rather than
   # something specific to any one column.
   if (length(missing_columns) == 0L && length(extra_columns) == 0L &&
-        !identical(contract_columns, data_columns)) {
+    !identical(contract_columns, data_columns)) {
     findings <- c(findings, list(list(
       column = NA_character_, problem = "column_order_mismatch",
       detail = paste(
@@ -157,7 +158,7 @@ check_data_contract <- function(data, contract) {
   # already reported as missing is skipped here too, since there is
   # nothing left to check a row's uniqueness against.
   if (!identical(contract$grain, "not_applicable") &&
-        all(contract$grain %in% data_columns)) {
+    all(contract$grain %in% data_columns)) {
     grain_data <- data[contract$grain]
     duplicate_count <- sum(duplicated(grain_data))
     if (duplicate_count > 0L) {
@@ -186,8 +187,7 @@ check_data_contract <- function(data, contract) {
 # should not reject that output for a reason unrelated to what the
 # values actually are.
 column_type_matches <- function(type, values) {
-  switch(
-    type,
+  switch(type,
     integer  = column_is_whole_number(values),
     number   = is.numeric(values),
     string   = is.character(values) || is.factor(values),

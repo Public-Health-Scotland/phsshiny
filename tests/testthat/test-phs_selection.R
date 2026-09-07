@@ -25,8 +25,10 @@ fake_session <- function() {
 
 test_that("register_slot stores metadata in session$userData", {
   s <- fake_session()
-  register_slot("k", type = "flat", scope = "page",
-                    default = "x", session = s)
+  register_slot("k",
+    type = "flat", scope = "page",
+    default = "x", session = s
+  )
   reg <- s$userData[[".phs_slot_registry"]]
   expect_true(!is.null(reg))
   expect_equal(reg$k$type, "flat")
@@ -36,16 +38,21 @@ test_that("register_slot stores metadata in session$userData", {
 
 test_that("register_slot validates type and scope", {
   s <- fake_session()
-  expect_error(register_slot("k", type = "weird", scope = "page",
-                                 session = s))
-  expect_error(register_slot("k", type = "flat", scope = "weird",
-                                 session = s))
+  expect_error(register_slot("k",
+    type = "weird", scope = "page",
+    session = s
+  ))
+  expect_error(register_slot("k",
+    type = "flat", scope = "weird",
+    session = s
+  ))
 })
 
 test_that("register_slot validates input_type when provided", {
   s <- fake_session()
   expect_error(register_slot(
-    "k", type = "flat", scope = "page",
+    "k",
+    type = "flat", scope = "page",
     input_id = "x", input_type = "carousel",
     session = s
   ))
@@ -59,30 +66,42 @@ test_that("read_selection returns the slot reactive's value", {
 
 test_that("read_selection returns the explicit default for unset slots", {
   s <- fake_session()
-  expect_equal(read_selection("missing", default = "fallback",
-                                  session = s),
-               "fallback")
+  expect_equal(
+    read_selection("missing",
+      default = "fallback",
+      session = s
+    ),
+    "fallback"
+  )
 })
 
 test_that("read_selection falls back to registered default when slot empty", {
   s <- fake_session()
-  register_slot("k", type = "flat", scope = "page",
-                    default = "fallback", session = s)
+  register_slot("k",
+    type = "flat", scope = "page",
+    default = "fallback", session = s
+  )
   expect_equal(read_selection("k", session = s), "fallback")
 })
 
 test_that("read_selection prefers explicit default over registered default", {
   s <- fake_session()
-  register_slot("k", type = "flat", scope = "page",
-                    default = "registered", session = s)
-  expect_equal(read_selection("k", default = "explicit", session = s),
-               "explicit")
+  register_slot("k",
+    type = "flat", scope = "page",
+    default = "registered", session = s
+  )
+  expect_equal(
+    read_selection("k", default = "explicit", session = s),
+    "explicit"
+  )
 })
 
 test_that("set_selection warns when slot unregistered", {
   s <- fake_session()
-  expect_warning(set_selection("nope", "x", session = s),
-                 "not registered")
+  expect_warning(
+    set_selection("nope", "x", session = s),
+    "not registered"
+  )
 })
 
 test_that("set_selection no-ops when no input binding registered", {
@@ -114,24 +133,28 @@ test_that(".validate_slot_value enforces range two-element", {
 })
 
 test_that(".validate_slot_value treats custom as opaque", {
-  expect_silent(phsshiny:::.validate_slot_value("custom",
-                                                 list(anything = 1)))
+  expect_silent(phsshiny:::.validate_slot_value(
+    "custom",
+    list(anything = 1)
+  ))
   expect_silent(phsshiny:::.validate_slot_value("custom", "any"))
 })
 
 test_that("list_slots returns the registry, optionally filtered", {
   s <- fake_session()
   register_slot("a", type = "flat", scope = "global", session = s)
-  register_slot("b", type = "flat", scope = "page",   session = s)
-  register_slot("c", type = "range", scope = "page",  session = s)
+  register_slot("b", type = "flat", scope = "page", session = s)
+  register_slot("c", type = "range", scope = "page", session = s)
   expect_equal(length(list_slots(session = s)), 3)
   expect_equal(length(list_slots("page", session = s)), 2)
   expect_equal(length(list_slots("global", session = s)), 1)
 })
 
 test_that("helpers tolerate no session (return-without-error)", {
-  expect_invisible(register_slot("k", type = "flat", scope = "page",
-                                     session = NULL))
+  expect_invisible(register_slot("k",
+    type = "flat", scope = "page",
+    session = NULL
+  ))
   expect_null(read_selection("k", session = NULL))
   expect_invisible(set_selection("k", "v", session = NULL))
   expect_equal(list_slots(session = NULL), list())

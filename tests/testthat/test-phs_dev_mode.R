@@ -81,10 +81,14 @@ test_that("dev_inform() limits repeated messages separately for each call site, 
   rlang::reset_message_verbosity(rlang::hash(list("second distinct diagnostic")))
 
   withr::with_options(list(phsshiny.dev_mode = TRUE), {
-    expect_message(dev_inform("first distinct diagnostic"),
-                   "first distinct diagnostic")
-    expect_message(dev_inform("second distinct diagnostic"),
-                   "second distinct diagnostic")
+    expect_message(
+      dev_inform("first distinct diagnostic"),
+      "first distinct diagnostic"
+    )
+    expect_message(
+      dev_inform("second distinct diagnostic"),
+      "second distinct diagnostic"
+    )
   })
 })
 

@@ -31,407 +31,410 @@
   "use strict";
 
   try {
-  var NAV_ID = "phs-nav";
-  var NAV_GOTO_INPUT = "phs-nav-goto";
-  var ROUTE_PARAMS_INPUT = "phs-route-params";
+    var NAV_ID = "phs-nav";
+    var NAV_GOTO_INPUT = "phs-nav-goto";
+    var ROUTE_PARAMS_INPUT = "phs-route-params";
 
-  // The default tab (first tab shown on load). Set once during init.
-  var defaultTab = null;
+    // The default tab (first tab shown on load). Set once during init.
+    var defaultTab = null;
 
-  // Flag to suppress hash updates during programmatic navigation
-  var suppressHashUpdate = false;
+    // Flag to suppress hash updates during programmatic navigation
+    var suppressHashUpdate = false;
 
-  // The home tab uses /# (bare hash, no path segment).
-  // Matches PAGE_ID_HOME = "home" in R/route_constants.R.
-  // Using a constant avoids relying on defaultTab, which is captured at
-  // shiny:connected and may be null if bslib's tabset binding has not yet
-  // run its first DOM mutation.
-  var HOME_TAB_ID = "home";
+    // The home tab uses /# (bare hash, no path segment).
+    // Matches PAGE_ID_HOME = "home" in R/route_constants.R.
+    // Using a constant avoids relying on defaultTab, which is captured at
+    // shiny:connected and may be null if bslib's tabset binding has not yet
+    // run its first DOM mutation.
+    var HOME_TAB_ID = "home";
 
-  // Route registry: maps the id-safe page id (used by the DOM, Shiny and
-  // bslib) to the pretty URL route, and the inverse. Populated on connect
-  // from the inline <script id="phs-route-registry"> the server emits. The
-  // router translates URL <-> page id by lookup, never by string surgery, so
-  // a page id can stay strictly id-safe while its URL keeps a "/" hierarchy.
-  var idToRoute = {};
-  var routeToId = {};
+    // Route registry: maps the id-safe page id (used by the DOM, Shiny and
+    // bslib) to the pretty URL route, and the inverse. Populated on connect
+    // from the inline <script id="phs-route-registry"> the server emits. The
+    // router translates URL <-> page id by lookup, never by string surgery, so
+    // a page id can stay strictly id-safe while its URL keeps a "/" hierarchy.
+    var idToRoute = {};
+    var routeToId = {};
 
-  function loadRouteRegistry() {
-    var el = document.getElementById("phs-route-registry");
-    if (!el) return;
-    var map;
-    try {
-      map = JSON.parse(el.textContent || "{}");
-    } catch (_e) {
-      return;
-    }
-    idToRoute = map || {};
-    routeToId = {};
-    for (var id in idToRoute) {
-      if (Object.prototype.hasOwnProperty.call(idToRoute, id)) {
-        routeToId[idToRoute[id]] = id;
+    function loadRouteRegistry() {
+      var el = document.getElementById("phs-route-registry");
+      if (!el) return;
+      var map;
+      try {
+        map = JSON.parse(el.textContent || "{}");
+      } catch (_e) {
+        return;
+      }
+      idToRoute = map || {};
+      routeToId = {};
+      for (var id in idToRoute) {
+        if (Object.prototype.hasOwnProperty.call(idToRoute, id)) {
+          routeToId[idToRoute[id]] = id;
+        }
       }
     }
-  }
 
-  // Flag to suppress focus movement for the initial URL hash restore.
-  // Set to true before navigateToHash() is called on page load so that
-  // phs-navbar.js does not move focus to the H1 before the user has interacted.
-  // Exposed on window so phs-navbar.js can read and reset it.
-  // Back/forward button navigation does NOT set this flag — it is user-initiated.
-  window.__phsSuppressFocusMove = false;
+    // Flag to suppress focus movement for the initial URL hash restore.
+    // Set to true before navigateToHash() is called on page load so that
+    // phs-navbar.js does not move focus to the H1 before the user has interacted.
+    // Exposed on window so phs-navbar.js can read and reset it.
+    // Back/forward button navigation does NOT set this flag — it is user-initiated.
+    window.__phsSuppressFocusMove = false;
 
-  // =========================================================================
-  // Hash parsing
-  // =========================================================================
+    // =========================================================================
+    // Hash parsing
+    // =========================================================================
 
-  /**
-   * Parse the hash fragment.
-   * Hash format:
-   *   #                            → home (pageId = "")
-   *   #/page-id                    → inner page
-   *   #/page-id?k=v                → inner page with query params
-   *   #/page-id#section            → inner page with TOC section anchor
-   *   #/page-id?k=v#section        → all three
-   *
-   * Returns { pageId, query, section } where the latter two are
-   * defaulted (`{}` and `""`) when not present.
-   */
-  function parseHash() {
-    var h = window.location.hash;
-    if (!h || h === "#") return { pageId: "", query: {}, section: "" };
+    /**
+     * Parse the hash fragment.
+     * Hash format:
+     *   #                            → home (pageId = "")
+     *   #/page-id                    → inner page
+     *   #/page-id?k=v                → inner page with query params
+     *   #/page-id#section            → inner page with TOC section anchor
+     *   #/page-id?k=v#section        → all three
+     *
+     * Returns { pageId, query, section } where the latter two are
+     * defaulted (`{}` and `""`) when not present.
+     */
+    function parseHash() {
+      var h = window.location.hash;
+      if (!h || h === "#") return { pageId: "", query: {}, section: "" };
 
-    // Only handle our #/ format
-    if (h.charAt(1) !== "/") return { pageId: "", query: {}, section: "" };
+      // Only handle our #/ format
+      if (h.charAt(1) !== "/") return { pageId: "", query: {}, section: "" };
 
-    // Strip "#/" prefix
-    var withoutPrefix = h.substring(2);
-    var sectionIdx = withoutPrefix.indexOf("#");
-    var beforeSection, sectionPart;
-    if (sectionIdx >= 0) {
-      beforeSection = withoutPrefix.substring(0, sectionIdx);
-      sectionPart   = withoutPrefix.substring(sectionIdx + 1);
-    } else {
-      beforeSection = withoutPrefix;
-      sectionPart   = "";
+      // Strip "#/" prefix
+      var withoutPrefix = h.substring(2);
+      var sectionIdx = withoutPrefix.indexOf("#");
+      var beforeSection, sectionPart;
+      if (sectionIdx >= 0) {
+        beforeSection = withoutPrefix.substring(0, sectionIdx);
+        sectionPart = withoutPrefix.substring(sectionIdx + 1);
+      } else {
+        beforeSection = withoutPrefix;
+        sectionPart = "";
+      }
+
+      var qIndex = beforeSection.indexOf("?");
+      var pathPart =
+        qIndex >= 0 ? beforeSection.substring(0, qIndex) : beforeSection;
+      var queryPart = qIndex >= 0 ? beforeSection.substring(qIndex + 1) : "";
+
+      // Parse optional query string
+      var query = {};
+      if (queryPart) {
+        queryPart.split("&").forEach(function (pair) {
+          var eqIdx = pair.indexOf("=");
+          if (eqIdx > 0) {
+            query[decodeURIComponent(pair.substring(0, eqIdx))] =
+              decodeURIComponent(pair.substring(eqIdx + 1));
+          }
+        });
+      }
+
+      // Resolve the URL route back to the id-safe page id via the registry,
+      // falling back to the raw value (robust to stale URLs / hand-built links).
+      var rawPath = pathPart ? decodeURIComponent(pathPart) : "";
+      var pageId =
+        rawPath && Object.prototype.hasOwnProperty.call(routeToId, rawPath)
+          ? routeToId[rawPath]
+          : rawPath;
+
+      return {
+        pageId: pageId,
+        query: query,
+        section: sectionPart ? decodeURIComponent(sectionPart) : "",
+      };
     }
 
-    var qIndex   = beforeSection.indexOf("?");
-    var pathPart  = qIndex >= 0 ? beforeSection.substring(0, qIndex) : beforeSection;
-    var queryPart = qIndex >= 0 ? beforeSection.substring(qIndex + 1) : "";
+    /**
+     * Build a hash string for a (pageId, section?) pair. The home tab
+     * uses a bare "#"; other pages use "#/<pageId>"; the optional
+     * section is appended as "#<section>".
+     */
+    function buildHash(pageId, section) {
+      var base;
+      if (pageId === HOME_TAB_ID) {
+        base = "#";
+      } else {
+        // Map the id-safe page id to its pretty route for display. Each route
+        // segment is encoded; the "/" separators stay literal.
+        var route = Object.prototype.hasOwnProperty.call(idToRoute, pageId)
+          ? idToRoute[pageId]
+          : pageId;
+        base = "#/" + route.split("/").map(encodeURIComponent).join("/");
+      }
+      if (section && section.length > 0) {
+        return base + "#" + encodeURIComponent(section);
+      }
+      return base;
+    }
 
-    // Parse optional query string
-    var query = {};
-    if (queryPart) {
-      queryPart.split("&").forEach(function (pair) {
-        var eqIdx = pair.indexOf("=");
-        if (eqIdx > 0) {
-          query[decodeURIComponent(pair.substring(0, eqIdx))] =
-            decodeURIComponent(pair.substring(eqIdx + 1));
+    // =========================================================================
+    // URL updates
+    // =========================================================================
+
+    /**
+     * Update the URL hash for page navigation. Always uses pushState so
+     * the Back button steps through the app's own pages.
+     *
+     * This can't branch on `!window.location.hash` to decide between
+     * replaceState/pushState: a URL ending in a bare "#" (what the home
+     * page's hash normalises to) reads back as `location.hash === ""`
+     * per the URL spec, identical to "no hash at all". Branching on that
+     * emptiness causes the first real navigation away from home to
+     * be silently replaceState'd instead of pushState'd, so a Back button
+     * does nothing after a single click. See normalizeInitialUrl() for
+     * the one legitimate replaceState case.
+     */
+    function setHashForPage(pageId) {
+      if (!pageId || suppressHashUpdate) return;
+
+      // Tab navigation always strips any section: sections are page-scoped
+      // and a tab switch invalidates the previous page's TOC anchor.
+      var newUrl = window.location.pathname + buildHash(pageId, "");
+
+      if (window.location.pathname + window.location.hash !== newUrl) {
+        history.pushState(null, "", newUrl);
+      }
+    }
+
+    /**
+     * One-time correction of a bare URL (no hash at all) to the home hash on
+     * initial load. Uses replaceState so this normalisation doesn't become
+     * a Back-button step — pushState here would add a ghost entry
+     * and force the user to press Back twice to leave the app. Only called
+     * once, from the shiny:connected handler, before any real navigation can
+     * occur - every actual navigation goes through setHashForPage() above,
+     * which always pushes.
+     */
+    function normalizeInitialUrl(pageId) {
+      if (!pageId || window.location.hash) return;
+      var newUrl = window.location.pathname + buildHash(pageId, "");
+      if (window.location.pathname + window.location.hash !== newUrl) {
+        history.replaceState(null, "", newUrl);
+      }
+    }
+
+    /**
+     * Update the URL to reflect a section anchor on the current page,
+     * leaving the pageId untouched. Used by the TOC click handler.
+     * Uses pushState so the back-button moves between TOC positions.
+     */
+    function setSectionForCurrentPage(section) {
+      if (suppressHashUpdate) return;
+      var parsed = parseHash();
+      var pageId = parsed.pageId || getActiveTab() || HOME_TAB_ID;
+      var newUrl = window.location.pathname + buildHash(pageId, section || "");
+      if (window.location.pathname + window.location.hash !== newUrl) {
+        history.pushState(null, "", newUrl);
+      }
+    }
+    // Expose so phs-toc.js (separate htmlDependency) can call into the
+    // router without re-implementing buildHash / pageId resolution.
+    window.__phsRouter = window.__phsRouter || {};
+    window.__phsRouter.setSectionForCurrentPage = setSectionForCurrentPage;
+
+    // =========================================================================
+    // Navigation
+    // =========================================================================
+
+    function getActiveTab() {
+      var nav = document.getElementById(NAV_ID);
+      if (!nav) return null;
+      var active = nav.querySelector("a.active[data-value]");
+      return active ? active.getAttribute("data-value") : null;
+    }
+
+    /**
+     * Navigate to the page from the hash. Also sends route params to Shiny.
+     * When the hash carries a section anchor, scroll to it after a short
+     * delay (allowing the target page's nav_panel to render).
+     */
+    function navigateToHash() {
+      var parsed = parseHash();
+      if (typeof Shiny === "undefined" || !Shiny.setInputValue) return;
+
+      var pageId = parsed.pageId;
+      if (pageId) {
+        Shiny.setInputValue(NAV_GOTO_INPUT, pageId, { priority: "event" });
+      } else if (defaultTab) {
+        Shiny.setInputValue(NAV_GOTO_INPUT, defaultTab, { priority: "event" });
+      }
+
+      Shiny.setInputValue(
+        ROUTE_PARAMS_INPUT,
+        {
+          params: {},
+          query: parsed.query,
+        },
+        { priority: "event" },
+      );
+
+      if (parsed.section) {
+        // Defer the scroll so the target page's <section id="..."> has
+        // entered the DOM after the tab switch. 300ms balances "feels
+        // instant" against "page has rendered" — a skeleton-frame pattern
+        // is the planned replacement once charts/tables support it.
+        window.setTimeout(function () {
+          scrollToSection(parsed.section);
+        }, 300);
+      }
+    }
+
+    /**
+     * Smooth-scroll to a section element by its DOM id. No-op when the
+     * element doesn't exist (e.g. stale URL from a deleted section).
+     */
+    function scrollToSection(sectionId) {
+      if (!sectionId) return;
+      var el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+    // Exposed for phs-toc.js (its click handler does the scroll itself
+    // for instant feedback - no Shiny round-trip - and shares this
+    // helper so the scroll behaviour stays consistent across handlers).
+    window.__phsRouter = window.__phsRouter || {};
+    window.__phsRouter.scrollToSection = scrollToSection;
+    // Expose parseHash so phs-toc.js can read the current URL section
+    // without re-implementing the parsing rules. Single source of truth
+    // for "what does this hash mean".
+    window.__phsRouter.parseHash = parseHash;
+
+    // =========================================================================
+    // Event listeners
+    // =========================================================================
+
+    /**
+     * Update the skip-to-main link href to target the active page's main element.
+     * Each page's <main> has a unique ID: main-content-{page_id}
+     */
+    function updateSkipLink(pageId) {
+      var skipLink = document.querySelector(".skip-to-main");
+      if (skipLink && pageId) {
+        skipLink.setAttribute("href", "#main-content-" + pageId);
+      }
+    }
+
+    /**
+     * Replace bslib-generated tab hrefs with human-readable PHS route URLs.
+     *
+     * bslib generates hrefs like "#tab-3095-3" so Bootstrap can locate the tab
+     * pane element. These are meaningless to users: they appear in the browser
+     * status bar on hover, break copy-link, and are not accessible names.
+     *
+     * Bootstrap 5 checks data-bs-target before falling back to href. We move
+     * the existing pane ID to data-bs-target (preserving Bootstrap tab switching)
+     * then set href to the clean route URL so every affordance that reads href —
+     * status bar, copy-link, screen reader link destination — shows the correct
+     * address.
+     */
+    function updateNavHrefs() {
+      var nav = document.getElementById(NAV_ID);
+      if (!nav) return;
+      var links = nav.querySelectorAll("a[data-value]");
+      for (var i = 0; i < links.length; i++) {
+        var link = links[i];
+        // Dropdown toggles open menus — they are not page links.
+        if (link.matches(".dropdown-toggle")) continue;
+        var pageId = link.getAttribute("data-value");
+        if (!pageId) continue;
+        // Preserve Bootstrap's pane target in data-bs-target before
+        // overwriting href. Only copy once — skip if already set.
+        if (!link.hasAttribute("data-bs-target")) {
+          var existingHref = link.getAttribute("href");
+          if (existingHref && existingHref.charAt(0) === "#") {
+            link.setAttribute("data-bs-target", existingHref);
+          }
+        }
+        // Set the human-readable route URL on href. Sections are
+        // page-scoped so navbar links never carry one - use buildHash
+        // with no section.
+        link.setAttribute("href", buildHash(pageId, ""));
+      }
+    }
+
+    function observeNavChanges() {
+      $(document).on("shiny:inputchanged", function (event) {
+        if (event.name === NAV_ID) {
+          setHashForPage(event.value);
+          updateSkipLink(event.value);
         }
       });
     }
 
-    // Resolve the URL route back to the id-safe page id via the registry,
-    // falling back to the raw value (robust to stale URLs / hand-built links).
-    var rawPath = pathPart ? decodeURIComponent(pathPart) : "";
-    var pageId  = rawPath && Object.prototype.hasOwnProperty.call(routeToId, rawPath)
-      ? routeToId[rawPath]
-      : rawPath;
-
-    return {
-      pageId:  pageId,
-      query:   query,
-      section: sectionPart ? decodeURIComponent(sectionPart) : ""
-    };
-  }
-
-
-  /**
-   * Build a hash string for a (pageId, section?) pair. The home tab
-   * uses a bare "#"; other pages use "#/<pageId>"; the optional
-   * section is appended as "#<section>".
-   */
-  function buildHash(pageId, section) {
-    var base;
-    if (pageId === HOME_TAB_ID) {
-      base = "#";
-    } else {
-      // Map the id-safe page id to its pretty route for display. Each route
-      // segment is encoded; the "/" separators stay literal.
-      var route = Object.prototype.hasOwnProperty.call(idToRoute, pageId)
-        ? idToRoute[pageId]
-        : pageId;
-      base = "#/" + route.split("/").map(encodeURIComponent).join("/");
-    }
-    if (section && section.length > 0) {
-      return base + "#" + encodeURIComponent(section);
-    }
-    return base;
-  }
-
-  // =========================================================================
-  // URL updates
-  // =========================================================================
-
-  /**
-   * Update the URL hash for page navigation. Always uses pushState so
-   * the Back button steps through the app's own pages.
-   *
-   * This can't branch on `!window.location.hash` to decide between
-   * replaceState/pushState: a URL ending in a bare "#" (what the home
-   * page's hash normalises to) reads back as `location.hash === ""`
-   * per the URL spec, identical to "no hash at all". Branching on that
-   * emptiness causes the first real navigation away from home to
-   * be silently replaceState'd instead of pushState'd, so a Back button
-   * does nothing after a single click. See normalizeInitialUrl() for
-   * the one legitimate replaceState case.
-   */
-  function setHashForPage(pageId) {
-    if (!pageId || suppressHashUpdate) return;
-
-    // Tab navigation always strips any section: sections are page-scoped
-    // and a tab switch invalidates the previous page's TOC anchor.
-    var newUrl = window.location.pathname + buildHash(pageId, "");
-
-    if (window.location.pathname + window.location.hash !== newUrl) {
-      history.pushState(null, "", newUrl);
-    }
-  }
-
-  /**
-   * One-time correction of a bare URL (no hash at all) to the home hash on
-   * initial load. Uses replaceState so this normalisation doesn't become
-   * a Back-button step — pushState here would add a ghost entry
-   * and force the user to press Back twice to leave the app. Only called
-   * once, from the shiny:connected handler, before any real navigation can
-   * occur - every actual navigation goes through setHashForPage() above,
-   * which always pushes.
-   */
-  function normalizeInitialUrl(pageId) {
-    if (!pageId || window.location.hash) return;
-    var newUrl = window.location.pathname + buildHash(pageId, "");
-    if (window.location.pathname + window.location.hash !== newUrl) {
-      history.replaceState(null, "", newUrl);
-    }
-  }
-
-
-  /**
-   * Update the URL to reflect a section anchor on the current page,
-   * leaving the pageId untouched. Used by the TOC click handler.
-   * Uses pushState so the back-button moves between TOC positions.
-   */
-  function setSectionForCurrentPage(section) {
-    if (suppressHashUpdate) return;
-    var parsed = parseHash();
-    var pageId = parsed.pageId || getActiveTab() || HOME_TAB_ID;
-    var newUrl = window.location.pathname + buildHash(pageId, section || "");
-    if (window.location.pathname + window.location.hash !== newUrl) {
-      history.pushState(null, "", newUrl);
-    }
-  }
-  // Expose so phs-toc.js (separate htmlDependency) can call into the
-  // router without re-implementing buildHash / pageId resolution.
-  window.__phsRouter = window.__phsRouter || {};
-  window.__phsRouter.setSectionForCurrentPage = setSectionForCurrentPage;
-
-  // =========================================================================
-  // Navigation
-  // =========================================================================
-
-  function getActiveTab() {
-    var nav = document.getElementById(NAV_ID);
-    if (!nav) return null;
-    var active = nav.querySelector("a.active[data-value]");
-    return active ? active.getAttribute("data-value") : null;
-  }
-
-  /**
-   * Navigate to the page from the hash. Also sends route params to Shiny.
-   * When the hash carries a section anchor, scroll to it after a short
-   * delay (allowing the target page's nav_panel to render).
-   */
-  function navigateToHash() {
-    var parsed = parseHash();
-    if (typeof Shiny === "undefined" || !Shiny.setInputValue) return;
-
-    var pageId = parsed.pageId;
-    if (pageId) {
-      Shiny.setInputValue(NAV_GOTO_INPUT, pageId, { priority: "event" });
-    } else if (defaultTab) {
-      Shiny.setInputValue(NAV_GOTO_INPUT, defaultTab, { priority: "event" });
+    /**
+     * Update the URL hash immediately when the user clicks a nav link.
+     *
+     * Belt-and-suspenders alongside observeNavChanges(): fires synchronously on
+     * click without going through Shiny's async event system. The second call
+     * from shiny:inputchanged is a no-op (URL is already correct).
+     */
+    function observeNavClicks() {
+      document.addEventListener("click", function (e) {
+        var link = e.target.closest("#" + NAV_ID + " a[data-value]");
+        // Dropdown toggles open the menu — they do not navigate to a page.
+        if (!link || link.matches(".dropdown-toggle")) return;
+        setHashForPage(link.getAttribute("data-value"));
+      });
     }
 
-    Shiny.setInputValue(ROUTE_PARAMS_INPUT, {
-      params: {},
-      query:  parsed.query
-    }, { priority: "event" });
-
-    if (parsed.section) {
-      // Defer the scroll so the target page's <section id="..."> has
-      // entered the DOM after the tab switch. 300ms balances "feels
-      // instant" against "page has rendered" — a skeleton-frame pattern
-      // is the planned replacement once charts/tables support it.
-      window.setTimeout(function () {
-        scrollToSection(parsed.section);
-      }, 300);
-    }
-  }
-
-
-  /**
-   * Smooth-scroll to a section element by its DOM id. No-op when the
-   * element doesn't exist (e.g. stale URL from a deleted section).
-   */
-  function scrollToSection(sectionId) {
-    if (!sectionId) return;
-    var el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
-  // Exposed for phs-toc.js (its click handler does the scroll itself
-  // for instant feedback - no Shiny round-trip - and shares this
-  // helper so the scroll behaviour stays consistent across handlers).
-  window.__phsRouter = window.__phsRouter || {};
-  window.__phsRouter.scrollToSection = scrollToSection;
-  // Expose parseHash so phs-toc.js can read the current URL section
-  // without re-implementing the parsing rules. Single source of truth
-  // for "what does this hash mean".
-  window.__phsRouter.parseHash = parseHash;
-
-  // =========================================================================
-  // Event listeners
-  // =========================================================================
-
-  /**
-   * Update the skip-to-main link href to target the active page's main element.
-   * Each page's <main> has a unique ID: main-content-{page_id}
-   */
-  function updateSkipLink(pageId) {
-    var skipLink = document.querySelector('.skip-to-main');
-    if (skipLink && pageId) {
-      skipLink.setAttribute('href', '#main-content-' + pageId);
-    }
-  }
-
-  /**
-   * Replace bslib-generated tab hrefs with human-readable PHS route URLs.
-   *
-   * bslib generates hrefs like "#tab-3095-3" so Bootstrap can locate the tab
-   * pane element. These are meaningless to users: they appear in the browser
-   * status bar on hover, break copy-link, and are not accessible names.
-   *
-   * Bootstrap 5 checks data-bs-target before falling back to href. We move
-   * the existing pane ID to data-bs-target (preserving Bootstrap tab switching)
-   * then set href to the clean route URL so every affordance that reads href —
-   * status bar, copy-link, screen reader link destination — shows the correct
-   * address.
-   */
-  function updateNavHrefs() {
-    var nav = document.getElementById(NAV_ID);
-    if (!nav) return;
-    var links = nav.querySelectorAll("a[data-value]");
-    for (var i = 0; i < links.length; i++) {
-      var link = links[i];
-      // Dropdown toggles open menus — they are not page links.
-      if (link.matches(".dropdown-toggle")) continue;
-      var pageId = link.getAttribute("data-value");
-      if (!pageId) continue;
-      // Preserve Bootstrap's pane target in data-bs-target before
-      // overwriting href. Only copy once — skip if already set.
-      if (!link.hasAttribute("data-bs-target")) {
-        var existingHref = link.getAttribute("href");
-        if (existingHref && existingHref.charAt(0) === "#") {
-          link.setAttribute("data-bs-target", existingHref);
-        }
-      }
-      // Set the human-readable route URL on href. Sections are
-      // page-scoped so navbar links never carry one - use buildHash
-      // with no section.
-      link.setAttribute("href", buildHash(pageId, ""));
-    }
-  }
-
-  function observeNavChanges() {
-    $(document).on("shiny:inputchanged", function (event) {
-      if (event.name === NAV_ID) {
-        setHashForPage(event.value);
-        updateSkipLink(event.value);      
-      }
-    });
-  }
-
-  /**
-   * Update the URL hash immediately when the user clicks a nav link.
-   *
-   * Belt-and-suspenders alongside observeNavChanges(): fires synchronously on
-   * click without going through Shiny's async event system. The second call
-   * from shiny:inputchanged is a no-op (URL is already correct).
-   */
-  function observeNavClicks() {
-    document.addEventListener("click", function (e) {
-      var link = e.target.closest("#" + NAV_ID + " a[data-value]");
-      // Dropdown toggles open the menu — they do not navigate to a page.
-      if (!link || link.matches(".dropdown-toggle")) return;
-      setHashForPage(link.getAttribute("data-value"));
-    });
-  }
-
-  // Handle browser back / forward buttons
-  window.addEventListener("popstate", function () {
-    navigateToHash();
-  });
-
-  // Register programmatic navigation handlers for phs_navigate() / phs_navigate_back().
-  // Guarded by window.Shiny to match the pattern in phs-form-validation.js and avoid
-  // a ReferenceError if this script evaluates before Shiny defines window.Shiny.
-  if (window.Shiny) {
-    Shiny.addCustomMessageHandler("phs-navigate", function (msg) {
-      if (!msg || !msg.path) return;
-      setHashForPage(msg.path);
+    // Handle browser back / forward buttons
+    window.addEventListener("popstate", function () {
       navigateToHash();
     });
 
-    Shiny.addCustomMessageHandler("phs-navigate-back", function (_msg) {
-      history.back();
-    });
-  }
-
-  // Initialise once Shiny is connected
-  $(document).on("shiny:connected", function () {
-    loadRouteRegistry();
-    defaultTab = getActiveTab();
-    observeNavChanges();
-    observeNavClicks();
-    updateNavHrefs();
-
-    // Set initial skip link for the active page
-    updateSkipLink(defaultTab);
-
-    // Normalise the URL immediately on connect.
-    // shiny:inputchanged is unreliable for the initial tab binding (it may not
-    // fire a "changed" event for the default value). Calling
-    // normalizeInitialUrl() here ensures /# appears on every page load, even
-    // when no hash was present in the original URL. It replaceState's (no
-    // ghost history entry) and is a no-op if a hash is already present.
-    normalizeInitialUrl(defaultTab || HOME_TAB_ID);
-
-    // If the URL contains a non-home page hash, navigate to that page.
-    // Suppress focus movement for this initial hash restore — it is a URL
-    // state restoration, not a user navigation. phs-navbar.js reads and
-    // resets window.__phsSuppressFocusMove inside moveFocusToActivePage().
-    if (parseHash().pageId) {
-      window.__phsSuppressFocusMove = true;
-      setTimeout(function () {
+    // Register programmatic navigation handlers for phs_navigate() / phs_navigate_back().
+    // Guarded by window.Shiny to match the pattern in phs-form-validation.js and avoid
+    // a ReferenceError if this script evaluates before Shiny defines window.Shiny.
+    if (window.Shiny) {
+      Shiny.addCustomMessageHandler("phs-navigate", function (msg) {
+        if (!msg || !msg.path) return;
+        setHashForPage(msg.path);
         navigateToHash();
-      }, 100);
+      });
+
+      Shiny.addCustomMessageHandler("phs-navigate-back", function (_msg) {
+        history.back();
+      });
     }
-  });
+
+    // Initialise once Shiny is connected
+    $(document).on("shiny:connected", function () {
+      loadRouteRegistry();
+      defaultTab = getActiveTab();
+      observeNavChanges();
+      observeNavClicks();
+      updateNavHrefs();
+
+      // Set initial skip link for the active page
+      updateSkipLink(defaultTab);
+
+      // Normalise the URL immediately on connect.
+      // shiny:inputchanged is unreliable for the initial tab binding (it may not
+      // fire a "changed" event for the default value). Calling
+      // normalizeInitialUrl() here ensures /# appears on every page load, even
+      // when no hash was present in the original URL. It replaceState's (no
+      // ghost history entry) and is a no-op if a hash is already present.
+      normalizeInitialUrl(defaultTab || HOME_TAB_ID);
+
+      // If the URL contains a non-home page hash, navigate to that page.
+      // Suppress focus movement for this initial hash restore — it is a URL
+      // state restoration, not a user navigation. phs-navbar.js reads and
+      // resets window.__phsSuppressFocusMove inside moveFocusToActivePage().
+      if (parseHash().pageId) {
+        window.__phsSuppressFocusMove = true;
+        setTimeout(function () {
+          navigateToHash();
+        }, 100);
+      }
+    });
   } catch (_phs_err) {
     if (window.console && console.error) {
-      console.error('[phsshiny:phs-router] init failed:', _phs_err);
+      console.error("[phsshiny:phs-router] init failed:", _phs_err);
     }
   }
 })();

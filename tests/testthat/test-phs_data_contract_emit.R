@@ -5,15 +5,15 @@
 
 make_contract <- function() {
   phs_data_contract(
-    name    = "Admissions",
+    name = "Admissions",
     columns = list(
       year    = phs_data_column("gYear", required = TRUE),
       hb_name = phs_data_column("string", null = c("", "NA", "Not known"))
     ),
-    grain              = "year",
-    lowest_geography   = "S08",
+    grain = "year",
+    lowest_geography = "S08",
     disclosure_control = phs_disclosure_control("applied", method = "rounding to 5"),
-    metadata           = phs_data_metadata(
+    metadata = phs_data_metadata(
       title       = "Admissions to hospital",
       description = "Annual hospital admissions by health board."
     )
@@ -23,7 +23,7 @@ make_contract <- function() {
 sidecar_of <- function(data_path) paste0(data_path, "-metadata.json")
 
 test_that("the sidecar is written beside the data with the name the convention specifies", {
-  dir       <- withr::local_tempdir()
+  dir <- withr::local_tempdir()
   data_path <- file.path(dir, "admissions.csv")
 
   result <- write_contract_metadata(make_contract(), data_path)
@@ -33,7 +33,7 @@ test_that("the sidecar is written beside the data with the name the convention s
 })
 
 test_that("it carries the fixed context the standard requires", {
-  dir       <- withr::local_tempdir()
+  dir <- withr::local_tempdir()
   data_path <- file.path(dir, "admissions.csv")
   write_contract_metadata(make_contract(), data_path)
 
@@ -45,14 +45,14 @@ test_that("it carries the fixed context the standard requires", {
 test_that("every column appears, in the same order as the contract", {
   dir <- withr::local_tempdir()
   ct <- phs_data_contract(
-    name    = "Order",
+    name = "Order",
     columns = list(
       third  = phs_data_column("string"),
       first  = phs_data_column("integer"),
       second = phs_data_column("number")
     ),
-    grain              = "first",
-    lowest_geography   = "not_applicable",
+    grain = "first",
+    lowest_geography = "not_applicable",
     disclosure_control = phs_disclosure_control("not_required")
   )
   data_path <- file.path(dir, "order.csv")
@@ -67,7 +67,7 @@ test_that("every column appears, in the same order as the contract", {
 test_that("each column type maps to the standard's own type name", {
   dir <- withr::local_tempdir()
   ct <- phs_data_contract(
-    name    = "Types",
+    name = "Types",
     columns = list(
       a = phs_data_column("integer"),
       b = phs_data_column("number"),
@@ -77,8 +77,8 @@ test_that("each column type maps to the standard's own type name", {
       f = phs_data_column("boolean"),
       g = phs_data_column("gYear")
     ),
-    grain              = "a",
-    lowest_geography   = "not_applicable",
+    grain = "a",
+    lowest_geography = "not_applicable",
     disclosure_control = phs_disclosure_control("not_required")
   )
   data_path <- file.path(dir, "types.csv")
@@ -97,7 +97,7 @@ test_that("each column type maps to the standard's own type name", {
 })
 
 test_that("a column's required flag and its null markers are carried through", {
-  dir       <- withr::local_tempdir()
+  dir <- withr::local_tempdir()
   data_path <- file.path(dir, "admissions.csv")
   write_contract_metadata(make_contract(), data_path)
 
@@ -110,7 +110,7 @@ test_that("a column's required flag and its null markers are carried through", {
 })
 
 test_that("a single-column grain appears as the standard's primary key property", {
-  dir       <- withr::local_tempdir()
+  dir <- withr::local_tempdir()
   data_path <- file.path(dir, "admissions.csv")
   write_contract_metadata(make_contract(), data_path)
 
@@ -122,13 +122,13 @@ test_that("a single-column grain appears as the standard's primary key property"
 test_that("a composite grain appears as a list", {
   dir <- withr::local_tempdir()
   ct <- phs_data_contract(
-    name    = "Composite",
+    name = "Composite",
     columns = list(
       year    = phs_data_column("gYear"),
       hb_name = phs_data_column("string")
     ),
-    grain              = c("year", "hb_name"),
-    lowest_geography   = "S08",
+    grain = c("year", "hb_name"),
+    lowest_geography = "S08",
     disclosure_control = phs_disclosure_control("not_required")
   )
   data_path <- file.path(dir, "composite.csv")
@@ -142,10 +142,10 @@ test_that("a composite grain appears as a list", {
 test_that("a grain of not_applicable produces no primary key property at all", {
   dir <- withr::local_tempdir()
   ct <- phs_data_contract(
-    name    = "NoKey",
+    name = "NoKey",
     columns = list(event = phs_data_column("string")),
-    grain              = "not_applicable",
-    lowest_geography   = "not_applicable",
+    grain = "not_applicable",
+    lowest_geography = "not_applicable",
     disclosure_control = phs_disclosure_control("not_applicable")
   )
   data_path <- file.path(dir, "no-key.csv")
@@ -157,7 +157,7 @@ test_that("a grain of not_applicable produces no primary key property at all", {
 })
 
 test_that("the title and description appear under the descriptive vocabulary's terms", {
-  dir       <- withr::local_tempdir()
+  dir <- withr::local_tempdir()
   data_path <- file.path(dir, "admissions.csv")
   write_contract_metadata(make_contract(), data_path)
 
@@ -170,15 +170,17 @@ test_that("the title and description appear under the descriptive vocabulary's t
 test_that("the three minted terms appear as full addresses, not short names", {
   dir <- withr::local_tempdir()
   ct <- phs_data_contract(
-    name    = "Admissions",
+    name = "Admissions",
     columns = list(year = phs_data_column("gYear")),
-    grain              = "year",
-    lowest_geography   = "S08",
+    grain = "year",
+    lowest_geography = "S08",
     disclosure_control = phs_disclosure_control(
-      "applied", method = "rounding to 5", date = as.Date("2023-08-23")
+      "applied",
+      method = "rounding to 5", date = as.Date("2023-08-23")
     ),
     accreditation = phs_accreditation(
-      "official_statistics", issuer = "Office for Statistics Regulation"
+      "official_statistics",
+      issuer = "Office for Statistics Regulation"
     )
   )
   data_path <- file.path(dir, "admissions.csv")
@@ -207,18 +209,18 @@ test_that(
   "the dataset record carries name, description, identifier, licence, coverage and sources",
   {
     ct <- phs_data_contract(
-      name    = "Admissions",
+      name = "Admissions",
       columns = list(year = phs_data_column("gYear")),
-      grain              = "year",
-      lowest_geography   = "S08",
+      grain = "year",
+      lowest_geography = "S08",
       disclosure_control = phs_disclosure_control("not_required"),
-      metadata           = phs_data_metadata(
-        title       = "Admissions to hospital",
+      metadata = phs_data_metadata(
+        title = "Admissions to hospital",
         description = "Annual hospital admissions by health board.",
-        identifier  = "phs-admissions",
-        licence     = "Open Government Licence v3.0",
-        coverage    = "Financial years 2018/19 to 2022/23, all health boards",
-        sources     = list(
+        identifier = "phs-admissions",
+        licence = "Open Government Licence v3.0",
+        coverage = "Financial years 2018/19 to 2022/23, all health boards",
+        sources = list(
           phs_data_source("SMR01", scheme = "phs.ndc", contribution = "subject"),
           phs_data_source("S08", scheme = "phs.geography", contribution = "lookup")
         )
@@ -248,10 +250,10 @@ test_that(
 
 test_that("the dataset record falls back to the contract's own name when there is no metadata", {
   ct <- phs_data_contract(
-    name    = "Admissions",
+    name = "Admissions",
     columns = list(year = phs_data_column("gYear")),
-    grain              = "year",
-    lowest_geography   = "S08",
+    grain = "year",
+    lowest_geography = "S08",
     disclosure_control = phs_disclosure_control("not_required")
   )
 
@@ -262,8 +264,8 @@ test_that("the dataset record falls back to the contract's own name when there i
 })
 
 test_that("writing the sidecar twice gives a byte-identical file", {
-  dir       <- withr::local_tempdir()
-  ct        <- make_contract()
+  dir <- withr::local_tempdir()
+  ct <- make_contract()
   data_path <- file.path(dir, "admissions.csv")
 
   write_contract_metadata(ct, data_path)
@@ -278,10 +280,10 @@ test_that("writing the sidecar twice gives a byte-identical file", {
 test_that("a contract with no metadata still produces a valid sidecar", {
   dir <- withr::local_tempdir()
   ct <- phs_data_contract(
-    name    = "Admissions",
+    name = "Admissions",
     columns = list(year = phs_data_column("gYear")),
-    grain              = "year",
-    lowest_geography   = "S08",
+    grain = "year",
+    lowest_geography = "S08",
     disclosure_control = phs_disclosure_control("not_required")
   )
   data_path <- file.path(dir, "admissions.csv")

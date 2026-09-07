@@ -43,9 +43,9 @@
 #' @family theme
 #' @export
 phs_theme <- function(
-    preset = "phs",
-    brand = NULL,
-    ...
+  preset = "phs",
+  brand = NULL,
+  ...
 ) {
   validate_choice(preset, "preset", c("phs", "phs-dark"))
   validate_string(brand, "brand", allow_null = TRUE)
@@ -58,7 +58,9 @@ phs_theme <- function(
 
   if (use_cache) {
     cached <- phs_theme_env$theme_cache[[cache_key]]
-    if (!is.null(cached)) return(cached)
+    if (!is.null(cached)) {
+      return(cached)
+    }
   }
 
   theme <- NULL
@@ -67,23 +69,26 @@ phs_theme <- function(
   scss_file <- system.file("sass", "phs-brand.scss", package = "phsshiny")
 
   if (scss_file != "" && file.exists(scss_file)) {
-    theme <- tryCatch({
-      # Use cached parse result if available
-      if (is.null(phs_theme_env$parsed_scss)) {
-        phs_theme_env$parsed_scss <- parse_scss_variables(readLines(scss_file))
+    theme <- tryCatch(
+      {
+        # Use cached parse result if available
+        if (is.null(phs_theme_env$parsed_scss)) {
+          phs_theme_env$parsed_scss <- parse_scss_variables(readLines(scss_file))
+        }
+        tokens <- extract_theme_tokens(phs_theme_env$parsed_scss)
+        build_phs_theme(tokens, preset = preset, ...)
+      },
+      error = function(e) {
+        # Fallback is the documented behaviour, only surface a
+        # diagnostic when the developer has dev mode on so deployed
+        # apps stay quiet.
+        dev_inform(c(
+          "SCSS parsing failed; falling back to bundled YAML tokens.",
+          "i" = "{conditionMessage(e)}"
+        ))
+        NULL
       }
-      tokens <- extract_theme_tokens(phs_theme_env$parsed_scss)
-      build_phs_theme(tokens, preset = preset, ...)
-    }, error = function(e) {
-      # Fallback is the documented behaviour, only surface a
-      # diagnostic when the developer has dev mode on so deployed
-      # apps stay quiet.
-      dev_inform(c(
-        "SCSS parsing failed; falling back to bundled YAML tokens.",
-        "i" = "{conditionMessage(e)}"
-      ))
-      NULL
-    })
+    )
   }
 
   # YAML path (fallback)

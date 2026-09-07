@@ -6,7 +6,6 @@
 # ==============================================================================
 
 test_that("phs_page creates correct S3 class", {
-
   page <- phs_page("Summary", phs_text("Hello"))
   expect_s3_class(page, "phs_page")
   expect_s3_class(page, "phs_content")
@@ -58,7 +57,8 @@ test_that("phs_page rejects invalid id", {
 })
 
 test_that("phs_page accepts nested sections", {
-  page <- phs_page("Summary",
+  page <- phs_page(
+    "Summary",
     phs_section("Section 1", phs_text("Hello")),
     phs_section("Section 2", phs_text("World"))
   )
@@ -99,7 +99,8 @@ test_that("phs_section honours an explicit columns value", {
 })
 
 test_that("phs_section stores children", {
-  section <- phs_section("KPIs",
+  section <- phs_section(
+    "KPIs",
     phs_kpi(title = "A", value = 100),
     phs_kpi(title = "B", value = 200)
   )
@@ -234,8 +235,10 @@ test_that("phs_kpi accepts calc = median", {
 })
 
 test_that("phs_kpi rejects controls on a static card", {
-  panel <- phs_control_panel(phs_switch(id = "m", label = "Mode",
-                                        choices = c("a", "b")))
+  panel <- phs_control_panel(phs_switch(
+    id = "m", label = "Mode",
+    choices = c("a", "b")
+  ))
   expect_error(
     phs_kpi(title = "X", value = 1, controls = panel),
     "static"
@@ -243,10 +246,14 @@ test_that("phs_kpi rejects controls on a static card", {
 })
 
 test_that("a data-driven KPI accepts controls", {
-  panel <- phs_control_panel(phs_switch(id = "m", label = "Mode",
-                                        choices = c("a", "b")))
-  kpi <- phs_kpi(data.frame(n = 1:3), column = "n", calc = "sum",
-                 title = "Y", controls = panel)
+  panel <- phs_control_panel(phs_switch(
+    id = "m", label = "Mode",
+    choices = c("a", "b")
+  ))
+  kpi <- phs_kpi(data.frame(n = 1:3),
+    column = "n", calc = "sum",
+    title = "Y", controls = panel
+  )
   expect_s3_class(kpi$controls, "phs_control_panel")
 })
 
@@ -338,10 +345,10 @@ test_that("phs_chart takes data first and the drawing function second", {
 test_that("phs_chart stores all fields", {
   chart <- phs_chart(
     chart_df, draw,
-    title    = "My Chart",
+    title = "My Chart",
     alt_text = "A line chart",
-    engine   = "plotly",
-    height   = "500px"
+    engine = "plotly",
+    height = "500px"
   )
   expect_equal(chart$render_func, draw)
   expect_equal(chart$title, "My Chart")
@@ -543,14 +550,18 @@ test_that("print.phs_content shows the canonical type for both KPI shapes", {
 
 test_that("full page hierarchy can be constructed", {
   page <- phs_page("Summary",
-    phs_section("KPIs", layout = "columns",
+    phs_section("KPIs",
+      layout = "columns",
       phs_kpi(title = "A", value = 100, trend = "+5%"),
       phs_kpi(title = "B", value = 200, trend = "-3%", trend_val = "negative")
     ),
-    phs_section("Data",
+    phs_section(
+      "Data",
       phs_table(mtcars, caption = "Cars"),
-      phs_chart(data.frame(x = 1:10), function(data) plot(data), title = "Chart",
-        alt_text = "Test chart"),
+      phs_chart(data.frame(x = 1:10), function(data) plot(data),
+        title = "Chart",
+        alt_text = "Test chart"
+      ),
       phs_text("Some analysis text here.")
     ),
     icon = "house"
@@ -569,7 +580,8 @@ test_that("full page hierarchy can be constructed", {
 })
 
 test_that("phs_page accepts leaf content directly (without section)", {
-  page <- phs_page("Simple",
+  page <- phs_page(
+    "Simple",
     phs_text("Just a text block"),
     phs_kpi(title = "Metric", value = 42)
   )
@@ -579,7 +591,8 @@ test_that("phs_page accepts leaf content directly (without section)", {
 })
 
 test_that("phs_section accepts phs_custom", {
-  section <- phs_section("Advanced",
+  section <- phs_section(
+    "Advanced",
     phs_custom(ui = htmltools::tags$div("Custom content"))
   )
   expect_length(section$children, 1)

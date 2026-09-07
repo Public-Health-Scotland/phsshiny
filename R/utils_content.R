@@ -22,7 +22,9 @@ NULL
 #'
 #' @keywords internal
 direction_from_delta <- function(delta, tol = 0) {
-  if (is.null(delta) || length(delta) != 1L || is.na(delta)) return("neutral")
+  if (is.null(delta) || length(delta) != 1L || is.na(delta)) {
+    return("neutral")
+  }
   if (delta > tol) "up" else if (delta < -tol) "down" else "neutral"
 }
 
@@ -105,7 +107,9 @@ build_pill_text <- function(delta, format = "number", label = NULL,
 #' @keywords internal
 build_kpi_trend <- function(value_num, trend, trend_label = NULL,
                             trend_val = "neutral", format = "number") {
-  if (is.null(trend)) return(NULL)
+  if (is.null(trend)) {
+    return(NULL)
+  }
 
   # Literal string trend, shown as written. Direction comes from an explicit
   # leading plus or minus so the arrow stays predictable.
@@ -126,7 +130,7 @@ build_kpi_trend <- function(value_num, trend, trend_label = NULL,
 
   # Numeric baseline. The change is value minus baseline.
   if (is.null(value_num) || length(value_num) != 1L || is.na(value_num) ||
-        is.na(trend)) {
+    is.na(trend)) {
     return(NULL)
   }
   delta <- value_num - trend
@@ -138,7 +142,8 @@ build_kpi_trend <- function(value_num, trend, trend_label = NULL,
     direction = direction,
     sentiment = sentiment,
     text = build_pill_text(delta, format, trend_label,
-                           signed = sentiment == "neutral")
+      signed = sentiment == "neutral"
+    )
   )
 }
 
@@ -152,13 +157,12 @@ build_kpi_trend <- function(value_num, trend, trend_label = NULL,
 #' @keywords internal
 aggregate_column <- function(df, column, calc) {
   if (is.null(df) || is.null(column) || is.null(calc) ||
-        !column %in% names(df)) {
+    !column %in% names(df)) {
     return(NA_real_)
   }
   col <- df[[column]]
   res <- tryCatch(
-    switch(
-      calc,
+    switch(calc,
       sum    = sum(col, na.rm = TRUE),
       mean   = mean(col, na.rm = TRUE),
       median = stats::median(col, na.rm = TRUE),
@@ -168,7 +172,7 @@ aggregate_column <- function(df, column, calc) {
       NA_real_
     ),
     error = function(e) NA_real_,
-    warning = function(w) NA_real_  # e.g. max/min over zero rows -> -Inf/Inf
+    warning = function(w) NA_real_ # e.g. max/min over zero rows -> -Inf/Inf
   )
   # Coerce non-finite results (NaN from mean of empty, +/-Inf from max/min of
   # empty) to NA so the KPI shows an em-dash and no spurious pill.
@@ -197,7 +201,9 @@ compose_servers <- function(results) {
     lapply(results, function(r) r$server)
   )
 
-  if (length(servers) == 0) return(NULL)
+  if (length(servers) == 0) {
+    return(NULL)
+  }
 
   function(input, output, session) {
     for (srv in servers) {
@@ -224,11 +230,12 @@ build_metadata_footer <- function(metadata = NULL) {
   # Format metadata items
   items <- lapply(names(metadata), function(key) {
     value <- metadata[[key]]
-    if (is.null(value) || value == "") return(NULL)
+    if (is.null(value) || value == "") {
+      return(NULL)
+    }
 
     # For known keys, use specific labels
-    label <- switch(
-      key,
+    label <- switch(key,
       source = "Source",
       data_period = "Data period",
       update_frequency = "Updated",
@@ -238,8 +245,10 @@ build_metadata_footer <- function(metadata = NULL) {
       {
         # Default: capitalize first letter, replace underscores
         formatted_key <- gsub("_", " ", key)
-        paste0(toupper(substring(formatted_key, 1, 1)),
-               substring(formatted_key, 2))
+        paste0(
+          toupper(substring(formatted_key, 1, 1)),
+          substring(formatted_key, 2)
+        )
       }
     )
 
@@ -271,7 +280,7 @@ build_metadata_footer <- function(metadata = NULL) {
 #' @return HTML button
 #' @keywords internal
 build_download_button <- function(download_id, label = "Download",
-                                   icon_name = "download") {
+                                  icon_name = "download") {
   # Create button with custom HTML structure to use bsicons
   htmltools::tags$a(
     id = download_id,
@@ -323,11 +332,11 @@ phs_tab_download_dependency <- function() {
 #' @keywords internal
 phs_chart_controls_dependency <- function() {
   htmltools::htmlDependency(
-    name    = "phs-chart-controls",
+    name = "phs-chart-controls",
     version = as.character(utils::packageVersion("phsshiny")),
     package = "phsshiny",
-    src     = "www/js",
-    script  = "phs-chart-controls.js",
+    src = "www/js",
+    script = "phs-chart-controls.js",
     all_files = FALSE
   )
 }
@@ -402,11 +411,10 @@ format_kpi_value <- function(value, format = "number") {
   # NULL and a vector for a length > 1 value, either of which breaks the if.
   # aggregate_column() can return a zero-length value, so this is reachable.
   if (is.null(value) || length(value) != 1L || is.na(value)) {
-    return("\u2014")  # Em dash for missing values
+    return("\u2014") # Em dash for missing values
   }
 
-  switch(
-    format,
+  switch(format,
     "number" = format(
       round(value, 0),
       big.mark = ",",
@@ -418,7 +426,7 @@ format_kpi_value <- function(value, format = "number") {
       "%"
     ),
     "currency" = paste0(
-      "\u00A3",  # Pound sign
+      "\u00A3", # Pound sign
       format(
         round(value, 2),
         big.mark = ",",
@@ -440,7 +448,7 @@ format_kpi_value <- function(value, format = "number") {
 #' and splits it into a page title (the first \code{# Heading} line) and
 #' the remaining body. The template's H1 is the editorial source of truth
 #' for what the page is called - it lives in the markdown so a maintainer
-#' can edit page wording in one place. The first \code{# Heading} line is 
+#' can edit page wording in one place. The first \code{# Heading} line is
 #' consumed as the title and stripped from the body to avoid a duplicate H1.
 #'
 #' @param path Character. Absolute path to a markdown template (typically
@@ -470,7 +478,8 @@ load_compliance_template <- function(path,
     raw <- gsub(
       paste0("{{", key, "}}"),
       substitutions[[key]] %||% "",
-      raw, fixed = TRUE, useBytes = TRUE
+      raw,
+      fixed = TRUE, useBytes = TRUE
     )
   }
   Encoding(raw) <- "UTF-8"

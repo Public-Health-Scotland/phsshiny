@@ -15,8 +15,10 @@ test_that("phs_get_data resolves to the component's own page, not a stale ambien
   filter_session$userData$page1_filter_board <- function() {
     list(id = "board", column = "Board", operator = "==", value = "A")
   }
-  phsshiny:::record_filter_key(filter_session, "page1_filter_board", "board",
-                               list(page_id = "page1"))
+  phsshiny:::record_filter_key(
+    filter_session, "page1_filter_board", "board",
+    list(page_id = "page1")
+  )
 
   ud <- filter_session$userData
   session <- list(userData = ud)
@@ -54,8 +56,10 @@ test_that("phs_get_data honours an explicit page_id over the ambient one", {
   ud$page1_filter_board <- function() {
     list(id = "board", column = "Board", operator = "==", value = "A")
   }
-  phsshiny:::record_filter_key(session, "page1_filter_board", "board",
-                               list(page_id = "page1"))
+  phsshiny:::record_filter_key(
+    session, "page1_filter_board", "board",
+    list(page_id = "page1")
+  )
 
   ud[["phs_page_id"]] <- "page2"
   get_data <- phs_get_data(df, session, page_id = "page1")

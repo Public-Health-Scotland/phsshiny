@@ -74,13 +74,16 @@
 #'   title = "Cancer Incidence in Scotland",
 #'   subtitle = "Annual publication",
 #'   home_page = phs_home_page(
-#'     phs_section("Overview",
+#'     phs_section(
+#'       "Overview",
 #'       phs_text("Cancer incidence summary for Scotland.")
 #'     )
 #'   ),
 #'   pages = list(
-#'     phs_page("Trends",
-#'       phs_section("Key Findings",
+#'     phs_page(
+#'       "Trends",
+#'       phs_section(
+#'         "Key Findings",
 #'         phs_kpi(title = "New cases", value = 35000, trend = "+2.1%"),
 #'         phs_text("Incidence has risen slightly.")
 #'       )
@@ -150,7 +153,7 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
     )
   }
   if (type == "data_explorer") {
-    # Data explorers are dashboard-style apps - the home page chrome is 
+    # Data explorers are dashboard-style apps - the home page chrome is
     # publication-specific and rejected up front.
     assert_that(
       is.null(home_page),
@@ -175,8 +178,10 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
         inherits(pages[[i]], "phs_topic") ||
         inherits(pages[[i]], "phs_dashboard"),
       sprintf(
-        paste0("Item %d in 'pages' must be phs_page(), phs_topic() or ",
-               "phs_dashboard(), not '%s'."),
+        paste0(
+          "Item %d in 'pages' must be phs_page(), phs_topic() or ",
+          "phs_dashboard(), not '%s'."
+        ),
         i, paste(class(pages[[i]]), collapse = "/")
       )
     )
@@ -190,8 +195,7 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
 
   # Dispatch to the appropriate builder
 
-  switch(
-    type,
+  switch(type,
     "publication" = build_publication_app(
       title = title,
       subtitle = subtitle,
@@ -243,14 +247,17 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
 #' app <- phs_publication(
 #'   title = "Hospital Activity Statistics",
 #'   home_page = phs_home_page(
-#'     phs_section("Summary",
+#'     phs_section(
+#'       "Summary",
 #'       phs_kpi(title = "Admissions", value = 250000),
 #'       phs_text("Hospital activity has remained stable.")
 #'     )
 #'   ),
 #'   pages = list(
-#'     phs_page("Data",
-#'       phs_section("Full Data",
+#'     phs_page(
+#'       "Data",
+#'       phs_section(
+#'         "Full Data",
 #'         phs_table(my_data, caption = "Table 1: Hospital Activity")
 #'       )
 #'     )

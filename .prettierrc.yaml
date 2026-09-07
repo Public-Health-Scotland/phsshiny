@@ -1,0 +1,5 @@
+# Prettier formats the files styler does not cover: markdown, YAML, SCSS,
+# JavaScript and CSS. R and R Markdown stay with styler, see .prettierignore.
+
+# Text is not hard-wrapped - each paragraph sits on one line.
+proseWrap: never

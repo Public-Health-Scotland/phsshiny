@@ -75,13 +75,14 @@ phs_month_year_choices <- function(from, to = NULL, reverse = FALSE) {
 #' \dontrun{
 #' phs_input_select("Quarter", choices = phs_quarter_choices("2023-Q1", "2024-Q4"))
 #' phs_input_select("Financial Quarter",
-#'   choices = phs_quarter_choices("2023-Q1", "2024-Q4", financial = TRUE))
+#'   choices = phs_quarter_choices("2023-Q1", "2024-Q4", financial = TRUE)
+#' )
 #' }
 #'
 #' @family choices
 #' @export
 phs_quarter_choices <- function(from, to = NULL, financial = FALSE,
-                            reverse = FALSE) {
+                                reverse = FALSE) {
   parse_quarter <- function(x) {
     x <- as.character(x)
     if (grepl("Q", x, ignore.case = TRUE)) {

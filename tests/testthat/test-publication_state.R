@@ -474,20 +474,22 @@ test_that("write_state_entry auto-creates the meta/ directory at the conventiona
 test_that("the state helpers are reachable from outside the package", {
   exported <- getNamespaceExports("phsshiny")
 
-  expect_true("phs_create_app_release"  %in% exported)
-  expect_true("phs_read_app_history"    %in% exported)
-  expect_true("phs_read_app_release"    %in% exported)
+  expect_true("phs_create_app_release" %in% exported)
+  expect_true("phs_read_app_history" %in% exported)
+  expect_true("phs_read_app_release" %in% exported)
   expect_true("phs_create_data_release" %in% exported)
-  expect_true("phs_read_data_history"   %in% exported)
-  expect_true("phs_read_data_release"   %in% exported)
+  expect_true("phs_read_data_history" %in% exported)
+  expect_true("phs_read_data_release" %in% exported)
 })
 
 test_that("an application release can be written and read back by a consumer", {
   dir <- withr::local_tempdir()
   path <- file.path(dir, "phs-app-history.yml")
 
-  phsshiny::phs_create_app_release("1.0.0", date = as.Date("2026-01-15"),
-                                   notes = "First release", path = path)
+  phsshiny::phs_create_app_release("1.0.0",
+    date = as.Date("2026-01-15"),
+    notes = "First release", path = path
+  )
   back <- phsshiny::phs_read_app_history(path = path)
 
   expect_length(back, 1L)

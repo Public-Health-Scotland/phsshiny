@@ -80,7 +80,7 @@ read_data_contract <- function(path) {
     ), call. = FALSE)
   }
 
-  raw_version  <- parsed$contract_version
+  raw_version <- parsed$contract_version
   file_version <- suppressWarnings(as.integer(raw_version))
 
   if (is.na(file_version)) {
@@ -204,7 +204,7 @@ contract_path_for <- function(source) {
 # Drops the last extension from a file path, e.g. "admissions.csv"
 # becomes "admissions". Only the file's own name is examined, so a
 # directory name that contains a dot is carried through rather than
-# mistaken for part of the extension. A final segment with no 
+# mistaken for part of the extension. A final segment with no
 # extension, or one whose only dot sits at the very start (a hidden
 # file such as ".gitignore"), is returned unchanged.
 strip_extension <- function(path) {
@@ -308,9 +308,9 @@ contract_to_yaml_list <- function(contract) {
   # would make the sidecar describe a shape the data does not have.
   out <- list(
     contract_version = .phs_contract_file_version,
-    name             = contract$name,
-    columns          = lapply(contract$columns, column_to_yaml_list),
-    grain            = contract$grain,
+    name = contract$name,
+    columns = lapply(contract$columns, column_to_yaml_list),
+    grain = contract$grain,
     lowest_geography = contract$lowest_geography,
     disclosure_control = disclosure_to_yaml_list(contract$disclosure_control)
   )

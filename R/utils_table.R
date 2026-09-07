@@ -28,8 +28,7 @@
 #' @return An htmltools tag for the table output.
 #' @keywords internal
 build_table_output <- function(id, engine = "dt") {
-  switch(
-    engine,
+  switch(engine,
     dt = DT::DTOutput(id),
     stop(sprintf("Unknown table engine: \"%s\".", engine), call. = FALSE)
   )
@@ -65,8 +64,8 @@ build_table_output <- function(id, engine = "dt") {
 #'   \code{output[[id]]}.
 #' @keywords internal
 render_table <- function(output, id, data_fn, options_fn = NULL,
-                             server = FALSE, engine = "dt", escape = TRUE,
-                             set_ctx = NULL) {
+                         server = FALSE, engine = "dt", escape = TRUE,
+                         set_ctx = NULL) {
   if (!identical(engine, "dt")) {
     stop(sprintf("Unknown table engine: \"%s\".", engine), call. = FALSE)
   }

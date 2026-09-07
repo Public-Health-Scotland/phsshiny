@@ -4,31 +4,35 @@
 # rather than working it out separately, so they can never disagree.
 
 test_that("filter_missing_columns returns character(0) when the column is present", {
-  df   <- data.frame(Board = c("A", "B"), Value = 1:2)
+  df <- data.frame(Board = c("A", "B"), Value = 1:2)
   spec <- list(id = "board", column = "Board", operator = "==", value = "A")
 
   expect_equal(phsshiny:::filter_missing_columns(df, spec), character(0))
 })
 
 test_that("filter_missing_columns names the absent column", {
-  df   <- data.frame(Value = 1:2)
+  df <- data.frame(Value = 1:2)
   spec <- list(id = "board", column = "Board", operator = "==", value = "A")
 
   expect_equal(phsshiny:::filter_missing_columns(df, spec), "Board")
 })
 
 test_that("filter_missing_columns imposes no requirement on a custom filter", {
-  df   <- data.frame(Value = 1:2)
-  spec <- list(id = "odd", column = NULL, operator = "custom",
-               value = TRUE, filter_func = function(df, v) df)
+  df <- data.frame(Value = 1:2)
+  spec <- list(
+    id = "odd", column = NULL, operator = "custom",
+    value = TRUE, filter_func = function(df, v) df
+  )
 
   expect_equal(phsshiny:::filter_missing_columns(df, spec), character(0))
 })
 
 test_that("filter_missing_columns ignores a custom filter's documentation-only column even when absent", {
-  df   <- data.frame(Value = 1:2)
-  spec <- list(id = "odd", column = "WeirdColumn", operator = "custom",
-               value = TRUE, filter_func = function(df, v) df)
+  df <- data.frame(Value = 1:2)
+  spec <- list(
+    id = "odd", column = "WeirdColumn", operator = "custom",
+    value = TRUE, filter_func = function(df, v) df
+  )
 
   expect_equal(phsshiny:::filter_missing_columns(df, spec), character(0))
 })
@@ -38,9 +42,11 @@ test_that("filter_missing_columns checks only the picked level in records mode",
 
   spec <- list(
     id = "area", operator = "scoped",
-    column = list(by_level = c("Health Board" = "hb_name",
-                               "GP Practice"  = "gp_practice")),
-    value  = list(level = "Health Board", value = "Lothian")
+    column = list(by_level = c(
+      "Health Board" = "hb_name",
+      "GP Practice" = "gp_practice"
+    )),
+    value = list(level = "Health Board", value = "Lothian")
   )
   expect_equal(phsshiny:::filter_missing_columns(df, spec), character(0))
 
@@ -54,7 +60,7 @@ test_that("filter_missing_columns requires both columns in lookup mode", {
   spec <- list(
     id = "area", operator = "scoped",
     column = list(level = "area_type", value = "area_name"),
-    value  = list(level = "Health Board", value = "Lothian")
+    value = list(level = "Health Board", value = "Lothian")
   )
 
   expect_equal(phsshiny:::filter_missing_columns(df, spec), "area_name")
@@ -66,7 +72,7 @@ test_that("filter_missing_columns names the level column when it is absent in lo
   spec <- list(
     id = "area", operator = "scoped",
     column = list(level = "area_type", value = "area_name"),
-    value  = list(level = "Health Board", value = "Lothian")
+    value = list(level = "Health Board", value = "Lothian")
   )
 
   expect_equal(phsshiny:::filter_missing_columns(df, spec), "area_type")
@@ -78,11 +84,13 @@ test_that("filter_missing_columns names both columns when neither is present in 
   spec <- list(
     id = "area", operator = "scoped",
     column = list(level = "area_type", value = "area_name"),
-    value  = list(level = "Health Board", value = "Lothian")
+    value = list(level = "Health Board", value = "Lothian")
   )
 
-  expect_equal(phsshiny:::filter_missing_columns(df, spec),
-               c("area_type", "area_name"))
+  expect_equal(
+    phsshiny:::filter_missing_columns(df, spec),
+    c("area_type", "area_name")
+  )
 })
 
 test_that("filter_missing_columns returns character(0) for a NULL column (malformed spec)", {
@@ -90,7 +98,7 @@ test_that("filter_missing_columns returns character(0) for a NULL column (malfor
   # or "scoped") with no column is malformed rather than skippable - it
   # returns character(0) here and surfaces as a failure when applied,
   # rather than being classified "skipped".
-  df   <- data.frame(Value = 1:2)
+  df <- data.frame(Value = 1:2)
   spec <- list(id = "x", column = NULL, operator = "==", value = 1)
 
   expect_equal(phsshiny:::filter_missing_columns(df, spec), character(0))
@@ -103,7 +111,7 @@ test_that("filter_missing_columns returns character(0) for a level with no colum
   spec <- list(
     id = "area", operator = "scoped",
     column = list(by_level = c("Health Board" = "hb_name")),
-    value  = list(level = "Scotland", value = NULL)
+    value = list(level = "Scotland", value = NULL)
   )
 
   expect_equal(phsshiny:::filter_missing_columns(df, spec), character(0))
@@ -118,17 +126,17 @@ test_that("filter_missing_columns returns character(0) for a level with no colum
 #   skipped - the column is absent from this dataset. Intentional version with
 #             filters matched across datasets by name and any dataset without
 #             the column is simply not filtered. (Nothing selected - a NULL
-#             spec - is not an outcome, see "apply_page_filters records nothing 
+#             spec - is not an outcome, see "apply_page_filters records nothing
 #             for a NULL spec" below.)
 #   failed  - an issue or bug, not expected.
 
 make_filter_session <- function(specs, page_id = "page1") {
-  ud   <- new.env(parent = emptyenv())
+  ud <- new.env(parent = emptyenv())
   sess <- list(userData = ud)
   for (id in names(specs)) {
     local({
       spec <- specs[[id]]
-      key  <- paste0(page_id, "_filter_", id)
+      key <- paste0(page_id, "_filter_", id)
       ud[[key]] <- if (is.function(spec)) spec else function() spec
       phsshiny:::record_filter_key(sess, key, id, list(page_id = page_id))
     })
@@ -137,7 +145,7 @@ make_filter_session <- function(specs, page_id = "page1") {
 }
 
 test_that("apply_page_filters records an applied filter", {
-  df   <- data.frame(Board = c("A", "B", "A"), Value = 1:3)
+  df <- data.frame(Board = c("A", "B", "A"), Value = 1:3)
   sess <- make_filter_session(list(
     board = list(id = "board", column = "Board", operator = "==", value = "A")
   ))
@@ -152,7 +160,7 @@ test_that("apply_page_filters records an applied filter", {
 })
 
 test_that("apply_page_filters records an absent column as skipped and leaves data unfiltered", {
-  df   <- data.frame(Value = 1:3)
+  df <- data.frame(Value = 1:3)
   sess <- make_filter_session(list(
     board = list(id = "board", column = "Board", operator = "==", value = "A")
   ))
@@ -165,11 +173,13 @@ test_that("apply_page_filters records an absent column as skipped and leaves dat
 })
 
 test_that("apply_page_filters records a throwing filter as failed, not skipped", {
-  df   <- data.frame(Board = c("A", "B"), Value = 1:2)
+  df <- data.frame(Board = c("A", "B"), Value = 1:2)
   sess <- make_filter_session(list(
-    boom = list(id = "boom", column = "Board", operator = "custom",
-                value = TRUE,
-                filter_func = function(df, v) stop("upstream exploded"))
+    boom = list(
+      id = "boom", column = "Board", operator = "custom",
+      value = TRUE,
+      filter_func = function(df, v) stop("upstream exploded")
+    )
   ))
 
   res <- apply_page_filters(df, sess, page_id = "page1")
@@ -193,11 +203,13 @@ test_that("apply_page_filters stays fail-open when the thrown message contains b
   # per-site limit, so it behaves the same regardless of what other tests
   # have already run.
   withr::with_options(list(phsshiny.dev_mode = TRUE), {
-    df   <- data.frame(Board = c("A", "B"), Value = 1:2)
+    df <- data.frame(Board = c("A", "B"), Value = 1:2)
     sess <- make_filter_session(list(
-      boom = list(id = "boom", column = "Board", operator = "custom",
-                  value = TRUE,
-                  filter_func = function(df, v) stop('boom {"a":1}'))
+      boom = list(
+        id = "boom", column = "Board", operator = "custom",
+        value = TRUE,
+        filter_func = function(df, v) stop('boom {"a":1}')
+      )
     ))
 
     res <- expect_no_error(apply_page_filters(df, sess, page_id = "page1"))
@@ -209,7 +221,7 @@ test_that("apply_page_filters stays fail-open when the thrown message contains b
 })
 
 test_that("apply_page_filters records an unreadable filter reactive as failed", {
-  df   <- data.frame(Board = c("A", "B"), Value = 1:2)
+  df <- data.frame(Board = c("A", "B"), Value = 1:2)
   sess <- make_filter_session(list(
     broken = function() stop("reactive blew up")
   ))
@@ -228,7 +240,7 @@ test_that("apply_page_filters treats shiny::req() while reading a filter as not-
   # exactly as intended. That condition must not be reported as a failed
   # filter, so it is treated the same as no filter being set at all: no
   # outcome recorded, data left unfiltered.
-  df   <- data.frame(Board = c("A", "B"), Value = 1:2)
+  df <- data.frame(Board = c("A", "B"), Value = 1:2)
   sess <- make_filter_session(list(
     picky = function() shiny::req(FALSE)
   ))
@@ -244,14 +256,16 @@ test_that("apply_page_filters treats req()/validate() in a custom filter_func as
   # "nothing to apply yet". Those calls raise the same kind of condition
   # covered above, and reach the same error-catching step when the filter
   # is applied, so they must not be reported as a failure here either.
-  df   <- data.frame(Board = c("A", "B"), Value = 1:2)
+  df <- data.frame(Board = c("A", "B"), Value = 1:2)
   sess <- make_filter_session(list(
-    picky = list(id = "picky", column = "Board", operator = "custom",
-                 value = TRUE,
-                 filter_func = function(df, v) {
-                   shiny::validate(shiny::need(FALSE, "not ready"))
-                   df
-                 })
+    picky = list(
+      id = "picky", column = "Board", operator = "custom",
+      value = TRUE,
+      filter_func = function(df, v) {
+        shiny::validate(shiny::need(FALSE, "not ready"))
+        df
+      }
+    )
   ))
 
   res <- expect_no_error(apply_page_filters(df, sess, page_id = "page1"))
@@ -261,7 +275,7 @@ test_that("apply_page_filters treats req()/validate() in a custom filter_func as
 })
 
 test_that("apply_page_filters records nothing for a NULL spec", {
-  df   <- data.frame(Board = c("A", "B"), Value = 1:2)
+  df <- data.frame(Board = c("A", "B"), Value = 1:2)
   sess <- make_filter_session(list(inactive = function() NULL))
 
   res <- apply_page_filters(df, sess, page_id = "page1")
@@ -271,7 +285,7 @@ test_that("apply_page_filters records nothing for a NULL spec", {
 })
 
 test_that("apply_page_filters returns the bundle shape when there are no filters", {
-  df  <- data.frame(Board = c("A", "B"))
+  df <- data.frame(Board = c("A", "B"))
   res <- apply_page_filters(df, list(userData = list()), page_id = "page1")
 
   expect_equal(res$data, df)
@@ -282,13 +296,15 @@ test_that("apply_page_filters returns the empty bundle when the requested filter
   # make_filtered_reactive() hits this path whenever a component names
   # specific filter ids (`filters = c("some_id")`) that don't correspond
   # to any registered filter - a live production path, not a hypothetical.
-  df   <- data.frame(Board = c("A", "B", "A"), Value = 1:3)
+  df <- data.frame(Board = c("A", "B", "A"), Value = 1:3)
   sess <- make_filter_session(list(
     board = list(id = "board", column = "Board", operator = "==", value = "A")
   ))
 
-  res <- apply_page_filters(df, sess, filters = "not_a_real_filter_id",
-                            page_id = "page1")
+  res <- apply_page_filters(df, sess,
+    filters = "not_a_real_filter_id",
+    page_id = "page1"
+  )
 
   expect_equal(res$data, df)
   expect_length(res$outcomes, 0)
@@ -306,7 +322,7 @@ test_that("apply_page_filters filters a zero-row source frame and still records 
   # even when there are no numbers. A zero-row source is not a reason to
   # skip the apply loop - the columns are still present, so the filter
   # classifies (and applies) exactly as it would on a non-empty frame.
-  df   <- data.frame(Board = character(0), Value = integer(0))
+  df <- data.frame(Board = character(0), Value = integer(0))
   sess <- make_filter_session(list(
     board = list(id = "board", column = "Board", operator = "==", value = "A")
   ))
@@ -320,8 +336,8 @@ test_that("apply_page_filters filters a zero-row source frame and still records 
 })
 
 test_that("apply_component_filters returns the same bundle shape", {
-  df   <- data.frame(Board = c("A", "B", "A"), Value = 1:3)
-  ud   <- new.env(parent = emptyenv())
+  df <- data.frame(Board = c("A", "B", "A"), Value = 1:3)
+  ud <- new.env(parent = emptyenv())
   sess <- list(userData = ud)
 
   ud$comp1_filter_board <- function() {
@@ -339,8 +355,8 @@ test_that("apply_component_filters returns the same bundle shape", {
 })
 
 test_that("apply_component_filters records an absent column as skipped and leaves data unfiltered", {
-  df   <- data.frame(Value = 1:3)
-  ud   <- new.env(parent = emptyenv())
+  df <- data.frame(Value = 1:3)
+  ud <- new.env(parent = emptyenv())
   sess <- list(userData = ud)
 
   ud$comp1_filter_board <- function() {
@@ -359,13 +375,15 @@ test_that("apply_component_filters records an absent column as skipped and leave
 })
 
 test_that("apply_component_filters records a throwing filter as failed, not skipped", {
-  df   <- data.frame(Board = c("A", "B"), Value = 1:2)
-  ud   <- new.env(parent = emptyenv())
+  df <- data.frame(Board = c("A", "B"), Value = 1:2)
+  ud <- new.env(parent = emptyenv())
   sess <- list(userData = ud)
 
   ud$comp1_filter_boom <- function() {
-    list(id = "boom", column = "Board", operator = "custom", value = TRUE,
-         filter_func = function(df, v) stop("upstream exploded"))
+    list(
+      id = "boom", column = "Board", operator = "custom", value = TRUE,
+      filter_func = function(df, v) stop("upstream exploded")
+    )
   }
   phsshiny:::record_filter_key(
     sess, "comp1_filter_boom", "boom",
@@ -387,8 +405,8 @@ test_that("apply_component_filters returns the bundle shape for a NULL data fram
 })
 
 test_that("apply_component_filters filters a zero-row source frame and still records an applied outcome", {
-  df   <- data.frame(Board = character(0), Value = integer(0))
-  ud   <- new.env(parent = emptyenv())
+  df <- data.frame(Board = character(0), Value = integer(0))
+  ud <- new.env(parent = emptyenv())
   sess <- list(userData = ud)
 
   ud$comp1_filter_board <- function() {
@@ -411,7 +429,7 @@ test_that("apply_component_filters filters a zero-row source frame and still rec
 # --- Bundle reactive --------------------------------------------------------
 
 test_that("make_filtered_reactive still yields a bare data frame", {
-  df   <- data.frame(Board = c("A", "B", "A"), Value = 1:3)
+  df <- data.frame(Board = c("A", "B", "A"), Value = 1:3)
   sess <- make_filter_session(list(
     board = list(id = "board", column = "Board", operator = "==", value = "A")
   ))
@@ -424,7 +442,7 @@ test_that("make_filtered_reactive still yields a bare data frame", {
 })
 
 test_that("make_filtered_bundle yields data and outcomes together", {
-  df   <- data.frame(Value = 1:3)
+  df <- data.frame(Value = 1:3)
   sess <- make_filter_session(list(
     board = list(id = "board", column = "Board", operator = "==", value = "A")
   ))
@@ -438,23 +456,27 @@ test_that("make_filtered_bundle yields data and outcomes together", {
 })
 
 test_that("make_filtered_bundle still records component-scoped outcomes when page filters reduce data to zero rows", {
-  # The apply_page_filters() narrows the frame to zero rows, then hands 
+  # The apply_page_filters() narrows the frame to zero rows, then hands
   # that empty frame to apply_component_filters(). If the component-level
   # function bails on an empty frame, the component's own filter silently
   # disappears from the outcome record (and therefore the caption) even
   # though it really is active.
-  df <- data.frame(Board = c("A", "B"), Region = c("North", "South"),
-                    Value = 1:2)
+  df <- data.frame(
+    Board = c("A", "B"), Region = c("North", "South"),
+    Value = 1:2
+  )
 
-  ud   <- new.env(parent = emptyenv())
+  ud <- new.env(parent = emptyenv())
   sess <- list(userData = ud)
 
   # Page-scoped filter that matches nothing -> zero rows downstream.
   ud$page1_filter_board <- function() {
     list(id = "board", column = "Board", operator = "==", value = "Nonexistent")
   }
-  phsshiny:::record_filter_key(sess, "page1_filter_board", "board",
-                               list(page_id = "page1"))
+  phsshiny:::record_filter_key(
+    sess, "page1_filter_board", "board",
+    list(page_id = "page1")
+  )
 
   # Component-scoped filter that is still active on the (now empty) frame.
   ud$comp1_filter_region <- function() {
@@ -484,11 +506,13 @@ test_that("make_filtered_bundle still records component-scoped outcomes when pag
 
 test_that("caption lists an applied filter from the outcome record", {
   outcomes <- list(list(
-    id      = "board",
-    spec    = list(id = "board", column = "Board", operator = "==",
-                   value = "NHS Lothian"),
+    id = "board",
+    spec = list(
+      id = "board", column = "Board", operator = "==",
+      value = "NHS Lothian"
+    ),
     outcome = "applied",
-    reason  = NULL
+    reason = NULL
   ))
 
   caption <- phsshiny:::build_component_filter_caption(
@@ -506,11 +530,13 @@ test_that("caption lists an applied filter from the outcome record", {
 
 test_that("caption discloses a skipped filter as not applied", {
   outcomes <- list(list(
-    id      = "board",
-    spec    = list(id = "board", column = "Board", operator = "==",
-                   value = "NHS Lothian"),
+    id = "board",
+    spec = list(
+      id = "board", column = "Board", operator = "==",
+      value = "NHS Lothian"
+    ),
     outcome = "skipped",
-    reason  = 'column "Board" absent from this dataset'
+    reason = 'column "Board" absent from this dataset'
   ))
 
   caption <- phsshiny:::build_component_filter_caption(
@@ -528,11 +554,13 @@ test_that("caption discloses a skipped filter as not applied", {
 
 test_that("caption distinguishes a failed filter from a skipped one", {
   outcomes <- list(list(
-    id      = "board",
-    spec    = list(id = "board", column = "Board", operator = "custom",
-                   value = TRUE),
+    id = "board",
+    spec = list(
+      id = "board", column = "Board", operator = "custom",
+      value = TRUE
+    ),
     outcome = "failed",
-    reason  = "upstream exploded"
+    reason = "upstream exploded"
   ))
 
   caption <- phsshiny:::build_component_filter_caption(
@@ -586,11 +614,13 @@ test_that("caption falls back to a stock phrase when a skipped outcome's reason 
   # this locks the fallback so the caption stays a governance disclosure
   # even if a future outcome producer ever omits it.
   outcomes <- list(list(
-    id      = "board",
-    spec    = list(id = "board", column = "Board", operator = "==",
-                   value = "NHS Lothian"),
+    id = "board",
+    spec = list(
+      id = "board", column = "Board", operator = "==",
+      value = "NHS Lothian"
+    ),
     outcome = "skipped",
-    reason  = NULL
+    reason = NULL
   ))
 
   caption <- phsshiny:::build_component_filter_caption(
@@ -614,19 +644,27 @@ test_that("caption discloses a component-scoped outcome not named in component_f
   # must be listed in the caption, not only the one named in
   # `component_filters`.
   outcomes <- list(
-    list(id = "year", spec = list(id = "year", column = "Year",
-                                   operator = "==", value = "2024"),
-         outcome = "applied", reason = NULL),
-    list(id = "region", spec = list(id = "region", column = "Region",
-                                     operator = "==", value = "North"),
-         outcome = "applied", reason = NULL)
+    list(
+      id = "year", spec = list(
+        id = "year", column = "Year",
+        operator = "==", value = "2024"
+      ),
+      outcome = "applied", reason = NULL
+    ),
+    list(
+      id = "region", spec = list(
+        id = "region", column = "Region",
+        operator = "==", value = "North"
+      ),
+      outcome = "applied", reason = NULL
+    )
   )
 
   caption <- phsshiny:::build_component_filter_caption(
-    session            = list(userData = new.env(parent = emptyenv())),
-    component_filters  = c("year"),
+    session = list(userData = new.env(parent = emptyenv())),
+    component_filters = c("year"),
     filter_descriptors = list(list(id = "year", label = "Year")),
-    outcomes_r         = function() outcomes,
+    outcomes_r = function() outcomes,
     component_filter_descriptors = list(list(id = "region", label = "Region"))
   )
 
@@ -643,9 +681,13 @@ test_that("caption does not error when an outcome carries a NULL id", {
   # id), but the caption must stay robust rather than crash.
   outcomes <- list(
     list(id = NULL, spec = NULL, outcome = "applied", reason = NULL),
-    list(id = "board", spec = list(id = "board", column = "Board",
-                                    operator = "==", value = "NHS Lothian"),
-         outcome = "applied", reason = NULL)
+    list(
+      id = "board", spec = list(
+        id = "board", column = "Board",
+        operator = "==", value = "NHS Lothian"
+      ),
+      outcome = "applied", reason = NULL
+    )
   )
 
   caption <- phsshiny:::build_component_filter_caption(

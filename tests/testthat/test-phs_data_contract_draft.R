@@ -7,19 +7,21 @@
 fill_blank <- function(path, key_line, value) {
   lines <- readLines(path)
   lines <- sub(paste0(key_line, ": ''"), paste0(key_line, ": ", value),
-               lines, fixed = TRUE)
+    lines,
+    fixed = TRUE
+  )
   writeLines(lines, path)
 }
 
 test_that("each R column type is mapped to the contract type that describes it", {
   dir <- withr::local_tempdir()
   data <- data.frame(
-    int_col  = 1:3,
-    num_col  = c(1.1, 2.2, 3.3),
-    chr_col  = c("a", "b", "c"),
-    fct_col  = factor(c("x", "y", "z")),
+    int_col = 1:3,
+    num_col = c(1.1, 2.2, 3.3),
+    chr_col = c("a", "b", "c"),
+    fct_col = factor(c("x", "y", "z")),
     date_col = as.Date(c("2023-01-01", "2023-01-02", "2023-01-03")),
-    dt_col   = as.POSIXct(
+    dt_col = as.POSIXct(
       c("2023-01-01 00:00:00", "2023-01-01 01:00:00", "2023-01-01 02:00:00"),
       tz = "UTC"
     ),
@@ -279,8 +281,8 @@ test_that("a contract drafted from data passes its own check against that data",
   # it was just drafted to pass.
   data <- data.frame(
     year = c(2023L, 2023L, 2024L, 2024L),
-    hb   = c("A", "B", "A", ""),
-    n    = c(1L, 2L, 3L, 4L),
+    hb = c("A", "B", "A", ""),
+    n = c(1L, 2L, 3L, 4L),
     stringsAsFactors = FALSE
   )
   path <- file.path(dir, "roundtrip.contract.yml")
@@ -339,15 +341,17 @@ base_contract <- function(...) {
   # the dropped column merged straight back in. Replacing the whole named
   # element is what lets a test change exactly one thing.
   args <- list(
-    name    = "Admissions",
+    name = "Admissions",
     columns = list(
-      year    = phs_data_column("integer", required = TRUE),
-      hb_name = phs_data_column("string",  required = TRUE,
-                                description = "Health board of treatment"),
-      n       = phs_data_column("integer")
+      year = phs_data_column("integer", required = TRUE),
+      hb_name = phs_data_column("string",
+        required = TRUE,
+        description = "Health board of treatment"
+      ),
+      n = phs_data_column("integer")
     ),
-    grain              = c("year", "hb_name"),
-    lowest_geography   = "S08",
+    grain = c("year", "hb_name"),
+    lowest_geography = "S08",
     disclosure_control = phs_disclosure_control("not_required")
   )
   overrides <- list(...)
@@ -360,9 +364,11 @@ base_contract <- function(...) {
 test_that("a column removed between the old and new contracts is a breaking removal", {
   old <- base_contract()
   new <- base_contract(columns = list(
-    year    = phs_data_column("integer", required = TRUE),
-    hb_name = phs_data_column("string",  required = TRUE,
-                              description = "Health board of treatment")
+    year = phs_data_column("integer", required = TRUE),
+    hb_name = phs_data_column("string",
+      required = TRUE,
+      description = "Health board of treatment"
+    )
   ))
 
   found <- compare_data_contracts(old, new)
@@ -375,9 +381,11 @@ test_that("a column removed between the old and new contracts is a breaking remo
 
 test_that("a column added between the old and new contracts is an informational addition", {
   old <- base_contract(columns = list(
-    year    = phs_data_column("integer", required = TRUE),
-    hb_name = phs_data_column("string",  required = TRUE,
-                              description = "Health board of treatment")
+    year = phs_data_column("integer", required = TRUE),
+    hb_name = phs_data_column("string",
+      required = TRUE,
+      description = "Health board of treatment"
+    )
   ))
   new <- base_contract()
 
@@ -392,10 +400,12 @@ test_that("a column added between the old and new contracts is an informational 
 test_that("a column whose type differs is a breaking type change", {
   old <- base_contract()
   new <- base_contract(columns = list(
-    year    = phs_data_column("integer", required = TRUE),
-    hb_name = phs_data_column("string",  required = TRUE,
-                              description = "Health board of treatment"),
-    n       = phs_data_column("number")
+    year = phs_data_column("integer", required = TRUE),
+    hb_name = phs_data_column("string",
+      required = TRUE,
+      description = "Health board of treatment"
+    ),
+    n = phs_data_column("number")
   ))
 
   found <- compare_data_contracts(old, new)
@@ -409,10 +419,12 @@ test_that("a column whose type differs is a breaking type change", {
 test_that("a column that stops permitting a missing value is a breaking required change", {
   old <- base_contract()
   new <- base_contract(columns = list(
-    year    = phs_data_column("integer", required = TRUE),
-    hb_name = phs_data_column("string",  required = TRUE,
-                              description = "Health board of treatment"),
-    n       = phs_data_column("integer", required = TRUE)
+    year = phs_data_column("integer", required = TRUE),
+    hb_name = phs_data_column("string",
+      required = TRUE,
+      description = "Health board of treatment"
+    ),
+    n = phs_data_column("integer", required = TRUE)
   ))
 
   found <- compare_data_contracts(old, new)
@@ -426,10 +438,12 @@ test_that("a column that stops permitting a missing value is a breaking required
 test_that("a column that starts permitting a missing value is an informational required change", {
   old <- base_contract()
   new <- base_contract(columns = list(
-    year    = phs_data_column("integer", required = TRUE),
-    hb_name = phs_data_column("string",  required = FALSE,
-                              description = "Health board of treatment"),
-    n       = phs_data_column("integer")
+    year = phs_data_column("integer", required = TRUE),
+    hb_name = phs_data_column("string",
+      required = FALSE,
+      description = "Health board of treatment"
+    ),
+    n = phs_data_column("integer")
   ))
 
   found <- compare_data_contracts(old, new)
@@ -497,10 +511,12 @@ test_that("a lowest geography value outside the known order is treated as unknow
 test_that("a description that differs is an informational description change", {
   old <- base_contract()
   new <- base_contract(columns = list(
-    year    = phs_data_column("integer", required = TRUE),
-    hb_name = phs_data_column("string",  required = TRUE,
-                              description = "Health board of residence"),
-    n       = phs_data_column("integer")
+    year = phs_data_column("integer", required = TRUE),
+    hb_name = phs_data_column("string",
+      required = TRUE,
+      description = "Health board of residence"
+    ),
+    n = phs_data_column("integer")
   ))
 
   found <- compare_data_contracts(old, new)
@@ -522,10 +538,12 @@ test_that("a renamed column is reported as one removal and one addition, not a r
   old <- base_contract(grain = "year")
   new <- base_contract(
     columns = list(
-      year        = phs_data_column("integer", required = TRUE),
-      board_name  = phs_data_column("string",  required = TRUE,
-                                    description = "Health board of treatment"),
-      n           = phs_data_column("integer")
+      year = phs_data_column("integer", required = TRUE),
+      board_name = phs_data_column("string",
+        required = TRUE,
+        description = "Health board of treatment"
+      ),
+      n = phs_data_column("integer")
     ),
     grain = "year"
   )
@@ -593,18 +611,22 @@ test_that("moving to a weaker accreditation designation is a breaking change", {
 
 test_that("a column's lookup losing a value is a breaking change", {
   old <- base_contract(columns = list(
-    year    = phs_data_column("integer", required = TRUE),
-    hb_name = phs_data_column("string",  required = TRUE,
-                              description = "Health board of treatment",
-                              lookup = c("A", "B", "C")),
-    n       = phs_data_column("integer")
+    year = phs_data_column("integer", required = TRUE),
+    hb_name = phs_data_column("string",
+      required = TRUE,
+      description = "Health board of treatment",
+      lookup = c("A", "B", "C")
+    ),
+    n = phs_data_column("integer")
   ))
   new <- base_contract(columns = list(
-    year    = phs_data_column("integer", required = TRUE),
-    hb_name = phs_data_column("string",  required = TRUE,
-                              description = "Health board of treatment",
-                              lookup = c("A", "B")),
-    n       = phs_data_column("integer")
+    year = phs_data_column("integer", required = TRUE),
+    hb_name = phs_data_column("string",
+      required = TRUE,
+      description = "Health board of treatment",
+      lookup = c("A", "B")
+    ),
+    n = phs_data_column("integer")
   ))
 
   found <- compare_data_contracts(old, new)
@@ -617,18 +639,22 @@ test_that("a column's lookup losing a value is a breaking change", {
 
 test_that("a column's lookup gaining a value is an informational change", {
   old <- base_contract(columns = list(
-    year    = phs_data_column("integer", required = TRUE),
-    hb_name = phs_data_column("string",  required = TRUE,
-                              description = "Health board of treatment",
-                              lookup = c("A", "B")),
-    n       = phs_data_column("integer")
+    year = phs_data_column("integer", required = TRUE),
+    hb_name = phs_data_column("string",
+      required = TRUE,
+      description = "Health board of treatment",
+      lookup = c("A", "B")
+    ),
+    n = phs_data_column("integer")
   ))
   new <- base_contract(columns = list(
-    year    = phs_data_column("integer", required = TRUE),
-    hb_name = phs_data_column("string",  required = TRUE,
-                              description = "Health board of treatment",
-                              lookup = c("A", "B", "C")),
-    n       = phs_data_column("integer")
+    year = phs_data_column("integer", required = TRUE),
+    hb_name = phs_data_column("string",
+      required = TRUE,
+      description = "Health board of treatment",
+      lookup = c("A", "B", "C")
+    ),
+    n = phs_data_column("integer")
   ))
 
   found <- compare_data_contracts(old, new)
@@ -641,18 +667,22 @@ test_that("a column's lookup gaining a value is an informational change", {
 
 test_that("a lookup that both loses and gains a value in the same column reports both", {
   old <- base_contract(columns = list(
-    year    = phs_data_column("integer", required = TRUE),
-    hb_name = phs_data_column("string",  required = TRUE,
-                              description = "Health board of treatment",
-                              lookup = c("A", "B")),
-    n       = phs_data_column("integer")
+    year = phs_data_column("integer", required = TRUE),
+    hb_name = phs_data_column("string",
+      required = TRUE,
+      description = "Health board of treatment",
+      lookup = c("A", "B")
+    ),
+    n = phs_data_column("integer")
   ))
   new <- base_contract(columns = list(
-    year    = phs_data_column("integer", required = TRUE),
-    hb_name = phs_data_column("string",  required = TRUE,
-                              description = "Health board of treatment",
-                              lookup = c("A", "C")),
-    n       = phs_data_column("integer")
+    year = phs_data_column("integer", required = TRUE),
+    hb_name = phs_data_column("string",
+      required = TRUE,
+      description = "Health board of treatment",
+      lookup = c("A", "C")
+    ),
+    n = phs_data_column("integer")
   ))
 
   found <- compare_data_contracts(old, new)
@@ -671,15 +701,17 @@ test_that("a lookup replacing no restriction is breaking, dropping one back out 
   # one value" comparison, which is why it is exercised on its own.
   unrestricted <- base_contract()
   restricted <- base_contract(columns = list(
-    year    = phs_data_column("integer", required = TRUE),
-    hb_name = phs_data_column("string",  required = TRUE,
-                              description = "Health board of treatment",
-                              lookup = c("A", "B")),
-    n       = phs_data_column("integer")
+    year = phs_data_column("integer", required = TRUE),
+    hb_name = phs_data_column("string",
+      required = TRUE,
+      description = "Health board of treatment",
+      lookup = c("A", "B")
+    ),
+    n = phs_data_column("integer")
   ))
 
   narrowed <- compare_data_contracts(unrestricted, restricted)
-  widened  <- compare_data_contracts(restricted, unrestricted)
+  widened <- compare_data_contracts(restricted, unrestricted)
 
   expect_length(narrowed, 1)
   expect_length(widened, 1)
@@ -690,11 +722,13 @@ test_that("a lookup replacing no restriction is breaking, dropping one back out 
 test_that("a column's null markers differing is a breaking change", {
   old <- base_contract()
   new <- base_contract(columns = list(
-    year    = phs_data_column("integer", required = TRUE),
-    hb_name = phs_data_column("string",  required = TRUE,
-                              description = "Health board of treatment",
-                              null = c("", "Not known")),
-    n       = phs_data_column("integer")
+    year = phs_data_column("integer", required = TRUE),
+    hb_name = phs_data_column("string",
+      required = TRUE,
+      description = "Health board of treatment",
+      null = c("", "Not known")
+    ),
+    n = phs_data_column("integer")
   ))
 
   found <- compare_data_contracts(old, new)
@@ -708,10 +742,12 @@ test_that("a column's null markers differing is a breaking change", {
 test_that("columns reordered with nothing else different is a single breaking change", {
   old <- base_contract()
   new <- base_contract(columns = list(
-    n       = phs_data_column("integer"),
-    hb_name = phs_data_column("string",  required = TRUE,
-                              description = "Health board of treatment"),
-    year    = phs_data_column("integer", required = TRUE)
+    n = phs_data_column("integer"),
+    hb_name = phs_data_column("string",
+      required = TRUE,
+      description = "Health board of treatment"
+    ),
+    year = phs_data_column("integer", required = TRUE)
   ))
 
   found <- compare_data_contracts(old, new)
@@ -729,9 +765,11 @@ test_that("a reorder is not reported separately when a column was also removed",
   old <- base_contract(grain = "hb_name")
   new <- base_contract(
     columns = list(
-      hb_name = phs_data_column("string",  required = TRUE,
-                                description = "Health board of treatment"),
-      n       = phs_data_column("integer")
+      hb_name = phs_data_column("string",
+        required = TRUE,
+        description = "Health board of treatment"
+      ),
+      n = phs_data_column("integer")
     ),
     grain = "hb_name"
   )

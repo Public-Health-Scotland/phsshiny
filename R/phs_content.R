@@ -86,7 +86,8 @@ NULL
 #' @examples
 #' \dontrun{
 #' phs_page("Summary",
-#'   phs_section("Key Findings",
+#'   phs_section(
+#'     "Key Findings",
 #'     phs_kpi(title = "Cases", value = 1234)
 #'   ),
 #'   icon = "house"
@@ -95,11 +96,14 @@ NULL
 #' # Page with filter panel
 #' phs_page("Dashboard",
 #'   controls = phs_control_panel(
-#'     phs_filter_select("board", column = "Board", label = "NHS Board",
-#'       choices = c("Borders", "Fife"))
+#'     phs_filter_select("board",
+#'       column = "Board", label = "NHS Board",
+#'       choices = c("Borders", "Fife")
+#'     )
 #'   ),
-#'   phs_section("Filtered Data",
-#'     phs_table(data)  # Automatically filtered
+#'   phs_section(
+#'     "Filtered Data",
+#'     phs_table(data) # Automatically filtered
 #'   ),
 #'   icon = "speedometer2"
 #' )
@@ -124,7 +128,7 @@ phs_page <- function(title, ..., icon = NULL, id = NULL, subtitle = NULL,
   # OR the page supplies its own items via `phs_control_panel(...)`. Pass
   # `controls = FALSE` to suppress the panel even when globals are declared.
   if (!is.null(controls) && !isFALSE(controls) &&
-      !inherits(controls, "phs_control_panel")) {
+    !inherits(controls, "phs_control_panel")) {
     assert_that(
       FALSE,
       sprintf(
@@ -188,11 +192,14 @@ phs_page <- function(title, ..., icon = NULL, id = NULL, subtitle = NULL,
 #'
 #' @examples
 #' \dontrun{
-#' phs_topic("Vaccination Uptake", icon = "shield-plus",
-#'   phs_page("MMR",
+#' phs_topic("Vaccination Uptake",
+#'   icon = "shield-plus",
+#'   phs_page(
+#'     "MMR",
 #'     phs_section("Overview", phs_kpi(title = "Uptake", value = "94.2%"))
 #'   ),
-#'   phs_page("Flu",
+#'   phs_page(
+#'     "Flu",
 #'     phs_section("Overview", phs_kpi(title = "Uptake", value = "72.1%"))
 #'   )
 #' )
@@ -221,8 +228,10 @@ phs_topic <- function(title, ..., icon = NULL, id = NULL) {
       inherits(children[[i]], "phs_page") ||
         inherits(children[[i]], "phs_dashboard"),
       sprintf(
-        paste0("Item %d in topic '%s' must be a phs_page() or ",
-               "phs_dashboard(), not '%s'."),
+        paste0(
+          "Item %d in topic '%s' must be a phs_page() or ",
+          "phs_dashboard(), not '%s'."
+        ),
         i, title, paste(class(children[[i]]), collapse = "/")
       )
     )
@@ -272,10 +281,12 @@ phs_topic <- function(title, ..., icon = NULL, id = NULL) {
 #' @examples
 #' \dontrun{
 #' phs_home_page(
-#'   phs_section("About this publication",
+#'   phs_section(
+#'     "About this publication",
 #'     phs_text("Quarterly report on child health indicators.")
 #'   ),
-#'   phs_section("Key Statistics", layout = "columns",
+#'   phs_section("Key Statistics",
+#'     layout = "columns",
 #'     phs_kpi(title = "MMR Uptake", value = "94.2%"),
 #'     phs_kpi(title = "Flu Uptake", value = "72.1%")
 #'   )
@@ -343,7 +354,7 @@ phs_home_page <- function(..., title = "Home", icon = "house",
 #' @section Responsive behaviour:
 #' Multi-column layouts collapse on narrow viewports following a single
 #' standardised heuristic - users cannot override, this helps apps look
-#' consistent across PHS. The collapse applies to \code{"columns"} layouts 
+#' consistent across PHS. The collapse applies to \code{"columns"} layouts
 #' (and to \code{"rows"} but trivially, since \code{"rows"} is already one
 #' column at every width):
 #'
@@ -364,20 +375,24 @@ phs_home_page <- function(..., title = "Home", icon = "house",
 #' @examples
 #' \dontrun{
 #' # 4-up KPI strip (layout-only section, no heading).
-#' phs_section(layout = "columns", columns = 4,
-#'   phs_kpi(...), phs_kpi(...), phs_kpi(...), phs_kpi(...))
+#' phs_section(
+#'   layout = "columns", columns = 4,
+#'   phs_kpi(...), phs_kpi(...), phs_kpi(...), phs_kpi(...)
+#' )
 #'
 #' # 8/4 chart split inside a phs_dashboard - `width` controls placement
 #' # on the parent dashboard's 12-column grid.
-#' phs_section("Trend",          width = "two-thirds", phs_chart(...))
-#' phs_section("By health board", width = "third",     phs_chart(...))
+#' phs_section("Trend", width = "two-thirds", phs_chart(...))
+#' phs_section("By health board", width = "third", phs_chart(...))
 #'
 #' # Auto-fit grid: as many columns as fit at >=240px each, collapsing
 #' # into fewer as the viewport narrows. Useful for KPI walls
 #' # where the exact column count is less important than tile size.
-#' phs_section("Indicators", layout = "grid", columns = 4,
+#' phs_section("Indicators",
+#'   layout = "grid", columns = 4,
 #'   phs_kpi(...), phs_kpi(...), phs_kpi(...),
-#'   phs_kpi(...), phs_kpi(...), phs_kpi(...))
+#'   phs_kpi(...), phs_kpi(...), phs_kpi(...)
+#' )
 #' }
 #'
 #' @seealso \code{\link{phs_page}()}, \code{\link{phs_dashboard}()}
@@ -399,9 +414,9 @@ phs_section <- function(..., description = NULL,
     title <- args$title
     args$title <- NULL
   } else if (length(args) >= 1L &&
-             is.character(args[[1L]]) &&
-             length(args[[1L]]) == 1L &&
-             !is.na(args[[1L]])) {
+    is.character(args[[1L]]) &&
+    length(args[[1L]]) == 1L &&
+    !is.na(args[[1L]])) {
     title <- args[[1L]]
     args <- args[-1L]
   }
@@ -429,9 +444,11 @@ phs_section <- function(..., description = NULL,
     assert_that(
       inherits(args[[i]], "phs_content"),
       sprintf(
-        paste0("Item %d in phs_section() must be a content descriptor ",
-               "(phs_kpi, phs_table, phs_chart, ...) or a leading ",
-               "character title; not '%s'."),
+        paste0(
+          "Item %d in phs_section() must be a content descriptor ",
+          "(phs_kpi, phs_table, phs_chart, ...) or a leading ",
+          "character title; not '%s'."
+        ),
         i, paste(class(args[[i]]), collapse = "/")
       )
     )
@@ -478,8 +495,10 @@ resolve_section_width <- function(width) {
     if (!width %in% names(named_widths)) {
       stop(
         sprintf(
-          paste0("width must be one of %s, or an integer 1-12, ",
-                 "not '%s'."),
+          paste0(
+            "width must be one of %s, or an integer 1-12, ",
+            "not '%s'."
+          ),
           paste(sprintf("'%s'", names(named_widths)), collapse = ", "),
           width
         ),
@@ -490,7 +509,7 @@ resolve_section_width <- function(width) {
   }
 
   if (is.numeric(width) && length(width) == 1L &&
-      !is.na(width) && width >= 1 && width <= 12) {
+    !is.na(width) && width >= 1 && width <= 12) {
     return(as.integer(width))
   }
 
@@ -584,28 +603,38 @@ resolve_section_width <- function(width) {
 #' @examples
 #' \dontrun{
 #' # The common case: the card computes its number from data.
-#' phs_kpi(covid_data, column = "Cases", calc = "sum",
-#'   title = "Total cases", icon = "activity")
+#' phs_kpi(covid_data,
+#'   column = "Cases", calc = "sum",
+#'   title = "Total cases", icon = "activity"
+#' )
 #'
 #' # Apply only some of the page filters.
-#' phs_kpi(waiting_times, column = "WaitDays", calc = "mean",
+#' phs_kpi(waiting_times,
+#'   column = "WaitDays", calc = "mean",
 #'   title = "Average wait time", subtitle = "days",
-#'   filters = c("board"))
+#'   filters = c("board")
+#' )
 #'
 #' # Ignore the page filters entirely, for a national total.
-#' phs_kpi(national_data, column = "Population", calc = "sum",
-#'   title = "National total", filters = NULL)
+#' phs_kpi(national_data,
+#'   column = "Population", calc = "sum",
+#'   title = "National total", filters = NULL
+#' )
 #'
 #' # A static card, with a string trend shown as written.
-#' phs_kpi(title = "New cases", value = 35000, trend = "+2.1%",
-#'   trend_val = "negative", icon = "activity")
+#' phs_kpi(
+#'   title = "New cases", value = 35000, trend = "+2.1%",
+#'   trend_val = "negative", icon = "activity"
+#' )
 #'
 #' # A static card with a numeric trend (a baseline). Pass the raw proportion
 #' # as `value` rather than a "71.2%" string, so the change can be computed,
 #' # and use `format = "percent"` to render it.
-#' phs_kpi(title = "A&E 4-hour performance", value = 0.712, format = "percent",
+#' phs_kpi(
+#'   title = "A&E 4-hour performance", value = 0.712, format = "percent",
 #'   trend = 0.95, trend_label = "vs 95% standard", trend_val = "positive",
-#'   subtitle = "Below the 95% standard", tag = "NHS Scotland Q1 2025")
+#'   subtitle = "Below the 95% standard", tag = "NHS Scotland Q1 2025"
+#' )
 #' }
 #'
 #' @seealso \code{\link{phs_section}()}
@@ -716,8 +745,10 @@ phs_kpi <- function(data = NULL, column = NULL, calc = NULL,
     }
 
     validate_string(column, "column")
-    validate_choice(calc, "calc",
-                    c("sum", "mean", "median", "count", "max", "min"))
+    validate_choice(
+      calc, "calc",
+      c("sum", "mean", "median", "count", "max", "min")
+    )
   }
 
   # Validate filters parameter
@@ -815,12 +846,12 @@ phs_kpi <- function(data = NULL, column = NULL, calc = NULL,
 #'   an "About data" page enabled (see
 #'   \code{\link{phs_data_explorer}()} / \code{\link{phs_publication}()}
 #'   compliance config), an "About this data" link is shown opposite
-#'   the metadata caption so readers can navigate to the metadata page. 
+#'   the metadata caption so readers can navigate to the metadata page.
 #'   Default: \code{NULL} (no footer rendered).
 #' @param page_length Integer. Number of rows per page. Default: 10.
 #' @param searchable Logical. Whether to show a search box for filtering rows.
 #'   Default: \code{FALSE}.
-#' @param server Logical. Whether the table is processed server-side. 
+#' @param server Logical. Whether the table is processed server-side.
 #'   Default: \code{FALSE} (client-side). Client-side rendering
 #'   serialises the rows into the page and is required behind proxies, such as
 #'   those used on Posit Workbench and Connect, where server-side fails
@@ -853,14 +884,14 @@ phs_kpi <- function(data = NULL, column = NULL, calc = NULL,
 #' phs_table(
 #'   mtcars,
 #'   caption = "Filtered by year only",
-#'   filters = c("year")  # Only apply "year" filter
+#'   filters = c("year") # Only apply "year" filter
 #' )
 #'
 #' # Table with no filtering
 #' phs_table(
 #'   mtcars,
 #'   caption = "Unfiltered data",
-#'   filters = NULL  # Disable all filters
+#'   filters = NULL # Disable all filters
 #' )
 #' }
 #'
@@ -985,8 +1016,8 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #'   the chart's filter panel, Chart/Data toggle and download button(s)
 #'   collapse into a "Controls" disclosure that is closed by default.
 #'   The "Filtered by:" caption stays visible at all times for
-#'   governance. When \code{FALSE}, controls always render inline. 
-#'   When \code{NULL} (default), the chart inherits the parent 
+#'   governance. When \code{FALSE}, controls always render inline.
+#'   When \code{NULL} (default), the chart inherits the parent
 #'   \code{\link{phs_dashboard}(compact_charts = ...)} setting -
 #'   so opting in at the dashboard level flips every chart unless the
 #'   chart sets its own value.
@@ -1002,19 +1033,20 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #'     ggplot2::ggplot(data, ggplot2::aes(wt, mpg)) +
 #'       ggplot2::geom_point()
 #'   },
-#'   title    = "Weight vs MPG",
+#'   title = "Weight vs MPG",
 #'   alt_text = "Scatter plot showing heavier cars reach fewer miles per gallon"
 #' )
 #'
 #' # The parameter name is up to you, only the position matters
 #' phs_chart(mtcars, \(d) plot(d$wt, d$mpg),
-#'   alt_text = "Scatter plot of weight against miles per gallon")
+#'   alt_text = "Scatter plot of weight against miles per gallon"
+#' )
 #'
 #' # Interactive plotly chart
 #' phs_chart(
 #'   mtcars,
 #'   function(data) plotly::plot_ly(data, x = ~wt, y = ~mpg),
-#'   engine   = "plotly",
+#'   engine = "plotly",
 #'   alt_text = "Interactive scatter plot of weight against miles per gallon"
 #' )
 #'
@@ -1037,7 +1069,7 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #' @family content
 #' @export
 phs_chart <- function(data, render_func, title = NULL, subtitle = NULL,
-                      alt_text, engine = "plot", height = "400px", 
+                      alt_text, engine = "plot", height = "400px",
                       show_data_tab = TRUE, download = TRUE,
                       metadata = NULL, filters = "all", controls = NULL,
                       collapsible_controls = NULL) {
@@ -1286,7 +1318,8 @@ phs_custom <- function(ui, server = NULL) {
 #' # Page-level panel with global filters injected automatically (default)
 #' phs_control_panel(
 #'   phs_filter_select("board", "Board", "NHS Board",
-#'     choices = c("NHS Lothian", "NHS GGC", "NHS Tayside")),
+#'     choices = c("NHS Lothian", "NHS GGC", "NHS Tayside")
+#'   ),
 #'   phs_filter_range("year", "Year", "Year Range", min = 2020, max = 2024)
 #' )
 #'
@@ -1294,7 +1327,8 @@ phs_custom <- function(ui, server = NULL) {
 #' phs_control_panel(
 #'   phs_filter_select("board", "Board", "NHS Board", choices = boards),
 #'   phs_switch("metric", "View by",
-#'              choices = c("Counts" = "counts", "Rates" = "rates"))
+#'     choices = c("Counts" = "counts", "Rates" = "rates")
+#'   )
 #' )
 #'
 #' # Panel that shows only app-level global filters (no page filters)
@@ -1310,7 +1344,8 @@ phs_custom <- function(ui, server = NULL) {
 #' phs_control_panel(
 #'   phs_filter_select("board", "Board", "NHS Board", choices = boards),
 #'   phs_filter_range_date("period", "Date", "Date Range",
-#'     start = "2020-01-01", end = "2024-12-31"),
+#'     start = "2020-01-01", end = "2024-12-31"
+#'   ),
 #'   mode = "batch"
 #' )
 #' }
@@ -1322,10 +1357,10 @@ phs_custom <- function(ui, server = NULL) {
 #' @family filters
 #' @export
 phs_control_panel <- function(..., items = NULL,
-                               mode            = "instant",
-                               global_controls = TRUE,
-                               title           = NULL,
-                               id              = NULL) {
+                              mode = "instant",
+                              global_controls = TRUE,
+                              title = NULL,
+                              id = NULL) {
   dot_items <- list(...)
 
   if (!is.null(items) && length(dot_items) > 0) {
@@ -1342,7 +1377,7 @@ phs_control_panel <- function(..., items = NULL,
   }
 
   if (!is.null(title)) validate_string(title, "title")
-  if (!is.null(id))    validate_string(id, "id")
+  if (!is.null(id)) validate_string(id, "id")
   validate_choice(mode, "mode", c("instant", "batch"))
   validate_logical(global_controls, "global_controls")
 
@@ -1373,8 +1408,6 @@ phs_control_panel <- function(..., items = NULL,
     class = c("phs_control_panel", "phs_descriptor")
   )
 }
-
-
 
 
 # ==============================================================================

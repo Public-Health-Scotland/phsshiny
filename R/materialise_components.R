@@ -37,15 +37,19 @@
 # the component has no controls.
 build_component_panel <- function(x, base_id, ns, context) {
   if (is.null(x$controls)) {
-    return(list(component_id = NULL, context_comp = context,
-                panel_result = NULL))
+    return(list(
+      component_id = NULL, context_comp = context,
+      panel_result = NULL
+    ))
   }
   component_id <- paste0("comp_", base_id)
-  panel_ns <- shiny::NS(ns(base_id))   # composed namespace: page + component
+  panel_ns <- shiny::NS(ns(base_id)) # composed namespace: page + component
   panel_result <- materialise(x$controls, ns = panel_ns, context = c(
     context,
-    list(scope = "component", component_id = component_id,
-         page_id = context$page_id)
+    list(
+      scope = "component", component_id = component_id,
+      page_id = context$page_id
+    )
   ))
   list(
     component_id = component_id,
@@ -65,17 +69,22 @@ build_component_panel <- function(x, base_id, ns, context) {
 # direction is conveyed as text and never depends on colour or arrow shape.
 # A neutral pill shows no arrow. This works identically for static and reactive.
 build_kpi_pill_ui <- function(trend) {
-  if (is.null(trend) || is.null(trend$text)) return(NULL)
+  if (is.null(trend) || is.null(trend$text)) {
+    return(NULL)
+  }
   direction_word <- NULL
   arrow <- NULL
   if (trend$sentiment %in% c("good", "bad")) {
-    arrow <- switch(
-      trend$direction,
+    arrow <- switch(trend$direction,
       up   = bsicons::bs_icon("arrow-up", a11y = "deco"),
       down = bsicons::bs_icon("arrow-down", a11y = "deco"),
       NULL
     )
-    word <- switch(trend$direction, up = "Up ", down = "Down ", NULL)
+    word <- switch(trend$direction,
+      up = "Up ",
+      down = "Down ",
+      NULL
+    )
     if (!is.null(word)) {
       direction_word <- htmltools::tags$span(class = "visually-hidden", word)
     }
@@ -143,11 +152,11 @@ materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
     context$item_index %||% 1L
   )
 
-  panel  <- build_component_panel(x, kpi_id, ns, context)
+  panel <- build_component_panel(x, kpi_id, ns, context)
   chrome <- build_kpi_chrome(x)
 
   namespaced_id <- ns(kpi_id)
-  pill_out_id   <- paste0(kpi_id, "_pill")
+  pill_out_id <- paste0(kpi_id, "_pill")
 
   # A numeric trend (a baseline) depends on the reactive value, so its pill is
   # rendered server-side. A string trend is static and can be built inline.
@@ -161,7 +170,7 @@ materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
   }
 
   value_slot <- shiny::textOutput(namespaced_id, inline = TRUE)
-  kpi_card   <- build_kpi_card(x, chrome, value_slot, pill_slot)
+  kpi_card <- build_kpi_card(x, chrome, value_slot, pill_slot)
 
   ui <- if (!is.null(panel$panel_result)) {
     htmltools::tags$div(
@@ -177,14 +186,14 @@ materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
   # is delegated to build_data_component_server. This callback owns the
   # aggregation, formatting, and (when reactive) the trend pill.
   server_func <- build_data_component_server(
-    x            = x,
+    x = x,
     component_id = kpi_id,
     context_comp = panel$context_comp,
     panel_result = panel$panel_result,
-    caption_id   = NULL,  # KPIs don't render a filter caption
-    render_body  = function(input, output, session, get_data, set_page_ctx) {
+    caption_id = NULL, # KPIs don't render a filter caption
+    render_body = function(input, output, session, get_data, set_page_ctx) {
       kpi_value <- shiny::reactive({
-        set_page_ctx()  # resolves phs_get_switch_value() to this KPI's page
+        set_page_ctx() # resolves phs_get_switch_value() to this KPI's page
         aggregate_column(get_data(), x$column, x$calc)
       })
 
@@ -196,8 +205,10 @@ materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
         output[[pill_out_id]] <- shiny::renderUI({
           set_page_ctx()
           build_kpi_pill_ui(
-            build_kpi_trend(kpi_value(), x$trend, x$trend_label,
-                            x$trend_val, x$format)
+            build_kpi_trend(
+              kpi_value(), x$trend, x$trend_label,
+              x$trend_val, x$format
+            )
           )
         })
       }
@@ -251,7 +262,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
   # Component panel: inline controls scoped to this table only. Filters use
   # {component_id}_filter_* keys (isolated from page filters); switches use
   # {page_id}_switch_* keys (page-scoped so phs_get_switch_value() works).
-  panel        <- build_component_panel(x, table_id, ns, context)
+  panel <- build_component_panel(x, table_id, ns, context)
   context_comp <- panel$context_comp
   panel_result <- panel$panel_result
 
@@ -270,12 +281,14 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
   #                        is available.
 
   has_table_title <- !is.null(x$caption) || !is.null(x$subtitle)
-  has_filters     <- !is.null(panel_result)
-  has_download    <- isTRUE(x$download)
-  title_el     <- if (!is.null(x$caption))
+  has_filters <- !is.null(panel_result)
+  has_download <- isTRUE(x$download)
+  title_el <- if (!is.null(x$caption)) {
     htmltools::tags$div(class = "phs-table-title", x$caption)
-  subtitle_el  <- if (!is.null(x$subtitle))
+  }
+  subtitle_el <- if (!is.null(x$subtitle)) {
     htmltools::tags$div(class = "phs-table-subtitle", x$subtitle)
+  }
   text_block <- htmltools::tags$div(
     class = "phs-table-header__text",
     title_el,
@@ -299,17 +312,18 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
       class = "phs-table-header",
       htmltools::tags$div(
         class = "phs-table-header__row",
-        text_block,        # NULL-safe: empty div if no title (rare)
-        download_button    # NULL when download = FALSE
+        text_block, # NULL-safe: empty div if no title (rare)
+        download_button # NULL when download = FALSE
       )
     )
   }
 
   # Footer right slot ("About this data" link)
   about_data_link <- if (!is.null(x$metadata) && length(x$metadata) > 0L &&
-                         isTRUE(context$has_about_data_page)) {
+    isTRUE(context$has_about_data_page)) {
     phs_internal_link("About this data", PAGE_ID_DATA,
-                      class = "phs-table-footer__about-link")
+      class = "phs-table-footer__about-link"
+    )
   }
 
   # Filter caption output - rendered reactively so it updates with filter state
@@ -329,7 +343,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
         class = "phs-table-footer__row",
         htmltools::tags$div(
           class = "phs-table-footer__metadata",
-          metadata_footer  # NULL is dropped by htmltools, leaving an empty slot
+          metadata_footer # NULL is dropped by htmltools, leaving an empty slot
         ),
         if (!is.null(about_data_link)) {
           htmltools::tags$div(
@@ -344,22 +358,27 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
   card_ui <- htmltools::div(
     class = "phs-table-container",
     build_card(
-      variant     = "table",
+      variant = "table",
       full_screen = FALSE,
-      fill        = FALSE,
-      height      = NULL,
-      card_header_content,                                # title
-      if (has_filters)                                    # control panel
-        bslib::card_header(class = "phs-table-filter-panel p-0",
-                           panel_result$ui),
-      bslib::card_header(class = "phs-table-filter-caption p-0",
-                         caption_ui),                     # "Filtered by:"
+      fill = FALSE,
+      height = NULL,
+      card_header_content, # title
+      if (has_filters) { # control panel
+        bslib::card_header(
+          class = "phs-table-filter-panel p-0",
+          panel_result$ui
+        )
+      },
+      bslib::card_header(
+        class = "phs-table-filter-caption p-0",
+        caption_ui
+      ), # "Filtered by:"
       bslib::card_body(
         class = "p-0",
         fillable = FALSE,
         htmltools::div(class = "phs-table-body", build_table_output(namespaced_id))
       ),
-      card_footer                                         # metadata
+      card_footer # metadata
     )
   )
 
@@ -368,24 +387,24 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
   # this callback owns the DT-specific render plus the optional CSV
   # download handler.
   server_func <- build_data_component_server(
-    x            = x,
+    x = x,
     component_id = table_id,
     context_comp = context_comp,
     panel_result = panel_result,
-    caption_id   = caption_id,
-    render_body  = function(input, output, session, get_data, set_page_ctx) {
+    caption_id = caption_id,
+    render_body = function(input, output, session, get_data, set_page_ctx) {
       # Rendered through the table-engine seam. Defaults to client-side
       # (x$server is FALSE unless explicitly opted in) so the table works
       # behind the Workbench / Connect proxy - see R/utils_table.R.
       render_table(
-        output     = output,
-        id         = table_id,
-        data_fn    = get_data,
+        output = output,
+        id = table_id,
+        data_fn = get_data,
         options_fn = function(data) {
           build_dt_options(data, x$page_length, x$searchable)
         },
-        server     = x$server,
-        set_ctx    = set_page_ctx  # resolves phs_get_switch_value() to this page
+        server = x$server,
+        set_ctx = set_page_ctx # resolves phs_get_switch_value() to this page
       )
 
       # CSV export: only registered when download = TRUE on the descriptor.
@@ -431,7 +450,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
 
   # Component panel - inline controls scoped to this chart only (same helper
   # as phs_table and phs_kpi).
-  panel        <- build_component_panel(x, chart_id, ns, context)
+  panel <- build_component_panel(x, chart_id, ns, context)
   context_comp <- panel$context_comp
   panel_result <- panel$panel_result
 
@@ -448,13 +467,15 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
   #   3. BODY    - the chart output (or Chart/Data tab panes when tabbed).
   #   4. FOOTER  - metadata.
 
-  has_title    <- !is.null(x$title) || !is.null(x$subtitle)
-  is_tabbed    <- isTRUE(x$show_data_tab)
-  has_filters  <- !is.null(panel_result)
-  title_el     <- if (!is.null(x$title))
+  has_title <- !is.null(x$title) || !is.null(x$subtitle)
+  is_tabbed <- isTRUE(x$show_data_tab)
+  has_filters <- !is.null(panel_result)
+  title_el <- if (!is.null(x$title)) {
     htmltools::tags$div(class = "phs-chart-title", x$title)
-  subtitle_el  <- if (!is.null(x$subtitle))
+  }
+  subtitle_el <- if (!is.null(x$subtitle)) {
     htmltools::tags$div(class = "phs-chart-subtitle", x$subtitle)
+  }
   text_block <- htmltools::tags$div(
     class = "phs-chart-header__text",
     title_el,
@@ -469,7 +490,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
   }
 
   # Stable IDs for the ARIA disclosure pattern
-  controls_panel_id   <- paste0(namespaced_id, "_controls_panel")
+  controls_panel_id <- paste0(namespaced_id, "_controls_panel")
   controls_trigger_id <- paste0(namespaced_id, "_controls_trigger")
 
   # Header - title and "Controls" trigger button
@@ -477,11 +498,11 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     (has_filters || is_tabbed || isTRUE(x$download))
   controls_trigger <- if (has_collapsible_content) {
     htmltools::tags$button(
-      type             = "button",
-      id               = controls_trigger_id,
-      class            = "phs-chart-controls-trigger btn btn-outline-primary",
-      `aria-expanded`  = "false",
-      `aria-controls`  = controls_panel_id,
+      type = "button",
+      id = controls_trigger_id,
+      class = "phs-chart-controls-trigger btn btn-outline-primary",
+      `aria-expanded` = "false",
+      `aria-controls` = controls_panel_id,
       htmltools::tags$span(
         class = "phs-chart-controls-trigger__label",
         "Controls"
@@ -500,18 +521,18 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
       htmltools::tags$div(
         class = "phs-chart-header__row",
         text_block,
-        controls_trigger  # NULL when not collapsible; flex layout drops it
+        controls_trigger # NULL when not collapsible; flex layout drops it
       )
     )
   }
 
   # Build the Chart/Data tabs
   tab_chart_id <- paste0(namespaced_id, "_tab_chart")
-  tab_data_id  <- paste0(namespaced_id, "_tab_data")
+  tab_data_id <- paste0(namespaced_id, "_tab_data")
   tab_nav <- if (is_tabbed) {
     htmltools::tags$ul(
       class = "nav nav-tabs phs-chart-nav-tabs",
-      role  = "tablist",
+      role = "tablist",
       htmltools::tags$li(
         class = "nav-item", role = "presentation",
         htmltools::tags$button(
@@ -554,7 +575,8 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
           class = "phs-download-container",
           `data-phs-download-chart` = TRUE,
           build_download_button(download_id_image,
-            label = "Export image", icon_name = "image")
+            label = "Export image", icon_name = "image"
+          )
         ),
         htmltools::tags$div(
           id = paste0(namespaced_id, "_btn_table"),
@@ -564,7 +586,8 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
           class = "phs-download-container phs-hidden",
           `data-phs-download-data` = TRUE,
           build_download_button(paste0(namespaced_id, "_download_table"),
-            label = "Download table", icon_name = "download")
+            label = "Download table", icon_name = "download"
+          )
         )
       )
     } else {
@@ -613,9 +636,9 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         output_el
       ),
       htmltools::tags$div(
-        class             = "tab-pane fade",
-        id                = tab_data_id,
-        role              = "tabpanel",
+        class = "tab-pane fade",
+        id = tab_data_id,
+        role = "tabpanel",
         `aria-labelledby` = paste0(tab_data_id, "_btn"),
         # `.phs-table-body` is the scroll boundary; wrapping the
         # data-tab DTOutput in it reuses the same wide-table containment
@@ -644,23 +667,27 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     if (has_filters) {
       inner <- htmltools::tagAppendChild(
         inner,
-        htmltools::tags$div(class = "phs-chart-controls-panel__filters",
-                            panel_result$ui)
+        htmltools::tags$div(
+          class = "phs-chart-controls-panel__filters",
+          panel_result$ui
+        )
       )
     }
     if (!is.null(actions_ui)) {
       inner <- htmltools::tagAppendChild(inner, actions_ui)
     }
-    if (length(inner) == 0L) return(NULL)
+    if (length(inner) == 0L) {
+      return(NULL)
+    }
 
     bslib::card_header(
       class = "phs-chart-controls-panel-slot p-0",
       htmltools::tags$div(
-        id            = controls_panel_id,
-        class         = "phs-chart-controls-panel",
-        role          = "region",
+        id = controls_panel_id,
+        class = "phs-chart-controls-panel",
+        role = "region",
         `aria-labelledby` = controls_trigger_id,
-        hidden        = NA,
+        hidden = NA,
         inner
       )
     )
@@ -670,10 +697,10 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     class = "phs-chart-container",
     `data-phs-tab-download` = if (is_tabbed) TRUE,
     build_card(
-      variant     = "chart",
+      variant = "chart",
       full_screen = FALSE,
-      fill        = FALSE,
-      height      = NULL,
+      fill = FALSE,
+      height = NULL,
       # Visual flow top-to-bottom:
       #   title row (with Controls trigger right-aligned when collapsible)
       #   -> [collapsed: hidden ARIA panel | inline: filter panel slot]
@@ -690,11 +717,15 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         build_controls_panel()
       } else if (has_filters) {
         # Inline rendering (default): filter panel as its own slot.
-        bslib::card_header(class = "phs-chart-filter-panel p-0",
-                           panel_result$ui)
+        bslib::card_header(
+          class = "phs-chart-filter-panel p-0",
+          panel_result$ui
+        )
       },
-      bslib::card_header(class = "phs-chart-filter-caption p-0",
-                         chart_caption_ui),               # "Filtered by:"
+      bslib::card_header(
+        class = "phs-chart-filter-caption p-0",
+        chart_caption_ui
+      ), # "Filtered by:"
       bslib::card_body(
         class    = "p-0",
         fillable = FALSE,
@@ -719,12 +750,12 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
   }
 
   server_func <- build_data_component_server(
-    x            = x,
+    x = x,
     component_id = chart_id,
     context_comp = context_comp,
     panel_result = panel_result,
-    caption_id   = chart_caption_id,
-    render_body  = function(input, output, session, get_data, set_page_ctx) {
+    caption_id = chart_caption_id,
+    render_body = function(input, output, session, get_data, set_page_ctx) {
       # Rendered through the chart-engine seam (R/utils_chart.R), which owns
       # the engine choice, the empty-data message, and the alt text.
       render_chart(
@@ -734,21 +765,21 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         render_func = x$render_func,
         engine      = x$engine,
         alt_text    = chart_alt,
-        set_ctx     = set_page_ctx  # resolves phs_get_switch_value() to this page
+        set_ctx     = set_page_ctx # resolves phs_get_switch_value() to this page
       )
 
       # Data tab: shows the filtered data alongside the chart when show_data_tab = TRUE.
       if (isTRUE(x$show_data_tab)) {
         data_tab_id <- paste0(chart_id, "_data")
         render_table(
-          output              = output,
-          id                  = data_tab_id,
-          data_fn             = get_data,
-          options_fn          = function(data) {
+          output = output,
+          id = data_tab_id,
+          data_fn = get_data,
+          options_fn = function(data) {
             build_dt_options(data, page_length = 10L)
           },
-          server              = FALSE,
-          set_ctx             = set_page_ctx
+          server = FALSE,
+          set_ctx = set_page_ctx
         )
       }
 
@@ -764,7 +795,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
             paste0(fname, "_", format(Sys.Date(), "%Y%m%d"), ".png")
           },
           content = function(file) {
-            set_page_ctx()  # render_func may invoke phs_get_switch_value()
+            set_page_ctx() # render_func may invoke phs_get_switch_value()
             write_chart_png(file, x$render_func, get_data, x$engine)
           }
         )
@@ -857,7 +888,7 @@ materialise.phs_text <- function(x, ns = shiny::NS(NULL),
 #' @rdname materialise
 #' @keywords internal
 materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
-                                           context = list(), ...) {
+                                          context = list(), ...) {
   # Delegate to the shared tree-select builder so filter and form
   # rendering stay in lockstep and anything build_tree_select_inner()
   # reads off the descriptor (search, expand_level, max_select,
@@ -905,35 +936,37 @@ materialise.phs_filter_select <- function(x, ns = shiny::NS(NULL),
 #' @rdname materialise
 #' @keywords internal
 materialise.phs_filter_select_scoped <- function(x, ns = shiny::NS(NULL),
-                                                  context = list(), ...) {
+                                                 context = list(), ...) {
   # The compound is wrapped in a <fieldset> with a <legend>, so the
   # outer label is provided by the legend itself.
-  label_id  <- ns(paste0(x$id, "_legend"))
+  label_id <- ns(paste0(x$id, "_legend"))
   ui <- htmltools::tags$div(
     class = "shiny-input-container",
     build_scoped_select_inner(x, ns, label_id)
   )
 
-  fkey       <- make_filter_key(x$id, context)
-  level_id   <- paste0(x$id, "_level")
-  value_id   <- paste0(x$id, "_value")
+  fkey <- make_filter_key(x$id, context)
+  level_id <- paste0(x$id, "_level")
+  value_id <- paste0(x$id, "_value")
   value_slot <- paste0(x$id, "_value_slot")
-  live_id    <- paste0(x$id, "_live")
+  live_id <- paste0(x$id, "_live")
 
   server <- function(input, output, session) {
     # Combine the (level, value) sub-inputs into a single scoped slot value.
     session$userData[[fkey]] <- shiny::reactive({
-      lvl       <- input[[level_id]]
+      lvl <- input[[level_id]]
       raw_value <- input[[value_id]]
       lvl_scalar <- if (length(lvl) == 0L) "" else as.character(lvl[[1L]])
       if (!nzchar(lvl_scalar)) lvl_scalar <- x$selected_level
       sel_value <- if (length(raw_value) == 0L) {
         NULL
       } else if (length(raw_value) == 1L &&
-                 (identical(as.character(raw_value[[1L]]), "") ||
-                  identical(as.character(raw_value[[1L]]),
-                            as.character(x$all_label)))) {
-        NULL                       # aggregate (`All ...`) maps to no-filter
+        (identical(as.character(raw_value[[1L]]), "") ||
+          identical(
+            as.character(raw_value[[1L]]),
+            as.character(x$all_label)
+          ))) {
+        NULL # aggregate (`All ...`) maps to no-filter
       } else {
         as.character(raw_value)
       }
@@ -953,48 +986,55 @@ materialise.phs_filter_select_scoped <- function(x, ns = shiny::NS(NULL),
     # The level_choices map is pre-computed by the constructor for both
     # record-mode and lookup-mode, so this observer doesn't care which
     # shape the producer's data was in.
-    shiny::observeEvent(input[[level_id]], {
-      new_level_raw <- input[[level_id]]
-      new_level <- if (length(new_level_raw) == 0L) "" else as.character(new_level_raw[[1L]])
-      if (!nzchar(new_level)) return()
-      new_values <- .scoped_values_at(x, new_level)
-      value_set  <- .scoped_value_choice_set(x, new_level)
+    shiny::observeEvent(input[[level_id]],
+      {
+        new_level_raw <- input[[level_id]]
+        new_level <- if (length(new_level_raw) == 0L) "" else as.character(new_level_raw[[1L]])
+        if (!nzchar(new_level)) {
+          return()
+        }
+        new_values <- .scoped_values_at(x, new_level)
+        value_set <- .scoped_value_choice_set(x, new_level)
 
-      value_desc <- list(
-        id          = value_id,
-        label       = NULL,
-        choices     = value_set$choices,
-        selected    = value_set$selected,
-        multiple    = x$multiple,
-        all_option  = if (isTRUE(x$multiple)) x$all_label else NULL,
-        search      = x$search,
-        placeholder = NULL
-      )
+        value_desc <- list(
+          id          = value_id,
+          label       = NULL,
+          choices     = value_set$choices,
+          selected    = value_set$selected,
+          multiple    = x$multiple,
+          all_option  = if (isTRUE(x$multiple)) x$all_label else NULL,
+          search      = x$search,
+          placeholder = NULL
+        )
 
-      # Swap the slot contents: remove the prior tree-select, insert the
-      # new one, the slot div itself stays in place so its id /
-      # aria-label / data-attributes remain stable.
-      shiny::removeUI(
-        selector  = paste0("#", ns(value_slot), " > .phs-tree-select"),
-        immediate = TRUE
-      )
-      shiny::insertUI(
-        selector  = paste0("#", ns(value_slot)),
-        where     = "beforeEnd",
-        ui        = build_tree_select_inner(value_desc, ns, label_id),
-        immediate = TRUE
-      )
+        # Swap the slot contents: remove the prior tree-select, insert the
+        # new one, the slot div itself stays in place so its id /
+        # aria-label / data-attributes remain stable.
+        shiny::removeUI(
+          selector  = paste0("#", ns(value_slot), " > .phs-tree-select"),
+          immediate = TRUE
+        )
+        shiny::insertUI(
+          selector  = paste0("#", ns(value_slot)),
+          where     = "beforeEnd",
+          ui        = build_tree_select_inner(value_desc, ns, label_id),
+          immediate = TRUE
+        )
 
-      # Push a status message to the live region so screen-reader users
-      # hear about the change. The level label is the level's own
-      # display name in level_choices.
-      session$sendCustomMessage("phs_scoped_select_live", list(
-        live_id = ns(live_id),
-        message = sprintf("Showing %d %s value%s",
-                          length(new_values), new_level,
-                          if (length(new_values) == 1L) "" else "s")
-      ))
-    }, ignoreInit = TRUE)
+        # Push a status message to the live region so screen-reader users
+        # hear about the change. The level label is the level's own
+        # display name in level_choices.
+        session$sendCustomMessage("phs_scoped_select_live", list(
+          live_id = ns(live_id),
+          message = sprintf(
+            "Showing %d %s value%s",
+            length(new_values), new_level,
+            if (length(new_values) == 1L) "" else "s"
+          )
+        ))
+      },
+      ignoreInit = TRUE
+    )
   }
 
   materialised(ui, server)
@@ -1004,7 +1044,7 @@ materialise.phs_filter_select_scoped <- function(x, ns = shiny::NS(NULL),
 #' @rdname materialise
 #' @keywords internal
 materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
-                                          context = list(), ...) {
+                                         context = list(), ...) {
   min_id <- paste0(x$id, "_min")
   max_id <- paste0(x$id, "_max")
 
@@ -1021,12 +1061,14 @@ materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
     htmltools::tags$div(
       class = "phs-range-controls",
       shiny::numericInput(
-        ns(min_id), label = NULL,
+        ns(min_id),
+        label = NULL,
         value = x$value[1], min = x$min, max = x$max, step = x$step %||% 1
       ),
       htmltools::tags$span(class = "phs-range-sep", "\u2013"),
       shiny::numericInput(
-        ns(max_id), label = NULL,
+        ns(max_id),
+        label = NULL,
         value = x$value[2], min = x$min, max = x$max, step = x$step %||% 1
       )
     )
@@ -1037,35 +1079,47 @@ materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
   server <- function(input, output, session) {
     # Clamp max when min goes above it; clamp min when max goes below it.
     # ignoreInit = TRUE prevents corrections firing on load.
-    shiny::observeEvent(input[[min_id]], {
-      val_min <- input[[min_id]]
-      val_max <- shiny::isolate(input[[max_id]])
-      if (is.null(val_min) || is.na(val_min)) return()
-      # Enforce lower bound
-      if (val_min < x$min) {
-        shiny::updateNumericInput(session, min_id, value = x$min)
-        return()
-      }
-      # Clamp max when min exceeds it
-      if (!is.null(val_max) && !is.na(val_max) && val_min > val_max) {
-        shiny::updateNumericInput(session, max_id, value = val_min)
-      }
-    }, ignoreNULL = TRUE, ignoreInit = TRUE)
+    shiny::observeEvent(input[[min_id]],
+      {
+        val_min <- input[[min_id]]
+        val_max <- shiny::isolate(input[[max_id]])
+        if (is.null(val_min) || is.na(val_min)) {
+          return()
+        }
+        # Enforce lower bound
+        if (val_min < x$min) {
+          shiny::updateNumericInput(session, min_id, value = x$min)
+          return()
+        }
+        # Clamp max when min exceeds it
+        if (!is.null(val_max) && !is.na(val_max) && val_min > val_max) {
+          shiny::updateNumericInput(session, max_id, value = val_min)
+        }
+      },
+      ignoreNULL = TRUE,
+      ignoreInit = TRUE
+    )
 
-    shiny::observeEvent(input[[max_id]], {
-      val_max <- input[[max_id]]
-      val_min <- shiny::isolate(input[[min_id]])
-      if (is.null(val_max) || is.na(val_max)) return()
-      # Enforce upper bound
-      if (val_max > x$max) {
-        shiny::updateNumericInput(session, max_id, value = x$max)
-        return()
-      }
-      # Clamp min when max goes below it
-      if (!is.null(val_min) && !is.na(val_min) && val_max < val_min) {
-        shiny::updateNumericInput(session, min_id, value = val_max)
-      }
-    }, ignoreNULL = TRUE, ignoreInit = TRUE)
+    shiny::observeEvent(input[[max_id]],
+      {
+        val_max <- input[[max_id]]
+        val_min <- shiny::isolate(input[[min_id]])
+        if (is.null(val_max) || is.na(val_max)) {
+          return()
+        }
+        # Enforce upper bound
+        if (val_max > x$max) {
+          shiny::updateNumericInput(session, max_id, value = x$max)
+          return()
+        }
+        # Clamp min when max goes below it
+        if (!is.null(val_min) && !is.na(val_min) && val_max < val_min) {
+          shiny::updateNumericInput(session, min_id, value = val_max)
+        }
+      },
+      ignoreNULL = TRUE,
+      ignoreInit = TRUE
+    )
 
     session$userData[[fkey]] <- shiny::reactive({
       val_min <- input[[min_id]]
@@ -1095,7 +1149,7 @@ materialise.phs_filter_range <- function(x, ns = shiny::NS(NULL),
 #' @rdname materialise
 #' @keywords internal
 materialise.phs_filter_range_date <- function(x, ns = shiny::NS(NULL),
-                                               context = list(), ...) {
+                                              context = list(), ...) {
   ui <- shiny::dateRangeInput(
     inputId   = ns(x$id),
     label     = x$label,
@@ -1114,7 +1168,9 @@ materialise.phs_filter_range_date <- function(x, ns = shiny::NS(NULL),
       # c(<date>, NA)). filter_range_val_cleared() catches this so it is
       # treated as "no filter" here, not passed to build_filter_spec().
       val <- input[[x$id]]
-      if (is.null(val) || filter_range_val_cleared(x, val)) return(NULL)
+      if (is.null(val) || filter_range_val_cleared(x, val)) {
+        return(NULL)
+      }
       build_filter_spec(x, val)
     })
     record_filter_key(session, fkey, x$id, context)
@@ -1136,7 +1192,7 @@ materialise.phs_filter_range_date <- function(x, ns = shiny::NS(NULL),
 #' @rdname materialise
 #' @keywords internal
 materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
-                                           context = list(), ...) {
+                                          context = list(), ...) {
   ui <- if (is.function(x$ui)) x$ui(ns) else x$ui
 
   fkey <- make_filter_key(x$id, context)
@@ -1147,7 +1203,7 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
   # an explicit reset_func to be reset correctly. Warning at materialise
   # time so the consumer notices their filter won't be reset.
   if (is.null(x$reset_func) &&
-      !custom_filter_default_is_auto_handled(x$default_value)) {
+    !custom_filter_default_is_auto_handled(x$default_value)) {
     warning(
       sprintf(
         paste0(
@@ -1191,9 +1247,9 @@ materialise.phs_filter_custom <- function(x, ns = shiny::NS(NULL),
 #' @rdname materialise
 #' @keywords internal
 materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
-                                    context = list(), ...) {
-  scope        <- context$scope %||% "page"
-  switch_key   <- paste0(
+                                   context = list(), ...) {
+  scope <- context$scope %||% "page"
+  switch_key <- paste0(
     context$switch_prefix %||% paste0(context$page_id %||% "global", "_switch_"),
     x$id
   )
@@ -1206,24 +1262,26 @@ materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
   # active state (input:checked is inside its own label - CSS can't style the
   # parent label from a child :checked, so JS adds .phs-switch-active).
   btn_items <- lapply(seq_along(choice_values), function(i) {
-    val      <- choice_values[[i]]
-    lab      <- choice_labels[[i]]
+    val <- choice_values[[i]]
+    lab <- choice_labels[[i]]
     input_id <- ns(paste0(x$id, "_opt_", i))
-    is_sel   <- identical(val, x$selected)
+    is_sel <- identical(val, x$selected)
     htmltools::tagList(
       htmltools::tags$input(
-        type         = "radio",
-        class        = "btn-check",
-        name         = ns(x$id),
-        id           = input_id,
-        value        = val,
+        type = "radio",
+        class = "btn-check",
+        name = ns(x$id),
+        id = input_id,
+        value = val,
         autocomplete = "off",
         `data-phs-switch-input` = ns(x$id),
-        checked      = if (is_sel) "" else NULL
+        checked = if (is_sel) "" else NULL
       ),
       htmltools::tags$label(
-        class = paste("btn btn-outline-secondary phs-switch-option",
-                      if (is_sel) "phs-switch-active" else ""),
+        class = paste(
+          "btn btn-outline-secondary phs-switch-option",
+          if (is_sel) "phs-switch-active" else ""
+        ),
         `for` = input_id,
         lab
       )
@@ -1238,8 +1296,8 @@ materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
       x$label
     ),
     htmltools::tags$div(
-      class        = "btn-group btn-group-sm phs-switch-group",
-      role         = "group",
+      class = "btn-group btn-group-sm phs-switch-group",
+      role = "group",
       `aria-label` = x$label,
       `data-phs-switch` = ns(x$id),
       btn_items

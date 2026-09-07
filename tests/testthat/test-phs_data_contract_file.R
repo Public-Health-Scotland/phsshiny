@@ -4,23 +4,27 @@
 
 make_contract <- function() {
   phs_data_contract(
-    name    = "Admissions",
-    columns = list(year = phs_data_column("gYear"),
-                   hb   = phs_data_column("string", null = c("", "Unknown"))),
-    grain              = "year",
-    lowest_geography   = "S08",
+    name = "Admissions",
+    columns = list(
+      year = phs_data_column("gYear"),
+      hb = phs_data_column("string", null = c("", "Unknown"))
+    ),
+    grain = "year",
+    lowest_geography = "S08",
     disclosure_control = phs_disclosure_control("applied", method = "rounding to 5"),
-    metadata           = phs_data_metadata(
+    metadata = phs_data_metadata(
       identifier = "phs-admissions",
-      sources    = list(phs_data_source("SMR01", scheme = "phs.ndc",
-                                        contribution = "subject"))
+      sources = list(phs_data_source("SMR01",
+        scheme = "phs.ndc",
+        contribution = "subject"
+      ))
     )
   )
 }
 
 test_that("a contract survives being written and read back", {
-  dir  <- withr::local_tempdir()
-  ct   <- make_contract()
+  dir <- withr::local_tempdir()
+  ct <- make_contract()
   path <- file.path(dir, "admissions.contract.yml")
 
   write_data_contract(ct, path)
@@ -36,7 +40,7 @@ test_that("a contract survives being written and read back", {
 })
 
 test_that("what is read back is a contract, not a plain list", {
-  dir  <- withr::local_tempdir()
+  dir <- withr::local_tempdir()
   path <- file.path(dir, "a.contract.yml")
   write_data_contract(make_contract(), path)
 
@@ -50,9 +54,9 @@ test_that("what is read back is a contract, not a plain list", {
 
 test_that("writing the same contract twice gives an identical file", {
   dir <- withr::local_tempdir()
-  ct  <- make_contract()
-  a   <- file.path(dir, "a.contract.yml")
-  b   <- file.path(dir, "b.contract.yml")
+  ct <- make_contract()
+  a <- file.path(dir, "a.contract.yml")
+  b <- file.path(dir, "b.contract.yml")
 
   write_data_contract(ct, a)
   write_data_contract(ct, b)
@@ -80,7 +84,7 @@ test_that("column order survives the round trip", {
 })
 
 test_that("reading a file that is not a contract is reported clearly", {
-  dir  <- withr::local_tempdir()
+  dir <- withr::local_tempdir()
   # Named without "contract" in the path, and matched on the exact
   # wording below, so this cannot pass merely because the file's own
   # naming convention echoes the word "contract" back at it.
@@ -95,7 +99,7 @@ test_that("reading a file that is not a contract is reported clearly", {
 })
 
 test_that("reading a contract written by a later version is reported clearly", {
-  dir  <- withr::local_tempdir()
+  dir <- withr::local_tempdir()
   path <- file.path(dir, "future.contract.yml")
   writeLines(c("contract_version: 99", "name: A"), path)
 
@@ -103,7 +107,7 @@ test_that("reading a contract written by a later version is reported clearly", {
 })
 
 test_that("a non-numeric contract_version is reported clearly, not as 'newer'", {
-  dir  <- withr::local_tempdir()
+  dir <- withr::local_tempdir()
   path <- file.path(dir, "bad-version.contract.yml")
   writeLines(c("contract_version: abc", "name: A"), path)
 
@@ -115,7 +119,7 @@ test_that("a non-numeric contract_version is reported clearly, not as 'newer'", 
 })
 
 test_that("a constructor error while rebuilding a contract names the file and keeps the reason", {
-  dir  <- withr::local_tempdir()
+  dir <- withr::local_tempdir()
   path <- file.path(dir, "bad-column.contract.yml")
   writeLines(c(
     "contract_version: 1",
@@ -144,7 +148,7 @@ test_that("malformed yaml is reported with the path and the parser's own reason 
   # read as yaml" is the wording only this wrapping step produces. A raw
   # parser error reaches the caller under a different message entirely,
   # with no mention of the file's path.
-  dir  <- withr::local_tempdir()
+  dir <- withr::local_tempdir()
   path <- file.path(dir, "broken.contract.yml")
   writeLines(c("contract_version: 1", "columns: [oops"), path)
 
@@ -162,8 +166,10 @@ test_that("reading a file that does not exist names the path", {
 test_that("a contract is found beside the data file it describes", {
   dir <- withr::local_tempdir()
   writeLines("year\n2024", file.path(dir, "admissions.csv"))
-  write_data_contract(make_contract(),
-                      file.path(dir, "admissions.contract.yml"))
+  write_data_contract(
+    make_contract(),
+    file.path(dir, "admissions.contract.yml")
+  )
 
   found <- phsshiny:::contract_path_for(file.path(dir, "admissions.csv"))
 

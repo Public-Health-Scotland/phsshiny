@@ -184,13 +184,13 @@ update_single_input <- function(session, input_id, descriptor, value) {
   input_type <- descriptor$input_type
 
   switch(input_type,
-    "text"          = shiny::updateTextInput(session, input_id, value = value),
-    "textarea"      = shiny::updateTextAreaInput(session, input_id, value = value),
-    "select"        = session$sendInputMessage(input_id, list(value = value)),
-    "checkbox"      = shiny::updateCheckboxInput(session, input_id, value = value),
+    "text" = shiny::updateTextInput(session, input_id, value = value),
+    "textarea" = shiny::updateTextAreaInput(session, input_id, value = value),
+    "select" = session$sendInputMessage(input_id, list(value = value)),
+    "checkbox" = shiny::updateCheckboxInput(session, input_id, value = value),
     "checkbox_group" = shiny::updateCheckboxGroupInput(session, input_id, selected = value),
-    "date"          = shiny::updateDateInput(session, input_id, value = value),
-    "number"        = shiny::updateNumericInput(session, input_id, value = value),
+    "date" = shiny::updateDateInput(session, input_id, value = value),
+    "number" = shiny::updateNumericInput(session, input_id, value = value),
     # composite handled at higher level
     NULL
   )
@@ -246,7 +246,9 @@ resolve_function_values <- function(session, ns, children) {
 #'
 #' @keywords internal
 dispatch_submit <- function(on_submit, values, session, action = "submit") {
-  if (is.null(on_submit)) return(invisible(NULL))
+  if (is.null(on_submit)) {
+    return(invisible(NULL))
+  }
 
   if (is.function(on_submit)) {
     # Callback mode
@@ -272,23 +274,26 @@ dispatch_action <- function(action, values, session) {
   if (!is.null(action$api_call)) {
     # API client integration (mock)
     # TODO add proper API integration
-    result <- tryCatch({
-      api_client <- session$userData$phs_api_client
-      if (!is.null(api_client)) {
-        method <- tolower(action$api_call$method)
-        endpoint <- action$api_call$endpoint
-        api_client[[method]](endpoint, body = values)
-      } else {
-        # No API client configured - return values as mock result
-        values
+    result <- tryCatch(
+      {
+        api_client <- session$userData$phs_api_client
+        if (!is.null(api_client)) {
+          method <- tolower(action$api_call$method)
+          endpoint <- action$api_call$endpoint
+          api_client[[method]](endpoint, body = values)
+        } else {
+          # No API client configured - return values as mock result
+          values
+        }
+      },
+      error = function(e) {
+        # Handle error
+        if (!is.null(action$on_error)) {
+          handle_action_feedback(action$on_error, e, session)
+        }
+        return(NULL)
       }
-    }, error = function(e) {
-      # Handle error
-      if (!is.null(action$on_error)) {
-        handle_action_feedback(action$on_error, e, session)
-      }
-      return(NULL)
-    })
+    )
   }
 
   # Handle success
@@ -342,8 +347,9 @@ handle_action_feedback <- function(feedback, data, session) {
 #' @return An htmltools tagList.
 #' @keywords internal
 build_error_summary <- function(errors, ns = identity, children = NULL) {
-
-  if (length(errors) == 0) return(NULL)
+  if (length(errors) == 0) {
+    return(NULL)
+  }
 
   # Build field_id -> label lookup from input descriptors
   label_map <- list()
@@ -375,10 +381,12 @@ build_error_summary <- function(errors, ns = identity, children = NULL) {
     `aria-live` = "assertive",
     htmltools::tags$p(
       class = "phs-form-error-heading",
-      sprintf("There %s %d %s in this form",
-              if (length(errors) == 1) "is" else "are",
-              length(errors),
-              if (length(errors) == 1) "error" else "errors")
+      sprintf(
+        "There %s %d %s in this form",
+        if (length(errors) == 1) "is" else "are",
+        length(errors),
+        if (length(errors) == 1) "error" else "errors"
+      )
     ),
     htmltools::tags$ul(error_items)
   )

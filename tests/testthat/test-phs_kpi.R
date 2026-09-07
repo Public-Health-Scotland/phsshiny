@@ -34,16 +34,16 @@ test_that("build_pill_text uses percentage points for percent, magnitude only", 
 
 test_that("build_kpi_trend computes the change for a numeric trend baseline", {
   tr <- build_kpi_trend(10, 8, "vs baseline", "negative", "number")
-  expect_equal(tr$direction, "up")      # 10 > 8
-  expect_equal(tr$sentiment, "bad")     # up + negative = bad
+  expect_equal(tr$direction, "up") # 10 > 8
+  expect_equal(tr$sentiment, "bad") # up + negative = bad
   expect_equal(tr$text, "2 vs baseline")
 })
 
 test_that("build_kpi_trend shows a string trend verbatim with a signed arrow", {
   tr <- build_kpi_trend(NULL, "-0.2 days", NULL, "negative", "none")
-  expect_equal(tr$direction, "down")    # explicit leading minus
-  expect_equal(tr$sentiment, "good")    # down + negative = good
-  expect_equal(tr$text, "-0.2 days")    # shown as written
+  expect_equal(tr$direction, "down") # explicit leading minus
+  expect_equal(tr$sentiment, "good") # down + negative = good
+  expect_equal(tr$text, "-0.2 days") # shown as written
 })
 
 test_that("build_kpi_trend gives a string with no leading sign a neutral direction", {
@@ -53,17 +53,19 @@ test_that("build_kpi_trend gives a string with no leading sign a neutral directi
 })
 
 test_that("build_kpi_trend returns NULL when there is nothing to show", {
-  expect_null(build_kpi_trend(10, NULL))                 # no trend
-  expect_null(build_kpi_trend(NA_real_, 8))              # non-finite value
-  expect_null(build_kpi_trend(NULL, 8))                  # numeric trend, no value
+  expect_null(build_kpi_trend(10, NULL)) # no trend
+  expect_null(build_kpi_trend(NA_real_, 8)) # non-finite value
+  expect_null(build_kpi_trend(NULL, 8)) # numeric trend, no value
 })
 
 # ---- constructor -------------------------------------------------------------
 
 test_that("phs_kpi stores the consolidated trend slots", {
-  k <- phs_kpi(title = "MMR uptake", value = 0.942, format = "percent",
-               trend = 0.92, trend_label = "vs last year",
-               trend_val = "positive", tag = "Scotland 2024/25")
+  k <- phs_kpi(
+    title = "MMR uptake", value = 0.942, format = "percent",
+    trend = 0.92, trend_label = "vs last year",
+    trend_val = "positive", tag = "Scotland 2024/25"
+  )
   expect_s3_class(k, "phs_kpi")
   expect_equal(k$trend, 0.92)
   expect_equal(k$trend_label, "vs last year")

@@ -2,7 +2,7 @@
 //
 // A neutral card carrying a title with an optional icon chip, hero value plus
 // trend pill, an optional measure-note subtitle grouped with the hero,
-// and an optional qualifier tag. Sentiment lives ONLY in the pill (a light 
+// and an optional qualifier tag. Sentiment lives ONLY in the pill (a light
 // valence tint with AAA-contrast text). The card itself has no colour.
 //
 // Layout: an all-KPI section renders a .phs-kpi-grid. Cards in a row stretch to
@@ -21,7 +21,10 @@
   // content column) and never stretch to dominate. The min floor keeps them
   // from getting too narrow and collapses to fewer columns on small screens.
   // unquote() so Sass doesn't evaluate the CSS min() (also a Sass fn) at compile.
-  grid-template-columns: repeat(auto-fill, minmax(unquote("min(100%, 15rem)"), 1fr));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(unquote("min(100%, 15rem)"), 1fr)
+  );
   column-gap: map-get($phs-spacing-scale, 4); // 16px
   row-gap: map-get($phs-spacing-scale, 4);
 }

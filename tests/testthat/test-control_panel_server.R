@@ -211,20 +211,23 @@ test_that("clearing a global range filter box does not error the instant-mode ob
   global_filter <- phs_filter_range("yr", "Year", "Year", min = 2020, max = 2024)
   panel <- phs_control_panel(
     phs_filter_select("board", "Board", "Board", c("A", "B"),
-                      multiple = TRUE, all_option = NULL),
+      multiple = TRUE, all_option = NULL
+    ),
     mode = "instant"
   )
 
-  result <- materialise(panel, ns = shiny::NS("p"),
-                        context = list(
-                          page_id      = "p",
-                          scope        = "page",
-                          global_items = list(global_filter)
-                        ))
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(
+      page_id      = "p",
+      scope        = "page",
+      global_items = list(global_filter)
+    )
+  )
 
   warnings_seen <- testthat::capture_warnings({
     shiny::testServer(result$server, {
-      session$userData$nav_rv           <- shiny::reactive("p")
+      session$userData$nav_rv <- shiny::reactive("p")
       session$userData$global_filter_rv <- shiny::reactiveValues()
       session$setInputs(yr_min = 2021, yr_max = 2023)
       # Clear the max box - a live numericInput sends NA in this state.
@@ -249,19 +252,22 @@ test_that("clearing a global range filter box clears the filter, not just avoids
   global_filter <- phs_filter_range("yr", "Year", "Year", min = 2020, max = 2024)
   panel <- phs_control_panel(
     phs_filter_select("board", "Board", "Board", c("A", "B"),
-                      multiple = TRUE, all_option = NULL),
+      multiple = TRUE, all_option = NULL
+    ),
     mode = "instant"
   )
 
-  result <- materialise(panel, ns = shiny::NS("p"),
-                        context = list(
-                          page_id      = "p",
-                          scope        = "page",
-                          global_items = list(global_filter)
-                        ))
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(
+      page_id      = "p",
+      scope        = "page",
+      global_items = list(global_filter)
+    )
+  )
 
   shiny::testServer(result$server, {
-    session$userData$nav_rv           <- shiny::reactive("p")
+    session$userData$nav_rv <- shiny::reactive("p")
     session$userData$global_filter_rv <- shiny::reactiveValues()
 
     # The observer is built with bindEvent(..., ignoreInit = TRUE), and in
@@ -295,12 +301,15 @@ test_that("clearing a page-scoped date-range box does not error and clears the f
   # capture_warnings() to keep it out of the test output.
   panel <- phs_control_panel(
     phs_filter_range_date("d", "Date", "Date",
-                          start = as.Date("2020-01-01"),
-                          end   = as.Date("2020-12-31")),
+      start = as.Date("2020-01-01"),
+      end   = as.Date("2020-12-31")
+    ),
     mode = "instant"
   )
-  result <- materialise(panel, ns = shiny::NS("p"),
-                        context = list(page_id = "p", scope = "page"))
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(page_id = "p", scope = "page")
+  )
 
   warnings_seen <- testthat::capture_warnings({
     shiny::testServer(result$server, {
@@ -342,8 +351,10 @@ test_that("batch mode Apply: clearing a page-scoped range box clears it without 
     phs_filter_range("yr", "Year", "Year", min = 2020, max = 2024),
     mode = "batch"
   )
-  result <- materialise(panel, ns = shiny::NS("p"),
-                        context = list(page_id = "p", scope = "page"))
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(page_id = "p", scope = "page")
+  )
 
   warnings_seen <- testthat::capture_warnings({
     shiny::testServer(result$server, {
@@ -379,19 +390,22 @@ test_that("batch mode Apply: clearing a global range box clears it without error
   global_filter <- phs_filter_range("yr", "Year", "Year", min = 2020, max = 2024)
   panel <- phs_control_panel(
     phs_filter_select("board", "Board", "Board", c("A", "B"),
-                      multiple = TRUE, all_option = NULL),
+      multiple = TRUE, all_option = NULL
+    ),
     mode = "batch"
   )
-  result <- materialise(panel, ns = shiny::NS("p"),
-                        context = list(
-                          page_id      = "p",
-                          scope        = "page",
-                          global_items = list(global_filter)
-                        ))
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(
+      page_id      = "p",
+      scope        = "page",
+      global_items = list(global_filter)
+    )
+  )
 
   warnings_seen <- testthat::capture_warnings({
     shiny::testServer(result$server, {
-      session$userData$nav_rv           <- shiny::reactive("p")
+      session$userData$nav_rv <- shiny::reactive("p")
       session$userData$global_filter_rv <- shiny::reactiveValues()
 
       session$setInputs(yr_min = 2021, yr_max = 2023)
@@ -429,8 +443,10 @@ test_that("clearing an optional page-scoped range filter does not error and clea
     phs_filter_range("yr", "Year", "Year", min = 2020, max = 2024, optional = TRUE),
     mode = "instant"
   )
-  result <- materialise(panel, ns = shiny::NS("p"),
-                        context = list(page_id = "p", scope = "page"))
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(page_id = "p", scope = "page")
+  )
 
   warnings_seen <- testthat::capture_warnings({
     shiny::testServer(result$server, {

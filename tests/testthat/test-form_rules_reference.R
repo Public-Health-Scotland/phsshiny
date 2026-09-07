@@ -12,7 +12,9 @@ if (!nzchar(js_dir)) js_dir <- "../../inst/www/js"
 rules_source <- function() {
   candidates <- c("../../R/phs_form_rules.R", "R/phs_form_rules.R")
   hit <- candidates[file.exists(candidates)]
-  if (length(hit) == 0) return(NULL)
+  if (length(hit) == 0) {
+    return(NULL)
+  }
   readLines(hit[[1]], warn = FALSE)
 }
 
@@ -37,7 +39,9 @@ documented_rules <- function(lines) {
 # Rule names handled by the server-side switch in validate_single_field().
 server_checked_rules <- function(lines) {
   start <- grep("^validate_single_field <- function", lines)
-  if (length(start) == 0) return(character())
+  if (length(start) == 0) {
+    return(character())
+  }
   body <- lines[seq(start[[1]], length(lines))]
   arms <- grep('^      "[a-z_]+" = ', body, value = TRUE)
   gsub('^      "([a-z_]+)" = .*$', "\\1", arms)
@@ -46,7 +50,9 @@ server_checked_rules <- function(lines) {
 # Rule names handled by the browser-side switch in phs-form-validation.js.
 client_checked_rules <- function() {
   path <- file.path(js_dir, "phs-form-validation.js")
-  if (!file.exists(path)) return(NULL)
+  if (!file.exists(path)) {
+    return(NULL)
+  }
   lines <- readLines(path, warn = FALSE)
   cases <- grep('^\\s*case "[a-z_]+":', lines, value = TRUE)
   gsub('^\\s*case "([a-z_]+)":.*$', "\\1", cases)

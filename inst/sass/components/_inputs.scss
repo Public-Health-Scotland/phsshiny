@@ -323,7 +323,7 @@
   // ==========================================================================
   // The row layout primitive
   // ==========================================================================
-  
+
   .phs-tree-row {
     display: flex;
     flex-wrap: nowrap;
@@ -340,14 +340,16 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 2.75rem;          // WCAG 2.5.5 target size (44px)
+    min-width: 2.75rem; // WCAG 2.5.5 target size (44px)
     border: none;
     background: none;
     cursor: pointer;
     color: var(--phs-color-text-muted, #666666);
     font-size: 1rem;
     padding: 0;
-    transition: transform 0.15s ease, color 0.15s ease;
+    transition:
+      transform 0.15s ease,
+      color 0.15s ease;
 
     &:hover {
       color: var(--phs-color-primary, #{$primary});
@@ -372,13 +374,18 @@
     font-size: 1rem;
     font-weight: normal;
     padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 3);
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
   }
 
   // Leaf labels with no chevron column get a left padding equal to the
   // chevron's width so the text aligns vertically with branch labels at
   // the same depth.
-  .phs-tree-children > .phs-tree-leaf:not(.phs-tree-leaf--option) > .phs-tree-row > .phs-tree-label {
+  .phs-tree-children
+    > .phs-tree-leaf:not(.phs-tree-leaf--option)
+    > .phs-tree-row
+    > .phs-tree-label {
     margin-left: 2.75rem;
   }
 
@@ -410,7 +417,9 @@
     background-color: var(--phs-color-surface, #ffffff);
     cursor: pointer;
     position: relative;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
 
     &:checked {
       background-color: var(--phs-color-primary, #{$phs-purple});
@@ -453,14 +462,19 @@
   // Hover / focus affordance (selectable rows only)
   // ==========================================================================
 
-  .phs-tree-label:not(.phs-tree-label--heading):not(.phs-tree-label--group):hover {
+  .phs-tree-label:not(.phs-tree-label--heading):not(
+      .phs-tree-label--group
+    ):hover {
     @include phs-menu-item-focus;
   }
 
   .phs-tree-node:focus-visible {
     outline: none;
 
-    > .phs-tree-row > .phs-tree-label:not(.phs-tree-label--heading):not(.phs-tree-label--group) {
+    > .phs-tree-row
+      > .phs-tree-label:not(.phs-tree-label--heading):not(
+        .phs-tree-label--group
+      ) {
       @include phs-menu-item-focus;
     }
   }
@@ -627,7 +641,9 @@
   .phs-scoped-select-value {
     flex: 1 1 0;
     min-width: 7rem;
-    .phs-tree-select { width: 100%; }
+    .phs-tree-select {
+      width: 100%;
+    }
   }
 
   // Per-input sub-labels (rendered only when both `level_label` and
@@ -686,7 +702,9 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      &:not(:has(.phs-tree-select))::before { animation: none; }
+      &:not(:has(.phs-tree-select))::before {
+        animation: none;
+      }
     }
   }
 
@@ -732,10 +750,14 @@
 // Loading-pulse keyframes used by `.phs-scoped-select-value-slot:empty`.
 // Hoisted to module scope because CSS keyframes must live at the root.
 @keyframes phs-scoped-loading-pulse {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.55; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
 }
-
 
 // ==============================================================================
 // Composite input (grouped sub-fields)

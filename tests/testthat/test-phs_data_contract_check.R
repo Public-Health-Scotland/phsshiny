@@ -5,14 +5,14 @@
 
 check_contract <- function() {
   phs_data_contract(
-    name    = "Admissions",
+    name = "Admissions",
     columns = list(
       year    = phs_data_column("integer", required = TRUE),
-      hb_name = phs_data_column("string",  required = TRUE),
+      hb_name = phs_data_column("string", required = TRUE),
       n       = phs_data_column("integer")
     ),
-    grain              = c("year", "hb_name"),
-    lowest_geography   = "S08",
+    grain = c("year", "hb_name"),
+    lowest_geography = "S08",
     disclosure_control = phs_disclosure_control("not_required")
   )
 }
@@ -194,11 +194,13 @@ test_that("missing values are allowed where the contract permits them", {
 
 test_that("a string listed as meaning missing counts as missing", {
   ct <- phs_data_contract(
-    name    = "A",
-    columns = list(hb = phs_data_column("string", required = TRUE,
-                                        null = c("", "Not known"))),
-    grain              = "not_applicable",
-    lowest_geography   = "not_applicable",
+    name = "A",
+    columns = list(hb = phs_data_column("string",
+      required = TRUE,
+      null = c("", "Not known")
+    )),
+    grain = "not_applicable",
+    lowest_geography = "not_applicable",
     disclosure_control = phs_disclosure_control("not_required")
   )
   df <- data.frame(hb = c("A", "Not known"))
@@ -218,10 +220,12 @@ test_that("a grain that does not identify one row is reported", {
 })
 
 test_that("a grain of not_applicable is not checked for uniqueness", {
-  ct <- phs_data_contract("A", columns = list(x = phs_data_column("integer")),
-                          grain = "not_applicable",
-                          lowest_geography = "not_applicable",
-                          disclosure_control = phs_disclosure_control("not_required"))
+  ct <- phs_data_contract("A",
+    columns = list(x = phs_data_column("integer")),
+    grain = "not_applicable",
+    lowest_geography = "not_applicable",
+    disclosure_control = phs_disclosure_control("not_required")
+  )
 
   expect_length(check_data_contract(data.frame(x = c(1L, 1L)), ct), 0)
 })
@@ -234,10 +238,10 @@ test_that("a grain of not_applicable is not checked for uniqueness", {
 
 single_column_contract <- function(type) {
   phs_data_contract(
-    name    = "Types",
+    name = "Types",
     columns = list(x = phs_data_column(type)),
-    grain              = "not_applicable",
-    lowest_geography   = "not_applicable",
+    grain = "not_applicable",
+    lowest_geography = "not_applicable",
     disclosure_control = phs_disclosure_control("not_required")
   )
 }
@@ -287,7 +291,8 @@ test_that("a datetime column accepts a POSIXct and rejects a bare Date", {
   ct <- single_column_contract("datetime")
 
   good <- data.frame(x = as.POSIXct(c("2023-01-01 09:00:00", "2023-01-01 10:00:00"),
-                                    tz = "UTC"))
+    tz = "UTC"
+  ))
   expect_length(check_data_contract(good, ct), 0)
 
   found <- check_data_contract(data.frame(x = as.Date(c("2023-01-01", "2023-01-02"))), ct)
@@ -323,8 +328,8 @@ test_that("a dataset with no rows still satisfies a contract it matches", {
 test_that("every problem is reported rather than only the first", {
   df <- good_data()
   df$hb_name <- NULL
-  df$year    <- as.character(df$year)
-  df$extra   <- 1
+  df$year <- as.character(df$year)
+  df$extra <- 1
 
   expect_gte(length(check_data_contract(df, check_contract())), 3)
 })
@@ -355,8 +360,10 @@ test_that("at the reporting level a mismatch is returned and nothing stops", {
   df <- good_data()
   df$hb_name <- NULL
 
-  found <- phsshiny:::report_contract_mismatch(df, check_contract(),
-                                               "admissions", "report")
+  found <- phsshiny:::report_contract_mismatch(
+    df, check_contract(),
+    "admissions", "report"
+  )
 
   expect_gt(length(found), 0)
 })
@@ -373,9 +380,15 @@ test_that("at the blocking level a mismatch raises an error naming the dataset",
 
 test_that("matching data returns nothing at either level", {
   expect_length(
-    phsshiny:::report_contract_mismatch(good_data(), check_contract(),
-                                        "admissions", "report"), 0)
+    phsshiny:::report_contract_mismatch(
+      good_data(), check_contract(),
+      "admissions", "report"
+    ), 0
+  )
   expect_length(
-    phsshiny:::report_contract_mismatch(good_data(), check_contract(),
-                                        "admissions", "block"), 0)
+    phsshiny:::report_contract_mismatch(
+      good_data(), check_contract(),
+      "admissions", "block"
+    ), 0
+  )
 })

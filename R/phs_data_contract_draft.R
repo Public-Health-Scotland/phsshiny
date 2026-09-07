@@ -233,8 +233,10 @@ column_type_prompt <- function(column_name) {
 # it does not have.
 draft_data_column <- function(column, column_name) {
   if (length(column) > 0L && all(is.na(column))) {
-    return(list(type = "", required = FALSE, null = "",
-                description = NULL, lookup = NULL))
+    return(list(
+      type = "", required = FALSE, null = "",
+      description = NULL, lookup = NULL
+    ))
   }
 
   type <- r_type_to_contract_type(column, column_name)
@@ -489,7 +491,7 @@ compare_data_contracts <- function(old, new) {
   # the column_removed or column_added entry above, so reporting a
   # reorder as well would repeat the same fact under a second name.
   if (length(removed) == 0L && length(added) == 0L &&
-        !identical(old_columns, new_columns)) {
+    !identical(old_columns, new_columns)) {
     changes <- c(changes, list(list(
       change = "column_order_changed", column = NA_character_,
       severity = "breaking"
@@ -550,8 +552,8 @@ compare_data_contracts <- function(old, new) {
 
   if (!identical(old$lowest_geography, new$lowest_geography)) {
     changes <- c(changes, list(list(
-      change   = "lowest_geography_changed",
-      column   = NA_character_,
+      change = "lowest_geography_changed",
+      column = NA_character_,
       severity = geography_change_severity(
         old$lowest_geography, new$lowest_geography
       )
@@ -677,7 +679,7 @@ column_lookup_changes <- function(col, old_lookup, new_lookup) {
     )))
   }
 
-  lost   <- setdiff(old_lookup, new_lookup)
+  lost <- setdiff(old_lookup, new_lookup)
   gained <- setdiff(new_lookup, old_lookup)
 
   entries <- list()
@@ -696,10 +698,10 @@ column_lookup_changes <- function(col, old_lookup, new_lookup) {
 
 # Not a ranking of statistical status. phs_accreditation()'s own
 # documentation is explicit that the regulator sets out the
-# designations of official statistics. This vector exists only so 
-# accreditation_change_severity() has a fixed order to read a direction 
-# from when a designation changes. A product with no phs_accreditation() 
-# at all (an accreditation of NULL) is placed below all others, in 
+# designations of official statistics. This vector exists only so
+# accreditation_change_severity() has a fixed order to read a direction
+# from when a designation changes. A product with no phs_accreditation()
+# at all (an accreditation of NULL) is placed below all others, in
 # accreditation_rank() below, since it makes no claim at all.
 .accreditation_levels <- c(
   "not_official_statistics", "official_statistics_in_development",

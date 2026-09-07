@@ -1,0 +1,58 @@
+#!/bin/sh
+# Formats the files in a commit before the commit is made, removes layout
+# from review avoids failing lints.
+#
+#   styler - R and R Markdown files (the R code inside them)
+#   Prettier - markdown, YAML, SCSS, JavaScript and CSS files
+#
+# Each formatter is skipped with a message when its runtime is missing, so
+# a commit is never blocked by tooling. The .prettierignore files keeps
+# Prettier off for any files owned by styler or anything generated.
+#
+# Enable once per clone:
+#   git config core.hooksPath .githooks
+# Skip for a single commit:
+#   git commit --no-verify
+#
+# The hook re-stages each formatted file in full. Any partial stages will
+# be completely staged.
+
+set -e
+
+R_PATTERNS="*.R *.r *.Rmd *.Rmarkdown *.qmd"
+PRETTIER_PATTERNS="*.md *.yml *.yaml *.scss *.css *.js"
+
+staged() {
+  # shellcheck disable=SC2086
+  git diff --cached --name-only --diff-filter=ACMR -z -- $1
+}
+
+has_staged() {
+  # shellcheck disable=SC2086
+  [ -n "$(git diff --cached --name-only --diff-filter=ACMR -- $1)" ]
+}
+
+if has_staged "$R_PATTERNS"; then
+  if command -v Rscript >/dev/null 2>&1; then
+    staged "$R_PATTERNS" | xargs -0 Rscript -e '
+      if (!requireNamespace("styler", quietly = TRUE)) {
+        message("pre-commit: styler not installed, R files committed unstyled")
+        quit(status = 0)
+      }
+      invisible(styler::style_file(commandArgs(trailingOnly = TRUE)))
+    '
+    staged "$R_PATTERNS" | xargs -0 git add --
+  else
+    echo "pre-commit: Rscript not on PATH, R files committed unstyled" >&2
+  fi
+fi
+
+if has_staged "$PRETTIER_PATTERNS"; then
+  if command -v npx >/dev/null 2>&1; then
+    staged "$PRETTIER_PATTERNS" |
+      xargs -0 npx --yes prettier@3 --write --ignore-unknown --log-level warn --
+    staged "$PRETTIER_PATTERNS" | xargs -0 git add --
+  else
+    echo "pre-commit: npx not on PATH, markdown/YAML/SCSS/JS committed unformatted" >&2
+  fi
+fi

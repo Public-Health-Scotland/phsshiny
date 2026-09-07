@@ -23,7 +23,8 @@ materialise.ctx_probe <- function(x, ns = shiny::NS(NULL),
 test_that("phs_page passes app-level context fields through to children", {
   store <- new.env(parent = emptyenv())
   registerS3method("materialise", "ctx_probe", materialise.ctx_probe,
-                   envir = asNamespace("phsshiny"))
+    envir = asNamespace("phsshiny")
+  )
 
   page <- phs_page("Summary", capture_ctx(store))
 
@@ -47,14 +48,15 @@ test_that("phs_page passes app-level context fields through to children", {
 test_that("phs_page still overrides page-specific context keys", {
   store <- new.env(parent = emptyenv())
   registerS3method("materialise", "ctx_probe", materialise.ctx_probe,
-                   envir = asNamespace("phsshiny"))
+    envir = asNamespace("phsshiny")
+  )
 
   page <- phs_page("Summary", capture_ctx(store))
 
   phsshiny:::materialise(page, context = list(
     page_index = 1L,
-    config     = list(),
-    page_id    = "some-other-page",
+    config = list(),
+    page_id = "some-other-page",
     section_index = 99L
   ))
 
@@ -65,7 +67,8 @@ test_that("phs_page still overrides page-specific context keys", {
 test_that("phs_dashboard passes app-level context fields through to children", {
   store <- new.env(parent = emptyenv())
   registerS3method("materialise", "ctx_probe", materialise.ctx_probe,
-                   envir = asNamespace("phsshiny"))
+    envir = asNamespace("phsshiny")
+  )
 
   dash <- phs_dashboard("Overview", capture_ctx(store))
 
@@ -93,7 +96,8 @@ test_that("materialised() applies the route/page_id/child_pages contract", {
 
   # an explicit route is preserved, not overwritten by the default
   res <- phsshiny:::materialised(htmltools::tags$div(), NULL,
-                                 page_id = "summary", route = "topic/summary")
+    page_id = "summary", route = "topic/summary"
+  )
   expect_equal(res$route, "topic/summary")
 
   # page_id and route are both absent when page_id is not supplied
@@ -105,8 +109,10 @@ test_that("materialised() applies the route/page_id/child_pages contract", {
   res <- phsshiny:::materialised(htmltools::tags$div(), NULL, page_id = "t")
   expect_false("child_pages" %in% names(res))
 
-  res <- phsshiny:::materialised(htmltools::tags$div(), NULL, page_id = "t",
-                                 child_pages = list(list(ui = "a")))
+  res <- phsshiny:::materialised(htmltools::tags$div(), NULL,
+    page_id = "t",
+    child_pages = list(list(ui = "a"))
+  )
   expect_true("child_pages" %in% names(res))
 })
 

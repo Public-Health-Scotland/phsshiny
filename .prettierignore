@@ -1,0 +1,11 @@
+# Files styler owns, or that are generated and must never be hand-formatted.
+*.R
+*.r
+*.Rmd
+*.Rmarkdown
+*.qmd
+*.Rd
+README.md
+man/
+docs/
+node_modules/

@@ -76,9 +76,9 @@ write_contract_metadata <- function(contract, data_path) {
 # single constant so the address only has to change in one place.
 .phs_data_contract_ns <- "https://publichealthscotland.scot/ns/data-contract#"
 
-.phs_term_lowest_geography   <- paste0(.phs_data_contract_ns, "lowest_geography")
+.phs_term_lowest_geography <- paste0(.phs_data_contract_ns, "lowest_geography")
 .phs_term_disclosure_control <- paste0(.phs_data_contract_ns, "disclosure_control")
-.phs_term_accreditation      <- paste0(.phs_data_contract_ns, "accreditation")
+.phs_term_accreditation <- paste0(.phs_data_contract_ns, "accreditation")
 
 
 # ==============================================================================
@@ -233,7 +233,7 @@ contract_as_dataset_record <- function(contract) {
       dc   = "http://purl.org/dc/terms/",
       dcat = "http://www.w3.org/ns/dcat#"
     ),
-    "@type"    = "dcat:Dataset",
+    "@type" = "dcat:Dataset",
     "dc:title" = title
   )
 

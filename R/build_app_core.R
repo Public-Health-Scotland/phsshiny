@@ -43,7 +43,6 @@ build_app_core <- function(title, subtitle = NULL,
                            banner = NULL,
                            app_type = NULL,
                            ...) {
-
   # ==========================================================================
   # Step 1: Assemble content pages (home + user pages)
   # ==========================================================================
@@ -63,15 +62,15 @@ build_app_core <- function(title, subtitle = NULL,
   # The reads happen before the system-page pre-check below so a non-
   # empty history is itself a sufficient reason to render the about-data
   # page even when the consumer hasn't supplied any data metadata.
-  app_release_history  <- phs_read_app_history()
+  app_release_history <- phs_read_app_history()
   data_release_history <- phs_read_data_history()
   current_data_release <- resolve_current_data_release(data_release_history)
 
   # Soft warning: a publication subtype implies data governance, but the
   # data-history file was missing.
   if (!is.null(metadata$publication_subtype) &&
-      length(data_release_history) == 0L &&
-      !isTRUE(getOption("phsshiny.suppress_state_file_warnings"))) {
+    length(data_release_history) == 0L &&
+    !isTRUE(getOption("phsshiny.suppress_state_file_warnings"))) {
     warning(
       "Publication subtype is set but `meta/phs-data-history.yml` was not found. ",
       "The header meta-strip will fall back to `metadata$publication_date`. ",
@@ -91,14 +90,16 @@ build_app_core <- function(title, subtitle = NULL,
   # "Update history" section is included when the file exists.
 
   about_data_enabled <- phs_config_get(
-    "compliance.about_data.enabled", config = config
+    "compliance.about_data.enabled",
+    config = config
   )
 
   data_pg <- NULL
   has_about_data_page <- FALSE
   if (isTRUE(about_data_enabled)) {
     data_pg <- about_data_page(pages, metadata,
-                                data_release_history = data_release_history)
+      data_release_history = data_release_history
+    )
     has_about_data_page <- !is.null(data_pg)
   }
 
@@ -115,16 +116,16 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   base_context <- list(
-    config              = config,
+    config = config,
     has_about_data_page = has_about_data_page,
-    global_controls     = global_controls,
-    app_title           = title,
-    app_subtitle        = subtitle,
-    app_meta            = metadata,
-    app_type            = app_type,
+    global_controls = global_controls,
+    app_title = title,
+    app_subtitle = subtitle,
+    app_meta = metadata,
+    app_type = app_type,
     publication_subtype = metadata$publication_subtype,
-    home_page_id        = home_page_id,
-    app_release_history  = app_release_history,
+    home_page_id = home_page_id,
+    app_release_history = app_release_history,
     data_release_history = data_release_history,
     current_data_release = current_data_release
   )
@@ -195,13 +196,14 @@ build_app_core <- function(title, subtitle = NULL,
       key = "compliance.about_app.enabled",
       gen = function() {
         about_app_page(config, metadata,
-                        app_release_history = app_release_history)
+          app_release_history = app_release_history
+        )
       },
       section = "about"
     ),
     list(
-      key = NULL,  # Pre-checked in Step 3
-      page = data_pg,  # May be NULL if disabled
+      key = NULL, # Pre-checked in Step 3
+      page = data_pg, # May be NULL if disabled
       enabled = has_about_data_page,
       section = "about"
     ),
@@ -261,8 +263,8 @@ build_app_core <- function(title, subtitle = NULL,
 
     # Add separator before compliance section starts
     if (spec$section == "compliance" &&
-        !"compliance" %in% sections_with_content &&
-        length(sections_with_content) > 0) {
+      !"compliance" %in% sections_with_content &&
+      length(sections_with_content) > 0) {
       more_items <- c(more_items, list(bslib::nav_item(htmltools::tags$hr(class = "dropdown-divider"))))
     }
 
@@ -286,7 +288,7 @@ build_app_core <- function(title, subtitle = NULL,
       # Keep track of page_id for system pages too
       system_page_servers <- c(system_page_servers, list(result))
     }
-    
+
     sections_with_content <- unique(c(sections_with_content, spec$section))
   }
 
@@ -371,13 +373,13 @@ build_app_core <- function(title, subtitle = NULL,
 
   # Build page_navbar arguments
   navbar_args <- list(
-    title        = navbar_brand,
+    title = navbar_brand,
     window_title = title,
-    id           = NAV_ID,
-    theme        = phs_theme(),
-    fillable     = FALSE,
-    lang         = "en",
-    header       = banner_ui,  # Optional banner: directly below navbar
+    id = NAV_ID,
+    theme = phs_theme(),
+    fillable = FALSE,
+    lang = "en",
+    header = banner_ui, # Optional banner: directly below navbar
     footer = footer
   )
 
@@ -457,11 +459,15 @@ build_app_core <- function(title, subtitle = NULL,
 
     # Route params reactive - available to any server function via session$userData
     route_params_rv <- shiny::reactiveValues(params = list(), query = list())
-    shiny::observeEvent(input[[ROUTE_PARAMS_INPUT]], {
-      msg <- input[[ROUTE_PARAMS_INPUT]]
-      route_params_rv$params <- if (!is.null(msg$params)) msg$params else list()
-      route_params_rv$query  <- if (!is.null(msg$query))  msg$query  else list()
-    }, ignoreNULL = TRUE, ignoreInit = TRUE)
+    shiny::observeEvent(input[[ROUTE_PARAMS_INPUT]],
+      {
+        msg <- input[[ROUTE_PARAMS_INPUT]]
+        route_params_rv$params <- if (!is.null(msg$params)) msg$params else list()
+        route_params_rv$query <- if (!is.null(msg$query)) msg$query else list()
+      },
+      ignoreNULL = TRUE,
+      ignoreInit = TRUE
+    )
     session$userData$route_params <- shiny::reactive({
       list(params = route_params_rv$params, query = route_params_rv$query)
     })
@@ -478,7 +484,7 @@ build_app_core <- function(title, subtitle = NULL,
     # unchanged.
     if (!is.null(global_controls) && length(global_controls) > 0) {
       global_filter_rv <- shiny::reactiveValues()
-      session$userData$global_filter_rv          <- global_filter_rv
+      session$userData$global_filter_rv <- global_filter_rv
       session$userData$global_filter_descriptors <- global_controls
       session$userData$global_filter_ids <- vapply(
         Filter(function(f) !inherits(f, "phs_switch"), global_controls),
@@ -486,10 +492,12 @@ build_app_core <- function(title, subtitle = NULL,
       )
       for (f in global_controls) {
         local({
-          fid  <- f$id
+          fid <- f$id
           fkey <- paste0("global_filter_", fid)
-          global_filter_rv[[fid]] <- NULL  # NULL = no active filter (default state)
-          session$userData[[fkey]] <- shiny::reactive({ global_filter_rv[[fid]] })
+          global_filter_rv[[fid]] <- NULL # NULL = no active filter (default state)
+          session$userData[[fkey]] <- shiny::reactive({
+            global_filter_rv[[fid]]
+          })
         })
       }
     }

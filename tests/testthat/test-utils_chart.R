@@ -38,9 +38,10 @@ test_that("render_chart assigns a render function to the output id", {
 test_that("render_chart rejects an unknown engine", {
   expect_error(
     render_chart(new.env(), "cid",
-                 data_fn = function() data.frame(x = 1),
-                 render_func = function(data) NULL,
-                 engine = "d3"),
+      data_fn = function() data.frame(x = 1),
+      render_func = function(data) NULL,
+      engine = "d3"
+    ),
     "engine"
   )
 })

@@ -179,7 +179,8 @@ materialise.phs_input_checkbox_group <- function(x, ns = shiny::NS(NULL),
 
   materialised(
     build_input_wrapper(x, ns, inner,
-                             slot_classes = "phs-input-field--checkbox-group"),
+      slot_classes = "phs-input-field--checkbox-group"
+    ),
     NULL
   )
 }
@@ -199,55 +200,62 @@ materialise.phs_input_select <- function(x, ns = shiny::NS(NULL),
 #' @rdname materialise
 #' @keywords internal
 materialise.phs_input_select_scoped <- function(x, ns = shiny::NS(NULL),
-                                                 context = list(), ...) {
+                                                context = list(), ...) {
   # The scoped compound is its own renderer: a <fieldset> with a level
   # dropdown, arrow, and value dropdown.
   label_id <- ns(paste0(x$id, "_legend"))
-  inner    <- build_scoped_select_inner(x, ns, label_id)
+  inner <- build_scoped_select_inner(x, ns, label_id)
 
-  level_id   <- paste0(x$id, "_level")
-  value_id   <- paste0(x$id, "_value")
+  level_id <- paste0(x$id, "_level")
+  value_id <- paste0(x$id, "_value")
   value_slot <- paste0(x$id, "_value_slot")
-  live_id    <- paste0(x$id, "_live")
+  live_id <- paste0(x$id, "_live")
 
   server <- function(input, output, session) {
     # Mirrors materialise.phs_filter_select_scoped's level-change observer
-    shiny::observeEvent(input[[level_id]], {
-      new_level_raw <- input[[level_id]]
-      new_level <- if (length(new_level_raw) == 0L) "" else as.character(new_level_raw[[1L]])
-      if (!nzchar(new_level)) return()
-      new_values <- .scoped_values_at(x, new_level)
-      value_set  <- .scoped_value_choice_set(x, new_level)
+    shiny::observeEvent(input[[level_id]],
+      {
+        new_level_raw <- input[[level_id]]
+        new_level <- if (length(new_level_raw) == 0L) "" else as.character(new_level_raw[[1L]])
+        if (!nzchar(new_level)) {
+          return()
+        }
+        new_values <- .scoped_values_at(x, new_level)
+        value_set <- .scoped_value_choice_set(x, new_level)
 
-      value_desc <- list(
-        id          = value_id,
-        label       = NULL,
-        choices     = value_set$choices,
-        selected    = value_set$selected,
-        multiple    = x$multiple,
-        all_option  = if (isTRUE(x$multiple)) x$all_label else NULL,
-        search      = x$search,
-        placeholder = NULL
-      )
+        value_desc <- list(
+          id          = value_id,
+          label       = NULL,
+          choices     = value_set$choices,
+          selected    = value_set$selected,
+          multiple    = x$multiple,
+          all_option  = if (isTRUE(x$multiple)) x$all_label else NULL,
+          search      = x$search,
+          placeholder = NULL
+        )
 
-      shiny::removeUI(
-        selector  = paste0("#", ns(value_slot), " > .phs-tree-select"),
-        immediate = TRUE
-      )
-      shiny::insertUI(
-        selector  = paste0("#", ns(value_slot)),
-        where     = "beforeEnd",
-        ui        = build_tree_select_inner(value_desc, ns, label_id),
-        immediate = TRUE
-      )
+        shiny::removeUI(
+          selector  = paste0("#", ns(value_slot), " > .phs-tree-select"),
+          immediate = TRUE
+        )
+        shiny::insertUI(
+          selector  = paste0("#", ns(value_slot)),
+          where     = "beforeEnd",
+          ui        = build_tree_select_inner(value_desc, ns, label_id),
+          immediate = TRUE
+        )
 
-      session$sendCustomMessage("phs_scoped_select_live", list(
-        live_id = ns(live_id),
-        message = sprintf("Showing %d %s value%s",
-                          length(new_values), new_level,
-                          if (length(new_values) == 1L) "" else "s")
-      ))
-    }, ignoreInit = TRUE)
+        session$sendCustomMessage("phs_scoped_select_live", list(
+          live_id = ns(live_id),
+          message = sprintf(
+            "Showing %d %s value%s",
+            length(new_values), new_level,
+            if (length(new_values) == 1L) "" else "s"
+          )
+        ))
+      },
+      ignoreInit = TRUE
+    )
   }
 
   materialised(inner, server)
@@ -262,10 +270,10 @@ materialise.phs_input_select_scoped <- function(x, ns = shiny::NS(NULL),
 materialise_select_tree <- function(x, ns) {
   label_id <- paste0(ns(x$id), "-label")
 
-  # When max_select is set on a multi-select and the app producer supplied no 
+  # When max_select is set on a multi-select and the app producer supplied no
   # help text, surface progress as "N / M selected".
   if (isTRUE(x$multiple) && !is.null(x$max_select) &&
-      (is.null(x$help_text) || !nzchar(x$help_text))) {
+    (is.null(x$help_text) || !nzchar(x$help_text))) {
     x$help_text <- sprintf("0 / %d selected", x$max_select)
     x$max_select_counter <- TRUE
   }
@@ -281,14 +289,14 @@ materialise_select_tree <- function(x, ns) {
 }
 
 
-# Tree-select wrapper. Mirrors build_input_wrapper so tree-select inputs share every 
-# affordance with other inputs. The single divergence: the <label> here carries 
-# `id=label_id` (no `for`) because the inner trigger is a <button> wired via 
-# aria-labelledby. A `for=input_id` would be a dead reference 
+# Tree-select wrapper. Mirrors build_input_wrapper so tree-select inputs share every
+# affordance with other inputs. The single divergence: the <label> here carries
+# `id=label_id` (no `for`) because the inner trigger is a <button> wired via
+# aria-labelledby. A `for=input_id` would be a dead reference
 # (no <input id=input_id> exists).
 build_tree_select_wrapper <- function(descriptor, ns, inner, label_id) {
   input_id <- ns(descriptor$id)
-  help_id  <- paste0(input_id, "-help")
+  help_id <- paste0(input_id, "-help")
   error_id <- paste0(input_id, "-error")
   has_help <- !is.null(descriptor$help_text) && nzchar(descriptor$help_text)
 
@@ -319,7 +327,7 @@ build_tree_select_wrapper <- function(descriptor, ns, inner, label_id) {
 
   field <- do.call(htmltools::tags$div, c(wrapper_attrs, list(
     htmltools::tags$label(
-      id    = label_id,
+      id = label_id,
       class = "phs-input-label phs-form-label",
       descriptor$label,
       if (is_required) {
@@ -330,7 +338,6 @@ build_tree_select_wrapper <- function(descriptor, ns, inner, label_id) {
         )
       }
     ),
-
     if (has_help) {
       htmltools::tags$div(
         id    = help_id,
@@ -338,9 +345,7 @@ build_tree_select_wrapper <- function(descriptor, ns, inner, label_id) {
         descriptor$help_text
       )
     },
-
     attach_aria_describedby(inner, described_by),
-
     htmltools::tags$div(
       id    = error_id,
       class = "phs-input-error phs-form-field-error",
@@ -366,7 +371,8 @@ materialise.phs_input_date <- function(x, ns = shiny::NS(NULL),
   )
   materialised(
     build_input_wrapper(x, ns, inner,
-                             slot_classes = "phs-input-field--date"),
+      slot_classes = "phs-input-field--date"
+    ),
     NULL
   )
 }
@@ -388,7 +394,8 @@ materialise.phs_input_range_date <- function(x, ns = shiny::NS(NULL),
   )
   materialised(
     build_input_wrapper(x, ns, inner,
-                             slot_classes = "phs-input-field--date-range"),
+      slot_classes = "phs-input-field--date-range"
+    ),
     NULL
   )
 }
@@ -409,7 +416,8 @@ materialise.phs_input_range <- function(x, ns = shiny::NS(NULL),
   )
   materialised(
     build_input_wrapper(x, ns, inner,
-                             slot_classes = "phs-input-field--range"),
+      slot_classes = "phs-input-field--range"
+    ),
     NULL
   )
 }

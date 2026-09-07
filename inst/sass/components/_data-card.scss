@@ -5,7 +5,6 @@
 // page. The DT-specific styling lives in `_data-table.scss`; the
 // dashboard-grid container styling lives in `_dashboard.scss`.
 
-
 // ============================================================================
 // Chart/table headers
 // ============================================================================
@@ -14,7 +13,8 @@
 .phs-table-header {
   background-color: transparent !important;
   border-bottom: none !important;
-  padding: map-get($phs-spacing-scale, 6) map-get($phs-spacing-scale, 6) map-get($phs-spacing-scale, 4) map-get($phs-spacing-scale, 6); // 24px sides, 16px bottom
+  padding: map-get($phs-spacing-scale, 6) map-get($phs-spacing-scale, 6)
+    map-get($phs-spacing-scale, 4) map-get($phs-spacing-scale, 6); // 24px sides, 16px bottom
 
   .phs-chart-title,
   .phs-table-title {
@@ -92,7 +92,9 @@
   padding: 0;
   margin: 0;
 
-  .nav-item { margin: 0; }
+  .nav-item {
+    margin: 0;
+  }
 
   .nav-link {
     border: none;
@@ -102,7 +104,9 @@
     font-size: 1rem;
     font-weight: 500;
     line-height: 1.5;
-    transition: background-color 0.12s ease, color 0.12s ease;
+    transition:
+      background-color 0.12s ease,
+      color 0.12s ease;
     // Inactive tab is transparent, the container's background shows
     color: var(--phs-color-fg);
     background-color: transparent;
@@ -163,7 +167,8 @@
   }
 }
 
-.phs-chart-controls-trigger[aria-expanded="true"] .phs-chart-controls-trigger__chevron {
+.phs-chart-controls-trigger[aria-expanded="true"]
+  .phs-chart-controls-trigger__chevron {
   transform: rotate(180deg);
 }
 
@@ -220,7 +225,6 @@
   }
 }
 
-
 // ============================================================================
 // Content metadata footer
 // ============================================================================
@@ -236,7 +240,6 @@
     font-size: inherit;
   }
 }
-
 
 // ============================================================================
 // Table footer
@@ -265,7 +268,6 @@
   flex: 0 0 auto;
 }
 
-
 // ============================================================================
 // Card footer layout
 // ============================================================================
@@ -293,7 +295,6 @@
   flex-shrink: 0;
 }
 
-
 // ============================================================================
 // Download button
 // ============================================================================
@@ -311,8 +312,10 @@
   display: inline-flex;
   align-items: center;
   gap: map-get($phs-spacing-scale, 1);
-  transition: background-color 0.2s ease, border-color 0.2s ease,
-              color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
   border: 1px solid var(--phs-color-border);
   background-color: transparent;
   color: var(--phs-color-fg);
@@ -329,5 +332,3 @@
     height: 14px;
   }
 }
-
-

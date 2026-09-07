@@ -46,10 +46,12 @@ test_that("phs_home_page stores children", {
 
 test_that("phs_home_page with sections", {
   hp <- phs_home_page(
-    phs_section("Overview",
+    phs_section(
+      "Overview",
       phs_text("Welcome to this app.")
     ),
-    phs_section("Key Stats", layout = "columns",
+    phs_section("Key Stats",
+      layout = "columns",
       phs_kpi(title = "A", value = 1),
       phs_kpi(title = "B", value = 2)
     )

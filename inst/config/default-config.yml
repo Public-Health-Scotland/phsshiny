@@ -8,14 +8,14 @@ default:
     # Banner for test/prerelease/beta notifications
     # Displayed between navbar and header
     banner:
-      enabled: false                    # Enable banner display
-      type: "test"                      # Banner type: test, prerelease, beta, development, custom
-      message: null                     # Custom message (null = use default for type)
-      dismissible: false                # Allow users to dismiss banner (does not persist across sessions)
+      enabled: false # Enable banner display
+      type: "test" # Banner type: test, prerelease, beta, development, custom
+      message: null # Custom message (null = use default for type)
+      dismissible: false # Allow users to dismiss banner (does not persist across sessions)
 
   theme:
     preset: "phs"
-    brand: null  # uses package default
+    brand: null # uses package default
 
   compliance:
     accessibility_statement:
@@ -52,7 +52,7 @@ default:
 
   layout:
     max_width: 1200
-    content_padding: 16  # pixels
+    content_padding: 16 # pixels
 
   metadata:
     show_version: true

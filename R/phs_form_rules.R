@@ -388,7 +388,9 @@ rule_value_hint <- function(rule_name) {
 #' @return A JSON string, or \code{NULL} if no client-checkable rules exist.
 #' @keywords internal
 rules_to_client_json <- function(rules) {
-  if (is.null(rules) || length(rules) == 0) return(NULL)
+  if (is.null(rules) || length(rules) == 0) {
+    return(NULL)
+  }
 
   client_types <- client_rule_types()
 
@@ -396,7 +398,9 @@ rules_to_client_json <- function(rules) {
     r$type %in% client_types && is.null(r$when)
   }, rules)
 
-  if (length(client_rules) == 0) return(NULL)
+  if (length(client_rules) == 0) {
+    return(NULL)
+  }
 
   jsonlite::toJSON(
     lapply(client_rules, function(r) {
@@ -419,11 +423,19 @@ rules_to_client_json <- function(rules) {
 #' @return Logical. TRUE if the value is considered empty.
 #' @keywords internal
 is_empty_value <- function(value) {
-  if (is.null(value)) return(TRUE)
+  if (is.null(value)) {
+    return(TRUE)
+  }
 
-  if (is.character(value) && length(value) == 1 && (is.na(value) || trimws(value) == "")) return(TRUE)
-  if (is.character(value) && length(value) == 0) return(TRUE)
-  if (is.logical(value) && length(value) == 1 && is.na(value)) return(TRUE)
+  if (is.character(value) && length(value) == 1 && (is.na(value) || trimws(value) == "")) {
+    return(TRUE)
+  }
+  if (is.character(value) && length(value) == 0) {
+    return(TRUE)
+  }
+  if (is.logical(value) && length(value) == 1 && is.na(value)) {
+    return(TRUE)
+  }
   FALSE
 }
 
@@ -438,7 +450,9 @@ is_empty_value <- function(value) {
 #' @return \code{NULL} if valid, or a character error message string.
 #' @keywords internal
 validate_single_field <- function(field_id, value, rules, all_values) {
-  if (is.null(rules) || length(rules) == 0) return(NULL)
+  if (is.null(rules) || length(rules) == 0) {
+    return(NULL)
+  }
 
   for (rule in rules) {
     # Skip a conditional rule whose condition is not met.
@@ -457,7 +471,9 @@ validate_single_field <- function(field_id, value, rules, all_values) {
       NULL
     )
 
-    if (!is.null(error)) return(error)
+    if (!is.null(error)) {
+      return(error)
+    }
   }
 
   NULL

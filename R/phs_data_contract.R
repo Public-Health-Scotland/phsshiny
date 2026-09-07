@@ -302,7 +302,7 @@ phs_data_source <- function(value, scheme, contribution,
 #' for Statistics (\url{https://code.statisticsauthority.gov.uk/the-code/}).
 #' Official statistics is the umbrella category the Code describes, and
 #' accredited official statistics and official statistics in development
-#' are both subsets of it. The fourth value, \code{"not_official_statistics"}, 
+#' are both subsets of it. The fourth value, \code{"not_official_statistics"},
 #' is not a designation from the Code, but a specific note that it's absent.
 #'
 #' @param designation Character. One of
@@ -577,12 +577,14 @@ phs_data_contract <- function(name, columns, grain, lowest_geography,
   }
   if (length(columns) == 0L) {
     stop("'columns' must be a non-empty named list of phs_data_column() objects",
-         call. = FALSE)
+      call. = FALSE
+    )
   }
   column_names <- names(columns)
   if (is.null(column_names) || any(!nzchar(column_names))) {
     stop("'columns' must be a named list, with every column given a name",
-         call. = FALSE)
+      call. = FALSE
+    )
   }
   for (col_name in column_names) {
     validate_contract_column_name(col_name)
@@ -610,7 +612,8 @@ phs_data_contract <- function(name, columns, grain, lowest_geography,
   }
   if (length(grain) == 0L) {
     stop("'grain' must be a non-empty character vector naming one or more columns",
-         call. = FALSE)
+      call. = FALSE
+    )
   }
   if (identical(grain, "not_applicable")) {
     if ("not_applicable" %in% column_names) {
@@ -677,7 +680,8 @@ phs_data_contract <- function(name, columns, grain, lowest_geography,
     }
     if (length(conforms_to) == 0L || anyNA(conforms_to) || any(!nzchar(conforms_to))) {
       stop("'conforms_to' must be a non-empty character vector with no NA or empty-string entries",
-           call. = FALSE)
+        call. = FALSE
+      )
     }
   }
 
@@ -690,7 +694,8 @@ phs_data_contract <- function(name, columns, grain, lowest_geography,
     }
     if (length(legal_basis) == 0L || anyNA(legal_basis) || any(!nzchar(legal_basis))) {
       stop("'legal_basis' must be a non-empty character vector with no NA or empty-string entries",
-           call. = FALSE)
+        call. = FALSE
+      )
     }
   }
 

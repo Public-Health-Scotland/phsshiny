@@ -32,7 +32,9 @@
 #' @keywords internal
 phs_dev_mode <- function() {
   opt <- getOption("phsshiny.dev_mode", NULL)
-  if (!is.null(opt)) return(isTRUE(opt))
+  if (!is.null(opt)) {
+    return(isTRUE(opt))
+  }
 
   env <- Sys.getenv("PHSSHINY_DEV_MODE", unset = "")
   if (nzchar(env)) {
@@ -110,8 +112,12 @@ phs_dev_mode_set <- function(enabled) {
 #'   text but should still be throttled independently.
 #' @keywords internal
 dev_inform <- function(..., .frequency = "regularly", .id = NULL) {
-  if (!phs_dev_mode()) return(invisible())
+  if (!phs_dev_mode()) {
+    return(invisible())
+  }
   freq_id <- .id %||% rlang::hash(list(...))
-  cli::cli_inform(..., .frequency = .frequency, .frequency_id = freq_id,
-                  .envir = parent.frame())
+  cli::cli_inform(...,
+    .frequency = .frequency, .frequency_id = freq_id,
+    .envir = parent.frame()
+  )
 }

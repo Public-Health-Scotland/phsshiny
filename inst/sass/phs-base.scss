@@ -27,19 +27,19 @@ $dark: $phs-dark-grey !default;
 // PHS token so utility classes (text-bg-info, bg-blue-subtle, etc.)
 // inherit AAA-pass colours instead of Bootstrap's defaults. This
 // resolves the bslib::color_contrast_warnings messages.
-$blue:   $phs-blue    !default;
-$indigo: $phs-indigo  !default;  // Spark companion to brand purple
-$purple: $phs-purple  !default;
-$pink:   $phs-magenta !default;
-$red:    $phs-rust    !default;
-$orange: $phs-amber   !default;
-$yellow: $phs-amber   !default;  // PHS palette has no distinct yellow
-$green:  $phs-green   !default;
-$teal:   $phs-teal    !default;
-$cyan:   $phs-teal    !default;  // PHS palette has no distinct cyan
-$gray:   $grey-dark   !default;
-$black:  $phs-ink     !default;
-$white:  #ffffff  !default;
+$blue: $phs-blue !default;
+$indigo: $phs-indigo !default; // Spark companion to brand purple
+$purple: $phs-purple !default;
+$pink: $phs-magenta !default;
+$red: $phs-rust !default;
+$orange: $phs-amber !default;
+$yellow: $phs-amber !default; // PHS palette has no distinct yellow
+$green: $phs-green !default;
+$teal: $phs-teal !default;
+$cyan: $phs-teal !default; // PHS palette has no distinct cyan
+$gray: $grey-dark !default;
+$black: $phs-ink !default;
+$white: #ffffff !default;
 
 // Dark mode colour overrides
 $primary-dark: $phs-purple-50 !default;
@@ -77,8 +77,18 @@ $box-shadow-lg: none !default;
 $box-shadow-inset: none !default;
 
 // Typography
-$font-family-sans-serif: $phs-font-family-base, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !default;
-$font-family-monospace: $font-family-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !default;
+$font-family-sans-serif:
+  $phs-font-family-base,
+  -apple-system,
+  BlinkMacSystemFont,
+  "Segoe UI",
+  Roboto,
+  "Helvetica Neue",
+  Arial,
+  sans-serif !default;
+$font-family-monospace:
+  $font-family-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+  "Liberation Mono", "Courier New", monospace !default;
 $font-size-base: $phs-font-size-base !default;
 $line-height-base: $phs-line-height-base !default;
 
@@ -116,14 +126,15 @@ $focus-ring-blur: 0 !default;
 $focus-ring-box-shadow: none !default;
 
 @mixin phs-focus-ring {
-  outline: $focus-ring-width solid var(--phs-color-focus-ring, #{$focus-ring-color});
+  outline: $focus-ring-width solid
+    var(--phs-color-focus-ring, #{$focus-ring-color});
   outline-offset: 1px;
   box-shadow: none;
 }
 
 // Menu items (dropdown rows, select options) use a background + text-colour
 // swap as their focus affordance instead of an outline ring. This matches
-// the hover state so keyboard navigation through a list feels identical to mouse hover, 
+// the hover state so keyboard navigation through a list feels identical to mouse hover,
 // and avoids stacking an outline on top of a highlighted row.
 //
 // Contrast: surface-hover (purple-10) against white surface combined with
@@ -470,7 +481,8 @@ body.shrunk {
 html {
   height: 100%;
   scroll-padding-top: calc(
-    var(--phs-navbar-height) + var(--phs-banner-height) + var(--phs-scroll-headroom)
+    var(--phs-navbar-height) + var(--phs-banner-height) +
+      var(--phs-scroll-headroom)
   );
 }
 

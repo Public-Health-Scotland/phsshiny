@@ -239,10 +239,11 @@ phs_footer_internal <- function(metadata = list(),
       url <- social_links[[platform]]
       icon_name <- social_icon_map[[platform]]
 
-      if (!is.null(url) && nzchar(url) && !is.null(icon_name)) {
+      if (!is.null(url) && nzchar(url) && !is.null(icon_name) &&
+        !is.null(safe_href(url))) {
         social_icons <- c(social_icons, list(
           htmltools::tags$a(
-            href = url,
+            href = safe_href(url),
             target = "_blank",
             rel = "noopener noreferrer",
             class = "phs-footer-social-icon",

@@ -649,6 +649,18 @@
       });
     }
 
+    // Error summary links move focus to the field they name. Delegated so
+    // summaries rendered after validation are covered without rebinding.
+    document.addEventListener("click", function (e) {
+      var link = e.target.closest(".phs-form-error-summary a[href^='#']");
+      if (!link) return;
+      e.preventDefault();
+      var el = document.getElementById(link.getAttribute("href").slice(1));
+      if (!el) return;
+      el.focus();
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
     // Export for external use
     window.phsFormValidation = {
       showFieldError: showFieldError,

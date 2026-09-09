@@ -382,6 +382,34 @@
       });
     }
 
+    /**
+     * Internal links (phs_internal_link) carry their target page id in
+     * data-phs-link-to. One delegated listener serves every link, including
+     * links rendered later by the server, and nothing is written inline.
+     */
+    function observeInternalLinks() {
+      document.addEventListener("click", function (e) {
+        var link = e.target.closest("a[data-phs-link-to]");
+        if (!link) return;
+        e.preventDefault();
+        var target = link.getAttribute("data-phs-link-to");
+        if (!target || !window.Shiny) return;
+        Shiny.setInputValue(NAV_GOTO_INPUT, target, { priority: "event" });
+      });
+    }
+
+    /**
+     * Give each internal link its route hash as href so it reads as a real
+     * address (copy link, open in new tab) even before any click handling.
+     */
+    function updateInternalLinkHrefs() {
+      var links = document.querySelectorAll("a[data-phs-link-to]");
+      for (var i = 0; i < links.length; i++) {
+        var target = links[i].getAttribute("data-phs-link-to");
+        if (target) links[i].setAttribute("href", buildHash(target, ""));
+      }
+    }
+
     // Handle browser back / forward buttons
     window.addEventListener("popstate", function () {
       navigateToHash();
@@ -409,6 +437,8 @@
       observeNavChanges();
       observeNavClicks();
       updateNavHrefs();
+      observeInternalLinks();
+      updateInternalLinkHrefs();
 
       // Set initial skip link for the active page
       updateSkipLink(defaultTab);

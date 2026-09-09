@@ -112,10 +112,39 @@ test_that("no R source passes escape = FALSE", {
   expect_length(offenders, 0)
 })
 
+# --- Internal link guard ----------------------------------------------------
+# Internal link clicks are handled by one delegated listener in the router.
+test_that("the router owns internal link clicks", {
+  f <- file.path(js_dir, "phs-router.js")
+  skip_if_not(file.exists(f), "phs-router.js not found")
+  src <- paste(readLines(f, warn = FALSE), collapse = "\n")
+  expect_true(grepl("a[data-phs-link-to]", src, fixed = TRUE))
+})
+
+# --- Inline script guard ----------------------------------------------------
+# Behaviour lives in the JS modules as delegated listeners, never in an
+# inline event handler attribute such as onclick or onchange. An inline
+# handler is a script-injection surface and fails under a content security
+# policy (a content security policy, the browser rule set a site uses to
+# say which scripts may run) that forbids inline script.
+test_that("no R source sets an inline event handler attribute", {
+  r_dir <- "../../R"
+  skip_if_not(dir.exists(r_dir), "R/ not found at expected path")
+  files <- list.files(r_dir, pattern = "\\.R$", full.names = TRUE)
+  # A word boundary before "on" plus a known handler name shape, rather
+  # than any "on[a-z]+ =", so a false match such as "once = TRUE" or
+  # "only = TRUE" is not mistaken for an inline handler attribute.
+  offenders <- Filter(function(f) {
+    src <- paste(readLines(f, warn = FALSE), collapse = "\n")
+    grepl("\\bon(click|change|input|load|error|submit|focus|blur|key[a-z]+|mouse[a-z]+)\\s*=", src)
+  }, files)
+  expect_length(offenders, 0)
+})
+
 # --- DT scroll-boundary symmetry -------------------------------------------
 # `.phs-table-body` is the single scroll boundary for wide DT tables (see
 # `_cards.scss`). Both `phs_table` and `phs_chart(show_data_tab = TRUE)`
-# render DT widgets, and both must wrap their DTOutput in this class —
+# render DT widgets, and both must wrap their DTOutput in this class -
 # otherwise the table can push its container past the viewport and trigger
 # a full-page horizontal scrollbar. Locking the symmetry here so a future
 # refactor on one materialiser can't silently drop the wrapper on the other.
@@ -147,10 +176,7 @@ test_that("phs_chart data tab wraps DTOutput in .phs-table-body", {
   # boundary is per-tab rather than wrapping the whole card body.
   # Walk the page structure (the DOM, short for Document Object Model,
   # the tree of nested elements a browser builds from HTML) rather than
-  # relying on text-order, which htmltools is free to reshuffle. xml2 is
-  # a Suggests-only dependency, so skip this part of the assertion when
-  # the package isn't available.
-  skip_if_not_installed("xml2")
+  # relying on text-order, which htmltools is free to reshuffle.
   doc <- xml2::read_html(paste0("<div>", html, "</div>"))
   data_panes <- xml2::xml_find_all(
     doc, "//div[contains(@class, 'tab-pane') and not(contains(@class, 'show'))]"
@@ -356,4 +382,21 @@ test_that("the contract files do not read configuration or session state", {
       info = paste("reads ambient state:", name)
     )
   }
+})
+
+# --- Markdown rendering guard -----------------------------------------------
+# Markdown becomes HTML only through render_markdown(), which sanitises
+# the result. A second call site would bypass that.
+test_that("markdown is rendered only inside utils_content.R", {
+  r_dir <- "../../R"
+  skip_if_not(dir.exists(r_dir), "R/ not found at expected path")
+  files <- setdiff(
+    list.files(r_dir, pattern = "\\.R$", full.names = TRUE),
+    file.path(r_dir, "utils_content.R")
+  )
+  offenders <- Filter(function(f) {
+    src <- paste(readLines(f, warn = FALSE), collapse = "\n")
+    grepl("markdown::|commonmark::", src)
+  }, files)
+  expect_length(offenders, 0)
 })

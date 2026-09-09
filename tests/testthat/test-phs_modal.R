@@ -107,6 +107,20 @@ test_that("phs_confirm defaults to danger theme", {
   )
 })
 
+test_that("confirm button closes the modal through Bootstrap, not script", {
+  # showModal is mocked so the modal tag can be inspected directly, since
+  # phs_confirm() otherwise only ever hands it to shiny::showModal().
+  captured <- NULL
+  testthat::local_mocked_bindings(
+    showModal = function(ui, session = NULL) captured <<- ui,
+    .package = "shiny"
+  )
+  phs_confirm("Title", "Sure?", id = "ok", session = list(ns = identity))
+  html <- as.character(captured)
+  expect_match(html, 'data-bs-dismiss="modal"', fixed = TRUE)
+  expect_no_match(html, "onclick")
+})
+
 
 # ==============================================================================
 # Dependencies

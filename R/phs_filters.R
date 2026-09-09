@@ -85,7 +85,7 @@ NULL
 
 
 # ==============================================================================
-# phs_tree_group — choice-tree helper
+# phs_tree_group - choice-tree helper
 # ==============================================================================
 #
 # A labelled, non-selectable heading inside the `choices` of
@@ -1264,7 +1264,9 @@ phs_filter_range_date <- function(id = NULL, column, label,
 #'   filter value, and returns the filtered data frame. Must cope with a
 #'   data frame that already has zero rows, because filters run one
 #'   after another and an earlier filter may have already narrowed the
-#'   data down to nothing.
+#'   data down to nothing. The value reaches \code{filter_func} exactly as
+#'   the browser sent it, so the function must validate whatever shape it
+#'   relies on.
 #' @param column Character or \code{NULL}. Data column name (optional).
 #'   Used for documentation purposes. Default: \code{NULL}.
 #' @param default_value The value the filter input resets to when Clear or

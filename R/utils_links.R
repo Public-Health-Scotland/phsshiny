@@ -50,10 +50,6 @@ phs_internal_link <- function(label, target_id, class = NULL) {
 
   link <- htmltools::tags$a(
     href = "#",
-    onclick = sprintf(
-      "Shiny.setInputValue('%s', '%s', {priority: 'event'}); return false;",
-      NAV_GOTO_INPUT, target_id
-    ),
     `data-phs-link-to` = target_id,
     class = css_class,
     label

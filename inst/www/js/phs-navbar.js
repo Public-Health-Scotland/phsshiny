@@ -300,6 +300,22 @@
     }
 
     /**
+     * Banner dismiss. The dismiss button and .phs-banner-message are
+     * siblings inside .phs-banner-content, so the button's closest
+     * .phs-banner is the whole strip, two levels further up, and hiding
+     * that strip is what actually removes the banner from view.
+     */
+    function wireBannerDismiss() {
+      document.addEventListener("click", function (event) {
+        var btn = event.target.closest(".phs-banner-dismiss");
+        if (!btn) return;
+        var strip = btn.closest(".phs-banner");
+        if (strip) strip.classList.add("phs-hidden");
+        syncBannerHeight();
+      });
+    }
+
+    /**
      * Track the banner height as a CSS custom property.
      */
     function syncBannerHeight() {
@@ -704,8 +720,9 @@
       });
     }
 
-    // Wire the skip-to-main link unconditionally at module load
+    // Wire the skip-to-main link and banner dismiss unconditionally at module load
     wireSkipLink();
+    wireBannerDismiss();
 
     // Initialize mobile UX when DOM is ready (backdrop, collapse, scroll shrink)
     if (document.readyState === "loading") {

@@ -882,14 +882,9 @@ materialise.phs_text_file <- function(x, ns = shiny::NS(NULL),
 #' @keywords internal
 #' @noRd
 render_text_block <- function(md) {
-  rendered_html <- markdown::markdownToHTML(
-    text = md,
-    fragment.only = TRUE
-  )
-
   ui <- htmltools::tags$div(
     class = "phs-text-block",
-    htmltools::HTML(rendered_html)
+    render_markdown(md)
   )
 
   materialised(ui, NULL)
@@ -1006,6 +1001,12 @@ materialise.phs_filter_select_scoped <- function(x, ns = shiny::NS(NULL),
         new_level_raw <- input[[level_id]]
         new_level <- if (length(new_level_raw) == 0L) "" else as.character(new_level_raw[[1L]])
         if (!nzchar(new_level)) {
+          return()
+        }
+        # The browser is not trusted to send only a level this filter
+        # declared, so a level outside `level_choices` is treated as no
+        # change rather than looked up and used to rebuild the value list.
+        if (!new_level %in% names(x$level_choices)) {
           return()
         }
         new_values <- .scoped_values_at(x, new_level)
@@ -1326,7 +1327,7 @@ materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
     # when a btn-check radio changes.  Inside moduleServer(page_id, ...),
     # input[[x$id]] (bare) maps to the full HTML id ns(x$id), so they match.
     session$userData[[switch_key]] <- shiny::reactive({
-      input[[x$id]] %||% x$selected
+      resolve_switch_value(x, input[[x$id]])
     })
     # Switches read from a JS-driven Shiny.setInputValue binding (see
     # phs-control-panel.js), so the generic update dispatcher doesn't apply.

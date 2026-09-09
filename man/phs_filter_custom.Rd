@@ -30,7 +30,9 @@ and should return htmltools tags.}
 filter value, and returns the filtered data frame. Must cope with a
 data frame that already has zero rows, because filters run one
 after another and an earlier filter may have already narrowed the
-data down to nothing.}
+data down to nothing. The value reaches \code{filter_func} exactly as
+the browser sent it, so the function must validate whatever shape it
+relies on.}
 
 \item{column}{Character or \code{NULL}. Data column name (optional).
 Used for documentation purposes. Default: \code{NULL}.}

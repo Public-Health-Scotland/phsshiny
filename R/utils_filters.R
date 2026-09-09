@@ -677,12 +677,164 @@ filter_input_ids.phs_filter_select_scoped <- function(filter) {
 }
 
 
+#' Read a filter's current value from the inputs, validated
+#'
+#' @description
+#' Reads the raw value the browser sent for \code{filter} and passes it
+#' through \code{\link{validate_filter_input}()}, so nothing downstream
+#' ever sees a value the descriptor could not have produced.
+#'
+#' @param input The module's \code{input} object.
+#' @param filter A filter descriptor.
+#' @return The cleaned value, or \code{NULL} for no selection.
+#' @keywords internal
+read_filter_input <- function(input, filter) {
+  validate_filter_input(filter, read_filter_input_raw(input, filter))
+}
+
+#' Accept a browser-sent value only if the descriptor could have produced it
+#'
+#' @description
+#' Values arrive from the browser and are not trusted. An S3 method per
+#' filter class checks the value against what its descriptor declared: a
+#' select keeps only declared choices, a range or date range is coerced to
+#' its type and clamped to its bounds, a scoped filter keeps a known level
+#' and known values. A cleared range side (\code{NA}) is kept, because the
+#' callers already treat it as no filter. \code{phs_filter_custom()}
+#' values pass through, since that filter's author owns \code{filter_func}.
+#' Anything rejected is reported through \code{\link{dev_inform}()} and
+#' becomes no selection, and a filter class with no registered method is
+#' itself treated as a rejection rather than failing open.
+#'
+#' @param filter A filter descriptor.
+#' @param val The raw value read from the inputs.
+#' @return The cleaned value, or \code{NULL} for no selection.
+#' @keywords internal
+validate_filter_input <- function(filter, val) {
+  if (is.null(val)) {
+    return(NULL)
+  }
+  UseMethod("validate_filter_input")
+}
+
+# Report a value a filter's descriptor could not have produced, and treat
+# it as no selection. Shared by every `validate_filter_input()` method so
+# the message wording and the dev-mode id stay in one place.
+reject_filter_input <- function(filter, why) {
+  dev_inform(c(
+    "!" = "Filter '{filter$id}' received a value it could not have produced.",
+    "i" = why,
+    "i" = "The value is treated as no selection."
+  ), .id = paste0("phs_filter_input_", filter$id))
+  NULL
+}
+
+#' @keywords internal
+validate_filter_input.phs_filter_custom <- function(filter, val) val
+
+#' @keywords internal
+validate_filter_input.phs_filter_select_scoped <- function(filter, val) {
+  # `phs_filter_select_scoped()` already folds `top_level` into
+  # `level_choices`'s names at construction time, so it needs no
+  # separate check here.
+  levels <- names(filter$level_choices)
+  lvl <- val$level
+  if (is.null(lvl) || !lvl %in% levels) {
+    reject_filter_input(filter, "The level is not one the filter declares.")
+    lvl <- filter$selected_level
+  }
+  value <- val$value
+  if (!is.null(value)) {
+    allowed <- as.character(filter$level_choices[[lvl]])
+    value <- as.character(value)
+    kept <- value[value %in% allowed]
+    if (length(kept) < length(value)) {
+      reject_filter_input(filter, "A value is not one the level declares.")
+    }
+    value <- if (length(kept)) kept else NULL
+  }
+  list(level = lvl, value = value)
+}
+
+#' @keywords internal
+validate_filter_input.phs_filter_select <- function(filter, val) {
+  value <- as.character(val)
+  # A zero-length value, or a single empty string on a single-select, is
+  # plain absence of a choice rather than a bad shape - the browser
+  # reports "nothing picked" that way, so it is quietly no selection
+  # rather than a rejected value.
+  empty_single <- !isTRUE(filter$multiple) && length(value) == 1L && !nzchar(value)
+  if (length(value) == 0L || empty_single) {
+    return(NULL)
+  }
+
+  leaves <- .flat_choice_leaves(filter$choices)
+  kept <- value[value %in% leaves]
+  if (length(kept) < length(value)) {
+    reject_filter_input(filter, "A value is not one of the declared choices.")
+  }
+  if (!isTRUE(filter$multiple) && length(kept) != 1L) {
+    return(reject_filter_input(filter, "A single-select filter takes exactly one value."))
+  }
+  if (length(kept)) kept else NULL
+}
+
+#' @keywords internal
+validate_filter_input.phs_filter_range <- function(filter, val) {
+  num <- suppressWarnings(as.numeric(val))
+  if (length(num) != 2L || any(is.na(num) & !is.na(val))) {
+    return(reject_filter_input(filter, "A range needs two numbers."))
+  }
+  num[!is.na(num)] <- pmin(pmax(num[!is.na(num)], filter$min), filter$max)
+  num
+}
+
+#' @keywords internal
+validate_filter_input.phs_filter_range_date <- function(filter, val) {
+  dates <- tryCatch(as.Date(val), error = function(e) NULL)
+  if (is.null(dates) || length(dates) != 2L ||
+    any(is.na(dates) & !is.na(val))) {
+    return(reject_filter_input(filter, "A date range needs two dates."))
+  }
+  keep <- !is.na(dates)
+  dates[keep] <- pmin(pmax(dates[keep], filter$start), filter$end)
+  dates
+}
+
+#' @keywords internal
+validate_filter_input.default <- function(filter, val) {
+  reject_filter_input(
+    filter,
+    "This filter class has no registered validate_filter_input() method."
+  )
+}
+
+#' Resolve a switch's value to one of its declared choices
+#'
+#' @description
+#' The browser can send any string. A value that is not one of the
+#' switch's choices resolves to the declared default, so downstream
+#' comparisons always meet a known value.
+#'
+#' @param x A \code{phs_switch} descriptor.
+#' @param raw The raw value read from the input.
+#' @return One of \code{x$choices}, or \code{x$selected} when \code{raw}
+#'   is not a value the switch declares.
+#' @keywords internal
+resolve_switch_value <- function(x, raw) {
+  choice_values <- if (is.null(names(x$choices))) x$choices else unname(x$choices)
+  if (is.null(raw) || length(raw) != 1L || !raw %in% choice_values) {
+    return(x$selected)
+  }
+  raw
+}
+
 # Read the current raw input value for a filter, accounting for type-shape:
 # - phs_filter_range stores as two inputs: <id>_min and <id>_max
 # - phs_filter_select_scoped stores as <id>_level + <id>_value
 # - all other filters store under their bare id
 # Returns NULL when the filter has no current value.
-read_filter_input <- function(input, filter) {
+read_filter_input_raw <- function(input, filter) {
   fid <- filter$id
   if (inherits(filter, "phs_filter_select_scoped")) {
     lvl_raw <- input[[paste0(fid, "_level")]]

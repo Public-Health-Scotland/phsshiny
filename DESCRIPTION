@@ -27,7 +27,8 @@ Imports:
     markdown,
     rlang,
     yaml,
-    sass
+    sass,
+    xml2
 Suggests:
     ggplot2,
     knitr,
@@ -35,8 +36,7 @@ Suggests:
     rmarkdown,
     testthat (>= 3.0.0),
     webshot2,
-    withr,
-    xml2
+    withr
 VignetteBuilder: knitr
 Config/Needs/coverage: covr
 Config/Needs/lint: lintr

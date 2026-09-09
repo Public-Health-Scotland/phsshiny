@@ -178,7 +178,7 @@ test_that("phs_footer_internal version badge links to about page when enabled", 
   )
   html <- htmltools::renderTags(footer)$html
   expect_true(grepl("phs-footer-version-badge", html))
-  # Should be a link (phs_internal_link creates a button with onclick)
+  # Should be a link (phs_internal_link creates an anchor with data-phs-link-to)
   expect_true(grepl("1.0.0", html))
 })
 

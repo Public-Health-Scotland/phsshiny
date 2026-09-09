@@ -82,3 +82,60 @@ test_that("warn_large_client_table is silent at or below the threshold", {
   warn_large_client_table(data.frame(x = 1:3), threshold = 5L)
   expect_false(informed)
 })
+
+test_that("server-side rendering never enables the search box", {
+  # The search box would send a reader's free text to the server on every
+  # keystroke. Until a sanitisation seam exists that path stays closed,
+  # whatever the options function asks for.
+  output <- new.env()
+  render_table(
+    output,
+    id         = "tbl",
+    data_fn    = function() data.frame(x = 1:3),
+    options_fn = function(data) list(searching = TRUE, dom = "ftip"),
+    server     = TRUE
+  )
+  payload <- output[["tbl"]](shiny::MockShinySession$new(), "tbl")
+  payload <- paste(as.character(payload), collapse = "")
+  expect_match(payload, '"searching":false', fixed = TRUE)
+  expect_match(payload, '"dom":"tip"', fixed = TRUE)
+})
+
+test_that("server-side table that asked for searching is reported", {
+  # A caller's options function asking for searching on a server-side table
+  # cannot be honoured (see the test above), so the override reports it via
+  # dev_inform() rather than silently dropping the request.
+  informed <- FALSE
+  testthat::local_mocked_bindings(
+    dev_inform = function(...) informed <<- TRUE
+  )
+  output <- new.env()
+  render_table(
+    output,
+    id         = "tbl",
+    data_fn    = function() data.frame(x = 1:3),
+    options_fn = function(data) list(searching = TRUE, dom = "ftip"),
+    server     = TRUE
+  )
+  output[["tbl"]](shiny::MockShinySession$new(), "tbl")
+  expect_true(informed)
+})
+
+test_that("server-side table that did not ask for searching stays quiet", {
+  # No diagnostic is warranted when the caller never asked for searching in
+  # the first place.
+  informed <- FALSE
+  testthat::local_mocked_bindings(
+    dev_inform = function(...) informed <<- TRUE
+  )
+  output <- new.env()
+  render_table(
+    output,
+    id         = "tbl",
+    data_fn    = function() data.frame(x = 1:3),
+    options_fn = function(data) list(searching = FALSE, dom = "tip"),
+    server     = TRUE
+  )
+  output[["tbl"]](shiny::MockShinySession$new(), "tbl")
+  expect_false(informed)
+})

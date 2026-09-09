@@ -52,6 +52,9 @@ build_table_output <- function(id, engine = "dt") {
 #'   the render expression so it tracks reactive dependencies.
 #' @param options_fn Function mapping the data frame to a DT options list.
 #'   Defaults to \code{\link{build_dt_options}()} with package defaults.
+#'   When \code{server = TRUE} the seam sets \code{searching} to
+#'   \code{FALSE} and removes the search box from \code{dom} whatever
+#'   this function returns.
 #' @param server Logical. \code{FALSE} (default) renders client-side.
 #' @param engine Character. Table engine. Only \code{"dt"} today.
 #' @param escape Logical. Forwarded to \code{DT::datatable(escape = )}.
@@ -71,6 +74,31 @@ render_table <- function(output, id, data_fn, options_fn = NULL,
   }
   if (is.null(options_fn)) {
     options_fn <- function(data) build_dt_options(data)
+  }
+
+  # Server-side processing sends the search box's text to the server on
+  # every keystroke. No end-user free text reaches server processing until
+  # a sanitisation seam exists, so searching is forced off here regardless
+  # of what the options function asked for.
+  if (isTRUE(server)) {
+    user_options_fn <- options_fn
+    options_fn <- function(data) {
+      opts <- user_options_fn(data)
+      if (isTRUE(opts$searching)) {
+        dev_inform(c(
+          "!" = "Search is unavailable for a server-side table.",
+          "i" = "Set server = FALSE to search in the browser."
+        ), .id = "phs_table_server_search")
+      }
+      opts$searching <- FALSE
+      # build_dt_options() only ever emits dom strings made of the letters
+      # t, i, p and f, so removing the letter here cannot touch a quoted
+      # wrapper class such as `<"top-filter">`. An options function that
+      # introduces a dom string with such a wrapper must strip the "f"
+      # token itself.
+      if (!is.null(opts$dom)) opts$dom <- gsub("f", "", opts$dom, fixed = TRUE)
+      opts
+    }
   }
 
   output[[id]] <- DT::renderDT(server = server, {

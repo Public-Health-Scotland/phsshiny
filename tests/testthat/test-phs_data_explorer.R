@@ -230,6 +230,15 @@ test_that("phs_data_explorer handles multi-page with varied content", {
 test_that("build_data_explorer_app returns shiny.appobj", {
   app <- build_data_explorer_app(
     title = "Test",
+    pages = list(phs_page("Home", phs_text("Hello"))),
+    config = phs_config()
+  )
+  expect_s3_class(app, "shiny.appobj")
+})
+
+test_that("build_data_explorer_app builds with no config argument at all", {
+  app <- build_data_explorer_app(
+    title = "Test",
     pages = list(phs_page("Home", phs_text("Hello")))
   )
   expect_s3_class(app, "shiny.appobj")
@@ -248,7 +257,8 @@ test_that("build_data_explorer_app works with filter panel", {
         controls = panel,
         phs_text("Hello")
       )
-    )
+    ),
+    config = phs_config()
   )
   expect_s3_class(app, "shiny.appobj")
 })
@@ -268,7 +278,8 @@ test_that("build_data_explorer_app composes server functions", {
           )
         )
       )
-    )
+    ),
+    config = phs_config()
   )
   expect_s3_class(app, "shiny.appobj")
   expect_true(is.function(app$serverFuncSource))

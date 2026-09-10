@@ -20,6 +20,10 @@ Retrieves current values of all active filters for a page.
 Returns both global-scope and page-scope active filter values.
 Useful for custom server logic that needs to access filter state.
 }
+\details{
+Filters are found through the registry every materialiser writes to, so
+a page whose id is \code{"global"} keeps its own scope.
+}
 \examples{
 \dontrun{
 # In server function

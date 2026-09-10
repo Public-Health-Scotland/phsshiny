@@ -11,9 +11,6 @@ phs_input_select_search(
   selected = NULL,
   multiple = FALSE,
   placeholder = "Search...",
-  show_group_labels = TRUE,
-  min_chars = 1L,
-  max_results = 50L,
   rules = NULL,
   help_text = NULL,
   width = NULL,
@@ -34,16 +31,6 @@ phs_input_select_search(
 \item{placeholder}{Character or \code{NULL}. Placeholder shown when nothing
 is selected.}
 
-\item{show_group_labels}{Logical. When \code{choices} is a named list of
-vectors, append the group label as a suffix on each result item.
-Default: \code{TRUE}.}
-
-\item{min_chars}{Integer. Minimum characters typed before search engages.
-Default: \code{1L}.}
-
-\item{max_results}{Integer. Maximum number of search results displayed.
-Default: \code{50L}.}
-
 \item{rules}{Named list of validation rules, or \code{NULL}. See
 \link{form_rules} for the supported rules and how to write them.
 Default: \code{NULL}.}
@@ -58,7 +45,11 @@ Default: \code{NULL}.}
 A \code{phs_input_select_search} descriptor.
 }
 \description{
-Form-input mirror of \code{\link{phs_filter_select_search}()}.
+Form-input mirror of \code{\link{phs_filter_select_search}()}. It sets
+\code{search = TRUE}, rejects hierarchical choices, and defaults
+\code{placeholder} to a search prompt. The search box itself appears
+once the list has more than five options, the same rule every select
+variant follows.
 }
 \seealso{
 Other inputs:

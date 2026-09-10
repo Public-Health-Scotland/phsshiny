@@ -1,63 +1,53 @@
 # PHS Shiny Development Kit - Default configuration
 
 # This file provides default settings that can be overridden by
-# environment-specific or app-level config files
+# environment-specific or app-level config files.
+
+# Every leaf key below ends with a comment saying what it does and which
+# code reads it, or is immediately preceded by one or more comment lines
+# saying the same. `config_reference()` (R/phs_config.R) parses these
+# comments into the table rendered by `vignette("configuration")`, so a
+# key without a description fails a test rather than going unnoticed.
+# Every value here is a single scalar, because the reference parser reads
+# one value per line and does not understand a yaml sequence.
 
 default:
   app:
-    # Banner for test/prerelease/beta notifications
-    # Displayed between navbar and header
+    # Banner for test/prerelease/beta notifications.
+    # Displayed between navbar and header. Read by build_app_core()
+    # (R/build_app_core.R) and drawn by phs_banner() (R/components_banner.R).
     banner:
-      enabled: false # Enable banner display
-      type: "test" # Banner type: test, prerelease, beta, development, custom
-      message: null # Custom message (null = use default for type)
-      dismissible: false # Allow users to dismiss banner (does not persist across sessions)
-
-  theme:
-    preset: "phs"
-    brand: null # uses package default
+      enabled: false # Show the banner. A banner passed directly to an app builder overrides this.
+      type: "test" # One of test, prerelease, beta, development, custom. Chooses the banner's wording and icon.
+      message: null # Replaces the default wording for the type. null keeps the default.
+      dismissible: false # Adds a close button. The choice does not persist across sessions.
 
   compliance:
     accessibility_statement:
-      enabled: true
-      contact_email: "phs.otherformats@phs.scot"
-      compliance_status: "TBC"
+      enabled: true # Adds the accessibility statement page to the About dropdown. Read by build_app_core() (R/build_app_core.R).
+      contact_email: "phs.otherformats@phs.scot" # Contact address shown on the accessibility statement page. Read by compliance_accessibility_page() (R/compliance_pages.R).
+      compliance_status: "TBC" # How compliant the app is with WCAG 2.1 AA, e.g. "fully" or "partially". Shown on the accessibility statement page by compliance_accessibility_page() (R/compliance_pages.R).
 
     privacy_notice:
-      enabled: true
+      enabled: true # Adds the privacy notice page to the About dropdown. Read by build_app_core() (R/build_app_core.R) and the footer's Privacy link (R/components_footer.R).
 
     cookies:
-      enabled: true
+      enabled: true # Adds the cookies page to the About dropdown. Read by build_app_core() (R/build_app_core.R) and the footer's Cookies link (R/components_footer.R).
 
     terms_and_conditions:
-      enabled: true
+      enabled: true # Adds the terms and conditions page to the About dropdown. Read by build_app_core() (R/build_app_core.R) and the footer's Terms and Conditions link (R/components_footer.R).
 
     contact:
-      enabled: true
+      enabled: true # Adds the contact page to the About dropdown. Read by build_app_core() (R/build_app_core.R) and the footer's Contact link (R/components_footer.R).
 
     about_app:
-      enabled: true
+      enabled: true # Adds the "about this app" page (release history) to the About dropdown, and lets the footer's version badge link to it. Read by build_app_core() (R/build_app_core.R) and components_footer.R.
 
     about_data:
-      enabled: true
+      enabled: true # Adds the "about this data" page (data update history) to the About dropdown, when there is data history to show. Read by build_app_core() (R/build_app_core.R).
 
     about_statistics:
-      enabled: false
-
-  performance:
-    lazy_load: true
-    cache_assets: true
-    minify_css: true
-    minify_js: true
-
-  layout:
-    max_width: 1200
-    content_padding: 16 # pixels
-
-  metadata:
-    show_version: true
-    show_data_updated: true
-    show_contact: false
+      enabled: false # Adds the "about the statistics" page to the About dropdown. Read by build_app_core() (R/build_app_core.R).
 
   data:
     # How strictly a mismatch between a dataset and its contract is
@@ -67,14 +57,14 @@ default:
     contract_level: report
 
   footer:
-    show_app_version: true
-    publichealthscotland_url: "https://publichealthscotland.scot"
-    ogl_license_url: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+    show_app_version: true # Shows the app's version badge next to its title in the footer. Read by phs_footer_internal() (R/components_footer.R).
+    publichealthscotland_url: "https://publichealthscotland.scot" # Destination of the PHS website link in the footer. Read by phs_footer_internal() (R/components_footer.R).
+    ogl_license_url: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" # Destination of the Open Government Licence link in the footer. Read by phs_footer_internal() (R/components_footer.R).
     social_media:
-      enabled: true
+      enabled: true # Shows the row of social media icons in the footer. Read by phs_footer_internal() (R/components_footer.R).
       links:
-        linkedin: "https://www.linkedin.com/company/public-health-scotland"
-        facebook: "https://www.facebook.com/publichealthscotland"
-        instagram: "https://www.instagram.com/publichealthscotland"
-        youtube: "https://www.youtube.com/@publichealthscotland"
-        github: "https://github.com/Public-Health-Scotland"
+        linkedin: "https://www.linkedin.com/company/public-health-scotland" # Destination of the LinkedIn icon in the footer. Read by phs_footer_internal() (R/components_footer.R).
+        facebook: "https://www.facebook.com/publichealthscotland" # Destination of the Facebook icon in the footer. Read by phs_footer_internal() (R/components_footer.R).
+        instagram: "https://www.instagram.com/publichealthscotland" # Destination of the Instagram icon in the footer. Read by phs_footer_internal() (R/components_footer.R).
+        youtube: "https://www.youtube.com/@publichealthscotland" # Destination of the YouTube icon in the footer. Read by phs_footer_internal() (R/components_footer.R).
+        github: "https://github.com/Public-Health-Scotland" # Destination of the GitHub icon in the footer. Read by phs_footer_internal() (R/components_footer.R).

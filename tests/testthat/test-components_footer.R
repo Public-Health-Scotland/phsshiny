@@ -49,9 +49,9 @@ test_that("phs_footer_internal displays app title and version", {
 })
 
 test_that("phs_footer_internal hides version when show_app_version is FALSE", {
-  config <- list(
+  config <- phs_config(config = list(
     footer = list(show_app_version = FALSE)
-  )
+  ))
   footer <- phs_footer_internal(
     metadata = list(title = "Test App", version = "1.0.0"),
     config = config
@@ -61,7 +61,7 @@ test_that("phs_footer_internal hides version when show_app_version is FALSE", {
 })
 
 test_that("phs_footer_internal shows compliance links from config", {
-  config <- list(
+  config <- phs_config(config = list(
     compliance = list(
       accessibility_statement = list(enabled = TRUE),
       privacy_notice = list(enabled = TRUE),
@@ -69,7 +69,7 @@ test_that("phs_footer_internal shows compliance links from config", {
       terms_and_conditions = list(enabled = TRUE),
       contact = list(enabled = TRUE)
     )
-  )
+  ))
   footer <- phs_footer_internal(config = config)
   html <- htmltools::renderTags(footer)$html
   expect_true(grepl("Accessibility", html))
@@ -80,7 +80,7 @@ test_that("phs_footer_internal shows compliance links from config", {
 })
 
 test_that("phs_footer_internal hides disabled compliance links", {
-  config <- list(
+  config <- phs_config(config = list(
     compliance = list(
       accessibility_statement = list(enabled = FALSE),
       privacy_notice = list(enabled = FALSE),
@@ -88,7 +88,7 @@ test_that("phs_footer_internal hides disabled compliance links", {
       terms_and_conditions = list(enabled = FALSE),
       contact = list(enabled = FALSE)
     )
-  )
+  ))
   footer <- phs_footer_internal(config = config)
   html <- htmltools::renderTags(footer)$html
   expect_false(grepl("Accessibility", html))
@@ -106,7 +106,7 @@ test_that("phs_footer_internal includes publichealthscotland.scot link", {
 })
 
 test_that("phs_footer_internal includes social media icons", {
-  config <- list(
+  config <- phs_config(config = list(
     footer = list(
       social_media = list(
         enabled = TRUE,
@@ -119,7 +119,7 @@ test_that("phs_footer_internal includes social media icons", {
         )
       )
     )
-  )
+  ))
   footer <- phs_footer_internal(config = config)
   html <- htmltools::renderTags(footer)$html
   expect_true(grepl("phs-footer-social-icon", html))
@@ -128,11 +128,11 @@ test_that("phs_footer_internal includes social media icons", {
 })
 
 test_that("phs_footer_internal hides social media when disabled", {
-  config <- list(
+  config <- phs_config(config = list(
     footer = list(
       social_media = list(enabled = FALSE)
     )
-  )
+  ))
   footer <- phs_footer_internal(config = config)
   html <- htmltools::renderTags(footer)$html
   expect_false(grepl("phs-footer-social-icon", html))
@@ -167,11 +167,11 @@ test_that("phs_footer_internal works with no metadata", {
 })
 
 test_that("phs_footer_internal version badge links to about page when enabled", {
-  config <- list(
+  config <- phs_config(config = list(
     compliance = list(
       about_app = list(enabled = TRUE)
     )
-  )
+  ))
   footer <- phs_footer_internal(
     metadata = list(version = "1.0.0"),
     config = config
@@ -183,11 +183,11 @@ test_that("phs_footer_internal version badge links to about page when enabled", 
 })
 
 test_that("phs_footer_internal respects custom OGL license URL", {
-  config <- list(
+  config <- phs_config(config = list(
     footer = list(
       ogl_license_url = "https://custom-license-url.com"
     )
-  )
+  ))
   footer <- phs_footer_internal(config = config)
   html <- htmltools::renderTags(footer)$html
   expect_true(grepl("custom-license-url.com", html))

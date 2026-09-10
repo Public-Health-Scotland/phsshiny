@@ -29,6 +29,8 @@ navbar:
           href: articles/data-contracts.html
         - text: Customisation
           href: articles/customisation.html
+        - text: Configuration
+          href: articles/configuration.html
     tutorials:
       text: Tutorials
       menu:
@@ -76,6 +78,7 @@ articles:
       - publication-state
       - data-contracts
       - customisation
+      - configuration
   - title: Developer
     navbar: Developer
     contents:

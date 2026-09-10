@@ -13,9 +13,6 @@ phs_filter_select_search(
   selected = NULL,
   multiple = FALSE,
   all_option = NULL,
-  show_group_labels = TRUE,
-  min_chars = 1L,
-  max_results = 50L,
   placeholder = "Search...",
   optional = FALSE
 )
@@ -56,16 +53,6 @@ an "All" branch wrapping the choices: selecting it checks every leaf
 (which equals "no filter applied"). Silently ignored for single-select.
 Default: \code{"All"}.}
 
-\item{show_group_labels}{Logical. When \code{choices} is a named list of
-vectors, append the group label as a suffix on each result item.
-Default: \code{TRUE}.}
-
-\item{min_chars}{Integer. Minimum characters typed before search results
-begin populating. Default: \code{1L}.}
-
-\item{max_results}{Integer. Maximum number of search results displayed.
-Default: \code{50L}.}
-
 \item{placeholder}{Character or \code{NULL}. Placeholder shown in the
 trigger button when no value is selected. Default: \code{NULL} (the
 component falls back to the localised default).}
@@ -78,7 +65,10 @@ it via the panel's "Edit filters" affordance. Default: \code{FALSE}
 A \code{phs_filter_select_search} descriptor.
 }
 \description{
-Select filter optimised for very high option counts, forces search on.
+A select filter that sets \code{search = TRUE}, rejects hierarchical
+choices, and defaults \code{placeholder} to a search prompt. The search
+box itself appears once the list has more than five options, the same
+rule every select variant follows.
 }
 \seealso{
 Other filters:

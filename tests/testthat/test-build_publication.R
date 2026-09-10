@@ -1,12 +1,27 @@
 # test-build_publication.R
 # Tests for the internal publication builder
 
+# The built app holds its page as a request handler rather than a tag, so a
+# test that needs the markup asks the handler for the landing page.
+rendered_app_html <- function(app) {
+  app$httpHandler(list(
+    PATH_INFO = "/",
+    REQUEST_METHOD = "GET",
+    QUERY_STRING = "",
+    HTTP_HOST = "localhost",
+    SERVER_NAME = "localhost",
+    SERVER_PORT = "1",
+    rook.url_scheme = "http"
+  ))$content
+}
+
 # ==============================================================================
 # build_publication_app returns a shiny app
 # ==============================================================================
 
 test_that("build_publication_app returns shiny.appobj", {
   app <- build_publication_app(
+    config = phs_config(),
     title = "Test",
     pages = list(phs_page("Home", phs_text("Hello")))
   )
@@ -14,6 +29,11 @@ test_that("build_publication_app returns shiny.appobj", {
 })
 
 test_that("build_publication_app works with empty pages", {
+  app <- build_publication_app(title = "Empty", config = phs_config())
+  expect_s3_class(app, "shiny.appobj")
+})
+
+test_that("build_publication_app builds with no config argument at all", {
   app <- build_publication_app(title = "Empty")
   expect_s3_class(app, "shiny.appobj")
 })
@@ -25,6 +45,7 @@ test_that("build_publication_app works with empty pages", {
 
 test_that("build_publication_app injects compliance pages by default", {
   app <- build_publication_app(
+    config = phs_config(),
     title = "Test",
     pages = list(phs_page("Home", phs_text("Hello")))
   )
@@ -58,6 +79,7 @@ test_that("build_publication_app respects disabled compliance pages", {
 
 test_that("build_publication_app includes theme toggle by default", {
   app <- build_publication_app(
+    config = phs_config(),
     title = "Test",
     pages = list(phs_page("Home", phs_text("Hello"))),
     theme_mode = TRUE
@@ -67,6 +89,7 @@ test_that("build_publication_app includes theme toggle by default", {
 
 test_that("build_publication_app works without theme toggle", {
   app <- build_publication_app(
+    config = phs_config(),
     title = "Test",
     pages = list(phs_page("Home", phs_text("Hello"))),
     theme_mode = FALSE
@@ -81,6 +104,7 @@ test_that("build_publication_app works without theme toggle", {
 
 test_that("build_publication_app passes metadata to footer", {
   app <- build_publication_app(
+    config = phs_config(),
     title = "Test",
     pages = list(phs_page("Home", phs_text("Hello"))),
     metadata = list(
@@ -98,6 +122,7 @@ test_that("build_publication_app passes metadata to footer", {
 
 test_that("build_publication_app handles subtitle", {
   app <- build_publication_app(
+    config = phs_config(),
     title = "Test",
     subtitle = "Annual publication",
     pages = list(phs_page("Home", phs_text("Hello")))
@@ -112,6 +137,7 @@ test_that("build_publication_app handles subtitle", {
 
 test_that("build_publication_app handles multi-page with varied content", {
   app <- build_publication_app(
+    config = phs_config(),
     title = "Multi-page Test",
     pages = list(
       phs_page(
@@ -140,6 +166,7 @@ test_that("build_publication_app handles multi-page with varied content", {
 
 test_that("build_publication_app handles chart content", {
   app <- build_publication_app(
+    config = phs_config(),
     title = "Chart Test",
     pages = list(
       phs_page(
@@ -164,6 +191,7 @@ test_that("build_publication_app handles chart content", {
 
 test_that("build_publication_app auto-generates metadata page from tables", {
   app <- build_publication_app(
+    config = phs_config(),
     title = "Test",
     pages = list(
       phs_page(
@@ -192,6 +220,7 @@ test_that("build_publication_app composes server functions", {
 
   # app exercises server composition
   app <- build_publication_app(
+    config = phs_config(),
     title = "Server Test",
     pages = list(
       phs_page(
@@ -217,4 +246,32 @@ test_that("build_publication_app composes server functions", {
   expect_s3_class(app, "shiny.appobj")
   # Server should be a function
   expect_true(is.function(app$serverFuncSource))
+})
+
+
+# ==============================================================================
+# Banner configuration
+# ==============================================================================
+
+test_that("an app builds with a banner whose message is left as NULL", {
+  # NULL asks for the banner type's own wording, which is the idiom the
+  # shipped configuration file and the configuration article recommend.
+  app <- phs_publication(
+    title = "T",
+    home_page = phs_home_page(phs_text("hi")),
+    config = list(app = list(banner = list(enabled = TRUE, message = NULL)))
+  )
+  expect_s3_class(app, "shiny.appobj")
+})
+
+test_that("a builder called with no config argument reads the loaded configuration", {
+  # Evaluating the default must not reload and reassign the package's
+  # current configuration, which would discard what the caller loaded.
+  withr::defer(phs_config())
+  phs_config(config = list(app = list(banner = list(enabled = TRUE, type = "beta"))))
+  app <- build_publication_app(
+    title = "T",
+    pages = list(phs_page("Home", phs_text("hi")))
+  )
+  expect_match(rendered_app_html(app), "phs-banner-beta", fixed = TRUE)
 })

@@ -33,30 +33,26 @@ configuration file can contain multiple environment sections:
 
 ```yaml
 default:
-  theme:
-    preset: "phs"
+  app:
+    banner:
+      enabled: false
 
 production:
   inherits: default
-  performance:
-    cache_assets: true
+  compliance:
+    about_statistics:
+      enabled: true
 
 development:
   inherits: default
-  performance:
-    cache_assets: false
+  compliance:
+    about_statistics:
+      enabled: false
 ```
 }
 \section{Configuration Keys}{
 
-\describe{
-  \item{theme}{Theme settings (preset, brand, colors)}
-  \item{compliance}{Compliance page settings (accessibility, privacy)}
-  \item{performance}{Performance options (lazy loading, caching)}
-  \item{layout}{Layout constraints (max_width, padding)}
-  \item{metadata}{Metadata display options (version, data_updated)}
-  \item{data}{Data contract policy (contract_level)}
-}
+Every key, its default and what reads it is listed in \code{vignette("configuration")}.
 }
 
 \examples{
@@ -67,8 +63,7 @@ config <- phs_config()
 # Load with app-level overrides
 config <- phs_config(
   config = list(
-    theme = list(preset = "phs-dark"),
-    metadata = list(show_version = TRUE)
+    app = list(banner = list(type = "beta"))
   )
 )
 

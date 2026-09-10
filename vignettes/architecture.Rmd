@@ -403,7 +403,7 @@ The configuration hierarchy:
 ```{r}
 # Dot-notation traversal
 phs_config_get("compliance.accessibility_statement.enabled")
-phs_config_get("theme.preset")
+phs_config_get("app.banner.type")
 
 # With config object (used internally)
 phs_config_get("compliance.about_app.enabled", config = config)
@@ -414,10 +414,8 @@ phs_config_set("app.title", "New Title")
 
 ### Adding a config option
 
-1. Add the default value to `inst/config/default-config.yml`
-2. Add a fallback in `get_builtin_defaults()` in `R/phs_config.R`
-3. Access via `phs_config_get("category.key")`
-4. Document the option
+1. Add the key and its default to `inst/config/default-config.yml`, with a comment on the same line (or directly above) saying what it does and what reads it. The configuration reference and its test are generated from that comment, so an undescribed key fails the test.
+2. Read it where it is needed with `phs_config_get("section.key")`. Reading a key without a `default` is an error when the key is absent, so a key the package itself reads always comes from the yaml file.
 
 
 ## ID generation

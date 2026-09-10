@@ -296,11 +296,8 @@ phs_filter_select_tree(
 
 ### `phs_filter_select_search()` — type-ahead / search-first
 
-For high-cardinality choice spaces (hundreds) where scrolling a list
-is impractical. Forces search on. When supplied grouped choices, the
-group label can appear as a suffix on each result item (e.g.
-`"Edinburgh (HSCP)"`), which is useful when items with similar names
-appear across different levels of a hierarchy.
+A flat select that sets `search = TRUE`, rejects hierarchical choices, and defaults its placeholder to a search prompt.
+The search box appears once the list has more than five options, which is the rule every select variant follows.
 
 ```{r}
 phs_filter_select_search(
@@ -310,10 +307,7 @@ phs_filter_select_search(
     "HSCP"         = c(...),
     "GP practice"  = c(...)
   ),
-  show_group_labels = TRUE,  # suffix each result with its group label
-  min_chars         = 1L,
-  max_results       = 25L,
-  placeholder       = "Search NHS boards, HSCPs, or practices..."
+  placeholder = "Search NHS boards, HSCPs, or practices..."
 )
 ```
 

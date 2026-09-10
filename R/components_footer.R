@@ -39,7 +39,6 @@ phs_footer_internal <- function(metadata = list(),
   app_version <- metadata$version %||% NULL
   show_app_version <- phs_config_get(
     "footer.show_app_version",
-    default = TRUE,
     config = config
   )
 
@@ -171,7 +170,6 @@ phs_footer_internal <- function(metadata = list(),
 
   phs_url <- phs_config_get(
     "footer.publichealthscotland_url",
-    default = "https://publichealthscotland.scot",
     config = config
   )
 
@@ -189,7 +187,6 @@ phs_footer_internal <- function(metadata = list(),
   # Social media icons
   social_enabled <- phs_config_get(
     "footer.social_media.enabled",
-    default = TRUE,
     config = config
   )
 
@@ -200,27 +197,22 @@ phs_footer_internal <- function(metadata = list(),
     social_links <- custom_content$social_media %||% list(
       linkedin = phs_config_get(
         "footer.social_media.links.linkedin",
-        default = "https://www.linkedin.com/company/public-health-scotland",
         config = config
       ),
       facebook = phs_config_get(
         "footer.social_media.links.facebook",
-        default = "https://www.facebook.com/publichealthscotland",
         config = config
       ),
       instagram = phs_config_get(
         "footer.social_media.links.instagram",
-        default = "https://www.instagram.com/publichealthscotland",
         config = config
       ),
       youtube = phs_config_get(
         "footer.social_media.links.youtube",
-        default = "https://www.youtube.com/@publichealthscotland",
         config = config
       ),
       github = phs_config_get(
         "footer.social_media.links.github",
-        default = "https://github.com/Public-Health-Scotland",
         config = config
       )
     )
@@ -272,7 +264,6 @@ phs_footer_internal <- function(metadata = list(),
 
   ogl_url <- phs_config_get(
     "footer.ogl_license_url",
-    default = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
     config = config
   )
 

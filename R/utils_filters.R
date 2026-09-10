@@ -425,8 +425,10 @@ filter_is_no_filter <- function(filter, val) {
     # Use the flat-leaf set so the comparison works for flat, grouped, and
     # tree-shaped choices uniformly. Without this the as.character() call
     # on a nested list produces unmatchable rubbish and "all selected"
-    # never registers as no-filter for tree-shape descriptors.
-    return(setequal(as.character(val), .flat_choice_leaves(filter$choices)))
+    # never registers as no-filter for tree-shape descriptors. The leaves
+    # are computed once at construction and read here rather than
+    # recomputed from `choices` on every call.
+    return(setequal(as.character(val), filter$choice_leaves))
   }
   if (inherits(filter, "phs_filter_range")) {
     return(val[1] <= filter$min && val[2] >= filter$max)
@@ -768,7 +770,7 @@ validate_filter_input.phs_filter_select <- function(filter, val) {
     return(NULL)
   }
 
-  leaves <- .flat_choice_leaves(filter$choices)
+  leaves <- filter$choice_leaves
   kept <- value[value %in% leaves]
   if (length(kept) < length(value)) {
     reject_filter_input(filter, "A value is not one of the declared choices.")
@@ -1365,6 +1367,10 @@ apply_single_filter <- function(df, filter_spec) {
 #'
 #' @return Named list of filter values (filter ID -> value).
 #'
+#' @details
+#' Filters are found through the registry every materialiser writes to, so
+#' a page whose id is \code{"global"} keeps its own scope.
+#'
 #' @examples
 #' \dontrun{
 #' # In server function
@@ -1377,69 +1383,17 @@ apply_single_filter <- function(df, filter_spec) {
 #' @family filter-access
 #' @export
 phs_get_active_filters <- function(session, page_id = NULL) {
-  all_keys <- names(session$userData)
-
-  # Always include global-scope filters
-  filter_keys <- grep("^global_filter_", all_keys, value = TRUE)
-
-  # Also include page-scope filters when page_id is supplied
-  if (!is.null(page_id)) {
-    page_keys <- grep(paste0("^", page_id, "_filter_"), all_keys, value = TRUE)
-    filter_keys <- c(filter_keys, page_keys)
-  }
+  scopes <- if (is.null(page_id)) "global" else c("global", "page")
+  keys <- find_filter_keys(session, scopes = scopes, page_id = page_id)
 
   filters <- list()
-  for (key in filter_keys) {
+  for (key in keys) {
     filter_reactive <- session$userData[[key]]
-
-    if (is.function(filter_reactive)) {
-      filter_spec <- tryCatch(
-        filter_reactive(),
-        error = function(e) NULL
-      )
-
-      if (!is.null(filter_spec)) {
-        filters[[filter_spec$id]] <- filter_spec$value
-      }
-    }
+    if (!is.function(filter_reactive)) next
+    filter_spec <- tryCatch(filter_reactive(), error = function(e) NULL)
+    if (!is.null(filter_spec)) filters[[filter_spec$id]] <- filter_spec$value
   }
-
   filters
-}
-
-
-#' Get All Active Filter Keys (All Scopes)
-#'
-#' @description
-#' Returns the \code{session$userData} keys for all active filters in scope
-#' order: global -> page -> section. Used by filter bars to collect parent-scope
-#' context when building modal header summaries.
-#'
-#' @param session Shiny session object.
-#' @param page_id Character. The current page ID.
-#' @param section_id Character or \code{NULL}. The current section ID.
-#'   If \code{NULL}, section-scope keys are excluded.
-#'
-#' @return Character vector of \code{session$userData} keys.
-#'
-#' @keywords internal
-get_all_active_filters <- function(session, page_id, section_id = NULL) {
-  all_keys <- names(session$userData)
-
-  global_keys <- grep("^global_filter_", all_keys, value = TRUE)
-  page_keys <- grep(paste0("^", page_id, "_filter_"), all_keys, value = TRUE)
-
-  section_keys <- if (!is.null(section_id)) {
-    grep(
-      paste0("^", page_id, "_", section_id, "_filter_"),
-      all_keys,
-      value = TRUE
-    )
-  } else {
-    character(0)
-  }
-
-  c(global_keys, page_keys, section_keys)
 }
 
 

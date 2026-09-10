@@ -102,20 +102,20 @@ test_that("phs_filter_select_tree materialises cleanly", {
 # phs_filter_select_search
 # ---------------------------------------------------------------------------
 
-test_that("phs_filter_select_search constructs a type-ahead descriptor", {
-  x <- phs_filter_select_search(
-    "area", "area", "Area",
-    choices = c("Edinburgh", "Glasgow", "Aberdeen"),
-    show_group_labels = TRUE,
-    min_chars = 2, max_results = 25
-  )
-  expect_s3_class(x, "phs_filter_select_search")
-  expect_s3_class(x, "phs_input_select_search")
-  expect_s3_class(x, "phs_filter_select")
+test_that("phs_filter_select_search has no unread parameters", {
+  expect_false(any(c("show_group_labels", "min_chars", "max_results") %in%
+    names(formals(phs_filter_select_search))))
+  x <- phs_filter_select_search("s", "col", "Search", choices = c("a", "b"))
+  expect_null(x$min_chars)
   expect_true(x$search)
-  expect_true(x$show_group_labels)
-  expect_equal(x$min_chars, 2L)
-  expect_equal(x$max_results, 25L)
+})
+
+test_that("phs_input_select_search has no unread parameters", {
+  expect_false(any(c("show_group_labels", "min_chars", "max_results") %in%
+    names(formals(phs_input_select_search))))
+  x <- phs_input_select_search("s", id = "s", choices = c("a", "b"))
+  expect_null(x$min_chars)
+  expect_true(x$search)
 })
 
 test_that("phs_filter_select_search accepts grouped choices", {
@@ -227,22 +227,6 @@ test_that("phs_input_select_tree rejects flat choices", {
     phs_input_select_tree("Geo", id = "geo", choices = c("a", "b")),
     "hierarchical"
   )
-})
-
-test_that("phs_input_select_search constructs a type-ahead descriptor", {
-  x <- phs_input_select_search(
-    "Area",
-    id = "area",
-    choices = c("Edinburgh", "Glasgow", "Aberdeen"),
-    show_group_labels = TRUE,
-    min_chars = 2, max_results = 25
-  )
-  expect_s3_class(x, "phs_input_select_search")
-  expect_s3_class(x, "phs_input_select")
-  expect_true(x$search)
-  expect_true(x$show_group_labels)
-  expect_equal(x$min_chars, 2L)
-  expect_equal(x$max_results, 25L)
 })
 
 test_that("phs_input_range_date creates a valid descriptor", {
@@ -723,4 +707,34 @@ test_that("phs_scoped_lookup level_order errors on values absent from data", {
     ),
     "Not A Real Level"
   )
+})
+
+
+test_that("select descriptors carry their flat leaf set", {
+  flat <- phs_filter_select("f", "col", "Flat", choices = c("a", "b"), multiple = TRUE)
+  tree <- phs_filter_select_tree("t", "col", "Tree",
+    choices = list(North = list("N1", "N2"), South = list("S1")), multiple = TRUE
+  )
+  expect_equal(flat$choice_leaves, c("a", "b"))
+  expect_equal(tree$choice_leaves, c("N1", "N2", "S1"))
+})
+
+test_that("the no-filter check reads the stored leaves", {
+  # If the check recomputed from `choices`, changing choice_leaves alone
+  # would have no effect. Protects the one-computation design.
+  f <- phs_filter_select("f", "col", "Flat", choices = c("a", "b"), multiple = TRUE)
+  expect_true(filter_is_no_filter(f, c("a", "b")))
+  f$choice_leaves <- c("a", "b", "c")
+  expect_false(filter_is_no_filter(f, c("a", "b")))
+})
+
+test_that("a filter select and its form-input twin carry the same leaves", {
+  # Both surfaces render through the same tree-select code, so both need
+  # the flat leaf set computed once at construction rather than one of
+  # them recomputing it whenever something asks.
+  choices <- list("North region" = c("N1", "N2"), "South region" = "S1")
+  filter <- phs_filter_select("f", "col", "Area", choices = choices, multiple = TRUE)
+  input <- phs_input_select("Area", id = "f", choices = choices, multiple = TRUE)
+  expect_equal(input$choice_leaves, filter$choice_leaves)
+  expect_equal(input$choice_leaves, c("N1", "N2", "S1"))
 })

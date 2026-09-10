@@ -26,7 +26,9 @@
 #'   or \code{NULL}.
 #' @param pages List of \code{phs_page} or \code{phs_topic} descriptors.
 #' @param metadata Named list. Application metadata.
-#' @param config List. Merged configuration.
+#' @param config List. Merged configuration, as returned by
+#'   \code{phs_config()}. \code{NULL} uses the configuration currently in
+#'   force, which is the defaults when the app has not loaded its own.
 #' @param theme_mode Logical. Include theme mode toggle.
 #' @param ... Additional arguments (currently unused).
 #'
@@ -38,11 +40,13 @@ build_app_core <- function(title, subtitle = NULL,
                            pages = list(),
                            global_controls = NULL,
                            metadata = list(),
-                           config = list(),
+                           config = NULL,
                            theme_mode = TRUE,
                            banner = NULL,
                            app_type = NULL,
                            ...) {
+  config <- config %||% current_config()
+
   # ==========================================================================
   # Step 1: Assemble content pages (home + user pages)
   # ==========================================================================
@@ -313,11 +317,11 @@ build_app_core <- function(title, subtitle = NULL,
   # can switch one on per environment.
   if (!is.null(banner)) {
     banner_ui <- banner
-  } else if (isTRUE(phs_config_get("app.banner.enabled"))) {
+  } else if (isTRUE(phs_config_get("app.banner.enabled", config = config))) {
     banner_ui <- phs_banner(
-      type = phs_config_get("app.banner.type") %||% "test",
-      message = phs_config_get("app.banner.message"),
-      dismissible = phs_config_get("app.banner.dismissible") %||% FALSE
+      type = phs_config_get("app.banner.type", config = config) %||% "test",
+      message = phs_config_get("app.banner.message", config = config),
+      dismissible = phs_config_get("app.banner.dismissible", config = config) %||% FALSE
     )
   }
 

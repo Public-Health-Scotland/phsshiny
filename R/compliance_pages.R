@@ -31,12 +31,10 @@ compliance_accessibility_page <- function(config = NULL,
 
   contact_email <- phs_config_get(
     "compliance.accessibility_statement.contact_email",
-    default = "phs.otherformats@phs.scot",
     config = config
   )
   compliance_status <- phs_config_get(
     "compliance.accessibility_statement.compliance_status",
-    default = "partially",
     config = config
   )
   app_title <- metadata$title %||% "this application"

@@ -414,6 +414,7 @@ phs_filter_select <- function(id = NULL, column, label,
       column             = column,
       label              = label,
       choices            = choices,
+      choice_leaves      = choice_leaves,
       selected           = selected,
       multiple           = multiple,
       all_option         = all_option,
@@ -531,6 +532,7 @@ phs_filter_select_tree <- function(id = NULL, column, label,
       column             = column,
       label              = label,
       choices            = choices,
+      choice_leaves      = choice_leaves,
       selected           = selected,
       multiple           = multiple,
       all_option         = all_option,
@@ -557,16 +559,12 @@ phs_filter_select_tree <- function(id = NULL, column, label,
 
 #' Search-first select filter (type-ahead combobox)
 #'
-#' Select filter optimised for very high option counts, forces search on.
+#' A select filter that sets \code{search = TRUE}, rejects hierarchical
+#' choices, and defaults \code{placeholder} to a search prompt. The search
+#' box itself appears once the list has more than five options, the same
+#' rule every select variant follows.
 #'
 #' @inheritParams phs_filter_select
-#' @param show_group_labels Logical. When \code{choices} is a named list of
-#'   vectors, append the group label as a suffix on each result item.
-#'   Default: \code{TRUE}.
-#' @param min_chars Integer. Minimum characters typed before search results
-#'   begin populating. Default: \code{1L}.
-#' @param max_results Integer. Maximum number of search results displayed.
-#'   Default: \code{50L}.
 #'
 #' @return A \code{phs_filter_select_search} descriptor.
 #' @family filters
@@ -576,9 +574,6 @@ phs_filter_select_search <- function(id = NULL, column, label,
                                      selected = NULL,
                                      multiple = FALSE,
                                      all_option = NULL,
-                                     show_group_labels = TRUE,
-                                     min_chars = 1L,
-                                     max_results = 50L,
                                      placeholder = "Search...",
                                      optional = FALSE) {
   if (!is.null(choices) && .is_tree_shape(choices)) {
@@ -592,9 +587,6 @@ phs_filter_select_search <- function(id = NULL, column, label,
   validate_string(label, "label")
   id <- resolve_descriptor_id(id, label)
   validate_logical(multiple, "multiple")
-  validate_logical(show_group_labels, "show_group_labels")
-  validate_numeric(as.numeric(min_chars), "min_chars", min = 0)
-  validate_numeric(as.numeric(max_results), "max_results", min = 1)
   validate_string(placeholder, "placeholder", allow_null = TRUE)
   if (!is.null(all_option)) validate_string(all_option, "all_option")
 
@@ -619,19 +611,17 @@ phs_filter_select_search <- function(id = NULL, column, label,
 
   structure(
     list(
-      id                = id,
-      column            = column,
-      label             = label,
-      choices           = choices,
-      selected          = selected,
-      multiple          = multiple,
-      all_option        = all_option,
-      search            = TRUE,
-      placeholder       = placeholder,
-      optional          = isTRUE(optional),
-      show_group_labels = isTRUE(show_group_labels),
-      min_chars         = as.integer(min_chars),
-      max_results       = as.integer(max_results)
+      id            = id,
+      column        = column,
+      label         = label,
+      choices       = choices,
+      choice_leaves = choice_leaves,
+      selected      = selected,
+      multiple      = multiple,
+      all_option    = all_option,
+      search        = TRUE,
+      placeholder   = placeholder,
+      optional      = isTRUE(optional)
     ),
     class = c(
       "phs_filter_select_search", "phs_input_select_search",

@@ -1352,7 +1352,7 @@ phs_custom <- function(ui, server = NULL) {
 #' Creates an always-visible control bar containing any mix of data-filter
 #' inputs (\code{\link{phs_filter_select}},
 #' \code{\link{phs_filter_select_tree}},
-#' \code{\link{phs_filter_select_search}}, \code{\link{phs_filter_range}},
+#' \code{\link{phs_filter_range}},
 #' \code{\link{phs_filter_range_date}}, \code{\link{phs_filter_custom}}) and
 #' view-mode switches (\code{\link{phs_switch}}).
 #'
@@ -1363,7 +1363,6 @@ phs_custom <- function(ui, server = NULL) {
 #'
 #' @param ... Any mix of \code{\link{phs_filter_select}},
 #'   \code{\link{phs_filter_select_tree}},
-#'   \code{\link{phs_filter_select_search}},
 #'   \code{\link{phs_filter_range}}, \code{\link{phs_filter_range_date}},
 #'   \code{\link{phs_filter_custom}}, and \code{\link{phs_switch}} descriptors.
 #'   Alternatively, pass a list via the \code{filters} named argument.

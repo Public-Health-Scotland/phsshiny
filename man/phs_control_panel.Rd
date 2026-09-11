@@ -16,7 +16,6 @@ phs_control_panel(
 \arguments{
 \item{...}{Any mix of \code{\link{phs_filter_select}},
 \code{\link{phs_filter_select_tree}},
-\code{\link{phs_filter_select_search}},
 \code{\link{phs_filter_range}}, \code{\link{phs_filter_range_date}},
 \code{\link{phs_filter_custom}}, and \code{\link{phs_switch}} descriptors.
 Alternatively, pass a list via the \code{filters} named argument.}
@@ -48,7 +47,7 @@ An object of class \code{c("phs_control_panel", "phs_descriptor")}.
 Creates an always-visible control bar containing any mix of data-filter
 inputs (\code{\link{phs_filter_select}},
 \code{\link{phs_filter_select_tree}},
-\code{\link{phs_filter_select_search}}, \code{\link{phs_filter_range}},
+\code{\link{phs_filter_range}},
 \code{\link{phs_filter_range_date}}, \code{\link{phs_filter_custom}}) and
 view-mode switches (\code{\link{phs_switch}}).
 
@@ -122,7 +121,6 @@ Other filters:
 \code{\link[=phs_filter_range_date]{phs_filter_range_date()}},
 \code{\link[=phs_filter_select]{phs_filter_select()}},
 \code{\link[=phs_filter_select_scoped]{phs_filter_select_scoped()}},
-\code{\link[=phs_filter_select_search]{phs_filter_select_search()}},
 \code{\link[=phs_filter_select_tree]{phs_filter_select_tree()}},
 \code{\link[=phs_scoped_lookup]{phs_scoped_lookup()}},
 \code{\link[=phs_switch]{phs_switch()}},

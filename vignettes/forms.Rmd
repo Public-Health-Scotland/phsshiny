@@ -181,8 +181,8 @@ phs_input_select_tree("Health topic",
 )
 ```
 
-For a flat list where the reader knows what they are looking for, use `phs_input_select_search()` instead.
-It sets `search = TRUE`, rejects hierarchical choices, and defaults its placeholder to a search prompt.
+For a flat list where the reader knows what they are looking for, add a search box to
+`phs_input_select()` instead, with `search = TRUE` and a `placeholder` such as `"Search..."`.
 
 The `choices` nested list supports three element types:
 

@@ -17,8 +17,6 @@
 #'   \item \strong{phs_filter_select_tree} - Hierarchical tree-select for
 #'     genuine tree-shaped data, supporting \code{expand_level},
 #'     \code{multi_level}, and \code{\link{phs_tree_group}()} headings.
-#'   \item \strong{phs_filter_select_search} - Type-ahead / search-first
-#'     selector for very high option counts (50+).
 #'   \item \strong{phs_filter_range} - Numeric range (min/max number inputs).
 #'     Inactive when the range spans the full declared min/max.
 #'   \item \strong{phs_filter_range_date} - Date range picker.
@@ -441,8 +439,8 @@ phs_filter_select <- function(id = NULL, column, label,
 #' Hierarchical tree-select filter for genuinely tree-shaped choice data.
 #' Use when items have parent / child relationships the user should be
 #' able to expand, collapse, and select across. See
-#' \code{\link{phs_filter_select}()} for flat / visually-grouped data and
-#' \code{\link{phs_filter_select_search}()} when leaf counts are very high.
+#' \code{\link{phs_filter_select}()} for flat / visually-grouped data,
+#' including a search box for high option counts (\code{search = TRUE}).
 #'
 #' @inheritParams phs_filter_select
 #' @param choices A nested named list; at least one element must itself be
@@ -546,85 +544,6 @@ phs_filter_select_tree <- function(id = NULL, column, label,
     ),
     class = c(
       "phs_filter_select_tree", "phs_input_select_tree",
-      "phs_filter_select", "phs_input_select",
-      "phs_filter", "phs_input", "phs_descriptor"
-    )
-  )
-}
-
-
-# ==============================================================================
-# phs_filter_select_search
-# ==============================================================================
-
-#' Search-first select filter (type-ahead combobox)
-#'
-#' A select filter that sets \code{search = TRUE}, rejects hierarchical
-#' choices, and defaults \code{placeholder} to a search prompt. The search
-#' box itself appears once the list has more than five options, the same
-#' rule every select variant follows.
-#'
-#' @inheritParams phs_filter_select
-#'
-#' @return A \code{phs_filter_select_search} descriptor.
-#' @family filters
-#' @export
-phs_filter_select_search <- function(id = NULL, column, label,
-                                     choices = NULL, data = NULL,
-                                     selected = NULL,
-                                     multiple = FALSE,
-                                     all_option = NULL,
-                                     placeholder = "Search...",
-                                     optional = FALSE) {
-  if (!is.null(choices) && .is_tree_shape(choices)) {
-    stop(
-      "phs_filter_select_search() does not accept hierarchical choices. ",
-      "Use phs_filter_select_tree() for tree-shaped data.",
-      call. = FALSE
-    )
-  }
-  validate_string(column, "column")
-  validate_string(label, "label")
-  id <- resolve_descriptor_id(id, label)
-  validate_logical(multiple, "multiple")
-  validate_string(placeholder, "placeholder", allow_null = TRUE)
-  if (!is.null(all_option)) validate_string(all_option, "all_option")
-
-  if (!isTRUE(multiple)) all_option <- NULL
-
-  if (is.null(choices)) {
-    if (!is.data.frame(data)) {
-      stop("'data' must be a data frame", call. = FALSE)
-    }
-    if (!column %in% names(data)) {
-      stop(sprintf("Column '%s' not found in 'data'", column),
-        call. = FALSE
-      )
-    }
-    choices <- sort(unique(stats::na.omit(data[[column]])))
-  }
-
-  choice_leaves <- .flat_choice_leaves(choices)
-  if (is.null(selected)) {
-    selected <- if (multiple) choice_leaves else choice_leaves[[1L]]
-  }
-
-  structure(
-    list(
-      id            = id,
-      column        = column,
-      label         = label,
-      choices       = choices,
-      choice_leaves = choice_leaves,
-      selected      = selected,
-      multiple      = multiple,
-      all_option    = all_option,
-      search        = TRUE,
-      placeholder   = placeholder,
-      optional      = isTRUE(optional)
-    ),
-    class = c(
-      "phs_filter_select_search", "phs_input_select_search",
       "phs_filter_select", "phs_input_select",
       "phs_filter", "phs_input", "phs_descriptor"
     )

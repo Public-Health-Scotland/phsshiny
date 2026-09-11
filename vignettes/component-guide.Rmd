@@ -333,26 +333,27 @@ CSS classes: `.phs-control-panel`, `.phs-control-body`, `.phs-control-inputs`,
 
 ### Select-filter variants
 
-The select-filter family is split into three explicit constructors. Pick
+The select-filter family is split into two explicit constructors. Pick
 the one whose shape matches your data; `phs_filter_select()` errors on
-hierarchical choices and points to `phs_filter_select_tree()`.
+hierarchical choices and points to `phs_filter_select_tree()`. A search
+box for high option counts is a parameter of `phs_filter_select()`
+itself (`search = TRUE`), not a separate constructor.
 
 | Constructor | Shape | Notable params |
 |-------------|-------|----------------|
 | `phs_filter_select()`        | Flat vector, named vector, or named list of vectors (visual grouping) | `multiple`, `all_option`, `search`, `max_select`, `placeholder` |
 | `phs_filter_select_tree()`   | Nested list; `phs_tree_group()` for labelled headings | + `expand_level`, `multi_level` |
-| `phs_filter_select_search()` | Flat or grouped, no hierarchy | `placeholder` |
 
-Common-parameter reference (applies across all three):
+Common-parameter reference (applies across both):
 
 | Parameter | Default | Purpose |
 |-----------|---------|---------|
 | `id`, `column`, `label` | required | Slot id, data column, user-visible label |
 | `multiple` | `FALSE` | Allow multiple selection. Many tree-only parameters require this. |
 | `all_option` | `"All"` (select / tree) | Label for the wrapper branch in multi-select mode. Toggling it checks every leaf. Silently dropped on single-select. |
-| `search` | `TRUE` | Show the in-panel search box. Auto-suppressed for 5 or fewer leaves, on every variant including `phs_filter_select_search()`. |
+| `search` | `TRUE` | Show the in-panel search box. Auto-suppressed for 5 or fewer leaves. |
 | `max_select` | `NULL` | Cap on the number of selected items. Multi-select only. |
-| `placeholder` | `NULL` | Trigger placeholder text when no value is selected. Falls back to "Select..." on `phs_filter_select()` and `phs_filter_select_tree()`, and to "Search..." on `phs_filter_select_search()`. |
+| `placeholder` | `NULL` | Trigger placeholder text when no value is selected. Falls back to "Select..." when left as `NULL`; pass `placeholder = "Search..."` for a type-ahead style prompt. |
 | `optional` | `FALSE` | Hide the filter until added via the panel's "Edit filters" affordance. |
 
 Tree-only parameters (`phs_filter_select_tree()`):

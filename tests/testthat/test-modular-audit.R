@@ -249,13 +249,13 @@ test_that("tree / search variants emit the same tree-select shell", {
       )
     ),
     list(
-      filt = phs_filter_select_search(
+      filt = phs_filter_select(
         "x", "x", "x",
-        choices = flat_choices, multiple = TRUE
+        choices = flat_choices, multiple = TRUE, search = TRUE
       ),
-      inp = phs_input_select_search(
+      inp = phs_input_select(
         "x",
-        id = "x", choices = flat_choices, multiple = TRUE
+        id = "x", choices = flat_choices, multiple = TRUE, search = TRUE
       )
     )
   )

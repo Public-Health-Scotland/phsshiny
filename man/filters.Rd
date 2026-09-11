@@ -21,8 +21,6 @@ shape of the choice data.
   \item \strong{phs_filter_select_tree} - Hierarchical tree-select for
     genuine tree-shaped data, supporting \code{expand_level},
     \code{multi_level}, and \code{\link{phs_tree_group}()} headings.
-  \item \strong{phs_filter_select_search} - Type-ahead / search-first
-    selector for very high option counts (50+).
   \item \strong{phs_filter_range} - Numeric range (min/max number inputs).
     Inactive when the range spans the full declared min/max.
   \item \strong{phs_filter_range_date} - Date range picker.

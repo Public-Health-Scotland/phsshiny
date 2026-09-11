@@ -164,9 +164,8 @@ phs_content (base class)
 phs_descriptor (non-content descriptors)
 ├── phs_control_panel              → Page-level filter / switch container
 └── phs_filter (base)
-    ├── phs_filter_select          → Flat dropdown (visual grouping optional)
+    ├── phs_filter_select          → Flat dropdown (visual grouping optional, search = TRUE for a search box)
     ├── phs_filter_select_tree     → Hierarchical tree-select
-    ├── phs_filter_select_search   → Type-ahead / search-first combobox
     ├── phs_filter_range           → Numeric min/max
     ├── phs_filter_range_date      → Date min/max
     └── phs_filter_custom          → Escape hatch (custom UI + filter_func)

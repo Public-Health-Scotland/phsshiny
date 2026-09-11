@@ -154,14 +154,13 @@ phs_control_panel(
 
 ## Filter types
 
-The select family is split into three explicit constructors. Pick the
+The select family is split into two explicit constructors. Pick the
 one that matches the shape of your data.
 
 | Constructor | Pattern | Use when |
 |-------------|---------|----------|
-| `phs_filter_select()`        | Flat dropdown (optional visual grouping) | Single attribute, up to ~50 options |
+| `phs_filter_select()`        | Flat dropdown (optional visual grouping, optional search box) | Single attribute, any option count |
 | `phs_filter_select_tree()`   | Hierarchical tree-select                 | Genuine tree-shaped data, want expand/collapse, `multi_level`, etc. |
-| `phs_filter_select_search()` | Type-ahead / search-first combobox       | Hundreds+ options and users know what they want |
 
 Plus the range and custom variants:
 
@@ -207,6 +206,23 @@ phs_filter_select(
     Secondary  = c("Emergency department", "Minor injuries")
   ),
   multiple = TRUE
+)
+```
+
+For high option counts, add a search box with `search = TRUE` (the
+default) and a `placeholder` such as `"Search..."`. It appears once the
+list has more than five options, the same rule every select variant
+follows.
+
+```{r}
+phs_filter_select(
+  id = "area_search", column = "Area", label = "Find an area",
+  choices = list(
+    "Health board" = c(...),
+    "HSCP"         = c(...),
+    "GP practice"  = c(...)
+  ),
+  placeholder = "Search NHS boards, HSCPs, or practices..."
 )
 ```
 
@@ -293,23 +309,6 @@ phs_filter_select_tree(
   level".
 - `expand_level` (default `1L`) controls how many tree levels are
   expanded on load.
-
-### `phs_filter_select_search()` — type-ahead / search-first
-
-A flat select that sets `search = TRUE`, rejects hierarchical choices, and defaults its placeholder to a search prompt.
-The search box appears once the list has more than five options, which is the rule every select variant follows.
-
-```{r}
-phs_filter_select_search(
-  id = "area_search", column = "Area", label = "Find an area",
-  choices = list(
-    "Health board" = c(...),
-    "HSCP"         = c(...),
-    "GP practice"  = c(...)
-  ),
-  placeholder = "Search NHS boards, HSCPs, or practices..."
-)
-```
 
 ### `phs_filter_range()` — numeric range
 

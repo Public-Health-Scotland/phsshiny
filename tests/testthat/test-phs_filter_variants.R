@@ -1,6 +1,5 @@
 # Tests for the select-filter family variants and the renamed date-range:
 #   - phs_filter_select_tree   (hierarchical)
-#   - phs_filter_select_search (type-ahead)
 #   - phs_filter_range_date    (date range)
 # and their form-input mirrors. Also covers the .flat_choice_leaves helper
 # and the chevron-rendering rules that distinguish single-select group
@@ -99,70 +98,18 @@ test_that("phs_filter_select_tree materialises cleanly", {
 
 
 # ---------------------------------------------------------------------------
-# phs_filter_select_search
+# Search box on the base select constructors
 # ---------------------------------------------------------------------------
 
-test_that("phs_filter_select_search has no unread parameters", {
-  expect_false(any(c("show_group_labels", "min_chars", "max_results") %in%
-    names(formals(phs_filter_select_search))))
-  x <- phs_filter_select_search("s", "col", "Search", choices = c("a", "b"))
-  expect_null(x$min_chars)
-  expect_true(x$search)
-})
-
-test_that("phs_input_select_search has no unread parameters", {
-  expect_false(any(c("show_group_labels", "min_chars", "max_results") %in%
-    names(formals(phs_input_select_search))))
-  x <- phs_input_select_search("s", id = "s", choices = c("a", "b"))
-  expect_null(x$min_chars)
-  expect_true(x$search)
-})
-
-test_that("phs_filter_select_search accepts grouped choices", {
-  grouped <- list(
-    "Health Board" = c("NHS Lothian", "NHS GGC"),
-    "HSCP"         = c("Edinburgh", "Glasgow City")
+test_that("the search-select constructors are gone and the base constructor covers them", {
+  expect_false(exists("phs_filter_select_search", asNamespace("phsshiny")))
+  expect_false(exists("phs_input_select_search", asNamespace("phsshiny")))
+  f <- phs_filter_select("s", "col", "Search",
+    choices = c("a", "b"), search = TRUE,
+    placeholder = "Search..."
   )
-  x <- phs_filter_select_search(
-    "area", "area", "Area",
-    choices = grouped
-  )
-  expect_equal(x$choices, grouped)
-})
-
-test_that("phs_filter_select_search rejects tree-shape choices", {
-  expect_error(
-    phs_filter_select_search(
-      "area", "area", "Area",
-      choices = tree_choices
-    ),
-    "tree"
-  )
-})
-
-test_that("phs_filter_select_search single-select default is the first flat leaf", {
-  # Single-select on grouped choices used to set selected to the first
-  # inner list element; the flat-leaves fix returns a scalar.
-  x <- phs_filter_select_search(
-    "area", "area", "Area",
-    choices = list(
-      "Health Board" = c("NHS Lothian", "NHS GGC"),
-      "HSCP"         = c("Edinburgh")
-    ),
-    multiple = FALSE
-  )
-  expect_type(x$selected, "character")
-  expect_length(x$selected, 1L)
-  expect_equal(x$selected, "NHS Lothian")
-})
-
-test_that("phs_filter_select_search materialises cleanly", {
-  out <- materialise(phs_filter_select_search(
-    "area", "area", "Area",
-    choices = c("Edinburgh", "Glasgow")
-  ))
-  expect_true(!is.null(out$ui))
-  expect_true(is.function(out$server))
+  expect_true(f$search)
+  expect_equal(f$placeholder, "Search...")
 })
 
 
@@ -285,7 +232,7 @@ test_that("filter_is_no_filter recognises all-leaves selected for tree-shape", {
 # ---------------------------------------------------------------------------
 
 test_that("single-select grouped choices do not render a chevron toggle", {
-  x <- phs_filter_select_search(
+  x <- phs_filter_select(
     "area", "area", "Area",
     choices = list(
       "Health Board" = c("NHS Lothian", "NHS GGC"),

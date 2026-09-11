@@ -3,6 +3,10 @@
 
 frame <- data.frame(hb = c("A", "B", "C"), n = 1:3)
 
+# The process store outlives a single test file, so clear it on the way
+# out and leave the next file with an empty one.
+withr::defer(reset_process_data_store())
+
 test_that("validate_data_arg() accepts a declaration and still rejects other shapes", {
   d <- phs_data("Adm", frame)
   expect_invisible(validate_data_arg(d, "data"))
@@ -77,5 +81,12 @@ test_that("a declaration's origin is read once for a session however many compon
     b1()
     b2()
   })
+  expect_equal(calls, 1L)
+
+  # A second session on the same worker reads the process store, not the
+  # origin, which is what "once per process" buys over "once per session".
+  other_session <- shiny::MockShinySession$new()
+  b3 <- make_filtered_bundle(d, "all", list(page_id = "p1"))(other_session)
+  shiny::isolate(b3())
   expect_equal(calls, 1L)
 })

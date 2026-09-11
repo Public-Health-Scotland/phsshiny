@@ -63,6 +63,10 @@ every component that holds the declaration, so it must be treated as
 read-only and never modified in place.
 }
 \seealso{
+\code{\link{phs_data_source}()}, which records inside a
+  contract which upstream collection a data product was built from.
+  Where an application reads its rows from is this function.
+
 Other data:
 \code{\link[=phs_pin_source]{phs_pin_source()}}
 }

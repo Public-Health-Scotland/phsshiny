@@ -46,6 +46,9 @@
 #' @param metadata A \code{\link{phs_data_metadata}()} record or \code{NULL}.
 #'
 #' @return An object of class \code{phs_data}.
+#' @seealso \code{\link{phs_data_source}()}, which records inside a
+#'   contract which upstream collection a data product was built from.
+#'   Where an application reads its rows from is this function.
 #' @family data
 #' @export
 phs_data <- function(name, source, id = NULL, contract = NULL,
@@ -254,6 +257,19 @@ process_data_store <- function() {
   store
 }
 
+#' Drop the process-wide data store
+#'
+#' @description
+#' Clears the store so the next read builds a fresh one. Used by tests
+#' that need a known-empty store.
+#'
+#' @return \code{NULL}, invisibly.
+#' @keywords internal
+reset_process_data_store <- function() {
+  .phs_data_env$store <- NULL
+  invisible(NULL)
+}
+
 #' Cache key for a declaration's origin
 #'
 #' @description
@@ -265,6 +281,10 @@ process_data_store <- function() {
 #' Those parts are hashed into a single lowercase alphanumeric string,
 #' because the store only accepts keys of that shape and a file path
 #' carries characters it rejects.
+#'
+#' Where the filesystem records modification time in whole seconds, a
+#' replacement file of the same size written within the same second
+#' keys the same way, and the stored copy is returned instead.
 #'
 #' @param declaration A \code{phs_data} object.
 #' @return A single string, or \code{NULL} for a frame origin.

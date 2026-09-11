@@ -79,11 +79,15 @@ test_that("phs_dashboard passes app-level context fields through to children", {
   phsshiny:::materialise(dash, context = list(
     page_index   = 1L,
     config       = list(),
+    app_data     = list(admissions = phs_data("Admissions", data.frame(n = 1))),
     sentinel_key = "app-level-value"
   ))
 
   expect_equal(store$seen$sentinel_key, "app-level-value")
   expect_true(isTRUE(store$seen$on_dashboard_grid))
+  # The registry of declared datasets is app-level, so a leaf inside a
+  # dashboard reads the same list the builder collected.
+  expect_equal(names(store$seen$app_data), "admissions")
 })
 
 # materialised() is the single constructor every materialise() method

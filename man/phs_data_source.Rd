@@ -49,6 +49,10 @@ cannot be safely compared against a code from a different register
 that happens to look the same.
 }
 \seealso{
+This function records a contract's upstream provenance, the
+  collection a data product was built from. Where an application
+  reads its rows from is \code{\link{phs_data}()}.
+
 Other contracts:
 \code{\link[=check_data_contract]{check_data_contract()}},
 \code{\link[=compare_data_contracts]{compare_data_contracts()}},

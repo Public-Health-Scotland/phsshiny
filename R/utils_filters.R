@@ -1943,11 +1943,11 @@ filter_not_applied_text <- function(outcome, label) {
   if (identical(outcome$outcome, "failed")) {
     return(sprintf("%s could not be applied", label))
   }
-  # outcome$reason %||% fallback: apply_filter_set() always sets a reason
-  # for a "skipped" outcome today, but sprintf() silently returns
-  # character(0) (dropping the whole disclosure) if `reason` is ever NULL
-  # - a silent-failure shape not worth leaving latent on a governance
-  # path.
+  # apply_filter_set() always sets a reason for a "skipped" outcome, and
+  # the fallback guards the shape rather than the value. sprintf()
+  # silently returns character(0), dropping the whole disclosure, if
+  # `reason` is ever NULL - a silent-failure shape not worth leaving
+  # latent on a governance path.
   sprintf(
     "%s not applied \u2014 %s", label,
     outcome$reason %||% "not applied to this dataset"

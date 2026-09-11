@@ -21,5 +21,9 @@ and resolved version. A frame is already in memory and has no key.
 Those parts are hashed into a single lowercase alphanumeric string,
 because the store only accepts keys of that shape and a file path
 carries characters it rejects.
+
+Where the filesystem records modification time in whole seconds, a
+replacement file of the same size written within the same second
+keys the same way, and the stored copy is returned instead.
 }
 \keyword{internal}

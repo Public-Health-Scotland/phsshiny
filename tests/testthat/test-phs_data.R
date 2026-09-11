@@ -3,6 +3,10 @@
 
 frame <- data.frame(hb = c("A", "B"), n = c(1, 2))
 
+# The process store outlives a single test file, so clear it on the way
+# out and leave the next file with an empty one.
+withr::defer(reset_process_data_store())
+
 test_that("phs_data() derives its id from the name and records the origin kind", {
   d <- phs_data("Hospital admissions", frame)
   expect_s3_class(d, "phs_data")

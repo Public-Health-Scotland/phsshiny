@@ -19,9 +19,13 @@ Invisibly \code{data}.
 }
 \description{
 The single place that decides what the \code{data} argument of a data
-component may be. This current expects a data frame, or a function
-returning a data frame for reactive data. This is likely going to
-expand, so a new accepted shape is added here rather than in every
-component constructor.
+component may be. A data frame, a function returning a data frame for
+reactive data, or a \code{\link{phs_data}()} declaration. A new
+accepted shape is added here rather than in every component
+constructor.
+
+A character value is refused with its own message, because the name of
+a declaration is a plausible mistake and the fix is to pass the
+declaration object.
 }
 \keyword{internal}

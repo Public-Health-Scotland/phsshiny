@@ -7,7 +7,8 @@
 make_filtered_reactive(data, filters, context)
 }
 \arguments{
-\item{data}{Data frame, or a zero-argument function returning one.}
+\item{data}{Data frame, a zero-argument function returning one, or a
+\code{\link{phs_data}()} declaration.}
 
 \item{filters}{\code{"all"}, a character vector of filter ids, or
 \code{NULL} to opt out of page filters entirely.}

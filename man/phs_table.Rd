@@ -18,8 +18,10 @@ phs_table(
 )
 }
 \arguments{
-\item{data}{A \code{data.frame}, or a function returning a
-\code{data.frame} (for reactive data that depends on user inputs).}
+\item{data}{A \code{data.frame}, a function returning a
+\code{data.frame} (for reactive data that depends on user inputs), or
+a \code{\link{phs_data}()} declaration. Components handed the same
+declaration, or the same data frame, share one read of it.}
 
 \item{caption}{Character or \code{NULL}. Table title displayed in the
 card header, alongside the optional download button.}

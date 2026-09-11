@@ -4,7 +4,7 @@
 \alias{phs_custom}
 \title{Include custom Shiny UI the framework does not describe}
 \usage{
-phs_custom(ui, server = NULL)
+phs_custom(ui, server = NULL, data = NULL, metadata = NULL)
 }
 \arguments{
 \item{ui}{A Shiny UI element (\code{tagList}, \code{tags$div}, etc.),
@@ -12,6 +12,17 @@ or a function taking a namespace function \code{ns} and returning UI.}
 
 \item{server}{A function with signature \code{function(input, output,
 session)}, or \code{NULL} if no server logic is needed.}
+
+\item{data}{A \code{\link{phs_data}()} declaration, a data frame, a
+function returning one, or \code{NULL}. The framework does not read
+it. The server body still reads its data through
+\code{\link{phs_get_data}()}. Naming it here is what makes the
+dataset visible when the application is built, so it appears
+alongside every other dataset the application shows.}
+
+\item{metadata}{A \code{\link{phs_data_metadata}()} record, or
+\code{NULL}. Describes the dataset named in \code{data} for the
+pages that list what an application uses.}
 }
 \value{
 An object of class \code{c("phs_custom", "phs_content")}.

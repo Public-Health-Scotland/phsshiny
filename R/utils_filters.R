@@ -1447,7 +1447,13 @@ apply_component_filters <- function(df, session, component_id) {
 #' disagree, because the caption reports what the apply step actually did
 #' rather than re-deriving its own answer from a second pass over the data.
 #'
-#' @param data Data frame, or a zero-argument function returning one.
+#' Within a session, one bundle is built per data object, page and
+#' component scope, and handed to every component that asks for the same
+#' one. Two components showing one dataset on one page therefore run the
+#' filter pass once between them rather than once each.
+#'
+#' @param data Data frame, a zero-argument function returning one, or a
+#'   \code{\link{phs_data}()} declaration.
 #' @param filters \code{"all"}, a character vector of filter ids, or
 #'   \code{NULL} to opt out of page filters entirely.
 #' @param context List. May carry \code{page_id} and \code{component_id},
@@ -1464,8 +1470,15 @@ apply_component_filters <- function(df, session, component_id) {
 #' @keywords internal
 make_filtered_bundle <- function(data, filters, context) {
   function(session) {
-    shiny::reactive({
-      df <- if (is.function(data)) data() else data
+    store <- session_data_store(session)
+    key <- bundle_cache_key(data, filters, context)
+    existing <- store[[key]]
+    if (!is.null(existing)) {
+      return(existing)
+    }
+
+    bundle <- shiny::reactive({
+      df <- resolve_component_data(data)
       outcomes <- list()
 
       if (!is.null(filters)) {
@@ -1489,7 +1502,73 @@ make_filtered_bundle <- function(data, filters, context) {
 
       list(data = df, outcomes = outcomes)
     })
+
+    store[[key]] <- bundle
+    bundle
   }
+}
+
+
+# One frame from whatever a component holds. A declaration goes through
+# the process store, so its origin is read once per worker.
+resolve_component_data <- function(data) {
+  if (is_phs_data(data)) {
+    return(read_declared_data(data))
+  }
+  if (is.function(data)) {
+    return(data())
+  }
+  data
+}
+
+
+# The identity a session shares bundles by. A declaration shares by id, a
+# plain frame or function by the object itself, so two components handed
+# the same frame share without the author declaring anything. The address
+# stays a safe identity because the reactive stored under it holds the
+# object, so nothing else can take that address while the entry lives.
+component_data_identity <- function(data) {
+  if (is_phs_data(data)) {
+    return(paste0("phs_data:", data$id))
+  }
+  paste0("object:", rlang::obj_address(data))
+}
+
+
+# Page and component scope join the data identity, because the same data
+# filtered on two pages is two different answers, and a component with its
+# own control panel narrows further than its neighbours do. The filters a
+# component names join it too, since two components can hold one frame and
+# subscribe to different filters.
+bundle_cache_key <- function(data, filters, context) {
+  paste(
+    component_data_identity(data),
+    context$page_id %||% "",
+    context$component_id %||% "",
+    rlang::hash(filters),
+    sep = "|"
+  )
+}
+
+
+#' The per-session bundle store
+#'
+#' @description
+#' An environment held on \code{session$userData}, created on first use.
+#' It holds the filtered bundles a session has already built, so a second
+#' component showing the same data gets the reactive the first one built
+#' rather than one of its own.
+#'
+#' @param session The Shiny session.
+#' @return An environment.
+#' @keywords internal
+session_data_store <- function(session) {
+  store <- session$userData[[".phs_data_bundles"]]
+  if (is.null(store)) {
+    store <- new.env(parent = emptyenv())
+    session$userData[[".phs_data_bundles"]] <- store
+  }
+  store
 }
 
 

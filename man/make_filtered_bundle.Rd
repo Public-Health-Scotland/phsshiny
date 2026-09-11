@@ -7,7 +7,8 @@
 make_filtered_bundle(data, filters, context)
 }
 \arguments{
-\item{data}{Data frame, or a zero-argument function returning one.}
+\item{data}{Data frame, a zero-argument function returning one, or a
+\code{\link{phs_data}()} declaration.}
 
 \item{filters}{\code{"all"}, a character vector of filter ids, or
 \code{NULL} to opt out of page filters entirely.}
@@ -29,5 +30,10 @@ The single computation behind both the data a component renders and the
 disclosure it shows. Returning them together guarantees they cannot
 disagree, because the caption reports what the apply step actually did
 rather than re-deriving its own answer from a second pass over the data.
+
+Within a session, one bundle is built per data object, page and
+component scope, and handed to every component that asks for the same
+one. Two components showing one dataset on one page therefore run the
+filter pass once between them rather than once each.
 }
 \keyword{internal}

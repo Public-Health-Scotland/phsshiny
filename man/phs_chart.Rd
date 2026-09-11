@@ -21,9 +21,12 @@ phs_chart(
 )
 }
 \arguments{
-\item{data}{Data frame or function. The data the chart draws, either a
-data frame or a function returning one for reactive data. Required, and
-passed to \code{render_func} after the page filters have been applied.}
+\item{data}{Data frame, function, or \code{\link{phs_data}()}
+declaration. The data the chart draws, either a data frame, a
+function returning one for reactive data, or a declaration.
+Components handed the same declaration, or the same data frame,
+share one read of it. Required, and passed to \code{render_func}
+after the page filters have been applied.}
 
 \item{render_func}{Function. Draws the chart and returns the plot object.
 Called with the filtered data as its only argument, so

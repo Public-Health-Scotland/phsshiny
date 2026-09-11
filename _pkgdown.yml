@@ -171,6 +171,15 @@ reference:
       - phs_create_data_release
       - phs_read_data_history
       - phs_read_data_release
+
+  - title: Data declarations
+    desc: >
+      Name a dataset once and hand it to every component that shows it, so the application reads it once and knows what it holds.
+    contents:
+      - phs_data
+      - is_phs_data
+      - phs_pin_source
+
   - title: Data contracts
     desc: >
       Describe a data product, its columns, and its disclosure control status, without holding any of the data itself. Written where the data is produced and read wherever it is used.

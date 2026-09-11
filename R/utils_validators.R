@@ -767,6 +767,15 @@ validate_data_arg <- function(data, arg_name = "data", required = FALSE) {
       call. = FALSE
     )
   }
+  if (inherits(data, "phs_pin_source")) {
+    stop(
+      sprintf(
+        "`%s` is a pin source. Wrap it in phs_data() to declare the dataset.",
+        arg_name
+      ),
+      call. = FALSE
+    )
+  }
   if (!is.data.frame(data) && !is.function(data) && !is_phs_data(data)) {
     stop(
       sprintf(

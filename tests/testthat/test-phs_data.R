@@ -128,7 +128,34 @@ test_that("check_origin_exists() names the declaration, path and kind on one lin
 })
 
 test_that("a pin origin needs the pins package and a board", {
-  skip_if_not_installed("pins")
   expect_error(phs_pin_source("", "adm"), "board")
   expect_error(phs_pin_source("board", ""), "name")
+})
+
+test_that("phs_pin_source() refuses anything that is neither a path nor a board", {
+  expect_error(phs_pin_source(NULL, "adm"), "board")
+  expect_error(phs_pin_source(list(), "adm"), "board")
+})
+
+test_that("a frame larger than the store allows is reported rather than silently re-read", {
+  informed <- FALSE
+  store <- cachem::cache_mem(max_size = 1024)
+  testthat::local_mocked_bindings(
+    dev_inform = function(...) informed <<- TRUE,
+    process_data_store = function() store
+  )
+  big <- data.frame(x = seq_len(5000))
+  d <- phs_data("Big", function() big)
+  expect_identical(read_declared_data(d), big)
+  expect_false(store$exists(origin_cache_key(d)))
+  expect_true(informed)
+  # The second read still produces the data, from the origin again.
+  expect_identical(read_declared_data(d), big)
+})
+
+test_that("the contract-path error names the dataset it was declared for", {
+  expect_error(
+    phs_data("Admissions", frame, contract = "missing.yml"),
+    "Admissions.*missing\\.yml"
+  )
 })

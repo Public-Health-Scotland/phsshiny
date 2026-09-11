@@ -24,6 +24,10 @@
 #' not see the change until the process restarts, so use a file or pin
 #' origin for data that is refreshed in place.
 #'
+#' The data frame a declaration produces is shared by every session and
+#' every component that holds the declaration, so it must be treated as
+#' read-only and never modified in place.
+#'
 #' @param name Character. The human-readable name of the dataset.
 #' @param source Where the data comes from: a data frame, a path to an
 #'   \code{.rds}, \code{.csv} or \code{.parquet} file, a zero-argument
@@ -66,7 +70,7 @@ phs_data <- function(name, source, id = NULL, contract = NULL,
 
   origin <- classify_origin(source)
   path <- if (origin == "file") normalizePath(source, mustWork = FALSE) else NULL
-  contract <- resolve_declared_contract(contract, origin, path)
+  contract <- resolve_declared_contract(contract, origin, path, name)
 
   structure(
     list(
@@ -101,7 +105,14 @@ is_phs_data <- function(x) inherits(x, "phs_data")
 #' @family data
 #' @export
 phs_pin_source <- function(board, name, version = NULL) {
-  if (is.character(board)) validate_string(board, "board")
+  if (is.character(board)) {
+    validate_string(board, "board")
+  } else if (!inherits(board, "pins_board")) {
+    stop(
+      "`board` must be the path of a folder board, or a pins board object.",
+      call. = FALSE
+    )
+  }
   validate_string(name, "name")
   validate_string(version, "version", allow_null = TRUE)
   structure(
@@ -159,14 +170,20 @@ classify_origin <- function(source) {
 # A contract is an object, a path, or found beside a file origin. Finding
 # nothing beside the data is not an error, because an author who owns
 # both sides may build the contract in place instead.
-resolve_declared_contract <- function(contract, origin, path) {
+resolve_declared_contract <- function(contract, origin, path, name) {
   if (inherits(contract, "phs_data_contract")) {
     return(contract)
   }
   if (is.character(contract)) {
     validate_string(contract, "contract")
     if (!file.exists(contract)) {
-      stop(sprintf("Contract file not found at %s", contract), call. = FALSE)
+      # The dataset name is carried in because this fires while the
+      # declaration is still being built, with no surrounding context in
+      # the message to say which dataset the author meant.
+      stop(
+        sprintf("Dataset '%s': contract file not found at %s.", name, contract),
+        call. = FALSE
+      )
     }
     return(contract)
   }
@@ -295,7 +312,13 @@ read_declared_data <- function(declaration) {
   key <- origin_cache_key(declaration)
   store <- process_data_store()
   if (store$exists(key)) {
-    return(store$get(key))
+    cached <- store$get(key)
+    # The store can drop a key between the check and the read, so the
+    # sentinel it returns for a missing key falls through to a read
+    # rather than reaching a component as if it were the data.
+    if (!inherits(cached, "key_missing")) {
+      return(cached)
+    }
   }
   value <- read_origin(declaration)
   if (!is.data.frame(value)) {
@@ -305,6 +328,21 @@ read_declared_data <- function(declaration) {
     )
   }
   store$set(key, value)
+  if (!store$exists(key)) {
+    # The store discards anything larger than its ceiling as soon as it
+    # is written, so say so once rather than let the origin be read
+    # again on every use with nothing to explain it.
+    dev_inform(
+      c(
+        "!" = sprintf(
+          "Dataset '%s' is larger than data.process_cache_mb allows.",
+          declaration$name
+        ),
+        "i" = "It is read from its origin again each time it is used."
+      ),
+      .id = paste0("phs_data_uncached_", declaration$id)
+    )
+  }
   value
 }
 

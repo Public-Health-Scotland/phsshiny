@@ -57,6 +57,10 @@ A zero-argument function is called once per process. A function that
 reads something which changes while the application is running will
 not see the change until the process restarts, so use a file or pin
 origin for data that is refreshed in place.
+
+The data frame a declaration produces is shared by every session and
+every component that holds the declaration, so it must be treated as
+read-only and never modified in place.
 }
 \seealso{
 Other data:

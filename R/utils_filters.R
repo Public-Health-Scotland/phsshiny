@@ -1613,8 +1613,11 @@ make_filtered_reactive <- function(data, filters, context) {
 #' server function, so \code{page_id} does not need to be supplied manually
 #' in most cases.
 #'
-#' @param data Data frame or function returning a data frame. The base dataset
-#'   to filter. Can be a reactive-style function (e.g. \code{function() { ... }}).
+#' @param data Data frame, a function returning a data frame, or a
+#'   \code{\link{phs_data}()} declaration. The base dataset to filter. A
+#'   function is the reactive-style shape (e.g. \code{function() { ... }}).
+#'   Components handed the same declaration, or the same data frame, share
+#'   one read of it, and on one page they share one filtered bundle.
 #' @param session Shiny session object (the \code{session} argument inside your
 #'   \code{phs_custom()} server function).
 #' @param filters \code{"all"} (default) to apply all active page filters,

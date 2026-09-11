@@ -10,6 +10,13 @@ test_that("validate_data_arg() accepts a declaration and still rejects other sha
   expect_error(validate_data_arg(42, "data"), "data frame")
 })
 
+test_that("a bare pin source names the wrapper it is missing", {
+  expect_error(
+    validate_data_arg(phs_pin_source("board", "adm"), "data"),
+    "pin source. Wrap it in phs_data"
+  )
+})
+
 test_that("data components store the declaration they are given", {
   d <- phs_data("Adm", frame)
   expect_identical(phs_table(d)$data, d)

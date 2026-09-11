@@ -55,6 +55,7 @@ default:
     # "block" stops with an error naming the dataset. See
     # contract_level() in R/utils_contract_policy.R.
     contract_level: report
+    process_cache_mb: 256 # Upper bound, in megabytes, on data held in the process-wide store that read_declared_data() fills. Read once when the store is created.
 
   footer:
     show_app_version: true # Shows the app's version badge next to its title in the footer. Read by phs_footer_internal() (R/components_footer.R).

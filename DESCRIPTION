@@ -19,6 +19,7 @@ Imports:
     shiny,
     bslib (>= 0.6.0),
     bsicons,
+    cachem,
     cli,
     DT,
     htmltools,
@@ -32,6 +33,8 @@ Imports:
 Suggests:
     ggplot2,
     knitr,
+    nanoparquet,
+    pins,
     plotly,
     rmarkdown,
     testthat (>= 3.0.0),

@@ -51,6 +51,7 @@ The build flow is, in order:
   \item Assemble content pages (home + user pages)
   \item Read publication-state files
   \item Pre-check which system pages will exist
+  \item Collect the declared datasets into the registry
   \item Build base context and materialise content pages
   \item Build the combined "More" dropdown
   \item Build the navbar brand

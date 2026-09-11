@@ -10,6 +10,7 @@
 #'   \item Assemble content pages (home + user pages)
 #'   \item Read publication-state files
 #'   \item Pre-check which system pages will exist
+#'   \item Collect the declared datasets into the registry
 #'   \item Build base context and materialise content pages
 #'   \item Build the combined "More" dropdown
 #'   \item Build the navbar brand
@@ -108,7 +109,26 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 4: Build core app context + materialise content pages
+  # Step 4: Collect the declared datasets into the registry
+  # ==========================================================================
+  # Every declaration the pages hold is gathered once here, keyed by id,
+  # and each origin is checked so an unreachable file stops the start
+  # rather than the first render. No rows are read.
+
+  # A reactive context here means the application is being assembled
+  # inside a server function, which loses the once-per-process read.
+  if (!is.null(shiny::getDefaultReactiveDomain())) {
+    dev_inform(c(
+      "!" = "The application is being built inside a running session.",
+      "i" = "Build it at the top level of app.R so data is read once per process."
+    ), .id = "phs_build_in_session")
+  }
+
+  app_data <- collect_data_declarations(content_pages)
+  for (declaration in app_data) check_origin_exists(declaration)
+
+  # ==========================================================================
+  # Step 5: Build core app context + materialise content pages
   # ==========================================================================
   # The base_context carries app-level data into per-page materialise calls.
   # Pages own their own headers and read app-level context from this single source.
@@ -122,6 +142,7 @@ build_app_core <- function(title, subtitle = NULL,
   base_context <- list(
     config = config,
     has_about_data_page = has_about_data_page,
+    app_data = app_data,
     global_controls = global_controls,
     app_title = title,
     app_subtitle = subtitle,
@@ -173,7 +194,7 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 5: Build combined "More" dropdown (theme mode + about + compliance)
+  # Step 6: Build combined "More" dropdown (theme mode + about + compliance)
   # ==========================================================================
 
   more_items <- list()
@@ -298,7 +319,7 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 6: Build navbar brand (logo only - title/subtitle live in the header)
+  # Step 7: Build navbar brand (logo only - title/subtitle live in the header)
   # ==========================================================================
 
   navbar_brand <- phs_navbar_internal(
@@ -306,7 +327,7 @@ build_app_core <- function(title, subtitle = NULL,
   )
 
   # ==========================================================================
-  # Step 7: Build banner
+  # Step 8: Build banner
   # ==========================================================================
   # Banner sits directly below the navbar across all pages. Page-level
   # headers are emitted per-page inside their nav_panel content.
@@ -326,7 +347,7 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 8: Build footer
+  # Step 9: Build footer
   # ==========================================================================
 
   footer <- phs_footer_internal(
@@ -335,7 +356,7 @@ build_app_core <- function(title, subtitle = NULL,
   )
 
   # ==========================================================================
-  # Step 9: Assemble UI
+  # Step 10: Assemble UI
   # ==========================================================================
 
   nav_items <- content_uis
@@ -441,7 +462,7 @@ build_app_core <- function(title, subtitle = NULL,
   )
 
   # ==========================================================================
-  # Step 10: Build server
+  # Step 11: Build server
   # ==========================================================================
 
   # Raw R error text (object names, column names, server paths) must not
@@ -530,7 +551,7 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 11: Return app
+  # Step 12: Return app
   # ==========================================================================
 
   shiny::shinyApp(

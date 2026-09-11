@@ -439,7 +439,7 @@ app.
 
 ### Sharing data across components
 
-When a table, chart and KPI on the same page are all handed the same `phs_data()` **declaration** (a small record naming a dataset and saying where its rows come from), or the same data frame, they share one filtered result per page per session rather than each component filtering its own copy. A `phs_kpi()` card has less room than a table or chart, so its caption is a shorter, bounded version of the same disclosure - "Filtered by: Year: 2021 - 2024" rather than a longer list - built from the same outcome record described above, so it can never say something the table and chart caption would disagree with.
+When a table, chart and KPI on the same page are all handed the same `phs_data()` **declaration** (a small record naming a dataset and saying where its rows come from), or the same data frame, they share one filtered result per page per session rather than each component filtering its own copy. A `phs_kpi()` card has less room than a table or chart, so its caption is a shorter, bounded version of the same disclosure - "Filtered by: Year: 2021 – 2024" rather than a longer list - built from the same outcome record described above, so it can never say something the table and chart caption would disagree with.
 
 
 ## App-level global controls

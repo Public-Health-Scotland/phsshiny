@@ -346,6 +346,23 @@ phs_custom(
   on the package.
 
 
+## Declaring data
+
+Every example above passes a plain data frame as `data`, and that keeps working exactly as shown. When several components on a page show the same dataset, name it once with `phs_data()` instead of repeating the frame, and hand the result to each component in place of the frame.
+
+```{r}
+adm <- phs_data("Admissions", "data/admissions.parquet")
+
+phs_kpi(adm, column = "n", calc = "sum", title = "Admissions")
+phs_table(adm, caption = "Admissions by board")
+phs_chart(adm, function(data) ggplot2::ggplot(data, ggplot2::aes(Year, n)) + ggplot2::geom_line())
+```
+
+A `phs_data()` object is a **declaration** (a small record naming a dataset and saying where its rows come from), not the data itself. `"data/admissions.parquet"` here is the declaration's **origin** (where the declaration's rows are read from): a file path, a plain data frame, a zero-argument function returning one, or `phs_pin_source()` for a pin on a pins board. Whichever origin is used, the rows behind it are read once for the whole application process, and every session that opens the page shares that one read rather than each session reading its own copy. Components that are handed the same declaration, or the same data frame, also share one filtered result per page per session, so applying a filter narrows the data once rather than once per component.
+
+`phs_custom()` also accepts a declaration in its `data` argument. The framework does not read it there, because a `phs_custom()` server body reads its own data through `phs_get_data()`, but naming the declaration is what makes that dataset show up in the application's data registry alongside every other dataset the application declares.
+
+
 ## Nesting example
 
 Here is a complete app demonstrating home page, topics, and content types:

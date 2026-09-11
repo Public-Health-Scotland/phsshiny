@@ -65,6 +65,19 @@ occurrence.
   `phs_invalidate_theme_cache()` to invalidate that cache when the
   underlying SCSS tokens change and the cached version would otherwise
   go stale.
+- **declaration** — a `phs_data()` object that names a dataset once and
+  says where its rows come from, held by every component that shows
+  that dataset rather than each component holding its own copy of the
+  data. The app producer passes the declaration to `phs_kpi()`,
+  `phs_table()`, `phs_chart()` or `phs_custom()` in place of a data
+  frame, and components handed the same declaration share one read of
+  the data and one filtered result per page per session.
+- **origin** — where a declaration's rows are read from: a data frame
+  already in memory, a path to a file, a zero-argument function that
+  returns a data frame, or a pin on a pins board via
+  `phs_pin_source()`. Whichever origin a declaration names, its rows
+  are read once for the whole application process and shared by every
+  session, rather than read again each time a session opens the page.
 
 
 ## Four-layer architecture
@@ -298,7 +311,7 @@ materialise(child, ns = page_ns, context = child_context)
 
 ## Build flow
 
-The `build_app_core()` function assembles a complete app in 11 steps.
+The `build_app_core()` function assembles a complete app in 12 steps.
 
 **Key files:** `R/build_app_core.R`
 
@@ -322,13 +335,21 @@ flowchart LR
   pages will exist by checking config flags. This must happen before
   materialisation so the "About" dropdown can be constructed in one
   pass.
-4. **Build base context and materialise content pages** - builds the
+4. **Collect the declared datasets into the registry** - walks the
+  assembled page tree with `collect_data_declarations()` and gathers
+  the `phs_data()` object held by each component, keyed by id, into
+  `app_data`. Each declaration's origin (where its rows come from) is
+  then checked with `check_origin_exists()`, so a missing file stops
+  the build here, before any row is read, rather than at the first
+  render. No rows are read at this step. See "The data registry and
+  where declared data is read" below.
+5. **Build base context and materialise content pages** - builds the
   shared `base_context` list (config, metadata, app type, publication
-  subtype, home-page id, data-release history) once and threads it
-  through every `materialise()` call. Pages own the per-page header
-  rendering via `phs_home_header_internal()` (home page) or 
+  subtype, home-page id, data-release history, `app_data`) once and
+  threads it through every `materialise()` call. Pages own the per-page
+  header rendering via `phs_home_header_internal()` (home page) or
   `phs_page_header_internal()` (content pages).
-5. **Build combined "More" dropdown** - materialises about and
+6. **Build combined "More" dropdown** - materialises about and
   compliance pages and the theme-mode selector using a data-driven
   loop. Each page spec defines a config key, generator function, and
   section category:
@@ -340,15 +361,15 @@ flowchart LR
       # ...
     )
     ```
-6. **Build navbar brand** - the only asset here is the logo as the
+7. **Build navbar brand** - the only asset here is the logo as the
   title and subtitle live in the per-page header.
-7. **Build banner** - builds the optional banner block (test / beta /
+8. **Build banner** - builds the optional banner block (test / beta /
   prerelease / custom / development). The `phs_official_stats_in_dev()`
   wrapper auto-injects a development banner if not manually included.
-8. **Build footer** - assembles the footer from metadata and config.
-9. **Assemble UI** - combines navbar, pages, banner, footer, and
+9. **Build footer** - assembles the footer from metadata and config.
+10. **Assemble UI** - combines navbar, pages, banner, footer, and
   router dependencies into `bslib::page_navbar()`.
-10. **Compose server functions** - all server functions collected
+11. **Compose server functions** - all server functions collected
   from materialised components are composed into a single function:
     ```{r}
     composed_server <- function(input, output, session) {
@@ -357,10 +378,17 @@ flowchart LR
       }
     }
     ```
-11. **Return shinyApp**
+12. **Return shinyApp**
     ```{r}
     shiny::shinyApp(ui = ui, server = composed_server)
     ```
+
+
+### The data registry and where declared data is read
+
+`R/data_registry.R` holds `collect_data_declarations()`, the function step 4 above calls. It walks the page tree once, and for every `phs_kpi`, `phs_table`, `phs_chart` or `phs_custom` component whose `data` is a declaration (built with `phs_data()`, checked with `is_phs_data()`) it adds that declaration to the registry, keyed by its id. A component holding a plain data frame or function, rather than a declaration, contributes nothing to the registry, because the framework has no name for that data beyond the component itself. The registry is exposed to every page as `context$app_data` alongside the rest of `base_context`, so any part of the framework that needs to know what data a page is showing can read it from the shared context rather than walking the page tree again itself.
+
+No dataset's rows are read while the registry is built. Reading happens later, the first time a component actually needs the data, through `process_data_store()` (`R/phs_data.R`), a single cache kept for the life of the R process. The store's key is built from the declaration's origin: a file keys on its path, size and modification time, so an edited file is read again; a function keys on the declaration's id, so it runs once per process regardless of how many sessions or components hold the same declaration; a pin keys on its board, name and resolved version. A frame is already in memory and needs no key at all. Because the key does not depend on which session or component is asking, two sessions open on the same worker, or two components on the same page, share the one read rather than each triggering their own.
 
 
 ## Creating a new component

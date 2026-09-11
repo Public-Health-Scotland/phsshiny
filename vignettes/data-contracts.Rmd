@@ -333,6 +333,17 @@ contract that was already filled in, so the two files never say different
 things about the same dataset.
 
 
+## Pointing an app at a contract
+
+An app producer attaches a contract to a dataset by passing it to `phs_data()` (the function that names a dataset once and says where its rows come from, described in `vignette("content-descriptors")`), alongside the file the contract describes.
+
+```{r}
+adm <- phs_data("Admissions", "data/admissions.parquet", contract = "data/admissions.contract.yml")
+```
+
+With no `contract` argument at all, and a file **origin** (where a declaration's rows come from, here a file rather than a data frame, a function, or a pin), a contract file beside the data with the `.contract.yml` suffix is used automatically when one exists, so `admissions.parquet` picks up `admissions.contract.yml` without the argument being given. What the application does when a dataset's rows no longer match its contract arrives in a later phase of this package's development.
+
+
 ## What changes between versions
 
 A contract carries a `version`, a whole number a pipeline author increases

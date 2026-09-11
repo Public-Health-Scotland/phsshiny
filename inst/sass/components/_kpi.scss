@@ -166,6 +166,22 @@
   }
 }
 
+// Which filters shaped the number. One line by design - the slot's
+// accessible name and tooltip carry the full detail, so a card with many
+// filters active cannot push its neighbours out of alignment. The rule
+// sits on the caption text rather than on the .phs-kpi-caption slot that
+// holds it, so a card with nothing to disclose leaves no gap behind.
+.phs-kpi-caption-text {
+  display: block; // so the line clips to an ellipsis rather than wrapping
+  margin-top: map-get($phs-spacing-scale, 3); // 12px, clear of the tag
+  font-size: $phs-font-size-base;
+  line-height: $phs-line-height-base;
+  color: var(--phs-color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 // When a KPI carries its own inline control panel, the panel and card are
 // wrapped together. The wrapper is the grid child, so the card sizes to it.
 .phs-kpi-with-panel {

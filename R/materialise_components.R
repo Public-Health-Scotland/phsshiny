@@ -125,7 +125,12 @@ build_kpi_chrome <- function(x) {
 # Assemble a KPI card from its value and pill slots. The card is a labelled
 # group - the value, pill (which carries the direction word), subtitle and tag
 # are read as its content. This a11y model is the same for both card types.
-build_kpi_card <- function(x, chrome, value_slot, pill_slot) {
+#
+# `caption_slot` is the bounded disclosure of which filters shaped the
+# number. It is the last child so it reads after the figure it qualifies,
+# and it is absent on a card that reads no filter state.
+build_kpi_card <- function(x, chrome, value_slot, pill_slot,
+                           caption_slot = NULL) {
   htmltools::tags$div(
     class = "phs-kpi-card",
     role = "group",
@@ -137,7 +142,8 @@ build_kpi_card <- function(x, chrome, value_slot, pill_slot) {
       pill_slot
     ),
     chrome$subtitle,
-    chrome$tag
+    chrome$tag,
+    caption_slot
   )
 }
 
@@ -170,7 +176,19 @@ materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
   }
 
   value_slot <- shiny::textOutput(namespaced_id, inline = TRUE)
-  kpi_card <- build_kpi_card(x, chrome, value_slot, pill_slot)
+
+  # A card that reads filter state says so, because a headline figure
+  # narrowed by a filter the reader cannot see is the shape most able to
+  # mislead. A card opting out of filters has nothing to disclose.
+  caption_id <- paste0(kpi_id, "_caption")
+  caption_slot <- if (!is.null(x$filters)) {
+    htmltools::tags$div(
+      class = "phs-kpi-caption",
+      shiny::uiOutput(ns(caption_id), inline = FALSE)
+    )
+  }
+
+  kpi_card <- build_kpi_card(x, chrome, value_slot, pill_slot, caption_slot)
 
   ui <- if (!is.null(panel$panel_result)) {
     htmltools::tags$div(
@@ -190,7 +208,8 @@ materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
     component_id = kpi_id,
     context_comp = panel$context_comp,
     panel_result = panel$panel_result,
-    caption_id = NULL, # KPIs don't render a filter caption
+    caption_id = caption_id,
+    caption_builder = build_kpi_filter_caption,
     render_body = function(input, output, session, get_data, set_page_ctx) {
       kpi_value <- shiny::reactive({
         set_page_ctx() # resolves phs_get_switch_value() to this KPI's page

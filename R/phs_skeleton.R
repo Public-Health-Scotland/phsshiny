@@ -28,7 +28,6 @@ declared_columns <- function(data) {
   NULL
 }
 
-
 # Every placeholder carries the id of the output it stands in for, so the
 # browser can take it away once that output has rendered, and is hidden
 # from assistive technology, which hears the card's own busy state

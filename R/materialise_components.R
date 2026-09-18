@@ -400,7 +400,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
         fillable = FALSE,
         htmltools::div(
           class = "phs-table-body",
-          build_table_skeleton(namespaced_id, declared_columns(x$data)),
+          build_table_skeleton(namespaced_id, declared_columns(x$data), rows = x$page_length),
           build_table_output(namespaced_id)
         )
       ),

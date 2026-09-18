@@ -420,9 +420,10 @@ test_that("the busy state shows within 150 milliseconds", {
 })
 
 # --- Reserved space ----------------------------------------------------------
-# A card whose data has not arrived must hold its height, or the page
-# jumps when it does. The measured jump on a sixteen-row table before
-# this rule was 852 pixels.
+# A card whose data has not arrived holds its height, so the page does
+# not jump when the data does arrive. The reservation is a minimum
+# rather than a fixed height, because a fixed height would clip at a
+# narrow viewport or at high zoom.
 test_that("the placeholder reserves a minimum height", {
   skeleton <- readLines(
     file.path(scss_dir, "components", "_skeleton.scss"),

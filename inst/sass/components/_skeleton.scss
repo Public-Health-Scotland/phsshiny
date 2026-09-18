@@ -1,7 +1,7 @@
 // What a card shows while its data is being read for the first time.
 // This is the loading state, which is a different thing from the
-// processing state in phs-base.scss: processing fades content that is
-// already on the page, loading stands in for content that has never
+// processing state in phs-base.scss. Processing fades content that is
+// already on the page. Loading stands in for content that has never
 // been there. Reserving the space here is what stops the page jumping
 // when the data arrives.
 

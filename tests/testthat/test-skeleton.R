@@ -69,6 +69,19 @@ test_that("a table with a contract renders a placeholder naming its columns", {
   expect_true(grepl("Board", ui, fixed = TRUE))
 })
 
+test_that("a table's placeholder holds as many rows as the table will show", {
+  # page_length is the table's own answer to "how many rows will this
+  # show", known when the interface is built, so the placeholder should
+  # match it rather than a number picked without reference to the table.
+  d <- phs_data(
+    "Admissions",
+    function() data.frame(Year = 2024L, Board = "x", Admissions = 1L),
+    contract = skeleton_contract()
+  )
+  ui <- as.character(materialise(phs_table(d, page_length = 3L))$ui)
+  expect_equal(lengths(regmatches(ui, gregexpr("phs-skeleton-row", ui))), 3L)
+})
+
 test_that("a chart and a KPI reserve their space too", {
   frame <- data.frame(Year = 2024L, Admissions = 1L)
   chart_ui <- as.character(materialise(phs_chart(
@@ -82,6 +95,21 @@ test_that("a chart and a KPI reserve their space too", {
     column = "Admissions", calc = "sum", title = "Admissions"
   ))$ui)
   expect_true(grepl("phs-skeleton", kpi_ui, fixed = TRUE))
+})
+
+test_that("a chart with no data tab reserves its space too", {
+  # phs_chart() has two body shapes: a tabbed pane (the default, covered
+  # above) and this plain wrapper when the data tab is switched off. Each
+  # shape has its own place to insert the placeholder, so each needs its
+  # own coverage.
+  frame <- data.frame(Year = 2024L, Admissions = 1L)
+  chart_ui <- as.character(materialise(phs_chart(
+    frame,
+    render_func = function(data) NULL,
+    alt_text = "A chart",
+    show_data_tab = FALSE
+  ))$ui)
+  expect_true(grepl("phs-skeleton", chart_ui, fixed = TRUE))
 })
 
 test_that("a static KPI has nothing to wait for", {

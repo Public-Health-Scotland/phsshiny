@@ -3,7 +3,7 @@
 #
 # The check runs without reading any data, so it works in a pipeline that
 # builds its data further along than the checks run. An application whose
-# data is available at this point can set read-data to true below, which
+# data is available at this point can set read_data to true below, which
 # also compares every declared dataset against its contract.
 name: Check the application
 
@@ -23,6 +23,12 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
 
+      # The step below takes what app.R yields, so that file has to end
+      # with the application object itself rather than with a call that
+      # runs it. An app.R ending in runApp() would start a server here,
+      # which is the one thing this check exists to avoid. Split such a
+      # file so the object is what it yields and the run happens
+      # elsewhere.
       - name: Check declarations and contracts
         run: |
           Rscript -e 'app <- source("app.R")$value

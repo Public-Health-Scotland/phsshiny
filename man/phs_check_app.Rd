@@ -42,3 +42,8 @@ app <- phs_app(
 )
 phs_check_app(app)
 }
+\seealso{
+\code{\link{phs_data}()}, which declares the datasets this
+  function reports on, and \code{\link{check_data_contract}()}, the
+  comparison behind every finding \code{read_data = TRUE} produces.
+}

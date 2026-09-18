@@ -33,6 +33,7 @@ test_that("a built application carries what the gate needs", {
   expect_type(info, "list")
   expect_named(info$data, "admissions")
   expect_equal(info$summary$declared, 1L)
+  expect_equal(info$summary$with_contract, 0L)
 })
 
 test_that("a declaration with no contract is a warning, not an error", {
@@ -75,6 +76,41 @@ test_that("read_data checks rows against the contract", {
   expect_true(any(vapply(loud, function(f) identical(f$severity, "error"), logical(1))))
 })
 
+test_that("a contract that cannot be read is a finding, not a failed build", {
+  path <- withr::local_tempfile(fileext = ".yml")
+  writeLines("this: [is not: a contract", path)
+  # A deferred origin, so the build reads no rows and parses no contract.
+  # Counting the contracts an application carries must not stop the build
+  # here, or the gate never gets the chance to report this.
+  declaration <- phs_data("Admissions", function() gate_frame(), contract = path)
+  app <- expect_no_error(gate_app(phs_table(declaration)))
+  errors <- Filter(
+    function(f) identical(f$severity, "error"), phs_check_app(app)
+  )
+  expect_length(errors, 1L)
+  expect_match(errors[[1]]$message, "Admissions")
+})
+
+test_that("the gate lists every mismatch even where the app is set to block", {
+  reset_process_data_store()
+  withr::local_options(phsshiny.contract_level = "block")
+  # Two things wrong at once, so a gate that enumerates and a gate that
+  # reports the read's own error are told apart by the count.
+  wrong <- function() data.frame(Year = 2024L, Cases = 5L)
+  app <- gate_app(phs_table(
+    phs_data("Admissions", wrong, contract = gate_contract())
+  ))
+  errors <- Filter(
+    function(f) identical(f$severity, "error"),
+    phs_check_app(app, read_data = TRUE)
+  )
+  expect_length(errors, 2L)
+  expect_true(all(grepl(
+    "Admissions", vapply(errors, function(f) f$message, character(1)),
+    fixed = TRUE
+  )))
+})
+
 test_that("stop_on turns findings into a failure a script can act on", {
   path <- withr::local_tempfile(fileext = ".rds")
   saveRDS(gate_frame(), path)
@@ -94,5 +130,8 @@ test_that("the gate refuses an object it did not build", {
 test_that("findings print with their severity", {
   app <- gate_app(phs_table(phs_data("Admissions", gate_frame())))
   out <- utils::capture.output(print(phs_check_app(app)))
-  expect_true(any(grepl("warning", out, ignore.case = TRUE)))
+  # The severity-prefixed line, not the count line. A count line names
+  # every severity whatever the findings say, so matching the word alone
+  # would pass even if the finding were printed at the wrong severity.
+  expect_true(any(grepl("[warning] ", out, fixed = TRUE)))
 })

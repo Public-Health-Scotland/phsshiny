@@ -108,8 +108,11 @@ summarise_app_data <- function(pages, registry) {
     undeclared = counts$undeclared,
     custom = counts$custom,
     datasets = length(registry),
-    with_contract = sum(vapply(
-      registry, function(d) !is.null(contract_object(d)), logical(1)
-    ))
+    with_contract = sum(vapply(registry, function(d) {
+      # A contract that cannot be read is not a contract for counting
+      # purposes. Saying so is phs_check_app()'s job, and it cannot do it
+      # if counting stopped the build first.
+      !is.null(tryCatch(contract_object(d), error = function(e) NULL))
+    }, logical(1)))
   )
 }

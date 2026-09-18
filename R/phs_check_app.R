@@ -33,6 +33,10 @@ phs_finding <- function(severity, message, dataset = NA_character_) {
 #' @return A list of findings with the class \code{phs_app_findings}, each
 #'   a list of \code{severity}, \code{message} and \code{dataset}.
 #'
+#' @seealso \code{\link{phs_data}()}, which declares the datasets this
+#'   function reports on, and \code{\link{check_data_contract}()}, the
+#'   comparison behind every finding \code{read_data = TRUE} produces.
+#'
 #' @examples
 #' app <- phs_app(
 #'   title = "Example",
@@ -118,7 +122,7 @@ check_declaration <- function(declaration, read_data) {
     return(list())
   }
 
-  rows <- tryCatch(read_declared_data(declaration), error = function(e) e)
+  rows <- read_rows_for_gate(declaration)
   if (inherits(rows, "condition")) {
     return(list(phs_finding(
       "error",
@@ -133,6 +137,19 @@ check_declaration <- function(declaration, read_data) {
       name
     )
   })
+}
+
+
+# Read one declaration's rows for the gate, or return the condition that
+# stopped the read.
+read_rows_for_gate <- function(declaration) {
+  # The gate's job is to list what is wrong, so it reads under the
+  # reporting level whatever the application is configured to do at run
+  # time. Blocking is how a running application behaves, and it would
+  # otherwise collapse every mismatch in a dataset into one finding.
+  previous <- options(phsshiny.contract_level = "report")
+  on.exit(options(previous), add = TRUE)
+  tryCatch(read_declared_data(declaration), error = function(e) e)
 }
 
 

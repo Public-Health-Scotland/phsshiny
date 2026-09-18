@@ -2,8 +2,8 @@
 // This is the loading state, which is a different thing from the
 // processing state in phs-base.scss. Processing fades content that is
 // already on the page. Loading stands in for content that has never
-// been there. Reserving the space here is what stops the page jumping
-// when the data arrives.
+// been there. Reserving the space here is what keeps most of the page
+// still when the data arrives.
 
 .phs-skeleton {
   display: flex;
@@ -18,12 +18,24 @@
   min-height: 12rem;
 }
 
-.phs-skeleton--chart {
-  min-height: 20rem;
-}
-
 .phs-skeleton--kpi {
   min-height: 2.5rem;
+}
+
+// The two wrappers a chart placeholder can sit in, one for a card with
+// the data tab and one for a card without it.
+.phs-chart-body,
+.phs-chart-output-wrapper {
+  position: relative;
+}
+
+// A chart output carries a height of its own, so the placeholder covers
+// that reservation instead of standing above it. A placeholder that
+// added its own height would make the card shrink by that much at the
+// moment the data arrives, which is the movement it is here to reduce.
+.phs-skeleton--chart {
+  position: absolute;
+  inset: 0;
 }
 
 .phs-skeleton-head {

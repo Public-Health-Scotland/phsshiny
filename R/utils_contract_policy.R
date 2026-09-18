@@ -93,7 +93,10 @@ report_contract_mismatch <- function(data, contract, source_label, level) {
     "'%s' does not match its contract (%d problem(s)): %s",
     source_label, length(findings), paste(detail_lines, collapse = "; ")
   )
-  dev_inform("{msg}", .id = "phs_contract_mismatch")
+  # The id carries the dataset, because dev_inform() holds a message back
+  # after its first appearance and one shared id would mean only the
+  # first mismatching dataset in a process was ever reported.
+  dev_inform("{msg}", .id = paste0("phs_contract_mismatch_", source_label))
 
   findings
 }

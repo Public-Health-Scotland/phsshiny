@@ -420,17 +420,45 @@ test_that("the busy state shows within 150 milliseconds", {
 })
 
 # --- Reserved space ----------------------------------------------------------
-# A card whose data has not arrived holds its height, so the page does
-# not jump when the data does arrive. The reservation is a minimum
-# rather than a fixed height, because a fixed height would clip at a
-# narrow viewport or at high zoom.
-test_that("the placeholder reserves a minimum height", {
+# A card whose data has not arrived holds its height, so less of the page
+# moves when the data does arrive. Which placeholder reserves that height
+# matters, because an output that already carries a height of its own
+# would be made to shrink by a placeholder that added a second one.
+test_that("the placeholder reserves height where the output has none", {
   skeleton <- readLines(
     file.path(scss_dir, "components", "_skeleton.scss"),
     warn = FALSE
   )
-  expect_true(any(grepl("min-height", skeleton, fixed = TRUE)))
+
+  # Outside the keyframes the file holds no nested rules, so splitting on
+  # the closing brace gives one rule per piece and splitting each piece
+  # on the opening brace separates its selectors from its declarations.
+  rules <- strsplit(paste(skeleton, collapse = "\n"), "}", fixed = TRUE)[[1]]
+  declares <- function(selector, property) {
+    any(vapply(rules, function(rule) {
+      parts <- strsplit(rule, "{", fixed = TRUE)[[1]]
+      length(parts) >= 2L &&
+        grepl(selector, parts[[1]], fixed = TRUE) &&
+        grepl(property, paste(parts[-1], collapse = "\n"), fixed = TRUE)
+    }, logical(1), USE.NAMES = FALSE))
+  }
+
+  # A table and a value output take the height of whatever renders into
+  # them, so their placeholders are what reserve it.
+  expect_true(declares(".phs-skeleton--table", "min-height"))
+  expect_true(declares(".phs-skeleton--kpi", "min-height"))
+
+  # A chart output carries its own height, so a placeholder that added a
+  # min-height of its own would make the card shrink when the data
+  # arrives. It covers the output's reservation instead.
+  expect_false(declares(".phs-skeleton--chart", "min-height"))
+  expect_true(declares(".phs-skeleton--chart", "position: absolute"))
+  # Both wrappers a chart placeholder can sit in, or the overlay would
+  # position itself against the page instead of the card.
+  expect_true(declares(".phs-chart-body", "position: relative"))
+  expect_true(declares(".phs-chart-output-wrapper", "position: relative"))
+
   # A fixed height would clip at a narrow viewport or at high zoom, so
-  # the reservation is a minimum and the card grows past it.
+  # every reservation is a minimum and the card grows past it.
   expect_false(any(grepl("^\\s*height:", skeleton)))
 })

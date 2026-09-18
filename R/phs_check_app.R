@@ -12,7 +12,7 @@ phs_finding <- function(severity, message, dataset = NA_character_) {
 #' Answers what an application declares, what carries a contract, and what
 #' cannot be reached, without starting it. This is what a deployment
 #' pipeline calls, and it is the reason a deployed application can stay
-#' silent about a contract mismatch: the question was asked and answered
+#' silent about a contract mismatch. The question was asked and answered
 #' before anyone read a page.
 #'
 #' With \code{read_data = FALSE}, the default, no rows are read, so the
@@ -52,13 +52,16 @@ phs_check_app <- function(app, read_data = FALSE, stop_on = NULL) {
       call. = FALSE
     )
   }
+  validate_logical(read_data, "read_data")
   if (!is.null(stop_on)) {
     validate_choice(stop_on, "stop_on", .phs_severities)
   }
 
+  # The registry is keyed by dataset id, and those names would otherwise
+  # be carried onto the findings themselves.
   findings <- unlist(
     lapply(info$data, function(d) check_declaration(d, read_data)),
-    recursive = FALSE
+    recursive = FALSE, use.names = FALSE
   )
   findings <- c(findings %||% list(), summary_notes(info$summary))
   findings <- structure(findings, class = "phs_app_findings")
@@ -141,20 +144,36 @@ check_declaration <- function(declaration, read_data) {
 
 
 # Read one declaration's rows for the gate, or return the condition that
-# stopped the read.
+# stopped the read. The origin is read directly rather than through the
+# process store, because the gate must not leave what it read behind for
+# an application to use unchecked. A gate call made in the same process
+# as a running application would otherwise fill the store with rows that
+# were never compared against their contract, and every later read would
+# be served from there.
 read_rows_for_gate <- function(declaration) {
-  # The gate's job is to list what is wrong, so it reads under the
-  # reporting level whatever the application is configured to do at run
-  # time. Blocking is how a running application behaves, and it would
-  # otherwise collapse every mismatch in a dataset into one finding.
-  previous <- options(phsshiny.contract_level = "report")
-  on.exit(options(previous), add = TRUE)
-  tryCatch(read_declared_data(declaration), error = function(e) e)
+  tryCatch(
+    {
+      rows <- if (identical(declaration$origin, "frame")) {
+        declaration$source
+      } else {
+        read_origin(declaration)
+      }
+      if (!is.data.frame(rows)) {
+        stop(
+          sprintf("Dataset '%s' did not produce a data frame.", declaration$name),
+          call. = FALSE
+        )
+      }
+      rows
+    },
+    error = function(e) e
+  )
 }
 
 
 # The counts, as notes. They fail nothing and are the readout half of the
-# gate: an application's position in the data layer, said plainly.
+# gate. They say plainly where an application has reached in the data
+# layer.
 summary_notes <- function(summary) {
   list(
     phs_finding("note", sprintf(

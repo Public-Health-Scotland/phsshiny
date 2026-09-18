@@ -27,7 +27,7 @@ A list of findings with the class \code{phs_app_findings}, each
 Answers what an application declares, what carries a contract, and what
 cannot be reached, without starting it. This is what a deployment
 pipeline calls, and it is the reason a deployed application can stay
-silent about a contract mismatch: the question was asked and answered
+silent about a contract mismatch. The question was asked and answered
 before anyone read a page.
 
 With \code{read_data = FALSE}, the default, no rows are read, so the

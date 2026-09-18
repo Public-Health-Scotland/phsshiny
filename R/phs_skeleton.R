@@ -1,5 +1,5 @@
 # What a component can say about its data before any of it is read. The
-# order is the one section 10 of the data-layer design sets out: a
+# order is the one section 10 of the data-layer design sets out. A
 # contract knows the columns without a row being read, data already in
 # memory can be asked directly, and a deferred origin with no contract
 # can only be given a shape that fits anything.

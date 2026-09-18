@@ -53,6 +53,21 @@ test_that("a mismatch at the block level stops and names the dataset", {
   expect_false(process_data_store()$exists(origin_cache_key(d)))
 })
 
+test_that("every mismatching dataset is reported, not just the first", {
+  reset_process_data_store()
+  withr::local_options(phsshiny.dev_mode = TRUE, phsshiny.contract_level = "report")
+  wrong <- function() data.frame(Year = 2024L, stringsAsFactors = FALSE)
+  # Two names no other test reports on, because the diagnostic is held
+  # back after its first appearance for a given name and the state that
+  # records that lasts as long as the process.
+  first <- phs_data("Outpatients", wrong, contract = two_column_contract())
+  second <- phs_data("Discharges", wrong, contract = two_column_contract())
+  expect_message(read_declared_data(first), "Outpatients")
+  # A throttle shared between datasets would leave every dataset after
+  # the first in a process unreported.
+  expect_message(read_declared_data(second), "Discharges")
+})
+
 test_that("a deferred origin is checked once per process", {
   reset_process_data_store()
   withr::local_options(phsshiny.dev_mode = TRUE, phsshiny.contract_level = "report")

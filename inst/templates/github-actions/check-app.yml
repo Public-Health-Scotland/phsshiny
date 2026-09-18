@@ -5,6 +5,11 @@
 # builds its data further along than the checks run. An application whose
 # data is available at this point can set read_data to true below, which
 # also compares every declared dataset against its contract.
+#
+# The dependency step below is told what to install outright, because an
+# application repository usually holds app.R and its data rather than a
+# package. An application that supplies its own DESCRIPTION or an renv
+# lockfile can drop the packages input and let the step read that instead.
 name: Check the application
 
 on:
@@ -22,6 +27,9 @@ jobs:
           use-public-rspm: true
 
       - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            github::Public-Health-Scotland/phsshiny
 
       # The step below takes what app.R yields, so that file has to end
       # with the application object itself rather than with a call that

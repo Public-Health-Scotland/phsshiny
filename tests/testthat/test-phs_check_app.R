@@ -76,6 +76,24 @@ test_that("read_data checks rows against the contract", {
   expect_true(any(vapply(loud, function(f) identical(f$severity, "error"), logical(1))))
 })
 
+test_that("what the gate read is not left behind for the application to use", {
+  reset_process_data_store()
+  wrong <- function() data.frame(Year = 2024L)
+  declaration <- phs_data("Admissions", wrong, contract = gate_contract())
+  app <- gate_app(phs_table(declaration))
+  errors <- Filter(
+    function(f) identical(f$severity, "error"),
+    phs_check_app(app, read_data = TRUE)
+  )
+  expect_gt(length(errors), 0L)
+  # Calling the gate from app.R before the application starts would
+  # otherwise fill the process store with rows nothing checked, and every
+  # later read on this worker would be served from there without the
+  # block level ever being reached.
+  withr::local_options(phsshiny.contract_level = "block")
+  expect_error(read_declared_data(declaration), "Admissions")
+})
+
 test_that("a contract that cannot be read is a finding, not a failed build", {
   path <- withr::local_tempfile(fileext = ".yml")
   writeLines("this: [is not: a contract", path)

@@ -135,10 +135,10 @@ build_app_core <- function(title, subtitle = NULL,
     }
   }
 
-  # What the application is made of, counted once while the page tree is
-  # already being walked. The gate reads this rather than walking the
-  # tree again, and a reader of the summary can see how far the
-  # application has moved through the data layer without opening it.
+  # What the application is made of, counted by a walk of its own over
+  # the page tree. The gate reads the result rather than walking the tree
+  # itself, and a reader of the summary can see how far the application
+  # has moved through the data layer without opening it.
   app_summary <- summarise_app_data(content_pages, app_data)
 
   # ==========================================================================

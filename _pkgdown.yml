@@ -180,6 +180,12 @@ reference:
       - is_phs_data
       - phs_pin_source
 
+  - title: Checking an application
+    desc: >
+      What a deployment pipeline calls to find out what an application declares and what it cannot reach, before the application is deployed.
+    contents:
+      - phs_check_app
+
   - title: Data contracts
     desc: >
       Describe a data product, its columns, and its disclosure control status, without holding any of the data itself. Written where the data is produced and read wherever it is used.

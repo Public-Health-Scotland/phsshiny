@@ -135,6 +135,12 @@ build_app_core <- function(title, subtitle = NULL,
     }
   }
 
+  # What the application is made of, counted once while the page tree is
+  # already being walked. The gate reads this rather than walking the
+  # tree again, and a reader of the summary can see how far the
+  # application has moved through the data layer without opening it.
+  app_summary <- summarise_app_data(content_pages, app_data)
+
   # ==========================================================================
   # Step 5: Build core app context + materialise content pages
   # ==========================================================================
@@ -577,9 +583,18 @@ build_app_core <- function(title, subtitle = NULL,
   # Step 12: Return app
   # ==========================================================================
 
-  shiny::shinyApp(
+  app <- shiny::shinyApp(
     ui      = ui,
     server  = server,
     onStart = on_start
   )
+
+  # What the build learned, carried on the application object so a
+  # deployment pipeline can ask about an application without starting
+  # one. See phs_check_app().
+  attr(app, "phs_app_info") <- list(
+    data = app_data,
+    summary = app_summary
+  )
+  app
 }

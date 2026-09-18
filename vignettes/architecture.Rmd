@@ -396,6 +396,10 @@ Nothing page-scoped is read before its page is shown. The registry step reads no
 
 While an output recomputes, Shiny marks it `.recalculating`. The package fades it within 150 milliseconds rather than Shiny's stock half second, and a small script (`phs-busy-state.js`) marks the enclosing card `aria-busy` for the same span so a screen reader hears that the figure is changing.
 
+A dataset that carries a contract is checked against it on the same read. A data frame given directly is checked when the application is built instead, because its rows are already in memory. The check costs nothing on a dataset with no contract, which is most of them to begin with.
+
+Until a component's data has been read, it shows a placeholder at the shape the data will take. The column names come from the contract where there is one, from the data where it is already in memory, and from nowhere otherwise, which is the same order the rest of the package takes a dataset's shape in. The placeholder holds a minimum height so the page does not jump when the data arrives, a table's placeholder showing as many rows as the table will, and it is hidden from assistive technology, which hears the card's own busy state instead.
+
 ## Creating a new component
 
 Adding a new content descriptor follows a six-step pattern: 

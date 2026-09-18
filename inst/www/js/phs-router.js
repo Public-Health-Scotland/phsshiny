@@ -16,8 +16,8 @@
  *   section is page-scoped and is dropped when the user changes page.
  * - TOC link clicks update the hash via pushState to
  *   #/page-id#section-id without re-routing.
- * - Initial page load with a section restores that page AND scrolls
- *   to the section after a short delay (allowing the page to render).
+ * - Initial page load activates the page named in the hash before Shiny
+ *   starts, then scrolls to the section (if any) once connected.
  * - Query params are sent to Shiny as input["phs-route-params"] = {query}
  *
  * DOM structure (bslib 0.9+ / Bootstrap 5):
@@ -35,7 +35,10 @@
     var NAV_GOTO_INPUT = "phs-nav-goto";
     var ROUTE_PARAMS_INPUT = "phs-route-params";
 
-    // The default tab (first tab shown on load). Set once during init.
+    // The fallback target for a bare hash ("#", reached directly or via
+    // back/forward). Set once at shiny:connected to the first page link in
+    // navigation order, mirroring the server's resolve_entry_page() default,
+    // rather than to whichever page happens to be active at that moment.
     var defaultTab = null;
 
     // Flag to suppress hash updates during programmatic navigation
@@ -73,13 +76,6 @@
         }
       }
     }
-
-    // Flag to suppress focus movement for the initial URL hash restore.
-    // Set to true before navigateToHash() is called on page load so that
-    // phs-navbar.js does not move focus to the H1 before the user has interacted.
-    // Exposed on window so phs-navbar.js can read and reset it.
-    // Back/forward button navigation does NOT set this flag — it is user-initiated.
-    window.__phsSuppressFocusMove = false;
 
     // =========================================================================
     // Hash parsing
@@ -284,6 +280,80 @@
     }
 
     /**
+     * Activate the page named in the URL before Shiny binds its outputs.
+     *
+     * Shiny decides which outputs to compute in its first round trip from
+     * what is visible in the page at the moment it binds them, and it
+     * binds one tick after the document is ready. Switching the tab here,
+     * at document-ready, runs before that tick, so a session opened on a
+     * bookmarked page computes that page's outputs first and never
+     * computes the home page's. The server confirms the choice from the
+     * same hash and corrects the tab only if this switch did not happen.
+     *
+     * The active class goes on the link and on the matching pane, and on
+     * nothing else. bslib's compatibility layer reads a list item
+     * carrying it as Bootstrap 3 markup and then switches every tab for
+     * the rest of the session through a plugin that resolves the pane
+     * from the link's href, which this router rewrites to a route, so a
+     * list item must never carry it. Removing the class from everything
+     * under the nav covers the list item the server marked as well.
+     */
+    function activateEntryTab() {
+      loadRouteRegistry();
+      var pageId = parseHash().pageId;
+      // The hash is user-controlled. Only an id-safe value may be built
+      // into a selector, and every page id the package generates is one.
+      if (!pageId || !/^[A-Za-z0-9_-]+$/.test(pageId)) return;
+      var nav = document.getElementById(NAV_ID);
+      if (!nav) return;
+      // :not(.dropdown-toggle) is part of the same selector rather than a
+      // separate check on the result, so a topic dropdown whose title
+      // slugs to the same id as a page cannot match the toggle instead.
+      var link = nav.querySelector(
+        'a[data-value="' + pageId + '"]:not(.dropdown-toggle)',
+      );
+      if (!link) return;
+      // A card can carry a tabset of its own (a chart's Chart / Data
+      // tabs, for one), and those panes look exactly like a page's. Both
+      // lookups go through the tabset id the navbar and its own
+      // .tab-content share, so only the navbar's pages are touched and a
+      // card's tabs keep whichever pane they had open. The id is
+      // server-generated, so it needs no alphabet check.
+      var tabsetId = nav.getAttribute("data-tabsetid");
+      if (!tabsetId) return;
+      var content = document.querySelector(
+        '.tab-content[data-tabsetid="' + tabsetId + '"]',
+      );
+      if (!content) return;
+      var pane = content.querySelector(
+        ':scope > .tab-pane[data-value="' + pageId + '"]',
+      );
+      if (!pane) return;
+      if (pane.classList.contains("active")) return;
+
+      nav.querySelectorAll(".active").forEach(function (el) {
+        el.classList.remove("active");
+      });
+      content
+        .querySelectorAll(":scope > .tab-pane.active")
+        .forEach(function (el) {
+          el.classList.remove("active", "show");
+        });
+
+      link.classList.add("active");
+      pane.classList.add("active");
+    }
+
+    // Document-ready runs before Shiny's deferred start, which is the
+    // whole point. The script is loaded in the head, so the nav does not
+    // exist yet when this file first runs.
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", activateEntryTab);
+    } else {
+      activateEntryTab();
+    }
+
+    /**
      * Smooth-scroll to a section element by its DOM id. No-op when the
      * element doesn't exist (e.g. stale URL from a deleted section).
      */
@@ -433,15 +503,24 @@
     // Initialise once Shiny is connected
     $(document).on("shiny:connected", function () {
       loadRouteRegistry();
-      defaultTab = getActiveTab();
+      // The first page link in navigation order, not whichever page
+      // activateEntryTab() made active — a bare hash reached later (Home,
+      // then another page, then Back) must land on the first page, not on
+      // the page that happened to be showing when this handler ran.
+      var firstLink = document.querySelector(
+        "#" + NAV_ID + " a[data-value]:not(.dropdown-toggle)",
+      );
+      defaultTab = firstLink ? firstLink.getAttribute("data-value") : null;
       observeNavChanges();
       observeNavClicks();
       updateNavHrefs();
       observeInternalLinks();
       updateInternalLinkHrefs();
 
-      // Set initial skip link for the active page
-      updateSkipLink(defaultTab);
+      // Set initial skip link for the page actually shown, which is the
+      // active tab activateEntryTab() switched to, not the navigation-order
+      // fallback defaultTab now holds.
+      updateSkipLink(getActiveTab() || defaultTab);
 
       // Normalise the URL immediately on connect.
       // shiny:inputchanged is unreliable for the initial tab binding (it may not
@@ -451,15 +530,26 @@
       // ghost history entry) and is a no-op if a hash is already present.
       normalizeInitialUrl(defaultTab || HOME_TAB_ID);
 
-      // If the URL contains a non-home page hash, navigate to that page.
-      // Suppress focus movement for this initial hash restore — it is a URL
-      // state restoration, not a user navigation. phs-navbar.js reads and
-      // resets window.__phsSuppressFocusMove inside moveFocusToActivePage().
-      if (parseHash().pageId) {
-        window.__phsSuppressFocusMove = true;
-        setTimeout(function () {
-          navigateToHash();
-        }, 100);
+      // The entry page is already active (activateEntryTab ran at
+      // document-ready) and the server confirmed it from the same hash, so
+      // nothing navigates here. What remains is page-scoped detail the
+      // server and the page need once connected: query parameters and a
+      // section anchor. This send happens on every connect, empty when the
+      // URL carries no query string — the observer on the server ignores an
+      // initial NULL, so an empty payload here is harmless.
+      var parsed = parseHash();
+      Shiny.setInputValue(
+        ROUTE_PARAMS_INPUT,
+        { params: {}, query: parsed.query },
+        { priority: "event" },
+      );
+      if (parsed.section) {
+        // Defer the scroll so the target page's <section id="..."> has
+        // entered the DOM. 300ms balances "feels instant" against "page
+        // has rendered".
+        window.setTimeout(function () {
+          scrollToSection(parsed.section);
+        }, 300);
       }
     });
   } catch (_phs_err) {

@@ -195,12 +195,7 @@ configuration needed — it activates automatically.
 
 ### Deep linking
 
-Users can share URLs with hash fragments. On page load, the router:
-
-1. Reads the URL hash
-2. Waits 100ms for bslib navbar initialisation
-3. Sends a `phs-nav-goto` Shiny input value with the hash
-4. The server handler calls `bslib::nav_select()` to activate the tab
+Users can share URLs with hash fragments. At document-ready, before Shiny starts, `activateEntryTab()` activates the page named in the hash by moving the active state onto that page's navbar link and its own pane, so only that page's outputs compute in Shiny's first round trip. Once connected, the router sends the route parameters (the part of the address after `?`, the query string) as the `phs-route-params` input, and scrolls to a section anchor if the hash carries one. The server reads the same hash from `session$clientData$url_hash_initial`, resolves it with `resolve_entry_page()`, and calls `bslib::nav_select()` only if the tab the browser reports differs. `phs-nav-goto` carries a page id for an internal link, `phs_navigate()`, and the browser's back and forward buttons.
 
 ### Browser history
 

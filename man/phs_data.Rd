@@ -51,7 +51,10 @@ object as the \code{data} argument of \code{\link{phs_kpi}()},
 \code{\link{phs_table}()}, \code{\link{phs_chart}()} or
 \code{\link{phs_custom}()}. The framework collects every declaration
 an application holds, reads each origin once per process, and shares
-the result across sessions.
+the result across sessions. Rows are read the first time a component
+on a page the reader is looking at asks for them, not when the
+application is built, and are then held for every later session on
+that process.
 
 A zero-argument function is called once per process. A function that
 reads something which changes while the application is running will

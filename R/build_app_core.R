@@ -431,7 +431,8 @@ build_app_core <- function(title, subtitle = NULL,
     phs_router_dependency(route_registry),
     phs_navbar_dependency(),
     phs_form_validation_dependency(),
-    phs_select_input_dependency()
+    phs_select_input_dependency(),
+    phs_busy_state_dependency()
   )
 
   # Add theme mode dependency if enabled
@@ -477,6 +478,20 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   server <- function(input, output, session) {
+    # The client switched to the entry page at document-ready, before Shiny
+    # bound any output, so the tab it reports here normally already matches
+    # the hash. Selecting the tab from the server only when the two disagree
+    # covers a client where that switch did not happen, without a round trip
+    # to select the tab that is already selected.
+    entry_page_id <- resolve_entry_page(
+      shiny::isolate(session$clientData$url_hash_initial),
+      route_registry
+    )
+    if (!is.null(entry_page_id) &&
+      !identical(shiny::isolate(input[[NAV_ID]]), entry_page_id)) {
+      bslib::nav_select(NAV_ID, entry_page_id, session = session)
+    }
+
     # Internal link navigation observer
     shiny::observeEvent(input[[NAV_GOTO_INPUT]], {
       bslib::nav_select(NAV_ID, input[[NAV_GOTO_INPUT]])

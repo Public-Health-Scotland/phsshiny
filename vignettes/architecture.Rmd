@@ -358,8 +358,10 @@ flowchart LR
 9. **Build footer** - assembles the footer from metadata and config.
 10. **Assemble UI** - combines navbar, pages, banner, footer, and
   router dependencies into `bslib::page_navbar()`.
-11. **Compose server functions** - all server functions collected
-  from materialised components are composed into a single function:
+11. **Compose server functions** - the server first resolves the page the
+  session opened on from the URL hash with `resolve_entry_page()` and
+  selects that tab if the browser has not already, then runs every server
+  function collected from the materialised components:
     ```{r}
     composed_server <- function(input, output, session) {
       for (server_fn in all_servers) {
@@ -386,6 +388,13 @@ No dataset's rows are read while the registry is built. Reading happens later, t
 
 Because the key does not depend on which session or component is asking, two sessions open on the same worker, or two components on the same page, share the one read rather than each triggering their own.
 
+### Which page renders first, and what is read before it
+
+A reader can open an application on any page through a bookmarked address, so the page a session starts on is the one that renders first, not the home page. Shiny works out which outputs to compute in its first round trip from what is visible in the browser at the moment it connects, so the router (`inst/www/js/phs-router.js`, `activateEntryTab()`) switches to the page named in the address as soon as the document is ready, which is before Shiny starts. Only that page's outputs compute first. The server reads the same address from `session$clientData$url_hash_initial`, resolves it with `resolve_entry_page()` through the route registry, and selects the tab itself only when the browser did not.
+
+Nothing page-scoped is read before its page is shown. The registry step reads no rows, a hidden page's outputs are suspended by Shiny until the page is opened, and a declaration's rows are read through the process store the first time a component on a visible page asks for them. Once read they are held for every later session on that worker. A dataset held only by a page nobody visits is never read at all.
+
+While an output recomputes, Shiny marks it `.recalculating`. The package fades it within 150 milliseconds rather than Shiny's stock half second, and a small script (`phs-busy-state.js`) marks the enclosing card `aria-busy` for the same span so a screen reader hears that the figure is changing.
 
 ## Creating a new component
 
@@ -553,10 +562,15 @@ Hash-based URL routing:
 
 1. **Tab → URL**: when a user clicks a tab, `shiny:inputchanged` fires.
    The router updates `window.location.hash`.
-2. **URL → Tab**: on page load (or back/forward), the router reads the
-   hash and calls `Shiny.setInputValue("phs-nav-goto", hash)`.
-3. **Server handler**: an `observeEvent` in `build_app_core.R` receives
-   the `phs-nav-goto` input and calls `bslib::nav_select()`.
+2. **Page load**: at document-ready, before Shiny starts, `activateEntryTab()`
+   activates the page named in the hash so only that page's outputs compute
+   in Shiny's first round trip. The server reads the same hash from
+   `session$clientData$url_hash_initial`, resolves it with
+   `resolve_entry_page()`, and calls `bslib::nav_select()` only if the tab
+   the browser reports differs.
+3. **Back, forward, internal links and `phs_navigate()`**: the router sends
+   the target page id as the `phs-nav-goto` input, and an `observeEvent` in
+   `build_app_core.R` receives it and calls `bslib::nav_select()`.
 
 ### Programmatic navigation
 

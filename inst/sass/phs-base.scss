@@ -522,3 +522,21 @@ body > footer,
 .phs-hidden {
   display: none !important;
 }
+
+// Busy state while an output recomputes. Shiny adds `.recalculating` to
+// the output and, with its own rule, fades it to 30% after half a second
+// of no change at all, which reads as a frozen page on a filter change.
+// Fading sooner and less far shows that work is under way while the old
+// figure stays legible until the new one lands. `--shiny-fade-opacity` is
+// the token Shiny's rule reads for the faded level. The rule below also
+// sets `opacity` itself, so the fade still applies if Shiny's own rule is
+// ever absent or overridden.
+:root {
+  --shiny-fade-opacity: 0.55;
+}
+
+.recalculating {
+  opacity: var(--shiny-fade-opacity, 0.55);
+  transition: opacity 100ms ease 50ms;
+  cursor: progress;
+}

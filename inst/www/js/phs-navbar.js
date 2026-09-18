@@ -402,6 +402,10 @@
         activeLink.setAttribute("aria-current", "page");
       }
 
+      // A session opened on a page inside a dropdown has that link active
+      // from the start, and the toggle above it needs to say so too.
+      syncDropdownToggleActive(activeLink);
+
       // Remove tabpanel roles from content panes.
       // Each pane wraps a <main role="main"> element which already provides
       // the content landmark. The outer .tab-pane div doesn't need an ARIA role.
@@ -541,7 +545,9 @@
        * - All other dropdown toggles have .active removed.
        *
        * Called after every tab switch (user-click via the navUl click listener
-       * and server-initiated via the shown.bs.tab listener).
+       * and server-initiated via the shown.bs.tab listener), and once at start
+       * from initAccessibleNavbar() for a session that opens on a page inside
+       * a dropdown.
        */
       function syncDropdownToggleActive(activeLink) {
         var isInsideDropdown = !!(
@@ -624,13 +630,9 @@
           });
           if (newLink) newLink.setAttribute("aria-current", "page");
           syncDropdownToggleActive(newLink);
-          // Server-initiated navigation (back/forward, bslib nav_select()) also
-          // resets scroll, except on the initial URL hash restore
-          if (window.__phsSuppressFocusMove) {
-            window.__phsSuppressFocusMove = false;
-          } else {
-            resetScrollOnNavigation();
-          }
+          // Server-initiated navigation (back/forward, bslib nav_select())
+          // also resets scroll.
+          resetScrollOnNavigation();
         }, 0);
       });
     }

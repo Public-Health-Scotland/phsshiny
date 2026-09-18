@@ -400,3 +400,21 @@ test_that("markdown is rendered only inside utils_content.R", {
   }, files)
   expect_length(offenders, 0)
 })
+
+# --- Busy state timing -------------------------------------------------------
+# Shiny's own rule waits 500 milliseconds before fading a recomputing
+# output. The package's rule must show the state within 150 milliseconds,
+# delay and duration together, and must set the fade token Shiny reads.
+# This guards the timing numbers only, not that the fade actually applies
+# in a rendered page — the controller's browser check covers that.
+test_that("the busy state shows within 150 milliseconds", {
+  base <- readLines(file.path(scss_dir, "phs-base.scss"), warn = FALSE)
+  expect_true(any(grepl("--shiny-fade-opacity:", base, fixed = TRUE)))
+  start <- grep("^\\.recalculating \\{", base)
+  expect_length(start, 1L)
+  rule <- base[start:(start + 3L)]
+  transition <- grep("transition: opacity [0-9]+ms [a-z-]+ [0-9]+ms", rule, value = TRUE)
+  expect_length(transition, 1L)
+  ms <- as.integer(regmatches(transition, gregexpr("[0-9]+(?=ms)", transition, perl = TRUE))[[1]])
+  expect_lte(sum(ms), 150L)
+})

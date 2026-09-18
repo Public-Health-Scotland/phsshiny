@@ -175,7 +175,10 @@ materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  value_slot <- shiny::textOutput(namespaced_id, inline = TRUE)
+  value_slot <- htmltools::tagList(
+    build_kpi_skeleton(namespaced_id),
+    shiny::textOutput(namespaced_id, inline = TRUE)
+  )
 
   # A card that reads filter state says so, because a headline figure
   # narrowed by a filter the reader cannot see is the shape most able to
@@ -395,7 +398,11 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
       bslib::card_body(
         class = "p-0",
         fillable = FALSE,
-        htmltools::div(class = "phs-table-body", build_table_output(namespaced_id))
+        htmltools::div(
+          class = "phs-table-body",
+          build_table_skeleton(namespaced_id, declared_columns(x$data)),
+          build_table_output(namespaced_id)
+        )
       ),
       card_footer # metadata
     )
@@ -651,6 +658,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         id                = tab_chart_id,
         role              = "tabpanel",
         `aria-labelledby` = paste0(tab_chart_id, "_btn"),
+        build_chart_skeleton(namespaced_id),
         output_el
       ),
       htmltools::tags$div(
@@ -670,7 +678,11 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
       )
     )
   } else {
-    htmltools::div(class = "phs-chart-output-wrapper", output_el)
+    htmltools::div(
+      class = "phs-chart-output-wrapper",
+      build_chart_skeleton(namespaced_id),
+      output_el
+    )
   }
 
   # Footer - metadata

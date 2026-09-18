@@ -27,6 +27,28 @@
       var region = busyRegion(e.target);
       if (region) region.removeAttribute("aria-busy");
     });
+
+    // A placeholder stands in for an output that has never rendered.
+    // The first time that output produces a value the placeholder has
+    // done its job and is removed, so a later recompute shows the fade
+    // over real content rather than a second placeholder.
+    function clearSkeleton(el) {
+      if (!el || !el.id) return;
+      var skeleton = document.querySelector(
+        '[data-phs-skeleton-for="' + el.id + '"]',
+      );
+      if (skeleton && skeleton.parentNode) {
+        skeleton.parentNode.removeChild(skeleton);
+      }
+    }
+
+    $(document).on("shiny:value", function (e) {
+      clearSkeleton(e.target);
+    });
+
+    $(document).on("shiny:error", function (e) {
+      clearSkeleton(e.target);
+    });
   } catch (_phs_err) {
     if (window.console && console.error) {
       console.error("[phsshiny:phs-busy-state] init failed:", _phs_err);

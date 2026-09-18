@@ -418,3 +418,18 @@ test_that("the busy state shows within 150 milliseconds", {
   ms <- as.integer(regmatches(transition, gregexpr("[0-9]+(?=ms)", transition, perl = TRUE))[[1]])
   expect_lte(sum(ms), 150L)
 })
+
+# --- Reserved space ----------------------------------------------------------
+# A card whose data has not arrived must hold its height, or the page
+# jumps when it does. The measured jump on a sixteen-row table before
+# this rule was 852 pixels.
+test_that("the placeholder reserves a minimum height", {
+  skeleton <- readLines(
+    file.path(scss_dir, "components", "_skeleton.scss"),
+    warn = FALSE
+  )
+  expect_true(any(grepl("min-height", skeleton, fixed = TRUE)))
+  # A fixed height would clip at a narrow viewport or at high zoom, so
+  # the reservation is a minimum and the card grows past it.
+  expect_false(any(grepl("^\\s*height:", skeleton)))
+})

@@ -1,0 +1,77 @@
+// What a card shows while its data is being read for the first time.
+// This is the loading state, which is a different thing from the
+// processing state in phs-base.scss: processing fades content that is
+// already on the page, loading stands in for content that has never
+// been there. Reserving the space here is what stops the page jumping
+// when the data arrives.
+
+.phs-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: map-get($phs-spacing-scale, 2);
+  width: 100%;
+}
+
+// A minimum rather than a fixed height, so a card grows past it instead
+// of clipping at a narrow viewport or at four hundred percent zoom.
+.phs-skeleton--table {
+  min-height: 12rem;
+}
+
+.phs-skeleton--chart {
+  min-height: 20rem;
+}
+
+.phs-skeleton--kpi {
+  min-height: 2.5rem;
+}
+
+.phs-skeleton-head {
+  display: flex;
+  gap: map-get($phs-spacing-scale, 4);
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.phs-skeleton-col {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phs-skeleton-row {
+  display: flex;
+  gap: map-get($phs-spacing-scale, 4);
+}
+
+// The placeholder blocks take a theme-aware surface colour rather than a
+// grey of their own, so they stay visible against the card in both
+// light and dark without a second definition.
+.phs-skeleton-cell,
+.phs-skeleton--chart,
+.phs-skeleton--kpi {
+  background-color: var(--phs-color-surface-variant);
+  border-radius: var(--border-radius-sm);
+  animation: phs-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+// A minimum, not a fixed height, for the same reason as the card-level
+// reservations above. Every cell in a row shares this minimum and
+// `.phs-skeleton-row`'s default flex `align-items: stretch` matches
+// them to it, so the bars still render at a consistent height.
+.phs-skeleton-cell {
+  flex: 1 1 0;
+  min-height: 1rem;
+}
+
+@keyframes phs-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}

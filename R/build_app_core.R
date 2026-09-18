@@ -125,7 +125,15 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   app_data <- collect_data_declarations(content_pages)
-  for (declaration in app_data) check_origin_exists(declaration)
+  for (declaration in app_data) {
+    check_origin_exists(declaration)
+    # A frame is already in memory, so checking it here costs nothing and
+    # reports before the first page renders. Every other origin is
+    # checked on the read that fills the process store.
+    if (identical(declaration$origin, "frame")) {
+      check_declared_data(declaration$source, declaration, config = config)
+    }
+  }
 
   # ==========================================================================
   # Step 5: Build core app context + materialise content pages

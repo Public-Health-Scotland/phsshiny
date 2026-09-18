@@ -204,6 +204,76 @@ resolve_declared_contract <- function(contract, origin, path, name) {
   NULL
 }
 
+#' The contract a declaration carries, as an object
+#'
+#' @description
+#' A declaration holds its contract either as an object or as a path to a
+#' contract file, and a file origin with no contract given holds the path
+#' a contract would sit at beside the data. That last case is a dataset
+#' with no contract rather than a fault, so a path that names no file
+#' resolves to nothing to check.
+#'
+#' @param declaration A \code{phs_data} object.
+#' @return A \code{\link{phs_data_contract}()} object, or \code{NULL} when
+#'   the declaration has no contract to check against.
+#' @keywords internal
+contract_object <- function(declaration) {
+  contract <- declaration$contract
+  if (is.null(contract)) {
+    return(NULL)
+  }
+  if (inherits(contract, "phs_data_contract")) {
+    return(contract)
+  }
+  if (!file.exists(contract)) {
+    return(NULL)
+  }
+  tryCatch(
+    read_data_contract(contract),
+    error = function(e) {
+      stop(
+        sprintf(
+          "Dataset '%s' has a contract at %s that could not be read. %s",
+          declaration$name, contract, conditionMessage(e)
+        ),
+        call. = FALSE
+      )
+    }
+  )
+}
+
+
+#' Check a declaration's rows against its contract
+#'
+#' @description
+#' Runs the contract check and applies the policy the configuration asks
+#' for. At the \code{report} level the developer is told through
+#' \code{dev_inform()} and the application carries on, at the
+#' \code{block} level it stops with the dataset named. A reader is told
+#' nothing at either level, because a mismatch is a question for the
+#' people who build and deploy the application rather than for the person
+#' reading it.
+#'
+#' @param data A data frame, the rows that were read.
+#' @param declaration The \code{phs_data} object they were read for.
+#' @param config List or \code{NULL}. Forwarded to
+#'   \code{\link{contract_level}()}.
+#' @return The findings, invisibly. Empty when the data matches or the
+#'   declaration carries no contract.
+#' @keywords internal
+check_declared_data <- function(data, declaration, config = NULL) {
+  contract <- contract_object(declaration)
+  if (is.null(contract)) {
+    return(invisible(list()))
+  }
+  invisible(report_contract_mismatch(
+    data = data,
+    contract = contract,
+    source_label = declaration$name,
+    level = contract_level(config)
+  ))
+}
+
 #' Confirm a declaration's origin can be reached
 #'
 #' @description
@@ -330,6 +400,9 @@ pin_board_label <- function(board) {
 #' @keywords internal
 read_declared_data <- function(declaration) {
   if (identical(declaration$origin, "frame")) {
+    # A frame's rows are already resident, so there is nothing to read
+    # and no store entry to fill. Its contract is checked when the
+    # application is built instead.
     return(declaration$source)
   }
   key <- origin_cache_key(declaration)
@@ -350,6 +423,12 @@ read_declared_data <- function(declaration) {
       call. = FALSE
     )
   }
+  # Checked here rather than on every access, so the cost is paid on the
+  # read that fills the store and every later use of the same dataset on
+  # this worker is free. Checked before the value is stored, so a
+  # dataset that stops the application at the block level is not left in
+  # the store for the next session to find.
+  check_declared_data(value, declaration)
   store$set(key, value)
   if (!store$exists(key)) {
     # The store discards anything larger than its ceiling as soon as it

@@ -76,14 +76,15 @@
     }
   }
 
+  // Underlined at rest, not only on hover, so the link is identifiable
+  // without depending on colour or on a pointer to hover with (WCAG 1.4.1).
   .phs-footer-compliance-link {
     color: var(--phs-color-fg);
-    text-decoration: none;
+    text-decoration: underline;
     transition: color 0.2s ease;
 
     &:hover {
       color: var(--phs-color-link);
-      text-decoration: underline;
     }
   }
 }
@@ -97,9 +98,11 @@
     display: flex;
     align-items: center;
 
+    // Underlined, because the bold weight alone does not read as a link
+    // and colour on its own is not a permitted cue (WCAG 1.4.1).
     .phs-footer-phs-link {
       color: var(--phs-color-link);
-      text-decoration: none;
+      text-decoration: underline;
       font-size: 1rem;
       font-weight: 600;
 
@@ -115,9 +118,13 @@
     align-items: center;
     gap: map-get($phs-spacing-scale, 6); // 24px
 
+    // An icon is not text, so an underline would read as a mark drawn on
+    // the icon rather than as a link cue. The label that identifies it as
+    // a link is the aria-label, not a visible line.
     .phs-footer-social-icon {
       color: var(--phs-color-primary);
       font-size: 1.5rem;
+      text-decoration: none;
       transition:
         color 0.2s ease,
         transform 0.2s ease;
@@ -172,13 +179,14 @@
       line-height: 17px;
     }
 
+    // Underlined at rest so the link reads as a link inline in the
+    // sentence around it without relying on its colour (WCAG 1.4.1).
     .phs-footer-ogl-link {
       color: var(--phs-color-link);
-      text-decoration: none;
+      text-decoration: underline;
 
       &:hover {
         color: var(--phs-color-link-hover);
-        text-decoration: underline;
       }
     }
   }

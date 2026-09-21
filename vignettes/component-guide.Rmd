@@ -627,5 +627,7 @@ Every component includes:
 - **ARIA attributes**: `role`, `aria-label`, `aria-describedby` where needed
 - **Keyboard navigation**: skip-to-main, focusable and operable components
 - **Focus indicators**: `--phs-color-focus-ring`
-- **Colour contrast**: all text/background combinations meet WCAG AAA (7:1)
+- **Colour contrast**: text meets at least WCAG AA (4.5:1), most
+  combinations reach AAA (7:1), and the link colour uses AA because a
+  shade dark enough for AAA would no longer read as a link
 - **No colour-only communication**: text / icons are used alongside colour

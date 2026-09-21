@@ -967,7 +967,7 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #'   above the chart.
 #' @param alt_text Character. A description of what the chart shows, for
 #'   screen reader users. Required, because a chart without one fails
-#'   WCAG 2.1 AA. Pass \code{NA} for a purely decorative chart that adds
+#'   WCAG 2.2 AA. Pass \code{NA} for a purely decorative chart that adds
 #'   nothing beyond the surrounding text.
 #' @param engine Character. Which renderer draws the chart: \code{"plot"}
 #'   for static plots (base R, ggplot2) or \code{"plotly"} for interactive
@@ -1095,7 +1095,7 @@ phs_chart <- function(data, render_func, title = NULL, subtitle = NULL,
   validate_string(height, "height")
 
   # Alt text is required, because a chart without a description fails
-  # WCAG 2.1 AA. `NA` is the deliberate opt-out for a decorative chart that
+  # WCAG 2.2 AA. `NA` is the deliberate opt-out for a decorative chart that
   # adds nothing a screen reader needs, which is the model WCAG itself uses.
   if (missing(alt_text)) {
     stop(

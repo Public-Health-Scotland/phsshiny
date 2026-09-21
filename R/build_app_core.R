@@ -393,10 +393,21 @@ build_app_core <- function(title, subtitle = NULL,
     right_items <- c(right_items, list(more_menu))
   }
 
+  # The gap that pushes the menu to the right-hand end of the bar is a list
+  # item, because a list may only hold list items. bslib::nav_spacer() would
+  # put a plain element there instead, which makes assistive technology
+  # announce the wrong number of items and read the gap as though it were a
+  # destination. The item is hidden from that technology because it is a space
+  # rather than a destination, and the stylesheet gives it the automatic left
+  # margin that moves everything after it across.
   if (length(right_items) > 0) {
+    nav_spacer <- bslib::nav_item(
+      class = "phs-nav-spacer",
+      `aria-hidden` = "true"
+    )
     nav_items <- c(
       nav_items,
-      list(bslib::nav_spacer()),
+      list(nav_spacer),
       right_items
     )
   }
@@ -428,6 +439,15 @@ build_app_core <- function(title, subtitle = NULL,
     c(navbar_args, nav_items)
   )
 
+  # bslib records what makes this object a whole page, rather than a piece of
+  # one, in attributes on the object itself. The language is one of them.
+  # Every markup correction below rebuilds the object and hands back a plain
+  # list of tags, which drops those attributes, so they are kept here and put
+  # back once the corrections are done. A further correction belongs above
+  # that restoring step, not below it.
+  page_attrs <- attributes(ui)
+  page_attrs$names <- NULL
+
   # Skip link must be prepended to <body> BEFORE the <nav> so it is the first
   # focusable element in tab order (WCAG 2.4.1 Bypass Blocks, Level A).
   # Inserting before .navbar (the first element inside body) is reliable.
@@ -440,13 +460,36 @@ build_app_core <- function(title, subtitle = NULL,
     addAttrs(`aria-label` = "Main")$
     allTags()
 
+  for (attr_name in names(page_attrs)) {
+    attr(ui, attr_name) <- page_attrs[[attr_name]]
+  }
+
+  # Browsers look for the icon at "/favicon.ico", the site root, but
+  # .onLoad() registers the package's www/ under the "phsshiny/" resource
+  # prefix, so the file 404s unless a <link rel="icon"> tag names the path.
+  # It reaches the page as the head of a dependency rather than by wrapping
+  # the page in a list, because a wrapped page is no longer a page and the
+  # attributes bslib set on it, the language among them, are dropped.
+  favicon_dep <- htmltools::htmlDependency(
+    name = "phs-favicon",
+    version = as.character(utils::packageVersion("phsshiny")),
+    package = "phsshiny",
+    src = "www",
+    head = paste0(
+      '<link rel="icon" type="image/x-icon" ',
+      'href="phsshiny/favicon.ico">'
+    ),
+    all_files = FALSE
+  )
+
   # Attach dependencies
   deps <- list(
     phs_router_dependency(route_registry),
     phs_navbar_dependency(),
     phs_form_validation_dependency(),
     phs_select_input_dependency(),
-    phs_busy_state_dependency()
+    phs_busy_state_dependency(),
+    favicon_dep
   )
 
   # Add theme mode dependency if enabled
@@ -458,22 +501,6 @@ build_app_core <- function(title, subtitle = NULL,
     ui,
     deps,
     append = TRUE
-  )
-
-  # Favicon found by browsers at "/favicon.ico" (the site root), but
-  # .onLoad() registers the package's www/ under the "phsshiny/" resource
-  # prefix, so the file can't be found (404s) unless a <link rel="icon"> tag
-  # names the path explicitly. Shiny pulls any tags$head() content found in
-  # the ui into the actual <head>.
-  ui <- htmltools::tagList(
-    htmltools::tags$head(
-      htmltools::tags$link(
-        rel  = "icon",
-        type = "image/x-icon",
-        href = "phsshiny/favicon.ico"
-      )
-    ),
-    ui
   )
 
   # ==========================================================================

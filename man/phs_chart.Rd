@@ -42,7 +42,7 @@ context, displayed below the title in smaller, muted text.}
 
 \item{alt_text}{Character. A description of what the chart shows, for
 screen reader users. Required, because a chart without one fails
-WCAG 2.1 AA. Pass \code{NA} for a purely decorative chart that adds
+WCAG 2.2 AA. Pass \code{NA} for a purely decorative chart that adds
 nothing beyond the surrounding text.}
 
 \item{engine}{Character. Which renderer draws the chart: \code{"plot"}

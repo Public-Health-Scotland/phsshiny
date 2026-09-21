@@ -5,11 +5,11 @@ output: github_document
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
 ```{r, include = FALSE}
-  knitr::opts_chunk$set(
-    collapse = TRUE,
-    comment = "#>",
-    fig.path = "man/figures/README-",
-    out.width = "100%"
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.path = "man/figures/README-",
+  out.width = "100%"
 )
 ```
 
@@ -30,7 +30,7 @@ A comprehensive development toolkit to simplify and standardise Shiny applicatio
 
 *The package is in early-development and features may change quickly, causing previous use-cases to break.* The intention is for the package to cover:
 
-- **Accessibility** at the core of all user features, building in WCAG 2.1 AA compliant components, aiming for AAA where possible
+- **Accessibility** at the core of all user features, building in WCAG 2.2 AA compliant components, aiming for AAA where possible
 - **Branding** integrated with consistent colours, typography, and overall visual identity
 - **Compliance** covering governance and regulatory requirements, such as accessibility statements and metadata
 - **Standardisation** of application components, layouts, and usability to maximise usability and trust in PHS outputs, but minimise development overheads and maintenance
@@ -52,20 +52,12 @@ if (file.exists("man/figures/README-hero.png")) {
 
 ## Installation
 
-During the early development phase, you will need access to the repo which will require authentication with GitHub as part of the installation process. The recommended approach for this is to use SSH authentication with more info on this in the [PHS Git Guide - authentication for remotes](https://public-health-scotland.github.io/git-guide/rstudio-setup.html#authentication-for-remotes) chapter. 
+Until version 0.1.0 is tagged, `main` is the in-development branch, and the package installs from there without needing to reference any other branch.
 
-With authentication available, you can install the package. This will need to be from a specific branch, the active branch at the moment is `epic/prototype`, and this is done like so:
-
-```{r, eval = FALSE}
-remotes::install_git(url = "git@github.com:public-health-scotland/phsshiny", ref = "epic/prototype")
-```
-When the repo is made public, the requirement for authentication will be removed, which will allow the usual installation process(es) from GitHub.
-
-You can install the latest released version of `{phsshiny}` like so:
+The repository is currently private, so you will need to authenticate with GitHub before installing. The recommended approach is SSH authentication, with more detail in the [PHS Git Guide - authentication for remotes](https://public-health-scotland.github.io/git-guide/rstudio-setup.html#authentication-for-remotes) chapter. With that set up, install the package like so:
 
 ```{r, eval = FALSE}
-# Install from GitHub
-remotes::install_github("Public-Health-Scotland/phsshiny")
+remotes::install_git(url = "git@github.com:public-health-scotland/phsshiny")
 ```
 
 Where network security settings require, it is possible to download a
@@ -92,13 +84,19 @@ A minimal publication needs only a title and a home page:
 phs_publication(
   title = "[Topic] incidence in Scotland",
   home_page = phs_home_page(
-    phs_section("Key findings", layout = "columns",
-      phs_kpi(title = "New cases", value = 35000, trend = "+2.1%",
-              trend_val = "negative"),
-      phs_kpi(title = "Mortality", value = 15000, trend = "-0.5%",
-              trend_val = "negative")
+    phs_section("Key findings",
+      layout = "columns",
+      phs_kpi(
+        title = "New cases", value = 35000, trend = "+2.1%",
+        trend_val = "negative"
+      ),
+      phs_kpi(
+        title = "Mortality", value = 15000, trend = "-0.5%",
+        trend_val = "negative"
+      )
     ),
-    phs_section("Overview",
+    phs_section(
+      "Overview",
       phs_text("[Topic] incidence has risen.")
     )
   )

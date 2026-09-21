@@ -19,7 +19,7 @@
 #' @details
 #' The theme parses design tokens directly from \code{inst/sass/phs-brand.scss}.
 #' If SCSS parsing fails, it falls back to \code{inst/brand/_brand.yml}.
-#' All colour combinations meet WCAG 2.1 AA+ contrast requirements.
+#' All colour combinations meet WCAG 2.2 AA+ contrast requirements.
 #'
 #' @return A \code{bslib::bs_theme} object.
 #'

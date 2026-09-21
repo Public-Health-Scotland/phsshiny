@@ -80,9 +80,12 @@
   --phs-color-text-muted: #{$grey-dark};
   --phs-color-text-heading: #{$heading-color};
 
-  // Interactive colours
-  --phs-color-link: #{$phs-blue};
-  --phs-color-link-hover: #{darken($phs-blue, 15%)};
+  // Interactive colours. Sourced from $link-color rather than $phs-blue
+  // directly, the same token the Bootstrap link variables below draw on,
+  // so a link cannot look one colour here and another where Bootstrap's
+  // own styling applies.
+  --phs-color-link: #{$link-color};
+  --phs-color-link-hover: #{darken($link-color, 15%)};
   --phs-color-focus: #{$phs-teal};
   --phs-color-focus-ring: #{$phs-magenta};
 
@@ -256,14 +259,17 @@
     0.175
   );
 
-  // Bootstrap link colours
-  --bs-link-color: #{$phs-blue};
+  // Bootstrap link colours. Same $link-color token as --phs-color-link
+  // above, not the raw brand blue, so Bootstrap's own link styling and
+  // the PHS custom properties cannot disagree about what a link looks
+  // like.
+  --bs-link-color: #{$link-color};
   --bs-link-color-rgb:
-    #{red($phs-blue)}, #{green($phs-blue)}, #{blue($phs-blue)};
-  --bs-link-hover-color: #{darken($phs-blue, 15%)};
+    #{red($link-color)}, #{green($link-color)}, #{blue($link-color)};
+  --bs-link-hover-color: #{darken($link-color, 15%)};
   --bs-link-hover-color-rgb:
-    #{red(darken($phs-blue, 15%))}, #{green(darken($phs-blue, 15%))},
-    #{blue(darken($phs-blue, 15%))};
+    #{red(darken($link-color, 15%))}, #{green(darken($link-color, 15%))},
+    #{blue(darken($link-color, 15%))};
 
   // Bootstrap code colours
   --bs-code-color: #{$phs-magenta};

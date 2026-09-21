@@ -1059,8 +1059,15 @@ build_phs_theme <- function(tokens, preset = "phs", ...) {
     warning      = tokens$warning,
     danger       = tokens$danger,
     info         = tokens$info,
-    base_font    = bslib::font_google(tokens$base_font_name),
-    heading_font = bslib::font_google(tokens$heading_font_name),
+    # The faces come from the package, not a font service. Asking a font
+    # service for them here would put a network call inside application
+    # construction, which fails the whole application rather than the
+    # typeface when a server has no route out. The collection carries the
+    # packaged stylesheet with it, so the theme delivers the typeface on
+    # its own rather than relying on whoever assembles the page to attach
+    # the files as well.
+    base_font    = phs_font_collection(tokens$base_font_name),
+    heading_font = phs_font_collection(tokens$heading_font_name),
     ...
   )
 

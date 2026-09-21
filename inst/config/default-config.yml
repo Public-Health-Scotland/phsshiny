@@ -26,7 +26,7 @@ default:
     accessibility_statement:
       enabled: true # Adds the accessibility statement page to the About dropdown. Read by build_app_core() (R/build_app_core.R).
       contact_email: "phs.otherformats@phs.scot" # Contact address shown on the accessibility statement page. Read by compliance_accessibility_page() (R/compliance_pages.R).
-      compliance_status: "TBC" # How compliant the app is with WCAG 2.1 AA, e.g. "fully" or "partially". Shown on the accessibility statement page by compliance_accessibility_page() (R/compliance_pages.R).
+      compliance_status: "TBC" # How compliant the app is with WCAG 2.2 AA, e.g. "fully" or "partially". Shown on the accessibility statement page by compliance_accessibility_page() (R/compliance_pages.R).
 
     privacy_notice:
       enabled: true # Adds the privacy notice page to the About dropdown. Read by build_app_core() (R/build_app_core.R) and the footer's Privacy link (R/components_footer.R).

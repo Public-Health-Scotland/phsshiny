@@ -296,7 +296,7 @@ phs_chart(
   the parameter can be called anything: `function(data)`, `function(d)` and
   `\(df)` are all equivalent
 - `alt_text` is required, because a chart without a description fails
-  WCAG 2.1 AA. Pass `alt_text = NA` for a purely decorative chart
+  WCAG 2.2 AA. Pass `alt_text = NA` for a purely decorative chart
 - `engine = "plot"` uses base R or ggplot2, `engine = "plotly"` uses plotly
   (requires the `plotly` package)
 - `show_data_tab` is recommended for accessibility as well as consistency

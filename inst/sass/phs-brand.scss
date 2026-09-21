@@ -118,7 +118,14 @@ $border-color: $grey-medium;
 $separator-color: $grey-medium;
 $label-color: $grey-dark;
 $heading-color: $phs-dark-grey;
-$link-color: $phs-blue;
+
+// The link colour is a darker relative of the brand blue, not the brand
+// blue itself. $phs-blue clears 4.5 to 1 against white but only reaches
+// about 4.15 to 1 against the grey surface the footer sits on
+// ($grey-light), short of the contrast WCAG AA requires for normal text.
+// The value below is darken($phs-blue, 8%), written out as a literal so
+// the measured value is the one the file shows.
+$link-color: #0061ab;
 $focus-ring-color: $phs-magenta;
 
 // ============================================================================

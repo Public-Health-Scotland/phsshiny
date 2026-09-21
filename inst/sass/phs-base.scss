@@ -317,6 +317,30 @@ body {
   color: var(--phs-color-fg);
 }
 
+// A link inside content is underlined, because colour on its own is not
+// enough to tell a reader that something is a link (WCAG 1.4.1). Navigation
+// links, buttons, dropdown items and card chrome (tabs, actions, the
+// download control) read as a control from their position and shape
+// already, so they are left alone. A link sitting in a card's own
+// metadata or footer text, such as the "About this data" link next to a
+// table's source and coverage, reads as prose rather than a control, so
+// it keeps the underline like any other content link.
+.phs-text-block a,
+.phs-card .phs-content-metadata a,
+.phs-card .phs-table-footer a {
+  text-decoration: underline;
+}
+
+// The selector below sits in a rule of its own because a `:not()` holding
+// a descendant combinator is a later addition to the language than the
+// simple selectors above. One selector a renderer cannot parse takes down
+// the whole rule it appears in, so keeping this one separate means such a
+// renderer loses the general content link and still underlines the rest.
+.phs-main-content
+  a:not(.btn):not(.nav-link):not(.dropdown-item):not(.phs-card a) {
+  text-decoration: underline;
+}
+
 // ============================================================================
 // Accessibility
 // ============================================================================

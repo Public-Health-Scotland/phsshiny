@@ -70,9 +70,10 @@ compliance pages, and the footer. Expected keys:
 All keys are optional. Pages and footer elements that have no metadata
 to show are omitted rather than rendered empty.}
 
-\item{config}{List, character, or \code{NULL}. Configuration overrides.
-Passed to \code{\link{phs_config}()}. If a character string, treated
-as a path to a YAML file.}
+\item{config}{List, character, or \code{NULL}. Settings that override
+the package defaults, as a named list or the path to a YAML file that
+holds its settings under a \code{default} section. See
+\code{vignette("configuration")} for every setting and what it does.}
 
 \item{theme_mode}{Logical. Enable the light/dark/auto theme toggle.
 Default: \code{TRUE}.}

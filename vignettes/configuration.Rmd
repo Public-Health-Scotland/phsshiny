@@ -17,7 +17,7 @@ knitr::opts_chunk$set(
 
 ## How configuration is layered
 
-phsshiny reads configuration in three layers, each one able to override the layer before it.
+phsshiny reads configuration in two layers, and the second overrides the first.
 
 The first layer is the package's own defaults, held in `inst/config/default-config.yml`. Every key phsshiny understands has a default there, so an app that sets nothing still works.
 
@@ -28,25 +28,25 @@ default:
       enabled: false
 ```
 
-The second layer is an environment section within that same file shape. `phs_config(env = "production")` picks the `production` section over `default` where the two disagree, which lets a deployment switch a handful of keys (turning `about_statistics` on, say) without repeating the rest.
-
-```yaml
-production:
-  inherits: default
-  compliance:
-    about_statistics:
-      enabled: true
-```
-
-The third layer is the app's own configuration, passed as `config = ` to `phs_app()`, `phs_publication()`, or `phs_data_explorer()`. It can be a plain named list or the path to a yaml file in the same shape as the two above, and it wins over both earlier layers.
+The second layer is the app's own configuration, passed as `config = ` to `phs_app()`, `phs_publication()`, or `phs_data_explorer()`. It can be a plain named list or the path to a yaml file. Only the keys it sets change, and every key it leaves out keeps the package default.
 
 ```r
 app <- phs_publication(
   title = "My publication",
   config = list(
-    app = list(banner = list(type = "beta"))
+    app = list(banner = list(enabled = TRUE, type = "beta"))
   )
 )
+```
+
+A yaml file puts its settings under a `default` section, in the same shape as the package's own file. That section is the only part of the file phsshiny reads, so a file whose settings are not inside it changes nothing.
+
+```yaml
+default:
+  app:
+    banner:
+      enabled: true
+      type: beta
 ```
 
 ## Reading and changing values

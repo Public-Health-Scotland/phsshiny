@@ -1,10 +1,12 @@
 # Checks a phsshiny application before it is deployed. Copy this file to
 # .github/workflows/ in the application's repository.
 #
-# The check runs without reading any data, so it works in a pipeline that
-# builds its data further along than the checks run. An application whose
-# data is available at this point can set read_data to true below, which
-# also compares every declared dataset against its contract.
+# The check reads no rows by default. A declared data file must still
+# exist when app.R builds the application, because the build stops and
+# names the dataset when one does not, so run this where the data files
+# are present. An application whose data can be read at this point can
+# set read_data to true below, which also compares every declared dataset
+# against its contract.
 #
 # The dependency step below is told what to install outright, because an
 # application repository usually holds app.R and its data rather than a

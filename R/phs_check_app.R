@@ -15,10 +15,12 @@ phs_finding <- function(severity, message, dataset = NA_character_) {
 #' silent about a contract mismatch. The question was asked and answered
 #' before anyone read a page.
 #'
-#' With \code{read_data = FALSE}, the default, no rows are read, so the
-#' check runs in a pipeline that builds its data further along than the
-#' checks run. With \code{read_data = TRUE} every declared dataset is read
-#' and compared against its contract.
+#' With \code{read_data = FALSE}, the default, no rows are read and no
+#' function or pin origin is called. A declared file must still exist when
+#' the application is built, because the build stops and names the dataset
+#' when one does not, so the check runs where the data files are present.
+#' With \code{read_data = TRUE} every declared dataset is read and compared
+#' against its contract.
 #'
 #' @param app An application built by \code{\link{phs_app}()} or one of
 #'   the templates.

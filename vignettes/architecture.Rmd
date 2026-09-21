@@ -330,8 +330,12 @@ flowchart LR
   `app_data`. Each declaration's origin (where its rows come from) is
   then checked with `check_origin_exists()`, so a missing file stops
   the build here, before any row is read, rather than at the first
-  render. No rows are read at this step. See "The data registry and
-  where declared data is read" below.
+  render. No file, function or pin is read at this step. A declaration
+  holding a data frame is checked against its contract here instead,
+  because its rows are already in memory. The step ends by counting
+  what the application is made of with `summarise_app_data()`, which
+  `phs_check_app()` reports. See "The data registry and where declared
+  data is read" below.
 5. **Build base context and materialise content pages** - builds the
   shared `base_context` list (config, metadata, app type, publication
   subtype, home-page id, data-release history, `app_data`) once and
@@ -369,7 +373,9 @@ flowchart LR
       }
     }
     ```
-12. **Return shinyApp**
+12. **Return shinyApp** - the registry and the counts from step 4 are
+  attached to the application object as its `phs_app_info` attribute,
+  so `phs_check_app()` can describe an application without starting it.
     ```{r}
     shiny::shinyApp(ui = ui, server = composed_server)
     ```

@@ -47,6 +47,7 @@ if (file.exists("man/figures/README-hero.png")) {
 - **Pages and dashboards** with `phs_page()`, `phs_topic()`, and `phs_dashboard()`, plus bookmarkable routing and an optional table of contents.
 - **Content** through `phs_kpi()`, `phs_chart()`, `phs_table()`, and `phs_text()`.
 - **Filters and interactivity** through `phs_control_panel()` and the `phs_filter_*()` family, binding to data components with no server code.
+- **Data declared once** with `phs_data()`, read once however many components show it, checked against a data contract the pipeline publishes, and checked before deployment with `phs_check_app()`.
 - **Forms** (experimental) with composable validation rules, sharing input components with the filter system.
 - **Theming, configuration, metadata, and compliance** handled by the framework.
 
@@ -109,6 +110,7 @@ Review help files for functions with `?<function_name>` in an R console.
 
 - [Get started](https://public-health-scotland.github.io/phsshiny/articles/phsshiny.html)
 - [App types](https://public-health-scotland.github.io/phsshiny/articles/app-types.html)
+- [Data contracts](https://public-health-scotland.github.io/phsshiny/articles/data-contracts.html)
 - [Architecture](https://public-health-scotland.github.io/phsshiny/articles/architecture.html)
 - [Full function reference](https://public-health-scotland.github.io/phsshiny/reference/)
 

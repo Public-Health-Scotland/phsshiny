@@ -71,6 +71,9 @@
   --phs-color-surface: #ffffff;
   --phs-color-surface-variant: #{$surface-color};
   --phs-color-surface-hover: #{$phs-purple-10};
+  // Loading placeholders. Distinct enough from the card to be seen at a
+  // glance, pale enough not to read as content.
+  --phs-color-skeleton: #{$phs-graphite-50};
 
   // Border colours
   --phs-color-border: #{$border-color};
@@ -341,6 +344,7 @@
   --phs-color-surface: #252542;
   --phs-color-surface-variant: #2d2d4a;
   --phs-color-surface-hover: #{rgba($phs-purple-50, 0.15)};
+  --phs-color-skeleton: #4a4a6e;
 
   // Border colours
   --phs-color-border: #3d3d5c;

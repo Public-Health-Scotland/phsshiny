@@ -10,16 +10,66 @@
   flex-direction: column;
   gap: map-get($phs-spacing-scale, 2);
   width: 100%;
+  // Nothing in a placeholder can be used, so it takes no pointer events,
+  // and the sortable headers it borrows from the table show no hover.
+  pointer-events: none;
 }
 
 // A minimum rather than a fixed height, so a card grows past it instead
-// of clipping at a narrow viewport or at four hundred percent zoom.
+// of clipping at a narrow viewport or at four hundred percent zoom. The
+// padding stands in for the margin DataTables puts above and below its
+// own table, so the placeholder's header sits where the loaded header
+// will.
 .phs-skeleton--table {
+  display: block;
   min-height: 12rem;
+  padding: 6px 0;
 }
 
+// The placeholder table carries the loaded table's own class and sortable
+// headers, so its header takes the same type, padding and room for a sort
+// arrow. The rules for cell spacing and right alignment key on
+// DataTables' own classes, which the placeholder does not carry, so they
+// are restated here from the spacing tokens `_tables.scss` uses.
+.phs-skeleton-table {
+  tbody td {
+    padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4); // 12px 16px
+    vertical-align: middle;
+  }
+
+  .dt-right {
+    text-align: right;
+  }
+
+  // The sort arrows are placed by DataTables' own stylesheet, which keys
+  // on a class the placeholder does not carry, so here they would sit
+  // loose beside each name. The header keeps the room they take, so the
+  // names still sit where the loaded ones will.
+  thead th.sorting::before,
+  thead th.sorting::after {
+    content: none;
+  }
+}
+
+// The strip beneath a paged table that holds its row count and page
+// buttons. The buttons' height is Bootstrap's own for a page link (line
+// height, padding and border together), with the small margin
+// DataTables adds around the list.
+.phs-skeleton-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: map-get($phs-spacing-scale, 4);
+  padding: map-get($phs-spacing-scale, 4);
+}
+
+// Inline, and sized in the figure's own font, so it sits on the line the
+// number will occupy and the card keeps exactly the height it will have.
 .phs-skeleton--kpi {
-  min-height: 2.5rem;
+  display: inline-block;
+  width: 5ch;
+  min-height: 0.75em;
+  vertical-align: middle;
 }
 
 // The two wrappers a chart placeholder can sit in, one for a card with
@@ -36,54 +86,146 @@
 .phs-skeleton--chart {
   position: absolute;
   inset: 0;
-}
-
-.phs-skeleton-head {
-  display: flex;
-  gap: map-get($phs-spacing-scale, 4);
-  font-weight: 600;
-  opacity: 0.75;
-}
-
-.phs-skeleton-col {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.phs-skeleton-row {
-  display: flex;
-  gap: map-get($phs-spacing-scale, 4);
-}
-
-// The placeholder blocks take a theme-aware surface colour rather than a
-// grey of their own, so they stay visible against the card in both
-// light and dark without a second definition.
-.phs-skeleton-cell,
-.phs-skeleton--chart,
-.phs-skeleton--kpi {
+  align-items: center;
+  justify-content: center;
   background-color: var(--phs-color-surface-variant);
+  border-radius: var(--border-radius-sm);
+}
+
+// Every bar a placeholder draws, in a colour the eye finds against the
+// card in both themes, pulsing so it reads as waiting rather than empty.
+.phs-skeleton-cell,
+.phs-skeleton--kpi {
+  background-color: var(--phs-color-skeleton);
   border-radius: var(--border-radius-sm);
   animation: phs-skeleton-pulse 1.6s ease-in-out infinite;
 }
 
-// A minimum, not a fixed height, for the same reason as the card-level
-// reservations above. Every cell in a row shares this minimum and
-// `.phs-skeleton-row`'s default flex `align-items: stretch` matches
-// them to it, so the bars still render at a consistent height.
+// Inline bars in a table cell take the line the cell's text will take, so
+// every row keeps the height it will have once filled.
 .phs-skeleton-cell {
-  flex: 1 1 0;
-  min-height: 1rem;
+  display: inline-block;
+  width: 70%;
+  min-height: 0.75em;
+  vertical-align: middle;
+}
+
+// The two bars in the paging strip. They come after the general bar rule
+// because they are bars too, and their own sizes have to win.
+.phs-skeleton-pager-info {
+  width: 12rem;
+  max-width: 40%;
+}
+
+.phs-skeleton-pager-buttons {
+  width: 14rem;
+  max-width: 45%;
+  min-height: calc(1.5em + 0.75rem + 2px);
+  margin: 2px 0;
+}
+
+// The drawing function could produce any chart, so the glyph moves
+// between bars and a line through their tops rather than promising
+// either. Its width is set and its height follows from its drawing.
+.phs-skeleton-chart-glyph {
+  display: block;
+  width: 10rem;
+  max-width: 50%;
+  overflow: visible;
+}
+
+.phs-skeleton-bars {
+  animation: phs-skeleton-bars-swap 6.4s ease-in-out infinite;
+}
+
+.phs-skeleton-bar {
+  fill: var(--phs-color-skeleton);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: phs-skeleton-bar-rise 1.6s ease-in-out infinite alternate;
+
+  // Staggered, so the bars move as a set of values rather than in step.
+  @for $i from 2 through 5 {
+    &:nth-child(#{$i}) {
+      animation-delay: -#{($i - 1) * 0.35}s;
+    }
+  }
+}
+
+.phs-skeleton-line {
+  fill: none;
+  stroke: var(--phs-color-skeleton);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  animation: phs-skeleton-line-swap 6.4s ease-in-out infinite;
 }
 
 @keyframes phs-skeleton-pulse {
   0%,
   100% {
-    opacity: 0.55;
+    opacity: 1;
   }
   50% {
-    opacity: 0.85;
+    opacity: 0.55;
+  }
+}
+
+@keyframes phs-skeleton-bar-rise {
+  from {
+    transform: scaleY(0.55);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes phs-skeleton-bars-swap {
+  0%,
+  40% {
+    opacity: 1;
+  }
+  50%,
+  90% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes phs-skeleton-line-swap {
+  0%,
+  40% {
+    opacity: 0;
+    stroke-dashoffset: 100;
+  }
+  50% {
+    opacity: 1;
+  }
+  62%,
+  86% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+// A reader who has asked for less motion sees the placeholders still,
+// with the glyph resting on its bars.
+@media (prefers-reduced-motion: reduce) {
+  .phs-skeleton-cell,
+  .phs-skeleton--kpi,
+  .phs-skeleton-bars,
+  .phs-skeleton-bar,
+  .phs-skeleton-line {
+    animation: none;
   }
 }

@@ -40,3 +40,20 @@ test_that("the busy-state script marks the card, not just the output", {
   expect_true(any(grepl("aria-busy", busy_js, fixed = TRUE)))
   expect_true(any(grepl(".phs-card, .phs-kpi-card", busy_js, fixed = TRUE)))
 })
+
+test_that("a card is marked busy from the fade a reader sees", {
+  # Shiny fades every output a change affects as soon as the change
+  # arrives, then recomputes them one at a time. Marking a card from that
+  # fade, rather than from the event for the one output computing at that
+  # moment, tells a screen reader about every card that is about to change.
+  expect_true(any(grepl("MutationObserver", busy_js, fixed = TRUE)))
+  expect_true(any(grepl("attributeFilter: [\"class\"]", busy_js, fixed = TRUE)))
+  expect_true(any(grepl(".shiny-bound-output.recalculating", busy_js, fixed = TRUE)))
+})
+
+test_that("an output hidden in a tab does not hold its card busy", {
+  # A chart's data tab stays faded until it is opened, because Shiny does
+  # not recompute an output nobody can see. Counting it would leave the
+  # card marked busy after everything visible had finished.
+  expect_true(any(grepl("getClientRects().length", busy_js, fixed = TRUE)))
+})

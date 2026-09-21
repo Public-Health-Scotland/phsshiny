@@ -159,6 +159,17 @@ scss_block <- function(lines, start) {
   block
 }
 
+# The light theme's colours are custom properties on the root rule.
+light_mode_value <- function(property) {
+  lines <- readLines(scss_path("phs-theme-modes.scss"), warn = FALSE)
+  block <- scss_block(lines, grep("^:root\\s*\\{", lines)[1])
+  value <- declared_value(block, paste0("^\\s*", property, "\\s*:"))
+  if (grepl("^#\\{\\$", value)) {
+    value <- brand_value(sub("\\}$", "", sub("^#\\{\\$", "", value)))
+  }
+  value
+}
+
 test_that("the contrast helper agrees with a known pair", {
   # Black on white is 21 to 1 by definition, so a helper that gets this
   # wrong cannot be trusted about anything else.
@@ -292,4 +303,21 @@ test_that("a card's own footer text link keeps its underline", {
   expect_gt(length(selector_lines), 0L)
   block <- scss_block(lines, selector_lines[1])
   expect_true(any(grepl("text-decoration:\\s*underline", block)))
+})
+
+test_that("a loading placeholder stands out from the card in both themes", {
+  # A placeholder the eye cannot find makes a loading card look empty.
+  # Placeholders are decorative and hidden from assistive technology, so
+  # no WCAG ratio applies to them, but they still have to be seen, and
+  # 1.5 to 1 against the card they sit on is the floor held here.
+  light <- contrast_ratio(
+    light_mode_value("--phs-color-skeleton"),
+    light_mode_value("--phs-color-surface")
+  )
+  dark <- contrast_ratio(
+    dark_mode_value("--phs-color-skeleton"),
+    dark_mode_value("--phs-color-surface")
+  )
+  expect_gte(light, 1.5, label = "light placeholder against the card")
+  expect_gte(dark, 1.5, label = "dark placeholder against the card")
 })

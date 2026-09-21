@@ -84,15 +84,20 @@ test_that("an internal link inside markdown keeps its target page id", {
   # inline HTML. The router finds them by data-phs-link-to, so that one
   # data attribute must survive sanitising while every other one is
   # dropped.
-  out <- as.character(render_markdown(
-    'See <a href="#" data-phs-link-to="about-data" data-other="x" class="phs-internal-link">here</a>.'
-  ))
+  out <- as.character(render_markdown(paste0(
+    'See <a href="#" data-phs-link-to="about-data" data-other="x" ',
+    'class="phs-internal-link">here</a>.'
+  )))
   expect_match(out, 'data-phs-link-to="about-data"', fixed = TRUE)
   expect_no_match(out, "data-other")
 })
 
 test_that("a phs_text link piece renders with its target and no script", {
-  txt <- phs_text("Definitions are on the ", phs_internal_link("about the data", "about-data"), " page.")
+  txt <- phs_text(
+    "Definitions are on the ",
+    phs_internal_link("about the data", "about-data"),
+    " page."
+  )
   html <- as.character(htmltools::renderTags(materialise(txt)$ui)$html)
   expect_match(html, 'data-phs-link-to="about-data"', fixed = TRUE)
   expect_match(html, "phs-internal-link")

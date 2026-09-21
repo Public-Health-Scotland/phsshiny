@@ -400,7 +400,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
         fillable = FALSE,
         htmltools::div(
           class = "phs-table-body",
-          build_table_skeleton(namespaced_id, declared_columns(x$data), rows = x$page_length),
+          table_skeleton(namespaced_id, x$data, x$page_length),
           build_table_output(namespaced_id)
         )
       ),
@@ -460,6 +460,10 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
 # ==============================================================================
 # phs_chart -> plotOutput / plotlyOutput in bslib::card
 # ==============================================================================
+
+# The data tab's table and its loading placeholder share one page length,
+# so the placeholder reserves the rows the table will show.
+.chart_data_page_length <- 10L
 
 #' @rdname materialise
 #' @keywords internal
@@ -673,6 +677,9 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         # pushing the whole page horizontally.
         htmltools::tags$div(
           class = "phs-table-body",
+          table_skeleton(
+            paste0(namespaced_id, "_data"), x$data, .chart_data_page_length
+          ),
           build_table_output(paste0(namespaced_id, "_data"))
         )
       )
@@ -806,7 +813,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
           id = data_tab_id,
           data_fn = get_data,
           options_fn = function(data) {
-            build_dt_options(data, page_length = 10L)
+            build_dt_options(data, page_length = .chart_data_page_length)
           },
           server = FALSE,
           set_ctx = set_page_ctx

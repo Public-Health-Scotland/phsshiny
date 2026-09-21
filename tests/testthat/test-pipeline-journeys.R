@@ -105,10 +105,10 @@ test_that("a new application runs from a drafted contract to a filtered page", {
     xml2::read_html(html),
     paste0(
       "//*[starts-with(@data-phs-skeleton-for, 'admissions-')]",
-      "//*[contains(@class, 'phs-skeleton-col')]"
+      "//thead//th"
     )
   ))
-  expect_equal(columns, c("year", "hb_name", "admissions"))
+  expect_equal(trimws(columns), c("year", "hb_name", "admissions"))
   expect_match(html, "2021 to 2022", fixed = TRUE)
 
   # A reader picks a board, and the declared data narrows to it.

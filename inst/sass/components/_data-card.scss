@@ -52,10 +52,17 @@
 .card .phs-table-filter-caption {
   padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
 
+  // The caption only has something to say when a filter shaped the data,
+  // or could not reach it. Until then its header takes no space at all,
+  // so the content sits directly under the title. bslib's minimum header
+  // height and the package's header margin are both undone here for the
+  // same reason.
   &:has(.phs-chart-caption-slot:empty),
   &:has(.phs-table-caption-slot:empty),
   &:not(:has(.phs-content-metadata, .phs-filter-caption, p, div *)) {
     padding: 0;
+    min-height: 0;
+    margin-bottom: 0;
   }
 }
 

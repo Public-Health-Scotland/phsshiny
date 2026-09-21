@@ -30,6 +30,9 @@
 }
 
 .phs-kpi-card {
+  // A positioning context, so the busy bar in phs-base.scss runs along
+  // this card's edge the way it does along a Bootstrap card's.
+  position: relative;
   background: var(--phs-color-surface);
   border: var(--phs-card-border);
   border-radius: var(--phs-card-radius);

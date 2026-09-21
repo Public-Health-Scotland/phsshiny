@@ -430,9 +430,11 @@ test_that("the placeholder reserves height where the output has none", {
     warn = FALSE
   )
 
-  # Outside the keyframes the file holds no nested rules, so splitting on
-  # the closing brace gives one rule per piece and splitting each piece
-  # on the opening brace separates its selectors from its declarations.
+  # Splitting on the closing brace gives one rule per piece and splitting
+  # each piece on the opening brace separates its selectors from its
+  # declarations. A rule nested in the keyframes or the reduced-motion
+  # query lands in a piece whose selector part is the at-rule, so it is
+  # never mistaken for a top-level rule.
   rules <- strsplit(paste(skeleton, collapse = "\n"), "}", fixed = TRUE)[[1]]
   declares <- function(selector, property) {
     any(vapply(rules, function(rule) {
@@ -461,4 +463,132 @@ test_that("the placeholder reserves height where the output has none", {
   # A fixed height would clip at a narrow viewport or at high zoom, so
   # every reservation is a minimum and the card grows past it.
   expect_false(any(grepl("^\\s*height:", skeleton)))
+})
+
+# --- Motion and the busy indicator -------------------------------------------
+# The declarations belonging to the rule that opens on `start`, found by
+# counting braces, so a nested rule inside a media query is included.
+audit_block <- function(lines, start) {
+  if (length(start) == 0L || is.na(start)) {
+    return(character(0))
+  }
+  count <- function(line, char) {
+    lengths(regmatches(line, gregexpr(char, line, fixed = TRUE)))
+  }
+  depth <- 0L
+  out <- character(0)
+  for (i in start:length(lines)) {
+    out <- c(out, lines[i])
+    depth <- depth + count(lines[i], "{") - count(lines[i], "}")
+    if (depth <= 0L && count(lines[i], "{") + count(lines[i], "}") > 0L &&
+      i > start) {
+      break
+    }
+  }
+  out
+}
+
+test_that("placeholder and busy animations stop for a reader who asks for less motion", {
+  # Movement that cannot be switched off is a barrier for readers with
+  # vestibular conditions, and the operating system setting is how they
+  # ask for less of it (WCAG 2.3.3).
+  for (file in c(file.path("components", "_skeleton.scss"), "phs-base.scss")) {
+    lines <- readLines(file.path(scss_dir, file), warn = FALSE)
+    start <- grep("@media (prefers-reduced-motion: reduce)", lines, fixed = TRUE)
+    expect_gt(length(start), 0L, label = paste("reduced motion rule in", file))
+    block <- unlist(lapply(start, function(i) audit_block(lines, i)))
+    expect_true(any(grepl("animation", block)), label = paste("animation handled in", file))
+  }
+})
+
+test_that("a recomputing card shows a moving indicator driven by its busy state", {
+  # The fade alone reads as a styling choice rather than as work under
+  # way, so a recomputing card also shows a moving bar. It is keyed on
+  # aria-busy, the attribute a screen reader hears, so the two cannot
+  # disagree about which cards are busy.
+  base <- readLines(file.path(scss_dir, "phs-base.scss"), warn = FALSE)
+  bar <- audit_block(base, grep("^@mixin phs-busy-bar", base))
+  expect_true(any(grepl("phs-busy-slide", bar, fixed = TRUE)))
+
+  # Shown within the same 150 milliseconds as the fade.
+  appear <- grep("animation: phs-busy-appear [0-9]+ms [a-z-]+ [0-9]+ms", bar, value = TRUE)
+  expect_gt(length(appear), 0L)
+  ms <- as.integer(regmatches(appear[1], gregexpr("[0-9]+(?=ms)", appear[1], perl = TRUE))[[1]])
+  expect_lte(sum(ms[1:2]), 150L)
+
+  uses_bar <- function(selector) {
+    start <- grep(selector, base, fixed = TRUE)[1]
+    any(grepl("@include phs-busy-bar", audit_block(base, start), fixed = TRUE))
+  }
+
+  # A KPI card is a single figure, so its bar runs along the card's edge.
+  expect_true(uses_bar('.phs-kpi-card[aria-busy="true"]'))
+
+  # A table or chart card has a header above its content, so the bar runs
+  # along the top of the content, directly above what is changing, which
+  # keeps it plainly attached to one card when cards are stacked.
+  expect_true(uses_bar('.phs-card--table[aria-busy="true"] > .card-body'))
+  expect_true(uses_bar('.phs-card--chart[aria-busy="true"] .phs-chart-output-wrapper'))
+  expect_true(uses_bar('.phs-card--chart[aria-busy="true"] .phs-chart-tab-content'))
+
+  # A chart's hidden data tab keeps its placeholder until first opened, so
+  # a tabbed chart is judged by the tab in view, or its bar would never
+  # show.
+  expect_true(any(grepl(
+    ":not(:has(.tab-pane.active .phs-skeleton))", base,
+    fixed = TRUE
+  )))
+
+  # The bar is positioned against the element it runs along, so each has
+  # to be a positioning context.
+  kpi <- readLines(file.path(scss_dir, "components", "_kpi.scss"), warn = FALSE)
+  kpi_block <- audit_block(kpi, grep("^\\.phs-kpi-card \\{", kpi)[1])
+  expect_true(any(grepl("position: relative", kpi_block, fixed = TRUE)))
+  for (anchor in c(".phs-card--table > .card-body", ".phs-chart-tab-content")) {
+    block <- audit_block(base, grep(paste0("^", anchor), base, fixed = FALSE)[1])
+    expect_true(
+      any(grepl("position: relative", block, fixed = TRUE)),
+      label = paste(anchor, "is a positioning context")
+    )
+  }
+})
+
+test_that("an empty caption header takes no space", {
+  # bslib gives every card header a minimum height and the package gives
+  # it a bottom margin, so a filter caption header with nothing to say
+  # would hold a band of empty space between the title and the content.
+  card <- readLines(file.path(scss_dir, "components", "_data-card.scss"), warn = FALSE)
+  start <- grep("&:has(.phs-chart-caption-slot:empty),", card, fixed = TRUE)
+  expect_length(start, 1L)
+  block <- audit_block(card, start)
+  expect_true(any(grepl("min-height: 0", block, fixed = TRUE)))
+  expect_true(any(grepl("margin-bottom: 0", block, fixed = TRUE)))
+})
+
+test_that("the paging strip's bars keep their own size", {
+  # They carry the general bar class as well as their own, so their rules
+  # have to come after it in the file or the general bar's height and
+  # width win and the strip reserves far less than the table's own.
+  skeleton <- readLines(
+    file.path(scss_dir, "components", "_skeleton.scss"),
+    warn = FALSE
+  )
+  bar <- grep("^\\.phs-skeleton-cell \\{", skeleton)
+  pager <- grep("^\\.phs-skeleton-pager-(info|buttons) \\{", skeleton)
+  expect_length(bar, 1L)
+  expect_length(pager, 2L)
+  expect_true(all(pager > bar))
+})
+
+test_that("the placeholder header shows no loose sort arrows", {
+  # The placeholder borrows the sortable header class for its padding, but
+  # the arrows that class draws are positioned by DataTables' stylesheet,
+  # which does not reach the placeholder, so they are switched off there.
+  skeleton <- readLines(
+    file.path(scss_dir, "components", "_skeleton.scss"),
+    warn = FALSE
+  )
+  start <- grep("thead th.sorting::before,", skeleton, fixed = TRUE)
+  expect_length(start, 1L)
+  expect_true(any(grepl("content: none", skeleton[start:(start + 3L)], fixed = TRUE)))
 })

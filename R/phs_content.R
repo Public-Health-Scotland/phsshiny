@@ -819,8 +819,12 @@ phs_kpi <- function(data = NULL, column = NULL, calc = NULL,
 #'   card header, alongside the optional download button.
 #' @param subtitle Character or \code{NULL}. Subtitle providing additional
 #'   context, displayed below the caption in smaller, muted text.
-#' @param download Logical. Show a CSV download button in the card
-#'   header (right-aligned opposite the caption). Default: \code{TRUE}.
+#' @param download Logical. Show a "Download" button that opens the download
+#'   dialog, where a reader chooses format, size, rows and file name.
+#'   Default: \code{TRUE}.
+#' @param download_all_rows Logical. Offer "All rows" in the download dialog
+#'   as well as the rows currently shown. Leave \code{FALSE} for data that
+#'   must only leave the app in its filtered form. Default: \code{FALSE}.
 #' @param metadata Named list or \code{NULL}. Source / period / notes
 #'   metadata for this table (e.g.,
 #'   \code{list(source = "SMR01", data_period = "2024-2026")}). Rendered as
@@ -885,12 +889,14 @@ phs_kpi <- function(data = NULL, column = NULL, calc = NULL,
 #' @family content
 #' @export
 phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
-                      metadata = NULL, page_length = 10L, searchable = FALSE,
+                      download_all_rows = FALSE, metadata = NULL, page_length = 10L, searchable = FALSE,
                       filters = "all", controls = NULL, server = FALSE) {
   validate_data_arg(data, "data", required = TRUE)
   validate_string(caption, "caption", allow_null = TRUE)
   validate_string(subtitle, "subtitle", allow_null = TRUE)
   validate_logical(download, "download")
+  validate_logical(download_all_rows, "download_all_rows")
+  check_download_all_rows(download, download_all_rows)
   validate_list(metadata, "metadata", allow_null = TRUE)
   validate_numeric(page_length, "page_length", min = 1)
   validate_logical(searchable, "searchable")
@@ -913,6 +919,7 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
       caption = caption,
       subtitle = subtitle,
       download = download,
+      download_all_rows = download_all_rows,
       metadata = metadata,
       page_length = as.integer(page_length),
       searchable = searchable,
@@ -981,8 +988,12 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #'   because a chart alone is not accessible to every reader and the table
 #'   gives the same information in a form screen readers can navigate.
 #'   Default: \code{TRUE}.
-#' @param download Logical. Whether to show a download button for exporting
-#'   the chart as an image. Default: \code{TRUE}.
+#' @param download Logical. Show a "Download" button that opens the download
+#'   dialog, where a reader chooses format, size, rows and file name.
+#'   A chart offers its image and its data. Default: \code{TRUE}.
+#' @param download_all_rows Logical. Offer "All rows" in the download dialog
+#'   as well as the rows currently shown. Leave \code{FALSE} for data that
+#'   must only leave the app in its filtered form. Default: \code{FALSE}.
 #' @param metadata Named list or \code{NULL}. Metadata to display in the
 #'   footer, such as \code{source}, \code{data_period}, \code{notes}, etc.
 #'   These are displayed as supplementary information below the chart.
@@ -1059,7 +1070,7 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 phs_chart <- function(data, render_func, title = NULL, subtitle = NULL,
                       alt_text, engine = "plot", height = "400px",
                       show_data_tab = TRUE, download = TRUE,
-                      metadata = NULL, filters = "all", controls = NULL,
+                      download_all_rows = FALSE, metadata = NULL, filters = "all", controls = NULL,
                       collapsible_controls = NULL) {
   # Check for a missing `data` before touching it, so the message names the
   # argument rather than surfacing R's own "argument is missing" error.
@@ -1113,6 +1124,8 @@ phs_chart <- function(data, render_func, title = NULL, subtitle = NULL,
 
   validate_logical(show_data_tab, "show_data_tab")
   validate_logical(download, "download")
+  validate_logical(download_all_rows, "download_all_rows")
+  check_download_all_rows(download, download_all_rows)
   validate_list(metadata, "metadata", allow_null = TRUE)
 
   # Validate filters parameter
@@ -1145,6 +1158,7 @@ phs_chart <- function(data, render_func, title = NULL, subtitle = NULL,
       subtitle             = subtitle,
       show_data_tab        = show_data_tab,
       download             = download,
+      download_all_rows    = download_all_rows,
       metadata             = metadata,
       filters              = filters,
       controls             = controls,
@@ -1152,6 +1166,22 @@ phs_chart <- function(data, render_func, title = NULL, subtitle = NULL,
     ),
     class = c("phs_chart", "phs_content")
   )
+}
+
+
+# The "All rows" choice lives in the download dialog, so it has no meaning
+# on a component with no download.
+check_download_all_rows <- function(download, download_all_rows) {
+  if (isTRUE(download_all_rows) && !isTRUE(download)) {
+    stop(
+      paste0(
+        "`download_all_rows = TRUE` needs `download = TRUE`, because the ",
+        "choice is offered in the download dialog."
+      ),
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
 }
 
 

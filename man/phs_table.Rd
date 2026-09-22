@@ -9,6 +9,7 @@ phs_table(
   caption = NULL,
   subtitle = NULL,
   download = TRUE,
+  download_all_rows = FALSE,
   metadata = NULL,
   page_length = 10L,
   searchable = FALSE,
@@ -29,8 +30,13 @@ card header, alongside the optional download button.}
 \item{subtitle}{Character or \code{NULL}. Subtitle providing additional
 context, displayed below the caption in smaller, muted text.}
 
-\item{download}{Logical. Show a CSV download button in the card
-header (right-aligned opposite the caption). Default: \code{TRUE}.}
+\item{download}{Logical. Show a "Download" button that opens the download
+dialog, where a reader chooses format, size, rows and file name.
+Default: \code{TRUE}.}
+
+\item{download_all_rows}{Logical. Offer "All rows" in the download dialog
+as well as the rows currently shown. Leave \code{FALSE} for data that
+must only leave the app in its filtered form. Default: \code{FALSE}.}
 
 \item{metadata}{Named list or \code{NULL}. Source / period / notes
 metadata for this table (e.g.,

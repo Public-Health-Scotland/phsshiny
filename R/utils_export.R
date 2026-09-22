@@ -494,11 +494,18 @@ prepare_export <- function(request, session) {
       TRUE
     },
     phs_export_draw_failed = function(e) {
+      # Passed as a cli value ("{msg}"), not spliced into the template -
+      # see dev_inform(). A stray brace in an upstream conditionMessage()
+      # would otherwise be parsed as a placeholder of its own.
+      # nolint next: object_usage_linter. Read by the "{msg}" template below.
       msg <- conditionMessage(e)
       dev_inform("{msg}", .id = "phs_export_draw")
       "The chart could not be drawn at this size."
     },
     error = function(e) {
+      # Same cli-value precaution as above, and for the same reason - see
+      # dev_inform().
+      # nolint next: object_usage_linter. Read by the "{msg}" template below.
       msg <- conditionMessage(e)
       dev_inform("{msg}", .id = "phs_export_write")
       "The file could not be prepared."
@@ -683,8 +690,13 @@ build_export_dialog <- function() {
         class = "modal-content phs-modal phs-export-dialog",
         htmltools::tags$div(
           class = "modal-header",
-          htmltools::tags$h2(class = "modal-title phs-modal-title", id = "phs-export-dialog-title", "Download"),
-          htmltools::tags$button(type = "button", class = "btn-close", `data-bs-dismiss` = "modal", `aria-label` = "Close")
+          htmltools::tags$h2(
+            class = "modal-title phs-modal-title", id = "phs-export-dialog-title", "Download"
+          ),
+          htmltools::tags$button(
+            type = "button", class = "btn-close",
+            `data-bs-dismiss` = "modal", `aria-label` = "Close"
+          )
         ),
         htmltools::tags$div(
           class = "modal-body phs-export-body",
@@ -711,23 +723,39 @@ build_export_dialog <- function() {
               htmltools::tags$select(
                 class = "form-select", id = "phs-export-size",
                 htmltools::tags$option(value = "screen", selected = NA, "As on screen"),
-                htmltools::tags$option(value = "document", "Document (1600 × 900)"),
-                htmltools::tags$option(value = "slide", "Slide (1920 × 1080)"),
-                htmltools::tags$option(value = "square", "Square (1080 × 1080)"),
+                htmltools::tags$option(value = "document", "Document (1600 \u00d7 900)"),
+                htmltools::tags$option(value = "slide", "Slide (1920 \u00d7 1080)"),
+                htmltools::tags$option(value = "square", "Square (1080 \u00d7 1080)"),
                 htmltools::tags$option(value = "custom", "Custom")
               ),
               htmltools::tags$div(
                 class = "phs-export-custom-size phs-hidden",
-                htmltools::tags$label(class = "form-label", `for` = "phs-export-width", "Width in pixels"),
-                htmltools::tags$input(class = "form-control", type = "number", id = "phs-export-width", min = 300, max = 4000, step = 1),
-                htmltools::tags$label(class = "form-label", `for` = "phs-export-height", "Height in pixels"),
-                htmltools::tags$input(class = "form-control", type = "number", id = "phs-export-height", min = 300, max = 4000, step = 1)
+                htmltools::tags$label(
+                  class = "form-label", `for` = "phs-export-width", "Width in pixels"
+                ),
+                htmltools::tags$input(
+                  class = "form-control", type = "number", id = "phs-export-width",
+                  min = 300, max = 4000, step = 1
+                ),
+                htmltools::tags$label(
+                  class = "form-label", `for` = "phs-export-height", "Height in pixels"
+                ),
+                htmltools::tags$input(
+                  class = "form-control", type = "number", id = "phs-export-height",
+                  min = 300, max = 4000, step = 1
+                )
               )
             ),
             htmltools::tags$div(
               class = "form-check phs-export-field", `data-phs-export-field` = "annotate",
-              htmltools::tags$input(class = "form-check-input", type = "checkbox", id = "phs-export-annotate", checked = NA),
-              htmltools::tags$label(class = "form-check-label", `for` = "phs-export-annotate", "Include title and source")
+              htmltools::tags$input(
+                class = "form-check-input", type = "checkbox",
+                id = "phs-export-annotate", checked = NA
+              ),
+              htmltools::tags$label(
+                class = "form-check-label", `for` = "phs-export-annotate",
+                "Include title and source"
+              )
             ),
             field(
               "rows", "Rows",
@@ -736,10 +764,15 @@ build_export_dialog <- function() {
             ),
             htmltools::tags$div(
               class = "phs-export-field", `data-phs-export-field` = "filename",
-              htmltools::tags$label(class = "form-label", `for` = "phs-export-filename", "File name"),
+              htmltools::tags$label(
+                class = "form-label", `for` = "phs-export-filename", "File name"
+              ),
               htmltools::tags$div(
                 class = "input-group",
-                htmltools::tags$input(class = "form-control", type = "text", id = "phs-export-filename", maxlength = 100, autocomplete = "off"),
+                htmltools::tags$input(
+                  class = "form-control", type = "text", id = "phs-export-filename",
+                  maxlength = 100, autocomplete = "off"
+                ),
                 htmltools::tags$span(class = "input-group-text phs-export-extension", ".png")
               ),
               htmltools::tags$p(class = "form-text phs-export-location", "")
@@ -747,15 +780,22 @@ build_export_dialog <- function() {
           ),
           htmltools::tags$section(
             class = "phs-export-preview", `aria-labelledby` = "phs-export-preview-heading",
-            htmltools::tags$h3(class = "phs-export-preview-heading", id = "phs-export-preview-heading", "Preview"),
+            htmltools::tags$h3(
+              class = "phs-export-preview-heading", id = "phs-export-preview-heading", "Preview"
+            ),
             htmltools::tags$div(class = "phs-export-preview-body")
           ),
           htmltools::tags$p(class = "phs-export-status", role = "status", `aria-live` = "polite")
         ),
         htmltools::tags$div(
           class = "modal-footer",
-          htmltools::tags$button(type = "button", class = "btn btn-outline-secondary", `data-bs-dismiss` = "modal", "Cancel"),
-          htmltools::tags$button(type = "button", class = "btn btn-primary phs-export-save", disabled = NA, "Save")
+          htmltools::tags$button(
+            type = "button", class = "btn btn-outline-secondary",
+            `data-bs-dismiss` = "modal", "Cancel"
+          ),
+          htmltools::tags$button(
+            type = "button", class = "btn btn-primary phs-export-save", disabled = NA, "Save"
+          )
         )
       )
     ),

@@ -889,8 +889,8 @@ phs_kpi <- function(data = NULL, column = NULL, calc = NULL,
 #' @family content
 #' @export
 phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
-                      download_all_rows = FALSE, metadata = NULL, page_length = 10L, searchable = FALSE,
-                      filters = "all", controls = NULL, server = FALSE) {
+                      download_all_rows = FALSE, metadata = NULL, page_length = 10L,
+                      searchable = FALSE, filters = "all", controls = NULL, server = FALSE) {
   validate_data_arg(data, "data", required = TRUE)
   validate_string(caption, "caption", allow_null = TRUE)
   validate_string(subtitle, "subtitle", allow_null = TRUE)

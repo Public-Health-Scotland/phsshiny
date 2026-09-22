@@ -52,7 +52,11 @@
     function refresh(el) {
       var region = busyRegion(el);
       if (!region) return;
-      if (visiblyRecalculating(region)) {
+      // Once the connection has gone nothing can finish recomputing, so a
+      // disconnected page shows no card as busy (see phs-disconnect.js).
+      var disconnected =
+        document.documentElement.classList.contains("phs-disconnected");
+      if (!disconnected && visiblyRecalculating(region)) {
         region.setAttribute("aria-busy", "true");
       } else {
         region.removeAttribute("aria-busy");

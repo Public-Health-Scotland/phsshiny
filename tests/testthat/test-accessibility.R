@@ -321,3 +321,33 @@ test_that("a loading placeholder stands out from the card in both themes", {
   expect_gte(light, 1.5, label = "light placeholder against the card")
   expect_gte(dark, 1.5, label = "dark placeholder against the card")
 })
+
+test_that("the disconnect banner's text passes AA in the light theme", {
+  # The banner takes the warning colours the application banners use. The
+  # dark theme's warning background is translucent over the page, so it is
+  # measured in the browser rather than here.
+  fg <- light_mode_value("--phs-color-alert-warning-fg")
+  bg <- light_mode_value("--phs-color-alert-warning-bg")
+  expect_gte(contrast_ratio(fg, bg), 4.5)
+})
+
+test_that("an outline button passes AA in the dark theme", {
+  # Bootstrap draws an outline button in the primary colour, which stays the
+  # dark brand purple unless the dark theme says otherwise, and the package
+  # uses outline buttons for Edit filters and the chart Controls trigger.
+  lines <- readLines(scss_path("phs-theme-modes.scss"), warn = FALSE)
+  dark <- scss_block(lines, grep("@mixin\\s+phs-dark-mode-colors", lines)[1])
+  button <- scss_block(dark, grep("\\.btn-outline-primary", dark)[1])
+  expect_true(any(grepl("--bs-btn-color:\\s*var\\(--phs-color-primary\\)", button)))
+  expect_true(any(grepl("--bs-btn-border-color:\\s*var\\(--phs-color-primary\\)", button)))
+
+  primary <- dark_mode_value("--phs-color-primary")
+  surfaces <- c(dark_mode_value("--phs-color-bg"), dark_mode_value("--phs-color-surface"))
+  for (surface in surfaces) {
+    expect_gte(contrast_ratio(primary, surface), 4.5, label = paste("outline on", surface))
+  }
+
+  # Hovering fills the button, so its text takes the page colour on the fill.
+  expect_true(any(grepl("--bs-btn-hover-color:\\s*var\\(--phs-color-bg\\)", button)))
+  expect_gte(contrast_ratio(dark_mode_value("--phs-color-bg"), primary), 4.5)
+})

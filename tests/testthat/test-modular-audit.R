@@ -488,6 +488,79 @@ audit_block <- function(lines, start) {
   out
 }
 
+# The rules in a stylesheet as selector and body pairs, read the way a
+# browser reads them rather than line by line. Comments are dropped and
+# every run of whitespace becomes one space, so a selector the formatter
+# has wrapped across several lines matches exactly as it would written
+# on one. Only rules at the top level are returned, which is where every
+# rule these tests ask about sits.
+audit_rules <- function(lines) {
+  lines <- sub("(^|\\s)//.*$", "", lines)
+  text <- gsub("\\s+", " ", paste(lines, collapse = " "))
+  text <- gsub("/\\*.*?\\*/", "", text, perl = TRUE)
+  chars <- strsplit(text, "", fixed = TRUE)[[1]]
+  rules <- list()
+  depth <- 0L
+  start <- 1L
+  opened <- NA_integer_
+  selector <- ""
+  for (i in seq_along(chars)) {
+    ch <- chars[[i]]
+    if (ch == "{") {
+      if (depth == 0L) {
+        selector <- trimws(paste(chars[start:(i - 1L)], collapse = ""))
+        opened <- i
+      }
+      depth <- depth + 1L
+    } else if (ch == "}") {
+      depth <- depth - 1L
+      if (depth == 0L) {
+        body <- if (i - 1L > opened) paste(chars[(opened + 1L):(i - 1L)], collapse = "") else ""
+        rules[[length(rules) + 1L]] <- list(selector = selector, body = body)
+        start <- i + 1L
+      }
+    } else if (ch == ";" && depth == 0L) {
+      # A top-level statement such as a variable or an import.
+      start <- i + 1L
+    }
+  }
+  rules
+}
+
+# The selectors in a selector list, split only on commas outside
+# brackets, so a comma inside :has() or :not() does not split one
+# selector into two.
+audit_selectors <- function(selector_list) {
+  chars <- strsplit(selector_list, "", fixed = TRUE)[[1]]
+  parts <- character(0)
+  depth <- 0L
+  current <- ""
+  for (ch in chars) {
+    if (ch == "(") depth <- depth + 1L
+    if (ch == ")") depth <- depth - 1L
+    if (ch == "," && depth == 0L) {
+      parts <- c(parts, trimws(current))
+      current <- ""
+    } else {
+      current <- paste0(current, ch)
+    }
+  }
+  c(parts, trimws(current))
+}
+
+# The first rule with a selector that begins with `selector`, or exactly
+# equals it when `exact` is set. NULL when there is none.
+audit_rule <- function(rules, selector, exact = FALSE) {
+  for (rule in rules) {
+    parts <- audit_selectors(rule$selector)
+    hit <- if (exact) parts == selector else startsWith(parts, selector)
+    if (any(hit)) {
+      return(list(selector = parts[hit][[1]], body = rule$body))
+    }
+  }
+  NULL
+}
+
 test_that("placeholder and busy animations stop for a reader who asks for less motion", {
   # Movement that cannot be switched off is a barrier for readers with
   # vestibular conditions, and the operating system setting is how they
@@ -506,19 +579,21 @@ test_that("a recomputing card shows a moving indicator driven by its busy state"
   # way, so a recomputing card also shows a moving bar. It is keyed on
   # aria-busy, the attribute a screen reader hears, so the two cannot
   # disagree about which cards are busy.
-  base <- readLines(file.path(scss_dir, "phs-base.scss"), warn = FALSE)
-  bar <- audit_block(base, grep("^@mixin phs-busy-bar", base))
-  expect_true(any(grepl("phs-busy-slide", bar, fixed = TRUE)))
+  base <- audit_rules(readLines(file.path(scss_dir, "phs-base.scss"), warn = FALSE))
+  bar <- audit_rule(base, "@mixin phs-busy-bar", exact = TRUE)$body
+  expect_true(grepl("phs-busy-slide", bar, fixed = TRUE))
 
   # Shown within the same 150 milliseconds as the fade.
-  appear <- grep("animation: phs-busy-appear [0-9]+ms [a-z-]+ [0-9]+ms", bar, value = TRUE)
-  expect_gt(length(appear), 0L)
-  ms <- as.integer(regmatches(appear[1], gregexpr("[0-9]+(?=ms)", appear[1], perl = TRUE))[[1]])
+  appear <- regmatches(
+    bar, regexpr("animation: phs-busy-appear [0-9]+ms [a-z-]+ [0-9]+ms", bar)
+  )
+  expect_length(appear, 1L)
+  ms <- as.integer(regmatches(appear, gregexpr("[0-9]+(?=ms)", appear, perl = TRUE))[[1]])
   expect_lte(sum(ms[1:2]), 150L)
 
   uses_bar <- function(selector) {
-    start <- grep(selector, base, fixed = TRUE)[1]
-    any(grepl("@include phs-busy-bar", audit_block(base, start), fixed = TRUE))
+    rule <- audit_rule(base, selector)
+    !is.null(rule) && grepl("@include phs-busy-bar", rule$body, fixed = TRUE)
   }
 
   # A KPI card is a single figure, so its bar runs along the card's edge.
@@ -534,20 +609,22 @@ test_that("a recomputing card shows a moving indicator driven by its busy state"
   # A chart's hidden data tab keeps its placeholder until first opened, so
   # a tabbed chart is judged by the tab in view, or its bar would never
   # show.
-  expect_true(any(grepl(
-    ":not(:has(.tab-pane.active .phs-skeleton))", base,
+  tabbed <- audit_rule(base, '.phs-card--chart[aria-busy="true"] .phs-chart-tab-content')
+  expect_true(grepl(
+    ":not(:has(.tab-pane.active .phs-skeleton))", tabbed$selector,
     fixed = TRUE
-  )))
+  ))
 
   # The bar is positioned against the element it runs along, so each has
   # to be a positioning context.
-  kpi <- readLines(file.path(scss_dir, "components", "_kpi.scss"), warn = FALSE)
-  kpi_block <- audit_block(kpi, grep("^\\.phs-kpi-card \\{", kpi)[1])
-  expect_true(any(grepl("position: relative", kpi_block, fixed = TRUE)))
+  kpi <- audit_rules(readLines(file.path(scss_dir, "components", "_kpi.scss"), warn = FALSE))
+  expect_true(grepl(
+    "position: relative", audit_rule(kpi, ".phs-kpi-card", exact = TRUE)$body,
+    fixed = TRUE
+  ))
   for (anchor in c(".phs-card--table > .card-body", ".phs-chart-tab-content")) {
-    block <- audit_block(base, grep(paste0("^", anchor), base, fixed = FALSE)[1])
     expect_true(
-      any(grepl("position: relative", block, fixed = TRUE)),
+      grepl("position: relative", audit_rule(base, anchor, exact = TRUE)$body, fixed = TRUE),
       label = paste(anchor, "is a positioning context")
     )
   }

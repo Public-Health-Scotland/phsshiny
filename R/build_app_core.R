@@ -429,7 +429,9 @@ build_app_core <- function(title, subtitle = NULL,
     theme = phs_theme(),
     fillable = FALSE,
     lang = "en",
-    header = banner_ui, # Optional banner: directly below navbar
+    # Directly below the navbar: the optional application banner, then the
+    # region the disconnect banner fills if the connection drops.
+    header = htmltools::tagList(banner_ui, phs_disconnect_ui()),
     footer = footer
   )
 
@@ -489,6 +491,7 @@ build_app_core <- function(title, subtitle = NULL,
     phs_form_validation_dependency(),
     phs_select_input_dependency(),
     phs_busy_state_dependency(),
+    phs_disconnect_dependency(),
     favicon_dep
   )
 

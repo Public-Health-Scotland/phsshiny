@@ -27,13 +27,46 @@ export_refusal <- function(message) {
 #' Whether the server can draw SVG files
 #'
 #' @description
-#' R's own SVG device needs Cairo. Where it is missing the dialog does not
-#' offer SVG for static charts, rather than failing after the reader chose it.
+#' Checked while building every chart and table card, and again on every
+#' download request, so the underlying probe is run once per process and
+#' cached rather than opening a device on every call. The result cannot
+#' change while the process is running.
 #'
 #' @return Logical.
 #' @keywords internal
-export_svg_available <- function() {
-  isTRUE(capabilities("cairo"))
+export_svg_available <- local({
+  cached <- NULL
+  function() {
+    if (is.null(cached)) {
+      cached <<- probe_svg_device()
+    }
+    cached
+  }
+})
+
+
+# R's own SVG device needs Cairo. capabilities("cairo") can say yes while
+# the device still fails to open, on a machine that declares Cairo support
+# but is missing the graphics libraries underneath it, so this opens and
+# closes a throwaway device to confirm it actually works. Kept as its own
+# uncached function so a test can exercise both outcomes directly, without
+# needing to reset export_svg_available()'s process-wide cache.
+probe_svg_device <- function() {
+  if (!isTRUE(capabilities("cairo"))) {
+    return(FALSE)
+  }
+  file <- tempfile(fileext = ".svg")
+  on.exit(unlink(file), add = TRUE)
+  # A missing graphics library underneath a "yes" from capabilities("cairo")
+  # surfaces as a warning on the way to the error, not just the error itself.
+  suppressWarnings(tryCatch(
+    {
+      grDevices::svg(file)
+      grDevices::dev.off()
+      TRUE
+    },
+    error = function(e) FALSE
+  ))
 }
 
 
@@ -234,4 +267,122 @@ export_footer_text <- function(about) {
     paste0("Exported ", about$exported, ".")
   )
   paste(parts, collapse = " ")
+}
+
+
+#' Draw a static chart into an image file
+#'
+#' @description
+#' Redraws the chart at the size the reader chose. When \code{about} is
+#' given, the title and subtitle go above the plot and one line of
+#' attribution goes below it. A ggplot carries these through \code{labs()},
+#' which keeps its own layout. Base R graphics carries them through the
+#' outer margins instead.
+#'
+#' @param file Character. Path to write.
+#' @param render_func Function drawing the chart from \code{data}.
+#' @param data Data frame to draw.
+#' @param format \code{"png"} or \code{"svg"}.
+#' @param width,height Integer pixels.
+#' @param about List from \code{export_about()}, or \code{NULL} for the plot
+#'   alone.
+#'
+#' @return Invisibly \code{NULL}.
+#' @keywords internal
+write_chart_image <- function(file, render_func, data, format, width, height,
+                              about = NULL) {
+  open_export_device(file, format, width, height)
+  on.exit(grDevices::dev.off(), add = TRUE)
+
+  if (is.data.frame(data) && nrow(data) == 0L) {
+    graphics::plot.new()
+    graphics::text(0.5, 0.5, "No data matches the current filters.", cex = 1.2)
+    return(invisible(NULL))
+  }
+
+  footer_lines <- if (!is.null(about)) {
+    strwrap(export_footer_text(about), width = max(40L, as.integer(width / 8)))
+  }
+
+  # Outer margins must be set before base graphics draw. A ggplot draws
+  # through grid instead, so it ignores them and carries its own attribution
+  # through annotate_ggplot() below.
+  header_lines <- 1L + as.integer(!is.null(about$subtitle))
+  if (!is.null(about)) {
+    graphics::par(oma = c(length(footer_lines) + 1, 0, header_lines + 1, 0))
+  }
+
+  result <- tryCatch(render_func(data), error = function(e) e)
+  if (inherits(result, "error")) {
+    rlang::abort(conditionMessage(result), class = "phs_export_draw_failed")
+  }
+
+  if (inherits(result, "ggplot")) {
+    # ggplot needs an explicit print to commit to the device. Base R draws
+    # as a side effect of the render call.
+    print(if (!is.null(about)) annotate_ggplot(result, about, footer_lines) else result)
+  } else if (inherits(result, c("grob", "gTree"))) {
+    grid::grid.draw(result)
+  } else if (!is.null(about)) {
+    graphics::mtext(about$title %||% "", side = 3, outer = TRUE,
+      line = header_lines - 0.5, adj = 0, font = 2, cex = 1.1
+    )
+    if (!is.null(about$subtitle)) {
+      graphics::mtext(about$subtitle, side = 3, outer = TRUE, line = 0.2, adj = 0)
+    }
+    graphics::mtext(paste(footer_lines, collapse = "\n"),
+      side = 1, outer = TRUE, line = length(footer_lines) - 0.5,
+      adj = 0, cex = 0.8
+    )
+  }
+  invisible(NULL)
+}
+
+
+# Adds a ggplot's title, subtitle and attribution caption through labs(),
+# kept separate from write_chart_image() so a test can check the labels a
+# plot carries without printing it to a device.
+annotate_ggplot <- function(plot, about, footer_lines) {
+  plot + ggplot2::labs(
+    title    = about$title,
+    subtitle = about$subtitle,
+    caption  = paste(footer_lines, collapse = "\n")
+  )
+}
+
+
+# PNG at the exact pixel size, SVG at the same size in inches at 96 per
+# inch, the resolution browsers assume.
+open_export_device <- function(file, format, width, height) {
+  switch(format,
+    png = grDevices::png(file, width = width, height = height, res = 96, bg = "white"),
+    svg = grDevices::svg(file, width = width / 96, height = height / 96, bg = "white"),
+    stop(sprintf("Unknown image format: \"%s\".", format), call. = FALSE)
+  )
+}
+
+
+#' Write data to a CSV or Excel file
+#'
+#' @description
+#' CSV holds the data alone, so any tool reads it without surprises. Excel
+#' adds an "About this data" sheet from \code{export_about_frame()}.
+#'
+#' @param file Character. Path to write.
+#' @param data Data frame.
+#' @param format \code{"csv"} or \code{"xlsx"}.
+#' @param about List from \code{export_about()}.
+#'
+#' @return Invisibly \code{NULL}.
+#' @keywords internal
+write_data_file <- function(file, data, format, about) {
+  switch(format,
+    csv = utils::write.csv(data, file, row.names = FALSE, na = ""),
+    xlsx = writexl::write_xlsx(
+      list(Data = data, `About this data` = export_about_frame(about)),
+      path = file
+    ),
+    stop(sprintf("Unknown data format: \"%s\".", format), call. = FALSE)
+  )
+  invisible(NULL)
 }

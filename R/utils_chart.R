@@ -99,8 +99,8 @@ render_chart <- function(output, id, data_fn, render_func,
 #' Builds the "Export image" control for the active chart engine, the
 #' download counterpart to \code{\link{build_chart_output}()}.
 #'
-#' Static charts are redrawn on the server into a PNG, so the control is a
-#' Shiny download link served by \code{\link{write_chart_png}()}. Plotly
+#' Static charts are redrawn on the server into an image, so the control is a
+#' Shiny download link served by \code{\link{write_chart_image}()}. Plotly
 #' charts are already drawn in the reader's browser, so the control is a
 #' plain button that asks plotly to write the image there. That path needs
 #' no browser or document converter on the server, takes no server time, and
@@ -181,60 +181,3 @@ phs_chart_export_dependency <- function() {
   )
 }
 
-
-#' Write a static chart to a PNG file for download (in development)
-#'
-#' @description
-#' Server side of \code{\link{build_chart_export_control}()} for the plot
-#' engine. Redraws the chart into a PNG device. An empty filter result
-#' becomes a "no data" image so the download is something a user can open
-#' rather than a broken file. Plotly charts never reach this function because
-#' they export in the browser.
-#'
-#' @param file Character. The path to write the PNG to.
-#' @param render_func Function. Draws the chart from the data.
-#' @param data_fn Function returning the data frame to draw.
-#'
-#' @return Invisibly \code{NULL}.
-#' @keywords internal
-write_chart_png <- function(file, render_func, data_fn) {
-  # An empty filter result becomes a "no data" PNG.
-  data <- data_fn()
-  if (is.data.frame(data) && nrow(data) == 0) {
-    chart_png_placeholder(file, "No data matches the current filters.")
-    return(invisible(NULL))
-  }
-
-  grDevices::png(file, width = 1200, height = 600, res = 96, bg = "white")
-  tryCatch(
-    {
-      result <- render_func(data)
-      # ggplot needs an explicit print to commit to the device. Base R draws
-      # as a side effect of the render call.
-      if (inherits(result, "ggplot")) {
-        print(result)
-      } else if (inherits(result, c("grob", "gTree"))) {
-        grid::grid.draw(result)
-      }
-    },
-    error = function(e) {
-      graphics::plot.new()
-      graphics::text(0.5, 0.5, paste("Error exporting chart:", e$message),
-        cex = 1.2
-      )
-    }
-  )
-  grDevices::dev.off()
-  invisible(NULL)
-}
-
-
-# A placeholder PNG carrying a short message, used when there is no data to
-# draw.
-chart_png_placeholder <- function(file, message) {
-  grDevices::png(file, width = 1200, height = 600, res = 96, bg = "white")
-  graphics::plot.new()
-  graphics::text(0.5, 0.5, message, cex = 1.2)
-  grDevices::dev.off()
-  invisible(NULL)
-}

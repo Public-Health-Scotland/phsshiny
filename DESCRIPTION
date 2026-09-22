@@ -33,6 +33,7 @@ Imports:
     rlang,
     yaml,
     sass,
+    writexl,
     xml2
 Suggests:
     ggplot2,
@@ -40,6 +41,8 @@ Suggests:
     nanoparquet,
     pins,
     plotly,
+    png,
+    readxl,
     rmarkdown,
     testthat (>= 3.0.0),
     withr

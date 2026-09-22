@@ -10,7 +10,9 @@ export_svg_available()
 Logical.
 }
 \description{
-R's own SVG device needs Cairo. Where it is missing the dialog does not
-offer SVG for static charts, rather than failing after the reader chose it.
+Checked while building every chart and table card, and again on every
+download request, so the underlying probe is run once per process and
+cached rather than opening a device on every call. The result cannot
+change while the process is running.
 }
 \keyword{internal}

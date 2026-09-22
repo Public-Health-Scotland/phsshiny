@@ -46,36 +46,6 @@ test_that("render_chart rejects an unknown engine", {
   )
 })
 
-test_that("write_chart_png writes a PNG from a static chart", {
-  file <- tempfile(fileext = ".png")
-  on.exit(unlink(file), add = TRUE)
-  write_chart_png(
-    file        = file,
-    render_func = function(data) plot(data$x, data$y),
-    data_fn     = function() data.frame(x = 1:5, y = (1:5)^2)
-  )
-  expect_true(file.exists(file))
-  expect_gt(file.info(file)$size, 0)
-})
-
-test_that("write_chart_png writes a no-data placeholder for an empty frame", {
-  file <- tempfile(fileext = ".png")
-  on.exit(unlink(file), add = TRUE)
-  write_chart_png(
-    file        = file,
-    render_func = function(data) plot(data$x),
-    data_fn     = function() data.frame(x = numeric(0))
-  )
-  expect_true(file.exists(file))
-  expect_gt(file.info(file)$size, 0)
-})
-
-test_that("write_chart_png draws static charts only", {
-  # Plotly charts export in the browser, so the server writer has no engine
-  # argument to pass a plotly chart through.
-  expect_false("engine" %in% names(formals(write_chart_png)))
-})
-
 test_that("export_file_stem makes a file-safe name from the chart title", {
   expect_identical(export_file_stem("Cases by board (2025)"), "Cases_by_board__2025_")
   expect_identical(export_file_stem(NULL), "chart")

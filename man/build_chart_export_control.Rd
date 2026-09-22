@@ -25,8 +25,8 @@ An htmltools tag.
 Builds the "Export image" control for the active chart engine, the
 download counterpart to \code{\link{build_chart_output}()}.
 
-Static charts are redrawn on the server into a PNG, so the control is a
-Shiny download link served by \code{\link{write_chart_png}()}. Plotly
+Static charts are redrawn on the server into an image, so the control is a
+Shiny download link served by \code{\link{write_chart_image}()}. Plotly
 charts are already drawn in the reader's browser, so the control is a
 plain button that asks plotly to write the image there. That path needs
 no browser or document converter on the server, takes no server time, and

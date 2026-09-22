@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><title>Materialise form descriptors — materialise-form • phsshiny</title><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Materialise form descriptors — materialise-form"><meta name="description" content="S3 methods that convert form descriptor objects into Shiny UI elements
+and server functions. Extends the materialise generic for the form system."><meta property="og:description" content="S3 methods that convert form descriptor objects into Shiny UI elements
+and server functions. Extends the materialise generic for the form system."><html><head><style>
+  /* Preview-only chrome. None of this exists on the published site. */
+  .preview-dot {
+    display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%;
+    margin-left: 0.35em; vertical-align: middle;
+  }
+  .preview-dot-added { background: #1a7f37; }
+  .preview-dot-changed { background: #d29922; }
+  .preview-banner {
+    border-left: 4px solid; padding: 0.6rem 1rem; margin: 0 0 1.25rem 0;
+    border-radius: 0.25rem; display: flex; gap: 1rem; align-items: center;
+    flex-wrap: wrap;
+  }
+  .preview-banner-added { border-color: #1a7f37; background: #e9f5ec; }
+  .preview-banner-changed { border-color: #d29922; background: #fbf3e0; }
+  .preview-banner button {
+    font: inherit; padding: 0.25rem 0.75rem; border-radius: 0.25rem;
+    border: 1px solid currentColor; background: white; cursor: pointer;
+  }
+  .preview-banner button[aria-pressed="true"] { background: #333; color: white; }
+  #main-diff ins { background: #d3f2dc; text-decoration: underline; }
+  #main-diff del { background: #fadada; text-decoration: line-through; }
+  .preview-summary li { margin-bottom: 0.35rem; }
+  .preview-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head></html></head><body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="../index.html">phsshiny<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/app-types.html">App types<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/content-descriptors.html">Content descriptors<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts<span class="preview-dot preview-dot-added" title="Page added in this pull request"><span class="preview-visually-hidden"> (added in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/customisation.html">Customisation<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration<span class="preview-dot preview-dot-added" title="Page added in this pull request"><span class="preview-visually-hidden"> (added in this pull request)</span></span></a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-developer"><li><a class="dropdown-item" href="../articles/architecture.html">Architecture<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/component-guide.html">Component design guide<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/component-overrides.html">Component overrides<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/design-tokens.html">Design tokens<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/javascript-api.html">JavaScript API<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Other</h6></li>
+    <li><a class="dropdown-item" href="../articles/dev-mode.html">Dev mode<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/forms.html">Forms<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+  </ul></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+      <li class="nav-item"><a class="nav-link" href="../preview-changes.html">Changes in this pull request (201)</a></li></ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/public-health-scotland/phsshiny/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul></div>
+
+
+  </div>
+</nav><div class="container template-reference-topic">
+<div class="row">
+  <main id="main" class="col-md-9"><div class="page-header">
+
+      <h1>Materialise form descriptors</h1>
+      <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/feature/data-pipeline/R/materialise_form.R" class="external-link"><code>R/materialise_form.R</code></a></small>
+      <div class="d-none name"><code>materialise-form.Rd</code></div>
+    </div>
+
+    <div class="ref-description section level2">
+    <p>S3 methods that convert form descriptor objects into Shiny UI elements
+and server functions. Extends the materialise generic for the form system.</p>
+    </div>
+
+
+
+  </main></div>
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Russell McCreath.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+</div>
+
+    </footer></div>
+
+
+
+
+
+  <html><head><script>
+  // Swap the page content for the marked-up copy and back.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-preview-toggle]");
+    if (!button) return;
+    var plain = document.getElementById("main");
+    var diff = document.getElementById("main-diff");
+    if (!plain || !diff) return;
+    var showing = !diff.hidden;
+    diff.hidden = showing;
+    plain.hidden = !showing;
+  });
+</script>
+</head></html></body></html>

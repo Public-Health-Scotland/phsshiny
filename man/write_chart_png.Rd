@@ -2,9 +2,9 @@
 % Please edit documentation in R/utils_chart.R
 \name{write_chart_png}
 \alias{write_chart_png}
-\title{Write a chart to a PNG file for download (in development)}
+\title{Write a static chart to a PNG file for download (in development)}
 \usage{
-write_chart_png(file, render_func, data_fn, engine = "plot")
+write_chart_png(file, render_func, data_fn)
 }
 \arguments{
 \item{file}{Character. The path to write the PNG to.}
@@ -12,17 +12,15 @@ write_chart_png(file, render_func, data_fn, engine = "plot")
 \item{render_func}{Function. Draws the chart from the data.}
 
 \item{data_fn}{Function returning the data frame to draw.}
-
-\item{engine}{Character. Chart engine, \code{"plot"} or \code{"plotly"}.}
 }
 \value{
 Invisibly \code{NULL}.
 }
 \description{
-Download counterpart to \code{\link{render_chart}()}. Re-draws the chart
-into a PNG device. Plotly takes a different path because plotly objects are
-htmlwidgets rather than base graphics, so \pkg{webshot2} captures them when
-available. An empty filter result becomes a "no data" image so the download
-is something a user can open rather than a broken file.
+Server side of \code{\link{build_chart_export_control}()} for the plot
+engine. Redraws the chart into a PNG device. An empty filter result
+becomes a "no data" image so the download is something a user can open
+rather than a broken file. Plotly charts never reach this function because
+they export in the browser.
 }
 \keyword{internal}

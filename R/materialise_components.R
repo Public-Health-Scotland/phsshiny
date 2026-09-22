@@ -211,7 +211,7 @@ materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
     component_id = kpi_id,
     context_comp = panel$context_comp,
     panel_result = panel$panel_result,
-    caption_id = caption_id,
+    caption_id = if (!is.null(caption_slot)) caption_id,
     caption_builder = build_kpi_filter_caption,
     render_body = function(input, output, session, get_data, set_page_ctx) {
       kpi_value <- shiny::reactive({

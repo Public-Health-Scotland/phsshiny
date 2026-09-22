@@ -224,9 +224,9 @@ find_filter_keys <- function(session,
 #'         \code{make_filtered_bundle(x$data, x$filters, context_comp)},
 #'         then split it into a data reactive and an outcomes reactive so
 #'         the render body and the caption are guaranteed to agree.
-#'   \item Wire a filter-caption \code{renderUI} when the component opts
-#'         into any filters and supplies a \code{caption_id}. The caption
-#'         is an ordinary suspend-when-hidden output. It depends on the
+#'   \item Wire a filter-caption \code{renderUI} whenever the caller
+#'         supplies a \code{caption_id}. The caption is an ordinary
+#'         suspend-when-hidden output. It depends on the
 #'         same bundle the renderer does, so a hidden page's data
 #'         components (and their captions) simply do not recompute until
 #'         shown.
@@ -247,7 +247,9 @@ find_filter_keys <- function(session,
 #' @param panel_result The materialised inline control panel (a
 #'   \code{list(ui, server)}), or \code{NULL} when no panel is attached.
 #' @param caption_id Character or \code{NULL}. Bare output id for the
-#'   filter-state caption block. Pass \code{NULL} to skip caption wiring.
+#'   filter-state caption block. Pass it exactly when the UI holds that
+#'   slot, and \code{NULL} otherwise. A slot with no value would keep its
+#'   card marked busy, so every id passed here is always rendered.
 #' @param caption_builder Function building the caption reactive, with the
 #'   signature of \code{\link{build_component_filter_caption}()}. A KPI
 #'   passes \code{\link{build_kpi_filter_caption}()} so its caption fits
@@ -317,14 +319,18 @@ build_data_component_server <- function(x,
     get_data <- if (!is.null(bundle)) shiny::reactive(bundle()$data) else NULL
     get_outcomes <- if (!is.null(bundle)) shiny::reactive(bundle()$outcomes) else NULL
 
-    # Filter caption: visible summary of which filters are active. Wired
-    # here only when the caller passed both a caption slot id and the
-    # component has not opted out of filters (x$filters is not NULL). A
-    # component that opts out of page filters but still has its own
-    # component-scoped control panel shows no caption at all, even though
-    # that panel's filters do narrow its data (they are still applied via
-    # apply_component_filters() inside the `bundle` above).
-    if (!is.null(caption_id) && !is.null(x$filters)) {
+    # Filter caption: visible summary of which filters are active. A
+    # caption id means the page has a slot for it, so the slot is always
+    # given a value, even when that value is empty. Shiny marks an output
+    # as recalculating until its first value arrives, and the busy-state
+    # script keeps a card busy while any visible output in it carries that
+    # mark, so a slot left unfilled would show its card as busy for the
+    # whole session. The builder returns no caption when x$filters is
+    # NULL. A component that opts out of page filters but still has its
+    # own component-scoped control panel therefore shows no caption, even
+    # though that panel's filters do narrow its data (they are still
+    # applied via apply_component_filters() inside the `bundle` above).
+    if (!is.null(caption_id)) {
       # Component-scoped panel (when present) registers its descriptors
       # under <component_id>_filter_descriptors in session$userData via
       # materialise.phs_control_panel(scope = "component").

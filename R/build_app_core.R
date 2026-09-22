@@ -560,6 +560,13 @@ build_app_core <- function(title, subtitle = NULL,
     # it without relying on session$rootScope() (which is Shiny >= 1.8 only).
     session$userData$nav_rv <- shiny::reactive(input[[NAV_ID]])
 
+    # The browser asks for a file, the server checks the settings and
+    # writes it, and the reply tells the browser it may fetch.
+    shiny::observeEvent(input$phs_export_prepare, {
+      reply <- prepare_export(input$phs_export_prepare, session)
+      session$sendCustomMessage("phs-export-ready", reply)
+    })
+
     # Set up shared reactiveValues for global filter state.
     # Each page that includes global filters materialises its own copies of the
     # inputs, but all write to this single store (gated by active nav tab) so

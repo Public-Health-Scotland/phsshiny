@@ -418,6 +418,7 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
     context_comp = context_comp,
     panel_result = panel_result,
     caption_id = caption_id,
+    export_kind = "table",
     render_body = function(input, output, session, get_data, set_page_ctx) {
       # Rendered through the table-engine seam. Defaults to client-side
       # (x$server is FALSE unless explicitly opted in) so the table works
@@ -793,6 +794,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     context_comp = context_comp,
     panel_result = panel_result,
     caption_id = chart_caption_id,
+    export_kind = "chart",
     render_body = function(input, output, session, get_data, set_page_ctx) {
       # Rendered through the chart-engine seam (R/utils_chart.R), which owns
       # the engine choice, the empty-data message, and the alt text.

@@ -386,3 +386,214 @@ write_data_file <- function(file, data, format, about) {
   )
   invisible(NULL)
 }
+
+
+.EXPORT_REGISTRY_KEY <- ".phs_export_registry"
+.EXPORT_PREVIEW_ROWS <- 10L
+
+
+#' Record a component that offers downloads
+#'
+#' @description
+#' Each entry is an environment so the prepare step can store the path of
+#' the file it wrote where the component's download handler reads it.
+#'
+#' @param session Shiny session.
+#' @param component_id Character. The namespaced component id, the same
+#'   string the dialog sends.
+#' @param entry Environment with \code{kind}, \code{engine},
+#'   \code{allow_all_rows}, \code{get_data}, \code{get_all_data},
+#'   \code{render_func}, \code{about} (a function of \code{rows}),
+#'   \code{set_ctx} and \code{prepared}.
+#'
+#' @return Invisibly \code{entry}.
+#' @keywords internal
+register_export <- function(session, component_id, entry) {
+  registry <- session$userData[[.EXPORT_REGISTRY_KEY]] %||% list()
+  registry[[component_id]] <- entry
+  session$userData[[.EXPORT_REGISTRY_KEY]] <- registry
+  invisible(entry)
+}
+
+
+#' Folder for this session's prepared files
+#'
+#' @description
+#' Created on first use and deleted when the session ends, so prepared files
+#' never outlive the reader who asked for them.
+#'
+#' @param session Shiny session.
+#' @return Character path.
+#' @keywords internal
+export_session_dir <- function(session) {
+  dir <- session$userData$.phs_export_dir
+  if (!is.null(dir)) {
+    return(dir)
+  }
+  dir <- tempfile("phs-export-")
+  dir.create(dir)
+  session$userData$.phs_export_dir <- dir
+  session$onSessionEnded(function() unlink(dir, recursive = TRUE))
+  dir
+}
+
+
+#' Prepare a file for the download dialog
+#'
+#' @param request List from the browser with \code{request_id},
+#'   \code{component} and \code{settings}.
+#' @param session Shiny session.
+#'
+#' @return A reply list for the \code{phs-export-ready} message.
+#' @keywords internal
+prepare_export <- function(request, session) {
+  reply <- list(request_id = request$request_id, component = request$component)
+  refuse <- function(message) c(reply, list(ok = FALSE, message = message))
+
+  component <- request$component
+  entry <- if (is.character(component) && length(component) == 1L) {
+    (session$userData[[.EXPORT_REGISTRY_KEY]] %||% list())[[component]]
+  }
+  if (is.null(entry)) {
+    return(refuse("This download is no longer available. Reload the page and try again."))
+  }
+
+  target <- list(
+    kind = entry$kind, engine = entry$engine,
+    allow_all_rows = entry$allow_all_rows, svg_available = export_svg_available()
+  )
+  settings <- tryCatch(
+    check_export_settings(request$settings, target),
+    phs_export_refused = function(e) e
+  )
+  if (inherits(settings, "phs_export_refused")) {
+    return(refuse(conditionMessage(settings)))
+  }
+  if (identical(settings$what, "image") && identical(entry$engine, "plotly")) {
+    return(refuse("This chart's image is made in your browser."))
+  }
+
+  entry$set_ctx()
+  data <- shiny::isolate(
+    if (identical(settings$rows, "all")) entry$get_all_data() else entry$get_data()
+  )
+  about <- entry$about(settings$rows)
+  path <- file.path(export_session_dir(session), settings$filename)
+
+  written <- tryCatch(
+    {
+      if (identical(settings$what, "image")) {
+        write_chart_image(
+          path, entry$render_func, data, settings$format,
+          settings$width, settings$height,
+          about = if (isTRUE(settings$annotate)) about
+        )
+      } else {
+        write_data_file(path, data, settings$format, about)
+      }
+      TRUE
+    },
+    phs_export_draw_failed = function(e) {
+      msg <- conditionMessage(e)
+      dev_inform("{msg}", .id = "phs_export_draw")
+      "The chart could not be drawn at this size."
+    },
+    error = function(e) {
+      msg <- conditionMessage(e)
+      dev_inform("{msg}", .id = "phs_export_write")
+      "The file could not be prepared."
+    }
+  )
+  if (!isTRUE(written)) {
+    return(refuse(written))
+  }
+
+  entry$prepared <- list(path = path, filename = settings$filename)
+
+  n_rows <- if (is.data.frame(data)) nrow(data) else 0L
+  row_counts <- list(shown = nrow(shiny::isolate(entry$get_data())))
+  if (isTRUE(entry$allow_all_rows)) {
+    row_counts$all <- nrow(shiny::isolate(entry$get_all_data()))
+  }
+
+  c(reply, list(
+    ok = TRUE,
+    filename = settings$filename,
+    rows = as.integer(n_rows),
+    row_counts = lapply(row_counts, as.integer),
+    preview = if (identical(settings$what, "data")) export_preview(data)
+  ))
+}
+
+
+# The first rows as plain strings. The browser writes them with textContent,
+# never as markup.
+export_preview <- function(data) {
+  head_rows <- utils::head(data, .EXPORT_PREVIEW_ROWS)
+  list(
+    columns = names(head_rows),
+    rows = lapply(seq_len(nrow(head_rows)), function(i) {
+      unname(vapply(head_rows[i, , drop = FALSE], function(v) {
+        if (is.na(v)) "" else format(v)
+      }, character(1)))
+    }),
+    total = nrow(data)
+  )
+}
+
+
+#' Register a table or chart with the download dialog
+#'
+#' @description
+#' Called by \code{\link{build_data_component_server}()}. Records the
+#' component and registers the download handler behind its hidden link. The
+#' handler serves whichever file the prepare step last wrote.
+#'
+#' @keywords internal
+register_component_export <- function(x, kind, component_id, context_comp,
+                                      get_data, get_outcomes, set_page_ctx,
+                                      input, output, session) {
+  entry <- new.env(parent = emptyenv())
+  entry$kind <- kind
+  entry$engine <- x$engine
+  entry$allow_all_rows <- isTRUE(x$download_all_rows)
+  entry$get_data <- get_data
+  entry$get_all_data <- function() resolve_component_data(x$data)
+  entry$render_func <- x$render_func
+  entry$set_ctx <- set_page_ctx
+  entry$prepared <- NULL
+  entry$about <- function(rows) {
+    comp_descs <- if (!is.null(context_comp$component_id)) {
+      session$userData[[paste0(context_comp$component_id, "_filter_descriptors")]]
+    }
+    desc_map <- build_filter_descriptor_map(
+      session, context_comp$filter_descriptors, comp_descs
+    )
+    outcomes <- if (identical(rows, "all") || is.null(get_outcomes)) {
+      list()
+    } else {
+      shiny::isolate(get_outcomes())
+    }
+    export_about(
+      title = if (identical(kind, "table")) x$caption else x$title,
+      subtitle = x$subtitle,
+      metadata = x$metadata,
+      filter_lines = export_filter_lines(outcomes, desc_map),
+      rows = rows
+    )
+  }
+  register_export(session, session$ns(component_id), entry)
+
+  output_id <- paste0(component_id, "_export")
+  output[[output_id]] <- shiny::downloadHandler(
+    filename = function() entry$prepared$filename %||% "download",
+    content = function(file) {
+      if (is.null(entry$prepared)) stop("No file has been prepared.")
+      file.copy(entry$prepared$path, file, overwrite = TRUE)
+    }
+  )
+  # The link is never shown, so it must not wait to become visible before
+  # Shiny gives it an address.
+  shiny::outputOptions(output, output_id, suspendWhenHidden = FALSE)
+  invisible(entry)
+}

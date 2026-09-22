@@ -253,6 +253,9 @@ find_filter_keys <- function(session,
 #'   passes \code{\link{build_kpi_filter_caption}()} so its caption fits
 #'   the bounded slot on the card. Both read the same outcome record
 #'   through the same label lookup, so the wording cannot diverge.
+#' @param export_kind \code{"chart"}, \code{"table"} or \code{NULL}. When set
+#'   and the descriptor has \code{download = TRUE}, the component is
+#'   registered with the download dialog (see \code{R/utils_export.R}).
 #' @param render_body Function with signature
 #'   \code{function(input, output, session, get_data, set_page_ctx)}.
 #'   \code{get_data} is either a reactive returning the filtered data frame,
@@ -272,6 +275,7 @@ build_data_component_server <- function(x,
                                         caption_id = NULL,
                                         caption_builder =
                                           build_component_filter_caption,
+                                        export_kind = NULL,
                                         render_body) {
   # Capture component's page id -
   # every reactive that runs for this component resolves the same
@@ -316,6 +320,19 @@ build_data_component_server <- function(x,
     }
     get_data <- if (!is.null(bundle)) shiny::reactive(bundle()$data) else NULL
     get_outcomes <- if (!is.null(bundle)) shiny::reactive(bundle()$outcomes) else NULL
+
+    # The dialog's prepare step reads this component's data, drawing
+    # function and filter outcomes from the export registry. A session is
+    # required because registration is keyed by the session's own
+    # namespacing function and its per-session userData store.
+    if (!is.null(export_kind) && isTRUE(x$download) && !is.null(get_data) &&
+      !is.null(session)) {
+      register_component_export(
+        x, export_kind, component_id, context_comp,
+        get_data, get_outcomes, set_page_ctx,
+        input, output, session
+      )
+    }
 
     # Filter caption: visible summary of which filters are active. Wired
     # here only when the caller passed both a caption slot id and the

@@ -300,6 +300,22 @@
     }
 
     /**
+     * Banner dismiss. The dismiss button and .phs-banner-message are
+     * siblings inside .phs-banner-content, so the button's closest
+     * .phs-banner is the whole strip, two levels further up, and hiding
+     * that strip is what actually removes the banner from view.
+     */
+    function wireBannerDismiss() {
+      document.addEventListener("click", function (event) {
+        var btn = event.target.closest(".phs-banner-dismiss");
+        if (!btn) return;
+        var strip = btn.closest(".phs-banner");
+        if (strip) strip.classList.add("phs-hidden");
+        syncBannerHeight();
+      });
+    }
+
+    /**
      * Track the banner height as a CSS custom property.
      */
     function syncBannerHeight() {
@@ -385,6 +401,10 @@
       if (activeLink) {
         activeLink.setAttribute("aria-current", "page");
       }
+
+      // A session opened on a page inside a dropdown has that link active
+      // from the start, and the toggle above it needs to say so too.
+      syncDropdownToggleActive(activeLink);
 
       // Remove tabpanel roles from content panes.
       // Each pane wraps a <main role="main"> element which already provides
@@ -525,7 +545,9 @@
        * - All other dropdown toggles have .active removed.
        *
        * Called after every tab switch (user-click via the navUl click listener
-       * and server-initiated via the shown.bs.tab listener).
+       * and server-initiated via the shown.bs.tab listener), and once at start
+       * from initAccessibleNavbar() for a session that opens on a page inside
+       * a dropdown.
        */
       function syncDropdownToggleActive(activeLink) {
         var isInsideDropdown = !!(
@@ -608,13 +630,9 @@
           });
           if (newLink) newLink.setAttribute("aria-current", "page");
           syncDropdownToggleActive(newLink);
-          // Server-initiated navigation (back/forward, bslib nav_select()) also
-          // resets scroll, except on the initial URL hash restore
-          if (window.__phsSuppressFocusMove) {
-            window.__phsSuppressFocusMove = false;
-          } else {
-            resetScrollOnNavigation();
-          }
+          // Server-initiated navigation (back/forward, bslib nav_select())
+          // also resets scroll.
+          resetScrollOnNavigation();
         }, 0);
       });
     }
@@ -704,8 +722,9 @@
       });
     }
 
-    // Wire the skip-to-main link unconditionally at module load
+    // Wire the skip-to-main link and banner dismiss unconditionally at module load
     wireSkipLink();
+    wireBannerDismiss();
 
     // Initialize mobile UX when DOM is ready (backdrop, collapse, scroll shrink)
     if (document.readyState === "loading") {

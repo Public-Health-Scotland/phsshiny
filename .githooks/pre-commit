@@ -16,8 +16,20 @@
 #
 # The hook re-stages each formatted file in full. Any partial stages will
 # be completely staged.
+#
+# The formatters run under a UTF-8 locale whatever the committing shell
+# uses. R writes a character it cannot represent in the current locale as
+# literal text of the form <U+XXXX> (four hexadecimal digits in place of
+# the Xs), so a shell in the C locale would let
+# styler replace every accented letter, em dash, or curly quote in a file it
+# touches. The check at the end refuses the commit if that has happened
+# anyway, for example from a formatter run outside this hook.
 
 set -e
+
+LC_ALL=C.UTF-8
+LANG=C.UTF-8
+export LC_ALL LANG
 
 R_PATTERNS="*.R *.r *.Rmd *.Rmarkdown *.qmd"
 PRETTIER_PATTERNS="*.md *.yml *.yaml *.scss *.css *.js"
@@ -55,4 +67,13 @@ if has_staged "$PRETTIER_PATTERNS"; then
   else
     echo "pre-commit: npx not on PATH, markdown/YAML/SCSS/JS committed unformatted" >&2
   fi
+fi
+
+# A staged line carrying <U+XXXX> means a non-ASCII character was mangled by
+# a tool running in a locale that could not encode it. Refuse the commit so
+# the corruption isn't accepted into the git history.
+if git diff --cached -U0 -- . ':(exclude)*.Rd' | grep -qE '^\+.*<U\+[0-9A-Fa-f]{4}>'; then
+  echo "pre-commit: a staged change contains a corrupted character (<U+XXXX>)." >&2
+  echo "pre-commit: run the formatter under a UTF-8 locale and restage. Commit refused." >&2
+  exit 1
 fi

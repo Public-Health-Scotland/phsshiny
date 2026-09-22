@@ -30,7 +30,9 @@ and should return htmltools tags.}
 filter value, and returns the filtered data frame. Must cope with a
 data frame that already has zero rows, because filters run one
 after another and an earlier filter may have already narrowed the
-data down to nothing.}
+data down to nothing. The value reaches \code{filter_func} exactly as
+the browser sent it, so the function must validate whatever shape it
+relies on.}
 
 \item{column}{Character or \code{NULL}. Data column name (optional).
 Used for documentation purposes. Default: \code{NULL}.}
@@ -137,7 +139,6 @@ Other filters:
 \code{\link[=phs_filter_range_date]{phs_filter_range_date()}},
 \code{\link[=phs_filter_select]{phs_filter_select()}},
 \code{\link[=phs_filter_select_scoped]{phs_filter_select_scoped()}},
-\code{\link[=phs_filter_select_search]{phs_filter_select_search()}},
 \code{\link[=phs_filter_select_tree]{phs_filter_select_tree()}},
 \code{\link[=phs_scoped_lookup]{phs_scoped_lookup()}},
 \code{\link[=phs_switch]{phs_switch()}},

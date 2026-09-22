@@ -216,3 +216,52 @@ test_that("a nested topic+page+control panel+table emits no slash in any id", {
   expect_gt(length(ids), 0)
   expect_false(any(grepl("/", ids)))
 })
+
+# ------------------------------------------------------------------------------
+# resolve_entry_page(): the URL hash a session opened on, as a page id
+# ------------------------------------------------------------------------------
+
+entry_registry <- list(
+  home = "home",
+  two = "two",
+  topic__page = "topic/page",
+  health_board = "health-board"
+)
+
+test_that("resolve_entry_page maps a route to its page id", {
+  expect_equal(resolve_entry_page("#/two", entry_registry), "two")
+  expect_equal(resolve_entry_page("#/topic/page", entry_registry), "topic__page")
+})
+
+test_that("resolve_entry_page ignores query parameters and a section anchor", {
+  expect_equal(resolve_entry_page("#/two?year=2024", entry_registry), "two")
+  expect_equal(resolve_entry_page("#/two#trends", entry_registry), "two")
+  expect_equal(resolve_entry_page("#/two?year=2024#trends", entry_registry), "two")
+})
+
+test_that("resolve_entry_page decodes a percent-encoded route", {
+  expect_equal(resolve_entry_page("#/health%2Dboard", entry_registry), "health_board")
+})
+
+test_that("resolve_entry_page accepts a bare page id in a hand-built link", {
+  expect_equal(resolve_entry_page("#/topic__page", entry_registry), "topic__page")
+})
+
+test_that("resolve_entry_page falls back to the first page", {
+  expect_equal(resolve_entry_page("", entry_registry), "home")
+  expect_equal(resolve_entry_page("#", entry_registry), "home")
+  expect_equal(resolve_entry_page(NULL, entry_registry), "home")
+  expect_equal(resolve_entry_page("#/nope", entry_registry), "home")
+  expect_equal(resolve_entry_page("#two", entry_registry), "home")
+  expect_equal(resolve_entry_page("#mockhash", entry_registry), "home")
+})
+
+test_that("resolve_entry_page returns NULL for an empty registry", {
+  expect_null(resolve_entry_page("#/two", list()))
+})
+
+test_that("resolve_entry_page survives a hash the decoder cannot handle", {
+  expect_equal(resolve_entry_page("#/a%00b", entry_registry), "home")
+  expect_no_warning(resolve_entry_page("#/a%ZZ", entry_registry))
+  expect_equal(resolve_entry_page("#/100%", entry_registry), "home")
+})

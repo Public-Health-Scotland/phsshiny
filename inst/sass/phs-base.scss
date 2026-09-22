@@ -317,6 +317,30 @@ body {
   color: var(--phs-color-fg);
 }
 
+// A link inside content is underlined, because colour on its own is not
+// enough to tell a reader that something is a link (WCAG 1.4.1). Navigation
+// links, buttons, dropdown items and card chrome (tabs, actions, the
+// download control) read as a control from their position and shape
+// already, so they are left alone. A link sitting in a card's own
+// metadata or footer text, such as the "About this data" link next to a
+// table's source and coverage, reads as prose rather than a control, so
+// it keeps the underline like any other content link.
+.phs-text-block a,
+.phs-card .phs-content-metadata a,
+.phs-card .phs-table-footer a {
+  text-decoration: underline;
+}
+
+// The selector below sits in a rule of its own because a `:not()` holding
+// a descendant combinator is a later addition to the language than the
+// simple selectors above. One selector a renderer cannot parse takes down
+// the whole rule it appears in, so keeping this one separate means such a
+// renderer loses the general content link and still underlines the rest.
+.phs-main-content
+  a:not(.btn):not(.nav-link):not(.dropdown-item):not(.phs-card a) {
+  text-decoration: underline;
+}
+
 // ============================================================================
 // Accessibility
 // ============================================================================
@@ -521,4 +545,104 @@ body > footer,
 // element might also carry.
 .phs-hidden {
   display: none !important;
+}
+
+// Busy state while an output recomputes. Shiny adds `.recalculating` to
+// the output and, with its own rule, fades it to 30% after half a second
+// of no change at all, which reads as a frozen page on a filter change.
+// Fading sooner shows that work is under way, and the old figure stays
+// readable until the new one lands, so a reader keeps their place.
+// `--shiny-fade-opacity` is the token Shiny's rule reads for the faded
+// level. The rule below also sets `opacity` itself, so the fade still
+// applies if Shiny's own rule is ever absent or overridden.
+//
+// Recomputing keeps the old content rather than swapping in the loading
+// placeholder, because a placeholder would clear the figures a reader is
+// comparing against and move the page on every filter change.
+:root {
+  --shiny-fade-opacity: 0.45;
+}
+
+.recalculating {
+  opacity: var(--shiny-fade-opacity, 0.45);
+  transition: opacity 100ms ease 50ms;
+  cursor: progress;
+}
+
+// A fade alone reads as a styling choice rather than as work under way,
+// so a card whose outputs are recomputing also shows a moving bar. It
+// keys on aria-busy, which phs-busy-state.js sets from the fade itself,
+// so what a sighted reader sees and what a screen reader is told come
+// from one place and cannot disagree. With less motion asked for, the
+// bar fills its edge and stays still. A full-width bar has nowhere to
+// slide to, so the shortened animation the global rule leaves behind
+// cannot park it out of sight.
+@mixin phs-busy-bar {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 3px;
+  background-color: var(--phs-color-surface-hover);
+  background-image: linear-gradient(
+    var(--phs-color-primary),
+    var(--phs-color-primary)
+  );
+  background-repeat: no-repeat;
+  background-size: 35% 100%;
+  pointer-events: none;
+  animation:
+    phs-busy-appear 100ms ease 50ms both,
+    phs-busy-slide 1.2s ease-in-out 50ms infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: phs-busy-appear 100ms ease 50ms both;
+    background-size: 100% 100%;
+  }
+}
+
+// A KPI card is a single figure, so its bar runs along the card's own top
+// edge. A card still holding its placeholder is already showing that it
+// is loading, so it does not show the bar as well.
+.phs-kpi-card[aria-busy="true"]:not(:has(.phs-skeleton))::after {
+  @include phs-busy-bar;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+// A table or chart card has a header above its content, so the bar runs
+// along the top of the content instead, directly above what is changing,
+// which keeps it plainly attached to one card when cards are stacked.
+// A chart with a data tab is judged by the tab in view, because the
+// hidden tab keeps its placeholder until it is first opened.
+.phs-card--table > .card-body,
+.phs-chart-tab-content {
+  position: relative;
+}
+
+.phs-card--table[aria-busy="true"]
+  > .card-body:not(:has(.phs-skeleton))::before,
+.phs-card--chart[aria-busy="true"]
+  .phs-chart-output-wrapper:not(:has(.phs-skeleton))::before,
+.phs-card--chart[aria-busy="true"]
+  .phs-chart-tab-content:not(:has(.tab-pane.active .phs-skeleton))::before {
+  @include phs-busy-bar;
+}
+
+@keyframes phs-busy-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes phs-busy-slide {
+  from {
+    background-position: -60% 0;
+  }
+  to {
+    background-position: 160% 0;
+  }
 }

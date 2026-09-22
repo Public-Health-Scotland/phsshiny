@@ -1,0 +1,45 @@
+# Checks a phsshiny application before it is deployed. Copy this file to
+# .github/workflows/ in the application's repository.
+#
+# The check reads no rows by default. A declared data file must still
+# exist when app.R builds the application, because the build stops and
+# names the dataset when one does not, so run this where the data files
+# are present. An application whose data can be read at this point can
+# set read_data to true below, which also compares every declared dataset
+# against its contract.
+#
+# The dependency step below is told what to install outright, because an
+# application repository usually holds app.R and its data rather than a
+# package. An application that supplies its own DESCRIPTION or an renv
+# lockfile can drop the packages input and let the step read that instead.
+name: Check the application
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            github::Public-Health-Scotland/phsshiny
+
+      # The step below takes what app.R yields, so that file has to end
+      # with the application object itself rather than with a call that
+      # runs it. An app.R ending in runApp() would start a server here,
+      # which is the one thing this check exists to avoid. Split such a
+      # file so the object is what it yields and the run happens
+      # elsewhere.
+      - name: Check declarations and contracts
+        run: |
+          Rscript -e 'app <- source("app.R")$value
+          phsshiny::phs_check_app(app, read_data = FALSE, stop_on = "error")'

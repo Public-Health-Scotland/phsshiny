@@ -390,11 +390,16 @@ phs_input_select <- function(label, id = NULL, choices = NULL, selected = NULL,
 
   if (!isTRUE(multiple)) all_option <- NULL
 
+  # Computed once here so every reader shares one flat list, matching the
+  # filter twin this input renders through.
+  choice_leaves <- .flat_choice_leaves(choices)
+
   structure(
     list(
       id = id,
       label = label,
       choices = choices,
+      choice_leaves = choice_leaves,
       selected = selected,
       multiple = multiple,
       placeholder = placeholder,
@@ -466,93 +471,29 @@ phs_input_select_tree <- function(label, id = NULL, choices = NULL,
     multi_level <- FALSE
   }
 
+  choice_leaves <- .flat_choice_leaves(choices)
+
   structure(
     list(
-      id           = id,
-      label        = label,
-      choices      = choices,
-      selected     = selected,
-      multiple     = multiple,
-      placeholder  = placeholder,
-      all_option   = all_option,
-      search       = search,
+      id = id,
+      label = label,
+      choices = choices,
+      choice_leaves = choice_leaves,
+      selected = selected,
+      multiple = multiple,
+      placeholder = placeholder,
+      all_option = all_option,
+      search = search,
       expand_level = as.integer(expand_level),
-      max_select   = max_select,
-      multi_level  = isTRUE(multi_level),
-      rules        = rules,
-      help_text    = help_text,
-      width        = width,
+      max_select = max_select,
+      multi_level = isTRUE(multi_level),
+      rules = rules,
+      help_text = help_text,
+      width = width,
       visible_when = visible_when,
-      input_type   = "select"
+      input_type = "select"
     ),
     class = c("phs_input_select_tree", "phs_input_select", "phs_input")
-  )
-}
-
-
-#' Search-first select form input (type-ahead combobox)
-#'
-#' Form-input mirror of \code{\link{phs_filter_select_search}()}.
-#'
-#' @inheritParams phs_input_select
-#' @param show_group_labels Logical. When \code{choices} is a named list of
-#'   vectors, append the group label as a suffix on each result item.
-#'   Default: \code{TRUE}.
-#' @param min_chars Integer. Minimum characters typed before search engages.
-#'   Default: \code{1L}.
-#' @param max_results Integer. Maximum number of search results displayed.
-#'   Default: \code{50L}.
-#'
-#' @return A \code{phs_input_select_search} descriptor.
-#' @family inputs
-#' @export
-phs_input_select_search <- function(label, id = NULL, choices = NULL,
-                                    selected = NULL, multiple = FALSE,
-                                    placeholder = "Search...",
-                                    show_group_labels = TRUE,
-                                    min_chars = 1L, max_results = 50L,
-                                    rules = NULL, help_text = NULL,
-                                    width = NULL, visible_when = NULL) {
-  if (!is.null(choices) && .is_tree_shape(choices)) {
-    stop(
-      "phs_input_select_search() does not accept hierarchical choices. ",
-      "Use phs_input_select_tree() for tree-shaped data.",
-      call. = FALSE
-    )
-  }
-  validate_string(label, "label")
-  if (is.null(id)) id <- generate_form_id(label)
-  validate_string(id, "id")
-  validate_logical(multiple, "multiple")
-  validate_logical(show_group_labels, "show_group_labels")
-  validate_string(placeholder, "placeholder", allow_null = TRUE)
-  validate_string(help_text, "help_text", allow_null = TRUE)
-  validate_string(width, "width", allow_null = TRUE)
-  rules <- build_rules(rules)
-  validate_numeric(as.numeric(min_chars), "min_chars", min = 0)
-  validate_numeric(as.numeric(max_results), "max_results", min = 1)
-  if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
-
-  structure(
-    list(
-      id                = id,
-      label             = label,
-      choices           = choices,
-      selected          = selected,
-      multiple          = multiple,
-      placeholder       = placeholder,
-      all_option        = NULL,
-      search            = TRUE,
-      rules             = rules,
-      help_text         = help_text,
-      width             = width,
-      visible_when      = visible_when,
-      input_type        = "select",
-      show_group_labels = isTRUE(show_group_labels),
-      min_chars         = as.integer(min_chars),
-      max_results       = as.integer(max_results)
-    ),
-    class = c("phs_input_select_search", "phs_input_select", "phs_input")
   )
 }
 

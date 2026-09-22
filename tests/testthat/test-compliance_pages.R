@@ -28,6 +28,14 @@ test_that("compliance_accessibility_page contains accessibility text", {
   expect_true(grepl("Test App", page$children[[1]]$content))
 })
 
+test_that("the accessibility page takes its compliance status from the yaml", {
+  # The status is stated only in inst/config/default-config.yml, so a
+  # second copy of it in the reading code cannot drift away from it.
+  status <- phs_config_get("compliance.accessibility_statement.compliance_status")
+  page <- compliance_accessibility_page()
+  expect_true(grepl(status, page$children[[1]]$content, fixed = TRUE))
+})
+
 test_that("compliance_accessibility_page uses config email", {
   config <- list(
     compliance = list(

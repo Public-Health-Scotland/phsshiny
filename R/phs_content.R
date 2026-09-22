@@ -519,9 +519,11 @@ resolve_section_width <- function(width) {
 #' Each card carries its own data. Cards in a row are often drawn from
 #' different pre-aggregated tables, so no container supplies it for them.
 #'
-#' @param data Data frame, function, or \code{NULL}. The data the card
-#'   computes from, either a data frame or a function returning one for
-#'   reactive data. Supply this with \code{column} and \code{calc}, or supply
+#' @param data Data frame, function, \code{\link{phs_data}()} declaration,
+#'   or \code{NULL}. The data the card computes from, either a data frame,
+#'   a function returning one for reactive data, or a declaration. Cards
+#'   handed the same declaration, or the same data frame, share one read
+#'   of it. Supply this with \code{column} and \code{calc}, or supply
 #'   \code{value} instead for a static card. Default: \code{NULL}.
 #' @param column Character or \code{NULL}. The column to aggregate. Required
 #'   when \code{data} is given.
@@ -809,8 +811,10 @@ phs_kpi <- function(data = NULL, column = NULL, calc = NULL,
 #' button in the header, the table body in the middle, and a metadata
 #' caption + "About this data" link (when applicable) in the footer.
 #'
-#' @param data A \code{data.frame}, or a function returning a
-#'   \code{data.frame} (for reactive data that depends on user inputs).
+#' @param data A \code{data.frame}, a function returning a
+#'   \code{data.frame} (for reactive data that depends on user inputs), or
+#'   a \code{\link{phs_data}()} declaration. Components handed the same
+#'   declaration, or the same data frame, share one read of it.
 #' @param caption Character or \code{NULL}. Table title displayed in the
 #'   card header, alongside the optional download button.
 #' @param subtitle Character or \code{NULL}. Subtitle providing additional
@@ -948,9 +952,12 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #' the data tab and the CSV download all see the same data. A visual with no
 #' data of its own belongs in \code{\link{phs_custom}()}.
 #'
-#' @param data Data frame or function. The data the chart draws, either a
-#'   data frame or a function returning one for reactive data. Required, and
-#'   passed to \code{render_func} after the page filters have been applied.
+#' @param data Data frame, function, or \code{\link{phs_data}()}
+#'   declaration. The data the chart draws, either a data frame, a
+#'   function returning one for reactive data, or a declaration.
+#'   Components handed the same declaration, or the same data frame,
+#'   share one read of it. Required, and passed to \code{render_func}
+#'   after the page filters have been applied.
 #' @param render_func Function. Draws the chart and returns the plot object.
 #'   Called with the filtered data as its only argument, so
 #'   \code{function(data)}, \code{function(d)} and \code{\\(df)} are all
@@ -960,7 +967,7 @@ phs_table <- function(data, caption = NULL, subtitle = NULL, download = TRUE,
 #'   above the chart.
 #' @param alt_text Character. A description of what the chart shows, for
 #'   screen reader users. Required, because a chart without one fails
-#'   WCAG 2.1 AA. Pass \code{NA} for a purely decorative chart that adds
+#'   WCAG 2.2 AA. Pass \code{NA} for a purely decorative chart that adds
 #'   nothing beyond the surrounding text.
 #' @param engine Character. Which renderer draws the chart: \code{"plot"}
 #'   for static plots (base R, ggplot2) or \code{"plotly"} for interactive
@@ -1088,7 +1095,7 @@ phs_chart <- function(data, render_func, title = NULL, subtitle = NULL,
   validate_string(height, "height")
 
   # Alt text is required, because a chart without a description fails
-  # WCAG 2.1 AA. `NA` is the deliberate opt-out for a decorative chart that
+  # WCAG 2.2 AA. `NA` is the deliberate opt-out for a decorative chart that
   # adds nothing a screen reader needs, which is the model WCAG itself uses.
   if (missing(alt_text)) {
     stop(
@@ -1308,6 +1315,15 @@ text_piece_as_markdown <- function(piece, i) {
 #'   or a function taking a namespace function \code{ns} and returning UI.
 #' @param server A function with signature \code{function(input, output,
 #'   session)}, or \code{NULL} if no server logic is needed.
+#' @param data A \code{\link{phs_data}()} declaration, a data frame, a
+#'   function returning one, or \code{NULL}. The framework does not read
+#'   it. The server body still reads its data through
+#'   \code{\link{phs_get_data}()}. Naming it here is what makes the
+#'   dataset visible when the application is built, so it appears
+#'   alongside every other dataset the application shows.
+#' @param metadata A \code{\link{phs_data_metadata}()} record, or
+#'   \code{NULL}. Describes the dataset named in \code{data} for the
+#'   pages that list what an application uses.
 #'
 #' @return An object of class \code{c("phs_custom", "phs_content")}.
 #'
@@ -1327,15 +1343,21 @@ text_piece_as_markdown <- function(piece, i) {
 #'
 #' @family content
 #' @export
-phs_custom <- function(ui, server = NULL) {
+phs_custom <- function(ui, server = NULL, data = NULL, metadata = NULL) {
   if (!is.null(server)) {
     validate_function(server, "server")
+  }
+  validate_data_arg(data, "data")
+  if (!is.null(metadata) && !inherits(metadata, "phs_data_metadata")) {
+    stop("`metadata` must be built with phs_data_metadata().", call. = FALSE)
   }
 
   structure(
     list(
       ui = ui,
-      server = server
+      server = server,
+      data = data,
+      metadata = metadata
     ),
     class = c("phs_custom", "phs_content")
   )
@@ -1352,7 +1374,7 @@ phs_custom <- function(ui, server = NULL) {
 #' Creates an always-visible control bar containing any mix of data-filter
 #' inputs (\code{\link{phs_filter_select}},
 #' \code{\link{phs_filter_select_tree}},
-#' \code{\link{phs_filter_select_search}}, \code{\link{phs_filter_range}},
+#' \code{\link{phs_filter_range}},
 #' \code{\link{phs_filter_range_date}}, \code{\link{phs_filter_custom}}) and
 #' view-mode switches (\code{\link{phs_switch}}).
 #'
@@ -1363,7 +1385,6 @@ phs_custom <- function(ui, server = NULL) {
 #'
 #' @param ... Any mix of \code{\link{phs_filter_select}},
 #'   \code{\link{phs_filter_select_tree}},
-#'   \code{\link{phs_filter_select_search}},
 #'   \code{\link{phs_filter_range}}, \code{\link{phs_filter_range_date}},
 #'   \code{\link{phs_filter_custom}}, and \code{\link{phs_switch}} descriptors.
 #'   Alternatively, pass a list via the \code{filters} named argument.

@@ -76,3 +76,65 @@ build_route_registry <- function(results) {
   }
   entries
 }
+
+#' Resolve the page a session opened on
+#'
+#' @description
+#' Turns the URL hash a browser session started with into the id of the
+#' page it names, using the route registry that
+#' \code{\link{build_route_registry}()} built. The hash carries the page's
+#' route (the readable path shown in the address bar), which may differ
+#' from its id, so the lookup goes through the registry rather than
+#' treating the path as the id. A route that is not in the registry, a
+#' hash in any other shape, or no hash at all resolves to the first page,
+#' which is the tab the page shows before anything else runs.
+#'
+#' The client does the same resolution in \code{phs-router.js} to switch
+#' the tab before Shiny binds its outputs. This copy exists so the server
+#' can confirm the choice from the same hash and correct the tab when the
+#' client did not switch it.
+#'
+#' @param hash Character. The value of
+#'   \code{session$clientData$url_hash_initial}, or \code{NULL}.
+#' @param registry Named list, \code{page_id -> route}, in navigation
+#'   order with the first page first.
+#' @return A single page id, or \code{NULL} when the registry is empty.
+#' @keywords internal
+resolve_entry_page <- function(hash, registry) {
+  if (!length(registry)) {
+    return(NULL)
+  }
+  ids <- names(registry)
+  default <- ids[[1L]]
+  if (!is.character(hash) || length(hash) != 1L || !startsWith(hash, "#/")) {
+    return(default)
+  }
+  # Everything after the route is page-scoped detail. A "?" starts query
+  # parameters and a second "#" starts a section anchor.
+  path <- sub("[?#].*$", "", substring(hash, 3L))
+  if (!nzchar(path)) {
+    return(default)
+  }
+  # The hash is typed by whoever built the link, not validated before it
+  # reaches here. A value the decoder cannot handle (a stray "%" or a
+  # byte sequence with an embedded nul) resolves to the first page rather
+  # than raising past this point and ending the session.
+  decoded <- tryCatch(
+    suppressWarnings(utils::URLdecode(path)),
+    error = function(e) NULL
+  )
+  if (is.null(decoded)) {
+    return(default)
+  }
+  path <- decoded
+  routes <- vapply(registry, as.character, character(1))
+  by_route <- ids[match(path, routes)]
+  if (!is.na(by_route)) {
+    return(by_route)
+  }
+  # A hand-built link may carry the id itself rather than its route.
+  if (path %in% ids) {
+    return(path)
+  }
+  default
+}

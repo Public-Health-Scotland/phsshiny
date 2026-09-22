@@ -251,6 +251,10 @@ phs_disclosure_control <- function(status, method = NULL, date = NULL) {
 #'
 #' @return An object of class \code{phs_data_source}.
 #'
+#' @seealso This function records a contract's upstream provenance, the
+#'   collection a data product was built from. Where an application
+#'   reads its rows from is \code{\link{phs_data}()}.
+#'
 #' @family contracts
 #' @export
 phs_data_source <- function(value, scheme, contribution,

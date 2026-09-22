@@ -10,6 +10,10 @@ Authors@R: c(
   )
 Description: A comprehensive development toolkit to simplify and standardise Shiny application development and delivery. This package works from the foundations, providing PHS theming across reusable components to full app templates, with compliance features, performance optimisation, and more.
 License: MIT + file LICENSE
+Copyright: Public Health Scotland, except the font files in
+    inst/www/fonts, which are copyright Adobe and carried under the SIL
+    Open Font License version 1.1. That licence is in
+    inst/www/fonts/OFL.txt beside the files it covers.
 Depends:
     R (>= 4.4.0)
 URL: https://github.com/public-health-scotland/phsshiny,
@@ -19,6 +23,7 @@ Imports:
     shiny,
     bslib (>= 0.6.0),
     bsicons,
+    cachem,
     cli,
     DT,
     htmltools,
@@ -27,16 +32,18 @@ Imports:
     markdown,
     rlang,
     yaml,
-    sass
+    sass,
+    xml2
 Suggests:
     ggplot2,
     knitr,
+    nanoparquet,
+    pins,
     plotly,
     rmarkdown,
     testthat (>= 3.0.0),
     webshot2,
-    withr,
-    xml2
+    withr
 VignetteBuilder: knitr
 Config/Needs/coverage: covr
 Config/Needs/lint: lintr

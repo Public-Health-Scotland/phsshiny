@@ -333,6 +333,49 @@ contract that was already filled in, so the two files never say different
 things about the same dataset.
 
 
+## Pointing an app at a contract
+
+An app producer attaches a contract to a dataset by passing it to `phs_data()` (the function that names a dataset once and says where its rows come from, described in `vignette("content-descriptors")`), alongside the file the contract describes.
+
+```{r}
+adm <- phs_data("Admissions", "data/admissions.parquet", contract = "data/admissions.contract.yml")
+```
+
+With no `contract` argument at all, and a file **origin** (where a declaration's rows come from, here a file rather than a data frame, a function, or a pin), a contract file beside the data with the `.contract.yml` suffix is used automatically when one exists, so `admissions.parquet` picks up `admissions.contract.yml` without the argument being given. The next section describes what the application does when a dataset's rows no longer match its contract.
+
+
+## What the application does with a contract
+
+A dataset that carries a contract is checked against it when its rows are read. A dataset held as a data frame is checked when the application is built, because its rows are already in memory. Every other kind of origin is checked on the read that fills the process store, so the check is paid for once on each worker rather than once for each person using the application.
+
+What happens next is a setting rather than a fixed behaviour, because an application that fails on first use against data nobody has written a contract for would simply not be adopted, and an unadopted framework prevents nothing.
+
+| `data.contract_level` | On a mismatch |
+|---|---|
+| `report` (default) | The developer is told through the developer-mode message, and the application carries on |
+| `block` | The read stops with an error naming the dataset and what did not match |
+
+Where that error lands depends on the origin. A dataset held as a data frame is checked as the application is built, so the whole application stops before anyone reaches it. Every other origin is read inside the component that asked for it, so the error fails that component and the rest of the page carries on. On a deployed application the error text goes to the log, where a developer reads the name of the dataset, and the person looking at the page sees only a component that did not render.
+
+A person reading the application is told nothing about the mismatch itself at either level. A mismatch is a question for the people who build and deploy the application, and the place that guarantees it was asked is the check below, not a note on a page.
+
+## Checking before deploying
+
+`phs_check_app()` answers what an application declares, what carries a contract and what cannot be reached, without starting it.
+
+```{r}
+app <- phs_publication(
+  title = "Admissions",
+  home_page = phs_home_page(phs_table(adm))
+)
+phs_check_app(app)
+```
+
+By default it reads no rows. A declared file still has to exist when the application is built, because the build stops and names the dataset when one does not, so run the check where the data files are present. Passing `read_data = TRUE` reads every declared dataset and compares it against its contract.
+
+Passing `stop_on = "error"` turns findings into a failure, which fails the script that called it. That is what a deployment pipeline uses, and the package carries a workflow that does it, at `system.file("templates/github-actions/check-app.yml", package = "phsshiny")`.
+
+
 ## What changes between versions
 
 A contract carries a `version`, a whole number a pipeline author increases

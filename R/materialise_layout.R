@@ -221,7 +221,7 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
   #
   # The child context narrows the parent rather than replacing it.
   # Page-specific keys are overridden, but everything the app set
-  # (app_meta, app_data, current_data_release, global_controls, etc.) is
+  # (app_meta, app_data, current_data_release, global_controls) is
   # preserved. Rebuilding this list from scratch drops app-level fields
   # silently - the symptom is a NULL at a leaf materialiser, never an
   # error. This behaviour is checked by

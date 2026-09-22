@@ -1,3 +1,8 @@
+# One place for the file's location, so tests can point it elsewhere.
+default_config_path <- function() {
+  system.file("config", "default-config.yml", package = "phsshiny")
+}
+
 #' Load PHS application configuration
 #'
 #' @description
@@ -24,29 +29,25 @@
 #'
 #' ```yaml
 #' default:
-#'   theme:
-#'     preset: "phs"
+#'   app:
+#'     banner:
+#'       enabled: false
 #'
 #' production:
 #'   inherits: default
-#'   performance:
-#'     cache_assets: true
+#'   compliance:
+#'     about_statistics:
+#'       enabled: true
 #'
 #' development:
 #'   inherits: default
-#'   performance:
-#'     cache_assets: false
+#'   compliance:
+#'     about_statistics:
+#'       enabled: false
 #' ```
 #'
 #' @section Configuration Keys:
-#' \describe{
-#'   \item{theme}{Theme settings (preset, brand, colors)}
-#'   \item{compliance}{Compliance page settings (accessibility, privacy)}
-#'   \item{performance}{Performance options (lazy loading, caching)}
-#'   \item{layout}{Layout constraints (max_width, padding)}
-#'   \item{metadata}{Metadata display options (version, data_updated)}
-#'   \item{data}{Data contract policy (contract_level)}
-#' }
+#' Every key, its default and what reads it is listed in \code{vignette("configuration")}.
 #'
 #' @examples
 #' \dontrun{
@@ -56,8 +57,7 @@
 #' # Load with app-level overrides
 #' config <- phs_config(
 #'   config = list(
-#'     theme = list(preset = "phs-dark"),
-#'     metadata = list(show_version = TRUE)
+#'     app = list(banner = list(type = "beta"))
 #'   )
 #' )
 #'
@@ -77,16 +77,18 @@ phs_config <- function(config = NULL, env = "default") {
   validate_string(env, "env")
 
   # Load package defaults
-  default_path <- system.file("config", "default-config.yml", package = "phsshiny")
+  default_path <- default_config_path()
 
   if (default_path == "" || !file.exists(default_path)) {
-    warning("Could not find default configuration file. Using built-in defaults.")
-    defaults <- get_builtin_defaults()
-  } else {
-    all_defaults <- yaml::read_yaml(default_path)
-    # Get environment-specific config or default
-    defaults <- all_defaults[[env]] %||% all_defaults[["default"]] %||% list()
+    stop(
+      "phsshiny's default-config.yml was not found in the installed package. ",
+      "Reinstall the package.",
+      call. = FALSE
+    )
   }
+  all_defaults <- yaml::read_yaml(default_path)
+  # Get environment-specific config or default
+  defaults <- all_defaults[[env]] %||% all_defaults[["default"]] %||% list()
 
   # Process app-level config
   app_config <- list()
@@ -115,54 +117,67 @@ phs_config <- function(config = NULL, env = "default") {
   merged
 }
 
+#' The configuration currently in force
+#'
+#' @description
+#' Reads the configuration \code{phs_config()} last stored. When nothing
+#' has been loaded yet it loads the defaults. Callers that want the
+#' configuration in force use this rather than calling \code{phs_config()},
+#' which reloads and replaces whatever the app had already put in place.
+#'
+#' @return A list, the merged configuration.
+#' @keywords internal
+current_config <- function() {
+  tryCatch(
+    get("current_config", envir = phs_config_env),
+    error = function(e) phs_config()
+  )
+}
+
 #' Get a configuration value by key
 #'
 #' @description
 #' Retrieves a specific configuration value from the current configuration.
-#' Supports nested keys using dot notation (e.g., "theme.preset").
+#' Supports nested keys using dot notation (e.g., "app.banner.type").
 #'
 #' @param key Character string. Configuration key. Use dots for nested values
-#'   (e.g., "theme.preset", "compliance.accessibility_statement.enabled").
-#' @param default Default value to return if key is not found.
+#'   (e.g., "app.banner.type", "compliance.accessibility_statement.enabled").
+#' @param default Value returned when the key is absent. Leave it out to make
+#'   an absent key an error that names the nearest real key, which is what
+#'   you want for a key the package defines. Supply it when reading a key
+#'   your own configuration may or may not define.
 #' @param config List. Optional configuration to query. If NULL, uses the
 #'   current configuration loaded by \code{phs_config()}.
 #'
-#' @return The configuration value, or \code{default} if not found.
+#' @return The configuration value, or \code{default} when the key is
+#'   absent and a default was supplied. An absent key with no
+#'   \code{default} is an error naming the nearest real key.
 #'
 #' @examples
 #' \dontrun{
 #' # Load configuration first
 #' phs_config()
 #'
-#' # Get theme preset
-#' preset <- phs_config_get("theme.preset", default = "phs")
+#' # Get the banner type
+#' banner_type <- phs_config_get("app.banner.type", default = "test")
 #'
 #' # Get nested value
-#' show_version <- phs_config_get("metadata.show_version", default = TRUE)
+#' banner_enabled <- phs_config_get("app.banner.enabled", default = FALSE)
 #'
 #' # Query specific config
 #' my_config <- phs_config(config = "my-app.yml")
-#' value <- phs_config_get("custom.setting", config = my_config)
+#' value <- phs_config_get("custom.setting", default = NULL, config = my_config)
 #' }
 #'
 #' @seealso \code{\link{phs_config}()}
 #'
 #' @family config
 #' @export
-phs_config_get <- function(key, default = NULL, config = NULL) {
+phs_config_get <- function(key, default, config = NULL) {
   validate_string(key, "key")
   validate_list(config, "config", allow_null = TRUE)
 
-  # Use provided config or get from environment
-  if (is.null(config)) {
-    config <- tryCatch(
-      get("current_config", envir = phs_config_env),
-      error = function(e) {
-        # No config loaded, load defaults
-        phs_config()
-      }
-    )
-  }
+  config <- config %||% current_config()
 
   # Split key by dots
   keys <- strsplit(key, "\\.")[[1]]
@@ -173,11 +188,36 @@ phs_config_get <- function(key, default = NULL, config = NULL) {
     if (is.list(value) && k %in% names(value)) {
       value <- value[[k]]
     } else {
-      return(default)
+      if (!missing(default)) {
+        return(default)
+      }
+      stop_unknown_config_key(key, config)
     }
   }
 
   value
+}
+
+# An absent key with no default is a typo until proven otherwise. Name the
+# closest real key so the fix is one edit rather than a search.
+stop_unknown_config_key <- function(key, config) {
+  known <- flatten_config_keys(config)
+  if (length(known) == 0L) {
+    stop(
+      sprintf(
+        "Configuration key '%s' was requested from a configuration with no keys. ",
+        key
+      ),
+      "Pass the merged configuration from phs_config().",
+      call. = FALSE
+    )
+  }
+  distance <- utils::adist(key, known)[1, ]
+  nearest <- known[which.min(distance)]
+  stop(
+    sprintf("Configuration key '%s' does not exist. Did you mean '%s'?", key, nearest),
+    call. = FALSE
+  )
 }
 
 #' Set a configuration value
@@ -194,10 +234,10 @@ phs_config_get <- function(key, default = NULL, config = NULL) {
 #' @examples
 #' \dontrun{
 #' # Set a value
-#' phs_config_set("metadata.show_version", TRUE)
+#' phs_config_set("app.banner.enabled", TRUE)
 #'
 #' # Set nested value
-#' phs_config_set("theme.preset", "phs-dark")
+#' phs_config_set("app.banner.type", "beta")
 #' }
 #'
 #' @seealso \code{\link{phs_config}()}, \code{\link{phs_config_get}()}
@@ -261,54 +301,122 @@ merge_config <- function(base, override) {
       # Recursively merge nested lists
       base[[name]] <- merge_config(base[[name]], override[[name]])
     } else {
-      # Override value
-      base[[name]] <- override[[name]]
+      # Single-bracket assignment of a one-element list, because
+      # `base[[name]] <- NULL` would drop the key instead of setting it.
+      # An app is entitled to say a key is deliberately empty, and the
+      # strict read that follows would otherwise call that a typo.
+      base[name] <- list(override[[name]])
     }
   }
 
   base
 }
 
-#' Get built-in default configuration
+#' List every leaf key path in a configuration
 #'
-#' @return List. Default configuration values.
+#' @description
+#' A leaf is a value rather than a container, and each key returned is the
+#' dot-separated path of container names leading to it.
 #'
+#' @param config A nested list as returned by \code{phs_config()}.
+#' @param prefix Character. Path built so far, used by the recursion.
+#' @return Character vector of dot-separated paths, one per leaf.
 #' @keywords internal
-get_builtin_defaults <- function() {
-  list(
-    theme = list(
-      preset = "phs",
-      brand = NULL
-    ),
-    compliance = list(
-      accessibility_statement = list(
-        enabled = TRUE,
-        contact_email = "phs.otherformats@phs.scot",
-        compliance_status = "partial"
-      ),
-      privacy_notice = list(
-        enabled = TRUE
-      ),
-      about_data = list(
-        enabled = TRUE
+flatten_config_keys <- function(config, prefix = character()) {
+  if (!is.list(config)) {
+    return(paste(prefix, collapse = "."))
+  }
+  if (length(config) == 0L) {
+    return(character(0))
+  }
+  if (is.null(names(config))) {
+    return(paste(prefix, collapse = "."))
+  }
+  unlist(lapply(names(config), function(name) {
+    flatten_config_keys(config[[name]], c(prefix, name))
+  }), use.names = FALSE)
+}
+
+#' Split a yaml value from its trailing comment, respecting quotes
+#'
+#' @description
+#' A value that starts with a double or single quote mark runs up to the
+#' next occurrence of that same mark, since this file never escapes a
+#' quote inside a quoted value. A \code{#} inside that span is part of the
+#' value, not the start of a comment. A value that does not start with a
+#' quote mark splits at the first \code{#}.
+#'
+#' @param rest The text of a yaml line after \code{key: }.
+#' @return A list with \code{value} and \code{trailing} (the comment text,
+#'   or \code{""} when there is none).
+#' @keywords internal
+split_value_and_comment <- function(rest) {
+  quote_char <- substr(rest, 1, 1)
+  if (quote_char %in% c("\"", "'")) {
+    close_offset <- regexpr(quote_char, substr(rest, 2, nchar(rest)), fixed = TRUE)
+    if (close_offset > 0) {
+      close_pos <- close_offset + 1L
+      value <- trimws(substr(rest, 1, close_pos))
+      remainder <- substr(rest, close_pos + 1L, nchar(rest))
+      trailing <- if (grepl("#", remainder)) trimws(sub("^[^#]*#\\s?", "", remainder)) else ""
+      return(list(value = value, trailing = trailing))
+    }
+  }
+  trailing <- if (grepl("#", rest)) trimws(sub("^[^#]*#\\s?", "", rest)) else ""
+  value <- trimws(sub("\\s*#.*$", "", rest))
+  list(value = value, trailing = trailing)
+}
+
+#' Read the configuration reference from the default yaml's comments
+#'
+#' @description
+#' Walks \code{inst/config/default-config.yml} line by line. Every leaf
+#' key is described either by a trailing comment on its own line or by
+#' the comment lines directly above it. The article
+#' \code{vignette("configuration")} renders the result, and a test keeps
+#' every key described, so the documentation is the file rather than a
+#' copy of it.
+#'
+#' @param path Path to the yaml file to read. Defaults to the package's
+#'   own \code{inst/config/default-config.yml}, by way of
+#'   \code{default_config_path()}. Tests point this at a small temporary
+#'   file to exercise the parser without touching the real defaults.
+#' @return A data frame with columns \code{key}, \code{default} and
+#'   \code{description}, one row per leaf key.
+#' @keywords internal
+config_reference <- function(path = default_config_path()) {
+  lines <- readLines(path, warn = FALSE)
+  rows <- list()
+  key_path <- character()
+  pending <- character()
+
+  for (line in lines) {
+    if (grepl("^\\s*$", line)) {
+      pending <- character()
+      next
+    }
+    if (grepl("^\\s*#", line)) {
+      pending <- c(pending, sub("^\\s*#\\s?", "", line))
+      next
+    }
+    indent <- nchar(sub("^(\\s*).*$", "\\1", line)) / 2
+    body <- sub("^\\s*", "", line)
+    key <- sub(":.*$", "", body)
+    rest <- sub("^[^:]+:\\s*", "", body)
+    split <- split_value_and_comment(rest)
+    key_path <- c(key_path[seq_len(min(indent, length(key_path)))], key)
+    if (nzchar(split$value)) {
+      description <- if (nzchar(split$trailing)) split$trailing else paste(pending, collapse = " ")
+      rows[[length(rows) + 1L]] <- data.frame(
+        key = paste(key_path[-1L], collapse = "."),
+        default = gsub("^[\"']|[\"']$", "", split$value),
+        description = description,
+        stringsAsFactors = FALSE
       )
-    ),
-    performance = list(
-      lazy_load = TRUE,
-      cache_assets = TRUE,
-      minify_css = TRUE,
-      minify_js = TRUE
-    ),
-    layout = list(
-      max_width = 1200,
-      content_padding = 16
-    ),
-    metadata = list(
-      show_version = TRUE,
-      show_data_updated = TRUE,
-      show_contact = FALSE
-    )
-  )
+    }
+    pending <- character()
+  }
+  do.call(rbind, rows)
 }
 
 # Package environment for storing configuration

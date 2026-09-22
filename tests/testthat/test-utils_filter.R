@@ -271,11 +271,26 @@ test_that("phs_get_active_filters returns expected structure", {
   expect_equal(names(formals(phs_get_active_filters)), c("session", "page_id"))
 })
 
-test_that("get_all_active_filters has correct signature", {
-  expect_true(is.function(get_all_active_filters))
+test_that("phs_get_active_filters reads the registry, not key prefixes", {
+  session <- shiny::MockShinySession$new()
+  # A page whose id is "global" keeps its own page scope, because the
+  # registry records scope and owner rather than reading key prefixes.
+  session$userData[["global_filter_year"]] <- function() list(id = "year", value = 2020)
+  record_filter_key(
+    session, "global_filter_year", "year",
+    list(scope = "global", filter_prefix = "global_filter_")
+  )
+  session$userData[["global_filter_hb"]] <- function() list(id = "hb", value = "A")
+  record_filter_key(
+    session, "global_filter_hb", "hb",
+    list(scope = "page", page_id = "global")
+  )
+  expect_equal(phs_get_active_filters(session), list(year = 2020))
+  # Page scope is more local than global, so the page-scoped "hb" filter
+  # comes first when both scopes are read for this page.
   expect_equal(
-    names(formals(get_all_active_filters)),
-    c("session", "page_id", "section_id")
+    phs_get_active_filters(session, page_id = "global"),
+    list(hb = "A", year = 2020)[c("hb", "year")]
   )
 })
 

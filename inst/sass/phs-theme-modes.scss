@@ -71,6 +71,9 @@
   --phs-color-surface: #ffffff;
   --phs-color-surface-variant: #{$surface-color};
   --phs-color-surface-hover: #{$phs-purple-10};
+  // Loading placeholders. Distinct enough from the card to be seen at a
+  // glance, pale enough not to read as content.
+  --phs-color-skeleton: #{$phs-graphite-50};
 
   // Border colours
   --phs-color-border: #{$border-color};
@@ -80,9 +83,12 @@
   --phs-color-text-muted: #{$grey-dark};
   --phs-color-text-heading: #{$heading-color};
 
-  // Interactive colours
-  --phs-color-link: #{$phs-blue};
-  --phs-color-link-hover: #{darken($phs-blue, 15%)};
+  // Interactive colours. Sourced from $link-color rather than $phs-blue
+  // directly, the same token the Bootstrap link variables below draw on,
+  // so a link cannot look one colour here and another where Bootstrap's
+  // own styling applies.
+  --phs-color-link: #{$link-color};
+  --phs-color-link-hover: #{darken($link-color, 15%)};
   --phs-color-focus: #{$phs-teal};
   --phs-color-focus-ring: #{$phs-magenta};
 
@@ -256,14 +262,17 @@
     0.175
   );
 
-  // Bootstrap link colours
-  --bs-link-color: #{$phs-blue};
+  // Bootstrap link colours. Same $link-color token as --phs-color-link
+  // above, not the raw brand blue, so Bootstrap's own link styling and
+  // the PHS custom properties cannot disagree about what a link looks
+  // like.
+  --bs-link-color: #{$link-color};
   --bs-link-color-rgb:
-    #{red($phs-blue)}, #{green($phs-blue)}, #{blue($phs-blue)};
-  --bs-link-hover-color: #{darken($phs-blue, 15%)};
+    #{red($link-color)}, #{green($link-color)}, #{blue($link-color)};
+  --bs-link-hover-color: #{darken($link-color, 15%)};
   --bs-link-hover-color-rgb:
-    #{red(darken($phs-blue, 15%))}, #{green(darken($phs-blue, 15%))},
-    #{blue(darken($phs-blue, 15%))};
+    #{red(darken($link-color, 15%))}, #{green(darken($link-color, 15%))},
+    #{blue(darken($link-color, 15%))};
 
   // Bootstrap code colours
   --bs-code-color: #{$phs-magenta};
@@ -335,6 +344,7 @@
   --phs-color-surface: #252542;
   --phs-color-surface-variant: #2d2d4a;
   --phs-color-surface-hover: #{rgba($phs-purple-50, 0.15)};
+  --phs-color-skeleton: #4a4a6e;
 
   // Border colours
   --phs-color-border: #3d3d5c;
@@ -554,6 +564,23 @@
 
   // Additional Bootstrap overrides for dark mode
   color-scheme: dark;
+
+  // Bootstrap sets an outline button's colours on the button itself from
+  // the brand purple, which is too dark to read on the dark background. The
+  // dark theme's primary colour is the lighter tint, and a hovered or
+  // pressed button fills with it and takes the page colour for its text.
+  .btn-outline-primary {
+    --bs-btn-color: var(--phs-color-primary);
+    --bs-btn-border-color: var(--phs-color-primary);
+    --bs-btn-hover-color: var(--phs-color-bg);
+    --bs-btn-hover-bg: var(--phs-color-primary);
+    --bs-btn-hover-border-color: var(--phs-color-primary);
+    --bs-btn-active-color: var(--phs-color-bg);
+    --bs-btn-active-bg: var(--phs-color-primary);
+    --bs-btn-active-border-color: var(--phs-color-primary);
+    --bs-btn-disabled-color: var(--phs-color-primary);
+    --bs-btn-disabled-border-color: var(--phs-color-primary);
+  }
 }
 
 // ============================================================================

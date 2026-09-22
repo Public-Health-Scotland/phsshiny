@@ -22,9 +22,11 @@ phs_kpi(
 )
 }
 \arguments{
-\item{data}{Data frame, function, or \code{NULL}. The data the card
-computes from, either a data frame or a function returning one for
-reactive data. Supply this with \code{column} and \code{calc}, or supply
+\item{data}{Data frame, function, \code{\link{phs_data}()} declaration,
+or \code{NULL}. The data the card computes from, either a data frame,
+a function returning one for reactive data, or a declaration. Cards
+handed the same declaration, or the same data frame, share one read
+of it. Supply this with \code{column} and \code{calc}, or supply
 \code{value} instead for a static card. Default: \code{NULL}.}
 
 \item{column}{Character or \code{NULL}. The column to aggregate. Required

@@ -17,8 +17,6 @@
 #'   \item \strong{phs_filter_select_tree} - Hierarchical tree-select for
 #'     genuine tree-shaped data, supporting \code{expand_level},
 #'     \code{multi_level}, and \code{\link{phs_tree_group}()} headings.
-#'   \item \strong{phs_filter_select_search} - Type-ahead / search-first
-#'     selector for very high option counts (50+).
 #'   \item \strong{phs_filter_range} - Numeric range (min/max number inputs).
 #'     Inactive when the range spans the full declared min/max.
 #'   \item \strong{phs_filter_range_date} - Date range picker.
@@ -85,7 +83,7 @@ NULL
 
 
 # ==============================================================================
-# phs_tree_group — choice-tree helper
+# phs_tree_group - choice-tree helper
 # ==============================================================================
 #
 # A labelled, non-selectable heading inside the `choices` of
@@ -414,6 +412,7 @@ phs_filter_select <- function(id = NULL, column, label,
       column             = column,
       label              = label,
       choices            = choices,
+      choice_leaves      = choice_leaves,
       selected           = selected,
       multiple           = multiple,
       all_option         = all_option,
@@ -440,8 +439,8 @@ phs_filter_select <- function(id = NULL, column, label,
 #' Hierarchical tree-select filter for genuinely tree-shaped choice data.
 #' Use when items have parent / child relationships the user should be
 #' able to expand, collapse, and select across. See
-#' \code{\link{phs_filter_select}()} for flat / visually-grouped data and
-#' \code{\link{phs_filter_select_search}()} when leaf counts are very high.
+#' \code{\link{phs_filter_select}()} for flat / visually-grouped data,
+#' including a search box for high option counts (\code{search = TRUE}).
 #'
 #' @inheritParams phs_filter_select
 #' @param choices A nested named list; at least one element must itself be
@@ -531,6 +530,7 @@ phs_filter_select_tree <- function(id = NULL, column, label,
       column             = column,
       label              = label,
       choices            = choices,
+      choice_leaves      = choice_leaves,
       selected           = selected,
       multiple           = multiple,
       all_option         = all_option,
@@ -544,97 +544,6 @@ phs_filter_select_tree <- function(id = NULL, column, label,
     ),
     class = c(
       "phs_filter_select_tree", "phs_input_select_tree",
-      "phs_filter_select", "phs_input_select",
-      "phs_filter", "phs_input", "phs_descriptor"
-    )
-  )
-}
-
-
-# ==============================================================================
-# phs_filter_select_search
-# ==============================================================================
-
-#' Search-first select filter (type-ahead combobox)
-#'
-#' Select filter optimised for very high option counts, forces search on.
-#'
-#' @inheritParams phs_filter_select
-#' @param show_group_labels Logical. When \code{choices} is a named list of
-#'   vectors, append the group label as a suffix on each result item.
-#'   Default: \code{TRUE}.
-#' @param min_chars Integer. Minimum characters typed before search results
-#'   begin populating. Default: \code{1L}.
-#' @param max_results Integer. Maximum number of search results displayed.
-#'   Default: \code{50L}.
-#'
-#' @return A \code{phs_filter_select_search} descriptor.
-#' @family filters
-#' @export
-phs_filter_select_search <- function(id = NULL, column, label,
-                                     choices = NULL, data = NULL,
-                                     selected = NULL,
-                                     multiple = FALSE,
-                                     all_option = NULL,
-                                     show_group_labels = TRUE,
-                                     min_chars = 1L,
-                                     max_results = 50L,
-                                     placeholder = "Search...",
-                                     optional = FALSE) {
-  if (!is.null(choices) && .is_tree_shape(choices)) {
-    stop(
-      "phs_filter_select_search() does not accept hierarchical choices. ",
-      "Use phs_filter_select_tree() for tree-shaped data.",
-      call. = FALSE
-    )
-  }
-  validate_string(column, "column")
-  validate_string(label, "label")
-  id <- resolve_descriptor_id(id, label)
-  validate_logical(multiple, "multiple")
-  validate_logical(show_group_labels, "show_group_labels")
-  validate_numeric(as.numeric(min_chars), "min_chars", min = 0)
-  validate_numeric(as.numeric(max_results), "max_results", min = 1)
-  validate_string(placeholder, "placeholder", allow_null = TRUE)
-  if (!is.null(all_option)) validate_string(all_option, "all_option")
-
-  if (!isTRUE(multiple)) all_option <- NULL
-
-  if (is.null(choices)) {
-    if (!is.data.frame(data)) {
-      stop("'data' must be a data frame", call. = FALSE)
-    }
-    if (!column %in% names(data)) {
-      stop(sprintf("Column '%s' not found in 'data'", column),
-        call. = FALSE
-      )
-    }
-    choices <- sort(unique(stats::na.omit(data[[column]])))
-  }
-
-  choice_leaves <- .flat_choice_leaves(choices)
-  if (is.null(selected)) {
-    selected <- if (multiple) choice_leaves else choice_leaves[[1L]]
-  }
-
-  structure(
-    list(
-      id                = id,
-      column            = column,
-      label             = label,
-      choices           = choices,
-      selected          = selected,
-      multiple          = multiple,
-      all_option        = all_option,
-      search            = TRUE,
-      placeholder       = placeholder,
-      optional          = isTRUE(optional),
-      show_group_labels = isTRUE(show_group_labels),
-      min_chars         = as.integer(min_chars),
-      max_results       = as.integer(max_results)
-    ),
-    class = c(
-      "phs_filter_select_search", "phs_input_select_search",
       "phs_filter_select", "phs_input_select",
       "phs_filter", "phs_input", "phs_descriptor"
     )
@@ -1264,7 +1173,9 @@ phs_filter_range_date <- function(id = NULL, column, label,
 #'   filter value, and returns the filtered data frame. Must cope with a
 #'   data frame that already has zero rows, because filters run one
 #'   after another and an earlier filter may have already narrowed the
-#'   data down to nothing.
+#'   data down to nothing. The value reaches \code{filter_func} exactly as
+#'   the browser sent it, so the function must validate whatever shape it
+#'   relies on.
 #' @param column Character or \code{NULL}. Data column name (optional).
 #'   Used for documentation purposes. Default: \code{NULL}.
 #' @param default_value The value the filter input resets to when Clear or

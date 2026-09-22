@@ -31,12 +31,10 @@ compliance_accessibility_page <- function(config = NULL,
 
   contact_email <- phs_config_get(
     "compliance.accessibility_statement.contact_email",
-    default = "phs.otherformats@phs.scot",
     config = config
   )
   compliance_status <- phs_config_get(
     "compliance.accessibility_statement.compliance_status",
-    default = "partially",
     config = config
   )
   app_title <- metadata$title %||% "this application"
@@ -46,7 +44,7 @@ compliance_accessibility_page <- function(config = NULL,
     "## Compliance status\n\n",
     "This application is ", compliance_status,
     " compliant with the ",
-    "Web Content Accessibility Guidelines (WCAG) version 2.1 AA ",
+    "Web Content Accessibility Guidelines (WCAG) version 2.2 AA ",
     "standard.\n\n",
     "## Feedback and contact information\n\n",
     "If you need information in a different format, or have any ",

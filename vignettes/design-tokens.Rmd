@@ -100,7 +100,7 @@ used in component styling — never use raw brand colours directly.
 | `$separator-color` | `$grey-medium` | Section dividers |
 | `$label-color` | `$grey-dark` | KPI labels, metadata |
 | `$heading-color` | `$phs-dark-grey` | Section / page headings |
-| `$link-color` | `$phs-blue` | Hyperlinks |
+| `$link-color` | `#0061ab` | Hyperlinks — a darker relative of `$phs-blue`, needed because `$phs-blue` itself falls short of the contrast a normal-size link needs against `$surface-color` |
 | `$focus-ring-color` | `$phs-magenta` | Focus indicator for accessibility |
 
 ## CSS custom properties
@@ -117,7 +117,7 @@ SCSS variables) in component styling.
 | `--phs-color-fg` | `#333333` | `#e8e8e8` | Body text |
 | `--phs-color-primary` | `#3f3685` | `#9f9bc2` | Primary brand |
 | `--phs-color-secondary` | `#9b4394` | `#cda1c9` | Secondary brand |
-| `--phs-color-tertiary` | `#0078d4` | `#80bcea` | Tertiary/links |
+| `--phs-color-tertiary` | `#0078d4` | `#80bcea` | Tertiary brand colour |
 
 ### Surface properties
 
@@ -141,8 +141,8 @@ SCSS variables) in component styling.
 
 | Property | Light | Dark |
 |----------|-------|------|
-| `--phs-color-link` | `#0078d4` | `#80bcea` |
-| `--phs-color-link-hover` | `#00528f` | `#b3d7f2` |
+| `--phs-color-link` | `#0061ab` | `#80bcea` |
+| `--phs-color-link-hover` | `#00365f` | `#b3d7f2` |
 | `--phs-color-focus` | `#1e7f84` | `#8fbfc2` |
 | `--phs-color-focus-ring` | `#9b4394` | `#cda1c9` |
 
@@ -267,7 +267,24 @@ All font sizes must be at least 16px to meet WCAG accessibility guidelines.
 |-------|-------|---------|
 | `$min-contrast-ratio` | `7` | WCAG AAA contrast requirement |
 
-All colour combinations used in the theme meet or exceed this contrast ratio.
+Most colour combinations used in the theme meet or exceed this ratio. The
+link colour is the one deliberate exception. It meets the smaller 4.5 to 1
+ratio WCAG AA requires for normal text rather than 7 to 1, because a shade
+dark enough to reach 7 to 1 would no longer read as a blue link. See
+`$link-color` above.
+
+### What WCAG 2.2 adds
+
+Version 2.2 adds new success criteria on top of 2.1. Five of them bear on a dashboard built with this package.
+
+- **Target size** (a clickable or tappable area needs to be at least 24 by 24 pixels). Two of the package's own components declare a size for this reason. A tree-select row carries a 2.75rem (44px) minimum height and the chevron that opens a branch carries a 2.75rem minimum width, both in `inst/sass/components/_inputs.scss`. A footer icon link is a flex box around an svg declared 1.5rem (24px) square in `inst/sass/components/_footer.scss`, so the target is that 24 by 24 square. Every other control takes its size from Bootstrap's own form-control sizing rather than from a rule of the package's.
+- **Focus not obscured** (a keyboard-focused element must not end up hidden behind content that stays on screen, such as a sticky header) matters here because the navigation bar is fixed to the top of the viewport. `html { scroll-padding-top: ... }` in `inst/sass/phs-base.scss` sums the navbar height, any banner height, and a small margin, so a browser scrolling a focused element into view stops clear of the fixed bar rather than underneath it. Checked in a browser against a running application, where the bar measured 145 pixels, the page's scroll padding computed to 161, and moving focus to each control on the page in turn left none of them overlapping the bar.
+- **Dragging movements** (anything operated by a drag gesture needs a single-pointer alternative, such as a tap or a click). The one drag gesture a reader meets is panning and zooming a `phs_chart(engine = "plotly")` chart. Plotly's own modebar offers the same zoom, pan and reset as buttons, which is the single-pointer alternative the criterion asks for. An application that adds a drag interaction of its own through `phs_custom()` would need to supply that alternative itself.
+- **Consistent help** and **redundant entry** are about what an
+  application asks a reader to do, such as where a help contact sits on
+  every page or whether a form asks for the same information more than
+  once. Both are decisions for whoever writes the application's content,
+  not something the framework settles on their behalf.
 
 
 ## Using tokens in R code

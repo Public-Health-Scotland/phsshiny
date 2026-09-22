@@ -367,15 +367,6 @@ build_error_summary <- function(errors, ns = identity, children = NULL) {
     htmltools::tags$li(
       htmltools::tags$a(
         href = paste0("#", ns_id),
-        onclick = sprintf(
-          paste0(
-            "event.preventDefault(); ",
-            "var el = document.getElementById('%s'); ",
-            "if(el){el.focus(); ",
-            "el.scrollIntoView({behavior:'smooth',block:'center'});}"
-          ),
-          ns_id
-        ),
         paste0(label, ": ", errors[[field_id]])
       )
     )

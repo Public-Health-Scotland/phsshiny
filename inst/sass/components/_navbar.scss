@@ -150,6 +150,14 @@ body {
   }
 }
 
+// The empty list item between the pages and the "More" menu. An automatic
+// left margin absorbs the free space in the row, which is what puts the menu
+// at the right-hand end of the bar. The item is a list item rather than the
+// plain element bslib's own spacer would give, so the list stays valid.
+.navbar-nav > .phs-nav-spacer {
+  margin-left: auto;
+}
+
 // Active nav item - DESKTOP style (underline indicator)
 // .active is set by Bootstrap; aria-current="page" is set by package JS.
 // Both selectors are kept in sync so the visual state is always correct.

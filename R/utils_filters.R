@@ -227,8 +227,8 @@ find_filter_keys <- function(session,
 #'   \item Wire a filter-caption \code{renderUI} when the component opts
 #'         into any filters and supplies a \code{caption_id}. The caption
 #'         is an ordinary suspend-when-hidden output. It depends on the
-#'         same bundle the renderer does, so a hidden page's tables and
-#'         charts (and their captions) simply do not recompute until
+#'         same bundle the renderer does, so a hidden page's data
+#'         components (and their captions) simply do not recompute until
 #'         shown.
 #'   \item Run the type-specific render body (DT::renderDT,
 #'         plotly::renderPlotly, shiny::renderText, ...).
@@ -247,8 +247,12 @@ find_filter_keys <- function(session,
 #' @param panel_result The materialised inline control panel (a
 #'   \code{list(ui, server)}), or \code{NULL} when no panel is attached.
 #' @param caption_id Character or \code{NULL}. Bare output id for the
-#'   filter-state caption block. Pass \code{NULL} to skip caption wiring
-#'   (used by KPIs which don't render a caption).
+#'   filter-state caption block. Pass \code{NULL} to skip caption wiring.
+#' @param caption_builder Function building the caption reactive, with the
+#'   signature of \code{\link{build_component_filter_caption}()}. A KPI
+#'   passes \code{\link{build_kpi_filter_caption}()} so its caption fits
+#'   the bounded slot on the card. Both read the same outcome record
+#'   through the same label lookup, so the wording cannot diverge.
 #' @param render_body Function with signature
 #'   \code{function(input, output, session, get_data, set_page_ctx)}.
 #'   \code{get_data} is either a reactive returning the filtered data frame,
@@ -266,6 +270,8 @@ build_data_component_server <- function(x,
                                         context_comp,
                                         panel_result,
                                         caption_id = NULL,
+                                        caption_builder =
+                                          build_component_filter_caption,
                                         render_body) {
   # Capture component's page id -
   # every reactive that runs for this component resolves the same
@@ -329,7 +335,7 @@ build_data_component_server <- function(x,
       } else {
         NULL
       }
-      caption_r <- build_component_filter_caption(
+      caption_r <- caption_builder(
         session                      = session,
         component_filters            = x$filters,
         filter_descriptors           = context_comp$filter_descriptors %||% list(),
@@ -425,8 +431,10 @@ filter_is_no_filter <- function(filter, val) {
     # Use the flat-leaf set so the comparison works for flat, grouped, and
     # tree-shaped choices uniformly. Without this the as.character() call
     # on a nested list produces unmatchable rubbish and "all selected"
-    # never registers as no-filter for tree-shape descriptors.
-    return(setequal(as.character(val), .flat_choice_leaves(filter$choices)))
+    # never registers as no-filter for tree-shape descriptors. The leaves
+    # are computed once at construction and read here rather than
+    # recomputed from `choices` on every call.
+    return(setequal(as.character(val), filter$choice_leaves))
   }
   if (inherits(filter, "phs_filter_range")) {
     return(val[1] <= filter$min && val[2] >= filter$max)
@@ -677,12 +685,164 @@ filter_input_ids.phs_filter_select_scoped <- function(filter) {
 }
 
 
+#' Read a filter's current value from the inputs, validated
+#'
+#' @description
+#' Reads the raw value the browser sent for \code{filter} and passes it
+#' through \code{\link{validate_filter_input}()}, so nothing downstream
+#' ever sees a value the descriptor could not have produced.
+#'
+#' @param input The module's \code{input} object.
+#' @param filter A filter descriptor.
+#' @return The cleaned value, or \code{NULL} for no selection.
+#' @keywords internal
+read_filter_input <- function(input, filter) {
+  validate_filter_input(filter, read_filter_input_raw(input, filter))
+}
+
+#' Accept a browser-sent value only if the descriptor could have produced it
+#'
+#' @description
+#' Values arrive from the browser and are not trusted. An S3 method per
+#' filter class checks the value against what its descriptor declared: a
+#' select keeps only declared choices, a range or date range is coerced to
+#' its type and clamped to its bounds, a scoped filter keeps a known level
+#' and known values. A cleared range side (\code{NA}) is kept, because the
+#' callers already treat it as no filter. \code{phs_filter_custom()}
+#' values pass through, since that filter's author owns \code{filter_func}.
+#' Anything rejected is reported through \code{\link{dev_inform}()} and
+#' becomes no selection, and a filter class with no registered method is
+#' itself treated as a rejection rather than failing open.
+#'
+#' @param filter A filter descriptor.
+#' @param val The raw value read from the inputs.
+#' @return The cleaned value, or \code{NULL} for no selection.
+#' @keywords internal
+validate_filter_input <- function(filter, val) {
+  if (is.null(val)) {
+    return(NULL)
+  }
+  UseMethod("validate_filter_input")
+}
+
+# Report a value a filter's descriptor could not have produced, and treat
+# it as no selection. Shared by every `validate_filter_input()` method so
+# the message wording and the dev-mode id stay in one place.
+reject_filter_input <- function(filter, why) {
+  dev_inform(c(
+    "!" = "Filter '{filter$id}' received a value it could not have produced.",
+    "i" = why,
+    "i" = "The value is treated as no selection."
+  ), .id = paste0("phs_filter_input_", filter$id))
+  NULL
+}
+
+#' @keywords internal
+validate_filter_input.phs_filter_custom <- function(filter, val) val
+
+#' @keywords internal
+validate_filter_input.phs_filter_select_scoped <- function(filter, val) {
+  # `phs_filter_select_scoped()` already folds `top_level` into
+  # `level_choices`'s names at construction time, so it needs no
+  # separate check here.
+  levels <- names(filter$level_choices)
+  lvl <- val$level
+  if (is.null(lvl) || !lvl %in% levels) {
+    reject_filter_input(filter, "The level is not one the filter declares.")
+    lvl <- filter$selected_level
+  }
+  value <- val$value
+  if (!is.null(value)) {
+    allowed <- as.character(filter$level_choices[[lvl]])
+    value <- as.character(value)
+    kept <- value[value %in% allowed]
+    if (length(kept) < length(value)) {
+      reject_filter_input(filter, "A value is not one the level declares.")
+    }
+    value <- if (length(kept)) kept else NULL
+  }
+  list(level = lvl, value = value)
+}
+
+#' @keywords internal
+validate_filter_input.phs_filter_select <- function(filter, val) {
+  value <- as.character(val)
+  # A zero-length value, or a single empty string on a single-select, is
+  # plain absence of a choice rather than a bad shape - the browser
+  # reports "nothing picked" that way, so it is quietly no selection
+  # rather than a rejected value.
+  empty_single <- !isTRUE(filter$multiple) && length(value) == 1L && !nzchar(value)
+  if (length(value) == 0L || empty_single) {
+    return(NULL)
+  }
+
+  leaves <- filter$choice_leaves
+  kept <- value[value %in% leaves]
+  if (length(kept) < length(value)) {
+    reject_filter_input(filter, "A value is not one of the declared choices.")
+  }
+  if (!isTRUE(filter$multiple) && length(kept) != 1L) {
+    return(reject_filter_input(filter, "A single-select filter takes exactly one value."))
+  }
+  if (length(kept)) kept else NULL
+}
+
+#' @keywords internal
+validate_filter_input.phs_filter_range <- function(filter, val) {
+  num <- suppressWarnings(as.numeric(val))
+  if (length(num) != 2L || any(is.na(num) & !is.na(val))) {
+    return(reject_filter_input(filter, "A range needs two numbers."))
+  }
+  num[!is.na(num)] <- pmin(pmax(num[!is.na(num)], filter$min), filter$max)
+  num
+}
+
+#' @keywords internal
+validate_filter_input.phs_filter_range_date <- function(filter, val) {
+  dates <- tryCatch(as.Date(val), error = function(e) NULL)
+  if (is.null(dates) || length(dates) != 2L ||
+    any(is.na(dates) & !is.na(val))) {
+    return(reject_filter_input(filter, "A date range needs two dates."))
+  }
+  keep <- !is.na(dates)
+  dates[keep] <- pmin(pmax(dates[keep], filter$start), filter$end)
+  dates
+}
+
+#' @keywords internal
+validate_filter_input.default <- function(filter, val) {
+  reject_filter_input(
+    filter,
+    "This filter class has no registered validate_filter_input() method."
+  )
+}
+
+#' Resolve a switch's value to one of its declared choices
+#'
+#' @description
+#' The browser can send any string. A value that is not one of the
+#' switch's choices resolves to the declared default, so downstream
+#' comparisons always meet a known value.
+#'
+#' @param x A \code{phs_switch} descriptor.
+#' @param raw The raw value read from the input.
+#' @return One of \code{x$choices}, or \code{x$selected} when \code{raw}
+#'   is not a value the switch declares.
+#' @keywords internal
+resolve_switch_value <- function(x, raw) {
+  choice_values <- if (is.null(names(x$choices))) x$choices else unname(x$choices)
+  if (is.null(raw) || length(raw) != 1L || !raw %in% choice_values) {
+    return(x$selected)
+  }
+  raw
+}
+
 # Read the current raw input value for a filter, accounting for type-shape:
 # - phs_filter_range stores as two inputs: <id>_min and <id>_max
 # - phs_filter_select_scoped stores as <id>_level + <id>_value
 # - all other filters store under their bare id
 # Returns NULL when the filter has no current value.
-read_filter_input <- function(input, filter) {
+read_filter_input_raw <- function(input, filter) {
   fid <- filter$id
   if (inherits(filter, "phs_filter_select_scoped")) {
     lvl_raw <- input[[paste0(fid, "_level")]]
@@ -1213,6 +1373,10 @@ apply_single_filter <- function(df, filter_spec) {
 #'
 #' @return Named list of filter values (filter ID -> value).
 #'
+#' @details
+#' Filters are found through the registry every materialiser writes to, so
+#' a page whose id is \code{"global"} keeps its own scope.
+#'
 #' @examples
 #' \dontrun{
 #' # In server function
@@ -1225,69 +1389,17 @@ apply_single_filter <- function(df, filter_spec) {
 #' @family filter-access
 #' @export
 phs_get_active_filters <- function(session, page_id = NULL) {
-  all_keys <- names(session$userData)
-
-  # Always include global-scope filters
-  filter_keys <- grep("^global_filter_", all_keys, value = TRUE)
-
-  # Also include page-scope filters when page_id is supplied
-  if (!is.null(page_id)) {
-    page_keys <- grep(paste0("^", page_id, "_filter_"), all_keys, value = TRUE)
-    filter_keys <- c(filter_keys, page_keys)
-  }
+  scopes <- if (is.null(page_id)) "global" else c("global", "page")
+  keys <- find_filter_keys(session, scopes = scopes, page_id = page_id)
 
   filters <- list()
-  for (key in filter_keys) {
+  for (key in keys) {
     filter_reactive <- session$userData[[key]]
-
-    if (is.function(filter_reactive)) {
-      filter_spec <- tryCatch(
-        filter_reactive(),
-        error = function(e) NULL
-      )
-
-      if (!is.null(filter_spec)) {
-        filters[[filter_spec$id]] <- filter_spec$value
-      }
-    }
+    if (!is.function(filter_reactive)) next
+    filter_spec <- tryCatch(filter_reactive(), error = function(e) NULL)
+    if (!is.null(filter_spec)) filters[[filter_spec$id]] <- filter_spec$value
   }
-
   filters
-}
-
-
-#' Get All Active Filter Keys (All Scopes)
-#'
-#' @description
-#' Returns the \code{session$userData} keys for all active filters in scope
-#' order: global -> page -> section. Used by filter bars to collect parent-scope
-#' context when building modal header summaries.
-#'
-#' @param session Shiny session object.
-#' @param page_id Character. The current page ID.
-#' @param section_id Character or \code{NULL}. The current section ID.
-#'   If \code{NULL}, section-scope keys are excluded.
-#'
-#' @return Character vector of \code{session$userData} keys.
-#'
-#' @keywords internal
-get_all_active_filters <- function(session, page_id, section_id = NULL) {
-  all_keys <- names(session$userData)
-
-  global_keys <- grep("^global_filter_", all_keys, value = TRUE)
-  page_keys <- grep(paste0("^", page_id, "_filter_"), all_keys, value = TRUE)
-
-  section_keys <- if (!is.null(section_id)) {
-    grep(
-      paste0("^", page_id, "_", section_id, "_filter_"),
-      all_keys,
-      value = TRUE
-    )
-  } else {
-    character(0)
-  }
-
-  c(global_keys, page_keys, section_keys)
 }
 
 
@@ -1341,7 +1453,13 @@ apply_component_filters <- function(df, session, component_id) {
 #' disagree, because the caption reports what the apply step actually did
 #' rather than re-deriving its own answer from a second pass over the data.
 #'
-#' @param data Data frame, or a zero-argument function returning one.
+#' Within a session, one bundle is built per data object, page and
+#' component scope, and handed to every component that asks for the same
+#' one. Two components showing one dataset on one page therefore run the
+#' filter pass once between them rather than once each.
+#'
+#' @param data Data frame, a zero-argument function returning one, or a
+#'   \code{\link{phs_data}()} declaration.
 #' @param filters \code{"all"}, a character vector of filter ids, or
 #'   \code{NULL} to opt out of page filters entirely.
 #' @param context List. May carry \code{page_id} and \code{component_id},
@@ -1358,8 +1476,15 @@ apply_component_filters <- function(df, session, component_id) {
 #' @keywords internal
 make_filtered_bundle <- function(data, filters, context) {
   function(session) {
-    shiny::reactive({
-      df <- if (is.function(data)) data() else data
+    store <- session_data_store(session)
+    key <- bundle_cache_key(data, filters, context)
+    existing <- store[[key]]
+    if (!is.null(existing)) {
+      return(existing)
+    }
+
+    bundle <- shiny::reactive({
+      df <- resolve_component_data(data)
       outcomes <- list()
 
       if (!is.null(filters)) {
@@ -1383,7 +1508,73 @@ make_filtered_bundle <- function(data, filters, context) {
 
       list(data = df, outcomes = outcomes)
     })
+
+    store[[key]] <- bundle
+    bundle
   }
+}
+
+
+# One frame from whatever a component holds. A declaration goes through
+# the process store, so its origin is read once per worker.
+resolve_component_data <- function(data) {
+  if (is_phs_data(data)) {
+    return(read_declared_data(data))
+  }
+  if (is.function(data)) {
+    return(data())
+  }
+  data
+}
+
+
+# The identity a session shares bundles by. A declaration shares by id, a
+# plain frame or function by the object itself, so two components handed
+# the same frame share without the author declaring anything. The address
+# stays a safe identity because the reactive stored under it holds the
+# object, so nothing else can take that address while the entry lives.
+component_data_identity <- function(data) {
+  if (is_phs_data(data)) {
+    return(paste0("phs_data:", data$id))
+  }
+  paste0("object:", rlang::obj_address(data))
+}
+
+
+# Page and component scope join the data identity, because the same data
+# filtered on two pages is two different answers, and a component with its
+# own control panel narrows further than its neighbours do. The filters a
+# component names join it too, since two components can hold one frame and
+# subscribe to different filters.
+bundle_cache_key <- function(data, filters, context) {
+  paste(
+    component_data_identity(data),
+    context$page_id %||% "",
+    context$component_id %||% "",
+    rlang::hash(filters),
+    sep = "|"
+  )
+}
+
+
+#' The per-session bundle store
+#'
+#' @description
+#' An environment held on \code{session$userData}, created on first use.
+#' It holds the filtered bundles a session has already built, so a second
+#' component showing the same data gets the reactive the first one built
+#' rather than one of its own.
+#'
+#' @param session The Shiny session.
+#' @return An environment.
+#' @keywords internal
+session_data_store <- function(session) {
+  store <- session$userData[[".phs_data_bundles"]]
+  if (is.null(store)) {
+    store <- new.env(parent = emptyenv())
+    session$userData[[".phs_data_bundles"]] <- store
+  }
+  store
 }
 
 
@@ -1422,8 +1613,11 @@ make_filtered_reactive <- function(data, filters, context) {
 #' server function, so \code{page_id} does not need to be supplied manually
 #' in most cases.
 #'
-#' @param data Data frame or function returning a data frame. The base dataset
-#'   to filter. Can be a reactive-style function (e.g. \code{function() { ... }}).
+#' @param data Data frame, a function returning a data frame, or a
+#'   \code{\link{phs_data}()} declaration. The base dataset to filter. A
+#'   function is the reactive-style shape (e.g. \code{function() { ... }}).
+#'   Components handed the same declaration, or the same data frame, share
+#'   one read of it, and on one page they share one filtered bundle.
 #' @param session Shiny session object (the \code{session} argument inside your
 #'   \code{phs_custom()} server function).
 #' @param filters \code{"all"} (default) to apply all active page filters,
@@ -1598,6 +1792,169 @@ phs_require_data <- function(data,
 }
 
 
+# ---------------------------------------------------------------------------
+# Shared caption vocabulary
+# ---------------------------------------------------------------------------
+# Every caption - the block under a table or chart, the bounded slot on a
+# KPI card - names a filter and states its value through the helpers
+# below, so the same filter can never be worded two ways depending on
+# which component is disclosing it.
+
+#' Index filter descriptors by id
+#'
+#' @description
+#' Collects the descriptors that can explain a filter id, in the order
+#' their scopes are resolved.
+#' \describe{
+#'   \item{Global}{Read from \code{session$userData$global_filter_descriptors},
+#'     set once by \code{build_app_core}. Visible to every page.}
+#'   \item{Page}{Passed in through \code{filter_descriptors}.
+#'     \code{session$userData} is deliberately not a lookup source for these
+#'     because it is shared across all page module sessions, so another
+#'     page's panel server may have overwritten it before this runs.}
+#'   \item{Component}{Passed in through \code{component_filter_descriptors},
+#'     so a component-scoped filter is named rather than shown as a bare id.}
+#' }
+#'
+#' @param session Shiny session object.
+#' @param filter_descriptors List of page-level filter descriptor objects.
+#' @param component_filter_descriptors List or \code{NULL}. Descriptor
+#'   objects for a component-scoped panel.
+#'
+#' @return A named list of descriptors, keyed by filter id. Empty when
+#'   nothing is declared.
+#'
+#' @keywords internal
+build_filter_descriptor_map <- function(session,
+                                        filter_descriptors,
+                                        component_filter_descriptors = NULL) {
+  all_descs <- c(
+    session$userData$global_filter_descriptors %||% list(),
+    filter_descriptors %||% list(),
+    component_filter_descriptors %||% list()
+  )
+  if (length(all_descs) == 0L) {
+    return(list())
+  }
+  stats::setNames(all_descs, vapply(all_descs, `[[`, character(1), "id"))
+}
+
+#' Write a filter spec's value as caption text
+#'
+#' @description
+#' Turns the value a filter was applied with into the text a caption
+#' shows. Exhaustive, with no truncation. Range and date values are joined
+#' with an en-dash, and a list of values is sorted alphabetically so the
+#' same selection always reads the same way.
+#'
+#' @param spec The filter spec recorded against an outcome, or \code{NULL}
+#'   when the filter was not restricting rows.
+#' @param desc The descriptor that declared the filter, or \code{NULL}.
+#'   Read only for a scoped filter's "all levels" wording.
+#'
+#' @return A single string, or \code{NULL} when there is no spec.
+#'
+#' @keywords internal
+filter_spec_value_text <- function(spec, desc = NULL) {
+  if (is.null(spec)) {
+    return(NULL)
+  }
+
+  # A scoped filter carries a two-part value (a level plus the items
+  # picked within it) and needs its own wording. The generic paths below
+  # would otherwise produce length-2 logicals and unreadable coercion
+  # output.
+  if (identical(spec$operator, "scoped")) {
+    # In records mode the level label is the level entry (the names of
+    # the descriptor's `levels` map), in lookup mode it is the value
+    # found in the level_column. Either way it is already the
+    # user-facing string.
+    lvl_label <- spec$value$level
+    value_text <- if (is.null(spec$value$value) ||
+      length(spec$value$value) == 0L) {
+      if (!is.null(desc) && nzchar(desc$all_label %||% "")) {
+        desc$all_label
+      } else {
+        "All"
+      }
+    } else {
+      paste(sort(as.character(spec$value$value)), collapse = ", ")
+    }
+    return(sprintf("%s (%s)", value_text, lvl_label))
+  }
+
+  val <- spec$value
+  if (length(val) == 2 && (inherits(val, "Date") ||
+    (is.numeric(val) && !identical(spec$operator, "%in%")))) {
+    return(paste(val, collapse = " \u2013 "))
+  }
+  paste(sort(as.character(val)), collapse = ", ")
+}
+
+#' Name an outcome's filter and state its value
+#'
+#' @description
+#' The single lookup behind every caption. Falls back to the bare filter
+#' id when no descriptor declares a label.
+#'
+#' @param outcome One entry of the outcome record, as
+#'   \code{\link{apply_filter_set}()} builds it.
+#' @param desc_map Named list of descriptors from
+#'   \code{\link{build_filter_descriptor_map}()}.
+#'
+#' @return \code{list(label, value_text)}. \code{value_text} is
+#'   \code{NULL} when the outcome carries no spec.
+#'
+#' @keywords internal
+filter_outcome_parts <- function(outcome, desc_map) {
+  filter_id <- outcome$id
+  # A NULL or zero-length id should never happen in practice (every
+  # producer in apply_filter_set() sets a real id), but asking a list for
+  # a name it does not have with `[[` raises an error rather than quietly
+  # returning nothing - guard it explicitly so a malformed outcome
+  # degrades to an unlabelled entry instead of crashing the caption.
+  desc <- if (!is.null(filter_id) && length(filter_id) == 1L) {
+    desc_map[[filter_id]]
+  } else {
+    NULL
+  }
+  list(
+    label      = if (!is.null(desc)) desc$label else filter_id,
+    value_text = filter_spec_value_text(outcome$spec, desc)
+  )
+}
+
+#' Write the disclosure for a filter that did not narrow the data
+#'
+#' @description
+#' Covers both non-applied outcomes. A \code{skipped} filter states the
+#' reason recorded for it, a \code{failed} one says it could not be
+#' applied. Shared so a table and a KPI reading the same outcome say the
+#' same thing.
+#'
+#' @param outcome One entry of the outcome record.
+#' @param label The filter's human label, from
+#'   \code{\link{filter_outcome_parts}()}.
+#'
+#' @return A single string.
+#'
+#' @keywords internal
+filter_not_applied_text <- function(outcome, label) {
+  if (identical(outcome$outcome, "failed")) {
+    return(sprintf("%s could not be applied", label))
+  }
+  # apply_filter_set() always sets a reason for a "skipped" outcome, and
+  # the fallback guards the shape rather than the value. sprintf()
+  # silently returns character(0), dropping the whole disclosure, if
+  # `reason` is ever NULL - a silent-failure shape not worth leaving
+  # latent on a governance path.
+  sprintf(
+    "%s not applied \u2014 %s", label,
+    outcome$reason %||% "not applied to this dataset"
+  )
+}
+
+
 #' Build Filter Caption for Components
 #'
 #' @description
@@ -1640,28 +1997,9 @@ build_component_filter_caption <- function(session,
       return(NULL)
     }
 
-    # Descriptor lookup:
-    #   - Global descriptors:    read from session$userData$global_filter_descriptors,
-    #                            set once by build_app_core. Visible to every page.
-    #   - Page descriptors:      passed in via filter_descriptors. session$userData
-    #                            is intentionally not used as a lookup source here
-    #                            because it's shared across all page module sessions -
-    #                            another page's panel server may have overwritten it
-    #                            before this reactive runs.
-    #   - Component descriptors: passed in via component_filter_descriptors so the
-    #                            caption can label component-scoped filters with their
-    #                            human-readable label rather than the bare id.
-    global_descs <- session$userData$global_filter_descriptors %||% list()
-    component_descs <- component_filter_descriptors %||% list()
-    all_descs <- c(global_descs, filter_descriptors, component_descs)
-    desc_map <- if (length(all_descs) > 0L) {
-      stats::setNames(
-        all_descs,
-        vapply(all_descs, `[[`, character(1), "id")
-      )
-    } else {
-      list()
-    }
+    desc_map <- build_filter_descriptor_map(
+      session, filter_descriptors, component_filter_descriptors
+    )
 
     outcomes <- if (is.null(outcomes_r)) list() else outcomes_r()
     if (length(outcomes) == 0L) {
@@ -1673,86 +2011,25 @@ build_component_filter_caption <- function(session,
     failed_parts <- character(0)
 
     for (outcome in outcomes) {
-      filter_id <- outcome$id
-      spec <- outcome$spec
-      # A NULL or zero-length id should never happen in practice (every
-      # producer in apply_filter_set() sets a real id), but asking a list
-      # for a name it does not have with `[[` raises an error rather than
-      # quietly returning nothing - guard it explicitly so a malformed
-      # outcome degrades to an unlabelled entry instead of crashing the
-      # caption.
-      desc <- if (!is.null(filter_id) && length(filter_id) == 1L) {
-        desc_map[[filter_id]]
-      } else {
-        NULL
-      }
-      label <- if (!is.null(desc)) desc$label else filter_id
+      parts <- filter_outcome_parts(outcome, desc_map)
+      label <- parts$label
 
       # The disclosure is derived from what the apply step actually did.
       # A skipped filter is the intentional cross-dataset no-op. A failed
       # one is a bug and is never abbreviated away.
       if (identical(outcome$outcome, "skipped")) {
-        # outcome$reason %||% fallback: apply_filter_set() always sets a
-        # reason for a "skipped" outcome today, but sprintf() silently
-        # returns character(0) (dropping the whole disclosure) if `reason`
-        # is ever NULL - a silent-failure shape not worth leaving latent
-        # on a governance path.
-        skipped_parts <- c(
-          skipped_parts,
-          sprintf(
-            "%s not applied \u2014 %s", label,
-            outcome$reason %||% "not applied to this dataset"
-          )
-        )
+        skipped_parts <- c(skipped_parts, filter_not_applied_text(outcome, label))
         next
       }
       if (identical(outcome$outcome, "failed")) {
-        failed_parts <- c(
-          failed_parts,
-          sprintf("%s could not be applied", label)
-        )
+        failed_parts <- c(failed_parts, filter_not_applied_text(outcome, label))
         next
       }
-      if (is.null(spec)) next
+      # No value text means the filter was not restricting rows, so there
+      # is nothing to disclose for it.
+      if (is.null(parts$value_text)) next
 
-      # Scoped filters carry a two-column shape (level + value) and a
-      # list value, so they need their own caption-text formatter. The
-      # generic %in% / as.character paths would otherwise produce
-      # length-2 logicals and unreadable coercion output.
-      if (identical(spec$operator, "scoped")) {
-        # In records mode the level label is the level entry (the names
-        # of the descriptor's `levels` map), in lookup mode it's the
-        # value found in the level_column. Either way `spec$value$level`
-        # is already the user-facing string.
-        lvl_label <- spec$value$level
-        value_text <- if (is.null(spec$value$value) ||
-          length(spec$value$value) == 0L) {
-          if (!is.null(desc) && nzchar(desc$all_label %||% "")) {
-            desc$all_label
-          } else {
-            "All"
-          }
-        } else {
-          paste(sort(as.character(spec$value$value)), collapse = ", ")
-        }
-        active_parts <- c(
-          active_parts,
-          sprintf("%s: %s (%s)", label, value_text, lvl_label)
-        )
-        next
-      }
-
-      val <- spec$value
-      # Exhaustive - no truncation. Range / date values are joined with an
-      # en-dash, list values sorted alphabetically for deterministic display.
-      val_text <- if (length(val) == 2 &&
-        (inherits(val, "Date") || (is.numeric(val) &&
-          !identical(spec$operator, "%in%")))) {
-        paste(val, collapse = " \u2013 ")
-      } else {
-        paste(sort(as.character(val)), collapse = ", ")
-      }
-      active_parts <- c(active_parts, paste0(label, ": ", val_text))
+      active_parts <- c(active_parts, paste0(label, ": ", parts$value_text))
     }
 
     if (length(active_parts) == 0 && length(skipped_parts) == 0 &&
@@ -1802,6 +2079,117 @@ build_component_filter_caption <- function(session,
       ),
       `aria-live` = "polite",
       caption_parts
+    )
+  })
+}
+
+
+#' Build the bounded filter caption for a KPI card
+#'
+#' @description
+#' The KPI equivalent of \code{\link{build_component_filter_caption}()},
+#' reading the same outcome record through the same label lookup. A card
+#' is small and a headline figure is the component most able to mislead,
+#' so the slot is bounded by construction rather than by trimming.
+#' \describe{
+#'   \item{Two or fewer applied filters}{Their labels and values are
+#'     shown, which is the common case and the most useful.}
+#'   \item{More than two}{Labels only, so the line cannot grow without
+#'     limit. The values stay reachable through the slot's accessible
+#'     name and its tooltip.}
+#'   \item{A filter that did not narrow this card's data}{Shown in full,
+#'     never abbreviated, because that is the case where a reader would
+#'     otherwise be misled about what the number covers.}
+#' }
+#' Substitutable with \code{\link{build_component_filter_caption}()} at
+#' the one call site that builds a caption, so
+#' \code{\link{build_data_component_server}()} needs no per-component
+#' branch.
+#'
+#' @inheritParams build_component_filter_caption
+#'
+#' @return A reactive that returns an HTML tag, or \code{NULL} if no
+#'   caption is needed.
+#'
+#' @keywords internal
+build_kpi_filter_caption <- function(session,
+                                     component_filters,
+                                     filter_descriptors,
+                                     outcomes_r = NULL,
+                                     component_filter_descriptors = NULL) {
+  shiny::reactive({
+    if (is.null(component_filters)) {
+      return(NULL)
+    }
+
+    desc_map <- build_filter_descriptor_map(
+      session, filter_descriptors, component_filter_descriptors
+    )
+
+    outcomes <- if (is.null(outcomes_r)) list() else outcomes_r()
+    if (length(outcomes) == 0L) {
+      return(NULL)
+    }
+
+    applied_labels <- character(0)
+    applied_details <- character(0)
+    not_applied <- character(0)
+
+    for (outcome in outcomes) {
+      parts <- filter_outcome_parts(outcome, desc_map)
+      label <- parts$label
+
+      if (identical(outcome$outcome, "skipped") ||
+        identical(outcome$outcome, "failed")) {
+        not_applied <- c(not_applied, filter_not_applied_text(outcome, label))
+        next
+      }
+      # No value text means the filter was not restricting rows, so there
+      # is nothing to disclose for it.
+      if (is.null(parts$value_text)) next
+
+      applied_labels <- c(applied_labels, label)
+      applied_details <- c(
+        applied_details,
+        paste0(label, ": ", parts$value_text)
+      )
+    }
+
+    if (length(applied_details) == 0L && length(not_applied) == 0L) {
+      return(NULL)
+    }
+
+    # A value can itself contain a comma, so label and value pairs are
+    # separated with a vertical bar. A list of bare labels cannot, so
+    # commas read better there.
+    visible_applied <- if (length(applied_details) <= 2L) {
+      paste(applied_details, collapse = " | ")
+    } else {
+      paste(applied_labels, collapse = ", ")
+    }
+
+    compose <- function(applied_text) {
+      paste(
+        c(
+          if (length(applied_details) > 0L) {
+            paste0("Filtered by: ", applied_text)
+          },
+          not_applied
+        ),
+        collapse = "; "
+      )
+    }
+    full_text <- compose(paste(applied_details, collapse = " | "))
+
+    htmltools::tags$span(
+      class = "phs-kpi-caption-text",
+      # A span carries no role of its own and a screen reader may then
+      # ignore a name set on it, so the caption is marked as a note and
+      # the full detail reaches assistive technology through the name.
+      role = "note",
+      title = full_text,
+      `aria-label` = full_text,
+      compose(visible_applied)
     )
   })
 }

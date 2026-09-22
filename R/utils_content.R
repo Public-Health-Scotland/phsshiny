@@ -507,3 +507,142 @@ load_compliance_template <- function(path,
 
   list(title = title, body = body)
 }
+
+# Markdown to HTML, sanitised.
+#
+# The markdown and commonmark packages pass raw HTML through untouched and
+# offer no switch to stop that, so the rendered fragment is walked and
+# anything that could run as script is removed: elements that carry
+# behaviour, every on* attribute, and addresses whose scheme is not a web,
+# mail or telephone address. Elements outside the allow list but harmless
+# (a section, a custom tag) are unwrapped so their text survives.
+
+.md_allowed_elements <- c(
+  "p", "br", "hr", "h1", "h2", "h3", "h4", "h5", "h6",
+  "ul", "ol", "li", "dl", "dt", "dd", "blockquote", "pre", "code",
+  "em", "strong", "b", "i", "u", "s", "del", "ins", "sup", "sub", "small",
+  "abbr", "kbd", "span", "div", "a", "img",
+  "table", "thead", "tbody", "tfoot", "tr", "th", "td", "caption"
+)
+
+# Removed with their contents, because their contents are the danger.
+.md_removed_elements <- c(
+  "script", "style", "iframe", "object", "embed", "form", "input",
+  "button", "textarea", "select", "link", "meta", "base", "svg", "math",
+  "noscript", "template"
+)
+
+# data-phs-link-to is the one data attribute allowed through, because an
+# internal link written inside phs_text() carries its target page id there
+# and the router reads it. It holds a page id, never script.
+.md_allowed_attributes <- c(
+  "href", "src", "alt", "title", "id", "class", "lang", "dir",
+  "colspan", "rowspan", "start", "width", "height", "data-phs-link-to"
+)
+
+#' Keep an address only when its scheme is safe to follow
+#'
+#' @description
+#' Returns \code{url} unchanged when it is a web address (http or https),
+#' a mail or telephone address, or a relative address (starting with
+#' \code{/}, \code{#}, \code{.}, or carrying no scheme at all). Returns
+#' \code{NULL} for anything else, such as a \code{javascript:} or
+#' \code{data:} address, so the caller renders no link rather than an
+#' unsafe one.
+#'
+#' @param url Character scalar or \code{NULL}.
+#' @return \code{url}, or \code{NULL}.
+#' @keywords internal
+safe_href <- function(url) {
+  if (is.null(url) || !is.character(url) || length(url) != 1L || is.na(url)) {
+    return(NULL)
+  }
+  trimmed <- trimws(url)
+  if (!nzchar(trimmed)) {
+    return(NULL)
+  }
+  # A browser strips tab, newline and carriage return from an address
+  # before reading its scheme, so the check has to see what the browser
+  # will see rather than the text as typed, or a hidden control character
+  # inside the scheme lets an unsafe address through as if it had none.
+  candidate <- gsub("[\t\n\r]", "", trimmed)
+  # A browser also drops any other C0 control character (code point 0x00 to
+  # 0x20, the numeric range covering every non-printing character up to and
+  # including the space) from the very start and end of an address before
+  # reading its scheme, so a leading form feed or vertical tab must not be
+  # left in place to hide an unsafe scheme from this check.
+  candidate <- gsub("^[\001-\040]+|[\001-\040]+$", "", candidate)
+  has_scheme <- grepl("^[A-Za-z][A-Za-z0-9+.-]*:", candidate)
+  if (!has_scheme) {
+    return(url)
+  }
+  if (grepl("^(https?|mailto|tel):", candidate, ignore.case = TRUE)) {
+    return(url)
+  }
+  NULL
+}
+
+#' Remove anything from an HTML fragment that could run as script
+#'
+#' @description
+#' Parses \code{html} and walks every element. An element on
+#' \code{.md_removed_elements} (such as \code{script}, \code{style} or
+#' \code{iframe}) is deleted along with everything inside it, because its
+#' contents are the danger. An element not on \code{.md_allowed_elements}
+#' is unwrapped: it is removed but its children are kept in its place. On
+#' every element that survives, an attribute is dropped unless it is on
+#' \code{.md_allowed_attributes}, and an \code{href} or \code{src} is
+#' additionally checked with \code{\link{safe_href}()} so a
+#' \code{javascript:} or \code{data:} address cannot slip through.
+#'
+#' @param html Character scalar of HTML.
+#' @return Character scalar of sanitised HTML.
+#' @keywords internal
+sanitise_html_fragment <- function(html) {
+  doc <- xml2::read_html(paste0("<div id=\"phs-md-root\">", html, "</div>"))
+  root <- xml2::xml_find_first(doc, "//div[@id='phs-md-root']")
+
+  # Walk from the deepest nodes outward so an unwrap never disturbs a
+  # node still waiting to be visited.
+  nodes <- rev(xml2::xml_find_all(root, ".//*"))
+  for (node in nodes) {
+    name <- xml2::xml_name(node)
+    if (name %in% .md_removed_elements) {
+      xml2::xml_remove(node)
+      next
+    }
+    if (!name %in% .md_allowed_elements) {
+      for (child in xml2::xml_contents(node)) {
+        xml2::xml_add_sibling(node, child, .where = "before")
+      }
+      xml2::xml_remove(node)
+      next
+    }
+    for (attr in names(xml2::xml_attrs(node))) {
+      keep <- attr %in% .md_allowed_attributes
+      if (keep && attr %in% c("href", "src")) {
+        keep <- !is.null(safe_href(xml2::xml_attr(node, attr)))
+      }
+      if (!keep) xml2::xml_set_attr(node, attr, NULL)
+    }
+  }
+
+  paste(vapply(xml2::xml_contents(root), as.character, character(1)),
+    collapse = ""
+  )
+}
+
+#' Render markdown to sanitised HTML
+#'
+#' @description
+#' The single path from markdown text to page HTML. Renders with the
+#' markdown package, then removes anything that could run as script
+#' through \code{\link{sanitise_html_fragment}()}.
+#'
+#' @param text Character scalar of markdown.
+#' @return An \code{htmltools::HTML()} string.
+#' @keywords internal
+render_markdown <- function(text) {
+  rendered <- markdown::markdownToHTML(text = text, fragment.only = TRUE)
+  htmltools::HTML(sanitise_html_fragment(rendered))
+}

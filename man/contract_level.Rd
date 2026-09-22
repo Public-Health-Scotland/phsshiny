@@ -10,18 +10,20 @@ contract_level(config = NULL)
 \item{config}{List or \code{NULL}. Configuration to read
 \code{data.contract_level} from, forwarded to
 \code{\link{phs_config_get}()}. Default \code{NULL}, meaning the
-currently loaded configuration.}
+configuration currently in force. A configuration passed here has to
+define the key.}
 }
 \value{
 Either \code{"report"} or \code{"block"}.
 }
 \description{
-Resolves the contract level in this order: the option
+Resolves the contract level from the option
 \code{phsshiny.contract_level} (an explicit override for the current
-session), then the configuration key \code{data.contract_level}, then
-the default \code{"report"}. An unrecognised value is refused rather
-than silently treated as the default, since a level nobody recognises
-becoming the default without saying so is the failure mode this
-function exists to prevent.
+session), and failing that from the configuration key
+\code{data.contract_level}, which the package's own configuration file
+always defines. An unrecognised value is refused rather than silently
+treated as the default, since a level nobody recognises becoming the
+default without saying so is the failure mode this function exists to
+prevent.
 }
 \keyword{internal}

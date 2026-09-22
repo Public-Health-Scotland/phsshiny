@@ -11,7 +11,7 @@ build_publication_app(
   pages = list(),
   global_controls = NULL,
   metadata = list(),
-  config = list(),
+  config = NULL,
   theme_mode = TRUE,
   banner = NULL,
   ...
@@ -29,7 +29,9 @@ or \code{NULL}.}
 
 \item{metadata}{Named list. Application metadata.}
 
-\item{config}{List. Merged configuration.}
+\item{config}{List. Merged configuration, as returned by
+\code{phs_config()}. \code{NULL} uses the configuration currently in
+force, which is the defaults when the app has not loaded its own.}
 
 \item{theme_mode}{Logical. Include theme mode toggle.}
 

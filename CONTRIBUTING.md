@@ -40,6 +40,10 @@ A patch, minor or major bump also creates a git tag and a GitHub release. Merges
 
 `NEWS.md` is maintained from 0.1.0 onwards. Write entries under the heading `# phsshiny (development version)` without knowing the next number. The release bump renames that heading to the released version and uses the section as the GitHub release notes, then the next development bump adds a fresh development heading on top.
 
+## Dependency versions
+
+Every version floor in `DESCRIPTION` names a version of that dependency the package has actually been run against, not a guess at the oldest version that might happen to work. Raising a floor is a normal part of a change that relies on behaviour a newer release of that dependency added, and the pull request that raises it should say what that behaviour is. A dependency listed with no floor at all has not been tested against an older release.
+
 ## Pull requests
 
 - Keep each pull request to one purpose - unrelated fixes go in their own branch.

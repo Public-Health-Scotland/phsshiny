@@ -1,6 +1,5 @@
 # Tests for the select-filter family variants and the renamed date-range:
 #   - phs_filter_select_tree   (hierarchical)
-#   - phs_filter_select_search (type-ahead)
 #   - phs_filter_range_date    (date range)
 # and their form-input mirrors. Also covers the .flat_choice_leaves helper
 # and the chevron-rendering rules that distinguish single-select group
@@ -99,70 +98,18 @@ test_that("phs_filter_select_tree materialises cleanly", {
 
 
 # ---------------------------------------------------------------------------
-# phs_filter_select_search
+# Search box on the base select constructors
 # ---------------------------------------------------------------------------
 
-test_that("phs_filter_select_search constructs a type-ahead descriptor", {
-  x <- phs_filter_select_search(
-    "area", "area", "Area",
-    choices = c("Edinburgh", "Glasgow", "Aberdeen"),
-    show_group_labels = TRUE,
-    min_chars = 2, max_results = 25
+test_that("the search-select constructors are gone and the base constructor covers them", {
+  expect_false(exists("phs_filter_select_search", asNamespace("phsshiny")))
+  expect_false(exists("phs_input_select_search", asNamespace("phsshiny")))
+  f <- phs_filter_select("s", "col", "Search",
+    choices = c("a", "b"), search = TRUE,
+    placeholder = "Search..."
   )
-  expect_s3_class(x, "phs_filter_select_search")
-  expect_s3_class(x, "phs_input_select_search")
-  expect_s3_class(x, "phs_filter_select")
-  expect_true(x$search)
-  expect_true(x$show_group_labels)
-  expect_equal(x$min_chars, 2L)
-  expect_equal(x$max_results, 25L)
-})
-
-test_that("phs_filter_select_search accepts grouped choices", {
-  grouped <- list(
-    "Health Board" = c("NHS Lothian", "NHS GGC"),
-    "HSCP"         = c("Edinburgh", "Glasgow City")
-  )
-  x <- phs_filter_select_search(
-    "area", "area", "Area",
-    choices = grouped
-  )
-  expect_equal(x$choices, grouped)
-})
-
-test_that("phs_filter_select_search rejects tree-shape choices", {
-  expect_error(
-    phs_filter_select_search(
-      "area", "area", "Area",
-      choices = tree_choices
-    ),
-    "tree"
-  )
-})
-
-test_that("phs_filter_select_search single-select default is the first flat leaf", {
-  # Single-select on grouped choices used to set selected to the first
-  # inner list element; the flat-leaves fix returns a scalar.
-  x <- phs_filter_select_search(
-    "area", "area", "Area",
-    choices = list(
-      "Health Board" = c("NHS Lothian", "NHS GGC"),
-      "HSCP"         = c("Edinburgh")
-    ),
-    multiple = FALSE
-  )
-  expect_type(x$selected, "character")
-  expect_length(x$selected, 1L)
-  expect_equal(x$selected, "NHS Lothian")
-})
-
-test_that("phs_filter_select_search materialises cleanly", {
-  out <- materialise(phs_filter_select_search(
-    "area", "area", "Area",
-    choices = c("Edinburgh", "Glasgow")
-  ))
-  expect_true(!is.null(out$ui))
-  expect_true(is.function(out$server))
+  expect_true(f$search)
+  expect_equal(f$placeholder, "Search...")
 })
 
 
@@ -229,22 +176,6 @@ test_that("phs_input_select_tree rejects flat choices", {
   )
 })
 
-test_that("phs_input_select_search constructs a type-ahead descriptor", {
-  x <- phs_input_select_search(
-    "Area",
-    id = "area",
-    choices = c("Edinburgh", "Glasgow", "Aberdeen"),
-    show_group_labels = TRUE,
-    min_chars = 2, max_results = 25
-  )
-  expect_s3_class(x, "phs_input_select_search")
-  expect_s3_class(x, "phs_input_select")
-  expect_true(x$search)
-  expect_true(x$show_group_labels)
-  expect_equal(x$min_chars, 2L)
-  expect_equal(x$max_results, 25L)
-})
-
 test_that("phs_input_range_date creates a valid descriptor", {
   x <- phs_input_range_date(
     "Date range",
@@ -301,7 +232,7 @@ test_that("filter_is_no_filter recognises all-leaves selected for tree-shape", {
 # ---------------------------------------------------------------------------
 
 test_that("single-select grouped choices do not render a chevron toggle", {
-  x <- phs_filter_select_search(
+  x <- phs_filter_select(
     "area", "area", "Area",
     choices = list(
       "Health Board" = c("NHS Lothian", "NHS GGC"),
@@ -723,4 +654,34 @@ test_that("phs_scoped_lookup level_order errors on values absent from data", {
     ),
     "Not A Real Level"
   )
+})
+
+
+test_that("select descriptors carry their flat leaf set", {
+  flat <- phs_filter_select("f", "col", "Flat", choices = c("a", "b"), multiple = TRUE)
+  tree <- phs_filter_select_tree("t", "col", "Tree",
+    choices = list(North = list("N1", "N2"), South = list("S1")), multiple = TRUE
+  )
+  expect_equal(flat$choice_leaves, c("a", "b"))
+  expect_equal(tree$choice_leaves, c("N1", "N2", "S1"))
+})
+
+test_that("the no-filter check reads the stored leaves", {
+  # If the check recomputed from `choices`, changing choice_leaves alone
+  # would have no effect. Protects the one-computation design.
+  f <- phs_filter_select("f", "col", "Flat", choices = c("a", "b"), multiple = TRUE)
+  expect_true(filter_is_no_filter(f, c("a", "b")))
+  f$choice_leaves <- c("a", "b", "c")
+  expect_false(filter_is_no_filter(f, c("a", "b")))
+})
+
+test_that("a filter select and its form-input twin carry the same leaves", {
+  # Both surfaces render through the same tree-select code, so both need
+  # the flat leaf set computed once at construction rather than one of
+  # them recomputing it whenever something asks.
+  choices <- list("North region" = c("N1", "N2"), "South region" = "S1")
+  filter <- phs_filter_select("f", "col", "Area", choices = choices, multiple = TRUE)
+  input <- phs_input_select("Area", id = "f", choices = choices, multiple = TRUE)
+  expect_equal(input$choice_leaves, filter$choice_leaves)
+  expect_equal(input$choice_leaves, c("N1", "N2", "S1"))
 })

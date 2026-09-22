@@ -10,6 +10,7 @@
 #'   \item Assemble content pages (home + user pages)
 #'   \item Read publication-state files
 #'   \item Pre-check which system pages will exist
+#'   \item Collect the declared datasets into the registry
 #'   \item Build base context and materialise content pages
 #'   \item Build the combined "More" dropdown
 #'   \item Build the navbar brand
@@ -26,7 +27,9 @@
 #'   or \code{NULL}.
 #' @param pages List of \code{phs_page} or \code{phs_topic} descriptors.
 #' @param metadata Named list. Application metadata.
-#' @param config List. Merged configuration.
+#' @param config List. Merged configuration, as returned by
+#'   \code{phs_config()}. \code{NULL} uses the configuration currently in
+#'   force, which is the defaults when the app has not loaded its own.
 #' @param theme_mode Logical. Include theme mode toggle.
 #' @param ... Additional arguments (currently unused).
 #'
@@ -38,11 +41,13 @@ build_app_core <- function(title, subtitle = NULL,
                            pages = list(),
                            global_controls = NULL,
                            metadata = list(),
-                           config = list(),
+                           config = NULL,
                            theme_mode = TRUE,
                            banner = NULL,
                            app_type = NULL,
                            ...) {
+  config <- config %||% current_config()
+
   # ==========================================================================
   # Step 1: Assemble content pages (home + user pages)
   # ==========================================================================
@@ -104,7 +109,40 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 4: Build core app context + materialise content pages
+  # Step 4: Collect the declared datasets into the registry
+  # ==========================================================================
+  # Every declaration the pages hold is gathered once here, keyed by id,
+  # and each origin is checked so an unreachable file stops the start
+  # rather than the first render. No rows are read.
+
+  # A reactive context here means the application is being assembled
+  # inside a server function, which loses the once-per-process read.
+  if (!is.null(shiny::getDefaultReactiveDomain())) {
+    dev_inform(c(
+      "!" = "The application is being built inside a running session.",
+      "i" = "Build it at the top level of app.R so data is read once per process."
+    ), .id = "phs_build_in_session")
+  }
+
+  app_data <- collect_data_declarations(content_pages)
+  for (declaration in app_data) {
+    check_origin_exists(declaration)
+    # A frame is already in memory, so checking it here costs nothing and
+    # reports before the first page renders. Every other origin is
+    # checked on the read that fills the process store.
+    if (identical(declaration$origin, "frame")) {
+      check_declared_data(declaration$source, declaration, config = config)
+    }
+  }
+
+  # What the application is made of, counted by a walk of its own over
+  # the page tree. The gate reads the result rather than walking the tree
+  # itself, and a reader of the summary can see how far the application
+  # has moved through the data layer without opening it.
+  app_summary <- summarise_app_data(content_pages, app_data)
+
+  # ==========================================================================
+  # Step 5: Build core app context + materialise content pages
   # ==========================================================================
   # The base_context carries app-level data into per-page materialise calls.
   # Pages own their own headers and read app-level context from this single source.
@@ -118,6 +156,7 @@ build_app_core <- function(title, subtitle = NULL,
   base_context <- list(
     config = config,
     has_about_data_page = has_about_data_page,
+    app_data = app_data,
     global_controls = global_controls,
     app_title = title,
     app_subtitle = subtitle,
@@ -169,7 +208,7 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 5: Build combined "More" dropdown (theme mode + about + compliance)
+  # Step 6: Build combined "More" dropdown (theme mode + about + compliance)
   # ==========================================================================
 
   more_items <- list()
@@ -294,7 +333,7 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 6: Build navbar brand (logo only - title/subtitle live in the header)
+  # Step 7: Build navbar brand (logo only - title/subtitle live in the header)
   # ==========================================================================
 
   navbar_brand <- phs_navbar_internal(
@@ -302,7 +341,7 @@ build_app_core <- function(title, subtitle = NULL,
   )
 
   # ==========================================================================
-  # Step 7: Build banner
+  # Step 8: Build banner
   # ==========================================================================
   # Banner sits directly below the navbar across all pages. Page-level
   # headers are emitted per-page inside their nav_panel content.
@@ -313,16 +352,16 @@ build_app_core <- function(title, subtitle = NULL,
   # can switch one on per environment.
   if (!is.null(banner)) {
     banner_ui <- banner
-  } else if (isTRUE(phs_config_get("app.banner.enabled"))) {
+  } else if (isTRUE(phs_config_get("app.banner.enabled", config = config))) {
     banner_ui <- phs_banner(
-      type = phs_config_get("app.banner.type") %||% "test",
-      message = phs_config_get("app.banner.message"),
-      dismissible = phs_config_get("app.banner.dismissible") %||% FALSE
+      type = phs_config_get("app.banner.type", config = config) %||% "test",
+      message = phs_config_get("app.banner.message", config = config),
+      dismissible = phs_config_get("app.banner.dismissible", config = config) %||% FALSE
     )
   }
 
   # ==========================================================================
-  # Step 8: Build footer
+  # Step 9: Build footer
   # ==========================================================================
 
   footer <- phs_footer_internal(
@@ -331,7 +370,7 @@ build_app_core <- function(title, subtitle = NULL,
   )
 
   # ==========================================================================
-  # Step 9: Assemble UI
+  # Step 10: Assemble UI
   # ==========================================================================
 
   nav_items <- content_uis
@@ -354,10 +393,21 @@ build_app_core <- function(title, subtitle = NULL,
     right_items <- c(right_items, list(more_menu))
   }
 
+  # The gap that pushes the menu to the right-hand end of the bar is a list
+  # item, because a list may only hold list items. bslib::nav_spacer() would
+  # put a plain element there instead, which makes assistive technology
+  # announce the wrong number of items and read the gap as though it were a
+  # destination. The item is hidden from that technology because it is a space
+  # rather than a destination, and the stylesheet gives it the automatic left
+  # margin that moves everything after it across.
   if (length(right_items) > 0) {
+    nav_spacer <- bslib::nav_item(
+      class = "phs-nav-spacer",
+      `aria-hidden` = "true"
+    )
     nav_items <- c(
       nav_items,
-      list(bslib::nav_spacer()),
+      list(nav_spacer),
       right_items
     )
   }
@@ -379,7 +429,9 @@ build_app_core <- function(title, subtitle = NULL,
     theme = phs_theme(),
     fillable = FALSE,
     lang = "en",
-    header = banner_ui, # Optional banner: directly below navbar
+    # Directly below the navbar: the optional application banner, then the
+    # region the disconnect banner fills if the connection drops.
+    header = htmltools::tagList(banner_ui, phs_disconnect_ui()),
     footer = footer
   )
 
@@ -388,6 +440,15 @@ build_app_core <- function(title, subtitle = NULL,
     bslib::page_navbar,
     c(navbar_args, nav_items)
   )
+
+  # bslib records what makes this object a whole page, rather than a piece of
+  # one, in attributes on the object itself. The language is one of them.
+  # Every markup correction below rebuilds the object and hands back a plain
+  # list of tags, which drops those attributes, so they are kept here and put
+  # back once the corrections are done. A further correction belongs above
+  # that restoring step, not below it.
+  page_attrs <- attributes(ui)
+  page_attrs$names <- NULL
 
   # Skip link must be prepended to <body> BEFORE the <nav> so it is the first
   # focusable element in tab order (WCAG 2.4.1 Bypass Blocks, Level A).
@@ -401,12 +462,37 @@ build_app_core <- function(title, subtitle = NULL,
     addAttrs(`aria-label` = "Main")$
     allTags()
 
+  for (attr_name in names(page_attrs)) {
+    attr(ui, attr_name) <- page_attrs[[attr_name]]
+  }
+
+  # Browsers look for the icon at "/favicon.ico", the site root, but
+  # .onLoad() registers the package's www/ under the "phsshiny/" resource
+  # prefix, so the file 404s unless a <link rel="icon"> tag names the path.
+  # It reaches the page as the head of a dependency rather than by wrapping
+  # the page in a list, because a wrapped page is no longer a page and the
+  # attributes bslib set on it, the language among them, are dropped.
+  favicon_dep <- htmltools::htmlDependency(
+    name = "phs-favicon",
+    version = as.character(utils::packageVersion("phsshiny")),
+    package = "phsshiny",
+    src = "www",
+    head = paste0(
+      '<link rel="icon" type="image/x-icon" ',
+      'href="phsshiny/favicon.ico">'
+    ),
+    all_files = FALSE
+  )
+
   # Attach dependencies
   deps <- list(
     phs_router_dependency(route_registry),
     phs_navbar_dependency(),
     phs_form_validation_dependency(),
-    phs_select_input_dependency()
+    phs_select_input_dependency(),
+    phs_busy_state_dependency(),
+    phs_disconnect_dependency(),
+    favicon_dep
   )
 
   # Add theme mode dependency if enabled
@@ -420,24 +506,8 @@ build_app_core <- function(title, subtitle = NULL,
     append = TRUE
   )
 
-  # Favicon found by browsers at "/favicon.ico" (the site root), but
-  # .onLoad() registers the package's www/ under the "phsshiny/" resource
-  # prefix, so the file can't be found (404s) unless a <link rel="icon"> tag
-  # names the path explicitly. Shiny pulls any tags$head() content found in
-  # the ui into the actual <head>.
-  ui <- htmltools::tagList(
-    htmltools::tags$head(
-      htmltools::tags$link(
-        rel  = "icon",
-        type = "image/x-icon",
-        href = "phsshiny/favicon.ico"
-      )
-    ),
-    ui
-  )
-
   # ==========================================================================
-  # Step 10: Build server
+  # Step 11: Build server
   # ==========================================================================
 
   # Raw R error text (object names, column names, server paths) must not
@@ -452,6 +522,20 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   server <- function(input, output, session) {
+    # The client switched to the entry page at document-ready, before Shiny
+    # bound any output, so the tab it reports here normally already matches
+    # the hash. Selecting the tab from the server only when the two disagree
+    # covers a client where that switch did not happen, without a round trip
+    # to select the tab that is already selected.
+    entry_page_id <- resolve_entry_page(
+      shiny::isolate(session$clientData$url_hash_initial),
+      route_registry
+    )
+    if (!is.null(entry_page_id) &&
+      !identical(shiny::isolate(input[[NAV_ID]]), entry_page_id)) {
+      bslib::nav_select(NAV_ID, entry_page_id, session = session)
+    }
+
     # Internal link navigation observer
     shiny::observeEvent(input[[NAV_GOTO_INPUT]], {
       bslib::nav_select(NAV_ID, input[[NAV_GOTO_INPUT]])
@@ -526,12 +610,21 @@ build_app_core <- function(title, subtitle = NULL,
   }
 
   # ==========================================================================
-  # Step 11: Return app
+  # Step 12: Return app
   # ==========================================================================
 
-  shiny::shinyApp(
+  app <- shiny::shinyApp(
     ui      = ui,
     server  = server,
     onStart = on_start
   )
+
+  # What the build learned, carried on the application object so a
+  # deployment pipeline can ask about an application without starting
+  # one. See phs_check_app().
+  attr(app, "phs_app_info") <- list(
+    data = app_data,
+    summary = app_summary
+  )
+  app
 }

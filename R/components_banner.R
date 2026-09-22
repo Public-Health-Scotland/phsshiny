@@ -98,7 +98,6 @@ phs_banner <- function(type = "test",
         class = "phs-banner-dismiss",
         type = "button",
         `aria-label` = "Dismiss banner",
-        onclick = "this.parentElement.parentElement.style.display='none'",
         bsicons::bs_icon("x-lg")
       )
     }

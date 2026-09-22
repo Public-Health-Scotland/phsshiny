@@ -24,7 +24,10 @@ render_table(
 the render expression so it tracks reactive dependencies.}
 
 \item{options_fn}{Function mapping the data frame to a DT options list.
-Defaults to \code{\link{build_dt_options}()} with package defaults.}
+Defaults to \code{\link{build_dt_options}()} with package defaults.
+When \code{server = TRUE} the seam sets \code{searching} to
+\code{FALSE} and removes the search box from \code{dom} whatever
+this function returns.}
 
 \item{server}{Logical. \code{FALSE} (default) renders client-side.}
 

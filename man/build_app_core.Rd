@@ -11,7 +11,7 @@ build_app_core(
   pages = list(),
   global_controls = NULL,
   metadata = list(),
-  config = list(),
+  config = NULL,
   theme_mode = TRUE,
   banner = NULL,
   app_type = NULL,
@@ -30,7 +30,9 @@ or \code{NULL}.}
 
 \item{metadata}{Named list. Application metadata.}
 
-\item{config}{List. Merged configuration.}
+\item{config}{List. Merged configuration, as returned by
+\code{phs_config()}. \code{NULL} uses the configuration currently in
+force, which is the defaults when the app has not loaded its own.}
 
 \item{theme_mode}{Logical. Include theme mode toggle.}
 
@@ -49,6 +51,7 @@ The build flow is, in order:
   \item Assemble content pages (home + user pages)
   \item Read publication-state files
   \item Pre-check which system pages will exist
+  \item Collect the declared datasets into the registry
   \item Build base context and materialise content pages
   \item Build the combined "More" dropdown
   \item Build the navbar brand

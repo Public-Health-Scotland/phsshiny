@@ -125,7 +125,12 @@ build_kpi_chrome <- function(x) {
 # Assemble a KPI card from its value and pill slots. The card is a labelled
 # group - the value, pill (which carries the direction word), subtitle and tag
 # are read as its content. This a11y model is the same for both card types.
-build_kpi_card <- function(x, chrome, value_slot, pill_slot) {
+#
+# `caption_slot` is the bounded disclosure of which filters shaped the
+# number. It is the last child so it reads after the figure it qualifies,
+# and it is absent on a card that reads no filter state.
+build_kpi_card <- function(x, chrome, value_slot, pill_slot,
+                           caption_slot = NULL) {
   htmltools::tags$div(
     class = "phs-kpi-card",
     role = "group",
@@ -137,7 +142,8 @@ build_kpi_card <- function(x, chrome, value_slot, pill_slot) {
       pill_slot
     ),
     chrome$subtitle,
-    chrome$tag
+    chrome$tag,
+    caption_slot
   )
 }
 
@@ -169,8 +175,23 @@ materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  value_slot <- shiny::textOutput(namespaced_id, inline = TRUE)
-  kpi_card <- build_kpi_card(x, chrome, value_slot, pill_slot)
+  value_slot <- htmltools::tagList(
+    build_kpi_skeleton(namespaced_id),
+    shiny::textOutput(namespaced_id, inline = TRUE)
+  )
+
+  # A card that reads filter state says so, because a headline figure
+  # narrowed by a filter the reader cannot see is the shape most able to
+  # mislead. A card opting out of filters has nothing to disclose.
+  caption_id <- paste0(kpi_id, "_caption")
+  caption_slot <- if (!is.null(x$filters)) {
+    htmltools::tags$div(
+      class = "phs-kpi-caption",
+      shiny::uiOutput(ns(caption_id), inline = FALSE)
+    )
+  }
+
+  kpi_card <- build_kpi_card(x, chrome, value_slot, pill_slot, caption_slot)
 
   ui <- if (!is.null(panel$panel_result)) {
     htmltools::tags$div(
@@ -190,7 +211,8 @@ materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
     component_id = kpi_id,
     context_comp = panel$context_comp,
     panel_result = panel$panel_result,
-    caption_id = NULL, # KPIs don't render a filter caption
+    caption_id = caption_id,
+    caption_builder = build_kpi_filter_caption,
     render_body = function(input, output, session, get_data, set_page_ctx) {
       kpi_value <- shiny::reactive({
         set_page_ctx() # resolves phs_get_switch_value() to this KPI's page
@@ -376,7 +398,11 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
       bslib::card_body(
         class = "p-0",
         fillable = FALSE,
-        htmltools::div(class = "phs-table-body", build_table_output(namespaced_id))
+        htmltools::div(
+          class = "phs-table-body",
+          table_skeleton(namespaced_id, x$data, x$page_length),
+          build_table_output(namespaced_id)
+        )
       ),
       card_footer # metadata
     )
@@ -434,6 +460,10 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
 # ==============================================================================
 # phs_chart -> plotOutput / plotlyOutput in bslib::card
 # ==============================================================================
+
+# The data tab's table and its loading placeholder share one page length,
+# so the placeholder reserves the rows the table will show.
+.chart_data_page_length <- 10L
 
 #' @rdname materialise
 #' @keywords internal
@@ -632,6 +662,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         id                = tab_chart_id,
         role              = "tabpanel",
         `aria-labelledby` = paste0(tab_chart_id, "_btn"),
+        build_chart_skeleton(namespaced_id),
         output_el
       ),
       htmltools::tags$div(
@@ -646,12 +677,19 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         # pushing the whole page horizontally.
         htmltools::tags$div(
           class = "phs-table-body",
+          table_skeleton(
+            paste0(namespaced_id, "_data"), x$data, .chart_data_page_length
+          ),
           build_table_output(paste0(namespaced_id, "_data"))
         )
       )
     )
   } else {
-    htmltools::div(class = "phs-chart-output-wrapper", output_el)
+    htmltools::div(
+      class = "phs-chart-output-wrapper",
+      build_chart_skeleton(namespaced_id),
+      output_el
+    )
   }
 
   # Footer - metadata
@@ -775,7 +813,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
           id = data_tab_id,
           data_fn = get_data,
           options_fn = function(data) {
-            build_dt_options(data, page_length = 10L)
+            build_dt_options(data, page_length = .chart_data_page_length)
           },
           server = FALSE,
           set_ctx = set_page_ctx
@@ -882,14 +920,9 @@ materialise.phs_text_file <- function(x, ns = shiny::NS(NULL),
 #' @keywords internal
 #' @noRd
 render_text_block <- function(md) {
-  rendered_html <- markdown::markdownToHTML(
-    text = md,
-    fragment.only = TRUE
-  )
-
   ui <- htmltools::tags$div(
     class = "phs-text-block",
-    htmltools::HTML(rendered_html)
+    render_markdown(md)
   )
 
   materialised(ui, NULL)
@@ -1006,6 +1039,12 @@ materialise.phs_filter_select_scoped <- function(x, ns = shiny::NS(NULL),
         new_level_raw <- input[[level_id]]
         new_level <- if (length(new_level_raw) == 0L) "" else as.character(new_level_raw[[1L]])
         if (!nzchar(new_level)) {
+          return()
+        }
+        # The browser is not trusted to send only a level this filter
+        # declared, so a level outside `level_choices` is treated as no
+        # change rather than looked up and used to rebuild the value list.
+        if (!new_level %in% names(x$level_choices)) {
           return()
         }
         new_values <- .scoped_values_at(x, new_level)
@@ -1326,7 +1365,7 @@ materialise.phs_switch <- function(x, ns = shiny::NS(NULL),
     # when a btn-check radio changes.  Inside moduleServer(page_id, ...),
     # input[[x$id]] (bare) maps to the full HTML id ns(x$id), so they match.
     session$userData[[switch_key]] <- shiny::reactive({
-      input[[x$id]] %||% x$selected
+      resolve_switch_value(x, input[[x$id]])
     })
     # Switches read from a JS-driven Shiny.setInputValue binding (see
     # phs-control-panel.js), so the generic update dispatcher doesn't apply.

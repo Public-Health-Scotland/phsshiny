@@ -29,6 +29,8 @@ navbar:
           href: articles/data-contracts.html
         - text: Customisation
           href: articles/customisation.html
+        - text: Configuration
+          href: articles/configuration.html
     tutorials:
       text: Tutorials
       menu:
@@ -76,6 +78,7 @@ articles:
       - publication-state
       - data-contracts
       - customisation
+      - configuration
   - title: Developer
     navbar: Developer
     contents:
@@ -168,6 +171,21 @@ reference:
       - phs_create_data_release
       - phs_read_data_history
       - phs_read_data_release
+
+  - title: Data declarations
+    desc: >
+      Name a dataset once and hand it to every component that shows it, so the application reads it once and knows what it holds.
+    contents:
+      - phs_data
+      - is_phs_data
+      - phs_pin_source
+
+  - title: Checking an application
+    desc: >
+      What a deployment pipeline calls to find out what an application declares and what it cannot reach, before the application is deployed.
+    contents:
+      - phs_check_app
+
   - title: Data contracts
     desc: >
       Describe a data product, its columns, and its disclosure control status, without holding any of the data itself. Written where the data is produced and read wherever it is used.

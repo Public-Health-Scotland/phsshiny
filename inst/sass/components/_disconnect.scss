@@ -1,0 +1,163 @@
+// What a reader sees when the connection to the server drops. The
+// banner, the frozen controls and the placeholders that can no longer
+// load are all set by phs-disconnect.js, which says why each is done.
+
+// Shiny's own grey sheet, which the banner replaces. It takes no clicks,
+// so hiding it changes only how the page looks.
+#shiny-disconnected-overlay {
+  display: none;
+}
+
+// Sticks under the navigation and any application banner at every width,
+// so it stays in view while the reader scrolls. It is empty, and so takes
+// no space, until the connection drops. Stacked under an application
+// banner it adds to space already given over at the top, which is why its
+// message is kept to two short sentences and its padding tight.
+.phs-disconnect-banner {
+  position: sticky;
+  top: calc(var(--phs-navbar-height) + var(--phs-banner-height));
+  z-index: 1019; // Under the application banner (1020) and the navbar (1030)
+}
+
+// The warning colours the application banners use. The dark theme's
+// warning background is translucent, and content scrolls beneath a sticky
+// banner, so it is laid over the page background to stay solid.
+.phs-disconnect-banner:not(:empty) {
+  background-color: var(--phs-color-bg);
+  background-image: linear-gradient(
+    var(--phs-color-alert-warning-bg),
+    var(--phs-color-alert-warning-bg)
+  );
+  color: var(--phs-color-alert-warning-fg);
+  border-bottom: 1px solid var(--phs-color-alert-warning-border);
+}
+
+.phs-disconnect-banner__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 4);
+  max-width: $phs-max-width;
+  margin: 0 auto;
+  padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 8);
+
+  @include media-breakpoint-down(lg) {
+    padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 4);
+  }
+}
+
+.phs-disconnect-banner__text {
+  flex: 1 1 20rem;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.phs-disconnect-banner__title {
+  font-weight: 600;
+}
+
+.phs-disconnect-banner__reload {
+  flex: none;
+}
+
+// Hovering anything frozen shows it cannot be used. A frozen panel's own
+// contents take no pointer events, so the pointer always lands on the panel
+// and shows its cursor, except its disabled controls, which keep theirs so
+// each reads as unavailable under the pointer. Bootstrap turns pointer
+// events off on a disabled button, which would show the page's cursor
+// instead, so they are turned back on here. A disabled control cannot be
+// pressed either way, and a frozen link has its clicks stopped by the
+// script.
+[data-phs-frozen] {
+  cursor: not-allowed;
+}
+
+// A frozen panel stays in view, so the reader can still see what the
+// figures were filtered by, but reads as unavailable.
+[data-phs-frozen="region"] {
+  opacity: 0.6;
+
+  * {
+    pointer-events: none;
+  }
+
+  [data-phs-frozen="control"] {
+    pointer-events: auto;
+  }
+}
+
+.btn[data-phs-frozen="control"]:disabled,
+[data-phs-frozen="link"] {
+  pointer-events: auto;
+}
+
+// The dimming Bootstrap gives a disabled button, for a link that has no
+// disabled state of its own.
+[data-phs-frozen="link"] {
+  opacity: 0.65;
+}
+
+.phs-disconnect-paused {
+  margin: 0 0 map-get($phs-spacing-scale, 2);
+  font-size: 1rem;
+  color: var(--phs-color-text-muted);
+}
+
+// A placeholder that can no longer load stops moving and says so. The
+// message sits over a table placeholder and below a chart's glyph.
+.phs-skeleton--unavailable {
+  .phs-skeleton-cell,
+  .phs-skeleton-bars,
+  .phs-skeleton-bar,
+  .phs-skeleton-line {
+    animation: none;
+  }
+}
+
+.phs-skeleton--table.phs-skeleton--unavailable {
+  position: relative;
+}
+
+.phs-skeleton-unavailable {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 90%;
+  padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 4);
+  background-color: var(--phs-color-surface);
+  border: 1px solid var(--phs-color-border);
+  border-radius: var(--border-radius);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--phs-color-text-muted);
+}
+
+.phs-skeleton--chart .phs-skeleton-unavailable {
+  position: static;
+  transform: none;
+}
+
+// A KPI's placeholder is a bar on the figure's own line, too small to hold
+// the message over it, so the bar gives way to the message. It takes body
+// text size and spacing rather than the figure's, which would space a
+// wrapped message a figure's height apart.
+.phs-skeleton--kpi.phs-skeleton--unavailable {
+  width: auto;
+  min-height: 0;
+  background-color: transparent;
+  animation: none;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+
+  .phs-skeleton-unavailable {
+    position: static;
+    transform: none;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+  }
+}

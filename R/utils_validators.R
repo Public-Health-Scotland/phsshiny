@@ -735,10 +735,14 @@ validate_function <- function(x, arg_name, allow_null = FALSE) {
 #'
 #' @description
 #' The single place that decides what the \code{data} argument of a data
-#' component may be. This current expects a data frame, or a function
-#' returning a data frame for reactive data. This is likely going to
-#' expand, so a new accepted shape is added here rather than in every
-#' component constructor.
+#' component may be. A data frame, a function returning a data frame for
+#' reactive data, or a \code{\link{phs_data}()} declaration. A new
+#' accepted shape is added here rather than in every component
+#' constructor.
+#'
+#' A character value is refused with its own message, because the name of
+#' a declaration is a plausible mistake and the fix is to pass the
+#' declaration object.
 #'
 #' @param data The value passed as \code{data}.
 #' @param arg_name Character. Argument name for the error message.
@@ -754,10 +758,28 @@ validate_data_arg <- function(data, arg_name = "data", required = FALSE) {
     }
     return(invisible(data))
   }
-  if (!is.data.frame(data) && !is.function(data)) {
+  if (is.character(data)) {
     stop(
       sprintf(
-        "`%s` must be a data frame, or a function returning one.",
+        "`%s` is a string. Pass the phs_data() declaration itself, not its name.",
+        arg_name
+      ),
+      call. = FALSE
+    )
+  }
+  if (inherits(data, "phs_pin_source")) {
+    stop(
+      sprintf(
+        "`%s` is a pin source. Wrap it in phs_data() to declare the dataset.",
+        arg_name
+      ),
+      call. = FALSE
+    )
+  }
+  if (!is.data.frame(data) && !is.function(data) && !is_phs_data(data)) {
+    stop(
+      sprintf(
+        "`%s` must be a data frame, a function returning one, or a phs_data() declaration.",
         arg_name
       ),
       call. = FALSE

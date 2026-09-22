@@ -112,10 +112,39 @@ test_that("no R source passes escape = FALSE", {
   expect_length(offenders, 0)
 })
 
+# --- Internal link guard ----------------------------------------------------
+# Internal link clicks are handled by one delegated listener in the router.
+test_that("the router owns internal link clicks", {
+  f <- file.path(js_dir, "phs-router.js")
+  skip_if_not(file.exists(f), "phs-router.js not found")
+  src <- paste(readLines(f, warn = FALSE), collapse = "\n")
+  expect_true(grepl("a[data-phs-link-to]", src, fixed = TRUE))
+})
+
+# --- Inline script guard ----------------------------------------------------
+# Behaviour lives in the JS modules as delegated listeners, never in an
+# inline event handler attribute such as onclick or onchange. An inline
+# handler is a script-injection surface and fails under a content security
+# policy (a content security policy, the browser rule set a site uses to
+# say which scripts may run) that forbids inline script.
+test_that("no R source sets an inline event handler attribute", {
+  r_dir <- "../../R"
+  skip_if_not(dir.exists(r_dir), "R/ not found at expected path")
+  files <- list.files(r_dir, pattern = "\\.R$", full.names = TRUE)
+  # A word boundary before "on" plus a known handler name shape, rather
+  # than any "on[a-z]+ =", so a false match such as "once = TRUE" or
+  # "only = TRUE" is not mistaken for an inline handler attribute.
+  offenders <- Filter(function(f) {
+    src <- paste(readLines(f, warn = FALSE), collapse = "\n")
+    grepl("\\bon(click|change|input|load|error|submit|focus|blur|key[a-z]+|mouse[a-z]+)\\s*=", src)
+  }, files)
+  expect_length(offenders, 0)
+})
+
 # --- DT scroll-boundary symmetry -------------------------------------------
 # `.phs-table-body` is the single scroll boundary for wide DT tables (see
 # `_cards.scss`). Both `phs_table` and `phs_chart(show_data_tab = TRUE)`
-# render DT widgets, and both must wrap their DTOutput in this class —
+# render DT widgets, and both must wrap their DTOutput in this class -
 # otherwise the table can push its container past the viewport and trigger
 # a full-page horizontal scrollbar. Locking the symmetry here so a future
 # refactor on one materialiser can't silently drop the wrapper on the other.
@@ -147,10 +176,7 @@ test_that("phs_chart data tab wraps DTOutput in .phs-table-body", {
   # boundary is per-tab rather than wrapping the whole card body.
   # Walk the page structure (the DOM, short for Document Object Model,
   # the tree of nested elements a browser builds from HTML) rather than
-  # relying on text-order, which htmltools is free to reshuffle. xml2 is
-  # a Suggests-only dependency, so skip this part of the assertion when
-  # the package isn't available.
-  skip_if_not_installed("xml2")
+  # relying on text-order, which htmltools is free to reshuffle.
   doc <- xml2::read_html(paste0("<div>", html, "</div>"))
   data_panes <- xml2::xml_find_all(
     doc, "//div[contains(@class, 'tab-pane') and not(contains(@class, 'show'))]"
@@ -223,13 +249,13 @@ test_that("tree / search variants emit the same tree-select shell", {
       )
     ),
     list(
-      filt = phs_filter_select_search(
+      filt = phs_filter_select(
         "x", "x", "x",
-        choices = flat_choices, multiple = TRUE
+        choices = flat_choices, multiple = TRUE, search = TRUE
       ),
-      inp = phs_input_select_search(
+      inp = phs_input_select(
         "x",
-        id = "x", choices = flat_choices, multiple = TRUE
+        id = "x", choices = flat_choices, multiple = TRUE, search = TRUE
       )
     )
   )
@@ -356,4 +382,290 @@ test_that("the contract files do not read configuration or session state", {
       info = paste("reads ambient state:", name)
     )
   }
+})
+
+# --- Markdown rendering guard -----------------------------------------------
+# Markdown becomes HTML only through render_markdown(), which sanitises
+# the result. A second call site would bypass that.
+test_that("markdown is rendered only inside utils_content.R", {
+  r_dir <- "../../R"
+  skip_if_not(dir.exists(r_dir), "R/ not found at expected path")
+  files <- setdiff(
+    list.files(r_dir, pattern = "\\.R$", full.names = TRUE),
+    file.path(r_dir, "utils_content.R")
+  )
+  offenders <- Filter(function(f) {
+    src <- paste(readLines(f, warn = FALSE), collapse = "\n")
+    grepl("markdown::|commonmark::", src)
+  }, files)
+  expect_length(offenders, 0)
+})
+
+# --- Busy state timing -------------------------------------------------------
+# Shiny's own rule waits 500 milliseconds before fading a recomputing
+# output. The package's rule must show the state within 150 milliseconds,
+# delay and duration together, and must set the fade token Shiny reads.
+# This guards the timing numbers only, not that the fade actually applies
+# in a rendered page — the controller's browser check covers that.
+test_that("the busy state shows within 150 milliseconds", {
+  base <- readLines(file.path(scss_dir, "phs-base.scss"), warn = FALSE)
+  expect_true(any(grepl("--shiny-fade-opacity:", base, fixed = TRUE)))
+  start <- grep("^\\.recalculating \\{", base)
+  expect_length(start, 1L)
+  rule <- base[start:(start + 3L)]
+  transition <- grep("transition: opacity [0-9]+ms [a-z-]+ [0-9]+ms", rule, value = TRUE)
+  expect_length(transition, 1L)
+  ms <- as.integer(regmatches(transition, gregexpr("[0-9]+(?=ms)", transition, perl = TRUE))[[1]])
+  expect_lte(sum(ms), 150L)
+})
+
+# --- Reserved space ----------------------------------------------------------
+# A card whose data has not arrived holds its height, so less of the page
+# moves when the data does arrive. Which placeholder reserves that height
+# matters, because an output that already carries a height of its own
+# would be made to shrink by a placeholder that added a second one.
+test_that("the placeholder reserves height where the output has none", {
+  skeleton <- readLines(
+    file.path(scss_dir, "components", "_skeleton.scss"),
+    warn = FALSE
+  )
+
+  # Splitting on the closing brace gives one rule per piece and splitting
+  # each piece on the opening brace separates its selectors from its
+  # declarations. A rule nested in the keyframes or the reduced-motion
+  # query lands in a piece whose selector part is the at-rule, so it is
+  # never mistaken for a top-level rule.
+  rules <- strsplit(paste(skeleton, collapse = "\n"), "}", fixed = TRUE)[[1]]
+  declares <- function(selector, property) {
+    any(vapply(rules, function(rule) {
+      parts <- strsplit(rule, "{", fixed = TRUE)[[1]]
+      length(parts) >= 2L &&
+        grepl(selector, parts[[1]], fixed = TRUE) &&
+        grepl(property, paste(parts[-1], collapse = "\n"), fixed = TRUE)
+    }, logical(1), USE.NAMES = FALSE))
+  }
+
+  # A table and a value output take the height of whatever renders into
+  # them, so their placeholders are what reserve it.
+  expect_true(declares(".phs-skeleton--table", "min-height"))
+  expect_true(declares(".phs-skeleton--kpi", "min-height"))
+
+  # A chart output carries its own height, so a placeholder that added a
+  # min-height of its own would make the card shrink when the data
+  # arrives. It covers the output's reservation instead.
+  expect_false(declares(".phs-skeleton--chart", "min-height"))
+  expect_true(declares(".phs-skeleton--chart", "position: absolute"))
+  # Both wrappers a chart placeholder can sit in, or the overlay would
+  # position itself against the page instead of the card.
+  expect_true(declares(".phs-chart-body", "position: relative"))
+  expect_true(declares(".phs-chart-output-wrapper", "position: relative"))
+
+  # A fixed height would clip at a narrow viewport or at high zoom, so
+  # every reservation is a minimum and the card grows past it.
+  expect_false(any(grepl("^\\s*height:", skeleton)))
+})
+
+# --- Motion and the busy indicator -------------------------------------------
+# The declarations belonging to the rule that opens on `start`, found by
+# counting braces, so a nested rule inside a media query is included.
+audit_block <- function(lines, start) {
+  if (length(start) == 0L || is.na(start)) {
+    return(character(0))
+  }
+  count <- function(line, char) {
+    lengths(regmatches(line, gregexpr(char, line, fixed = TRUE)))
+  }
+  depth <- 0L
+  out <- character(0)
+  for (i in start:length(lines)) {
+    out <- c(out, lines[i])
+    depth <- depth + count(lines[i], "{") - count(lines[i], "}")
+    if (depth <= 0L && count(lines[i], "{") + count(lines[i], "}") > 0L &&
+      i > start) {
+      break
+    }
+  }
+  out
+}
+
+# The rules in a stylesheet as selector and body pairs, read the way a
+# browser reads them rather than line by line. Comments are dropped and
+# every run of whitespace becomes one space, so a selector the formatter
+# has wrapped across several lines matches exactly as it would written
+# on one. Only rules at the top level are returned, which is where every
+# rule these tests ask about sits.
+audit_rules <- function(lines) {
+  lines <- sub("(^|\\s)//.*$", "", lines)
+  text <- gsub("\\s+", " ", paste(lines, collapse = " "))
+  text <- gsub("/\\*.*?\\*/", "", text, perl = TRUE)
+  chars <- strsplit(text, "", fixed = TRUE)[[1]]
+  rules <- list()
+  depth <- 0L
+  start <- 1L
+  opened <- NA_integer_
+  selector <- ""
+  for (i in seq_along(chars)) {
+    ch <- chars[[i]]
+    if (ch == "{") {
+      if (depth == 0L) {
+        selector <- trimws(paste(chars[start:(i - 1L)], collapse = ""))
+        opened <- i
+      }
+      depth <- depth + 1L
+    } else if (ch == "}") {
+      depth <- depth - 1L
+      if (depth == 0L) {
+        body <- if (i - 1L > opened) paste(chars[(opened + 1L):(i - 1L)], collapse = "") else ""
+        rules[[length(rules) + 1L]] <- list(selector = selector, body = body)
+        start <- i + 1L
+      }
+    } else if (ch == ";" && depth == 0L) {
+      # A top-level statement such as a variable or an import.
+      start <- i + 1L
+    }
+  }
+  rules
+}
+
+# The selectors in a selector list, split only on commas outside
+# brackets, so a comma inside :has() or :not() does not split one
+# selector into two.
+audit_selectors <- function(selector_list) {
+  chars <- strsplit(selector_list, "", fixed = TRUE)[[1]]
+  parts <- character(0)
+  depth <- 0L
+  current <- ""
+  for (ch in chars) {
+    if (ch == "(") depth <- depth + 1L
+    if (ch == ")") depth <- depth - 1L
+    if (ch == "," && depth == 0L) {
+      parts <- c(parts, trimws(current))
+      current <- ""
+    } else {
+      current <- paste0(current, ch)
+    }
+  }
+  c(parts, trimws(current))
+}
+
+# The first rule with a selector that begins with `selector`, or exactly
+# equals it when `exact` is set. NULL when there is none.
+audit_rule <- function(rules, selector, exact = FALSE) {
+  for (rule in rules) {
+    parts <- audit_selectors(rule$selector)
+    hit <- if (exact) parts == selector else startsWith(parts, selector)
+    if (any(hit)) {
+      return(list(selector = parts[hit][[1]], body = rule$body))
+    }
+  }
+  NULL
+}
+
+test_that("placeholder and busy animations stop for a reader who asks for less motion", {
+  # Movement that cannot be switched off is a barrier for readers with
+  # vestibular conditions, and the operating system setting is how they
+  # ask for less of it (WCAG 2.3.3).
+  for (file in c(file.path("components", "_skeleton.scss"), "phs-base.scss")) {
+    lines <- readLines(file.path(scss_dir, file), warn = FALSE)
+    start <- grep("@media (prefers-reduced-motion: reduce)", lines, fixed = TRUE)
+    expect_gt(length(start), 0L, label = paste("reduced motion rule in", file))
+    block <- unlist(lapply(start, function(i) audit_block(lines, i)))
+    expect_true(any(grepl("animation", block)), label = paste("animation handled in", file))
+  }
+})
+
+test_that("a recomputing card shows a moving indicator driven by its busy state", {
+  # The fade alone reads as a styling choice rather than as work under
+  # way, so a recomputing card also shows a moving bar. It is keyed on
+  # aria-busy, the attribute a screen reader hears, so the two cannot
+  # disagree about which cards are busy.
+  base <- audit_rules(readLines(file.path(scss_dir, "phs-base.scss"), warn = FALSE))
+  bar <- audit_rule(base, "@mixin phs-busy-bar", exact = TRUE)$body
+  expect_true(grepl("phs-busy-slide", bar, fixed = TRUE))
+
+  # Shown within the same 150 milliseconds as the fade.
+  appear <- regmatches(
+    bar, regexpr("animation: phs-busy-appear [0-9]+ms [a-z-]+ [0-9]+ms", bar)
+  )
+  expect_length(appear, 1L)
+  ms <- as.integer(regmatches(appear, gregexpr("[0-9]+(?=ms)", appear, perl = TRUE))[[1]])
+  expect_lte(sum(ms[1:2]), 150L)
+
+  uses_bar <- function(selector) {
+    rule <- audit_rule(base, selector)
+    !is.null(rule) && grepl("@include phs-busy-bar", rule$body, fixed = TRUE)
+  }
+
+  # A KPI card is a single figure, so its bar runs along the card's edge.
+  expect_true(uses_bar('.phs-kpi-card[aria-busy="true"]'))
+
+  # A table or chart card has a header above its content, so the bar runs
+  # along the top of the content, directly above what is changing, which
+  # keeps it plainly attached to one card when cards are stacked.
+  expect_true(uses_bar('.phs-card--table[aria-busy="true"] > .card-body'))
+  expect_true(uses_bar('.phs-card--chart[aria-busy="true"] .phs-chart-output-wrapper'))
+  expect_true(uses_bar('.phs-card--chart[aria-busy="true"] .phs-chart-tab-content'))
+
+  # A chart's hidden data tab keeps its placeholder until first opened, so
+  # a tabbed chart is judged by the tab in view, or its bar would never
+  # show.
+  tabbed <- audit_rule(base, '.phs-card--chart[aria-busy="true"] .phs-chart-tab-content')
+  expect_true(grepl(
+    ":not(:has(.tab-pane.active .phs-skeleton))", tabbed$selector,
+    fixed = TRUE
+  ))
+
+  # The bar is positioned against the element it runs along, so each has
+  # to be a positioning context.
+  kpi <- audit_rules(readLines(file.path(scss_dir, "components", "_kpi.scss"), warn = FALSE))
+  expect_true(grepl(
+    "position: relative", audit_rule(kpi, ".phs-kpi-card", exact = TRUE)$body,
+    fixed = TRUE
+  ))
+  for (anchor in c(".phs-card--table > .card-body", ".phs-chart-tab-content")) {
+    expect_true(
+      grepl("position: relative", audit_rule(base, anchor, exact = TRUE)$body, fixed = TRUE),
+      label = paste(anchor, "is a positioning context")
+    )
+  }
+})
+
+test_that("an empty caption header takes no space", {
+  # bslib gives every card header a minimum height and the package gives
+  # it a bottom margin, so a filter caption header with nothing to say
+  # would hold a band of empty space between the title and the content.
+  card <- readLines(file.path(scss_dir, "components", "_data-card.scss"), warn = FALSE)
+  start <- grep("&:has(.phs-chart-caption-slot:empty),", card, fixed = TRUE)
+  expect_length(start, 1L)
+  block <- audit_block(card, start)
+  expect_true(any(grepl("min-height: 0", block, fixed = TRUE)))
+  expect_true(any(grepl("margin-bottom: 0", block, fixed = TRUE)))
+})
+
+test_that("the paging strip's bars keep their own size", {
+  # They carry the general bar class as well as their own, so their rules
+  # have to come after it in the file or the general bar's height and
+  # width win and the strip reserves far less than the table's own.
+  skeleton <- readLines(
+    file.path(scss_dir, "components", "_skeleton.scss"),
+    warn = FALSE
+  )
+  bar <- grep("^\\.phs-skeleton-cell \\{", skeleton)
+  pager <- grep("^\\.phs-skeleton-pager-(info|buttons) \\{", skeleton)
+  expect_length(bar, 1L)
+  expect_length(pager, 2L)
+  expect_true(all(pager > bar))
+})
+
+test_that("the placeholder header shows no loose sort arrows", {
+  # The placeholder borrows the sortable header class for its padding, but
+  # the arrows that class draws are positioned by DataTables' stylesheet,
+  # which does not reach the placeholder, so they are switched off there.
+  skeleton <- readLines(
+    file.path(scss_dir, "components", "_skeleton.scss"),
+    warn = FALSE
+  )
+  start <- grep("thead th.sorting::before,", skeleton, fixed = TRUE)
+  expect_length(start, 1L)
+  expect_true(any(grepl("content: none", skeleton[start:(start + 3L)], fixed = TRUE)))
 })

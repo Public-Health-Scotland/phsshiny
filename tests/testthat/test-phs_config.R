@@ -9,24 +9,17 @@ test_that("phs_config() returns a list", {
   expect_type(config, "list")
 })
 
-test_that("phs_config() contains expected default sections", {
+test_that("every default section is one the package reads", {
   config <- phs_config()
-  expect_true("theme" %in% names(config))
-  expect_true("compliance" %in% names(config))
-  expect_true("performance" %in% names(config))
-  expect_true("layout" %in% names(config))
-  expect_true("metadata" %in% names(config))
+  expect_setequal(names(config), c("app", "compliance", "data", "footer"))
 })
 
 test_that("phs_config() accepts list configuration", {
-  custom_config <- list(
-    theme = list(preset = "custom"),
-    metadata = list(show_version = FALSE)
-  )
-  config <- phs_config(config = custom_config)
-
-  expect_equal(config$theme$preset, "custom")
-  expect_false(config$metadata$show_version)
+  config <- phs_config(config = list(
+    app = list(banner = list(enabled = TRUE, type = "beta"))
+  ))
+  expect_true(config$app$banner$enabled)
+  expect_equal(config$app$banner$type, "beta")
 })
 
 test_that("phs_config() accepts YAML file path", {
@@ -35,15 +28,16 @@ test_that("phs_config() accepts YAML file path", {
   writeLines(
     c(
       "default:",
-      "  theme:",
-      "    preset: yaml-test",
+      "  app:",
+      "    banner:",
+      "      type: yaml-test",
       "  custom_value: test123"
     ),
     temp_yaml
   )
 
   config <- phs_config(config = temp_yaml)
-  expect_equal(config$theme$preset, "yaml-test")
+  expect_equal(config$app$banner$type, "yaml-test")
   expect_equal(config$custom_value, "test123")
 
   unlink(temp_yaml)
@@ -64,15 +58,10 @@ test_that("phs_config() warns for invalid config type", {
 })
 
 test_that("phs_config() merges app config over defaults", {
-  # Default has show_version = TRUE
-  default_config <- phs_config()
-  expect_true(default_config$metadata$show_version)
-
-  # Override to FALSE
-  config <- phs_config(config = list(metadata = list(show_version = FALSE)))
-  expect_false(config$metadata$show_version)
-
-  # Other defaults should still be present
+  expect_false(phs_config()$app$banner$enabled)
+  config <- phs_config(config = list(app = list(banner = list(enabled = TRUE))))
+  expect_true(config$app$banner$enabled)
+  expect_equal(config$app$banner$type, "test")
   expect_true("compliance" %in% names(config))
 })
 
@@ -112,13 +101,13 @@ test_that("phs_config() supports environment-specific config", {
 
 test_that("phs_config_get() retrieves simple keys", {
   phs_config()
-  value <- phs_config_get("theme")
+  value <- phs_config_get("app")
   expect_type(value, "list")
 })
 
 test_that("phs_config_get() retrieves nested keys with dot notation", {
   phs_config()
-  value <- phs_config_get("theme.preset")
+  value <- phs_config_get("app.banner.type")
   expect_type(value, "character")
 })
 
@@ -128,10 +117,40 @@ test_that("phs_config_get() returns default for missing keys", {
   expect_equal(value, "default-value")
 })
 
-test_that("phs_config_get() returns NULL for missing keys without default", {
+test_that("phs_config_get() names the nearest key when asked for one that does not exist", {
   phs_config()
-  value <- phs_config_get("nonexistent.deeply.nested.key")
-  expect_null(value)
+  expect_error(
+    phs_config_get("app.baner.enabled"),
+    "app.banner.enabled",
+    fixed = TRUE
+  )
+})
+
+test_that("phs_config_get() returns the default for an absent key when one is given", {
+  phs_config()
+  expect_equal(phs_config_get("custom.setting", default = 3), 3)
+})
+
+test_that("flatten_config_keys() lists every leaf path", {
+  keys <- flatten_config_keys(list(a = list(b = 1, c = list(d = 2)), e = 3))
+  expect_setequal(keys, c("a.b", "a.c.d", "e"))
+})
+
+test_that("flatten_config_keys() returns no keys for an empty configuration", {
+  expect_identical(flatten_config_keys(list()), character(0))
+  expect_setequal(flatten_config_keys(list(a = list(), b = 1)), "b")
+})
+
+test_that("an unknown key in an empty configuration says so rather than suggesting nothing", {
+  expect_error(
+    phs_config_get("compliance.about_data.enabled", config = list()),
+    "no keys"
+  )
+})
+
+test_that("a missing default configuration file is an error, not a silent fallback", {
+  testthat::local_mocked_bindings(default_config_path = function() "")
+  expect_error(phs_config(), "default-config.yml")
 })
 
 test_that("phs_config_get() rejects a non-character key", {
@@ -141,7 +160,7 @@ test_that("phs_config_get() rejects a non-character key", {
 
 test_that("phs_config_get() rejects a non-list config", {
   expect_error(
-    phs_config_get("theme.preset", config = "not-a-list"),
+    phs_config_get("app.banner.type", config = "not-a-list"),
     "config"
   )
 })
@@ -160,7 +179,7 @@ test_that("phs_config_get() loads defaults if no config loaded", {
   rm(list = ls(envir = phs_config_env), envir = phs_config_env)
 
   # Should auto-load defaults
-  value <- phs_config_get("theme.preset")
+  value <- phs_config_get("app.banner.type")
   expect_false(is.null(value))
 })
 
@@ -183,9 +202,9 @@ test_that("phs_config_set() sets simple keys", {
 
 test_that("phs_config_set() sets nested keys", {
   phs_config()
-  phs_config_set("metadata.custom_field", "custom_value")
+  phs_config_set("app.custom_field", "custom_value")
 
-  value <- phs_config_get("metadata.custom_field")
+  value <- phs_config_get("app.custom_field")
   expect_equal(value, "custom_value")
 })
 
@@ -224,18 +243,18 @@ test_that("merge_config() combines two lists", {
 
 test_that("merge_config() handles nested lists", {
   base <- list(
-    theme = list(preset = "default", color = "blue"),
-    metadata = list(show = TRUE)
+    app = list(banner = list(type = "test", enabled = FALSE)),
+    compliance = list(show = TRUE)
   )
   override <- list(
-    theme = list(preset = "custom")
+    app = list(banner = list(type = "beta"))
   )
 
   result <- phsshiny:::merge_config(base, override)
 
-  expect_equal(result$theme$preset, "custom")
-  expect_equal(result$theme$color, "blue") # Preserved
-  expect_true(result$metadata$show) # Preserved
+  expect_equal(result$app$banner$type, "beta")
+  expect_false(result$app$banner$enabled) # Preserved
+  expect_true(result$compliance$show) # Preserved
 })
 
 test_that("merge_config() handles empty override", {
@@ -271,44 +290,6 @@ test_that("merge_config() handles deeply nested structures", {
 })
 
 # ==============================================================================
-# get_builtin_defaults() tests (internal)
-# ==============================================================================
-
-test_that("get_builtin_defaults() returns expected structure", {
-  defaults <- phsshiny:::get_builtin_defaults()
-
-  expect_type(defaults, "list")
-  expect_true("theme" %in% names(defaults))
-  expect_true("compliance" %in% names(defaults))
-  expect_true("performance" %in% names(defaults))
-  expect_true("layout" %in% names(defaults))
-  expect_true("metadata" %in% names(defaults))
-})
-
-test_that("get_builtin_defaults() theme section is correct", {
-  defaults <- phsshiny:::get_builtin_defaults()
-
-  expect_equal(defaults$theme$preset, "phs")
-  expect_null(defaults$theme$brand)
-})
-
-test_that("get_builtin_defaults() compliance section is correct", {
-  defaults <- phsshiny:::get_builtin_defaults()
-
-  expect_true(defaults$compliance$accessibility_statement$enabled)
-  expect_true(defaults$compliance$privacy_notice$enabled)
-  expect_true(defaults$compliance$about_data$enabled)
-})
-
-test_that("get_builtin_defaults() metadata section is correct", {
-  defaults <- phsshiny:::get_builtin_defaults()
-
-  expect_true(defaults$metadata$show_version)
-  expect_true(defaults$metadata$show_data_updated)
-  expect_false(defaults$metadata$show_contact)
-})
-
-# ==============================================================================
 # Edge cases and error handling
 # ==============================================================================
 
@@ -338,5 +319,14 @@ test_that("config system maintains state across calls", {
 
   # Reload config resets state
   phs_config()
-  expect_null(phs_config_get("test_state"))
+  expect_null(phs_config_get("test_state", default = NULL))
+})
+
+test_that("an explicit NULL in an app configuration keeps its key", {
+  # An app that wants the banner's built-in wording writes message = NULL.
+  # The key has to survive the merge, otherwise the strict read that follows
+  # treats a deliberate choice as a typo.
+  config <- phs_config(config = list(app = list(banner = list(message = NULL))))
+  expect_true("app.banner.message" %in% flatten_config_keys(config))
+  expect_null(phs_config_get("app.banner.message", config = config))
 })

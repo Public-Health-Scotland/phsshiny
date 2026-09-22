@@ -91,8 +91,8 @@ A \code{phs_filter_select_tree} descriptor.
 Hierarchical tree-select filter for genuinely tree-shaped choice data.
 Use when items have parent / child relationships the user should be
 able to expand, collapse, and select across. See
-\code{\link{phs_filter_select}()} for flat / visually-grouped data and
-\code{\link{phs_filter_select_search}()} when leaf counts are very high.
+\code{\link{phs_filter_select}()} for flat / visually-grouped data,
+including a search box for high option counts (\code{search = TRUE}).
 }
 \seealso{
 Other filters:
@@ -102,7 +102,6 @@ Other filters:
 \code{\link[=phs_filter_range_date]{phs_filter_range_date()}},
 \code{\link[=phs_filter_select]{phs_filter_select()}},
 \code{\link[=phs_filter_select_scoped]{phs_filter_select_scoped()}},
-\code{\link[=phs_filter_select_search]{phs_filter_select_search()}},
 \code{\link[=phs_scoped_lookup]{phs_scoped_lookup()}},
 \code{\link[=phs_switch]{phs_switch()}},
 \code{\link[=phs_tree_group]{phs_tree_group()}}

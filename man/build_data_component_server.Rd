@@ -10,6 +10,7 @@ build_data_component_server(
   context_comp,
   panel_result,
   caption_id = NULL,
+  caption_builder = build_component_filter_caption,
   render_body
 )
 }
@@ -29,8 +30,13 @@ used to scope the inline panel module. Same id is passed to
 \code{list(ui, server)}), or \code{NULL} when no panel is attached.}
 
 \item{caption_id}{Character or \code{NULL}. Bare output id for the
-filter-state caption block. Pass \code{NULL} to skip caption wiring
-(used by KPIs which don't render a caption).}
+filter-state caption block. Pass \code{NULL} to skip caption wiring.}
+
+\item{caption_builder}{Function building the caption reactive, with the
+signature of \code{\link{build_component_filter_caption}()}. A KPI
+passes \code{\link{build_kpi_filter_caption}()} so its caption fits
+the bounded slot on the card. Both read the same outcome record
+through the same label lookup, so the wording cannot diverge.}
 
 \item{render_body}{Function with signature
 \code{function(input, output, session, get_data, set_page_ctx)}.
@@ -63,8 +69,8 @@ each one:
   \item Wire a filter-caption \code{renderUI} when the component opts
         into any filters and supplies a \code{caption_id}. The caption
         is an ordinary suspend-when-hidden output. It depends on the
-        same bundle the renderer does, so a hidden page's tables and
-        charts (and their captions) simply do not recompute until
+        same bundle the renderer does, so a hidden page's data
+        components (and their captions) simply do not recompute until
         shown.
   \item Run the type-specific render body (DT::renderDT,
         plotly::renderPlotly, shiny::renderText, ...).

@@ -102,7 +102,6 @@ Other inputs:
 \code{\link[=phs_input_range]{phs_input_range()}},
 \code{\link[=phs_input_range_date]{phs_input_range_date()}},
 \code{\link[=phs_input_select]{phs_input_select()}},
-\code{\link[=phs_input_select_search]{phs_input_select_search()}},
 \code{\link[=phs_input_select_tree]{phs_input_select_tree()}},
 \code{\link[=phs_input_text]{phs_input_text()}},
 \code{\link[=phs_input_textarea]{phs_input_textarea()}}

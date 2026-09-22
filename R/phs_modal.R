@@ -117,7 +117,8 @@ phs_modal_close_button <- function(label = "Close") {
 #'   \code{"warning"}. Controls confirm button styling. Defaults to
 #'   \code{"danger"} since confirmations typically guard destructive actions.
 #' @param id Character. Input ID for the confirmation result. The server
-#'   can observe \code{input[[id]]} which will be \code{TRUE} on confirm.
+#'   observes \code{input[[id]]}, which increments on each confirm, so use
+#'   \code{shiny::observeEvent()} rather than testing the value.
 #' @param session Shiny session object.
 #'
 #' @keywords internal
@@ -174,10 +175,7 @@ phs_confirm <- function(title,
       ns(id),
       confirm_label,
       class = paste("btn", btn_class, "phs-confirm-btn"),
-      onclick = paste0(
-        "Shiny.setInputValue(this.id, true, {priority: 'event'}); ",
-        "$(this).closest('.modal').modal('hide');"
-      )
+      `data-bs-dismiss` = "modal"
     )
   )
 

@@ -4,7 +4,7 @@ This accessibility statement applies to **{{app_title}}**, provided by Public He
 
 ## Compliance status
 
-This application is {{compliance_status}} compliant with the [Web Content Accessibility Guidelines (WCAG) version 2.1](https://www.w3.org/TR/WCAG21/) AA standard.
+This application is {{compliance_status}} compliant with the [Web Content Accessibility Guidelines (WCAG) version 2.2](https://www.w3.org/TR/WCAG22/) AA standard.
 
 ## Non-accessible content
 

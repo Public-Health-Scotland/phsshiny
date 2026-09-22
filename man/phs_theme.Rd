@@ -31,7 +31,7 @@ directly from SCSS, with YAML available as a fall-back.
 \details{
 The theme parses design tokens directly from \code{inst/sass/phs-brand.scss}.
 If SCSS parsing fails, it falls back to \code{inst/brand/_brand.yml}.
-All colour combinations meet WCAG 2.1 AA+ contrast requirements.
+All colour combinations meet WCAG 2.2 AA+ contrast requirements.
 }
 \examples{
 \dontrun{

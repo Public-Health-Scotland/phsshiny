@@ -67,6 +67,7 @@ reader follows a table-of-contents link, an in-page section anchor.
 Switching tabs updates the URL, and loading a URL or using the browser
 back and forward buttons restores the matching tab. Bookmarking a URL
 with a section anchor reopens the page and scrolls to that section.
+Opening a bookmarked address renders that page first, without showing the home page on the way, and reads only that page's data before the first paint.
 
 ### Linking to another page from text
 

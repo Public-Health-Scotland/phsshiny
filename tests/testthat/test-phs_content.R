@@ -302,10 +302,12 @@ test_that("phs_table accepts function for data", {
   expect_true(is.function(tbl$data))
 })
 
-test_that("phs_table rejects non-data.frame, non-function", {
-  expect_error(phs_table("not data"), "data.frame")
-  expect_error(phs_table(123), "data.frame")
-  expect_error(phs_table(list(a = 1)), "data.frame")
+test_that("phs_table rejects a shape that is not data", {
+  # A string gets its own message, because the name of a declaration is a
+  # plausible mistake and the fix is to pass the declaration itself.
+  expect_error(phs_table("not data"), "phs_data")
+  expect_error(phs_table(123), "must be a data frame")
+  expect_error(phs_table(list(a = 1)), "must be a data frame")
 })
 
 test_that("phs_table rejects invalid download", {
@@ -406,7 +408,7 @@ test_that("phs_chart points a lone drawing function at phs_custom", {
 })
 
 test_that("phs_chart rejects invalid data types", {
-  expect_error(phs_chart("not a data frame", draw, alt_text = "A"), "`data` must be")
+  expect_error(phs_chart("not a data frame", draw, alt_text = "A"), "phs_data")
   expect_error(phs_chart(123, draw, alt_text = "A"), "`data` must be")
 })
 
@@ -484,6 +486,27 @@ test_that("phs_custom rejects non-function server", {
   expect_error(
     phs_custom(ui = "Hello", server = "not a function"),
     "server"
+  )
+})
+
+test_that("phs_custom holds a data declaration and its metadata", {
+  # The framework never reads these. They exist so a dataset shown by
+  # hand-written server code is still visible when the app is built.
+  declaration <- phs_data("Admissions", data.frame(n = 1:2))
+  record <- phs_data_metadata(title = "Admissions")
+  custom <- phs_custom(
+    ui = htmltools::tags$div("Hello"),
+    data = declaration,
+    metadata = record
+  )
+  expect_identical(custom$data, declaration)
+  expect_identical(custom$metadata, record)
+})
+
+test_that("phs_custom rejects metadata that is not a phs_data_metadata record", {
+  expect_error(
+    phs_custom(ui = htmltools::tags$div("Hello"), metadata = list(title = "x")),
+    "phs_data_metadata"
   )
 })
 

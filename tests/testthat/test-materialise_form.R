@@ -384,6 +384,14 @@ test_that("build_error_summary uses namespaced field IDs", {
   expect_match(html, "Name: Required")
 })
 
+test_that("error summary links carry no inline script", {
+  html <- as.character(build_error_summary(
+    errors = list(email = "Required"), ns = shiny::NS("f")
+  ))
+  expect_match(html, 'href="#f-email"', fixed = TRUE)
+  expect_no_match(html, "onclick")
+})
+
 
 # ==============================================================================
 # Utils: get_input_default

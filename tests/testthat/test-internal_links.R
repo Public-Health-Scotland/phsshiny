@@ -19,16 +19,9 @@ test_that("phs_internal_link has data-phs-link-to attribute", {
   )
 })
 
-test_that("phs_internal_link has onclick JS", {
+test_that("phs_internal_link carries no inline script", {
   link <- phs_internal_link("Link text", "accessibility")
-  expect_match(
-    link$attribs$onclick,
-    "phs-nav-goto"
-  )
-  expect_match(
-    link$attribs$onclick,
-    "accessibility"
-  )
+  expect_null(link$attribs$onclick)
 })
 
 test_that("phs_internal_link has phs-internal-link class", {
@@ -46,10 +39,6 @@ test_that("phs_internal_link works with id-safe hierarchical IDs", {
   link <- phs_internal_link("See flu data", "vaccination-uptake__flu")
   expect_equal(
     link$attribs[["data-phs-link-to"]],
-    "vaccination-uptake__flu"
-  )
-  expect_match(
-    link$attribs$onclick,
     "vaccination-uptake__flu"
   )
 })
@@ -144,7 +133,7 @@ test_that("footer accessibility link has data-phs-link-to", {
   )
   footer_html <- as.character(footer)
   expect_match(footer_html, "data-phs-link-to=\"accessibility\"")
-  expect_match(footer_html, "phs-nav-goto")
+  expect_no_match(footer_html, "onclick")
 })
 
 test_that("footer privacy link has data-phs-link-to", {
@@ -159,5 +148,5 @@ test_that("footer privacy link has data-phs-link-to", {
   )
   footer_html <- as.character(footer)
   expect_match(footer_html, "data-phs-link-to=\"privacy\"")
-  expect_match(footer_html, "phs-nav-goto")
+  expect_no_match(footer_html, "onclick")
 })

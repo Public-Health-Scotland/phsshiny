@@ -152,6 +152,39 @@ validate_descriptor_ids <- function(descriptors, scope_label = "control panel") 
 }
 
 
+#' Refuse two different declarations that share an id
+#'
+#' @description
+#' The same declaration object held by several components is one dataset.
+#' Two distinct objects with one id would make sharing return the wrong
+#' data, so that is an error naming the id. Empty ids cannot occur,
+#' because \code{\link{phs_data}()} refuses them at construction.
+#'
+#' @param declarations A list of \code{phs_data} objects.
+#' @return \code{declarations}, invisibly.
+#' @keywords internal
+validate_data_layer_ids <- function(declarations) {
+  ids <- vapply(declarations, function(d) d$id, character(1))
+  for (id in unique(ids)) {
+    same <- declarations[ids == id]
+    distinct <- Filter(function(d) !identical(d, same[[1L]]), same)
+    if (length(distinct) > 0L) {
+      stop(
+        sprintf(
+          paste0(
+            "Two different datasets are declared with the id '%s'. ",
+            "Give one of them another id."
+          ),
+          id
+        ),
+        call. = FALSE
+      )
+    }
+  }
+  invisible(declarations)
+}
+
+
 #' Validate Page IDs for Uniqueness and Reserved Name Conflicts
 #'
 #' @description

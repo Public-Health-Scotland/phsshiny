@@ -13,7 +13,9 @@
 #'   or \code{NULL}.
 #' @param pages List of \code{phs_page} or \code{phs_topic} descriptors.
 #' @param metadata Named list. Application metadata.
-#' @param config List. Merged configuration.
+#' @param config List. Merged configuration, as returned by
+#'   \code{phs_config()}. \code{NULL} uses the configuration currently in
+#'   force, which is the defaults when the app has not loaded its own.
 #' @param theme_mode Logical. Include theme mode toggle.
 #' @param ... Additional arguments (currently unused).
 #'
@@ -25,10 +27,12 @@ build_data_explorer_app <- function(title, subtitle = NULL,
                                     pages = list(),
                                     global_controls = NULL,
                                     metadata = list(),
-                                    config = list(),
+                                    config = NULL,
                                     theme_mode = TRUE,
                                     banner = NULL,
                                     ...) {
+  config <- config %||% current_config()
+
   build_app_core(
     title = title, subtitle = subtitle,
     home_page = home_page, pages = pages,

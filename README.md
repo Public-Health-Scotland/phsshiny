@@ -28,7 +28,7 @@ causing previous use-cases to break.* The intention is for the package
 to cover:
 
 - **Accessibility** at the core of all user features, building in WCAG
-  2.1 AA compliant components, aiming for AAA where possible
+  2.2 AA compliant components, aiming for AAA where possible
 - **Branding** integrated with consistent colours, typography, and
   overall visual identity
 - **Compliance** covering governance and regulatory requirements, such
@@ -49,6 +49,9 @@ to cover:
 - **Filters and interactivity** through `phs_control_panel()` and the
   `phs_filter_*()` family, binding to data components with no server
   code.
+- **Data declared once** with `phs_data()`, read once however many
+  components show it, checked against a data contract the pipeline
+  publishes, and checked before deployment with `phs_check_app()`.
 - **Forms** (experimental) with composable validation rules, sharing
   input components with the filter system.
 - **Theming, configuration, metadata, and compliance** handled by the
@@ -56,31 +59,19 @@ to cover:
 
 ## Installation
 
-During the early development phase, you will need access to the repo
-which will require authentication with GitHub as part of the
-installation process. The recommended approach for this is to use SSH
-authentication with more info on this in the [PHS Git Guide -
-authentication for
+Until version 0.1.0 is tagged, `main` is the in-development branch, and
+the package installs from there without needing to reference any other
+branch.
+
+The repository is currently private, so you will need to authenticate
+with GitHub before installing. The recommended approach is SSH
+authentication, with more detail in the [PHS Git Guide - authentication
+for
 remotes](https://public-health-scotland.github.io/git-guide/rstudio-setup.html#authentication-for-remotes)
-chapter.
-
-With authentication available, you can install the package. This will
-need to be from a specific branch, the active branch at the moment is
-`epic/prototype`, and this is done like so:
+chapter. With that set up, install the package like so:
 
 ``` r
-remotes::install_git(url = "git@github.com:public-health-scotland/phsshiny", ref = "epic/prototype")
-```
-
-When the repo is made public, the requirement for authentication will be
-removed, which will allow the usual installation process(es) from
-GitHub.
-
-You can install the latest released version of `{phsshiny}` like so:
-
-``` r
-# Install from GitHub
-remotes::install_github("Public-Health-Scotland/phsshiny")
+remotes::install_git(url = "git@github.com:public-health-scotland/phsshiny")
 ```
 
 Where network security settings require, it is possible to download a
@@ -107,13 +98,19 @@ A minimal publication needs only a title and a home page:
 phs_publication(
   title = "[Topic] incidence in Scotland",
   home_page = phs_home_page(
-    phs_section("Key findings", layout = "columns",
-      phs_kpi(title = "New cases", value = 35000, trend = "+2.1%",
-              trend_val = "negative"),
-      phs_kpi(title = "Mortality", value = 15000, trend = "-0.5%",
-              trend_val = "negative")
+    phs_section("Key findings",
+      layout = "columns",
+      phs_kpi(
+        title = "New cases", value = 35000, trend = "+2.1%",
+        trend_val = "negative"
+      ),
+      phs_kpi(
+        title = "Mortality", value = 15000, trend = "-0.5%",
+        trend_val = "negative"
+      )
     ),
-    phs_section("Overview",
+    phs_section(
+      "Overview",
       phs_text("[Topic] incidence has risen.")
     )
   )
@@ -128,6 +125,8 @@ Review help files for functions with `?<function_name>` in an R console.
   started](https://public-health-scotland.github.io/phsshiny/articles/phsshiny.html)
 - [App
   types](https://public-health-scotland.github.io/phsshiny/articles/app-types.html)
+- [Data
+  contracts](https://public-health-scotland.github.io/phsshiny/articles/data-contracts.html)
 - [Architecture](https://public-health-scotland.github.io/phsshiny/articles/architecture.html)
 - [Full function
   reference](https://public-health-scotland.github.io/phsshiny/reference/)

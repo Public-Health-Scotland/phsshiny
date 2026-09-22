@@ -54,7 +54,6 @@ test_that("phs_tree_group children render inside a phs-tree-group-children ul", 
   # contained within the group <li>. That's how the visual indent
   # comes for free (the sub-list inherits the standard tree indent
   # rule) and how the search "show children" walker stays simple.
-  skip_if_not_installed("xml2")
   filter <- phs_filter_select_tree(
     id = "geography", column = "Area", label = "Geography",
     choices = list(

@@ -154,14 +154,13 @@ phs_control_panel(
 
 ## Filter types
 
-The select family is split into three explicit constructors. Pick the
+The select family is split into two explicit constructors. Pick the
 one that matches the shape of your data.
 
 | Constructor | Pattern | Use when |
 |-------------|---------|----------|
-| `phs_filter_select()`        | Flat dropdown (optional visual grouping) | Single attribute, up to ~50 options |
+| `phs_filter_select()`        | Flat dropdown (optional visual grouping, optional search box) | Single attribute, any option count |
 | `phs_filter_select_tree()`   | Hierarchical tree-select                 | Genuine tree-shaped data, want expand/collapse, `multi_level`, etc. |
-| `phs_filter_select_search()` | Type-ahead / search-first combobox       | Hundreds+ options and users know what they want |
 
 Plus the range and custom variants:
 
@@ -207,6 +206,23 @@ phs_filter_select(
     Secondary  = c("Emergency department", "Minor injuries")
   ),
   multiple = TRUE
+)
+```
+
+For high option counts, add a search box with `search = TRUE` (the
+default) and a `placeholder` such as `"Search..."`. It appears once the
+list has more than five options, the same rule every select variant
+follows.
+
+```{r}
+phs_filter_select(
+  id = "area_search", column = "Area", label = "Find an area",
+  choices = list(
+    "Health board" = c(...),
+    "HSCP"         = c(...),
+    "GP practice"  = c(...)
+  ),
+  placeholder = "Search NHS boards, HSCPs, or practices..."
 )
 ```
 
@@ -293,29 +309,6 @@ phs_filter_select_tree(
   level".
 - `expand_level` (default `1L`) controls how many tree levels are
   expanded on load.
-
-### `phs_filter_select_search()` — type-ahead / search-first
-
-For high-cardinality choice spaces (hundreds) where scrolling a list
-is impractical. Forces search on. When supplied grouped choices, the
-group label can appear as a suffix on each result item (e.g.
-`"Edinburgh (HSCP)"`), which is useful when items with similar names
-appear across different levels of a hierarchy.
-
-```{r}
-phs_filter_select_search(
-  id = "area_search", column = "Area", label = "Find an area",
-  choices = list(
-    "Health board" = c(...),
-    "HSCP"         = c(...),
-    "GP practice"  = c(...)
-  ),
-  show_group_labels = TRUE,  # suffix each result with its group label
-  min_chars         = 1L,
-  max_results       = 25L,
-  placeholder       = "Search NHS boards, HSCPs, or practices..."
-)
-```
 
 ### `phs_filter_range()` — numeric range
 
@@ -442,6 +435,11 @@ is an ordinary suspend-when-hidden output like any other in the app
 viewing), so nothing about it forces a hidden page's tables and charts
 to keep recomputing every time a filter changes somewhere else in the
 app.
+
+
+### Sharing data across components
+
+When a table, chart and KPI on the same page are all handed the same `phs_data()` **declaration** (a small record naming a dataset and saying where its rows come from), or the same data frame, they share one filtered result per page per session rather than each component filtering its own copy. A `phs_kpi()` card has less room than a table or chart, so its caption is a shorter, bounded version of the same disclosure - "Filtered by: Year: 2021 – 2024" rather than a longer list - built from the same outcome record described above, so it can never say something the table and chart caption would disagree with.
 
 
 ## App-level global controls

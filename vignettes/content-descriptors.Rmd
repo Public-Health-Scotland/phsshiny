@@ -250,8 +250,7 @@ phs_table(
 
 - `data` accepts a `data.frame` directly or a **function** that returns one
   (for reactive data that changes based on user filters)
-- `download = TRUE` adds CSV and Excel export buttons via the DT Buttons
-  extension
+- `download = TRUE` adds a CSV download button to the card header
 - `metadata` feeds into the auto-generated "About the data" page
 
 #### Reactive tables

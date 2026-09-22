@@ -42,7 +42,6 @@ Suggests:
     plotly,
     rmarkdown,
     testthat (>= 3.0.0),
-    webshot2,
     withr
 VignetteBuilder: knitr
 Config/Needs/coverage: covr

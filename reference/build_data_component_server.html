@@ -12,9 +12,9 @@ Build one filtered-data-and-outcomes bundle via
         make_filtered_bundle(x$data, x$filters, context_comp),
         then split it into a data reactive and an outcomes reactive so
         the render body and the caption are guaranteed to agree.
-Wire a filter-caption renderUI when the component opts
-        into any filters and supplies a caption_id. The caption
-        is an ordinary suspend-when-hidden output. It depends on the
+Wire a filter-caption renderUI whenever the caller
+        supplies a caption_id. The caption is an ordinary
+        suspend-when-hidden output. It depends on the
         same bundle the renderer does, so a hidden page's data
         components (and their captions) simply do not recompute until
         shown.
@@ -34,9 +34,9 @@ Build one filtered-data-and-outcomes bundle via
         make_filtered_bundle(x$data, x$filters, context_comp),
         then split it into a data reactive and an outcomes reactive so
         the render body and the caption are guaranteed to agree.
-Wire a filter-caption renderUI when the component opts
-        into any filters and supplies a caption_id. The caption
-        is an ordinary suspend-when-hidden output. It depends on the
+Wire a filter-caption renderUI whenever the caller
+        supplies a caption_id. The caption is an ordinary
+        suspend-when-hidden output. It depends on the
         same bundle the renderer does, so a hidden page's data
         components (and their captions) simply do not recompute until
         shown.
@@ -51,7 +51,7 @@ them, and the caller supplies step 5 via the render_body callback."></head><body
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9012</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -122,9 +122,9 @@ each one:</p><ol><li><p>Stash the page id on <code>session$userData</code> so
         <code>make_filtered_bundle(x$data, x$filters, context_comp)</code>,
         then split it into a data reactive and an outcomes reactive so
         the render body and the caption are guaranteed to agree.</p></li>
-<li><p>Wire a filter-caption <code>renderUI</code> when the component opts
-        into any filters and supplies a <code>caption_id</code>. The caption
-        is an ordinary suspend-when-hidden output. It depends on the
+<li><p>Wire a filter-caption <code>renderUI</code> whenever the caller
+        supplies a <code>caption_id</code>. The caption is an ordinary
+        suspend-when-hidden output. It depends on the
         same bundle the renderer does, so a hidden page's data
         components (and their captions) simply do not recompute until
         shown.</p></li>
@@ -175,7 +175,9 @@ used to scope the inline panel module. Same id is passed to
 
 <dt id="arg-caption-id">caption_id<a class="anchor" aria-label="anchor" href="#arg-caption-id"></a></dt>
 <dd><p>Character or <code>NULL</code>. Bare output id for the
-filter-state caption block. Pass <code>NULL</code> to skip caption wiring.</p></dd>
+filter-state caption block. Pass it exactly when the UI holds that
+slot, and <code>NULL</code> otherwise. A slot with no value would keep its
+card marked busy, so every id passed here is always rendered.</p></dd>
 
 
 <dt id="arg-caption-builder">caption_builder<a class="anchor" aria-label="anchor" href="#arg-caption-builder"></a></dt>

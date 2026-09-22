@@ -20,11 +20,11 @@ shared by every data-rendering component (`phs_kpi`, `phs_table`,
     it into a data reactive and an outcomes reactive so the render body
     and the caption are guaranteed to agree.
 
-4.  Wire a filter-caption `renderUI` when the component opts into any
-    filters and supplies a `caption_id`. The caption is an ordinary
-    suspend-when-hidden output. It depends on the same bundle the
-    renderer does, so a hidden page's data components (and their
-    captions) simply do not recompute until shown.
+4.  Wire a filter-caption `renderUI` whenever the caller supplies a
+    `caption_id`. The caption is an ordinary suspend-when-hidden output.
+    It depends on the same bundle the renderer does, so a hidden page's
+    data components (and their captions) simply do not recompute until
+    shown.
 
 5.  Run the type-specific render body (DT::renderDT,
     plotly::renderPlotly, shiny::renderText, ...).
@@ -72,7 +72,9 @@ build_data_component_server(
 - caption_id:
 
   Character or `NULL`. Bare output id for the filter-state caption
-  block. Pass `NULL` to skip caption wiring.
+  block. Pass it exactly when the UI holds that slot, and `NULL`
+  otherwise. A slot with no value would keep its card marked busy, so
+  every id passed here is always rendered.
 
 - caption_builder:
 

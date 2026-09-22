@@ -46,7 +46,7 @@ phs_page(
       phs_input_text("Your Name"),
       phs_input_select("Rating", choices = 1:5),
       phs_input_textarea("Comments",
-        rules = list(required(), max_length(500))
+        rules = list(required = TRUE, max_length = 500)
       ),
       on_submit = function(values, action) {
         message("Received: ", values$your_name)
@@ -75,7 +75,7 @@ Single-line text with optional placeholder, rules, and help text.
 ``` r
 phs_input_text("Product title",
   placeholder = "e.g., Monthly activity dashboard",
-  rules = list(required(), max_length(200)),
+  rules = list(required = TRUE, max_length = 200),
   help_text = "The display name for your product"
 )
 ```
@@ -88,7 +88,7 @@ counter.
 ``` r
 phs_input_textarea("Description",
   rows = 4,
-  rules = list(required(), max_length(500)),
+  rules = list(required = TRUE, max_length = 500),
   help_text = "A brief description (max 500 characters)"
 )
 ```
@@ -101,7 +101,7 @@ A drop-down component with single or multiple selection options.
 # Single select
 phs_input_select("Product type",
   choices = c("Dashboard", "Report", "API", "Package"),
-  rules = list(required())
+  rules = list(required = TRUE)
 )
 
 # Multi-select
@@ -196,7 +196,7 @@ Groups related fields into a visual unit with a shared label.
 phs_composite_input("Address",
   phs_input_text("Street"),
   phs_input_text("City"),
-  phs_input_text("Postcode", rules = list(required())),
+  phs_input_text("Postcode", rules = list(required = TRUE)),
   layout = "columns",
   columns = 3
 )
@@ -204,26 +204,102 @@ phs_composite_input("Address",
 
 ## Validation rules
 
-Rules are declared per-field and checked both client-side (for instant
-feedback) and server-side (as the authoritative check).
+Rules are declared per field as a named list on `rules`. Each name is a
+rule and each value is its setting. Rules are checked in the browser for
+instant feedback and again on the server, which is the authoritative
+check.
+
+``` r
+phs_input_text("Postcode", rules = list(required = TRUE, min_length = 5))
+```
 
 ### Available rules
 
-``` r
-# Content rules
-required()
-max_length(200)
-min_length(10)
-pattern("^[A-Z]", message = "Must start with a capital letter")
-email()
-url_rule()
+This is the complete set. Any other name is an error that names the rule
+and lists the valid set, so there is nothing to guess at.
 
-# Numeric rules (for phs_input_number)
-min_value(1)
-max_value(100)
+| Rule         | Value              | Checked in browser | Default message               |
+|--------------|--------------------|--------------------|-------------------------------|
+| `required`   | `TRUE` or `FALSE`  | yes                | This field is required        |
+| `min_length` | whole number       | yes                | Must be at least n characters |
+| `max_length` | whole number       | yes                | Must be at most n characters  |
+| `pattern`    | regular expression | yes                | Invalid format                |
+| `email`      | `TRUE` or `FALSE`  | yes                | Must be a valid email address |
+| `url`        | `TRUE` or `FALSE`  | yes                | Must be a valid URL           |
+| `min_value`  | number             | yes                | Must be at least n            |
+| `max_value`  | number             | yes                | Must be at most n             |
+| `custom`     | function           | no, server only    | supplied by the function      |
+
+Setting a `TRUE` or `FALSE` rule to `FALSE` removes it, so a rule can be
+switched off without restructuring the list.
+
+``` r
+phs_input_text("Name", rules = list(required = TRUE, max_length = 100))
+
+phs_input_number("Age", rules = list(min_value = 0, max_value = 120))
 ```
 
-### Custom validation
+### Custom messages
+
+The short form above uses the default message. To set your own, give the
+rule a list with `message`, and `value` where the rule needs one.
+
+``` r
+phs_input_text(
+  "Postcode",
+  rules = list(
+    required = list(message = "Enter a postcode"),
+    pattern  = list(value = "^[A-Z]{1,2}[0-9]", message = "Not a postcode")
+  )
+)
+```
+
+Short and long forms mix freely in the same list.
+
+### Conditional rules
+
+Any rule accepts `when`, a function receiving the named list of all form
+values. The rule applies only when it returns `TRUE`.
+
+``` r
+phs_input_text(
+  "External URL",
+  rules = list(
+    required = list(
+      when = function(all_values) all_values$type == "external"
+    ),
+    url = TRUE
+  )
+)
+```
+
+A rule carrying `when` is checked on the server only. This is because
+the browser does not hold the other field values at the time of the
+checks.
+
+### Per-field custom rules
+
+`custom` takes a function of `value` and `all_values`. Return `NULL`
+when the value is acceptable, or the message to show.
+
+``` r
+phs_input_text(
+  "Title",
+  rules = list(
+    custom = function(value, all_values) {
+      if (nchar(value) > 0 && !grepl("^[A-Z]", value)) {
+        "Must start with a capital letter"
+      }
+    }
+  )
+)
+```
+
+Rules are checked in the order written and the first failure is the
+message shown, so putting `required` first gives the clearest message
+for an empty field.
+
+### Cross-field validation
 
 For cross-field or complex validation, pass functions to the form’s
 `validation` parameter:
@@ -231,8 +307,8 @@ For cross-field or complex validation, pass functions to the form’s
 ``` r
 phs_form(
   id = "dates",
-  phs_input_date("Start date", rules = list(required())),
-  phs_input_date("End date", rules = list(required())),
+  phs_input_date("Start date", rules = list(required = TRUE)),
+  phs_input_date("End date", rules = list(required = TRUE)),
   validation = list(
     function(all_values) {
       if (!is.null(all_values$start_date) &&
@@ -262,14 +338,14 @@ phs_form(
   phs_form_step(
     title = "Basic information",
     description = "Core details",
-    phs_input_text("Title", rules = list(required())),
+    phs_input_text("Title", rules = list(required = TRUE)),
     phs_input_select("Type", choices = c("Group A", "Group B")),
-    phs_input_textarea("Description", rules = list(max_length(500)))
+    phs_input_textarea("Description", rules = list(max_length = 500))
   ),
   phs_form_step(
     title = "Contact details",
-    phs_input_text("Contact name", rules = list(required())),
-    phs_input_text("Email", rules = list(required(), email()))
+    phs_input_text("Contact name", rules = list(required = TRUE)),
+    phs_input_text("Email", rules = list(required = TRUE, email = TRUE))
   ),
   phs_form_step(
     title = "Options",
@@ -342,13 +418,13 @@ with `phs_input_select`:
 
 ``` r
 phs_input_select("Month",
-  choices = month_year_choices("2023-01", "2024-12"),
-  rules = list(required())
+  choices = phs_month_year_choices("2023-01", "2024-12"),
+  rules = list(required = TRUE)
 )
 
 # Most recent first
 phs_input_select("Period",
-  choices = month_year_choices("2020-01", reverse = TRUE)
+  choices = phs_month_year_choices("2020-01", reverse = TRUE)
 )
 ```
 
@@ -360,12 +436,12 @@ labels (e.g., “March 2024”).
 ``` r
 # Calendar quarters (Jan-Mar = Q1)
 phs_input_select("Quarter",
-  choices = quarter_choices("2023-Q1", "2024-Q4")
+  choices = phs_quarter_choices("2023-Q1", "2024-Q4")
 )
 
 # Scottish financial year quarters (Apr-Jun = Q1)
 phs_input_select("Financial Quarter",
-  choices = quarter_choices("2023-Q1", "2024-Q4", financial = TRUE)
+  choices = phs_quarter_choices("2023-Q1", "2024-Q4", financial = TRUE)
 )
 ```
 

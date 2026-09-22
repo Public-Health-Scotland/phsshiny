@@ -1,9 +1,7 @@
 # Textarea input
 
-Creates a multi-line text input descriptor. If a
-[`max_length()`](https://code.publichealthscotland.scot/phsshiny/reference/max_length.md)
-rule is supplied, the materialised widget includes a live character
-counter.
+Creates a multi-line text input descriptor. If a `max_length` rule is
+supplied, the materialised widget includes a live character counter.
 
 ## Usage
 
@@ -45,7 +43,9 @@ phs_input_textarea(
 
 - rules:
 
-  List of validation rules or `NULL`. Default: `NULL`.
+  Named list of validation rules, or `NULL`. See
+  [form_rules](https://code.publichealthscotland.scot/phsshiny/reference/form_rules.md)
+  for the supported rules and how to write them. Default: `NULL`.
 
 - help_text:
 

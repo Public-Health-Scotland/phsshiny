@@ -35,14 +35,14 @@ the choice data.
 ## Selection model
 
 Every filter materialiser registers a typed selection slot via
-[`phs_register_slot()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_register_slot.md)
+[`register_slot()`](https://code.publichealthscotland.scot/phsshiny/reference/register_slot.md)
 alongside its reactive in `session$userData`. Framework code (and future
 drill-down handlers) should read through
-[`phs_read_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_selection.md)
+[`read_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/read_selection.md)
 /
-[`phs_set_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_set_selection.md)
+[`set_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/set_selection.md)
 /
-[`phs_on_selection_change()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_on_selection_change.md)
+[`on_selection_change()`](https://code.publichealthscotland.scot/phsshiny/reference/on_selection_change.md)
 rather than touching raw `session$userData` keys directly.
 
 ## Default values and Clear / Reset semantics

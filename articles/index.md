@@ -21,6 +21,8 @@
   compliance](https://code.publichealthscotland.scot/phsshiny/articles/metadata-and-compliance.md):
 - [Publication state - app and data
   history](https://code.publichealthscotland.scot/phsshiny/articles/publication-state.md):
+- [Data contracts - describing and checking pipeline
+  data](https://code.publichealthscotland.scot/phsshiny/articles/data-contracts.md):
 - [Customisation](https://code.publichealthscotland.scot/phsshiny/articles/customisation.md):
 
 ### Developer

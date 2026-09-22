@@ -226,7 +226,7 @@ Children stack vertically, full width:
 phs_section("Analysis",
   layout = "rows",
   phs_text("Paragraph one."),
-  phs_chart(function() plot(1:10)),
+  phs_chart(admissions, function(data) plot(data), alt_text = "Trend in admissions"),
   phs_text("Paragraph two.")
 )
 ```
@@ -239,9 +239,9 @@ Children arranged in equal-width columns (1-4):
 phs_section("KPIs",
   layout = "columns",
   columns = 3,
-  phs_kpi("A", 100),
-  phs_kpi("B", 200),
-  phs_kpi("C", 300)
+  phs_kpi(title = "A", value = 100),
+  phs_kpi(title = "B", value = 200),
+  phs_kpi(title = "C", value = 300)
 )
 ```
 
@@ -253,9 +253,9 @@ Children arranged in a responsive grid that wraps:
 phs_section("Cards",
   layout = "grid",
   columns = 2,
-  phs_kpi("Metric 1", 100),
-  phs_kpi("Metric 2", 200),
-  phs_kpi("Metric 3", 300),
-  phs_kpi("Metric 4", 400)
+  phs_kpi(title = "Metric 1", value = 100),
+  phs_kpi(title = "Metric 2", value = 200),
+  phs_kpi(title = "Metric 3", value = 300),
+  phs_kpi(title = "Metric 4", value = 400)
 )
 ```

@@ -82,9 +82,9 @@ development bump adds a fresh development heading on top.
   merging.
 - Every commit is authored by the person who made it.
 - Run `devtools::test()` and, after `devtools::load_all()`,
-  [`lintr::lint_package()`](https://lintr.r-lib.org/reference/lint.html)
-  before opening the pull request. CI runs both, plus `R CMD check` on
-  the current and previous R release across Linux, macOS and Windows.
+  `lintr::lint_package()` before opening the pull request. CI runs both,
+  plus `R CMD check` on the current and previous R release across Linux,
+  macOS and Windows.
 - Regenerate help files with `devtools::document()` only when a function
   signature or its roxygen comment changed. Discard regeneration churn
   in files you did not touch.
@@ -105,11 +105,9 @@ Pull requests that fix an issue should say so in the body with
 ## Style
 
 Layout is owned by styler and everything else by lintr, so the two never
-disagree.
-[`styler::style_pkg()`](https://styler.r-lib.org/reference/style_pkg.html)
-decides indentation and spacing, and the indentation check in lintr is
-switched off. `.lintr` keeps lines to 100 characters, `snake_case`
-names, and S3 methods named `generic.class`.
+disagree. `styler::style_pkg()` decides indentation and spacing, and the
+indentation check in lintr is switched off. `.lintr` keeps lines to 100
+characters, `snake_case` names, and S3 methods named `generic.class`.
 
 Files styler does not cover, which are markdown, YAML, SCSS, JavaScript
 and CSS, are formatted by Prettier using `.prettierrc.yaml`. Prose is

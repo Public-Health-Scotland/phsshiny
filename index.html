@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,16 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="articles/phsshiny.html">Get started</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="articles/app-types.html">App types</a></li>
@@ -41,17 +51,8 @@
     <li><a class="dropdown-item" href="articles/filters-and-interactivity.html">Filters and interactivity</a></li>
     <li><a class="dropdown-item" href="articles/metadata-and-compliance.html">Metadata and compliance</a></li>
     <li><a class="dropdown-item" href="articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="articles/customisation.html">Customisation</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
-<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
-    <li><a class="dropdown-item" href="articles/tutorial-build-a-publication.html">Build a publication</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
-    <li><a class="dropdown-item" href="articles/tutorial-create-a-component.html">Create a component</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -105,7 +106,6 @@
 <li>
 <strong>Standardisation</strong> of application components, layouts, and usability to maximise usability and trust in PHS outputs, but minimise development overheads and maintenance</li>
 </ul>
-<p><img src="reference/figures/README-hero.png" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="what-you-can-build">What you can build<a class="anchor" aria-label="anchor" href="#what-you-can-build"></a>
@@ -120,7 +120,7 @@
 <li>
 <strong>Filters and interactivity</strong> through <code><a href="reference/phs_control_panel.html">phs_control_panel()</a></code> and the <code>phs_filter_*()</code> family, binding to data components with no server code.</li>
 <li>
-<strong>Forms</strong> with <code><a href="reference/phs_form.html">phs_form()</a></code> and composable validation rules.</li>
+<strong>Forms</strong> (experimental) with composable validation rules, sharing input components with the filter system.</li>
 <li>
 <strong>Theming, configuration, metadata, and compliance</strong> handled by the framework.</li>
 </ul>
@@ -156,8 +156,10 @@
 <span>  title <span class="op">=</span> <span class="st">"[Topic] incidence in Scotland"</span>,</span>
 <span>  home_page <span class="op">=</span> <span class="fu"><a href="reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Key findings"</span>, layout <span class="op">=</span> <span class="st">"columns"</span>,</span>
-<span>      <span class="fu"><a href="reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"New cases"</span>, <span class="fl">35000</span>, trend <span class="op">=</span> <span class="st">"+2.1%"</span><span class="op">)</span>,</span>
-<span>      <span class="fu"><a href="reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Mortality"</span>, <span class="fl">15000</span>, trend <span class="op">=</span> <span class="st">"-0.5%"</span>, theme <span class="op">=</span> <span class="st">"success"</span><span class="op">)</span></span>
+<span>      <span class="fu"><a href="reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"New cases"</span>, value <span class="op">=</span> <span class="fl">35000</span>, trend <span class="op">=</span> <span class="st">"+2.1%"</span>,</span>
+<span>              trend_val <span class="op">=</span> <span class="st">"negative"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Mortality"</span>, value <span class="op">=</span> <span class="fl">15000</span>, trend <span class="op">=</span> <span class="st">"-0.5%"</span>,</span>
+<span>              trend_val <span class="op">=</span> <span class="st">"negative"</span><span class="op">)</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Overview"</span>,</span>
 <span>      <span class="fu"><a href="reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"[Topic] incidence has risen."</span><span class="op">)</span></span>
@@ -170,7 +172,7 @@
 <h2 id="learn-more">Learn more<a class="anchor" aria-label="anchor" href="#learn-more"></a>
 </h2>
 <ul>
-<li><a href="https://public-health-scotland.github.io/phsshiny/articles/getting-started.html" class="external-link">Getting started</a></li>
+<li><a href="https://public-health-scotland.github.io/phsshiny/articles/phsshiny.html" class="external-link">Get started</a></li>
 <li><a href="https://public-health-scotland.github.io/phsshiny/articles/app-types.html" class="external-link">App types</a></li>
 <li><a href="https://public-health-scotland.github.io/phsshiny/articles/architecture.html" class="external-link">Architecture</a></li>
 <li><a href="https://public-health-scotland.github.io/phsshiny/reference/" class="external-link">Full function reference</a></li>
@@ -225,6 +227,7 @@
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
 <li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
+<li><a href="https://github.com/Public-Health-Scotland/phsshiny/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/Public-Health-Scotland/phsshiny/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
 </ul>
 </div>
 

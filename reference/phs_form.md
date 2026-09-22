@@ -99,13 +99,13 @@ if (FALSE) { # \dontrun{
 phs_form(
   id = "register",
   phs_input_text("Product Title",
-    rules = list(required(), max_length(200))
+    rules = list(required = TRUE, max_length = 200)
   ),
   phs_input_select("Product Type",
     choices = c("Dashboard", "Report", "API")
   ),
   phs_input_textarea("Description",
-    rules = list(required(), max_length(500))
+    rules = list(required = TRUE, max_length = 500)
   ),
   phs_form_actions(submit = "Register"),
   on_submit = function(values, action) {
@@ -135,7 +135,7 @@ phs_form(
   ),
   phs_form_step(
     "Details",
-    phs_input_text("Title", rules = list(required())),
+    phs_input_text("Title", rules = list(required = TRUE)),
     phs_input_textarea("Description")
   ),
   on_submit = function(values, action) {

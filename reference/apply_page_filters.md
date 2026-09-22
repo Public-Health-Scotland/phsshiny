@@ -32,8 +32,10 @@ apply_page_filters(df, session, filters = NULL, page_id = NULL)
 - page_id:
 
   Character. The page ID to scope filter reads. If `NULL`, uses global
-  filter scope (backward compatibility). Default: `NULL`.
+  filter scope. Default: `NULL`.
 
 ## Value
 
-Filtered data frame.
+`list(data = <data.frame>, outcomes = <list>)`. See
+[`apply_filter_set()`](https://code.publichealthscotland.scot/phsshiny/reference/apply_filter_set.md)
+for the outcome shape.

@@ -97,7 +97,7 @@ conditions. A component with `filters = NULL` receives no filtering.
 [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md),
 [`phs_filter_range()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range.md),
 [`phs_switch()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md),
-[`get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/get_switch_value.md)
+[`phs_get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_switch_value.md)
 
 Other filters:
 [`phs_filter_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_custom.md),

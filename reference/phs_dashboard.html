@@ -29,7 +29,7 @@ specific layouts/subtypes may be developed over time to meet specific needs."></
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,14 @@ specific layouts/subtypes may be developed over time to meet specific needs."></
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
     <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
@@ -46,15 +54,8 @@ specific layouts/subtypes may be developed over time to meet specific needs."></
     <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
     <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -190,10 +191,10 @@ immediate visibility of every control. Default: <code>FALSE</code>.</p></dd>
 <span class="r-in"><span>  <span class="co"># Headerless KPI strip across the full row.</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="phs_section.html">phs_section</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    layout <span class="op">=</span> <span class="st">"columns"</span>, columns <span class="op">=</span> <span class="fl">4</span>,</span></span>
-<span class="r-in"><span>    <span class="fu"><a href="phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Admissions"</span>, value <span class="op">=</span> <span class="fl">12402</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>    <span class="fu"><a href="phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Mortality / 100k"</span>, value <span class="op">=</span> <span class="fl">146</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>    <span class="fu"><a href="phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Bed days"</span>, value <span class="op">=</span> <span class="fl">87211</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>    <span class="fu"><a href="phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Average stay (days)"</span>, value <span class="op">=</span> <span class="fl">7.0</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Admissions"</span>, value <span class="op">=</span> <span class="fl">12402</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    <span class="fu"><a href="phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Mortality / 100k"</span>, value <span class="op">=</span> <span class="fl">146</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    <span class="fu"><a href="phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Bed days"</span>, value <span class="op">=</span> <span class="fl">87211</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    <span class="fu"><a href="phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Average stay (days)"</span>, value <span class="op">=</span> <span class="fl">7.0</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span>,</span></span>
 <span class="r-in"><span>  <span class="co"># 8/4 split: trend chart + companion donut.</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Trend"</span>, width <span class="op">=</span> <span class="st">"two-thirds"</span>, <span class="fu"><a href="phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span>,</span></span>

@@ -3,13 +3,19 @@
 UI elements and server functions. This is the bridge between the
 declarative content descriptors (Layer 2) and the rendered Shiny
 application (Layer 4).
-Each method returns a list with two elements:
+Every method returns through materialised(), which defines
+the shape:
   ui
 A Shiny UI element (htmltools tag, tagList, or bslib component).
 
   server
 A function with signature function(input, output,
     session), or NULL if no server logic is needed.
+
+  page_id, route
+Only for descriptors that become a navigable page.
+    build_app_core() reads these to build the route registry.
+    Absent for every other descriptor.
 
 
 
@@ -17,13 +23,19 @@ A function with signature function(input, output,
 UI elements and server functions. This is the bridge between the
 declarative content descriptors (Layer 2) and the rendered Shiny
 application (Layer 4).
-Each method returns a list with two elements:
+Every method returns through materialised(), which defines
+the shape:
   ui
 A Shiny UI element (htmltools tag, tagList, or bslib component).
 
   server
 A function with signature function(input, output,
     session), or NULL if no server logic is needed.
+
+  page_id, route
+Only for descriptors that become a navigable page.
+    build_app_core() reads these to build the route registry.
+    Absent for every other descriptor.
 
 
 
@@ -35,7 +47,7 @@ A function with signature function(input, output,
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +57,14 @@ A function with signature function(input, output,
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
     <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
@@ -52,15 +72,8 @@ A function with signature function(input, output,
     <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
     <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -96,12 +109,18 @@ A function with signature function(input, output,
 UI elements and server functions. This is the bridge between the
 declarative content descriptors (Layer 2) and the rendered Shiny
 application (Layer 4).</p>
-<p>Each method returns a list with two elements:</p><dl><dt>ui</dt>
+<p>Every method returns through <code><a href="materialised.html">materialised()</a></code>, which defines
+the shape:</p><dl><dt>ui</dt>
 <dd><p>A Shiny UI element (htmltools tag, tagList, or bslib component).</p></dd>
 
   <dt>server</dt>
 <dd><p>A function with signature <code>function(input, output,
     session)</code>, or <code>NULL</code> if no server logic is needed.</p></dd>
+
+  <dt>page_id, route</dt>
+<dd><p>Only for descriptors that become a navigable page.
+    <code><a href="build_app_core.html">build_app_core()</a></code> reads these to build the route registry.
+    Absent for every other descriptor.</p></dd>
 
 
 </dl></div>
@@ -116,7 +135,10 @@ application (Layer 4).</p>
 <span><span class="co"># S3 method for class 'phs_custom'</span></span>
 <span><span class="fu">materialise</span><span class="op">(</span><span class="va">x</span>, ns <span class="op">=</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/NS.html" class="external-link">NS</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span>, context <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># S3 method for class 'phs_kpi'</span></span>
+<span><span class="co"># S3 method for class 'phs_kpi_data'</span></span>
+<span><span class="fu">materialise</span><span class="op">(</span><span class="va">x</span>, ns <span class="op">=</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/NS.html" class="external-link">NS</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span>, context <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'phs_kpi_static'</span></span>
 <span><span class="fu">materialise</span><span class="op">(</span><span class="va">x</span>, ns <span class="op">=</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/NS.html" class="external-link">NS</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span>, context <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'phs_table'</span></span>
@@ -235,7 +257,8 @@ Used for module-level ID isolation.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with <code>$ui</code> and <code>$server</code> elements.</p>
+    <p>A list with <code>$ui</code> and <code>$server</code>, plus <code>$page_id</code> and
+  <code>$route</code> for page-like descriptors.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

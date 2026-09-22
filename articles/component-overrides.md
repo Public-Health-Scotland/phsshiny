@@ -32,11 +32,11 @@ PHS overrides this in two layers:
 1.  **`R/phs_card.R`** wraps
     [`bslib::card()`](https://rstudio.github.io/bslib/reference/card.html)
     and appends a `phs-card` class to the outer element. Use
-    `phs_card_internal(variant = "chart")` or
-    `phs_card_internal(variant = "table")` at every call site so
-    selectors can scope to `.phs-card .card-*` instead of bare
-    `.card .card-*`. The scoped form beats bslib’s default at equal
-    specificity because we ship after bslib in `phsshiny.scss`.
+    `build_card(variant = "chart")` or `build_card(variant = "table")`
+    at every call site so selectors can scope to `.phs-card .card-*`
+    instead of bare `.card .card-*`. The scoped form beats bslib’s
+    default at equal specificity because we ship after bslib in
+    `phsshiny.scss`.
 2.  **`inst/sass/components/_data-card.scss`** owns the chart + table
     card chrome (header padding, action row, metadata footer, download
     button). **`inst/sass/components/_tables.scss`** is now DT-only.

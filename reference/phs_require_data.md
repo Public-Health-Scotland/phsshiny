@@ -38,9 +38,9 @@ user-facing message, so no further code in the block runs.
 [`validate`](https://rdrr.io/pkg/shiny/man/validate.html)
 
 Other filter-access:
-[`get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/get_active_filters.md),
-[`get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/get_switch_value.md),
-[`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md)
+[`phs_get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_active_filters.md),
+[`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md),
+[`phs_get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_switch_value.md)
 
 ## Examples
 

@@ -27,20 +27,21 @@ for products that will be shared with external users.
 ## Installation
 
 ``` r
-# Install from GitHub
-remotes::install_github("public-health-scotland/phsshiny")
+remotes::install_git(url = "git@github.com:public-health-scotland/phsshiny", ref = "epic/prototype")
 ```
 
 ## Structure
 
 A phsshiny app starts with an app-type (see
-`vignette("app-types.Rmd")`), such as
+[`vignette("app-types")`](https://code.publichealthscotland.scot/phsshiny/articles/app-types.md)),
+such as
 [`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md).
 This includes a number of fields that are required, like a title, which
 will populate areas in the app and start to build up the metadata that
 is required. The app is then given some structure with pages and
 sections which take components for content (see
-`vignette("content-descriptors.Rmd")`). These components include
+[`vignette("content-descriptors")`](https://code.publichealthscotland.scot/phsshiny/articles/content-descriptors.md)).
+These components include
 [`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)
 that takes standard visualisation code - keeping the app’s content
 entirely under your control. It is also possible to define
@@ -61,7 +62,7 @@ Create an R file, let’s call it `app.R` and add the following content:
 library(phsshiny)
 
 # Your data
-my_data <- tibble::tibble(
+my_data <- data.frame(
   Area = c("NHS Orkney", "NHS Shetland", "NHS Western Isles"),
   Count = c(1200, 1800, 950),
   Rate = c(45.2, 52.1, 38.7)
@@ -70,26 +71,25 @@ my_data <- tibble::tibble(
 # Build the app
 app <- phs_publication(
   title = "My first publication",
+
   home_page = phs_home_page(
-    phs_section("Key findings",
-      layout = "columns",
-      phs_kpi("Total count", sum(my_data$Count)),
-      phs_kpi("Areas", nrow(my_data))
+    phs_section("Key findings", layout = "columns",
+      phs_kpi(title = "Total count", value = sum(my_data$Count)),
+      phs_kpi(title = "Areas", value = nrow(my_data))
     ),
-    phs_section(
-      "Overview",
+    phs_section("Overview",
       phs_text("Welcome to my first PHS publication.")
     )
   ),
+
   pages = list(
-    phs_page(
-      "Data",
-      phs_section(
-        "Full data",
+    phs_page("Data",
+      phs_section("Full data",
         phs_table(my_data, caption = "Activity by area")
       )
     )
   ),
+
   metadata = list(
     description = "My first publication.",
     contact = list(email = "phs.team@phs.scot")

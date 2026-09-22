@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,6 +30,16 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul>
+</li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
@@ -39,17 +49,8 @@
     <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
     <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
-<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -168,23 +169,21 @@ needs.</p>
 <code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
 <span>  title <span class="op">=</span> <span class="st">"[Topic] incidence in Scotland"</span>,</span>
 <span>  subtitle <span class="op">=</span> <span class="st">"[Topic description]"</span>,</span>
+<span></span>
 <span>  home_page <span class="op">=</span> <span class="fu"><a href="../reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Key findings"</span>,</span>
-<span>      layout <span class="op">=</span> <span class="st">"columns"</span>,</span>
-<span>      <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"[Type] new cases"</span>, <span class="fl">20000</span>, trend <span class="op">=</span> <span class="st">"+2.0%"</span><span class="op">)</span>,</span>
-<span>      <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"[Type] new cases"</span>, <span class="fl">12000</span>, trend <span class="op">=</span> <span class="st">"+0.1%"</span><span class="op">)</span>,</span>
-<span>      <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Mortality"</span>, <span class="fl">5000</span>, trend <span class="op">=</span> <span class="st">"-0.5%"</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Key findings"</span>, layout <span class="op">=</span> <span class="st">"columns"</span>,</span>
+<span>      <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"[Type] new cases"</span>, value <span class="op">=</span> <span class="fl">20000</span>, trend <span class="op">=</span> <span class="st">"+2.0%"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"[Type] new cases"</span>, value <span class="op">=</span> <span class="fl">12000</span>, trend <span class="op">=</span> <span class="st">"+0.1%"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Mortality"</span>, value <span class="op">=</span> <span class="fl">5000</span>, trend <span class="op">=</span> <span class="st">"-0.5%"</span><span class="op">)</span></span>
 <span>    <span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span></span>
-<span>      <span class="st">"Overview"</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Overview"</span>,</span>
 <span>      <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"[Topic] incidence has risen slightly."</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
+<span></span>
 <span>  pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span></span>
-<span>      <span class="st">"Data"</span>,</span>
-<span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span></span>
-<span>        <span class="st">"Tables"</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Data"</span>,</span>
+<span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Tables"</span>,</span>
 <span>        <span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span><span class="va">cancer_data</span>,</span>
 <span>          caption <span class="op">=</span> <span class="st">"[Topic] incidence by type"</span>,</span>
 <span>          metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>source <span class="op">=</span> <span class="st">"[Topic data]"</span><span class="op">)</span></span>
@@ -192,6 +191,7 @@ needs.</p>
 <span>      <span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
+<span></span>
 <span>  metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    description <span class="op">=</span> <span class="st">"Annual statistics on [topic] incidence in Scotland."</span>,</span>
 <span>    contact <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -251,10 +251,10 @@ Each wrapper refuses a custom
 </table>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_accredited_official_stats.html">phs_accredited_official_stats</a></span><span class="op">(</span></span>
-<span>  title <span class="op">=</span> <span class="st">"[Topic] incidence in Scotland"</span>,</span>
+<span>  title    <span class="op">=</span> <span class="st">"[Topic] incidence in Scotland"</span>,</span>
 <span>  subtitle <span class="op">=</span> <span class="st">"[Topic description]"</span>,</span>
 <span>  home_page <span class="op">=</span> <span class="fu"><a href="../reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,</span>
-<span>  pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
+<span>  pages     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>The wrapper functions are designed to add additional compliance
 coverage but act in the same way as <code><a href="../reference/phs_publication.html">phs_publication()</a></code>.
@@ -293,50 +293,45 @@ rendered. Filters are available and declared in the same way through
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_data_explorer.html">phs_data_explorer</a></span><span class="op">(</span></span>
 <span>  title <span class="op">=</span> <span class="st">"[Topic] activity explorer"</span>,</span>
+<span></span>
 <span>  global_controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/phs_filter_select.html">phs_filter_select</a></span><span class="op">(</span><span class="st">"board"</span>,</span>
-<span>      column <span class="op">=</span> <span class="st">"Board"</span>,</span>
+<span>      column <span class="op">=</span> <span class="st">"Board"</span>, </span>
 <span>      label <span class="op">=</span> <span class="st">"NHS Board"</span>,</span>
 <span>      choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,</span>
-<span>      multiple <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>      multiple <span class="op">=</span> <span class="cn">TRUE</span>, </span>
 <span>      all_option <span class="op">=</span> <span class="st">"NHS Scotland"</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="../reference/phs_filter_range_date.html">phs_filter_range_date</a></span><span class="op">(</span><span class="st">"dates"</span>,</span>
-<span>      column <span class="op">=</span> <span class="st">"Date"</span>,</span>
+<span>      column <span class="op">=</span> <span class="st">"Date"</span>, </span>
 <span>      label <span class="op">=</span> <span class="st">"Date range"</span>,</span>
-<span>      start <span class="op">=</span> <span class="st">"2020-01-01"</span>,</span>
+<span>      start <span class="op">=</span> <span class="st">"2020-01-01"</span>, </span>
 <span>      end <span class="op">=</span> <span class="st">"2025-12-31"</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="../reference/phs_filter_range.html">phs_filter_range</a></span><span class="op">(</span><span class="st">"age_group"</span>,</span>
-<span>      column <span class="op">=</span> <span class="st">"Age"</span>,</span>
+<span>      column <span class="op">=</span> <span class="st">"Age"</span>, </span>
 <span>      label <span class="op">=</span> <span class="st">"Age group"</span>,</span>
 <span>      min <span class="op">=</span> <span class="fl">0</span>, max <span class="op">=</span> <span class="fl">90</span>, step <span class="op">=</span> <span class="fl">5</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
+<span></span>
 <span>  pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span></span>
-<span>      <span class="st">"Summary"</span>,</span>
-<span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"KPIs"</span>,</span>
-<span>        layout <span class="op">=</span> <span class="st">"columns"</span>,</span>
-<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Admissions"</span>,</span>
-<span>          data <span class="op">=</span> <span class="va">activity_data</span>,</span>
-<span>          column <span class="op">=</span> <span class="st">"Admissions"</span>, agg <span class="op">=</span> <span class="st">"sum"</span></span>
-<span>        <span class="op">)</span>,</span>
-<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Bed days"</span>,</span>
-<span>          data <span class="op">=</span> <span class="va">activity_data</span>,</span>
-<span>          column <span class="op">=</span> <span class="st">"BedDays"</span>, agg <span class="op">=</span> <span class="st">"sum"</span></span>
-<span>        <span class="op">)</span></span>
+<span>    <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Summary"</span>,</span>
+<span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"KPIs"</span>, layout <span class="op">=</span> <span class="st">"columns"</span>,</span>
+<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Admissions"</span>, data <span class="op">=</span> <span class="va">activity_data</span>,</span>
+<span>                column <span class="op">=</span> <span class="st">"Admissions"</span>, calc <span class="op">=</span> <span class="st">"sum"</span><span class="op">)</span>,</span>
+<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Bed days"</span>, data <span class="op">=</span> <span class="va">activity_data</span>,</span>
+<span>                column <span class="op">=</span> <span class="st">"BedDays"</span>, calc <span class="op">=</span> <span class="st">"sum"</span><span class="op">)</span></span>
 <span>      <span class="op">)</span></span>
 <span>    <span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span></span>
-<span>      <span class="st">"Data"</span>,</span>
-<span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span></span>
-<span>        <span class="st">"Activity"</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Data"</span>,</span>
+<span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Activity"</span>,</span>
 <span>        <span class="co"># Filters apply automatically to phs_table / phs_chart / phs_kpi.</span></span>
 <span>        <span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span><span class="va">activity_data</span>, caption <span class="op">=</span> <span class="st">"Filtered activity data"</span><span class="op">)</span></span>
 <span>      <span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
+<span></span>
 <span>  metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    description <span class="op">=</span> <span class="st">"Interactive tool for exploring [topic] activity data."</span>,</span>
 <span>    contact <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>email <span class="op">=</span> <span class="st">"phs.topic@phs.scot"</span><span class="op">)</span></span>
@@ -354,17 +349,15 @@ on a responsive grid, and each section sets its own width through the
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_data_explorer.html">phs_data_explorer</a></span><span class="op">(</span></span>
 <span>  title <span class="op">=</span> <span class="st">"Cardiovascular surveillance"</span>,</span>
 <span>  pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="../reference/phs_dashboard.html">phs_dashboard</a></span><span class="op">(</span></span>
-<span>      <span class="st">"Overview"</span>,</span>
-<span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Headline KPIs"</span>,</span>
-<span>        layout <span class="op">=</span> <span class="st">"columns"</span>, columns <span class="op">=</span> <span class="fl">4</span>,</span>
-<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Admissions"</span>, <span class="fl">12402</span><span class="op">)</span>,</span>
-<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Mortality"</span>, <span class="fl">146</span><span class="op">)</span>,</span>
-<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Mean stay (d)"</span>, <span class="fl">4.8</span><span class="op">)</span>,</span>
-<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Beds occupied"</span>, <span class="st">"82%"</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="../reference/phs_dashboard.html">phs_dashboard</a></span><span class="op">(</span><span class="st">"Overview"</span>,</span>
+<span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Headline KPIs"</span>, layout <span class="op">=</span> <span class="st">"columns"</span>, columns <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Admissions"</span>, value <span class="op">=</span> <span class="fl">12402</span><span class="op">)</span>,</span>
+<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Mortality"</span>, value <span class="op">=</span> <span class="fl">146</span><span class="op">)</span>,</span>
+<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Mean stay (d)"</span>, value <span class="op">=</span> <span class="fl">4.8</span><span class="op">)</span>,</span>
+<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Beds occupied"</span>, value <span class="op">=</span> <span class="st">"82%"</span><span class="op">)</span></span>
 <span>      <span class="op">)</span>,</span>
-<span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Trend"</span>, width <span class="op">=</span> <span class="st">"two-thirds"</span>, <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"By age"</span>, width <span class="op">=</span> <span class="st">"third"</span>, <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span></span>
+<span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Trend"</span>,   width <span class="op">=</span> <span class="st">"two-thirds"</span>, <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"By age"</span>,  width <span class="op">=</span> <span class="st">"third"</span>,     <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -379,13 +372,13 @@ reference.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_data_explorer.html">phs_data_explorer</a></span><span class="op">(</span></span>
 <span>  title <span class="op">=</span> <span class="st">"My explorer"</span>,</span>
-<span>  global_controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>, <span class="co"># Appear on every page</span></span>
+<span>  global_controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,              <span class="co"># Appear on every page</span></span>
 <span>  pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Overview"</span><span class="op">)</span>, <span class="co"># Uses globals only</span></span>
+<span>    <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Overview"</span><span class="op">)</span>,                   <span class="co"># Uses globals only</span></span>
 <span>    <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Detail"</span>,</span>
-<span>      controls <span class="op">=</span> <span class="fu"><a href="../reference/phs_control_panel.html">phs_control_panel</a></span><span class="op">(</span> <span class="co"># Adds its own filters</span></span>
+<span>      controls <span class="op">=</span> <span class="fu"><a href="../reference/phs_control_panel.html">phs_control_panel</a></span><span class="op">(</span>          <span class="co"># Adds its own filters</span></span>
 <span>        <span class="fu"><a href="../reference/phs_filter_select.html">phs_filter_select</a></span><span class="op">(</span><span class="st">"subtype"</span>, <span class="va">...</span><span class="op">)</span>,</span>
-<span>        mode <span class="op">=</span> <span class="st">"batch"</span> <span class="co"># Staged changes, Apply button</span></span>
+<span>        mode <span class="op">=</span> <span class="st">"batch"</span>                       <span class="co"># Staged changes, Apply button</span></span>
 <span>      <span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
@@ -398,11 +391,10 @@ reference.</p>
 <p>Both templates support <code><a href="../reference/phs_topic.html">phs_topic()</a></code> to group related
 pages under navbar dropdowns.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pages</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/phs_topic.html">phs_topic</a></span><span class="op">(</span><span class="st">"Vaccination uptake"</span>,</span>
-<span>    icon <span class="op">=</span> <span class="st">"shield-plus"</span>,</span>
-<span>    <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"MMR"</span>, <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Data"</span>, <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Uptake"</span>, <span class="st">"94.2%"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Flu"</span>, <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Data"</span>, <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Uptake"</span>, <span class="st">"72.1%"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">pages</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/phs_topic.html">phs_topic</a></span><span class="op">(</span><span class="st">"Vaccination uptake"</span>, icon <span class="op">=</span> <span class="st">"shield-plus"</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"MMR"</span>, <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Data"</span>, <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Uptake"</span>, value <span class="op">=</span> <span class="st">"94.2%"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Flu"</span>, <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Data"</span>, <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Uptake"</span>, value <span class="op">=</span> <span class="st">"72.1%"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Summary"</span>, <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Overview"</span>, <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Overview text."</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -415,17 +407,13 @@ are convenience wrappers around <code><a href="../reference/phs_app.html">phs_ap
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># These are equivalent:</span></span>
 <span><span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"My pub"</span>, home_page <span class="op">=</span> <span class="fu"><a href="../reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>, pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/phs_app.html">phs_app</a></span><span class="op">(</span></span>
-<span>  type <span class="op">=</span> <span class="st">"publication"</span>, title <span class="op">=</span> <span class="st">"My pub"</span>,</span>
-<span>  home_page <span class="op">=</span> <span class="fu"><a href="../reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>, pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/phs_app.html">phs_app</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"publication"</span>, title <span class="op">=</span> <span class="st">"My pub"</span>,</span>
+<span>        home_page <span class="op">=</span> <span class="fu"><a href="../reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>, pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># These are equivalent:</span></span>
 <span><span class="fu"><a href="../reference/phs_data_explorer.html">phs_data_explorer</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"My explorer"</span>, global_controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>, pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/phs_app.html">phs_app</a></span><span class="op">(</span></span>
-<span>  type <span class="op">=</span> <span class="st">"data_explorer"</span>, title <span class="op">=</span> <span class="st">"My explorer"</span>,</span>
-<span>  global_controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>, pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/phs_app.html">phs_app</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"data_explorer"</span>, title <span class="op">=</span> <span class="st">"My explorer"</span>,</span>
+<span>        global_controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>, pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Use <code><a href="../reference/phs_app.html">phs_app()</a></code> directly when you want the generic entry
 point.</p>
 </div>

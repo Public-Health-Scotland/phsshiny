@@ -1,16 +1,10 @@
-# Create a Filtered Data Reactive
+# Create a filtered data reactive
 
-Factory function that creates a Shiny reactive for filtered data. Used
-by
-[`materialise.phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md),
-[`materialise.phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md),
-and
-[`materialise.phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
-to avoid code duplication.
-
-Applies filters in order: page/global filters first (controlled by the
-`filters` argument), then component-level filters from the component's
-own inline panel (when `context$component_id` is set).
+Data-only view over
+[`make_filtered_bundle()`](https://code.publichealthscotland.scot/phsshiny/reference/make_filtered_bundle.md).
+This is the shape
+[`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md)
+returns to app authors, so it yields a data frame and nothing else.
 
 ## Usage
 
@@ -22,20 +16,24 @@ make_filtered_reactive(data, filters, context)
 
 - data:
 
-  Data frame or function returning a data frame.
+  Data frame, or a zero-argument function returning one.
 
 - filters:
 
-  `"all"` (apply all page filters), `NULL` (disable filtering), or
-  character vector of specific filter IDs.
+  `"all"`, a character vector of filter ids, or `NULL` to opt out of
+  page filters entirely.
 
 - context:
 
-  Materialisation context containing `page_id` and optionally
-  `component_id` (set when the component has an inline panel).
+  List. May carry `page_id` and `component_id`, both resolved once by
+  the caller before this function runs (see
+  [`build_data_component_server()`](https://code.publichealthscotland.scot/phsshiny/reference/build_data_component_server.md)
+  for why the same page id must hold for every reactive fire). A `NULL`
+  `page_id` does not mean "use whichever page is current" - it makes
+  [`find_filter_keys()`](https://code.publichealthscotland.scot/phsshiny/reference/find_filter_keys.md)
+  skip page scope entirely, so only global-scoped filters are matched.
 
 ## Value
 
-A function that, when called inside a Shiny server with `session`
-available, returns a reactive expression yielding the filtered data
-frame.
+A function that, given `session`, returns a reactive yielding the
+filtered data frame.

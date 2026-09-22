@@ -5,7 +5,9 @@ Shiny UI elements and server functions. This is the bridge between the
 declarative content descriptors (Layer 2) and the rendered Shiny
 application (Layer 4).
 
-Each method returns a list with two elements:
+Every method returns through
+[`materialised()`](https://code.publichealthscotland.scot/phsshiny/reference/materialised.md),
+which defines the shape:
 
 - ui:
 
@@ -15,6 +17,13 @@ Each method returns a list with two elements:
 
   A function with signature `function(input, output, session)`, or
   `NULL` if no server logic is needed.
+
+- page_id, route:
+
+  Only for descriptors that become a navigable page.
+  [`build_app_core()`](https://code.publichealthscotland.scot/phsshiny/reference/build_app_core.md)
+  reads these to build the route registry. Absent for every other
+  descriptor.
 
 ## Usage
 
@@ -27,7 +36,10 @@ materialise(x, ns = shiny::NS(NULL), context = list(), ...)
 # S3 method for class 'phs_custom'
 materialise(x, ns = shiny::NS(NULL), context = list(), ...)
 
-# S3 method for class 'phs_kpi'
+# S3 method for class 'phs_kpi_data'
+materialise(x, ns = shiny::NS(NULL), context = list(), ...)
+
+# S3 method for class 'phs_kpi_static'
 materialise(x, ns = shiny::NS(NULL), context = list(), ...)
 
 # S3 method for class 'phs_table'
@@ -144,4 +156,5 @@ materialise(x, ns = shiny::NS(NULL), context = list(), ...)
 
 ## Value
 
-A list with `$ui` and `$server` elements.
+A list with `$ui` and `$server`, plus `$page_id` and `$route` for
+page-like descriptors.

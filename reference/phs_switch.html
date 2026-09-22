@@ -4,7 +4,7 @@ for example switching between "Counts" and "Rates" metrics. Unlike
 filters, a switch does not remove rows from data; it signals a change in
 how data is displayed.
 Switch values are stored in session$userData under a key derived
-from the page scope and switch ID. Use get_switch_value() to
+from the page scope and switch ID. Use phs_get_switch_value() to
 read the current value inside render_func or custom server code.
 A phs_switch is placed inside phs_control_panel(),
 alongside any filter descriptors.'><meta property="og:description" content='Creates a segmented switch control for toggling between named options -
@@ -12,7 +12,7 @@ for example switching between "Counts" and "Rates" metrics. Unlike
 filters, a switch does not remove rows from data; it signals a change in
 how data is displayed.
 Switch values are stored in session$userData under a key derived
-from the page scope and switch ID. Use get_switch_value() to
+from the page scope and switch ID. Use phs_get_switch_value() to
 read the current value inside render_func or custom server code.
 A phs_switch is placed inside phs_control_panel(),
 alongside any filter descriptors.'></head><body>
@@ -23,7 +23,7 @@ alongside any filter descriptors.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,14 @@ alongside any filter descriptors.'></head><body>
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
     <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
@@ -40,15 +48,8 @@ alongside any filter descriptors.'></head><body>
     <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
     <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -85,7 +86,7 @@ for example switching between "Counts" and "Rates" metrics. Unlike
 filters, a switch does not remove rows from data; it signals a change in
 <em>how</em> data is displayed.</p>
 <p>Switch values are stored in <code>session$userData</code> under a key derived
-from the page scope and switch ID. Use <code><a href="get_switch_value.html">get_switch_value()</a></code> to
+from the page scope and switch ID. Use <code><a href="phs_get_switch_value.html">phs_get_switch_value()</a></code> to
 read the current value inside <code>render_func</code> or custom server code.</p>
 <p>A <code>phs_switch</code> is placed inside <code><a href="phs_control_panel.html">phs_control_panel()</a></code>,
 alongside any filter descriptors.</p>
@@ -111,7 +112,7 @@ alongside any filter descriptors.</p>
 <dt id="arg-choices">choices<a class="anchor" aria-label="anchor" href="#arg-choices"></a></dt>
 <dd><p>Named or unnamed character vector of option values.
 When named, names are shown to users and values are stored/returned
-by <code><a href="get_switch_value.html">get_switch_value()</a></code>.</p></dd>
+by <code><a href="phs_get_switch_value.html">phs_get_switch_value()</a></code>.</p></dd>
 
 
 <dt id="arg-selected">selected<a class="anchor" aria-label="anchor" href="#arg-selected"></a></dt>
@@ -130,7 +131,7 @@ adds it via the "+ Add filter" menu. Default: <code>FALSE</code>.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="phs_control_panel.html">phs_control_panel()</a></code>, <code><a href="get_switch_value.html">get_switch_value()</a></code></p>
+    <div class="dont-index"><p><code><a href="phs_control_panel.html">phs_control_panel()</a></code>, <code><a href="phs_get_switch_value.html">phs_get_switch_value()</a></code></p>
 <p>Other filters:
 <code><a href="phs_control_panel.html">phs_control_panel()</a></code>,
 <code><a href="phs_filter_custom.html">phs_filter_custom()</a></code>,
@@ -161,7 +162,7 @@ adds it via the "+ Add filter" menu. Default: <code>FALSE</code>.</p></dd>
 <span class="r-in"><span><span class="co"># Read the switch value inside a chart render function</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="phs_chart.html">phs_chart</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  render_func <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>    <span class="va">metric</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_switch_value.html">get_switch_value</a></span><span class="op">(</span><span class="st">"metric"</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Control.html" class="external-link">%||%</a></span> <span class="st">"counts"</span></span></span>
+<span class="r-in"><span>    <span class="va">metric</span> <span class="op">&lt;-</span> <span class="fu"><a href="phs_get_switch_value.html">phs_get_switch_value</a></span><span class="op">(</span><span class="st">"metric"</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Control.html" class="external-link">%||%</a></span> <span class="st">"counts"</span></span></span>
 <span class="r-in"><span>    <span class="va">col</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">metric</span> <span class="op">==</span> <span class="st">"counts"</span><span class="op">)</span> <span class="st">"Admissions"</span> <span class="kw">else</span> <span class="st">"Rate"</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">barplot</a></span><span class="op">(</span><span class="va">data</span><span class="op">[[</span><span class="va">col</span><span class="op">]</span><span class="op">]</span>, names.arg <span class="op">=</span> <span class="va">data</span><span class="op">[[</span><span class="st">"Year"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">}</span>,</span></span>

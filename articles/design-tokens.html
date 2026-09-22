@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,16 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
@@ -39,17 +49,8 @@
     <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
     <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
-<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
@@ -687,6 +688,46 @@ properties (not SCSS variables) in component styling.</p>
 </table>
 </div>
 <div class="section level3">
+<h3 id="border-radius">Border radius<a class="anchor" aria-label="anchor" href="#border-radius"></a>
+</h3>
+<p>A near-flat radius scale, close to square, in keeping with the wider
+organisational brand. Does not vary between light and dark mode.</p>
+<table class="table">
+<colgroup>
+<col width="34%">
+<col width="24%">
+<col width="41%">
+</colgroup>
+<thead><tr class="header">
+<th>Property</th>
+<th>Value</th>
+<th>Common use</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>--border-radius</code></td>
+<td><code>2px</code></td>
+<td>Default — buttons, inputs, dropdown menus</td>
+</tr>
+<tr class="even">
+<td><code>--border-radius-lg</code></td>
+<td><code>4px</code></td>
+<td>Prominent surfaces — modals, chart/table cards</td>
+</tr>
+<tr class="odd">
+<td><code>--border-radius-sm</code></td>
+<td><code>2px</code></td>
+<td>Subtle — badges, compact inputs</td>
+</tr>
+<tr class="even">
+<td><code>--bs-border-radius-pill</code></td>
+<td><code>50rem</code></td>
+<td>Full pill — KPI trend chips, header status badges</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
 <h3 id="kpi-specific-properties">KPI-specific properties<a class="anchor" aria-label="anchor" href="#kpi-specific-properties"></a>
 </h3>
 <table class="table">
@@ -906,8 +947,8 @@ contrast ratio.</p>
 </h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_theme_aware_img.html">phs_theme_aware_img</a></span><span class="op">(</span></span>
-<span>  light_src <span class="op">=</span> <span class="st">"img/logo-light.png"</span>,</span>
-<span>  dark_src <span class="op">=</span> <span class="st">"img/logo-dark.png"</span>,</span>
+<span>  asset_light <span class="op">=</span> <span class="st">"logo-light.png"</span>,</span>
+<span>  asset_dark <span class="op">=</span> <span class="st">"logo-dark.png"</span>,</span>
 <span>  alt <span class="op">=</span> <span class="st">"Organisation logo"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>The <code>src</code> attribute is automatically updated by JavaScript
@@ -1045,8 +1086,8 @@ white”, not the theme background. Inverted-text contexts (e.g. white
 text on purple buttons) use the <code>--phs-color-on-primary</code> CSS
 custom property which can be themed independently in dark mode.</p>
 <p>The alias is what stops <code>bslib::color_contrast_warnings</code>
-from complaining. See <code>vignette("component-overrides.html")</code>
-and <code>vignette("dev-mode.html")</code> for details.</p>
+from complaining. See <code><a href="../articles/component-overrides.html">vignette("component-overrides")</a></code> and
+<code><a href="../articles/dev-mode.html">vignette("dev-mode")</a></code> for details.</p>
 </div>
 <div class="section level2">
 <h2 id="adding-or-modifying-tokens">Adding or modifying tokens<a class="anchor" aria-label="anchor" href="#adding-or-modifying-tokens"></a>
@@ -1055,8 +1096,8 @@ and <code>vignette("dev-mode.html")</code> for details.</p>
 <li>Edit the SCSS source in <code>inst/sass/phs-brand.scss</code>.</li>
 <li>If adding new CSS custom properties, add them to both light and dark
 sections in <code>inst/sass/phs-theme-modes.scss</code>.</li>
-<li>Run <code><a href="../reference/generate_brand_yaml.html">generate_brand_yaml()</a></code> to update the YAML
-fallback.</li>
+<li>Run <code>phsshiny:::generate_brand_yaml()</code> to update the YAML
+fallback. It is internal, so it needs the three-colons.</li>
 <li>Test with both example apps in light and dark modes.</li>
 <li>Verify colour contrast with accessibility tools.</li>
 </ol>

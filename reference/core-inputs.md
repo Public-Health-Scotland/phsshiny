@@ -14,11 +14,11 @@ Every primitive accepts a uniform set of concerns:
 
 - **affordances** - `help_text`, `placeholder`, `width` where applicable
 
-- **validation** - optional `rules` list (see
-  [`required()`](https://code.publichealthscotland.scot/phsshiny/reference/required.md),
-  [`max_length()`](https://code.publichealthscotland.scot/phsshiny/reference/max_length.md),
-  etc.). Rules drive client-side blur validation and a required-asterisk
-  in the label.
+- **validation** - optional `rules` list, written as
+  `rules = list(required = TRUE, max_length = 200)`. See
+  [form_rules](https://code.publichealthscotland.scot/phsshiny/reference/form_rules.md).
+  Rules drive client-side blur validation and a required-asterisk in the
+  label.
 
 - **conditional visibility** - optional `visible_when` function.
   Receives the current form values and returns `TRUE`/`FALSE`.
@@ -31,8 +31,7 @@ summaries) live on top of core inputs in `phs_filter_*()` wrappers.
 - **phs_input_text** - Single-line text
 
 - **phs_input_textarea** - Multi-line text (with char counter when a
-  [`max_length()`](https://code.publichealthscotland.scot/phsshiny/reference/max_length.md)
-  rule is present)
+  `max_length` rule is present)
 
 - **phs_input_number** - Numeric scalar
 

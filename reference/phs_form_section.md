@@ -47,7 +47,7 @@ Other forms:
 ``` r
 if (FALSE) { # \dontrun{
 phs_form_section("Contact details",
-  phs_input_text("email", "Email", rules = list(required(), email())),
+  phs_input_text("email", "Email", rules = list(required = TRUE, email = TRUE)),
   phs_input_text("phone", "Phone"),
   description = "Who should we contact about this?"
 )

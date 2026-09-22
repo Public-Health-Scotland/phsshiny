@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -17,6 +17,14 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="articles/phsshiny.html">Get started</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="articles/app-types.html">App types</a></li>
     <li><a class="dropdown-item" href="articles/navigation-and-routing.html">Navigation and routing</a></li>
@@ -24,15 +32,8 @@
     <li><a class="dropdown-item" href="articles/filters-and-interactivity.html">Filters and interactivity</a></li>
     <li><a class="dropdown-item" href="articles/metadata-and-compliance.html">Metadata and compliance</a></li>
     <li><a class="dropdown-item" href="articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="articles/customisation.html">Customisation</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
-    <li><a class="dropdown-item" href="articles/tutorial-build-a-publication.html">Build a publication</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
-    <li><a class="dropdown-item" href="articles/tutorial-create-a-component.html">Create a component</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -117,7 +118,7 @@
 <li>Describe what changed and why in the pull request body, using the templates provided. If the change alters what app authors write, say what they need to change.</li>
 <li>One approving review is required. Resolve every review thread before merging.</li>
 <li>Every commit is authored by the person who made it.</li>
-<li>Run <code>devtools::test()</code> and, after <code>devtools::load_all()</code>, <code><a href="https://lintr.r-lib.org/reference/lint.html" class="external-link">lintr::lint_package()</a></code> before opening the pull request. CI runs both, plus <code>R CMD check</code> on the current and previous R release across Linux, macOS and Windows.</li>
+<li>Run <code>devtools::test()</code> and, after <code>devtools::load_all()</code>, <code>lintr::lint_package()</code> before opening the pull request. CI runs both, plus <code>R CMD check</code> on the current and previous R release across Linux, macOS and Windows.</li>
 <li>Regenerate help files with <code>devtools::document()</code> only when a function signature or its roxygen comment changed. Discard regeneration churn in files you did not touch.</li>
 </ul></div>
 <div class="section level2">
@@ -127,7 +128,7 @@
 </div>
 <div class="section level2">
 <h2 id="style">Style<a class="anchor" aria-label="anchor" href="#style"></a></h2>
-<p>Layout is owned by styler and everything else by lintr, so the two never disagree. <code><a href="https://styler.r-lib.org/reference/style_pkg.html" class="external-link">styler::style_pkg()</a></code> decides indentation and spacing, and the indentation check in lintr is switched off. <code>.lintr</code> keeps lines to 100 characters, <code>snake_case</code> names, and S3 methods named <code>generic.class</code>.</p>
+<p>Layout is owned by styler and everything else by lintr, so the two never disagree. <code>styler::style_pkg()</code> decides indentation and spacing, and the indentation check in lintr is switched off. <code>.lintr</code> keeps lines to 100 characters, <code>snake_case</code> names, and S3 methods named <code>generic.class</code>.</p>
 <p>Files styler does not cover, which are markdown, YAML, SCSS, JavaScript and CSS, are formatted by Prettier using <code>.prettierrc.yaml</code>. Prose is left as written, never reflowed. <code>.editorconfig</code> sets the basics for every file as you type: two-space indents, line-feed endings, a final newline and no trailing whitespace.</p>
 <p>Generated files are never formatted or edited by hand. Help files in <code>man/</code> come from roxygen, <code>README.md</code> is knitted from <code>README.Rmd</code>, and the site is built by pkgdown. Regenerate them instead.</p>
 <p>A pre-commit hook in <code>.githooks/</code> runs styler and Prettier on the files in each commit automatically. Enable it once per clone:</p>
@@ -136,7 +137,7 @@
 <p>Before linting, load the package so lintr can see internal functions, otherwise it reports every recently added function as undefined:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">load_all</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu">lintr</span><span class="fu">::</span><span class="fu"><a href="https://lintr.r-lib.org/reference/lint.html" class="external-link">lint_package</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">lintr</span><span class="fu">::</span><span class="fu">lint_package</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Comments and documentation are written for someone who is not an active programmer. Explain a technical term the first time it appears, say why a decision was made rather than what the code does, and describe only the current behaviour. Avoid capitals for emphasis, semi-colons, and notes about history or earlier approaches.</p>
 </div>
 <div class="section level2">

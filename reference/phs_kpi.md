@@ -1,24 +1,36 @@
 # Create a KPI / value box descriptor
 
-Defines a key performance indicator displayed as a value box. Supports
-both static values and data-driven values computed from filtered data.
-Supports trend indicators, icons, and semantic colour themes.
+Defines a key performance indicator displayed as a value box. A card
+normally computes its number from data, so `data` comes first, the same
+as
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)
+and
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md).
+A static `value` is the exception.
+
+    phs_kpi(admissions, column = "n", calc = "sum", title = "Admissions")
+
+    phs_kpi(title = "Boards reporting", value = 14)
+
+Each card carries its own data. Cards in a row are often drawn from
+different pre-aggregated tables, so no container supplies it for them.
 
 ## Usage
 
 ``` r
 phs_kpi(
-  title,
-  value = NULL,
-  subtitle = NULL,
-  trend = NULL,
-  trend_direction = NULL,
-  icon = NULL,
-  theme = "primary",
   data = NULL,
   column = NULL,
-  agg = NULL,
+  calc = NULL,
   format = "number",
+  title,
+  subtitle = NULL,
+  tag = NULL,
+  trend = NULL,
+  trend_label = NULL,
+  trend_val = "neutral",
+  icon = NULL,
+  value = NULL,
   filters = "all",
   controls = NULL
 )
@@ -26,77 +38,91 @@ phs_kpi(
 
 ## Arguments
 
-- title:
-
-  Character. KPI label (e.g., `"New cases"`).
-
-- value:
-
-  Numeric or character, or `NULL`. The main displayed value for static
-  KPIs. Must be `NULL` if using data-driven KPIs (when `data` is
-  provided).
-
-- subtitle:
-
-  Character or `NULL`. Additional context shown below the value (e.g.,
-  `"per 100,000 population"`).
-
-- trend:
-
-  Character or `NULL`. Trend text (e.g., `"+2.1%"`,
-  `"-5 from previous year"`).
-
-- trend_direction:
-
-  Character or `NULL`. One of `"up"`, `"down"`, or `"neutral"`. If
-  `NULL`, auto-detected from the `trend` string.
-
-- icon:
-
-  Character or `NULL`. A bsicons icon name for the value box showcase
-  area.
-
-- theme:
-
-  Character. Semantic colour theme: `"primary"`, `"success"`,
-  `"danger"`, `"info"`, or `"warning"`. Default: `"primary"`.
-
 - data:
 
-  Data frame, function, or `NULL`. For data-driven KPIs, provide the
-  underlying data (can be a static data frame or a function that returns
-  a data frame for reactive data). If provided, `value` must be `NULL`.
-  Default: `NULL`.
+  Data frame, function, or `NULL`. The data the card computes from,
+  either a data frame or a function returning one for reactive data.
+  Supply this with `column` and `calc`, or supply `value` instead for a
+  static card. Default: `NULL`.
 
 - column:
 
-  Character or `NULL`. For data-driven KPIs, the column name to
-  aggregate. Required when `data` is provided.
+  Character or `NULL`. The column to aggregate. Required when `data` is
+  given.
 
-- agg:
+- calc:
 
-  Character or `NULL`. Aggregation function for data-driven KPIs:
-  `"sum"`, `"mean"`, `"count"`, `"max"`, or `"min"`. Required when
-  `data` is provided. Default: `NULL`.
+  Character or `NULL`. How to aggregate `column`: `"sum"`, `"mean"`,
+  `"median"`, `"count"`, `"max"`, or `"min"`. Required when `data` is
+  given. Default: `NULL`.
 
 - format:
 
-  Character. Format for displaying computed values: `"number"`
-  (comma-separated), `"percent"` (multiply by 100, add %), `"currency"`
-  (GBP with £ symbol), or `"none"` (as-is). Default: `"number"`.
+  Character. How to display the number: `"number"` (comma-separated),
+  `"percent"` (multiply by 100, add %), `"currency"` (GBP with £
+  symbol), or `"none"` (as-is). Default: `"number"`.
+
+- title:
+
+  Character. KPI label (e.g., `"New cases"`). Required.
+
+- subtitle:
+
+  Character or `NULL`. A plain-language summary line shown below the
+  value (e.g., `"Approaching the 95% threshold"`).
+
+- tag:
+
+  Character or `NULL`. A short qualifier / source / period note pinned
+  to the bottom of the card (e.g., `"Scotland 2024/25"`).
+
+- trend:
+
+  Number, character string, or `NULL`. The trend shown in the pill, with
+  two modes. A **number** is a baseline, and the change from `value` is
+  computed automatically (for example `value = 0.86, trend = 0.85` shows
+  a rise of one point). A **string** is shown as written (for example
+  `trend = "-0.2 days"`), with the arrow taken from an explicit leading
+  `+` or `-`. `NULL` draws no pill.
+
+- trend_label:
+
+  Character or `NULL`. The comparison note appended inside the pill for
+  a numeric `trend` (for example `"vs 95% target"`). Ignored for a
+  string `trend`.
+
+- trend_val:
+
+  Character. The meaning of an *increase* in the value, used to colour
+  the pill: `"positive"` (an increase is good, so up is green and down
+  is rust), `"negative"` (an increase is bad, so up is rust and down is
+  green), or `"neutral"` (no good or bad meaning, a graphite pill).
+  Default: `"neutral"`. Because it is a rule rather than a fixed
+  outcome, the pill colour is recomputed on every data refresh and
+  cannot go stale.
+
+- icon:
+
+  Character or `NULL`. A bsicons icon name shown as a chip in the
+  top-right of the card. Opt-in, no icon is shown by default.
+
+- value:
+
+  Numeric or character, or `NULL`. The number shown on a static card.
+  Supply this instead of `data`, never both. Default: `NULL`.
 
 - filters:
 
-  Character vector, `NULL`, or missing. Controls which page filters
-  apply to this KPI's data:
+  Character vector or `NULL`. Which page filters apply to this card's
+  data:
 
-  - **Missing** (default): Apply all page filters automatically
+  - `"all"` (default): apply every page filter
 
-  - `c("filter1", "filter2")`: Apply only specified filters
+  - `c("filter1", "filter2")`: apply only these filters
 
-  - `NULL`: Disable all filters for this KPI
+  - `NULL`: apply no filters
 
-  Only applicable for data-driven KPIs.
+  Only meaningful when `data` is given.
 
 - controls:
 
@@ -108,7 +134,9 @@ phs_kpi(
 
 ## Value
 
-An object of class `c("phs_kpi", "phs_content")`.
+An object of class `"phs_kpi"` (inheriting from `"phs_content"`). A
+data-driven card also carries `"phs_kpi_data"` and a static card
+`"phs_kpi_static"`, so the two shapes render through separate methods.
 
 ## See also
 
@@ -127,41 +155,38 @@ Other content:
 
 ``` r
 if (FALSE) { # \dontrun{
-# Static KPI (backward compatible)
-phs_kpi("New cases", 35000, trend = "+2.1%", icon = "activity")
-phs_kpi("Wait time", "4.2 weeks",
-  trend = "-0.3 weeks", theme = "success"
+# The common case: the card computes its number from data.
+phs_kpi(covid_data,
+  column = "Cases", calc = "sum",
+  title = "Total cases", icon = "activity"
 )
 
-# Data-driven KPI with automatic filtering
-phs_kpi(
-  title = "Total Cases",
-  data = covid_data,
-  column = "Cases",
-  agg = "sum",
-  format = "number",
-  icon = "activity"
+# Apply only some of the page filters.
+phs_kpi(waiting_times,
+  column = "WaitDays", calc = "mean",
+  title = "Average wait time", subtitle = "days",
+  filters = c("board")
 )
 
-# Data-driven KPI with specific filters
-phs_kpi(
-  title = "Average Wait Time",
-  data = waiting_times,
-  column = "WaitDays",
-  agg = "mean",
-  format = "number",
-  filters = c("board"), # Only apply board filter
-  subtitle = "days"
+# Ignore the page filters entirely, for a national total.
+phs_kpi(national_data,
+  column = "Population", calc = "sum",
+  title = "National total", filters = NULL
 )
 
-# Data-driven KPI with no filters
+# A static card, with a string trend shown as written.
 phs_kpi(
-  title = "National Total",
-  data = national_data,
-  column = "Population",
-  agg = "sum",
-  format = "number",
-  filters = NULL # Show unfiltered total
+  title = "New cases", value = 35000, trend = "+2.1%",
+  trend_val = "negative", icon = "activity"
+)
+
+# A static card with a numeric trend (a baseline). Pass the raw proportion
+# as `value` rather than a "71.2%" string, so the change can be computed,
+# and use `format = "percent"` to render it.
+phs_kpi(
+  title = "A&E 4-hour performance", value = 0.712, format = "percent",
+  trend = 0.95, trend_label = "vs 95% standard", trend_val = "positive",
+  subtitle = "Below the 95% standard", tag = "NHS Scotland Q1 2025"
 )
 } # }
 ```

@@ -39,7 +39,10 @@ phs_filter_custom(
 - filter_func:
 
   Function. Filtering logic with signature `function(df, value)`.
-  Receives dataframe and filter value, returns filtered dataframe.
+  Receives the data frame and the current filter value, and returns the
+  filtered data frame. Must cope with a data frame that already has zero
+  rows, because filters run one after another and an earlier filter may
+  have already narrowed the data down to nothing.
 
 - column:
 

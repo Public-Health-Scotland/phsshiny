@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,6 +30,16 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul>
+</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
@@ -39,17 +49,8 @@
     <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
     <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
-  </ul>
-</li>
-<li class="active nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
-<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -124,14 +125,14 @@ the app, rather than as broken UI at render time.</p>
 <span>  <span class="fu"><a href="../reference/validate_string.html">validate_string</a></span><span class="op">(</span><span class="va">title</span>, <span class="st">"title"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="../reference/validate_numeric.html">validate_numeric</a></span><span class="op">(</span><span class="va">value</span>, <span class="st">"value"</span><span class="op">)</span></span>
 <span></span>
-<span>  <span class="co"># Generate id if not provided</span></span>
-<span>  <span class="va">content_id</span> <span class="op">&lt;-</span> <span class="va">id</span> <span class="op"><a href="https://rdrr.io/r/base/Control.html" class="external-link">%||%</a></span> <span class="fu"><a href="../reference/generate_content_id.html">generate_content_id</a></span><span class="op">(</span><span class="st">"widget"</span>, <span class="va">title</span><span class="op">)</span></span>
+<span>  <span class="co"># Ids are assigned at materialise time from the descriptor's position,</span></span>
+<span>  <span class="co"># so the constructor only stores an explicit one when given.</span></span>
 <span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/structure.html" class="external-link">structure</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>      title <span class="op">=</span> <span class="va">title</span>,</span>
 <span>      value <span class="op">=</span> <span class="va">value</span>,</span>
-<span>      id <span class="op">=</span> <span class="va">content_id</span></span>
+<span>      id <span class="op">=</span> <span class="va">id</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    class <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"phs_widget"</span>, <span class="st">"phs_content"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
@@ -185,8 +186,9 @@ or <code>phs_custom</code> goes in <code>R/materialise.R</code>.</li>
 <span>    <span class="fu">htmltools</span><span class="fu">::</span><span class="va"><a href="https://rstudio.github.io/htmltools/reference/builder.html" class="external-link">tags</a></span><span class="op">$</span><span class="fu">div</span><span class="op">(</span>class <span class="op">=</span> <span class="st">"phs-widget-value"</span>, <span class="va">x</span><span class="op">$</span><span class="va">value</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
-<span>  <span class="co"># No server logic needed for static widgets</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ui <span class="op">=</span> <span class="va">ui</span>, server <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span>  <span class="co"># No server logic needed for static widgets. Every materialise method</span></span>
+<span>  <span class="co"># returns through materialised(), which defines the result shape.</span></span>
+<span>  <span class="fu"><a href="../reference/materialised.html">materialised</a></span><span class="op">(</span><span class="va">ui</span>, server <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>The <code>role</code> and <code>aria-label</code> are not optional
 polish. phsshiny targets WCAG 2.1 AA as a baseline, so every component

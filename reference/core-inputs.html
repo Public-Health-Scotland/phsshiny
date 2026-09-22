@@ -9,10 +9,10 @@ identity - label, id (auto-generated from
 value / choices - type-appropriate initial state
 affordances - help_text, placeholder,
         width where applicable
-validation - optional rules list (see
-        required(), max_length(), etc.).
-        Rules drive client-side blur validation and a required-asterisk in
-        the label.
+validation - optional rules list, written as
+        rules = list(required = TRUE, max_length = 200). See
+        form_rules. Rules drive client-side blur validation and a
+        required-asterisk in the label.
 conditional visibility - optional visible_when
         function. Receives the current form values and returns
         TRUE/FALSE.
@@ -29,10 +29,10 @@ identity - label, id (auto-generated from
 value / choices - type-appropriate initial state
 affordances - help_text, placeholder,
         width where applicable
-validation - optional rules list (see
-        required(), max_length(), etc.).
-        Rules drive client-side blur validation and a required-asterisk in
-        the label.
+validation - optional rules list, written as
+        rules = list(required = TRUE, max_length = 200). See
+        form_rules. Rules drive client-side blur validation and a
+        required-asterisk in the label.
 conditional visibility - optional visible_when
         function. Receives the current form values and returns
         TRUE/FALSE.
@@ -47,7 +47,7 @@ summaries) live on top of core inputs in phs_filter_*() wrappers."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,14 @@ summaries) live on top of core inputs in phs_filter_*() wrappers."></head><body>
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
     <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
@@ -64,15 +72,8 @@ summaries) live on top of core inputs in phs_filter_*() wrappers."></head><body>
     <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
     <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -113,10 +114,10 @@ and filter/control panels.</p>
 <li><p><strong>value / choices</strong> - type-appropriate initial state</p></li>
 <li><p><strong>affordances</strong> - <code>help_text</code>, <code>placeholder</code>,
         <code>width</code> where applicable</p></li>
-<li><p><strong>validation</strong> - optional <code>rules</code> list (see
-        <code><a href="required.html">required()</a></code>, <code><a href="max_length.html">max_length()</a></code>, etc.).
-        Rules drive client-side blur validation and a required-asterisk in
-        the label.</p></li>
+<li><p><strong>validation</strong> - optional <code>rules</code> list, written as
+        <code>rules = list(required = TRUE, max_length = 200)</code>. See
+        <a href="form_rules.html">form_rules</a>. Rules drive client-side blur validation and a
+        required-asterisk in the label.</p></li>
 <li><p><strong>conditional visibility</strong> - optional <code>visible_when</code>
         function. Receives the current form values and returns
         <code>TRUE</code>/<code>FALSE</code>.</p></li>
@@ -131,7 +132,7 @@ summaries) live on top of core inputs in <code>phs_filter_*()</code> wrappers.</
 
 <ul><li><p><strong>phs_input_text</strong> - Single-line text</p></li>
 <li><p><strong>phs_input_textarea</strong> - Multi-line text (with char counter
-        when a <code><a href="max_length.html">max_length()</a></code> rule is present)</p></li>
+        when a <code>max_length</code> rule is present)</p></li>
 <li><p><strong>phs_input_number</strong> - Numeric scalar</p></li>
 <li><p><strong>phs_input_checkbox</strong> - Single checkbox (boolean)</p></li>
 <li><p><strong>phs_input_checkbox_group</strong> - Multiple checkboxes</p></li>

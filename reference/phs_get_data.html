@@ -23,7 +23,7 @@ in most cases.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,14 @@ in most cases.'></head><body>
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
     <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
@@ -40,15 +48,8 @@ in most cases.'></head><body>
     <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
     <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -117,9 +118,11 @@ filter IDs to apply.</p></dd>
 
 
 <dt id="arg-page-id">page_id<a class="anchor" aria-label="anchor" href="#arg-page-id"></a></dt>
-<dd><p>Character or <code>NULL</code>. The page ID used to scope filter
-reads. If <code>NULL</code> (default), the value is read automatically from
-<code>session$userData[["phs_page_id"]]</code>.</p></dd>
+<dd><p>Character or <code>NULL</code>. Which page's filters to read.
+Leave as <code>NULL</code> (the default) and the current page is detected
+automatically, the moment this function is called. Set it explicitly
+only if you want to read another page's filters instead of the one
+this code is running on.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -129,10 +132,10 @@ reads. If <code>NULL</code> (default), the value is read automatically from
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="phs_custom.html">phs_custom()</a></code>, <code><a href="get_active_filters.html">get_active_filters()</a></code></p>
+    <div class="dont-index"><p><code><a href="phs_custom.html">phs_custom()</a></code>, <code><a href="phs_get_active_filters.html">phs_get_active_filters()</a></code></p>
 <p>Other filter-access:
-<code><a href="get_active_filters.html">get_active_filters()</a></code>,
-<code><a href="get_switch_value.html">get_switch_value()</a></code>,
+<code><a href="phs_get_active_filters.html">phs_get_active_filters()</a></code>,
+<code><a href="phs_get_switch_value.html">phs_get_switch_value()</a></code>,
 <code><a href="phs_require_data.html">phs_require_data()</a></code></p></div>
     </div>
 

@@ -34,45 +34,40 @@ Key features:
 library(phsshiny)
 
 hospital_data <- data.frame(
-  Board = rep(c("NHS Orkney", "NHS Shetland", "NHS Western Isles"), each = 4),
-  Year = rep(2021:2024, 3),
-  Admissions = c(
-    1200, 1300, 1250, 1400,
-    2100, 2200, 2150, 2300,
-    900, 950, 920, 980
-  )
+  Board      = rep(c("NHS Orkney", "NHS Shetland", "NHS Western Isles"), each = 4),
+  Year       = rep(2021:2024, 3),
+  Admissions = c(1200, 1300, 1250, 1400,
+                 2100, 2200, 2150, 2300,
+                  900,  950,  920,  980)
 )
 
 app <- phs_app(
-  type = "data_explorer",
+  type  = "data_explorer",
   title = "Activity",
   pages = list(
     phs_page("Dashboard",
       controls = phs_control_panel(
         phs_filter_select("board",
-          column = "Board",
-          label = "NHS board",
+          column   = "Board",
+          label    = "NHS board",
           multiple = TRUE,
           all_option = "All boards"
         ),
         phs_filter_range("year",
           column = "Year",
-          label = "Year",
-          min = 2021, max = 2024
+          label  = "Year",
+          min    = 2021, max = 2024
         )
       ),
       phs_section("Key Metrics",
         layout = "columns",
-        phs_kpi("Total admissions",
-          data = hospital_data, column = "Admissions", agg = "sum"
-        ),
-        phs_kpi("National total",
-          data = hospital_data, column = "Admissions", agg = "sum",
-          filters = NULL
-        ) # opts out of all page filters
+        phs_kpi(title = "Total admissions",
+          data = hospital_data, column = "Admissions", calc = "sum"),
+        phs_kpi(title = "National total",
+          data = hospital_data, column = "Admissions", calc = "sum",
+          filters = NULL) # opts out of all page filters
       ),
-      phs_section(
-        "Data",
+      phs_section("Data",
         phs_table(hospital_data, caption = "Hospital Activity")
       )
     )
@@ -88,17 +83,18 @@ hands each data component a pre-filtered copy of the stored data.
 ``` mermaid
 flowchart LR
   F["Filter inputs<br/>phs_filter_*"] --> S[("session$userData<br/>page-scoped slots")]
-  S --> R["make_filtered_reactive()"]
-  R --> D{"filtered data"}
+  S --> R["make_filtered_bundle()"]
+  R --> D{"filtered data<br/>+ outcomes"}
   D --> T["phs_table()"]
   D --> C["phs_chart()"]
   D --> K["phs_kpi()"]
-  G["get_active_filters() /<br/>phs_get_data()"] -. reads .-> S
+  D --> CAP["\"Filtered by\" caption"]
+  G["phs_get_active_filters() /<br/>phs_get_data()"] -. reads .-> S
 ```
 
 When you do need the filter state in custom code, read it with
-[`get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/get_active_filters.md),
-[`get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/get_switch_value.md),
+[`phs_get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_active_filters.md),
+[`phs_get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_switch_value.md),
 or
 [`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md).
 Then, see
@@ -117,12 +113,10 @@ data `column` it filters on, a `label`, and type-specific parameters.
 ``` r
 phs_control_panel(
   phs_filter_select("board",
-    column = "Board", label = "NHS board"
-  ),
+    column = "Board", label = "NHS board"),
   phs_filter_range("year",
     column = "Year", label = "Year",
-    min = 2021, max = 2024
-  )
+    min = 2021, max = 2024)
 )
 ```
 
@@ -134,10 +128,8 @@ that page automatically receives the filtered data.
 ``` r
 # All of these filter automatically:
 phs_table(hospital_data)
-phs_chart(render_func = function(data) {
-  ...
-}, data = hospital_data)
-phs_kpi("Total", data = hospital_data, column = "Admissions", agg = "sum")
+phs_chart(hospital_data, function(data) { ... }, alt_text = "Admissions by board")
+phs_kpi(title = "Total", data = hospital_data, column = "Admissions", calc = "sum")
 ```
 
 ### 3. Instant vs batch mode
@@ -185,10 +177,10 @@ semantics stay flat.
 ``` r
 # Single-select listbox: pick exactly one metric.
 phs_filter_select(
-  id = "metric",
-  column = "Metric",
-  label = "Metric",
-  choices = c("Admissions", "Bed days", "Length of stay"),
+  id      = "metric",
+  column  = "Metric",
+  label   = "Metric",
+  choices  = c("Admissions", "Bed days", "Length of stay"),
   selected = "Admissions"
 )
 
@@ -207,8 +199,8 @@ phs_filter_select(
 phs_filter_select(
   id = "referral", column = "Referral", label = "Referral",
   choices = list(
-    Primary = c("Community nursing", "General Practice (GP)", "Pharmacy"),
-    Secondary = c("Emergency department", "Minor injuries")
+    Primary  = c("Community nursing", "General Practice (GP)", "Pharmacy"),
+    Secondary  = c("Emergency department", "Minor injuries")
   ),
   multiple = TRUE
 )
@@ -218,7 +210,7 @@ The `selected` argument doubles as the filter’s documented default. The
 per-filter “Clear” button hides whenever the input value matches
 `selected` (i.e. there is nothing to clear back to). This is independent
 from “is any filter applied?” — a filter declared with
-`selected = c("2024", "2025")` IS restricting the data, but pressing
+`selected = c("2024", "2025")` *is* restricting the data, but pressing
 Clear can only restore that selection, so the button is hidden.
 
 Passing tree-shaped choices (a nested list) to
@@ -239,16 +231,11 @@ phs_filter_select_tree(
   id = "geography", column = "Area", label = "Geography",
   choices = list(
     Scotland = list(
-      "NHS Lothian" = list(
-        "Royal Infirmary of Edinburgh", "Western General Hospital", "St John's Hospital"
-      ),
-      "NHS Greater Glasgow and Clyde" = list(
-        "Queen Elizabeth University Hospital", "Glasgow Royal Infirmary",
-        "Royal Alexandra Hospital", "Stobhill Hospital"
-      )
+      "NHS Lothian"                   = list("Royal Infirmary of Edinburgh", "Western General Hospital", "St John's Hospital"),
+      "NHS Greater Glasgow and Clyde" = list("Queen Elizabeth University Hospital", "Glasgow Royal Infirmary", "Royal Alexandra Hospital", "Stobhill Hospital")
     )
   ),
-  multiple = TRUE,
+  multiple     = TRUE,
   expand_level = 1L
 )
 ```
@@ -263,12 +250,10 @@ phs_filter_select_tree(
   id = "geography", column = "Area", label = "Geography",
   choices = list(
     Scotland = list(
-      phs_tree_group(
-        label = "Health boards",
+      phs_tree_group(label = "Health boards",
         "NHS Ayrshire and Arran", "NHS Borders"
       ),
-      phs_tree_group(
-        label = "GP Practices",
+      phs_tree_group(label = "GP Practices",
         "Surgery X", "Surgery Y", "Surgery Z"
       )
     )
@@ -289,11 +274,11 @@ Three parameters constrain what the user can do inside the dropdown:
 ``` r
 phs_filter_select_tree(
   id = "boards", column = "Board", label = "NHS board",
-  choices = list(Scotland = list(...)),
-  multiple = TRUE, # allows multiple selections
-  search = TRUE, # in-panel search, auto-suppressed for <= 5 leaves
-  max_select = 3, # cap selection at 3 items
-  multi_level = FALSE # default, selection may span tree levels
+  choices    = list(Scotland = list(...)),
+  multiple    = TRUE,    # allows multiple selections
+  search      = TRUE,    # in-panel search, auto-suppressed for <= 5 leaves
+  max_select  = 3,       # cap selection at 3 items
+  multi_level = FALSE    # default, selection may span tree levels
 )
 ```
 
@@ -326,10 +311,10 @@ phs_filter_select_search(
     "HSCP"         = c(...),
     "GP practice"  = c(...)
   ),
-  show_group_labels = TRUE, # suffix each result with its group label
-  min_chars = 1L,
-  max_results = 25L,
-  placeholder = "Search NHS boards, HSCPs, or practices..."
+  show_group_labels = TRUE,  # suffix each result with its group label
+  min_chars         = 1L,
+  max_results       = 25L,
+  placeholder       = "Search NHS boards, HSCPs, or practices..."
 )
 ```
 
@@ -340,10 +325,10 @@ the full declared `min`–`max`.
 
 ``` r
 phs_filter_range(
-  id = "year",
+  id     = "year",
   column = "Year",
-  label = "Year",
-  min = 2020, max = 2025, step = 1
+  label  = "Year",
+  min    = 2020, max = 2025, step = 1
 )
 ```
 
@@ -370,7 +355,7 @@ function (receives the data and current input value).
 
 ``` r
 phs_filter_custom(
-  id = "high_readmissions",
+  id    = "high_readmissions",
   label = "High readmission rate",
   ui = function(ns) {
     shiny::checkboxInput(
@@ -405,18 +390,58 @@ phs_table(data, filters = NULL)
 A useful pattern: a filtered metric next to a national/unfiltered one.
 
 ``` r
-phs_section("Comparison",
-  layout = "columns",
-  phs_kpi("Filtered Total",
-    data = data,
-    column = "Value", agg = "sum"
-  ),
-  phs_kpi("National Total",
-    data = data,
-    column = "Value", agg = "sum", filters = NULL
-  )
+phs_section("Comparison", layout = "columns",
+  phs_kpi(title = "Filtered Total", data = data,
+          column = "Value", calc = "sum"),
+  phs_kpi(title = "National Total", data = data,
+          column = "Value", calc = "sum", filters = NULL)
 )
 ```
+
+## Filter disclosure — the “Filtered by” caption
+
+Below every filtered table and chart is a caption line,
+e.g. `Filtered by: NHS Board: NHS Lothian, NHS Tayside`. A number
+without its filter context is easy to misread, so the caption is how a
+reader confirms what shaped the data they’re looking at.
+
+A filter meeting a component’s data ends in exactly one of three
+outcomes, and the caption discloses whichever one actually happened - it
+never re-derives its own opinion from a second look at the data:
+
+| Outcome   | What happened                                                                                                   | Data       | Caption                                                                                                                                                                               |
+|-----------|-----------------------------------------------------------------------------------------------------------------|------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `applied` | the filter narrowed the rows                                                                                    | filtered   | listed after “Filtered by:”                                                                                                                                                           |
+| `skipped` | the filter’s column is absent from this component’s data - the intended cross-dataset behaviour described above | unfiltered | disclosed as “… not applied — column "X" absent from this dataset”                                                                                                                    |
+| `failed`  | reading or applying the filter raised an unexpected error                                                       | unfiltered | disclosed separately as “… could not be applied”, and reported to the developer console via [`dev_inform()`](https://code.publichealthscotland.scot/phsshiny/reference/dev_inform.md) |
+
+The data a component renders and the outcome record its caption reads
+come from the *same* apply step, so whenever a caption is shown, the two
+can never disagree. This matters most for `failed`. It is the one case
+with no other user-facing disclosure, since
+[`dev_inform()`](https://code.publichealthscotland.scot/phsshiny/reference/dev_inform.md)
+is silent in a deployed app. The caption text stays a fixed phrase for
+`failed` rather than showing the underlying error, because that message
+can be an arbitrary internal detail (e.g. a raw R error) that isn’t safe
+or meaningful to show a reader.
+
+One case renders no caption at all, rather than a disagreeing one. A
+component declared with `filters = NULL` (opting out of page/global
+filters) that *also* carries its own component-scoped
+`controls = phs_control_panel(...)` still has that panel’s filters
+applied to its data - but the framework only wires the caption when the
+component’s own `filters` argument is non-`NULL`, so the narrowing goes
+completely undisclosed. No caption is shown at all in that case, so
+there is nothing that could disagree with the data.
+
+You will not normally touch this machinery directly -
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)/[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)/[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md)
+wire it up automatically for any component that hasn’t opted out
+(`filters = NULL`). The caption output is an ordinary
+suspend-when-hidden output like any other in the app (Shiny pauses
+recalculation for outputs the reader is not currently viewing), so
+nothing about it forces a hidden page’s tables and charts to keep
+recomputing every time a filter changes somewhere else in the app.
 
 ## App-level global controls
 
@@ -427,19 +452,17 @@ tab respects.
 
 ``` r
 phs_app(
-  type = "publication",
+  type  = "publication",
   title = "Activity",
   home_page = phs_home_page(...),
   global_controls = list(
-    phs_filter_select("region",
-      column = "Region", label = "Region",
-      choices = c("North", "South"), multiple = TRUE,
-      all_option = "All regions"
-    )
+    phs_filter_select("region", column = "Region", label = "Region",
+                      choices = c("North", "South"), multiple = TRUE,
+                      all_option = "All regions")
   ),
   pages = list(
-    phs_page("Summary", ...), # "region" filter appears here
-    phs_page("Detail", ...) # …and here, with shared state
+    phs_page("Summary", ...),   # "region" filter appears here
+    phs_page("Detail",  ...)    # …and here, with shared state
   )
 )
 ```
@@ -496,12 +519,11 @@ another but the number of records stays the same.
 phs_control_panel(
   phs_filter_select(...),
   phs_switch("metric", "View by",
-    choices = c("Counts" = "counts", "Rates" = "rates")
-  )
+             choices = c("Counts" = "counts", "Rates" = "rates"))
 )
 
 # Read the current value inside a render function:
-#   get_switch_value(session, "metric")
+#   phs_get_switch_value(session, "metric")
 ```
 
 ## Reading filter state in custom code (advanced)
@@ -522,11 +544,11 @@ server, read the current selections and the filtered data directly:
 ``` r
 server <- function(input, output, session) {
   # A snapshot of every active filter on this page.
-  filters <- get_active_filters(session, page_id = "my_page")
+  filters <- phs_get_active_filters(session, page_id = "my_page")
   # Returns: list(board = "NHS Lothian", year = c(2021, 2024))
 
   # The value of a single switch.
-  view <- get_switch_value("metric", default = "counts")
+  view <- phs_get_switch_value("metric", default = "counts")
 }
 ```
 
@@ -540,11 +562,11 @@ everyday app building.
 
 ``` r
 # Lower-level slot access, normally only needed inside the framework.
-board <- phs_read_selection("global_filter_board")
-phs_on_selection_change("global_filter_board", function(value) {
+board <- read_selection("global_filter_board")
+on_selection_change("global_filter_board", function(value) {
   message("Board changed to: ", paste(value, collapse = ", "))
 })
-phs_set_selection("global_filter_board", "NHS Lothian")
+set_selection("global_filter_board", "NHS Lothian")
 ```
 
 If you find yourself reaching for the selection model in what you think

@@ -1,30 +1,25 @@
 # Build Filter Caption for Components
 
-Generates a mandatory caption showing which filters are applied to a
-specific data component (table, chart, or KPI). Displayed below the
-component title to inform users how the data is being filtered.
-
-Covers global, page-scoped AND component-scoped active filters. If a
-filter targets a column absent from this component's data, a "not
-applied" disclosure is included (governance requirement - active filters
-must always be disclosed).
-
-Filter ids are deduplicated across scopes via
-[`find_filter_keys()`](https://code.publichealthscotland.scot/phsshiny/reference/find_filter_keys.md):
-when the same id appears in more than one scope (e.g. a page filter
-shadows a global filter of the same name), the more-local scope wins.
-This eliminates the historical "Year: ... \| Year: ..." duplication bug.
+Builds the "Filtered by" caption shown under a table, chart, or KPI,
+covering global, page-scoped, and component-scoped filters together. The
+caption never works out its own answer - it reads the same `applied` /
+`skipped` / `failed` outcome that
+[`apply_filter_set()`](https://code.publichealthscotland.scot/phsshiny/reference/apply_filter_set.md)
+already recorded for each filter, so what it discloses can never drift
+from what actually happened to the data. A `skipped` filter (its column
+is absent from this component's data) is still shown as "not applied",
+because active filters must always be disclosed even when they had no
+effect on this dataset. A `failed` filter is shown separately and never
+hidden.
 
 ## Usage
 
 ``` r
 build_component_filter_caption(
   session,
-  page_id,
   component_filters,
   filter_descriptors,
-  data_r = NULL,
-  component_id = NULL,
+  outcomes_r = NULL,
   component_filter_descriptors = NULL
 )
 ```
@@ -35,36 +30,29 @@ build_component_filter_caption(
 
   Shiny session object.
 
-- page_id:
-
-  Character. The page ID.
-
 - component_filters:
 
-  `"all"`, `NULL`, or character vector of specific filter IDs applied to
-  this component.
+  `"all"`, or a character vector of filter ids applied to this
+  component. `NULL` means no caption is shown.
 
 - filter_descriptors:
 
-  List of filter descriptor objects (page-level).
+  List of page-level filter descriptor objects, used to look up each
+  filter's label.
 
-- data_r:
+- outcomes_r:
 
-  Optional reactive or function returning the current data frame. When
-  provided, column-missing "not applied" disclosures are generated.
-  Default: `NULL` (no column-missing checks).
-
-- component_id:
-
-  Character or `NULL`. When set, component-scoped filters under
-  `<component_id>_filter_*` keys are included in the caption alongside
-  global / page filters. Default: `NULL`.
+  Reactive returning the per-filter outcome record from
+  [`make_filtered_bundle()`](https://code.publichealthscotland.scot/phsshiny/reference/make_filtered_bundle.md),
+  or `NULL` when the component holds no data. See
+  [`build_data_component_server()`](https://code.publichealthscotland.scot/phsshiny/reference/build_data_component_server.md)
+  for the one case where a component's own filters narrow its data but
+  no caption is shown at all.
 
 - component_filter_descriptors:
 
   List or `NULL`. Descriptor objects for the component-scoped panel,
-  used to look up labels for component-scoped filter ids. Default:
-  `NULL`.
+  used to label component-scoped filter ids.
 
 ## Value
 

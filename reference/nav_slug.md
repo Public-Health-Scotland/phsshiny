@@ -20,4 +20,6 @@ nav_slug(title)
 
 ## Value
 
-Character string. A slug like `"vaccination-uptake"`.
+Character string. A slug like `"vaccination-uptake"`, or `"page"` when
+the title has no characters left once stripping is done (e.g. it was
+empty, or made up entirely of punctuation).

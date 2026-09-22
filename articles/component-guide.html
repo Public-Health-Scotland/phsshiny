@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,16 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
@@ -39,17 +49,8 @@
     <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
     <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
-<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
@@ -101,7 +102,7 @@
 <p>This guide documents the visual design of every phsshiny component:
 how it renders, how it responds to theme changes, and how it adapts on
 mobile. For API usage, see
-<code>vignette("content-descriptors.html")</code>.</p>
+<code><a href="../articles/content-descriptors.html">vignette("content-descriptors")</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="kpi-cards">KPI cards<a class="anchor" aria-label="anchor" href="#kpi-cards"></a>
@@ -111,12 +112,12 @@ design. The value dominates visually, with a subtle label above and
 optional trend badge.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span></span>
-<span>  <span class="st">"New Cases"</span>, <span class="fl">35000</span>,</span>
+<span>  title <span class="op">=</span> <span class="st">"New cases"</span>,</span>
+<span>  value <span class="op">=</span> <span class="fl">35000</span>,</span>
 <span>  subtitle <span class="op">=</span> <span class="st">"per 100,000"</span>,</span>
 <span>  trend <span class="op">=</span> <span class="st">"+2.1%"</span>,</span>
-<span>  trend_direction <span class="op">=</span> <span class="st">"up"</span>,</span>
-<span>  icon <span class="op">=</span> <span class="st">"activity"</span>,</span>
-<span>  theme <span class="op">=</span> <span class="st">"primary"</span></span>
+<span>  trend_val <span class="op">=</span> <span class="st">"negative"</span>,</span>
+<span>  icon <span class="op">=</span> <span class="st">"activity"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="visual-structure">Visual structure<a class="anchor" aria-label="anchor" href="#visual-structure"></a>
@@ -199,11 +200,12 @@ badge colours</li>
 <p>KPI cards are typically placed in a <code><a href="../reference/phs_section.html">phs_section()</a></code> with
 <code>layout = "columns"</code> for side-by-side display:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Key Metrics"</span>,</span>
-<span>  layout <span class="op">=</span> <span class="st">"columns"</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Cases"</span>, <span class="fl">35000</span>, trend <span class="op">=</span> <span class="st">"+2.1%"</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Deaths"</span>, <span class="fl">1500</span>, trend <span class="op">=</span> <span class="st">"-0.5%"</span>, theme <span class="op">=</span> <span class="st">"success"</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Rate"</span>, <span class="fl">45.2</span>, subtitle <span class="op">=</span> <span class="st">"per 100k"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Key Metrics"</span>, layout <span class="op">=</span> <span class="st">"columns"</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Cases"</span>, value <span class="op">=</span> <span class="fl">35000</span>, trend <span class="op">=</span> <span class="st">"+2.1%"</span>,</span>
+<span>          trend_val <span class="op">=</span> <span class="st">"negative"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Deaths"</span>, value <span class="op">=</span> <span class="fl">1500</span>, trend <span class="op">=</span> <span class="st">"-0.5%"</span>,</span>
+<span>          trend_val <span class="op">=</span> <span class="st">"negative"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Rate"</span>, value <span class="op">=</span> <span class="fl">45.2</span>, subtitle <span class="op">=</span> <span class="st">"per 100k"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>On mobile (&lt; 576px), columns stack vertically automatically.</p>
 </div>
@@ -332,31 +334,32 @@ buttons. The two current rendering modes are static plots (ggplot2/base
 R) and interactive plotly.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span></span>
-<span>  render_func <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">rates</span>,</span>
+<span>  <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">data</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">rate</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>      <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="op">}</span>,</span>
 <span>  title <span class="op">=</span> <span class="st">"Figure 1: Annual trend"</span>,</span>
 <span>  subtitle <span class="op">=</span> <span class="st">"Scotland, 2020-2024"</span>,</span>
 <span>  alt_text <span class="op">=</span> <span class="st">"Line chart showing increasing trend from 2020 to 2024"</span>,</span>
-<span>  type <span class="op">=</span> <span class="st">"plot"</span>,</span>
+<span>  engine <span class="op">=</span> <span class="st">"plot"</span>,</span>
 <span>  height <span class="op">=</span> <span class="st">"400px"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="chart-with-data-tab">Chart with data tab<a class="anchor" aria-label="anchor" href="#chart-with-data-tab"></a>
 </h3>
-<p>When <code>data</code> and <code>show_data_tab = TRUE</code> are
-provided, the chart renders inside a tabbed card with “Chart” and “Data”
-tabs:</p>
+<p>When <code>show_data_tab = TRUE</code>, the chart renders inside a
+tabbed card with “Chart” and “Data” tabs, both reading the same filtered
+data:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span></span>
-<span>  render_func <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">my_data</span>,</span>
+<span>  <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">data</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">rate</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>      <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="op">}</span>,</span>
 <span>  title <span class="op">=</span> <span class="st">"Figure 1: Annual trend"</span>,</span>
 <span>  alt_text <span class="op">=</span> <span class="st">"Line chart showing annual trend"</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">my_data</span>,</span>
 <span>  show_data_tab <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  download <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -495,14 +498,10 @@ collapses to a toggle on narrow ones. Attach it to a page via
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Dashboard"</span>,</span>
 <span>  controls <span class="op">=</span> <span class="fu"><a href="../reference/phs_control_panel.html">phs_control_panel</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="../reference/phs_filter_select.html">phs_filter_select</a></span><span class="op">(</span><span class="st">"board"</span>,</span>
-<span>      column <span class="op">=</span> <span class="st">"Board"</span>,</span>
-<span>      label <span class="op">=</span> <span class="st">"NHS board"</span></span>
-<span>    <span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="../reference/phs_filter_range.html">phs_filter_range</a></span><span class="op">(</span><span class="st">"year"</span>,</span>
-<span>      column <span class="op">=</span> <span class="st">"Year"</span>,</span>
-<span>      label <span class="op">=</span> <span class="st">"Year"</span>, min <span class="op">=</span> <span class="fl">2021</span>, max <span class="op">=</span> <span class="fl">2025</span></span>
-<span>    <span class="op">)</span></span>
+<span>    <span class="fu"><a href="../reference/phs_filter_select.html">phs_filter_select</a></span><span class="op">(</span><span class="st">"board"</span>, column <span class="op">=</span> <span class="st">"Board"</span>,</span>
+<span>      label <span class="op">=</span> <span class="st">"NHS board"</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_filter_range.html">phs_filter_range</a></span><span class="op">(</span><span class="st">"year"</span>, column <span class="op">=</span> <span class="st">"Year"</span>,</span>
+<span>      label <span class="op">=</span> <span class="st">"Year"</span>, min <span class="op">=</span> <span class="fl">2021</span>, max <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Data"</span>, <span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span><span class="va">my_data</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -623,8 +622,10 @@ checks every leaf. Silently dropped on single-select.</td>
 <tr class="even">
 <td><code>placeholder</code></td>
 <td><code>NULL</code></td>
-<td>Trigger placeholder text when no value is selected. Defaults to
-“Select…”.</td>
+<td>Trigger placeholder text when no value is selected. Falls back to
+“Select…” on <code><a href="../reference/phs_filter_select.html">phs_filter_select()</a></code> and
+<code><a href="../reference/phs_filter_select_tree.html">phs_filter_select_tree()</a></code>, and to “Search…” on
+<code><a href="../reference/phs_filter_select_search.html">phs_filter_select_search()</a></code>.</td>
 </tr>
 <tr class="odd">
 <td><code>optional</code></td>
@@ -710,10 +711,9 @@ complete filter system guide.</p>
 <p>Children stack vertically with section heading and optional
 description:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span></span>
-<span>  <span class="st">"Analysis"</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Analysis"</span>,</span>
 <span>  <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Introduction paragraph."</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">admissions</span>, <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span>, alt_text <span class="op">=</span> <span class="st">"Trend in admissions"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Conclusion paragraph."</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <pre><code>┌──────────────────────────────────────┐
@@ -731,11 +731,10 @@ description:</p>
 </h3>
 <p>Equal-width columns using <code><a href="https://rstudio.github.io/bslib/reference/layout_columns.html" class="external-link">bslib::layout_columns()</a></code>:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"KPIs"</span>,</span>
-<span>  layout <span class="op">=</span> <span class="st">"columns"</span>, columns <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="fl">100</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"B"</span>, <span class="fl">200</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"C"</span>, <span class="fl">300</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"KPIs"</span>, layout <span class="op">=</span> <span class="st">"columns"</span>, columns <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"A"</span>, value <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"B"</span>, value <span class="op">=</span> <span class="fl">200</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"C"</span>, value <span class="op">=</span> <span class="fl">300</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <pre><code>┌──────────────────────────────────┐
 │ KPIs                             │
@@ -752,12 +751,11 @@ description:</p>
 <p>Responsive wrapping grid using
 <code><a href="https://rstudio.github.io/bslib/reference/layout_column_wrap.html" class="external-link">bslib::layout_column_wrap()</a></code>:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Metrics"</span>,</span>
-<span>  layout <span class="op">=</span> <span class="st">"grid"</span>, columns <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="fl">100</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"B"</span>, <span class="fl">200</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"C"</span>, <span class="fl">300</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="fl">400</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Metrics"</span>, layout <span class="op">=</span> <span class="st">"grid"</span>, columns <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"A"</span>, value <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"B"</span>, value <span class="op">=</span> <span class="fl">200</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"C"</span>, value <span class="op">=</span> <span class="fl">300</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"D"</span>, value <span class="op">=</span> <span class="fl">400</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <pre><code>┌───────────────────────────────────┐
 │ Metrics                           │
@@ -808,19 +806,15 @@ aimed at information-dense requirements. Sections are arranged on a
 how many columns it occupies. Sections without an explicit width default
 to full width (12 columns).</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_dashboard.html">phs_dashboard</a></span><span class="op">(</span><span class="st">"Overview"</span>,</span>
-<span>  icon <span class="op">=</span> <span class="st">"heart-pulse"</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Headline KPIs"</span>,</span>
-<span>    layout <span class="op">=</span> <span class="st">"columns"</span>, columns <span class="op">=</span> <span class="fl">4</span>,</span>
-<span>    <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="fl">1234</span><span class="op">)</span>, <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"B"</span>, <span class="fl">5678</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"C"</span>, <span class="fl">90.1</span><span class="op">)</span>, <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"82%"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_dashboard.html">phs_dashboard</a></span><span class="op">(</span><span class="st">"Overview"</span>, icon <span class="op">=</span> <span class="st">"heart-pulse"</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Headline KPIs"</span>, layout <span class="op">=</span> <span class="st">"columns"</span>, columns <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"A"</span>, value <span class="op">=</span> <span class="fl">1234</span><span class="op">)</span>, <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"B"</span>, value <span class="op">=</span> <span class="fl">5678</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"C"</span>, value <span class="op">=</span> <span class="fl">90.1</span><span class="op">)</span>, <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"D"</span>, value <span class="op">=</span> <span class="st">"82%"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Trend over time"</span>,</span>
-<span>    width <span class="op">=</span> <span class="st">"two-thirds"</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Trend over time"</span>, width <span class="op">=</span> <span class="st">"two-thirds"</span>,</span>
 <span>    <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"By age band"</span>,</span>
-<span>    width <span class="op">=</span> <span class="st">"third"</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"By age band"</span>, width <span class="op">=</span> <span class="st">"third"</span>,</span>
 <span>    <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -877,11 +871,10 @@ as an anchor link. The TOC collapses into an ARIA disclosure pattern
 below the <code>lg</code> breakpoint (below 992px) so it doesn’t crowd
 the main content.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Annual analysis"</span>,</span>
-<span>  toc <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Headline trends"</span>, <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"..."</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"By health board"</span>, <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"..."</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"By deprivation"</span>, <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"..."</span><span class="op">)</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Annual analysis"</span>, toc <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Headline trends"</span>,   <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"..."</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"By health board"</span>,   <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"..."</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"By deprivation"</span>,    <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"..."</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Methodology notes"</span>, <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"..."</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>The TOC is opt-in because it consumes screen width and only adds

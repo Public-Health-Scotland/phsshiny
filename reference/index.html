@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -17,6 +17,14 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
     <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
@@ -24,15 +32,8 @@
     <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
     <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -442,21 +443,21 @@
 
         <dt>
 
-          <code><a href="month_year_choices.html">month_year_choices()</a></code>
+          <code><a href="phs_month_year_choices.html">phs_month_year_choices()</a></code>
 
         </dt>
         <dd>Month-year choices</dd>
 
         <dt>
 
-          <code><a href="quarter_choices.html">quarter_choices()</a></code>
+          <code><a href="phs_quarter_choices.html">phs_quarter_choices()</a></code>
 
         </dt>
         <dd>Quarter choices</dd>
       </dl></div><div class="section level2">
       <h2 id="validation-rules">Validation rules<a class="anchor" aria-label="anchor" href="#validation-rules"></a></h2>
 
-      <div class="section-desc"><p>Composable client-side validation rules for inputs and forms.</p></div>
+      <div class="section-desc"><p>The rules an input can declare, written as a named list on the input’s rules argument.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -465,66 +466,10 @@
 
       <dl><dt>
 
-          <code><a href="required.html">required()</a></code>
+          <code><a href="form_rules.html">form_rules</a></code>
 
         </dt>
-        <dd>Required field rule</dd>
-
-        <dt>
-
-          <code><a href="max_length.html">max_length()</a></code>
-
-        </dt>
-        <dd>Maximum length rule</dd>
-
-        <dt>
-
-          <code><a href="min_length.html">min_length()</a></code>
-
-        </dt>
-        <dd>Minimum length rule</dd>
-
-        <dt>
-
-          <code><a href="max_value.html">max_value()</a></code>
-
-        </dt>
-        <dd>Maximum value rule</dd>
-
-        <dt>
-
-          <code><a href="min_value.html">min_value()</a></code>
-
-        </dt>
-        <dd>Minimum value rule</dd>
-
-        <dt>
-
-          <code><a href="pattern.html">pattern()</a></code>
-
-        </dt>
-        <dd>Pattern match rule</dd>
-
-        <dt>
-
-          <code><a href="email.html">email()</a></code>
-
-        </dt>
-        <dd>Email format rule</dd>
-
-        <dt>
-
-          <code><a href="url_rule.html">url_rule()</a></code>
-
-        </dt>
-        <dd>URL format rule</dd>
-
-        <dt>
-
-          <code><a href="custom.html">custom()</a></code>
-
-        </dt>
-        <dd>Custom validation rule</dd>
+        <dd>Form validation rules</dd>
       </dl></div><div class="section level2">
       <h2 id="theming">Theming<a class="anchor" aria-label="anchor" href="#theming"></a></h2>
 
@@ -541,6 +486,143 @@
 
         </dt>
         <dd>Theme-aware image for light/dark mode</dd>
+      </dl></div><div class="section level2">
+      <h2 id="publication-state">Publication state<a class="anchor" aria-label="anchor" href="#publication-state"></a></h2>
+
+      <div class="section-desc"><p>Record what an application released and when its data was updated. These read and write the governance files an app’s about pages surface.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="phs_create_app_release.html">phs_create_app_release()</a></code>
+
+        </dt>
+        <dd>Record a new app release (in development)</dd>
+
+        <dt>
+
+          <code><a href="phs_read_app_history.html">phs_read_app_history()</a></code>
+
+        </dt>
+        <dd>Read the app release history (in development)</dd>
+
+        <dt>
+
+          <code><a href="phs_read_app_release.html">phs_read_app_release()</a></code>
+
+        </dt>
+        <dd>Read a specific app release (in development)</dd>
+
+        <dt>
+
+          <code><a href="phs_create_data_release.html">phs_create_data_release()</a></code>
+
+        </dt>
+        <dd>Record a data release (in development)</dd>
+
+        <dt>
+
+          <code><a href="phs_read_data_history.html">phs_read_data_history()</a></code>
+
+        </dt>
+        <dd>Read the data release history (in development)</dd>
+
+        <dt>
+
+          <code><a href="phs_read_data_release.html">phs_read_data_release()</a></code>
+
+        </dt>
+        <dd>Read a specific data release (in development)</dd>
+      </dl></div><div class="section level2">
+      <h2 id="data-contracts">Data contracts<a class="anchor" aria-label="anchor" href="#data-contracts"></a></h2>
+
+      <div class="section-desc"><p>Describe a data product, its columns, and its disclosure control status, without holding any of the data itself. Written where the data is produced and read wherever it is used.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="phs_data_contract.html">phs_data_contract()</a></code>
+
+        </dt>
+        <dd>Describe a data product as a contract</dd>
+
+        <dt>
+
+          <code><a href="phs_data_column.html">phs_data_column()</a></code>
+
+        </dt>
+        <dd>Describe one column of a data product</dd>
+
+        <dt>
+
+          <code><a href="phs_disclosure_control.html">phs_disclosure_control()</a></code>
+
+        </dt>
+        <dd>Describe the disclosure control applied to a data product</dd>
+
+        <dt>
+
+          <code><a href="phs_data_source.html">phs_data_source()</a></code>
+
+        </dt>
+        <dd>Record one source that contributed to a data product</dd>
+
+        <dt>
+
+          <code><a href="phs_accreditation.html">phs_accreditation()</a></code>
+
+        </dt>
+        <dd>Record the designation of a data product</dd>
+
+        <dt>
+
+          <code><a href="phs_data_metadata.html">phs_data_metadata()</a></code>
+
+        </dt>
+        <dd>Describe a data product using the Public Health Scotland metadata fields</dd>
+
+        <dt>
+
+          <code><a href="write_data_contract.html">write_data_contract()</a></code> <code><a href="write_data_contract.html">read_data_contract()</a></code>
+
+        </dt>
+        <dd>Write and read a contract as a file</dd>
+
+        <dt>
+
+          <code><a href="check_data_contract.html">check_data_contract()</a></code>
+
+        </dt>
+        <dd>Compare data against its contract</dd>
+
+        <dt>
+
+          <code><a href="draft_data_contract.html">draft_data_contract()</a></code>
+
+        </dt>
+        <dd>Draft a contract from a dataset that already exists</dd>
+
+        <dt>
+
+          <code><a href="write_contract_metadata.html">write_contract_metadata()</a></code>
+
+        </dt>
+        <dd>Generate the machine-readable forms of a contract</dd>
+
+        <dt>
+
+          <code><a href="compare_data_contracts.html">compare_data_contracts()</a></code>
+
+        </dt>
+        <dd>Compare two versions of a contract</dd>
       </dl></div><div class="section level2">
       <h2 id="custom-and-advanced-components">Custom and advanced components<a class="anchor" aria-label="anchor" href="#custom-and-advanced-components"></a></h2>
 
@@ -569,14 +651,14 @@
 
       <dl><dt>
 
-          <code><a href="get_active_filters.html">get_active_filters()</a></code>
+          <code><a href="phs_get_active_filters.html">phs_get_active_filters()</a></code>
 
         </dt>
         <dd>Get active filter values</dd>
 
         <dt>
 
-          <code><a href="get_switch_value.html">get_switch_value()</a></code>
+          <code><a href="phs_get_switch_value.html">phs_get_switch_value()</a></code>
 
         </dt>
         <dd>Read a switch control value</dd>
@@ -645,13 +727,6 @@
 
       <dl><dt>
 
-          <code><a href="phs_config.html">phs_config()</a></code>
-
-        </dt>
-        <dd>Load PHS application configuration</dd>
-
-        <dt>
-
           <code><a href="phs_config_get.html">phs_config_get()</a></code>
 
         </dt>
@@ -665,36 +740,6 @@
         <dd>Set a configuration value</dd>
       </dl></div><div class="section level2">
 
-      <h3 id="interactivity">Interactivity<a class="anchor" aria-label="anchor" href="#interactivity"></a></h3>
-
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="phs_read_selection.html">phs_read_selection()</a></code>
-
-        </dt>
-        <dd>Read the current value of a selection slot</dd>
-
-        <dt>
-
-          <code><a href="phs_set_selection.html">phs_set_selection()</a></code>
-
-        </dt>
-        <dd>Set the value of a selection slot</dd>
-
-        <dt>
-
-          <code><a href="phs_on_selection_change.html">phs_on_selection_change()</a></code>
-
-        </dt>
-        <dd>Subscribe to changes in a selection slot</dd>
-      </dl></div><div class="section level2">
-
       <h3 id="styling">Styling<a class="anchor" aria-label="anchor" href="#styling"></a></h3>
 
 
@@ -705,24 +750,10 @@
 
       <dl><dt>
 
-          <code><a href="generate_brand_yaml.html">generate_brand_yaml()</a></code>
-
-        </dt>
-        <dd>Generate brand YAML from SCSS source file</dd>
-
-        <dt>
-
           <code><a href="phs_theme.html">phs_theme()</a></code>
 
         </dt>
         <dd>Create a PHS-branded Bootstrap theme</dd>
-
-        <dt>
-
-          <code><a href="phs_theme_mode_selector.html">phs_theme_mode_selector()</a></code>
-
-        </dt>
-        <dd>Theme mode selector UI</dd>
 
         <dt>
 

@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,16 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
@@ -39,17 +49,8 @@
     <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
     <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
-<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
@@ -162,16 +163,16 @@ application environment-variables settings page.</p>
 <span><span class="co"># Clear the override and revert to env / interactive() resolution</span></span>
 <span><span class="fu"><a href="../reference/phs_dev_mode_set.html">phs_dev_mode_set</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
 <p>Internal code that wants to emit a dev-only diagnostic uses
-<code><a href="../reference/phs_dev_inform.html">phs_dev_inform()</a></code>:</p>
+<code><a href="../reference/dev_inform.html">dev_inform()</a></code>:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_dev_inform.html">phs_dev_inform</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/dev_inform.html">dev_inform</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"SCSS parsing failed - falling back to bundled YAML tokens."</span>,</span>
 <span>  <span class="st">"i"</span> <span class="op">=</span> <span class="st">"{conditionMessage(e)}"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="../reference/phs_dev_inform.html">phs_dev_inform()</a></code> is a silent no-op when dev mode is off,
-and routes through <code><a href="https://cli.r-lib.org/reference/cli_abort.html" class="external-link">cli::cli_inform()</a></code> with rate-limiting
-when on, so a reactive loop can fire the same diagnostic without
-spamming the console.</p>
+<p><code><a href="../reference/dev_inform.html">dev_inform()</a></code> is a silent no-op when dev mode is off, and
+routes through <code><a href="https://cli.r-lib.org/reference/cli_abort.html" class="external-link">cli::cli_inform()</a></code> with rate-limiting when
+on, so a reactive loop can fire the same diagnostic without spamming the
+console.</p>
 </div>
 <div class="section level2">
 <h2 id="what-dev-mode-surfaces-today">What dev mode surfaces today<a class="anchor" aria-label="anchor" href="#what-dev-mode-surfaces-today"></a>
@@ -211,8 +212,51 @@ are gated.</td>
 <code>R/utils_theme.R</code> (planned)</td>
 <td>Audits don’t run, computed-style checks are skipped.</td>
 </tr>
+<tr class="odd">
+<td>Error detail</td>
+<td>
+<code><a href="../reference/build_app_core.html">build_app_core()</a></code>, applied via the app’s
+<code>onStart</code> hook (a function Shiny runs automatically at a
+fixed point in an app’s life, here immediately before it starts
+serving)</td>
+<td>Sets <code>shiny.sanitize.errors</code>, so deployed apps show a
+generic message instead of raw R error text - which can otherwise leak
+object names, column names and server paths to end users. With dev mode
+on, full errors are shown.</td>
+</tr>
 </tbody>
 </table>
+<div class="section level3">
+<h3 id="when-shiny-sanitize-errors-is-actually-set">When <code>shiny.sanitize.errors</code> is actually set<a class="anchor" aria-label="anchor" href="#when-shiny-sanitize-errors-is-actually-set"></a>
+</h3>
+<p>Building an app object (<code><a href="../reference/phs_app.html">phs_app()</a></code>,
+<code><a href="../reference/phs_publication.html">phs_publication()</a></code>, <code><a href="../reference/phs_data_explorer.html">phs_data_explorer()</a></code>) does
+<strong>not</strong> touch
+<code>options("shiny.sanitize.errors")</code>. The option is only set
+when the app is actually <em>started</em> -
+<code><a href="https://rdrr.io/pkg/shiny/man/shinyApp.html" class="external-link">shiny::shinyApp()</a></code>’s <code>onStart</code> hook fires once,
+immediately before <code>runApp()</code> starts serving requests, and
+reads <code><a href="../reference/phs_dev_mode.html">phs_dev_mode()</a></code> at that moment. Two things follow:</p>
+<ul>
+<li>Constructing an app purely for inspection (as tests do) leaves the
+option untouched, and building several apps in the same process never
+leaves a stale setting behind - whichever app you actually run is the
+one whose dev-mode state applies.</li>
+<li>A <code><a href="../reference/phs_dev_mode_set.html">phs_dev_mode_set()</a></code> call made any time up to the
+moment <code>runApp()</code> is called is honoured, even if it happens
+after the app object was built.</li>
+</ul>
+<p>This is deliberately unconditional. An explicit, bypassing
+<code>options(shiny.sanitize.errors = ...)</code> call made before
+<code>runApp()</code> is <strong>not</strong> respected - it is
+overwritten as soon as the app starts. If you want non-default
+behaviour, use <code><a href="../reference/phs_dev_mode_set.html">phs_dev_mode_set()</a></code> (or
+<code>PHSSHINY_DEV_MODE</code>) rather than setting the raw Shiny option
+directly. <code>onStart</code> reads that live. This differs from the
+<code>bslib</code> guard below, which only ever runs once at package
+load and has no phsshiny-level lever of its own - see the comment above
+Step 10 in <code>R/build_app_core.R</code> for the full reasoning.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="bslib-contrast-warnings">bslib contrast warnings<a class="anchor" aria-label="anchor" href="#bslib-contrast-warnings"></a>

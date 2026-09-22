@@ -65,6 +65,10 @@ development: inherits: default performance: cache_assets: false “\`
 
   Metadata display options (version, data_updated)
 
+- data:
+
+  Data contract policy (contract_level)
+
 ## See also
 
 [`phs_config_get()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config_get.md)

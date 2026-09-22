@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9009</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,16 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
 <li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
@@ -39,17 +49,8 @@
     <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
     <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
-  </ul>
-</li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
-<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
-    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
@@ -102,6 +103,63 @@
 developers who need to extend the framework, add new components, or
 understand how the build system works. For using the package, see
 <code><a href="../articles/phsshiny.html">vignette("phsshiny")</a></code>.</p>
+</div>
+<div class="section level2">
+<h2 id="glossary">Glossary<a class="anchor" aria-label="anchor" href="#glossary"></a>
+</h2>
+<p>A few terms recur throughout this guide and the other
+developer-facing vignettes. They are defined once here rather than
+re-explained at every occurrence.</p>
+<ul>
+<li>
+<strong>reactive</strong> — a value that Shiny keeps up to date on
+its own. Read it inside a render function or an observer, and that code
+re-runs automatically whenever the reactive’s value changes, instead of
+you writing the update logic by hand. phsshiny stores filter and switch
+selections as reactives, so every table, chart, and KPI watching one
+updates as soon as the user changes it.</li>
+<li>
+<strong>descriptor</strong> — the plain R object produced by
+functions like <code><a href="../reference/phs_kpi.html">phs_kpi()</a></code> or <code><a href="../reference/phs_page.html">phs_page()</a></code>. It
+records what should appear on the page without any Shiny code running
+yet, and only becomes part of a working app once passed through
+materialise.</li>
+<li>
+<strong>materialise</strong> — both the step, and the name of the
+internal function (<code><a href="../reference/materialise.html">materialise()</a></code>), that turns a descriptor
+into a real Shiny UI element and, where needed, its matching server
+logic. Every content type has its own materialise method, chosen by
+dispatch.</li>
+<li>
+<strong>namespace</strong> — the naming scope Shiny gives each page
+via <code><a href="https://rdrr.io/pkg/shiny/man/NS.html" class="external-link">shiny::NS()</a></code>, so that two pages can each have, say, an
+input called “board” without the two colliding as the same underlying
+Shiny id.</li>
+<li>
+<strong>dispatch</strong> — R’s mechanism, used here through S3
+classes, for choosing which specific version of a function runs based on
+the class of the object passed to it. Calling <code><a href="../reference/materialise.html">materialise()</a></code>
+on a <code>phs_kpi</code> descriptor runs the KPI-specific method, on a
+<code>phs_table</code> descriptor the table-specific one, and so on,
+without the caller needing to say which.</li>
+<li>
+<strong>hook</strong> — a function Shiny runs automatically at a
+fixed point in an app’s life, without the app producer calling it
+directly. The <code>onStart</code> hook is one example, firing
+immediately before an app starts serving requests.</li>
+<li>
+<strong>suspend</strong> — Shiny pausing recalculation of an output
+the reader isn’t currently viewing (a hidden tab, for example), so the
+app avoids redoing work nobody can see. It resumes automatically once
+the output becomes visible again.</li>
+<li>
+<strong>invalidation</strong> — marking a cached result as out of
+date, so it is rebuilt from scratch next time it’s needed rather than
+reused. phsshiny caches built theme objects and calls
+<code><a href="../reference/phs_invalidate_theme_cache.html">phs_invalidate_theme_cache()</a></code> to invalidate that cache when
+the underlying SCSS tokens change and the cached version would otherwise
+go stale.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="four-layer-architecture">Four-layer architecture<a class="anchor" aria-label="anchor" href="#four-layer-architecture"></a>
@@ -157,17 +215,21 @@ surface to warrant separation), <code>R/phs_filters.R</code> (filter and
 switch descriptors).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># A descriptor is just a structured list</span></span>
-<span><span class="va">kpi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="st">"Cases"</span>, <span class="fl">35000</span>, trend <span class="op">=</span> <span class="st">"+2.1%"</span><span class="op">)</span></span>
+<span><span class="va">kpi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Cases"</span>, value <span class="op">=</span> <span class="fl">35000</span>, trend <span class="op">=</span> <span class="st">"+2.1%"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">kpi</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "phs_kpi"     "phs_content"</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">kpi</span><span class="op">)</span></span>
-<span><span class="co">#&gt; List of 8</span></span>
-<span><span class="co">#&gt;  $ title          : chr "Cases"</span></span>
-<span><span class="co">#&gt;  $ value          : num 35000</span></span>
-<span><span class="co">#&gt;  $ trend          : chr "+2.1%"</span></span>
-<span><span class="co">#&gt;  $ trend_direction: chr "up"</span></span>
+<span><span class="co">#&gt; List of 14</span></span>
+<span><span class="co">#&gt;  $ data       : NULL</span></span>
+<span><span class="co">#&gt;  $ column     : NULL</span></span>
+<span><span class="co">#&gt;  $ calc       : NULL</span></span>
+<span><span class="co">#&gt;  $ format     : chr "number"</span></span>
+<span><span class="co">#&gt;  $ title      : chr "Cases"</span></span>
+<span><span class="co">#&gt;  $ value      : num 35000</span></span>
+<span><span class="co">#&gt;  $ trend      : chr "+2.1%"</span></span>
+<span><span class="co">#&gt;  $ trend_val  : chr "neutral"</span></span>
 <span><span class="co">#&gt;  ...</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="design-principles">Design principles<a class="anchor" aria-label="anchor" href="#design-principles"></a>
@@ -216,10 +278,10 @@ phs_descriptor (non-content descriptors)
     └── phs_filter_custom          → Escape hatch (custom UI + filter_func)
 └── phs_switch                     → Display-mode toggle (segmented)</code></pre>
 <p>Filter materialisers register a typed slot via
-<code><a href="../reference/phs_register_slot.html">phs_register_slot()</a></code> alongside their
+<code><a href="../reference/register_slot.html">register_slot()</a></code> alongside their
 <code>session$userData</code> reactive. Framework code reads through
-<code><a href="../reference/phs_read_selection.html">phs_read_selection()</a></code> / <code><a href="../reference/phs_set_selection.html">phs_set_selection()</a></code> /
-<code><a href="../reference/phs_on_selection_change.html">phs_on_selection_change()</a></code> rather than the raw
+<code><a href="../reference/read_selection.html">read_selection()</a></code> / <code><a href="../reference/set_selection.html">set_selection()</a></code> /
+<code><a href="../reference/on_selection_change.html">on_selection_change()</a></code> rather than the raw
 <code>session$userData</code> keys. This is the single point where
 future drill-down and URL-state features will hook in. See
 <code>R/phs_selection.R</code>.</p>
@@ -238,10 +300,8 @@ Shiny UI and server.</p>
 <span></span>
 <span><span class="co"># Returns</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  ui <span class="op">=</span> <span class="fu">htmltools</span><span class="fu">::</span><span class="va"><a href="https://rstudio.github.io/htmltools/reference/builder.html" class="external-link">tags</a></span><span class="op">$</span><span class="fu">div</span><span class="op">(</span><span class="va">...</span><span class="op">)</span>, <span class="co"># Shiny UI element</span></span>
-<span>  server <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">...</span></span>
-<span>  <span class="op">}</span> <span class="co"># or NULL</span></span>
+<span>  ui <span class="op">=</span> <span class="fu">htmltools</span><span class="fu">::</span><span class="va"><a href="https://rstudio.github.io/htmltools/reference/builder.html" class="external-link">tags</a></span><span class="op">$</span><span class="fu">div</span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,  <span class="co"># Shiny UI element</span></span>
+<span>  server <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span> <span class="va">...</span> <span class="op">}</span>  <span class="co"># or NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><strong>Key files</strong> (split by role to keep each file
 focused):</p>
@@ -311,7 +371,7 @@ each page descriptor.</li>
 <code><a href="../reference/materialise.html">materialise.phs_section()</a></code> arranges child results using
 the chosen layout (<code>rows</code>, <code>columns</code>,
 <code>grid</code>).</li>
-<li>Leaf methods (<code><a href="../reference/materialise.html">materialise.phs_kpi()</a></code>,
+<li>Leaf methods (<code>materialise.phs_kpi()</code>,
 <code><a href="../reference/materialise.html">materialise.phs_table()</a></code>, etc.) produce the final UI +
 server.</li>
 </ol>
@@ -329,18 +389,49 @@ server.</li>
 through the recursion:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">context</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  page_index <span class="op">=</span> <span class="fl">1L</span>, <span class="co"># Which page (for ID generation)</span></span>
-<span>  section_index <span class="op">=</span> <span class="fl">2L</span>, <span class="co"># Which section within the page</span></span>
-<span>  item_index <span class="op">=</span> <span class="fl">3L</span>, <span class="co"># Which item within the section</span></span>
-<span>  config <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="co"># App configuration</span></span>
+<span>  page_index <span class="op">=</span> <span class="fl">1L</span>,     <span class="co"># Which page (for ID generation)</span></span>
+<span>  section_index <span class="op">=</span> <span class="fl">2L</span>,  <span class="co"># Which section within the page</span></span>
+<span>  item_index <span class="op">=</span> <span class="fl">3L</span>,     <span class="co"># Which item within the section</span></span>
+<span>  config <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>   <span class="co"># App configuration</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="context-narrows-never-rebuilds">Context narrows, never rebuilds<a class="anchor" aria-label="anchor" href="#context-narrows-never-rebuilds"></a>
+</h3>
+<p><code>materialise.phs_page</code> and
+<code>materialise.phs_dashboard</code> sit at the boundary between the
+app-level context and a page’s children. Both build the child context
+with <code>utils::modifyList(context, list(...))</code> rather than
+constructing a fresh list:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># In materialise.phs_page / materialise.phs_dashboard:</span></span>
+<span><span class="va">child_context</span> <span class="op">&lt;-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/modifyList.html" class="external-link">modifyList</a></span><span class="op">(</span><span class="va">context</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  section_index <span class="op">=</span> <span class="va">i</span>,</span>
+<span>  item_index    <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  page_id       <span class="op">=</span> <span class="va">page_id</span>,</span>
+<span>  <span class="co"># ... page-specific overrides</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/materialise.html">materialise</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">children</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span>, ns <span class="op">=</span> <span class="va">page_ns</span>, context <span class="op">=</span> <span class="va">child_context</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="https://rdrr.io/r/utils/modifyList.html" class="external-link">modifyList()</a></code> overrides the page-specific keys
+(<code>section_index</code>, <code>page_id</code>, and so on) while
+preserving every field the app set further up the tree —
+<code>app_meta</code>, <code>current_data_release</code>,
+<code>global_controls</code>, <code>publication_subtype</code>,
+<code>home_page_id</code>. Rebuilding the list from scratch at this
+boundary would silently drop those app-level fields, and the failure
+mode is invisible. A leaf materialiser sees <code>NULL</code> instead of
+an error. This contract is locked by
+<code>tests/testthat/test-context-contract.R</code>, which asserts that
+a sentinel value (a marker used only to check that the context survives
+the journey), set in the app-level context, reaches a leaf descriptor
+unchanged.</p>
 </div>
 <div class="section level3">
 <h3 id="namespace-isolation">Namespace isolation<a class="anchor" aria-label="anchor" href="#namespace-isolation"></a>
 </h3>
 <p>Each page gets its own Shiny namespace via <code><a href="https://rdrr.io/pkg/shiny/man/NS.html" class="external-link">shiny::NS()</a></code>.
 This prevents ID collisions between pages:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># In materialise.phs_page:</span></span>
 <span><span class="va">page_ns</span> <span class="op">&lt;-</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/NS.html" class="external-link">NS</a></span><span class="op">(</span><span class="va">page_id</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/materialise.html">materialise</a></span><span class="op">(</span><span class="va">child</span>, ns <span class="op">=</span> <span class="va">page_ns</span>, context <span class="op">=</span> <span class="va">child_context</span><span class="op">)</span></span></code></pre></div>
@@ -384,13 +475,11 @@ the per-page header rendering via
 about and compliance pages and the theme-mode selector using a
 data-driven loop. Each page spec defines a config key, generator
 function, and section category:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">about_pages</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>key <span class="op">=</span> <span class="st">"compliance.about_app.enabled"</span>,</span>
-<span>gen <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="fu"><a href="../reference/about_app_page.html">about_app_page</a></span><span class="op">(</span><span class="va">config</span>, <span class="va">metadata</span><span class="op">)</span>,</span>
-<span>section <span class="op">=</span> <span class="st">"about"</span></span>
-<span>  <span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>key <span class="op">=</span> <span class="st">"compliance.about_app.enabled"</span>,</span>
+<span>      gen <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="fu"><a href="../reference/about_app_page.html">about_app_page</a></span><span class="op">(</span><span class="va">config</span>, <span class="va">metadata</span><span class="op">)</span>,</span>
+<span>      section <span class="op">=</span> <span class="st">"about"</span><span class="op">)</span>,</span>
 <span>  <span class="co"># ...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </li>
@@ -409,16 +498,16 @@ footer, and router dependencies into
 <p><strong>Compose server functions</strong> - all server functions
 collected from materialised components are composed into a single
 function:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">composed_server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="kw">for</span> <span class="op">(</span><span class="va">server_fn</span> <span class="kw">in</span> <span class="va">all_servers</span><span class="op">)</span> <span class="op">{</span></span>
-<span><span class="fu">server_fn</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span></span>
+<span>    <span class="fu">server_fn</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 </li>
 <li>
 <p><strong>Return shinyApp</strong></p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/shinyApp.html" class="external-link">shinyApp</a></span><span class="op">(</span>ui <span class="op">=</span> <span class="va">ui</span>, server <span class="op">=</span> <span class="va">composed_server</span><span class="op">)</span></span></code></pre></div>
 </li>
 </ol>
@@ -455,7 +544,7 @@ specification is the final step to ensure it gets top priority.</p>
 <div class="section level3">
 <h3 id="accessing-config">Accessing config<a class="anchor" aria-label="anchor" href="#accessing-config"></a>
 </h3>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Dot-notation traversal</span></span>
 <span><span class="fu"><a href="../reference/phs_config_get.html">phs_config_get</a></span><span class="op">(</span><span class="st">"compliance.accessibility_statement.enabled"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/phs_config_get.html">phs_config_get</a></span><span class="op">(</span><span class="st">"theme.preset"</span><span class="op">)</span></span>
@@ -502,11 +591,15 @@ descriptors using a positional pattern:</p>
 <h3 id="navigation-ids">Navigation IDs<a class="anchor" aria-label="anchor" href="#navigation-ids"></a>
 </h3>
 <p>Used for navbar tabs and URL routing. Generated from page titles:</p>
-<pre class="text"><code>"Summary"            → "summary"
-"Vaccination uptake" → "vaccination-uptake"</code></pre>
-<p>Topic child pages get hierarchical IDs:</p>
-<pre class="text"><code><span><span class="co"># Topic "Vaccination uptake" → child "MMR"</span></span>
-<span><span class="st">"vaccination-uptake/mmr"</span></span></code></pre>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="st">"Summary"</span>            → <span class="st">"summary"</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="st">"Vaccination uptake"</span> → <span class="st">"vaccination-uptake"</span></span></code></pre></div>
+<p>A topic’s child pages get a hierarchical id and a matching route. The
+two join differently, because the id is used for Shiny namespacing and
+CSS selectors, where a <code>/</code> is illegal:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Topic "Vaccination uptake" → child "MMR"</span></span>
+<span><span class="st">"vaccination-uptake__mmr"</span>   <span class="co"># page_id, joined with '__'</span></span>
+<span><span class="st">"vaccination-uptake/mmr"</span>    <span class="co"># route, joined with '/'</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -514,7 +607,7 @@ descriptors using a positional pattern:</p>
 </h2>
 <p>Server functions from materialised components are composed into
 one:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Collected during materialisation</span></span>
 <span><span class="va">all_servers</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="va">table_server_fn_1</span>,</span>
@@ -535,7 +628,7 @@ and <code>session</code>. Namespace isolation via
 <h3 id="adding-server-logic-to-a-component">Adding server logic to a component<a class="anchor" aria-label="anchor" href="#adding-server-logic-to-a-component"></a>
 </h3>
 <p>If your component needs reactive behaviour:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">materialise.phs_widget</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">ns</span> <span class="op">=</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/NS.html" class="external-link">NS</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span>,</span>
 <span>                                   <span class="va">context</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">output_id</span> <span class="op">&lt;-</span> <span class="fu">ns</span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">id</span><span class="op">)</span></span>
@@ -592,7 +685,7 @@ input and calls <code><a href="https://rstudio.github.io/bslib/reference/nav_sel
 <h3 id="programmatic-navigation">Programmatic navigation<a class="anchor" aria-label="anchor" href="#programmatic-navigation"></a>
 </h3>
 <p>From R code (e.g., in <code><a href="../reference/phs_custom.html">phs_custom()</a></code> server):</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Use phs_internal_link() in UI</span></span>
 <span><span class="fu"><a href="../reference/phs_internal_link.html">phs_internal_link</a></span><span class="op">(</span><span class="st">"About this data"</span>, <span class="st">"about-data"</span><span class="op">)</span></span>
 <span></span>
@@ -672,10 +765,10 @@ colours</li>
 <p><code><a href="../reference/phs_theme.html">phs_theme()</a></code> caches built theme objects keyed by
 <code>(preset, brand)</code>. Use
 <code><a href="../reference/phs_invalidate_theme_cache.html">phs_invalidate_theme_cache()</a></code> during development:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># After modifying SCSS tokens</span></span>
-<span><span class="fu"><a href="../reference/phs_invalidate_theme_cache.html">phs_invalidate_theme_cache</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_theme.html">phs_theme</a></span><span class="op">(</span><span class="op">)</span> <span class="co"># Rebuilds from scratch</span></span></code></pre></div>
+<span><span class="fu">phsshiny</span><span class="fu">:::</span><span class="fu"><a href="../reference/phs_invalidate_theme_cache.html">phs_invalidate_theme_cache</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_theme.html">phs_theme</a></span><span class="op">(</span><span class="op">)</span>  <span class="co"># Rebuilds from scratch</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -724,11 +817,11 @@ free-text field for reporting types that don’t map to a subtype.</p>
 <p><strong>Key files:</strong> <code>R/components_header.R</code>.</p>
 <p>Each page owns its header. <code>materialise.phs_page</code>
 emits:</p>
-<div class="sourceCode" id="cb25"><pre class="sourceCode html"><code class="sourceCode html"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">main</span><span class="dt">&gt;</span></span>
-<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">header</span> <span class="er">class</span><span class="ot">=</span><span class="st">"phs-page-header"</span><span class="dt">&gt;</span> ... <span class="dt">&lt;/</span><span class="kw">header</span><span class="dt">&gt;</span></span>
-<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">section</span><span class="dt">&gt;</span> ... <span class="dt">&lt;/</span><span class="kw">section</span><span class="dt">&gt;</span></span>
-<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>  ...</span>
-<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">main</span><span class="dt">&gt;</span></span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode html"><code class="sourceCode html"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">main</span><span class="dt">&gt;</span></span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">header</span> <span class="er">class</span><span class="ot">=</span><span class="st">"phs-page-header"</span><span class="dt">&gt;</span> ... <span class="dt">&lt;/</span><span class="kw">header</span><span class="dt">&gt;</span></span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">section</span><span class="dt">&gt;</span> ... <span class="dt">&lt;/</span><span class="kw">section</span><span class="dt">&gt;</span></span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a>  ...</span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">main</span><span class="dt">&gt;</span></span></code></pre></div>
 <p>The header is rendered by one of three internal builders, chosen by
 the page’s role:</p>
 <table class="table">
@@ -841,7 +934,7 @@ the errors are uniform regardless of which descriptor raised them.</p>
 <td><code>allow_null = TRUE</code></td>
 </tr>
 <tr class="even">
-<td><code>validate_number(x, name)</code></td>
+<td><code>validate_numeric(x, name)</code></td>
 <td>length-1 numeric</td>
 <td>
 <code>allow_null = TRUE</code>, <code>min</code>,
@@ -893,8 +986,8 @@ injection rules stay in lock-step.</p>
 <p>Data components (<code>phs_kpi</code>, <code>phs_table</code>,
 <code>phs_chart</code>) share a single server scaffold via
 <code><a href="../reference/build_data_component_server.html">build_data_component_server()</a></code> in
-<code>R/utils_filters.R</code>. It wires the filtered-data reactive
-(<code><a href="../reference/make_filtered_reactive.html">make_filtered_reactive()</a></code>), the per-component filter
+<code>R/utils_filters.R</code>. It wires the filtered-data-and-outcomes
+bundle (<code><a href="../reference/make_filtered_bundle.html">make_filtered_bundle()</a></code>), the per-component filter
 caption (<code><a href="../reference/build_component_filter_caption.html">build_component_filter_caption()</a></code>), and the panel
 module’s <code>session$userData</code> lookup, so the per-type server
 bodies only need to worry about type-specific rendering.</p>
@@ -1019,7 +1112,7 @@ entirely.</p>
 <div class="section level2">
 <h2 id="development-workflow">Development workflow<a class="anchor" aria-label="anchor" href="#development-workflow"></a>
 </h2>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 1. Make changes to R/ or inst/ files</span></span>
 <span></span>
 <span><span class="co"># 2. Generate documentation</span></span>
@@ -1038,12 +1131,12 @@ entirely.</p>
 <div class="section level3">
 <h3 id="after-scss-changes">After SCSS changes<a class="anchor" aria-label="anchor" href="#after-scss-changes"></a>
 </h3>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Invalidate cached theme objects</span></span>
-<span><span class="fu"><a href="../reference/phs_invalidate_theme_cache.html">phs_invalidate_theme_cache</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu">phsshiny</span><span class="fu">:::</span><span class="fu"><a href="../reference/phs_invalidate_theme_cache.html">phs_invalidate_theme_cache</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Update YAML fallback from SCSS tokens</span></span>
-<span><span class="fu"><a href="../reference/generate_brand_yaml.html">generate_brand_yaml</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu">phsshiny</span><span class="fu">:::</span><span class="fu"><a href="../reference/generate_brand_yaml.html">generate_brand_yaml</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Test both light and dark modes</span></span></code></pre></div>
 </div>
@@ -1051,6 +1144,32 @@ entirely.</p>
 <div class="section level2">
 <h2 id="extension-points">Extension points<a class="anchor" aria-label="anchor" href="#extension-points"></a>
 </h2>
+<div class="section level3">
+<h3 id="using-phs_custom">Using <code>phs_custom()</code><a class="anchor" aria-label="anchor" href="#using-phs_custom"></a>
+</h3>
+<p>App producers who need UI or server logic the package doesn’t yet
+cover, use <code><a href="../reference/phs_custom.html">phs_custom()</a></code>. It takes a UI object (or a
+function of <code>ns</code>) and an optional
+<code>function(input, output, session)</code> server body, and the
+framework materialises it alongside everything else.</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_custom.html">phs_custom</a></span><span class="op">(</span></span>
+<span>  ui <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">ns</span><span class="op">)</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html" class="external-link">plotOutput</a></span><span class="op">(</span><span class="fu">ns</span><span class="op">(</span><span class="st">"my_plot"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  server <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">output</span><span class="op">$</span><span class="va">my_plot</span> <span class="op">&lt;-</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html" class="external-link">renderPlot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The <code><a href="../reference/materialise.html">materialise()</a></code> function is <strong>not
+exported</strong>. It is the internal bridge between a descriptor layer
+and the Shiny out, adding methods outside the package is not supported.
+Keeping it internal allows the rendering layer to change without
+breaking apps. Everything below this section is an extension point for
+contributors working on the phsshiny package, not for app producers.</p>
+<p>If you are regularly using or repeating the same thing
+in<code><a href="../reference/phs_custom.html">phs_custom()</a></code>, that could be a signal the package is
+missing something. Raise it as an issue rather than working around the
+boundary.</p>
+</div>
 <div class="section level3">
 <h3 id="build-pass-throughs">Build pass-throughs<a class="anchor" aria-label="anchor" href="#build-pass-throughs"></a>
 </h3>

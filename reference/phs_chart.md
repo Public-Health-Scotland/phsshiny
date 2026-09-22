@@ -1,21 +1,36 @@
 # Create a chart / visualisation descriptor
 
-Defines a chart or visualisation. Used to provide a render function that
-returns a plot object; the framework handles all Shiny wiring
-(`renderPlot`, `plotOutput`, etc.) automatically.
+Defines a chart. Pass the data, then a function that draws it. The
+framework handles the Shiny wiring (`renderPlot`, `plotOutput`, and the
+plotly equivalents) automatically.
+
+    phs_chart(
+      admissions,
+      function(data) ggplot2::ggplot(data, ggplot2::aes(year, n)) +
+        ggplot2::geom_line(),
+      title    = "Admissions over time",
+      alt_text = "Admissions rising steadily from 2019 to 2024"
+    )
+
+The drawing function receives the filtered data as its first argument,
+so the parameter can be called anything. Declaring the data on the
+descriptor rather than wrangling it inside the drawing function is what
+lets filters, the data tab and the CSV download all see the same data. A
+visual with no data of its own belongs in
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md).
 
 ## Usage
 
 ``` r
 phs_chart(
+  data,
   render_func,
   title = NULL,
   subtitle = NULL,
-  alt_text = NULL,
-  type = "plot",
+  alt_text,
+  engine = "plot",
   height = "400px",
-  data = NULL,
-  show_data_tab = FALSE,
+  show_data_tab = TRUE,
   download = TRUE,
   metadata = NULL,
   filters = "all",
@@ -26,11 +41,18 @@ phs_chart(
 
 ## Arguments
 
+- data:
+
+  Data frame or function. The data the chart draws, either a data frame
+  or a function returning one for reactive data. Required, and passed to
+  `render_func` after the page filters have been applied.
+
 - render_func:
 
-  Function. A function that returns a plot object. For static charts,
-  use `function() { ... }`. The function is called inside a
-  `renderPlot()` (or `renderPlotly()`) context.
+  Function. Draws the chart and returns the plot object. Called with the
+  filtered data as its only argument, so `function(data)`, `function(d)`
+  and `\(df)` are all equivalent. Runs inside a `renderPlot()` or
+  `renderPlotly()` context.
 
 - title:
 
@@ -44,30 +66,27 @@ phs_chart(
 
 - alt_text:
 
-  Character or `NULL`. Alternative text for accessibility. Describes
-  what the chart shows.
+  Character. A description of what the chart shows, for screen reader
+  users. Required, because a chart without one fails WCAG 2.1 AA. Pass
+  `NA` for a purely decorative chart that adds nothing beyond the
+  surrounding text.
 
-- type:
+- engine:
 
-  Character. Rendering type: `"plot"` for static plots (base R, ggplot2)
-  or `"plotly"` for interactive plotly charts. Default: `"plot"`.
+  Character. Which renderer draws the chart: `"plot"` for static plots
+  (base R, ggplot2) or `"plotly"` for interactive plotly charts.
+  Default: `"plot"`.
 
 - height:
 
   Character. CSS height of the chart area. Default: `"400px"`.
 
-- data:
-
-  Data frame or function, or `NULL`. The underlying data for the chart.
-  Can be a static data frame or a function that returns a data frame
-  (for reactive data). Used to populate the data tab when
-  `show_data_tab = TRUE`. Default: `NULL`.
-
 - show_data_tab:
 
   Logical. Whether to show a "Data" tab alongside the chart, displaying
-  the underlying data as a table. Requires `data` to be provided.
-  Default: `FALSE`.
+  the underlying data as a table. On by default, because a chart alone
+  is not accessible to every reader and the table gives the same
+  information in a form screen readers can navigate. Default: `TRUE`.
 
 - download:
 
@@ -90,9 +109,8 @@ phs_chart(
 
   - `NULL`: Disable all filters for this chart
 
-  Only applicable when `data` is provided. Filter application occurs
-  before the `render_func` is called, so the render function receives
-  pre-filtered data.
+  Filters are applied before `render_func` is called, so the drawing
+  function always receives filtered data.
 
 - controls:
 
@@ -135,42 +153,41 @@ Other content:
 
 ``` r
 if (FALSE) { # \dontrun{
-# Static ggplot2 chart with automatic filtering
+# ggplot2 chart, filtered by the page filters automatically
 phs_chart(
-  render_func = function(data) {
+  mtcars,
+  function(data) {
     ggplot2::ggplot(data, ggplot2::aes(wt, mpg)) +
       ggplot2::geom_point()
   },
   title = "Weight vs MPG",
-  alt_text = "Scatter plot showing inverse relationship",
-  data = mtcars # Will be filtered by page filters
+  alt_text = "Scatter plot showing heavier cars reach fewer miles per gallon"
+)
+
+# The parameter name is up to you, only the position matters
+phs_chart(mtcars, \(d) plot(d$wt, d$mpg),
+  alt_text = "Scatter plot of weight against miles per gallon"
 )
 
 # Interactive plotly chart
 phs_chart(
-  render_func = function() {
-    plotly::plot_ly(mtcars, x = ~wt, y = ~mpg)
-  },
-  type = "plotly"
+  mtcars,
+  function(data) plotly::plot_ly(data, x = ~wt, y = ~mpg),
+  engine = "plotly",
+  alt_text = "Interactive scatter plot of weight against miles per gallon"
 )
 
-# Chart with data tab
+# With a data tab, and ignoring the page filters
 phs_chart(
-  render_func = function() {
-    plot(mtcars$wt, mtcars$mpg)
-  },
-  title = "Weight vs MPG",
-  data = mtcars,
-  show_data_tab = TRUE
+  mtcars,
+  function(data) plot(data$wt, data$mpg),
+  title         = "Weight vs MPG",
+  alt_text      = "Scatter plot of weight against miles per gallon",
+  show_data_tab = TRUE,
+  filters       = NULL
 )
 
-# Chart with filters disabled
-phs_chart(
-  render_func = function(data) {
-    plot(data$wt, data$mpg)
-  },
-  data = mtcars,
-  filters = NULL # Don't apply page filters
-)
+# A decorative chart that the surrounding text already explains
+phs_chart(mtcars, function(data) plot(data$wt), alt_text = NA)
 } # }
 ```

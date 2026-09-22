@@ -174,6 +174,18 @@ Flat design — no card shadows by default:
 | `--phs-shadow-card`     | `none`                       | `none`                      |
 | `--phs-shadow-dropdown` | `0 2px 8px rgba(0,0,0,0.08)` | `0 2px 8px rgba(0,0,0,0.3)` |
 
+### Border radius
+
+A near-flat radius scale, close to square, in keeping with the wider
+organisational brand. Does not vary between light and dark mode.
+
+| Property                  | Value   | Common use                                        |
+|---------------------------|---------|---------------------------------------------------|
+| `--border-radius`         | `2px`   | Default — buttons, inputs, dropdown menus         |
+| `--border-radius-lg`      | `4px`   | Prominent surfaces — modals, chart/table cards    |
+| `--border-radius-sm`      | `2px`   | Subtle — badges, compact inputs                   |
+| `--bs-border-radius-pill` | `50rem` | Full pill — KPI trend chips, header status badges |
+
 ### KPI-specific properties
 
 | Property                    | Default                              |
@@ -264,8 +276,8 @@ phs_custom(
 
 ``` r
 phs_theme_aware_img(
-  light_src = "img/logo-light.png",
-  dark_src = "img/logo-dark.png",
+  asset_light = "logo-light.png",
+  asset_dark = "logo-dark.png",
   alt = "Organisation logo"
 )
 ```
@@ -310,16 +322,18 @@ buttons) use the `--phs-color-on-primary` CSS custom property which can
 be themed independently in dark mode.
 
 The alias is what stops `bslib::color_contrast_warnings` from
-complaining. See `vignette("component-overrides.html")` and
-`vignette("dev-mode.html")` for details.
+complaining. See
+[`vignette("component-overrides")`](https://code.publichealthscotland.scot/phsshiny/articles/component-overrides.md)
+and
+[`vignette("dev-mode")`](https://code.publichealthscotland.scot/phsshiny/articles/dev-mode.md)
+for details.
 
 ## Adding or modifying tokens
 
 1.  Edit the SCSS source in `inst/sass/phs-brand.scss`.
 2.  If adding new CSS custom properties, add them to both light and dark
     sections in `inst/sass/phs-theme-modes.scss`.
-3.  Run
-    [`generate_brand_yaml()`](https://code.publichealthscotland.scot/phsshiny/reference/generate_brand_yaml.md)
-    to update the YAML fallback.
+3.  Run `phsshiny:::generate_brand_yaml()` to update the YAML fallback.
+    It is internal, so it needs the three-colons.
 4.  Test with both example apps in light and dark modes.
 5.  Verify colour contrast with accessibility tools.

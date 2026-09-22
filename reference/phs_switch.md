@@ -7,7 +7,7 @@ filters, a switch does not remove rows from data; it signals a change in
 
 Switch values are stored in `session$userData` under a key derived from
 the page scope and switch ID. Use
-[`get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/get_switch_value.md)
+[`phs_get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_switch_value.md)
 to read the current value inside `render_func` or custom server code.
 
 A `phs_switch` is placed inside
@@ -34,7 +34,7 @@ phs_switch(id = NULL, label, choices, selected = NULL, optional = FALSE)
 
   Named or unnamed character vector of option values. When named, names
   are shown to users and values are stored/returned by
-  [`get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/get_switch_value.md).
+  [`phs_get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_switch_value.md).
 
 - selected:
 
@@ -53,7 +53,7 @@ A `phs_switch` descriptor object.
 ## See also
 
 [`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md),
-[`get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/get_switch_value.md)
+[`phs_get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_switch_value.md)
 
 Other filters:
 [`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md),
@@ -85,7 +85,7 @@ phs_control_panel(
 # Read the switch value inside a chart render function
 phs_chart(
   render_func = function(data) {
-    metric <- get_switch_value("metric") %||% "counts"
+    metric <- phs_get_switch_value("metric") %||% "counts"
     col <- if (metric == "counts") "Admissions" else "Rate"
     barplot(data[[col]], names.arg = data[["Year"]])
   },

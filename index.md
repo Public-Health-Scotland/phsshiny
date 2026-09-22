@@ -28,8 +28,6 @@ to cover:
   to maximise usability and trust in PHS outputs, but minimise
   development overheads and maintenance
 
-![](reference/figures/README-hero.png)
-
 ## What you can build
 
 - **App templates** with
@@ -52,9 +50,8 @@ to cover:
   [`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md)
   and the `phs_filter_*()` family, binding to data components with no
   server code.
-- **Forms** with
-  [`phs_form()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form.md)
-  and composable validation rules.
+- **Forms** (experimental) with composable validation rules, sharing
+  input components with the filter system.
 - **Theming, configuration, metadata, and compliance** handled by the
   framework.
 
@@ -114,8 +111,10 @@ phs_publication(
   title = "[Topic] incidence in Scotland",
   home_page = phs_home_page(
     phs_section("Key findings", layout = "columns",
-      phs_kpi("New cases", 35000, trend = "+2.1%"),
-      phs_kpi("Mortality", 15000, trend = "-0.5%", theme = "success")
+      phs_kpi(title = "New cases", value = 35000, trend = "+2.1%",
+              trend_val = "negative"),
+      phs_kpi(title = "Mortality", value = 15000, trend = "-0.5%",
+              trend_val = "negative")
     ),
     phs_section("Overview",
       phs_text("[Topic] incidence has risen.")
@@ -128,8 +127,8 @@ Review help files for functions with `?<function_name>` in an R console.
 
 ## Learn more
 
-- [Getting
-  started](https://public-health-scotland.github.io/phsshiny/articles/getting-started.html)
+- [Get
+  started](https://public-health-scotland.github.io/phsshiny/articles/phsshiny.html)
 - [App
   types](https://public-health-scotland.github.io/phsshiny/articles/app-types.html)
 - [Architecture](https://public-health-scotland.github.io/phsshiny/articles/architecture.html)

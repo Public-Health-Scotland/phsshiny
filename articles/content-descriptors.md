@@ -75,13 +75,13 @@ filter and switch descriptors. These are attached via
 
 ``` r
 phs_page(
-  "Summary", # Title shown in the tab
-  phs_text("Overview of..."), # Child content (any number of children)
-  icon = "house", # Optional Bootstrap icon name
-  id = "overview", # Optional custom ID
-  subtitle = NULL, # Optional short context line under the main heading
-  toc = FALSE, # TRUE to render the right-column TOC sidebar
-  controls = NULL # Optional phs_control_panel(...)
+  "Summary",                   # Title shown in the tab
+  phs_text("Overview of..."),  # Child content (any number of children)
+  icon = "house",              # Optional Bootstrap icon name
+  id = "overview",             # Optional custom ID
+  subtitle = NULL,             # Optional short context line under the main heading
+  toc = FALSE,                 # TRUE to render the right-column TOC sidebar
+  controls = NULL              # Optional phs_control_panel(...)
 )
 ```
 
@@ -131,20 +131,16 @@ necessary to be viewed at once using multiple related visualisations.
 
 ``` r
 phs_dashboard(
-  "Surveillance",
-  icon = "heart-pulse",
-  phs_section("Headline KPIs",
-    layout = "columns", columns = 3,
-    phs_kpi("Admissions", 12402),
-    phs_kpi("Mortality / 100k", 146),
-    phs_kpi("Average stay (days)", 4.8)
+  "Surveillance", icon = "heart-pulse",
+  phs_section("Headline KPIs", layout = "columns", columns = 3,
+    phs_kpi(title = "Admissions", value = 12402),
+    phs_kpi(title = "Mortality / 100k", value = 146),
+    phs_kpi(title = "Average stay (days)", value = 4.8)
   ),
-  phs_section("Trend over time",
-    width = "two-thirds",
+  phs_section("Trend over time", width = "two-thirds",
     phs_chart(...)
   ),
-  phs_section("By age band",
-    width = "third",
+  phs_section("By age band", width = "third",
     phs_chart(...)
   )
 )
@@ -167,15 +163,12 @@ phs_dashboard(
 ### `phs_topic()` — a dropdown grouping of pages
 
 ``` r
-phs_topic("[Topic] uptake",
-  icon = "shield-plus",
-  phs_page(
-    "Group A",
-    phs_section("Overview", phs_kpi("Uptake", "94.2%"))
+phs_topic("[Topic] uptake", icon = "shield-plus",
+  phs_page("Group A",
+    phs_section("Overview", phs_kpi(title = "Uptake", value = "94.2%"))
   ),
-  phs_page(
-    "Group B",
-    phs_section("Overview", phs_kpi("Uptake", "72.1%"))
+  phs_page("Group B",
+    phs_section("Overview", phs_kpi(title = "Uptake", value = "72.1%"))
   )
 )
 ```
@@ -183,8 +176,9 @@ phs_topic("[Topic] uptake",
 **Key points:**
 
 - Groups related pages under a single navbar dropdown
-- Child page IDs are hierarchical: `"vaccination-uptake/mmr"`,
-  `"vaccination-uptake/flu"`
+- Child page ids join with `__` (`"vaccination-uptake__mmr"`), while the
+  URL route joins with `/` (`#/vaccination-uptake/mmr`). The id is used
+  for Shiny namespacing so it never contains a `/`.
 - Useful for organising many pages without cluttering the main
   navigation
 
@@ -194,11 +188,12 @@ phs_topic("[Topic] uptake",
 
 ``` r
 phs_section(
-  "Key Findings", # Section heading
-  phs_kpi("Cases", 1234), # Child content
-  phs_kpi("Rate", 45.2), # More child content
-  layout = "columns", # "rows", "columns", or "grid"
-  columns = 3 # Number of columns (1-4)
+
+  "Key Findings",              # Section heading
+  phs_kpi(title = "Cases", value = 1234),      # Child content
+  phs_kpi(title = "Rate", value = 45.2),       # More child content
+  layout = "columns",          # "rows", "columns", or "grid"
+  columns = 3                  # Number of columns (1-4)
 )
 ```
 
@@ -215,14 +210,24 @@ phs_section(
 ### `phs_kpi()` — a key performance indicator card
 
 ``` r
+# The common case: the card computes its number from data
 phs_kpi(
-  "New Cases", # Title
-  35000, # Value (number or string)
-  subtitle = "per 100,000", # Optional subtitle
-  trend = "+2.1%", # Optional trend text
-  trend_direction = "up", # "up", "down", or "neutral"
-  icon = "activity", # Optional Bootstrap icon
-  theme = "primary" # "primary", "success", "danger", "info", "warning"
+  cases,                       # The data, always first
+  column = "n",                # The column to aggregate
+  calc = "sum",                # sum, mean, median, count, max or min
+  title = "New cases",         # Required label
+  subtitle = "per 100,000",    # Optional subtitle
+  icon = "activity"            # Optional Bootstrap icon
+)
+
+# A static card, for a number that is not computed
+phs_kpi(
+  title = "New cases",
+  value = 35000,
+  subtitle = "per 100,000",
+  trend = "+2.1%",             # Shown as written, arrow from the leading sign
+  trend_val = "negative",      # What an increase means: positive, negative, neutral
+  icon = "activity"
 )
 ```
 
@@ -234,11 +239,11 @@ phs_kpi(
 
 ``` r
 phs_table(
-  my_dataframe, # data.frame or function returning data.frame
-  caption = "Table 1: Data", # Optional caption
-  download = TRUE, # Show CSV/Excel download buttons
-  page_length = 10, # Rows per page
-  metadata = list(...) # Optional metadata for the about data page
+  my_dataframe,                # data.frame or function returning data.frame
+  caption = "Table 1: Data",   # Optional caption
+  download = TRUE,             # Show CSV/Excel download buttons
+  page_length = 10,            # Rows per page
+  metadata = list(...)         # Optional metadata for the about data page
 )
 ```
 
@@ -268,26 +273,37 @@ phs_table(
 
 ``` r
 phs_chart(
-  render_func = function() {
+  rates,                        # The data, always first
+  function(data) {              # The function that draws it, always second
     ggplot2::ggplot(data, ggplot2::aes(year, rate)) +
       ggplot2::geom_line()
   },
-  title = "Trend", # Optional card title
-  alt_text = "Line chart ...", # Alt text
-  type = "plot", # "plot" or "plotly"
-  show_data_tab = TRUE, # Shows a data tab
-  download = TRUE, # Allows downloading of the chart and data
-  height = "400px" # CSS height
+  title = "Trend",              # Optional card title
+  alt_text = "Line chart ...",  # Alt text
+  engine = "plot",              # "plot" or "plotly"
+  show_data_tab = TRUE,         # Shows a data tab
+  download = TRUE,              # Allows downloading of the chart and data
+  height = "400px"              # CSS height
 )
 ```
 
 **Key points:**
 
-- `render_func` must be a **function** that produces the plot
-- `alt_text` must always be provided for accessibility
-- `type = "plot"` uses base R / ggplot2; `type = "plotly"` uses plotly
-  (requires the `plotly` package)
-- `show_data_tab()` is recommended for accessibility as well as
+- `data` comes first and is required, the same as
+  [`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)
+  and
+  [`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md).
+  Declaring it is what lets filters, the data tab and the download all
+  see the same data. A visual with no data of its own belongs in
+  [`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
+- The drawing function receives the filtered data as its first argument,
+  so the parameter can be called anything: `function(data)`,
+  `function(d)` and `\(df)` are all equivalent
+- `alt_text` is required, because a chart without a description fails
+  WCAG 2.1 AA. Pass `alt_text = NA` for a purely decorative chart
+- `engine = "plot"` uses base R or ggplot2, `engine = "plotly"` uses
+  plotly (requires the `plotly` package)
+- `show_data_tab` is recommended for accessibility as well as
   consistency
 
 ### `phs_text()` — markdown text block
@@ -343,29 +359,27 @@ types:
 ``` r
 app <- phs_publication(
   title = "Health topic",
+
   home_page = phs_home_page(
-    phs_section("Key findings",
-      layout = "columns",
-      phs_kpi("Group A", "94.2%", trend = "+0.3%", theme = "success"),
-      phs_kpi("Group B", "72.1%", trend = "-1.2%", theme = "warning")
+    phs_section("Key findings", layout = "columns",
+      phs_kpi(title = "Group A", value = 0.942, format = "percent",
+              trend = "+0.3%", trend_val = "positive"),
+      phs_kpi(title = "Group B", value = 0.721, format = "percent",
+              trend = "-1.2%", trend_val = "positive")
     )
   ),
+
   pages = list(
-    phs_topic("Uptake",
-      icon = "shield-plus",
-      phs_page(
-        "Group A",
-        phs_section("Overview", phs_kpi("Uptake", "94.2%"))
+    phs_topic("Uptake", icon = "shield-plus",
+      phs_page("Group A",
+        phs_section("Overview", phs_kpi(title = "Uptake", value = "94.2%"))
       ),
-      phs_page(
-        "Group B",
-        phs_section("Overview", phs_kpi("Uptake", "72.1%"))
+      phs_page("Group B",
+        phs_section("Overview", phs_kpi(title = "Uptake", value = "72.1%"))
       )
     ),
-    phs_page(
-      "Data",
-      phs_section(
-        "Full Data",
+    phs_page("Data",
+      phs_section("Full Data",
         phs_table(
           mtcars[1:10, ],
           caption = "Trend Data",
@@ -374,6 +388,7 @@ app <- phs_publication(
       )
     )
   ),
+
   metadata = list(
     description = "Health topic report.",
     contact = list(email = "phs.topic@phs.scot")
@@ -391,20 +406,15 @@ with filter descriptors. Filters automatically bind to data components
 ``` r
 phs_page("Dashboard",
   controls = phs_control_panel(
-    phs_filter_select("board",
-      column = "Board",
+    phs_filter_select("board", column = "Board",
       label = "NHS Board",
-      choices = c(...)
-    ),
-    phs_filter_range("year",
-      column = "Year",
-      label = "Year", min = 2021, max = 2025
-    )
+      choices = c(...)),
+    phs_filter_range("year", column = "Year",
+      label = "Year", min = 2021, max = 2025)
   ),
-  phs_section(
-    "Data",
-    phs_table(my_data), # Filtered automatically
-    phs_table(my_data, filters = NULL) # Unfiltered
+  phs_section("Data",
+    phs_table(my_data),                    # Filtered automatically
+    phs_table(my_data, filters = NULL)     # Unfiltered
   )
 )
 ```
@@ -425,7 +435,7 @@ saves launching the whole app just to confirm the structure is right.
 
 ``` r
 library(phsshiny)
-page <- phs_page("Summary", phs_text("Hello"), phs_kpi("X", 1))
+page <- phs_page("Summary", phs_text("Hello"), phs_kpi(title = "X", value = 1))
 print(page)
 #> <phs_page> 'Summary' [2 children]
 ```

@@ -25,26 +25,20 @@ accreditation mark and the publication type are included:
 
 ``` r
 # Accredited official statistics - renders the OSR badge
-phs_accredited_official_stats(
-  title = "[Topic] incidence in Scotland",
-  home_page = phs_home_page(...),
-  pages = list(...)
-)
+phs_accredited_official_stats(title = "[Topic] incidence in Scotland",
+                              home_page = phs_home_page(...),
+                              pages     = list(...))
 
 # Official statistics - renders a purple "Official statistics" tag
-phs_official_stats(
-  title = "[Topic] quarterly",
-  home_page = phs_home_page(...),
-  pages = list(...)
-)
+phs_official_stats(title = "[Topic] quarterly",
+                   home_page = phs_home_page(...),
+                   pages     = list(...))
 
 # Official statistics in development - renders the tag plus a
 # development banner linking to the about-app page.
-phs_official_stats_in_dev(
-  title = "New [topic] register",
-  home_page = phs_home_page(...),
-  pages = list(...)
-)
+phs_official_stats_in_dev(title = "New [topic] register",
+                          home_page = phs_home_page(...),
+                          pages     = list(...))
 ```
 
 Each wrapper is a thin alias for
@@ -61,24 +55,19 @@ everything else is a
 [`phs_topic()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_topic.md)).
 
 ``` r
-pages <- list(
+pages = list(
   # A grouped dropdown of related pages
-  phs_topic(
-    "Topic",
+  phs_topic("Topic",
     phs_page("Group A", phs_section(...)),
     phs_page("Group B", phs_section(...))
   ),
-  phs_page(
-    "Data",
-    phs_section(
-      "Tables",
+  phs_page("Data",
+    phs_section("Tables",
       phs_table(my_data, caption = "Activity by area")
     )
   ),
-  phs_page(
-    "Methodology",
-    phs_section(
-      "Definitions",
+  phs_page("Methodology",
+    phs_section("Definitions",
       phs_text("Activity is counted on discharge date.")
     )
   )
@@ -99,15 +88,13 @@ phs_publication(
   title = "Hospital activity",
   global_controls = list(
     phs_filter_select("board", "Board", "NHS Board",
-      choices = unique(activity_data$Board),
-      multiple = TRUE
-    ),
+                      choices = unique(activity_data$Board),
+                      multiple = TRUE),
     phs_filter_range_date("dates", "Date", "Date range",
-      start = "2020-01-01", end = "2024-12-31"
-    )
+                          start = "2020-01-01", end = "2024-12-31")
   ),
   home_page = phs_home_page(...),
-  pages = list(...)
+  pages     = list(...)
 )
 ```
 
@@ -142,8 +129,8 @@ for how it feeds the pages.
 ## 5 - run, deploy, iterate
 
 ``` r
-shiny::runApp("app.R") # local
-rsconnect::deployApp(".") # deploy
+shiny::runApp("app.R")          # local
+rsconnect::deployApp(".")       # deploy
 ```
 
 Iterate on the descriptors, and the framework handles the wiring.
@@ -160,35 +147,24 @@ phs_data_explorer(
   title = "Activity explorer",
   global_controls = list(
     phs_filter_select("board", "Board", "NHS Board",
-      choices = unique(activity_data$Board),
-      multiple = TRUE
-    )
+                      choices = unique(activity_data$Board),
+                      multiple = TRUE)
   ),
   pages = list(
-    phs_dashboard(
-      "Overview",
-      phs_section("Headline KPIs",
-        layout = "columns", columns = 3,
-        phs_kpi("Admissions",
-          data = activity_data,
-          column = "Admissions", agg = "sum"
-        ),
-        phs_kpi("Bed days",
-          data = activity_data,
-          column = "BedDays", agg = "sum"
-        ),
-        phs_kpi("Average stay (days)",
-          data = activity_data,
-          column = "LOS", agg = "mean"
-        )
+    phs_dashboard("Overview",
+      phs_section("Headline KPIs", layout = "columns", columns = 3,
+        phs_kpi(title = "Admissions", data = activity_data,
+                column = "Admissions", calc = "sum"),
+        phs_kpi(title = "Bed days",   data = activity_data,
+                column = "BedDays",    calc = "sum"),
+        phs_kpi(title = "Average stay (days)", data = activity_data,
+                column = "LOS",        calc = "mean")
       ),
-      phs_section("Trend",
-        width = "two-thirds",
-        phs_chart(function(data) plot_trend(data), data = activity_data)
+      phs_section("Trend", width = "two-thirds",
+        phs_chart(activity_data, plot_trend, alt_text = "Trend in activity over time")
       ),
-      phs_section("By board",
-        width = "third",
-        phs_chart(function(data) plot_by_board(data), data = activity_data)
+      phs_section("By board", width = "third",
+        phs_chart(activity_data, plot_by_board, alt_text = "Activity by NHS board")
       )
     )
   )

@@ -7,6 +7,56 @@ who need to extend the framework, add new components, or understand how
 the build system works. For using the package, see
 [`vignette("phsshiny")`](https://code.publichealthscotland.scot/phsshiny/articles/phsshiny.md).
 
+## Glossary
+
+A few terms recur throughout this guide and the other developer-facing
+vignettes. They are defined once here rather than re-explained at every
+occurrence.
+
+- **reactive** — a value that Shiny keeps up to date on its own. Read it
+  inside a render function or an observer, and that code re-runs
+  automatically whenever the reactive’s value changes, instead of you
+  writing the update logic by hand. phsshiny stores filter and switch
+  selections as reactives, so every table, chart, and KPI watching one
+  updates as soon as the user changes it.
+- **descriptor** — the plain R object produced by functions like
+  [`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md)
+  or
+  [`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md).
+  It records what should appear on the page without any Shiny code
+  running yet, and only becomes part of a working app once passed
+  through materialise.
+- **materialise** — both the step, and the name of the internal function
+  ([`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)),
+  that turns a descriptor into a real Shiny UI element and, where
+  needed, its matching server logic. Every content type has its own
+  materialise method, chosen by dispatch.
+- **namespace** — the naming scope Shiny gives each page via
+  [`shiny::NS()`](https://rdrr.io/pkg/shiny/man/NS.html), so that two
+  pages can each have, say, an input called “board” without the two
+  colliding as the same underlying Shiny id.
+- **dispatch** — R’s mechanism, used here through S3 classes, for
+  choosing which specific version of a function runs based on the class
+  of the object passed to it. Calling
+  [`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
+  on a `phs_kpi` descriptor runs the KPI-specific method, on a
+  `phs_table` descriptor the table-specific one, and so on, without the
+  caller needing to say which.
+- **hook** — a function Shiny runs automatically at a fixed point in an
+  app’s life, without the app producer calling it directly. The
+  `onStart` hook is one example, firing immediately before an app starts
+  serving requests.
+- **suspend** — Shiny pausing recalculation of an output the reader
+  isn’t currently viewing (a hidden tab, for example), so the app avoids
+  redoing work nobody can see. It resumes automatically once the output
+  becomes visible again.
+- **invalidation** — marking a cached result as out of date, so it is
+  rebuilt from scratch next time it’s needed rather than reused.
+  phsshiny caches built theme objects and calls
+  [`phs_invalidate_theme_cache()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_invalidate_theme_cache.md)
+  to invalidate that cache when the underlying SCSS tokens change and
+  the cached version would otherwise go stale.
+
 ## Four-layer architecture
 
 phsshiny separates concerns into four layers:
@@ -56,17 +106,21 @@ adds enough rendering surface to warrant separation), `R/phs_filters.R`
 
 ``` r
 # A descriptor is just a structured list
-kpi <- phs_kpi("Cases", 35000, trend = "+2.1%")
+kpi <- phs_kpi(title = "Cases", value = 35000, trend = "+2.1%")
 
 class(kpi)
 #> [1] "phs_kpi"     "phs_content"
 
 str(kpi)
-#> List of 8
-#>  $ title          : chr "Cases"
-#>  $ value          : num 35000
-#>  $ trend          : chr "+2.1%"
-#>  $ trend_direction: chr "up"
+#> List of 14
+#>  $ data       : NULL
+#>  $ column     : NULL
+#>  $ calc       : NULL
+#>  $ format     : chr "number"
+#>  $ title      : chr "Cases"
+#>  $ value      : num 35000
+#>  $ trend      : chr "+2.1%"
+#>  $ trend_val  : chr "neutral"
 #>  ...
 ```
 
@@ -111,14 +165,14 @@ str(kpi)
     └── phs_switch                     → Display-mode toggle (segmented)
 
 Filter materialisers register a typed slot via
-[`phs_register_slot()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_register_slot.md)
+[`register_slot()`](https://code.publichealthscotland.scot/phsshiny/reference/register_slot.md)
 alongside their `session$userData` reactive. Framework code reads
 through
-[`phs_read_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_selection.md)
+[`read_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/read_selection.md)
 /
-[`phs_set_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_set_selection.md)
+[`set_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/set_selection.md)
 /
-[`phs_on_selection_change()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_on_selection_change.md)
+[`on_selection_change()`](https://code.publichealthscotland.scot/phsshiny/reference/on_selection_change.md)
 rather than the raw `session$userData` keys. This is the single point
 where future drill-down and URL-state features will hook in. See
 `R/phs_selection.R`.
@@ -139,10 +193,8 @@ materialise(x, ns, context)
 
 # Returns
 list(
-  ui = htmltools::tags$div(...), # Shiny UI element
-  server = function(input, output, session) {
-    ...
-  } # or NULL
+  ui = htmltools::tags$div(...),  # Shiny UI element
+  server = function(input, output, session) { ... }  # or NULL
 )
 ```
 
@@ -185,8 +237,7 @@ list(
 3.  [`materialise.phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
     arranges child results using the chosen layout (`rows`, `columns`,
     `grid`).
-4.  Leaf methods
-    ([`materialise.phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md),
+4.  Leaf methods (`materialise.phs_kpi()`,
     [`materialise.phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md),
     etc.) produce the final UI + server.
 
@@ -206,12 +257,42 @@ recursion:
 
 ``` r
 context <- list(
-  page_index = 1L, # Which page (for ID generation)
-  section_index = 2L, # Which section within the page
-  item_index = 3L, # Which item within the section
-  config = list(...) # App configuration
+  page_index = 1L,     # Which page (for ID generation)
+  section_index = 2L,  # Which section within the page
+  item_index = 3L,     # Which item within the section
+  config = list(...)   # App configuration
 )
 ```
+
+### Context narrows, never rebuilds
+
+`materialise.phs_page` and `materialise.phs_dashboard` sit at the
+boundary between the app-level context and a page’s children. Both build
+the child context with `utils::modifyList(context, list(...))` rather
+than constructing a fresh list:
+
+``` r
+# In materialise.phs_page / materialise.phs_dashboard:
+child_context <- utils::modifyList(context, list(
+  section_index = i,
+  item_index    = 1L,
+  page_id       = page_id,
+  # ... page-specific overrides
+))
+materialise(x$children[[i]], ns = page_ns, context = child_context)
+```
+
+[`modifyList()`](https://rdrr.io/r/utils/modifyList.html) overrides the
+page-specific keys (`section_index`, `page_id`, and so on) while
+preserving every field the app set further up the tree — `app_meta`,
+`current_data_release`, `global_controls`, `publication_subtype`,
+`home_page_id`. Rebuilding the list from scratch at this boundary would
+silently drop those app-level fields, and the failure mode is invisible.
+A leaf materialiser sees `NULL` instead of an error. This contract is
+locked by `tests/testthat/test-context-contract.R`, which asserts that a
+sentinel value (a marker used only to check that the context survives
+the journey), set in the app-level context, reaches a leaf descriptor
+unchanged.
 
 ### Namespace isolation
 
@@ -274,11 +355,9 @@ flowchart LR
 
     ``` r
     about_pages <- list(
-      list(
-    key = "compliance.about_app.enabled",
-    gen = function() about_app_page(config, metadata),
-    section = "about"
-      ),
+      list(key = "compliance.about_app.enabled",
+          gen = function() about_app_page(config, metadata),
+          section = "about"),
       # ...
     )
     ```
@@ -303,7 +382,7 @@ flowchart LR
     ``` r
     composed_server <- function(input, output, session) {
       for (server_fn in all_servers) {
-    server_fn(input, output, session)
+        server_fn(input, output, session)
       }
     }
     ```
@@ -392,16 +471,19 @@ sanitisation).
 
 Used for navbar tabs and URL routing. Generated from page titles:
 
-``` text
+``` r
 "Summary"            → "summary"
 "Vaccination uptake" → "vaccination-uptake"
 ```
 
-Topic child pages get hierarchical IDs:
+A topic’s child pages get a hierarchical id and a matching route. The
+two join differently, because the id is used for Shiny namespacing and
+CSS selectors, where a `/` is illegal:
 
-``` text
+``` r
 # Topic "Vaccination uptake" → child "MMR"
-"vaccination-uptake/mmr"
+"vaccination-uptake__mmr"   # page_id, joined with '__'
+"vaccination-uptake/mmr"    # route, joined with '/'
 ```
 
 ## Server composition
@@ -560,8 +642,8 @@ during development:
 
 ``` r
 # After modifying SCSS tokens
-phs_invalidate_theme_cache()
-theme <- phs_theme() # Rebuilds from scratch
+phsshiny:::phs_invalidate_theme_cache()
+theme <- phs_theme()  # Rebuilds from scratch
 ```
 
 ## Developer internals
@@ -689,7 +771,7 @@ are uniform regardless of which descriptor raised them.
 | Validator                           | Accepts                   | Common option                     |
 |-------------------------------------|---------------------------|-----------------------------------|
 | `validate_string(x, name)`          | length-1 character        | `allow_null = TRUE`               |
-| `validate_number(x, name)`          | length-1 numeric          | `allow_null = TRUE`, `min`, `max` |
+| `validate_numeric(x, name)`         | length-1 numeric          | `allow_null = TRUE`, `min`, `max` |
 | `validate_logical(x, name)`         | length-1 logical          | `allow_null = TRUE`               |
 | `validate_choice(x, name, choices)` | length-1 character in set | `allow_null = TRUE`               |
 | `validate_html_id(x, name)`         | valid HTML id slug        | —                                 |
@@ -712,8 +794,8 @@ lock-step.
 Data components (`phs_kpi`, `phs_table`, `phs_chart`) share a single
 server scaffold via
 [`build_data_component_server()`](https://code.publichealthscotland.scot/phsshiny/reference/build_data_component_server.md)
-in `R/utils_filters.R`. It wires the filtered-data reactive
-([`make_filtered_reactive()`](https://code.publichealthscotland.scot/phsshiny/reference/make_filtered_reactive.md)),
+in `R/utils_filters.R`. It wires the filtered-data-and-outcomes bundle
+([`make_filtered_bundle()`](https://code.publichealthscotland.scot/phsshiny/reference/make_filtered_bundle.md)),
 the per-component filter caption
 ([`build_component_filter_caption()`](https://code.publichealthscotland.scot/phsshiny/reference/build_component_filter_caption.md)),
 and the panel module’s `session$userData` lookup, so the per-type server
@@ -773,15 +855,47 @@ pkgdown::build_site()
 
 ``` r
 # Invalidate cached theme objects
-phs_invalidate_theme_cache()
+phsshiny:::phs_invalidate_theme_cache()
 
 # Update YAML fallback from SCSS tokens
-generate_brand_yaml()
+phsshiny:::generate_brand_yaml()
 
 # Test both light and dark modes
 ```
 
 ## Extension points
+
+### Using `phs_custom()`
+
+App producers who need UI or server logic the package doesn’t yet cover,
+use
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md).
+It takes a UI object (or a function of `ns`) and an optional
+`function(input, output, session)` server body, and the framework
+materialises it alongside everything else.
+
+``` r
+phs_custom(
+  ui = function(ns) shiny::plotOutput(ns("my_plot")),
+  server = function(input, output, session) {
+    output$my_plot <- shiny::renderPlot(plot(1:10))
+  }
+)
+```
+
+The
+[`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
+function is **not exported**. It is the internal bridge between a
+descriptor layer and the Shiny out, adding methods outside the package
+is not supported. Keeping it internal allows the rendering layer to
+change without breaking apps. Everything below this section is an
+extension point for contributors working on the phsshiny package, not
+for app producers.
+
+If you are regularly using or repeating the same thing
+in[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md),
+that could be a signal the package is missing something. Raise it as an
+issue rather than working around the boundary.
 
 ### Build pass-throughs
 

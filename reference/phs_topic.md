@@ -57,11 +57,11 @@ phs_topic("Vaccination Uptake",
   icon = "shield-plus",
   phs_page(
     "MMR",
-    phs_section("Overview", phs_kpi("Uptake", "94.2%"))
+    phs_section("Overview", phs_kpi(title = "Uptake", value = "94.2%"))
   ),
   phs_page(
     "Flu",
-    phs_section("Overview", phs_kpi("Uptake", "72.1%"))
+    phs_section("Overview", phs_kpi(title = "Uptake", value = "72.1%"))
   )
 )
 } # }

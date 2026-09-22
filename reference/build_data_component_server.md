@@ -2,12 +2,12 @@
 
 Factory that returns the `function(input, output, session)` server body
 shared by every data-rendering component (`phs_kpi`, `phs_table`,
-`phs_chart`). Each component used to inline the same five-step scaffold:
+`phs_chart`). It runs the same five steps for each one:
 
 1.  Stash the page id on `session$userData` so
     [`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md)
     and
-    [`get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/get_active_filters.md)
+    [`phs_get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_active_filters.md)
     can find it from
     [`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
     server bodies on the same page.
@@ -15,11 +15,16 @@ shared by every data-rendering component (`phs_kpi`, `phs_table`,
 2.  Run the component's inline control-panel module (when present),
     which registers the panel's filter / switch reactives.
 
-3.  Build a filtered-data reactive via
-    `make_filtered_reactive(x$data, x$filters, context_comp)`.
+3.  Build one filtered-data-and-outcomes bundle via
+    `make_filtered_bundle(x$data, x$filters, context_comp)`, then split
+    it into a data reactive and an outcomes reactive so the render body
+    and the caption are guaranteed to agree.
 
 4.  Wire a filter-caption `renderUI` when the component opts into any
-    filters and supplies a `caption_id`.
+    filters and supplies a `caption_id`. The caption is an ordinary
+    suspend-when-hidden output. It depends on the same bundle the
+    renderer does, so a hidden page's tables and charts (and their
+    captions) simply do not recompute until shown.
 
 5.  Run the type-specific render body (DT::renderDT,
     plotly::renderPlotly, shiny::renderText, ...).
@@ -77,7 +82,7 @@ build_data_component_server(
   the descriptor has no `$data` (e.g. plot-only chart). `set_page_ctx`
   is a zero-arg helper the callback must invoke at the top of every
   reactive (e.g. renderPlot / renderText) so that
-  [`get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/get_switch_value.md)
+  [`phs_get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_switch_value.md)
   and
   [`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md)
   resolve to this component's own page.

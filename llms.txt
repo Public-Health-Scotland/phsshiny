@@ -28,8 +28,6 @@ to cover:
   to maximise usability and trust in PHS outputs, but minimise
   development overheads and maintenance
 
-![](reference/figures/README-hero.png)
-
 ## What you can build
 
 - **App templates** with
@@ -52,9 +50,8 @@ to cover:
   [`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md)
   and the `phs_filter_*()` family, binding to data components with no
   server code.
-- **Forms** with
-  [`phs_form()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_form.md)
-  and composable validation rules.
+- **Forms** (experimental) with composable validation rules, sharing
+  input components with the filter system.
 - **Theming, configuration, metadata, and compliance** handled by the
   framework.
 
@@ -114,8 +111,10 @@ phs_publication(
   title = "[Topic] incidence in Scotland",
   home_page = phs_home_page(
     phs_section("Key findings", layout = "columns",
-      phs_kpi("New cases", 35000, trend = "+2.1%"),
-      phs_kpi("Mortality", 15000, trend = "-0.5%", theme = "success")
+      phs_kpi(title = "New cases", value = 35000, trend = "+2.1%",
+              trend_val = "negative"),
+      phs_kpi(title = "Mortality", value = 15000, trend = "-0.5%",
+              trend_val = "negative")
     ),
     phs_section("Overview",
       phs_text("[Topic] incidence has risen.")
@@ -128,8 +127,8 @@ Review help files for functions with `?<function_name>` in an R console.
 
 ## Learn more
 
-- [Getting
-  started](https://public-health-scotland.github.io/phsshiny/articles/getting-started.html)
+- [Get
+  started](https://public-health-scotland.github.io/phsshiny/articles/phsshiny.html)
 - [App
   types](https://public-health-scotland.github.io/phsshiny/articles/app-types.html)
 - [Architecture](https://public-health-scotland.github.io/phsshiny/articles/architecture.html)
@@ -287,33 +286,18 @@ Generate time-period choice vectors for select inputs.
 
 - [`choice-helpers`](https://code.publichealthscotland.scot/phsshiny/reference/choice-helpers.md)
   : Choice generators
-- [`month_year_choices()`](https://code.publichealthscotland.scot/phsshiny/reference/month_year_choices.md)
+- [`phs_month_year_choices()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_month_year_choices.md)
   : Month-year choices
-- [`quarter_choices()`](https://code.publichealthscotland.scot/phsshiny/reference/quarter_choices.md)
+- [`phs_quarter_choices()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_quarter_choices.md)
   : Quarter choices
 
 ## Validation rules
 
-Composable client-side validation rules for inputs and forms.
+The rules an input can declare, written as a named list on the input’s
+rules argument.
 
-- [`required()`](https://code.publichealthscotland.scot/phsshiny/reference/required.md)
-  : Required field rule
-- [`max_length()`](https://code.publichealthscotland.scot/phsshiny/reference/max_length.md)
-  : Maximum length rule
-- [`min_length()`](https://code.publichealthscotland.scot/phsshiny/reference/min_length.md)
-  : Minimum length rule
-- [`max_value()`](https://code.publichealthscotland.scot/phsshiny/reference/max_value.md)
-  : Maximum value rule
-- [`min_value()`](https://code.publichealthscotland.scot/phsshiny/reference/min_value.md)
-  : Minimum value rule
-- [`pattern()`](https://code.publichealthscotland.scot/phsshiny/reference/pattern.md)
-  : Pattern match rule
-- [`email()`](https://code.publichealthscotland.scot/phsshiny/reference/email.md)
-  : Email format rule
-- [`url_rule()`](https://code.publichealthscotland.scot/phsshiny/reference/url_rule.md)
-  : URL format rule
-- [`custom()`](https://code.publichealthscotland.scot/phsshiny/reference/custom.md)
-  : Custom validation rule
+- [`form_rules`](https://code.publichealthscotland.scot/phsshiny/reference/form_rules.md)
+  : Form validation rules
 
 ## Theming
 
@@ -322,6 +306,55 @@ covers working with the theme system for content.
 
 - [`phs_theme_aware_img()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_theme_aware_img.md)
   : Theme-aware image for light/dark mode
+
+## Publication state
+
+Record what an application released and when its data was updated. These
+read and write the governance files an app’s about pages surface.
+
+- [`phs_create_app_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_create_app_release.md)
+  : Record a new app release (in development)
+- [`phs_read_app_history()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_app_history.md)
+  : Read the app release history (in development)
+- [`phs_read_app_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_app_release.md)
+  : Read a specific app release (in development)
+- [`phs_create_data_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_create_data_release.md)
+  : Record a data release (in development)
+- [`phs_read_data_history()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_data_history.md)
+  : Read the data release history (in development)
+- [`phs_read_data_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_data_release.md)
+  : Read a specific data release (in development)
+
+## Data contracts
+
+Describe a data product, its columns, and its disclosure control status,
+without holding any of the data itself. Written where the data is
+produced and read wherever it is used.
+
+- [`phs_data_contract()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_contract.md)
+  : Describe a data product as a contract
+- [`phs_data_column()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_column.md)
+  : Describe one column of a data product
+- [`phs_disclosure_control()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_disclosure_control.md)
+  : Describe the disclosure control applied to a data product
+- [`phs_data_source()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_source.md)
+  : Record one source that contributed to a data product
+- [`phs_accreditation()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_accreditation.md)
+  : Record the designation of a data product
+- [`phs_data_metadata()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_metadata.md)
+  : Describe a data product using the Public Health Scotland metadata
+  fields
+- [`write_data_contract()`](https://code.publichealthscotland.scot/phsshiny/reference/write_data_contract.md)
+  [`read_data_contract()`](https://code.publichealthscotland.scot/phsshiny/reference/write_data_contract.md)
+  : Write and read a contract as a file
+- [`check_data_contract()`](https://code.publichealthscotland.scot/phsshiny/reference/check_data_contract.md)
+  : Compare data against its contract
+- [`draft_data_contract()`](https://code.publichealthscotland.scot/phsshiny/reference/draft_data_contract.md)
+  : Draft a contract from a dataset that already exists
+- [`write_contract_metadata()`](https://code.publichealthscotland.scot/phsshiny/reference/write_contract_metadata.md)
+  : Generate the machine-readable forms of a contract
+- [`compare_data_contracts()`](https://code.publichealthscotland.scot/phsshiny/reference/compare_data_contracts.md)
+  : Compare two versions of a contract
 
 ## Custom and advanced components
 
@@ -334,9 +367,9 @@ logic and need to read filter or switch state inside it.
 
 ### Adding interactivity
 
-- [`get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/get_active_filters.md)
+- [`phs_get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_active_filters.md)
   : Get active filter values
-- [`get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/get_switch_value.md)
+- [`phs_get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_switch_value.md)
   : Read a switch control value
 - [`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md)
   : Get filtered data reactive for custom components
@@ -361,30 +394,15 @@ surface. Listed here for contributors.
 
 ### Configuration
 
-- [`phs_config()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config.md)
-  : Load PHS application configuration
 - [`phs_config_get()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config_get.md)
   : Get a configuration value by key
 - [`phs_config_set()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config_set.md)
   : Set a configuration value
 
-### Interactivity
-
-- [`phs_read_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_selection.md)
-  : Read the current value of a selection slot
-- [`phs_set_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_set_selection.md)
-  : Set the value of a selection slot
-- [`phs_on_selection_change()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_on_selection_change.md)
-  : Subscribe to changes in a selection slot
-
 ### Styling
 
-- [`generate_brand_yaml()`](https://code.publichealthscotland.scot/phsshiny/reference/generate_brand_yaml.md)
-  : Generate brand YAML from SCSS source file
 - [`phs_theme()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_theme.md)
   : Create a PHS-branded Bootstrap theme
-- [`phs_theme_mode_selector()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_theme_mode_selector.md)
-  : Theme mode selector UI
 - [`phs_get_theme_mode()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_theme_mode.md)
   : Get the current theme mode
 
@@ -411,6 +429,8 @@ surface. Listed here for contributors.
   compliance](https://code.publichealthscotland.scot/phsshiny/articles/metadata-and-compliance.md):
 - [Publication state - app and data
   history](https://code.publichealthscotland.scot/phsshiny/articles/publication-state.md):
+- [Data contracts - describing and checking pipeline
+  data](https://code.publichealthscotland.scot/phsshiny/articles/data-contracts.md):
 - [Customisation](https://code.publichealthscotland.scot/phsshiny/articles/customisation.md):
 
 ### Developer

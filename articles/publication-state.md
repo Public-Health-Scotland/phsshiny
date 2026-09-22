@@ -76,9 +76,10 @@ by hand, and that is the recommended path for now.
 
 The programmatic helpers below are provisional. They still work, but
 they are likely the first thing to need changed as metadata is
-standardised. As such, they are held back from the function reference
-until that settles. Treat this section as a preview rather than a stable
-API, and prefer editing the YAML directly.
+standardised, and their argument shapes are not yet guaranteed stable.
+They are documented in the function reference under “Publication state”,
+but treat this section as a preview rather than a settled API, and
+prefer editing the YAML directly.
 
 When you do use them, the helpers are usually faster than hand-editing.
 They validate the entry, prevent duplicate dates, and write the file

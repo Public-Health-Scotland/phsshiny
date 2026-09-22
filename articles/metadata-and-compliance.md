@@ -33,21 +33,19 @@ phs_publication(
   title = "[Topic] incidence in Scotland",
   home_page = phs_home_page(...),
   metadata = list(
-    description = "Annual statistics on [topic] incidence in Scotland.",
-    contact = list(
-      name = "[Topic] team",
-      email = "phs.topic@phs.scot"
-    ),
-    publication_date = "2026-01-01",
-    publication_type = "Annual report",
-    publication_info = "National statistics",
-    period_covered = "2025 calendar year",
-    next_update = "2027-01-01",
-    data_sources = c("Topic data", "Other data"),
-    data_updated = "2025-12-31",
-    update_frequency = "Annual",
+    description       = "Annual statistics on [topic] incidence in Scotland.",
+    contact           = list(name = "[Topic] team",
+                             email = "phs.topic@phs.scot"),
+    publication_date  = "2026-01-01",
+    publication_type  = "Annual report",
+    publication_info  = "National statistics",
+    period_covered    = "2025 calendar year",
+    next_update       = "2027-01-01",
+    data_sources      = c("Topic data", "Other data"),
+    data_updated      = "2025-12-31",
+    update_frequency  = "Annual",
     statistics_description = "Methodology and quality notes.",
-    version = "1.2.0"
+    version           = "1.2.0"
   )
 )
 ```
@@ -93,13 +91,13 @@ page.
 ``` r
 phs_table(
   topic_data,
-  caption = "Topic incidence by type",
+  caption  = "Topic incidence by type",
   metadata = list(
-    source = "Topic data",
-    data_period = "2020 to 2025",
+    source          = "Topic data",
+    data_period     = "2020 to 2025",
     update_frequency = "Annual",
-    coverage = "Scotland",
-    notes = "Provisional for the latest year."
+    coverage        = "Scotland",
+    notes           = "Provisional for the latest year."
   )
 )
 ```
@@ -130,28 +128,29 @@ phs_table(function() subset(hospital_data, Board == "NHS Lothian"))
 ```
 
 [`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)
-requires data.
+and
 [`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)
-can omit it when the render function doesn’t need it. This will prevent
-a data tab being available to the chart though. The
+both require data, and both take it as their first argument. Declaring
+it is what lets filters, the data tab and the download all see the same
+data. A visual with no data of its own belongs in
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md).
+The
 [`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md)
 component is either static, taking a literal `value`, or data-driven,
-taking `data`, `column`, and `agg`.
+taking `data`, `column`, and `calc`.
 
 ``` r
 # Static KPI
-phs_kpi("Admissions", 12500)
+phs_kpi(title = "Admissions", value = 12500)
 
 # Data-driven KPI: aggregate a column
-phs_kpi("Admissions",
-  data = hospital_data,
-  column = "Admissions", agg = "sum"
-)
+phs_kpi(title = "Admissions", data = hospital_data,
+        column = "Admissions", calc = "sum")
 ```
 
-`agg` is one of `"sum"`, `"mean"`, `"count"`, `"max"`, or `"min"`.
-Filters in scope apply before the aggregation runs, so a data-driven KPI
-updates as the user filters.
+`calc` is one of `"sum"`, `"mean"`, `"median"`, `"count"`, `"max"`, or
+`"min"`. Filters in scope apply before the aggregation runs, so a
+data-driven KPI updates as the user filters.
 
 Inside a
 [`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
@@ -162,12 +161,13 @@ and guard empty results with
 
 ``` r
 phs_chart(
-  data = hospital_data,
-  render_func = function(data) {
-    phs_require_data(data) # shows a friendly message if empty
+  hospital_data,
+  function(data) {
+    phs_require_data(data)        # shows a friendly message if empty
     ggplot2::ggplot(data, ggplot2::aes(Year, Admissions)) +
       ggplot2::geom_line()
-  }
+  },
+  alt_text = "Line chart of admissions by year"
 )
 ```
 

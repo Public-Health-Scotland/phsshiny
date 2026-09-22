@@ -113,10 +113,10 @@ phs_dashboard("Cardiovascular surveillance",
   # Headerless KPI strip across the full row.
   phs_section(
     layout = "columns", columns = 4,
-    phs_kpi("Admissions", value = 12402),
-    phs_kpi("Mortality / 100k", value = 146),
-    phs_kpi("Bed days", value = 87211),
-    phs_kpi("Average stay (days)", value = 7.0)
+    phs_kpi(title = "Admissions", value = 12402),
+    phs_kpi(title = "Mortality / 100k", value = 146),
+    phs_kpi(title = "Bed days", value = 87211),
+    phs_kpi(title = "Average stay (days)", value = 7.0)
   ),
   # 8/4 split: trend chart + companion donut.
   phs_section("Trend", width = "two-thirds", phs_chart(...)),

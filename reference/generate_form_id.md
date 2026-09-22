@@ -5,7 +5,7 @@ a Shiny input ID. Used by control input constructors when the user omits
 the `id` parameter. IDs are framework plumbing, not content, so they
 auto-generate by default. App producers only need to set `id` explicitly
 when they want to address the control programmatically (e.g. cross-page
-reads via `get_switch_value(id, page_id = ...)`).
+reads via `phs_get_switch_value(id, page_id = ...)`).
 
 ## Usage
 

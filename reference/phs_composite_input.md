@@ -47,8 +47,9 @@ phs_composite_input(
 
 - rules:
 
-  List of validation rules or `NULL`. Composite-level (cross-field)
-  validation.
+  Named list of validation rules, or `NULL`. See
+  [form_rules](https://code.publichealthscotland.scot/phsshiny/reference/form_rules.md).
+  Composite-level (cross-field) validation.
 
 - visible_when:
 

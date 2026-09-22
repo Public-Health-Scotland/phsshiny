@@ -42,9 +42,11 @@ phs_get_data(data, session, filters = "all", page_id = NULL)
 
 - page_id:
 
-  Character or `NULL`. The page ID used to scope filter reads. If `NULL`
-  (default), the value is read automatically from
-  `session$userData[["phs_page_id"]]`.
+  Character or `NULL`. Which page's filters to read. Leave as `NULL`
+  (the default) and the current page is detected automatically, the
+  moment this function is called. Set it explicitly only if you want to
+  read another page's filters instead of the one this code is running
+  on.
 
 ## Value
 
@@ -54,11 +56,11 @@ with `data_r()` inside a render function.
 ## See also
 
 [`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md),
-[`get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/get_active_filters.md)
+[`phs_get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_active_filters.md)
 
 Other filter-access:
-[`get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/get_active_filters.md),
-[`get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/get_switch_value.md),
+[`phs_get_active_filters()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_active_filters.md),
+[`phs_get_switch_value()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_switch_value.md),
 [`phs_require_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_require_data.md)
 
 ## Examples

@@ -4,7 +4,8 @@
 
 This guide documents the visual design of every phsshiny component: how
 it renders, how it responds to theme changes, and how it adapts on
-mobile. For API usage, see `vignette("content-descriptors.html")`.
+mobile. For API usage, see
+[`vignette("content-descriptors")`](https://code.publichealthscotland.scot/phsshiny/articles/content-descriptors.md).
 
 ## KPI cards
 
@@ -14,12 +15,12 @@ optional trend badge.
 
 ``` r
 phs_kpi(
-  "New Cases", 35000,
+  title = "New cases",
+  value = 35000,
   subtitle = "per 100,000",
   trend = "+2.1%",
-  trend_direction = "up",
-  icon = "activity",
-  theme = "primary"
+  trend_val = "negative",
+  icon = "activity"
 )
 ```
 
@@ -54,11 +55,12 @@ KPI cards are typically placed in a
 with `layout = "columns"` for side-by-side display:
 
 ``` r
-phs_section("Key Metrics",
-  layout = "columns",
-  phs_kpi("Cases", 35000, trend = "+2.1%"),
-  phs_kpi("Deaths", 1500, trend = "-0.5%", theme = "success"),
-  phs_kpi("Rate", 45.2, subtitle = "per 100k")
+phs_section("Key Metrics", layout = "columns",
+  phs_kpi(title = "Cases", value = 35000, trend = "+2.1%",
+          trend_val = "negative"),
+  phs_kpi(title = "Deaths", value = 1500, trend = "-0.5%",
+          trend_val = "negative"),
+  phs_kpi(title = "Rate", value = 45.2, subtitle = "per 100k")
 )
 ```
 
@@ -139,32 +141,33 @@ R) and interactive plotly.
 
 ``` r
 phs_chart(
-  render_func = function() {
+  rates,
+  function(data) {
     ggplot2::ggplot(data, ggplot2::aes(year, rate)) +
       ggplot2::geom_line()
   },
   title = "Figure 1: Annual trend",
   subtitle = "Scotland, 2020-2024",
   alt_text = "Line chart showing increasing trend from 2020 to 2024",
-  type = "plot",
+  engine = "plot",
   height = "400px"
 )
 ```
 
 ### Chart with data tab
 
-When `data` and `show_data_tab = TRUE` are provided, the chart renders
-inside a tabbed card with “Chart” and “Data” tabs:
+When `show_data_tab = TRUE`, the chart renders inside a tabbed card with
+“Chart” and “Data” tabs, both reading the same filtered data:
 
 ``` r
 phs_chart(
-  render_func = function() {
+  my_data,
+  function(data) {
     ggplot2::ggplot(data, ggplot2::aes(year, rate)) +
       ggplot2::geom_line()
   },
   title = "Figure 1: Annual trend",
   alt_text = "Line chart showing annual trend",
-  data = my_data,
   show_data_tab = TRUE,
   download = TRUE
 )
@@ -286,14 +289,10 @@ to a toggle on narrow ones. Attach it to a page via
 ``` r
 phs_page("Dashboard",
   controls = phs_control_panel(
-    phs_filter_select("board",
-      column = "Board",
-      label = "NHS board"
-    ),
-    phs_filter_range("year",
-      column = "Year",
-      label = "Year", min = 2021, max = 2025
-    )
+    phs_filter_select("board", column = "Board",
+      label = "NHS board"),
+    phs_filter_range("year", column = "Year",
+      label = "Year", min = 2021, max = 2025)
   ),
   phs_section("Data", phs_table(my_data))
 )
@@ -330,15 +329,15 @@ errors on hierarchical choices and points to
 
 Common-parameter reference (applies across all three):
 
-| Parameter               | Default                 | Purpose                                                                                                              |
-|-------------------------|-------------------------|----------------------------------------------------------------------------------------------------------------------|
-| `id`, `column`, `label` | required                | Slot id, data column, user-visible label                                                                             |
-| `multiple`              | `FALSE`                 | Allow multiple selection. Many tree-only parameters require this.                                                    |
-| `all_option`            | `"All"` (select / tree) | Label for the wrapper branch in multi-select mode. Toggling it checks every leaf. Silently dropped on single-select. |
-| `search`                | `TRUE`                  | Show the in-panel search box. Auto-suppressed for \<=5 leaves on `select` / `tree`; always on for `search`.          |
-| `max_select`            | `NULL`                  | Cap on the number of selected items. Multi-select only.                                                              |
-| `placeholder`           | `NULL`                  | Trigger placeholder text when no value is selected. Defaults to “Select…”.                                           |
-| `optional`              | `FALSE`                 | Hide the filter until added via the panel’s “Edit filters” affordance.                                               |
+| Parameter               | Default                 | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+|-------------------------|-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `id`, `column`, `label` | required                | Slot id, data column, user-visible label                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `multiple`              | `FALSE`                 | Allow multiple selection. Many tree-only parameters require this.                                                                                                                                                                                                                                                                                                                                                                                        |
+| `all_option`            | `"All"` (select / tree) | Label for the wrapper branch in multi-select mode. Toggling it checks every leaf. Silently dropped on single-select.                                                                                                                                                                                                                                                                                                                                     |
+| `search`                | `TRUE`                  | Show the in-panel search box. Auto-suppressed for \<=5 leaves on `select` / `tree`; always on for `search`.                                                                                                                                                                                                                                                                                                                                              |
+| `max_select`            | `NULL`                  | Cap on the number of selected items. Multi-select only.                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `placeholder`           | `NULL`                  | Trigger placeholder text when no value is selected. Falls back to “Select…” on [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md) and [`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md), and to “Search…” on [`phs_filter_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_search.md). |
+| `optional`              | `FALSE`                 | Hide the filter until added via the panel’s “Edit filters” affordance.                                                                                                                                                                                                                                                                                                                                                                                   |
 
 Tree-only parameters
 ([`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md)):
@@ -369,10 +368,9 @@ for the complete filter system guide.
 Children stack vertically with section heading and optional description:
 
 ``` r
-phs_section(
-  "Analysis",
+phs_section("Analysis",
   phs_text("Introduction paragraph."),
-  phs_chart(function() plot(1:10)),
+  phs_chart(admissions, function(data) plot(data), alt_text = "Trend in admissions"),
   phs_text("Conclusion paragraph.")
 )
 ```
@@ -393,11 +391,10 @@ Equal-width columns using
 [`bslib::layout_columns()`](https://rstudio.github.io/bslib/reference/layout_columns.html):
 
 ``` r
-phs_section("KPIs",
-  layout = "columns", columns = 3,
-  phs_kpi("A", 100),
-  phs_kpi("B", 200),
-  phs_kpi("C", 300)
+phs_section("KPIs", layout = "columns", columns = 3,
+  phs_kpi(title = "A", value = 100),
+  phs_kpi(title = "B", value = 200),
+  phs_kpi(title = "C", value = 300)
 )
 ```
 
@@ -416,12 +413,11 @@ Responsive wrapping grid using
 [`bslib::layout_column_wrap()`](https://rstudio.github.io/bslib/reference/layout_column_wrap.html):
 
 ``` r
-phs_section("Metrics",
-  layout = "grid", columns = 2,
-  phs_kpi("A", 100),
-  phs_kpi("B", 200),
-  phs_kpi("C", 300),
-  phs_kpi("D", 400)
+phs_section("Metrics", layout = "grid", columns = 2,
+  phs_kpi(title = "A", value = 100),
+  phs_kpi(title = "B", value = 200),
+  phs_kpi(title = "C", value = 300),
+  phs_kpi(title = "D", value = 400)
 )
 ```
 
@@ -455,19 +451,15 @@ columns it occupies. Sections without an explicit width default to full
 width (12 columns).
 
 ``` r
-phs_dashboard("Overview",
-  icon = "heart-pulse",
-  phs_section("Headline KPIs",
-    layout = "columns", columns = 4,
-    phs_kpi("A", 1234), phs_kpi("B", 5678),
-    phs_kpi("C", 90.1), phs_kpi("D", "82%")
+phs_dashboard("Overview", icon = "heart-pulse",
+  phs_section("Headline KPIs", layout = "columns", columns = 4,
+    phs_kpi(title = "A", value = 1234), phs_kpi(title = "B", value = 5678),
+    phs_kpi(title = "C", value = 90.1), phs_kpi(title = "D", value = "82%")
   ),
-  phs_section("Trend over time",
-    width = "two-thirds",
+  phs_section("Trend over time", width = "two-thirds",
     phs_chart(...)
   ),
-  phs_section("By age band",
-    width = "third",
+  phs_section("By age band", width = "third",
     phs_chart(...)
   )
 )
@@ -498,11 +490,10 @@ below the `lg` breakpoint (below 992px) so it doesn’t crowd the main
 content.
 
 ``` r
-phs_page("Annual analysis",
-  toc = TRUE,
-  phs_section("Headline trends", phs_text("...")),
-  phs_section("By health board", phs_text("...")),
-  phs_section("By deprivation", phs_text("...")),
+phs_page("Annual analysis", toc = TRUE,
+  phs_section("Headline trends",   phs_text("...")),
+  phs_section("By health board",   phs_text("...")),
+  phs_section("By deprivation",    phs_text("...")),
   phs_section("Methodology notes", phs_text("..."))
 )
 ```

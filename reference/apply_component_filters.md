@@ -31,4 +31,6 @@ apply_component_filters(df, session, component_id)
 
 ## Value
 
-Filtered data frame.
+`list(data = <data.frame>, outcomes = <list>)`. See
+[`apply_filter_set()`](https://code.publichealthscotland.scot/phsshiny/reference/apply_filter_set.md)
+for the outcome shape.

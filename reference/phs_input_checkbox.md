@@ -32,7 +32,9 @@ phs_input_checkbox(
 
 - rules:
 
-  List of validation rules or `NULL`. Default: `NULL`.
+  Named list of validation rules, or `NULL`. See
+  [form_rules](https://code.publichealthscotland.scot/phsshiny/reference/form_rules.md)
+  for the supported rules and how to write them. Default: `NULL`.
 
 - help_text:
 

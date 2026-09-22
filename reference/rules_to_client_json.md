@@ -1,9 +1,9 @@
 # Serialise rules to JSON for client-side validation
 
 Converts a list of validation rules to a JSON string for the
-`data-rules` attribute on form field wrappers. Only includes rules that
-can be checked client-side (excludes `custom` and rules with `when`
-conditions).
+`data-rules` attribute on form field wrappers. Only includes rules the
+browser can check on its own, so `custom` rules and any rule carrying a
+`when` condition are left to the server.
 
 ## Usage
 

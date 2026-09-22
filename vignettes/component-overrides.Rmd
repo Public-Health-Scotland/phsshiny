@@ -44,8 +44,8 @@ the SCSS lives, and which compromises (`!important`, scoped wrappers).
 PHS overrides this in two layers:
 
 1. **`R/phs_card.R`** wraps `bslib::card()` and appends a `phs-card`
-   class to the outer element. Use `phs_card_internal(variant = "chart")`
-   or `phs_card_internal(variant = "table")` at every call site so
+   class to the outer element. Use `build_card(variant = "chart")`
+   or `build_card(variant = "table")` at every call site so
    selectors can scope to `.phs-card .card-*` instead of bare
    `.card .card-*`. The scoped form beats bslib's default at equal
    specificity because we ship after bslib in `phsshiny.scss`.

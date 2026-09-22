@@ -55,17 +55,64 @@ test_that("phs_dev_mode_set() rejects non-logical input", {
   expect_error(phs_dev_mode_set(NA))
 })
 
-test_that("phs_dev_inform() is silent when dev mode is off", {
+test_that("dev_inform() is silent when dev mode is off", {
   withr::with_options(list(phsshiny.dev_mode = FALSE), {
-    expect_silent(phs_dev_inform("should not appear"))
+    expect_silent(dev_inform("should not appear"))
   })
 })
 
-test_that("phs_dev_inform() emits when dev mode is on", {
+test_that("dev_inform() emits when dev mode is on", {
   withr::with_options(list(phsshiny.dev_mode = TRUE), {
     expect_message(
-      phs_dev_inform("diagnostic visible"),
+      dev_inform("diagnostic visible"),
       "diagnostic visible"
+    )
+  })
+})
+
+test_that("dev_inform() limits repeated messages per call site rather than globally", {
+  # A second call must still emit even though the first call already used
+  # up its own repeat-limit window, because each call site is tracked on
+  # its own rather than sharing one window between them.
+  #
+  # Reset both derived ids first so this test doesn't depend on whether an
+  # earlier test in the suite happened to emit either literal message.
+  rlang::reset_message_verbosity(rlang::hash(list("first distinct diagnostic")))
+  rlang::reset_message_verbosity(rlang::hash(list("second distinct diagnostic")))
+
+  withr::with_options(list(phsshiny.dev_mode = TRUE), {
+    expect_message(
+      dev_inform("first distinct diagnostic"),
+      "first distinct diagnostic"
+    )
+    expect_message(
+      dev_inform("second distinct diagnostic"),
+      "second distinct diagnostic"
+    )
+  })
+})
+
+test_that("dev_inform()'s explicit .id overrides the default for identical templates", {
+  # Two call sites that pass the exact same literal template (as
+  # apply_filter_set()'s "could not be read" / "failed and was not
+  # applied" sites do, both literally "{msg}") would hash to the same
+  # default id and incorrectly share one repeat-limit window between them.
+  # An explicit `.id` is the documented way around exactly this - confirm
+  # it actually gives each call its own window even though the template
+  # text is identical.
+  rlang::reset_message_verbosity("phs_dev_mode_test_explicit_id_a")
+  rlang::reset_message_verbosity("phs_dev_mode_test_explicit_id_b")
+
+  withr::with_options(list(phsshiny.dev_mode = TRUE), {
+    msg <- "first payload"
+    expect_message(
+      dev_inform("{msg}", .id = "phs_dev_mode_test_explicit_id_a"),
+      "first payload"
+    )
+    msg <- "second payload"
+    expect_message(
+      dev_inform("{msg}", .id = "phs_dev_mode_test_explicit_id_b"),
+      "second payload"
     )
   })
 })

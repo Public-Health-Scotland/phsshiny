@@ -125,30 +125,30 @@ materialise.phs_section <- function(x, ns = shiny::NS(NULL),
 
   effective_cols <- if (x$layout == "rows") 1L else x$columns
 
-  section_content <- htmltools::tags$div(
-    class          = layout_classes,
-    `data-columns` = effective_cols,
-    `data-layout`  = x$layout,
-    style          = layout_style,
-    !!!child_uis
-  )
+  # A section whose children are all KPIs renders into a dedicated CSS-subgrid
+  # grid: cards must be direct children of the grid that defines the row for the
+  # subgrid alignment to resolve, so bypassing the generic section layout.
+  all_kpis <- length(x$children) > 0 && all(vapply(x$children, function(child) {
+    inherits(child, "phs_kpi")
+  }, logical(1)))
+
+  section_content <- if (all_kpis) {
+    htmltools::tags$div(class = "phs-kpi-grid", !!!child_uis)
+  } else {
+    htmltools::tags$div(
+      class          = layout_classes,
+      `data-columns` = effective_cols,
+      `data-layout`  = x$layout,
+      style          = layout_style,
+      !!!child_uis
+    )
+  }
 
   # Description
   description_ui <- if (!is.null(x$description)) {
     htmltools::tags$p(class = "phs-section-description", x$description)
   } else {
     NULL
-  }
-
-  # KPI-only sections get warm strip background
-  all_kpis <- all(vapply(x$children, function(child) {
-    inherits(child, "phs_kpi")
-  }, logical(1))) && length(x$children) > 0
-
-  if (all_kpis) {
-    section_content <- htmltools::tags$div(
-      class = "phs-kpi-strip", section_content
-    )
   }
 
   # Dashboard-grid placement
@@ -184,7 +184,7 @@ materialise.phs_section <- function(x, ns = shiny::NS(NULL),
   # Compose child server functions
   combined_server <- compose_servers(children_results)
 
-  list(ui = ui, server = combined_server)
+  materialised(ui, combined_server)
 }
 
 
@@ -203,9 +203,7 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
   # The route is the URL-facing presentation of the id. `x$route` is the
   # seam for a future per-page override. With an explicit `id` the route
   # defaults to that id (the URL pages had before this split).
-  # generate_route_path() is defined in R/utils_id.R; lintr can't resolve
-  # internal cross-file references, hence the nolint below.
-  route <- x$route %||% x$id %||% generate_route_path( # nolint: object_usage_linter.
+  route <- x$route %||% x$id %||% generate_route_path(
     x$title,
     parent = context$parent_route
   )
@@ -219,18 +217,24 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
   filter_panel_result <- controls_bundle$filter_panel_result
   filter_descriptors <- controls_bundle$filter_descriptors
 
-  # Materialise all children
+  # Materialise all children.
+  #
+  # The child context narrows the parent rather than replacing it.
+  # Page-specific keys are overridden, but everything the app set
+  # (app_meta, app_data, current_data_release, global_controls, etc.) is
+  # preserved. Rebuilding this list from scratch drops app-level fields
+  # silently - the symptom is a NULL at a leaf materialiser, never an
+  # error. This behaviour is checked by
+  # tests/testthat/test-context-contract.R.
   children_results <- lapply(seq_along(x$children), function(i) {
-    child_context <- list(
-      page_index = context$page_index %||% 1L,
-      section_index = i,
-      item_index = 1L,
-      config = context$config,
-      has_about_data_page = context$has_about_data_page,
-      has_filters = !is.null(effective_controls),
-      page_id = page_id, # Pass page_id for filter application
-      filter_descriptors = filter_descriptors # Pass for component captions
-    )
+    child_context <- utils::modifyList(context, list(
+      page_index          = context$page_index %||% 1L,
+      section_index       = i,
+      item_index          = 1L,
+      has_filters         = !is.null(effective_controls),
+      page_id             = page_id,
+      filter_descriptors  = filter_descriptors
+    ))
     materialise(x$children[[i]], ns = page_ns, context = child_context)
   })
 
@@ -354,7 +358,7 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
 
   combined_server <- compose_servers(all_servers)
 
-  list(ui = page_ui, server = combined_server, page_id = page_id, route = route)
+  materialised(page_ui, combined_server, page_id = page_id, route = route)
 }
 
 
@@ -367,9 +371,7 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
 materialise.phs_topic <- function(x, ns = shiny::NS(NULL),
                                   context = list(), ...) {
   topic_id <- x$id %||% generate_nav_id(x$title)
-  # generate_route_path() is defined in R/utils_id.R; lintr can't resolve
-  # internal cross-file references, hence the nolint below.
-  topic_route <- x$route %||% x$id %||% generate_route_path(x$title) # nolint: object_usage_linter.
+  topic_route <- x$route %||% x$id %||% generate_route_path(x$title)
 
   # Materialise child pages with parent context for hierarchical IDs (id-safe)
   # and parent route (URL path). Both are threaded explicitly so hierarchy is
@@ -402,11 +404,11 @@ materialise.phs_topic <- function(x, ns = shiny::NS(NULL),
   # wrapped in its own moduleServer() with the correct page_id
   # This prevents namespace mismatches where child page UI uses page_id
   # but server runs in topic_id module context
-  list(
-    ui = topic_ui,
-    server = NULL, # No server for topic itself
-    page_id = topic_id,
-    child_pages = children_results # Return children for individual wrapping
+  materialised(
+    topic_ui,
+    server      = NULL, # a topic has no server of its own
+    page_id     = topic_id,
+    child_pages = children_results # wrapped individually by the caller
   )
 }
 
@@ -424,7 +426,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
 
   # Component scope: filters isolated to {component_id}_filter_* keys so they
   # don't bleed into apply_page_filters() which only scans {page_id}_filter_*.
-  # Switches always use the page-scoped key so get_switch_value() works.
+  # Switches always use the page-scoped key so phs_get_switch_value() works.
   filter_prefix <- if (scope == "component") {
     paste0(context$component_id, "_filter_")
   } else {
@@ -785,8 +787,16 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
             if (!isTRUE(added_rv[[fid]])) {
               return(NULL)
             }
-            build_filter_spec(filter, read_filter_input(input, filter))
+            val <- read_filter_input(input, filter)
+            # A cleared range/date-range box can leave a stray NA on one
+            # side. filter_range_val_cleared() catches this so it is
+            # treated as "no filter" here, not passed to build_filter_spec().
+            if (filter_range_val_cleared(filter, val)) {
+              return(NULL)
+            }
+            build_filter_spec(filter, val)
           })
+          record_filter_key(session, fkey, fid, filter_context)
         })
       }
       # Global filters: every page reads from the authoritative cross-page
@@ -802,6 +812,10 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
             }
             rv[[fid]]
           })
+          record_filter_key(
+            session, fkey, fid,
+            list(filter_prefix = "global_filter_")
+          )
         })
       }
       NULL
@@ -840,7 +854,15 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
             if (is.null(rv)) {
               return()
             }
-            rv[[fid]] <- build_filter_spec(filter, read_filter_input(input, filter))
+            val <- read_filter_input(input, filter)
+            # filter_range_val_cleared() catches a cleared range/date box.
+            # Write NULL here rather than a bare return(), so a stale
+            # spec from before the box was cleared does not stay applied.
+            if (filter_range_val_cleared(filter, val)) {
+              rv[[fid]] <- NULL
+              return()
+            }
+            rv[[fid]] <- build_filter_spec(filter, val)
           }) |> shiny::bindEvent(
             lapply(input_ids, function(iid) input[[iid]]),
             ignoreInit = TRUE
@@ -887,8 +909,8 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         {
           for (f in filter_items) {
             reset_single_filter(session, f)
-            page_filter_ids <- vapply(page_filter_items, `[[`, character(1), "id")
-            if (isTRUE(f$optional) && f$id %in% page_filter_ids) {
+            page_ids <- vapply(page_filter_items, `[[`, character(1), "id")
+            if (isTRUE(f$optional) && f$id %in% page_ids) {
               added_rv[[f$id]] <- FALSE
               session$sendCustomMessage("phs_edit_filter_state", list(
                 row_id = ns(paste0("edit_filter_row_", f$id)),
@@ -1053,5 +1075,5 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     })
   }
 
-  list(ui = ui, server = server)
+  materialised(ui, server)
 }

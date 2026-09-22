@@ -23,38 +23,6 @@ test_that("materialise.default includes class name in error", {
 
 
 # ==============================================================================
-# detect_trend_direction (helper)
-# ==============================================================================
-
-test_that("detect_trend_direction detects positive trends", {
-  expect_equal(detect_trend_direction("+2.1%"), "up")
-  expect_equal(detect_trend_direction("+100"), "up")
-  expect_equal(detect_trend_direction("5%"), "up")
-})
-
-test_that("detect_trend_direction detects negative trends", {
-  expect_equal(detect_trend_direction("-0.5%"), "down")
-  expect_equal(detect_trend_direction("-3"), "down")
-})
-
-test_that("detect_trend_direction detects neutral", {
-  expect_equal(detect_trend_direction("0%"), "neutral")
-  expect_equal(detect_trend_direction("no change"), "neutral")
-  expect_equal(detect_trend_direction(NULL), "neutral")
-  expect_equal(detect_trend_direction(""), "neutral")
-})
-
-test_that("detect_trend_direction is defensive against malformed input", {
-  # protection from character(0) crashing with `argument is of length zero`
-  # via the `if (!nzchar(x))` branch- should return "neutral" silently.
-  expect_equal(detect_trend_direction(character(0)), "neutral")
-  expect_equal(detect_trend_direction(NA_character_), "neutral")
-  expect_equal(detect_trend_direction(c("+5", "-3")), "neutral")
-  expect_equal(detect_trend_direction(42L), "neutral") # non-character
-})
-
-
-# ==============================================================================
 # compose_servers
 # ==============================================================================
 
@@ -102,7 +70,7 @@ test_that("compose_servers calls all server functions", {
 # ==============================================================================
 
 test_that("materialise.phs_kpi returns list with ui and server", {
-  kpi <- phs_kpi("Cases", 1234)
+  kpi <- phs_kpi(title = "Cases", value = 1234)
   result <- materialise(kpi)
   expect_type(result, "list")
   expect_true("ui" %in% names(result))
@@ -110,74 +78,9 @@ test_that("materialise.phs_kpi returns list with ui and server", {
   expect_null(result$server)
 })
 
-test_that("materialise.phs_kpi produces flat KPI card output", {
-  kpi <- phs_kpi("Cases", 1234)
-  result <- materialise(kpi)
-  html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("Cases", html))
-  expect_true(grepl("1234", html))
-  expect_true(grepl("phs-kpi-card", html))
-  expect_true(grepl("phs-kpi-label", html))
-  expect_true(grepl("phs-kpi-value", html))
-})
-
-test_that("materialise.phs_kpi includes trend badge", {
-  kpi <- phs_kpi("Cases", 100, trend = "+5%")
-  result <- materialise(kpi)
-  html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("phs-trend-badge", html))
-  expect_true(grepl("\\+5%", html))
-})
-
-test_that("materialise.phs_kpi uses explicit trend direction", {
-  kpi <- phs_kpi("Cases", 100, trend = "+5%", trend_direction = "down")
-  result <- materialise(kpi)
-  html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("phs-trend-negative", html))
-})
-
-test_that("materialise.phs_kpi auto-detects trend direction", {
-  kpi_up <- phs_kpi("A", 1, trend = "+5%")
-  kpi_down <- phs_kpi("B", 2, trend = "-3%")
-  result_up <- materialise(kpi_up)
-  result_down <- materialise(kpi_down)
-  html_up <- htmltools::renderTags(result_up$ui)$html
-  html_down <- htmltools::renderTags(result_down$ui)$html
-  expect_true(grepl("phs-trend-positive", html_up))
-  expect_true(grepl("phs-trend-negative", html_down))
-})
-
-test_that("materialise.phs_kpi without trend has no badge", {
-  kpi <- phs_kpi("Cases", 100)
-  result <- materialise(kpi)
-  html <- htmltools::renderTags(result$ui)$html
-  expect_false(grepl("phs-trend-badge", html))
-})
-
-test_that("materialise.phs_kpi includes subtitle", {
-  kpi <- phs_kpi("Rate", 520, subtitle = "per 100,000")
-  result <- materialise(kpi)
-  html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("per 100,000", html))
-  expect_true(grepl("phs-kpi-subtitle", html))
-})
-
-test_that("materialise.phs_kpi has aria-label for accessibility", {
-  kpi <- phs_kpi("Cases", 42)
-  result <- materialise(kpi)
-  html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("aria-label", html))
-  expect_true(grepl("KPI: Cases", html))
-})
-
-test_that("materialise.phs_kpi renders without error when icon provided", {
-  kpi <- phs_kpi("Cases", 100, icon = "activity")
-  result <- materialise(kpi)
-  html <- htmltools::renderTags(result$ui)$html
-  # Flat design: icon is accepted by constructor but not rendered visually
-  expect_true(grepl("phs-kpi-card", html))
-  expect_true(grepl("Cases", html))
-})
+# The KPI card's rendered behaviour (anatomy classes, trend pill, icon chip,
+# suppression rules, accessible label) is covered in test-materialise_kpi.R.
+# This file keeps only the structural ui/server contract above.
 
 
 # ==============================================================================
@@ -223,7 +126,10 @@ test_that("materialise.phs_table without caption has no header", {
 # ==============================================================================
 
 test_that("materialise.phs_chart returns list with ui and server", {
-  chart <- phs_chart(function() plot(1:10))
+  chart <- phs_chart(
+    data = data.frame(x = 1:10), alt_text = "Test chart",
+    render_func = function(data) plot(1:10)
+  )
   result <- materialise(chart)
   expect_type(result, "list")
   expect_true("ui" %in% names(result))
@@ -232,7 +138,10 @@ test_that("materialise.phs_chart returns list with ui and server", {
 })
 
 test_that("materialise.phs_chart produces plotOutput", {
-  chart <- phs_chart(function() plot(1:10), title = "My Chart")
+  chart <- phs_chart(
+    data = data.frame(x = 1:10), alt_text = "Test chart",
+    render_func = function(data) plot(1:10), title = "My Chart"
+  )
   result <- materialise(chart)
   html <- htmltools::renderTags(result$ui)$html
   expect_true(grepl("shiny-plot-output", html))
@@ -240,14 +149,20 @@ test_that("materialise.phs_chart produces plotOutput", {
 })
 
 test_that("materialise.phs_chart uses custom height", {
-  chart <- phs_chart(function() NULL, height = "600px")
+  chart <- phs_chart(
+    data = data.frame(x = 1:10), alt_text = "Test chart",
+    render_func = function(data) NULL, height = "600px"
+  )
   result <- materialise(chart)
   html <- htmltools::renderTags(result$ui)$html
   expect_true(grepl("600px", html))
 })
 
 test_that("materialise.phs_chart uses context for ID", {
-  chart <- phs_chart(function() NULL)
+  chart <- phs_chart(
+    data = data.frame(x = 1:10), alt_text = "Test chart",
+    render_func = function(data) NULL
+  )
   ctx <- list(page_index = 1, section_index = 2, item_index = 3)
   result <- materialise(chart, context = ctx)
   html <- htmltools::renderTags(result$ui)$html
@@ -256,7 +171,7 @@ test_that("materialise.phs_chart uses context for ID", {
 
 test_that("phs_chart with data tab creates navset_card_tab", {
   chart <- phs_chart(
-    function() plot(1:10),
+    alt_text = "Test chart", render_func = function(data) plot(1:10),
     title = "Test Chart",
     data = data.frame(x = 1:10),
     show_data_tab = TRUE
@@ -273,7 +188,7 @@ test_that("phs_chart with data tab creates navset_card_tab", {
 
 test_that("phs_chart without data tab creates standard card", {
   chart <- phs_chart(
-    function() plot(1:10),
+    data = data.frame(x = 1:10), alt_text = "Test chart", render_func = function(data) plot(1:10),
     title = "Test Chart"
   )
 
@@ -287,7 +202,7 @@ test_that("phs_chart without data tab creates standard card", {
 
 test_that("phs_chart data tab renders DT output", {
   chart <- phs_chart(
-    function() plot(1:10),
+    alt_text = "Test chart", render_func = function(data) plot(1:10),
     data = data.frame(x = 1:10, y = 2:11),
     show_data_tab = TRUE
   )
@@ -371,8 +286,8 @@ test_that("materialise.phs_section renders heading", {
 test_that("materialise.phs_section materialises children", {
   section <- phs_section(
     "KPIs",
-    phs_kpi("A", 100),
-    phs_kpi("B", 200)
+    phs_kpi(title = "A", value = 100),
+    phs_kpi(title = "B", value = 200)
   )
   result <- materialise(section)
   html <- htmltools::renderTags(result$ui)$html
@@ -395,7 +310,7 @@ test_that("materialise.phs_section returns NULL server if no children need it", 
   section <- phs_section(
     "Text",
     phs_text("Hello"),
-    phs_kpi("A", 1)
+    phs_kpi(title = "A", value = 1)
   )
   result <- materialise(section)
   expect_null(result$server)
@@ -422,27 +337,28 @@ test_that("materialise.phs_section has no description by default", {
 test_that("materialise.phs_section omits the decorative separator", {
   # The visual <hr class="phs-section-separator"> was removed -
   # section heading + spacing carry the visual separation.
-  section <- phs_section("KPIs", phs_kpi("A", 1))
+  section <- phs_section("KPIs", phs_kpi(title = "A", value = 1))
   result <- materialise(section)
   html <- htmltools::renderTags(result$ui)$html
   expect_false(grepl("phs-section-separator", html))
 })
 
-test_that("materialise.phs_section wraps KPI-only sections in strip", {
+test_that("materialise.phs_section renders KPI-only sections as a subgrid grid", {
   section <- phs_section("KPIs",
-    phs_kpi("A", 100),
-    phs_kpi("B", 200),
+    phs_kpi(title = "A", value = 100),
+    phs_kpi(title = "B", value = 200),
     layout = "columns"
   )
   result <- materialise(section)
   html <- htmltools::renderTags(result$ui)$html
-  expect_true(grepl("phs-kpi-strip", html))
+  expect_true(grepl("phs-kpi-grid", html))
+  expect_false(grepl("phs-kpi-strip", html))
 })
 
 test_that("materialise.phs_section does not wrap mixed content in strip", {
   section <- phs_section(
     "Mixed",
-    phs_kpi("A", 100),
+    phs_kpi(title = "A", value = 100),
     phs_text("Some text")
   )
   result <- materialise(section)
@@ -569,8 +485,8 @@ test_that("full page hierarchy materialises end to end", {
     "Summary",
     phs_section("KPIs",
       layout = "columns",
-      phs_kpi("A", 100, trend = "+5%"),
-      phs_kpi("B", 200, trend = "-3%", theme = "danger")
+      phs_kpi(title = "A", value = 100, trend = "+5%"),
+      phs_kpi(title = "B", value = 200, trend = "-3%", trend_val = "negative")
     ),
     phs_section(
       "Content",
@@ -631,7 +547,10 @@ test_that("materialise.phs_table server uses namespaced ID", {
 })
 
 test_that("materialise.phs_chart server uses namespaced ID", {
-  chart <- phs_chart(function() plot(1:10))
+  chart <- phs_chart(
+    data = data.frame(x = 1:10), alt_text = "Test chart",
+    render_func = function(data) plot(1:10)
+  )
   page_ns <- shiny::NS("home")
 
   result <- materialise(chart, ns = page_ns, context = list(
@@ -676,7 +595,10 @@ test_that("materialise.phs_table UI and server IDs match", {
 })
 
 test_that("materialise.phs_chart UI and server IDs match", {
-  chart <- phs_chart(function() plot(1:10))
+  chart <- phs_chart(
+    data = data.frame(x = 1:10), alt_text = "Test chart",
+    render_func = function(data) plot(1:10)
+  )
   page_ns <- shiny::NS("chartpage")
 
   result <- materialise(chart, ns = page_ns, context = list(
@@ -697,4 +619,57 @@ test_that("materialise.phs_chart UI and server IDs match", {
   # Server writes to bare ID "pg1-sec1-chart1"
   expect_true(exists("pg1-sec1-chart1", envir = test_env$output) ||
     any(grepl("pg1-sec1-chart1", ls(test_env$output))))
+})
+
+
+# ============================================================================
+# materialised() - the return-shape contract
+# ============================================================================
+
+test_that("materialised returns ui and server for an ordinary descriptor", {
+  srv <- function(input, output, session) NULL
+  res <- phsshiny:::materialised(htmltools::tags$div("x"), srv)
+  expect_setequal(names(res), c("ui", "server"))
+  expect_identical(res$server, srv)
+})
+
+test_that("materialised omits the page fields unless a page_id is given", {
+  res <- phsshiny:::materialised(htmltools::tags$div("x"))
+  expect_false("page_id" %in% names(res))
+  expect_false("route" %in% names(res))
+  expect_null(res$server)
+})
+
+test_that("materialised carries page_id and route for a page", {
+  res <- phsshiny:::materialised(htmltools::tags$div("x"), NULL,
+    page_id = "summary", route = "topic/summary"
+  )
+  expect_equal(res$page_id, "summary")
+  expect_equal(res$route, "topic/summary")
+})
+
+test_that("materialised defaults route to page_id", {
+  res <- phsshiny:::materialised(htmltools::tags$div("x"), NULL,
+    page_id = "summary"
+  )
+  expect_equal(res$route, "summary")
+})
+
+test_that("materialised carries child_pages for a topic", {
+  kids <- list(list(ui = "a"), list(ui = "b"))
+  res <- phsshiny:::materialised(htmltools::tags$div("x"), NULL,
+    page_id = "t", child_pages = kids
+  )
+  expect_length(res$child_pages, 2)
+})
+
+test_that("a page materialises with the page fields the router needs", {
+  page <- phs_page("Summary", phs_text("hello"))
+  res <- materialise(page, context = list(page_index = 1L))
+  expect_true(all(c("ui", "server", "page_id", "route") %in% names(res)))
+})
+
+test_that("a leaf descriptor materialises without page fields", {
+  res <- materialise(phs_text("hello"))
+  expect_setequal(names(res), c("ui", "server"))
 })

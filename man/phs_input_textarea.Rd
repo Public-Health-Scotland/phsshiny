@@ -27,7 +27,9 @@ phs_input_textarea(
 
 \item{rows}{Integer. Visible rows. Default: \code{4L}.}
 
-\item{rules}{List of validation rules or \code{NULL}. Default: \code{NULL}.}
+\item{rules}{Named list of validation rules, or \code{NULL}. See
+\link{form_rules} for the supported rules and how to write them.
+Default: \code{NULL}.}
 
 \item{help_text}{Character or \code{NULL}. Help text.}
 
@@ -39,7 +41,7 @@ phs_input_textarea(
 A \code{phs_input_textarea} descriptor.
 }
 \description{
-Creates a multi-line text input descriptor. If a \code{max_length()} rule
+Creates a multi-line text input descriptor. If a \code{max_length} rule
 is supplied, the materialised widget includes a live character counter.
 }
 \seealso{

@@ -128,13 +128,13 @@ app <- phs_data_explorer(
       ),
       phs_section("Key Metrics",
         layout = "columns",
-        phs_kpi("Admissions",
-          data = hospital_data,
-          column = "Admissions", agg = "sum"
+        phs_kpi(
+          title = "Admissions", data = hospital_data,
+          column = "Admissions", calc = "sum"
         ),
-        phs_kpi("National Total",
-          data = hospital_data,
-          column = "Admissions", agg = "sum", filters = NULL
+        phs_kpi(
+          title = "National Total", data = hospital_data,
+          column = "Admissions", calc = "sum", filters = NULL
         )
       ),
       phs_section(

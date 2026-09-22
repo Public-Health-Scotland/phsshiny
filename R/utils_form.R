@@ -272,8 +272,8 @@ dispatch_action <- function(action, values, session) {
 
   # Execute API call if specified
   if (!is.null(action$api_call)) {
-    # API client integration will be added in Step 5
-    # For now, store the intent for mock/testing
+    # API client integration (mock)
+    # TODO add proper API integration
     result <- tryCatch(
       {
         api_client <- session$userData$phs_api_client
@@ -287,7 +287,8 @@ dispatch_action <- function(action, values, session) {
         }
       },
       error = function(e) {
-        # Handle error
+        # A failed call reports through the form's own feedback and
+        # yields no result, so the caller sees NULL rather than an error.
         if (!is.null(action$on_error)) {
           handle_action_feedback(action$on_error, e, session)
         }
@@ -368,8 +369,10 @@ build_error_summary <- function(errors, ns = identity, children = NULL) {
         href = paste0("#", ns_id),
         onclick = sprintf(
           paste0(
-            "event.preventDefault(); var el = document.getElementById('%s'); ",
-            "if(el){el.focus(); el.scrollIntoView({behavior:'smooth',block:'center'});}"
+            "event.preventDefault(); ",
+            "var el = document.getElementById('%s'); ",
+            "if(el){el.focus(); ",
+            "el.scrollIntoView({behavior:'smooth',block:'center'});}"
           ),
           ns_id
         ),

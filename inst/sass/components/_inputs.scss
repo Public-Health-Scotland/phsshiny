@@ -265,8 +265,8 @@
   background-color: var(--phs-color-surface, #ffffff);
   border: 1px solid var(--phs-color-border, #cccccc);
   border-top: none;
-  border-radius: 0 0 4px 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
+  box-shadow: var(--phs-shadow-dropdown);
 
   &[hidden] {
     display: none;
@@ -694,8 +694,8 @@
       inset: 0;
       border: 1px solid var(--phs-color-border, #cccccc);
       //border-left: none;     // visually joins with the level trigger
-      border-top-right-radius: var(--bs-border-radius, 0.25rem);
-      border-bottom-right-radius: var(--bs-border-radius, 0.25rem);
+      border-top-right-radius: var(--border-radius);
+      border-bottom-right-radius: var(--border-radius);
       background-color: var(--phs-color-surface-variant, #f5f5f5);
       animation: phs-scoped-loading-pulse 1.2s ease-in-out infinite;
       pointer-events: none;

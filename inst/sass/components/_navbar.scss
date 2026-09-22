@@ -142,6 +142,12 @@ body {
   &:hover {
     color: var(--phs-color-primary);
   }
+
+  // Icon + text gap (e.g. the "More" menu's three-dots icon). HTML
+  // whitespace collapse alone reads as too tight — make the gap explicit.
+  svg.bi {
+    margin-right: map-get($phs-spacing-scale, 1); // 4px
+  }
 }
 
 // Active nav item - DESKTOP style (underline indicator)
@@ -214,7 +220,7 @@ body {
 
   // MOBILE collapsed nav - match dropdown styling
   .navbar-nav .nav-link {
-    padding: 0.75rem 1.5rem; // Match dropdown padding
+    padding: 0.75rem 1rem; // Match dropdown padding
     display: block;
     font-size: 1rem; // Consistent font size
     text-align: center;
@@ -248,14 +254,21 @@ body {
   border: 1px solid var(--phs-color-border);
   border-radius: var(--border-radius);
   z-index: 1050; // Ensure dropdowns show above everything else
-  padding: 1rem;
+  padding: map-get($phs-spacing-scale, 2) 0; // 8px vertical; items own their own horizontal inset
+  box-shadow: var(
+    --phs-shadow-dropdown
+  ); // Depth cue kept for overlay surfaces even under the flat-card rule
 }
 
 .dropdown-item {
-  padding: 0.75rem 1.5rem;
+  padding: 0.75rem 1rem; // Match .nav-link so top-level and dropdown items share one touch-target rhythm
   font-size: 1rem; // Consistent font size
   color: var(--phs-color-fg);
   transition: background-color 0.2s ease;
+
+  svg.bi {
+    margin-right: map-get($phs-spacing-scale, 2); // 8px
+  }
 
   // Hover, mouse-focus, and keyboard-focus all share the menu-item highlight
   // so the visual treatment is identical regardless of input modality. The
@@ -272,6 +285,34 @@ body {
     background-color: var(--phs-color-primary);
     color: var(--phs-color-status-primary-fg);
   }
+}
+
+// Unify every dropdown trigger's chevron on the same glyph the theme
+// selector already uses (bsicons "caret-down-fill") instead of Bootstrap's
+// much smaller default border-triangle, so the "More" menu, "Edit filters"
+// button, and the theme submenu all read as one consistent component.
+// mask-image (not background-image) so it inherits currentColor like an
+// SVG with fill="currentColor" would.
+.dropdown-toggle::after {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-left: map-get($phs-spacing-scale, 1); // 4px
+  vertical-align: -0.125em; // Matches bsicons' own inline vertical-align
+  content: "";
+  border: 0; // Clear Bootstrap's border-triangle shape
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transition: transform 0.2s ease;
+}
+
+// Point the chevron up while its menu is open. Bootstrap manages
+// aria-expanded on .dropdown-toggle automatically.
+.dropdown-toggle[aria-expanded="true"]::after {
+  transform: rotate(180deg);
 }
 
 // Dropdown divider (nav_menu_sep)
@@ -296,8 +337,17 @@ body {
 
   .navbar-collapse.show .dropdown-item {
     text-align: center;
-    padding: 0.75rem 1.5rem; // Match standard nav link and dropdown padding
+    padding: 0.75rem 1rem; // Match standard nav link and dropdown padding
     font-size: 1rem; // Ensure consistent font size
+  }
+
+  // The toggle button stays full width so its hover background matches
+  // every other dropdown item — only its content (icon+label, then
+  // current value+caret) is grouped and centered with space between,
+  // instead of being justified to opposite edges of the full-width menu.
+  .navbar-collapse.show button[data-phs-theme-toggle] {
+    justify-content: center;
+    gap: map-get($phs-spacing-scale, 6);
   }
 }
 
@@ -325,8 +375,24 @@ body {
   color: var(--phs-color-text-muted);
 }
 
+// Icon+label on the left, current value+caret on the right. Overridden to
+// a centered, gapped layout on mobile above (was the Bootstrap
+// .justify-content-between utility; moved here so the mobile override
+// doesn't have to fight its !important).
+button[data-phs-theme-toggle] {
+  justify-content: space-between;
+}
+
 button[data-phs-theme-toggle] .phs-theme-caret {
   font-size: 1rem;
+  transition: transform 0.2s ease;
+}
+
+// Point up while the options panel is open — mirrors .dropdown-toggle::after
+// above so both chevrons in the More menu share the same open/closed
+// convention. JS (phs-theme-mode.js) manages aria-expanded on the toggle.
+button[data-phs-theme-toggle][aria-expanded="true"] .phs-theme-caret {
+  transform: rotate(180deg);
 }
 
 // Options sub-panel: left-border indent cue to visually group with toggle.
@@ -335,7 +401,7 @@ button[data-phs-theme-toggle] .phs-theme-caret {
   background-color: var(--phs-color-surface-variant);
 
   .dropdown-item {
-    padding: 0.5rem 1.5rem;
+    padding: 0.5rem 1rem;
   }
 }
 

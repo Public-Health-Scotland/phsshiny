@@ -1,5 +1,5 @@
 # Tests for filter application utilities
-# Tests apply_page_filters, apply_single_filter, get_active_filters, etc.
+# Tests apply_page_filters, apply_single_filter, phs_get_active_filters, etc.
 
 test_that("apply_single_filter works with == operator", {
   df <- data.frame(
@@ -252,17 +252,23 @@ test_that("format_kpi_value handles NA and NULL", {
   expect_equal(format_kpi_value(NA, "percent"), "\u2014")
 })
 
+test_that("format_kpi_value returns the dash for non-scalar input", {
+  # aggregate_column() can return a zero-length value
+  expect_equal(format_kpi_value(numeric(0), "number"), "\u2014")
+  expect_equal(format_kpi_value(c(1, 2), "number"), "\u2014")
+})
+
 test_that("format_kpi_value supports none format", {
   expect_equal(format_kpi_value(1234.56, "none"), "1234.56")
   expect_equal(format_kpi_value(100, "none"), "100")
 })
 
 
-test_that("get_active_filters returns expected structure", {
+test_that("phs_get_active_filters returns expected structure", {
   # This function requires a Shiny session with userData
   # We can only test the function signature here
-  expect_true(is.function(get_active_filters))
-  expect_equal(names(formals(get_active_filters)), c("session", "page_id"))
+  expect_true(is.function(phs_get_active_filters))
+  expect_equal(names(formals(phs_get_active_filters)), c("session", "page_id"))
 })
 
 test_that("get_all_active_filters has correct signature", {
@@ -275,9 +281,9 @@ test_that("get_all_active_filters has correct signature", {
 
 test_that("apply_page_filters returns df unchanged when no filter keys present", {
   df <- data.frame(Board = c("A", "B"), Value = 1:2)
-  # Mock session with no filter keys
+  # Stand-in session with no filter keys
   mock_session <- list(userData = list(other_key = 1))
-  result <- apply_page_filters(df, mock_session, page_id = "page1")
+  result <- apply_page_filters(df, mock_session, page_id = "page1")$data
   expect_equal(result, df)
 })
 
@@ -287,11 +293,17 @@ test_that("apply_page_filters applies page-scoped filter keys", {
   filter_spec <- list(id = "board", column = "Board", operator = "==", value = "A")
   mock_session <- list(
     userData = list(
-      page1_filter_board = function() filter_spec
+      page1_filter_board = function() filter_spec,
+      .phs_filter_registry = list(
+        page1_filter_board = list(
+          id = "board", key = "page1_filter_board",
+          scope = "page", owner = "page1"
+        )
+      )
     )
   )
 
-  result <- apply_page_filters(df, mock_session, page_id = "page1")
+  result <- apply_page_filters(df, mock_session, page_id = "page1")$data
   expect_equal(nrow(result), 2)
   expect_true(all(result$Board == "A"))
 })
@@ -305,11 +317,21 @@ test_that("apply_page_filters applies global filter keys before page keys", {
   mock_session <- list(
     userData = list(
       global_filter_board = function() global_spec,
-      page1_filter_year   = function() page_spec
+      page1_filter_year = function() page_spec,
+      .phs_filter_registry = list(
+        global_filter_board = list(
+          id = "board", key = "global_filter_board",
+          scope = "global", owner = NA_character_
+        ),
+        page1_filter_year = list(
+          id = "year", key = "page1_filter_year",
+          scope = "page", owner = "page1"
+        )
+      )
     )
   )
 
-  result <- apply_page_filters(df, mock_session, page_id = "page1")
+  result <- apply_page_filters(df, mock_session, page_id = "page1")$data
   # Global filters Board == "A", page filter Year == 2021: only row 3 matches
   expect_equal(nrow(result), 1)
   expect_equal(result$Board, "A")
@@ -325,7 +347,7 @@ test_that("apply_page_filters skips NULL filter reactives (inactive/all-selected
     )
   )
 
-  result <- apply_page_filters(df, mock_session, page_id = "page1")
+  result <- apply_page_filters(df, mock_session, page_id = "page1")$data
   expect_equal(nrow(result), 3) # Unchanged
 })
 
@@ -406,27 +428,42 @@ test_that("spec_to_input_value returns descriptor default for unknown class", {
 
 find_filter_keys <- phsshiny:::find_filter_keys
 
-# Build a lightweight session stub. session$userData has to behave like
-# an environment that names() can list.
+# Build a lightweight stand-in session. session$userData has to behave like
+# an environment that names() can list. Each key is also entered in the
+# filter registry, which is what find_filter_keys() actually reads. Scope
+# and owner are derived from the key using the package's own convention:
+# "global_filter_*" is app level, "comp_*_filter_*" is component level, and
+# anything else belongs to the page named by its prefix.
 make_session_with_keys <- function(keys) {
   ud <- new.env(parent = emptyenv())
+  sess <- list(userData = ud)
   for (nm in keys) {
-    # All values are functions — find_filter_keys filters by is.function().
-    # Capture nm by force to avoid closure aliasing.
     local({
       key <- nm
-      # `key` below is captured from this local(), hence the nolint.
+      id <- sub(".*_filter_", "", key)
       assign(key, function() {
         list(
-          id = sub(".*_filter_", "", key), # nolint: object_usage_linter.
-          column = "X", operator = "==", value = "v"
+          # `id` comes from the enclosing local(), which the linter
+          # cannot follow through assign().
+          id = id, # nolint: object_usage_linter.
+          column = "X",
+          operator = "==", value = "v"
         )
       },
       envir = ud
       )
+      owner <- sub("_filter_.*$", "", key)
+      context <- if (startsWith(key, "global_filter_")) {
+        list(filter_prefix = "global_filter_")
+      } else if (startsWith(key, "comp_")) {
+        list(scope = "component", component_id = owner)
+      } else {
+        list(page_id = owner)
+      }
+      phsshiny:::record_filter_key(sess, key, id, context)
     })
   }
-  list(userData = ud)
+  sess
 }
 
 test_that("find_filter_keys returns global, page and component scopes", {
@@ -447,8 +484,6 @@ test_that("find_filter_keys returns global, page and component scopes", {
 })
 
 test_that("find_filter_keys dedups by id - more-local scope wins", {
-  # The historical bug: same id under both global_ and <page>_ prefixes
-  # produced two iterations and "Year: ... | Year: ..." in the caption.
   sess <- make_session_with_keys(c(
     "global_filter_year",
     "surveillance_filter_year" # duplicate id, page scope
@@ -478,18 +513,41 @@ test_that("find_filter_keys: component scope shadows page and global", {
   expect_equal(km[["year"]], "comp_x_filter_year")
 })
 
-test_that("find_filter_keys ignores non-callable userData entries that share the prefix", {
-  # session$userData$global_filter_descriptors (a list),
-  # global_filter_rv (reactiveValues), global_filter_ids (character)
-  # all start with "global_filter_" but aren't filter reactives. They
-  # must NOT show up in the key map.
-  ud <- new.env(parent = emptyenv())
-  ud$global_filter_year <- function() list(id = "year")
-  ud$global_filter_descriptors <- list(year = "stub")
-  ud$global_filter_ids <- c("year")
-  sess <- list(userData = ud)
+test_that("find_filter_keys ignores userData siblings that share the prefix", {
+  # global_filter_descriptors (a list), global_filter_rv (reactiveValues)
+  # and global_filter_ids (character) all start with "global_filter_" but
+  # are not filters. Discovery reads the registry, so they are never
+  # candidates rather than being detected and discarded.
+  sess <- make_session_with_keys("global_filter_year")
+  sess$userData$global_filter_descriptors <- list(year = "stub")
+  sess$userData$global_filter_ids <- c("year")
   km <- find_filter_keys(sess, scopes = "global")
   expect_equal(names(km), "year")
+  expect_equal(unname(km), "global_filter_year")
+})
+
+test_that("a page whose id is 'global' keeps its own scope", {
+  # The page prefix is built from the page id, so a page called "global"
+  # produces keys identical in shape to app-level ones. The registry records
+  # scope and owner, so the two stay distinct.
+  sess <- make_session_with_keys(character())
+  phsshiny:::record_filter_key(
+    sess, "global_filter_year", "year",
+    list(filter_prefix = "global_filter_")
+  )
+  phsshiny:::record_filter_key(
+    sess, "global_filter_board", "board",
+    list(page_id = "global")
+  )
+
+  only_global <- find_filter_keys(sess, scopes = "global")
+  expect_equal(names(only_global), "year")
+
+  with_page <- find_filter_keys(sess,
+    scopes = c("global", "page"),
+    page_id = "global"
+  )
+  expect_setequal(names(with_page), c("year", "board"))
 })
 
 test_that("find_filter_keys returns empty when no candidate keys exist", {
@@ -517,49 +575,40 @@ test_that("find_filter_keys silently skips scopes whose required id is missing",
 
 
 # ============================================================================
-# build_component_filter_caption — component-scope inclusion (Bug 3 fix)
+# build_component_filter_caption — reads the outcome record
 # ============================================================================
 # Component-scoped filters (those declared on a chart's own
-# `controls = phs_control_panel(...)`) is included in caption builder
+# `controls = phs_control_panel(...)`) are included in the caption builder.
+#
+# The caption does not walk session$userData or deduplicate ids across
+# scopes itself. apply_page_filters() and apply_component_filters() already
+# do both (via find_filter_keys()) before producing the outcome record the
+# caption is handed through `outcomes_r`. These tests build that record
+# directly rather than installing filter reactives to be re-read.
 
 build_component_filter_caption <- phsshiny:::build_component_filter_caption
 
-# Build a session whose userData mimics what materialise.phs_control_panel
-# writes after a page render with global + page + component panels:
-#  - global_filter_<id>            (reactive returning a spec)
-#  - <page_id>_filter_<id>         (reactive returning a spec)
-#  - <component_id>_filter_<id>    (reactive returning a spec)
-#  - global_filter_descriptors     (list of descriptors, NOT a reactive)
-make_caption_session <- function(global = list(), page = list(),
-                                 component = list(),
-                                 component_id = NULL,
-                                 global_descs = list(),
-                                 component_descs = NULL) {
+# The caption's only read from session$userData is the global descriptor
+# list (for label lookup). Everything else arrives via `outcomes_r` /
+# `component_filter_descriptors`.
+make_caption_session <- function(global_descs = list()) {
   ud <- new.env(parent = emptyenv())
-
-  install_filter <- function(prefix, specs) {
-    for (id in names(specs)) {
-      local({
-        spec <- specs[[id]]
-        spec$id <- id
-        ud[[paste0(prefix, id)]] <- function() spec
-      })
-    }
-  }
-  install_filter("global_filter_", global)
-  install_filter(paste0("p1_filter_"), page)
-  if (!is.null(component_id)) {
-    install_filter(paste0(component_id, "_filter_"), component)
-    if (!is.null(component_descs)) {
-      ud[[paste0(component_id, "_filter_descriptors")]] <- component_descs
-    }
-  }
   ud$global_filter_descriptors <- global_descs
-
   list(userData = ud)
 }
 
-test_that("caption includes a component-scoped filter when component_id is set", {
+# One outcome record entry, shaped like apply_filter_set() produces.
+make_outcome <- function(id, column, operator, value, outcome = "applied",
+                         reason = NULL) {
+  list(
+    id      = id,
+    spec    = list(id = id, column = column, operator = operator, value = value),
+    outcome = outcome,
+    reason  = reason
+  )
+}
+
+test_that("caption includes a component-scoped filter alongside a global one", {
   # Mirrors the example dashboard's trend_chart: global Year filter +
   # chart-level admissions filter. Caption must show both.
   global_year_desc <- phs_filter_select("year", "Year", "Year",
@@ -573,29 +622,18 @@ test_that("caption includes a component-scoped filter when component_id is set",
     value = c(1000, 5000)
   )
 
-  sess <- make_caption_session(
-    global = list(year = list(
-      column = "Year",
-      operator = "%in%",
-      value = "2024"
-    )),
-    component = list(admissions = list(
-      column = "Admissions",
-      operator = "between",
-      value = c(1000, 5000)
-    )),
-    component_id = "comp_x",
-    global_descs = list(global_year_desc),
-    component_descs = list(comp_admissions_desc)
+  outcomes <- list(
+    make_outcome("year", "Year", "%in%", "2024"),
+    make_outcome("admissions", "Admissions", "between", c(1000, 5000))
   )
+  sess <- make_caption_session(global_descs = list(global_year_desc))
 
   shiny::isolate({
     caption_r <- build_component_filter_caption(
       session                      = sess,
-      page_id                      = "p1",
       component_filters            = "all",
       filter_descriptors           = list(),
-      component_id                 = "comp_x",
+      outcomes_r                   = function() outcomes,
       component_filter_descriptors = list(comp_admissions_desc)
     )
     html <- as.character(caption_r())
@@ -604,33 +642,36 @@ test_that("caption includes a component-scoped filter when component_id is set",
   })
 })
 
-test_that("caption does NOT duplicate when same id appears in multiple scopes", {
+test_that("caption renders page-scoped and component-scoped filters sharing an id separately", {
+  # There is no union-wide dedup across scopes: apply_page_filters() dedups
+  # global + page by id, and apply_component_filters() separately dedups
+  # within component scope, but the two outcome lists are then concatenated
+  # as-is. A page filter and a component filter that happen to share an id
+  # are not merged into one entry, because both were genuinely applied to
+  # this component's data, so both must render.
   year_desc <- phs_filter_select("year", "Year", "Year",
     choices = c("2024", "2025"),
     selected = "2024", multiple = TRUE,
     all_option = NULL
   )
-  sess <- make_caption_session(
-    global = list(year = list(
-      column = "Year", operator = "%in%",
-      value = "2024"
-    )),
-    page = list(year = list(
-      column = "Year", operator = "%in%",
-      value = "2024"
-    )),
-    global_descs = list(year_desc)
+  outcomes <- list(
+    make_outcome("year", "Year", "%in%", "2024"),
+    make_outcome("year", "Year", "%in%", "2025")
   )
+  sess <- make_caption_session()
+
   shiny::isolate({
     caption_r <- build_component_filter_caption(
-      session            = sess,
-      page_id            = "p1",
-      component_filters  = "all",
-      filter_descriptors = list(year_desc)
+      session                      = sess,
+      component_filters            = "all",
+      filter_descriptors           = list(year_desc),
+      outcomes_r                   = function() outcomes,
+      component_filter_descriptors = list(year_desc)
     )
     html <- as.character(caption_r())
-    expect_match(html, "Filtered by: Year: 2024", fixed = TRUE)
-    expect_no_match(html, "Year: 2024 | Year: 2024", fixed = TRUE)
+    # Both values render, joined the same way multiple distinct filters
+    # are - not deduplicated down to a single "Year: 2024" entry.
+    expect_match(html, "Year: 2024 | Year: 2025", fixed = TRUE)
   })
 })
 
@@ -645,7 +686,6 @@ test_that("caption returns NULL when component_filters is NULL", {
   shiny::isolate({
     caption_r <- build_component_filter_caption(
       session            = sess,
-      page_id            = "p1",
       component_filters  = NULL,
       filter_descriptors = list()
     )
@@ -655,35 +695,35 @@ test_that("caption returns NULL when component_filters is NULL", {
 
 
 # ============================================================================
-# get_switch_value() - default + page_id hardening
+# phs_get_switch_value() - default + page_id hardening
 # ============================================================================
 
-test_that("get_switch_value returns default when slot is not registered", {
+test_that("phs_get_switch_value returns default when slot is not registered", {
   sess <- shiny::MockShinySession$new()
   shiny::isolate({
     # No switch registered for this id
-    expect_null(get_switch_value("missing", session = sess))
+    expect_null(phs_get_switch_value("missing", session = sess))
     expect_equal(
-      get_switch_value("missing", default = "fallback", session = sess),
+      phs_get_switch_value("missing", default = "fallback", session = sess),
       "fallback"
     )
   })
 })
 
-test_that("get_switch_value returns default when slot reactive returns empty", {
+test_that("phs_get_switch_value returns default when slot reactive returns empty", {
   sess <- shiny::MockShinySession$new()
   sess$userData[["page_a_switch_metric"]] <- function() character(0)
   sess$userData[["phs_page_id"]] <- "page_a"
   shiny::isolate({
     # Length-zero return must fall back to the default
     expect_equal(
-      get_switch_value("metric", default = "Count", session = sess),
+      phs_get_switch_value("metric", default = "Count", session = sess),
       "Count"
     )
   })
 })
 
-test_that("get_switch_value resolves explicit page_id without mutating state", {
+test_that("phs_get_switch_value resolves explicit page_id without mutating state", {
   sess <- shiny::MockShinySession$new()
   sess$userData[["page_a_switch_metric"]] <- function() "Rate"
   sess$userData[["page_b_switch_metric"]] <- function() "Count"
@@ -693,19 +733,19 @@ test_that("get_switch_value resolves explicit page_id without mutating state", {
     # this is the contract that lets render bodies resolve their own
     # switch even across cross-page reactive fires.
     expect_equal(
-      get_switch_value("metric", page_id = "page_b", session = sess),
+      phs_get_switch_value("metric", page_id = "page_b", session = sess),
       "Count"
     )
     expect_equal(sess$userData[["phs_page_id"]], "page_a")
   })
 })
 
-test_that("get_switch_value falls back to global_ prefix", {
+test_that("phs_get_switch_value falls back to global_ prefix", {
   sess <- shiny::MockShinySession$new()
   sess$userData[["global_switch_metric"]] <- function() "Rate"
   sess$userData[["phs_page_id"]] <- "page_a"
   shiny::isolate({
-    expect_equal(get_switch_value("metric", session = sess), "Rate")
+    expect_equal(phs_get_switch_value("metric", session = sess), "Rate")
   })
 })
 

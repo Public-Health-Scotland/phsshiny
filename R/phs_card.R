@@ -4,7 +4,7 @@
 # `.card-header` / `.card-body` / `.card-footer` children. PHS overrides
 # of those internals (overflow, padding, borders) would have to fight
 # bslib's defaults via `!important` because the selectors competed at the
-# same specificity level. However, `phs_card_internal()` appends a
+# same specificity level. However, `build_card()` appends a
 # `phs-card` class to the bslib output so our SCSS can target
 # `.phs-card .card-header` (specificity 0,2,0) and beat bslib's
 # `.card .card-header` (specificity 0,2,0 too, but tie goes to the later
@@ -29,7 +29,7 @@
 #'
 #' @return The bslib card element with the PHS scope class added.
 #' @keywords internal
-phs_card_internal <- function(..., variant = NULL) {
+build_card <- function(..., variant = NULL) {
   card <- bslib::card(...)
   classes <- "phs-card"
   if (!is.null(variant) && nzchar(variant)) {

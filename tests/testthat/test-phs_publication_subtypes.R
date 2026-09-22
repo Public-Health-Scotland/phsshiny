@@ -114,6 +114,62 @@ test_that("subtypes reject consumer-supplied metadata$publication_type", {
   )
 })
 
+# ==============================================================================
+# Input validation
+# ==============================================================================
+
+test_that("subtypes reject a non-character title", {
+  expect_error(
+    phs_official_stats(title = 123, home_page = test_home()),
+    "title"
+  )
+  expect_error(
+    phs_accredited_official_stats(title = list("bad"), home_page = test_home()),
+    "title"
+  )
+})
+
+test_that("subtypes reject a non-character subtitle", {
+  expect_error(
+    phs_official_stats(
+      title = "Test app", subtitle = 123, home_page = test_home()
+    ),
+    "subtitle"
+  )
+})
+
+test_that("subtypes reject non-list metadata", {
+  expect_error(
+    phs_official_stats(
+      title = "Test app", home_page = test_home(), metadata = "not-a-list"
+    ),
+    "metadata"
+  )
+})
+
+test_that("subtypes reject a non-logical theme_mode", {
+  expect_error(
+    phs_official_stats_in_dev(
+      title = "Test app", home_page = test_home(), theme_mode = "yes"
+    ),
+    "theme_mode"
+  )
+})
+
+test_that("subtypes accept valid input unchanged", {
+  result <- capture_publication_call(function() {
+    phs_official_stats(
+      title = "Test app",
+      subtitle = "A subtitle",
+      home_page = test_home(),
+      metadata = list(publication_date = "2026-04-28"),
+      theme_mode = TRUE
+    )
+  })
+  expect_equal(result$title, "Test app")
+  expect_equal(result$metadata$publication_type, "Official statistics")
+})
+
 test_that("subtypes preserve other metadata keys", {
   result <- capture_publication_call(function() {
     phs_accredited_official_stats(

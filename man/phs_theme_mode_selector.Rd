@@ -41,3 +41,4 @@ Other theme:
 \code{\link[=phs_theme]{phs_theme()}}
 }
 \concept{theme}
+\keyword{internal}

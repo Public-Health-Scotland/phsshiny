@@ -18,7 +18,7 @@
 #' Table output placeholder for the active engine (in development)
 #'
 #' @description
-#' UI counterpart to \code{\link{phs_render_table}()}. Returns the output
+#' UI counterpart to \code{\link{render_table}()}. Returns the output
 #' placeholder for the active table engine. The sole call site for table
 #' UI construction, so a new engine swaps its output binding here once.
 #'
@@ -27,7 +27,7 @@
 #'
 #' @return An htmltools tag for the table output.
 #' @keywords internal
-phs_table_output <- function(id, engine = "dt") {
+build_table_output <- function(id, engine = "dt") {
   switch(engine,
     dt = DT::DTOutput(id),
     stop(sprintf("Unknown table engine: \"%s\".", engine), call. = FALSE)
@@ -55,18 +55,17 @@ phs_table_output <- function(id, engine = "dt") {
 #' @param server Logical. \code{FALSE} (default) renders client-side.
 #' @param engine Character. Table engine. Only \code{"dt"} today.
 #' @param escape Logical. Forwarded to \code{DT::datatable(escape = )}.
-#' @param suspend_when_hidden Logical. Forwarded to
-#'   \code{shiny::outputOptions(suspendWhenHidden = )}. \code{FALSE} keeps a
-#'   table inside a hidden tab up to date.
+#'   \code{TRUE} by default, so markup in a free-text column renders as
+#'   text rather than running on the page.
 #' @param set_ctx Optional function called at the top of the render
 #'   expression (used to set the render-time page context).
 #'
 #' @return Invisibly \code{NULL} - called for the side effect of assigning
 #'   \code{output[[id]]}.
 #' @keywords internal
-phs_render_table <- function(output, id, data_fn, options_fn = NULL,
-                             server = FALSE, engine = "dt", escape = FALSE,
-                             suspend_when_hidden = TRUE, set_ctx = NULL) {
+render_table <- function(output, id, data_fn, options_fn = NULL,
+                         server = FALSE, engine = "dt", escape = TRUE,
+                         set_ctx = NULL) {
   if (!identical(engine, "dt")) {
     stop(sprintf("Unknown table engine: \"%s\".", engine), call. = FALSE)
   }
@@ -88,11 +87,6 @@ phs_render_table <- function(output, id, data_fn, options_fn = NULL,
     )
   })
 
-  # Guard: in unit tests `output` is a plain list, not a shinyoutput.
-  if (inherits(output, "shinyoutput")) {
-    shiny::outputOptions(output, id, suspendWhenHidden = suspend_when_hidden)
-  }
-
   invisible(NULL)
 }
 
@@ -112,7 +106,7 @@ warn_large_client_table <- function(data, threshold = 5000L) {
   if (!is.data.frame(data) || nrow(data) <= threshold) {
     return(invisible())
   }
-  phs_dev_inform(c(
+  dev_inform(c(
     "!" = "A phs_table is rendering {nrow(data)} rows client-side.",
     "i" = paste(
       "Client-side rendering serialises every row into the page, which can",

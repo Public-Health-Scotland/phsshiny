@@ -114,7 +114,7 @@ app <- phs_app(
       "Trends",
       phs_section(
         "Key Findings",
-        phs_kpi("New cases", 35000, trend = "+2.1\%"),
+        phs_kpi(title = "New cases", value = 35000, trend = "+2.1\%"),
         phs_text("Incidence has risen slightly.")
       )
     )

@@ -63,7 +63,7 @@ test_that("generate_content_id is deterministic", {
 # validate_page_ids
 # =============================================================================
 
-# Helper: build a minimal page_result stub for testing
+# Helper: build a minimal page_result stand-in for testing
 make_page_result <- function(page_id) {
   list(page_id = page_id, ui = NULL, server = NULL)
 }
@@ -111,8 +111,9 @@ test_that("validate_page_ids errors on reserved ID conflict", {
 })
 
 test_that("validate_page_ids allows 'data' as a consumer page ID", {
-  # PAGE_ID_DATA was renamed from "data" to "about-data" so the bare "data"
-  # slug is now free for users (e.g. an interactive data-access page).
+  # PAGE_ID_DATA reserves the id "about-data", not the plain "data" slug,
+  # which leaves "data" free for a producer to use on their own page
+  # (e.g. an interactive data-access page).
   results <- list(
     make_page_result("home"),
     make_page_result("data")
@@ -358,4 +359,20 @@ test_that("phs_control_panel materialise accepts a mixed-id panel", {
     ns = shiny::NS("p"),
     context = list(page_id = "p", scope = "page")
   ))
+})
+
+
+# ============================================================================
+# nav_slug() - non-empty fallback
+# ============================================================================
+
+test_that("nav_slug never returns an empty string", {
+  # A title made up entirely of symbols, with no ordinary letters or
+  # digits, would otherwise produce "", yielding shiny::NS(""),
+  # id="main-content-", and an empty key in the route registry.
+  # generate_form_id() already has this fallback.
+  expect_equal(phsshiny:::nav_slug("→"), "page")
+  expect_equal(phsshiny:::nav_slug("---"), "page")
+  expect_equal(phsshiny:::nav_slug(""), "page")
+  expect_equal(phsshiny:::nav_slug("Summary"), "summary")
 })

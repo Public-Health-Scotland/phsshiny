@@ -55,6 +55,7 @@ development:
   \item{performance}{Performance options (lazy loading, caching)}
   \item{layout}{Layout constraints (max_width, padding)}
   \item{metadata}{Metadata display options (version, data_updated)}
+  \item{data}{Data contract policy (contract_level)}
 }
 }
 
@@ -87,3 +88,4 @@ Other config:
 \code{\link[=phs_config_set]{phs_config_set()}}
 }
 \concept{config}
+\keyword{internal}

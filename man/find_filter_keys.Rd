@@ -30,9 +30,9 @@ Named character vector: names are bare filter ids, values are
 }
 \description{
 Single source of truth for "which filter keys are visible at this point?".
-Used by \code{apply_page_filters()}, \code{apply_component_filters()},
-and \code{build_component_filter_caption()} so they all see the same
-set of keys and don't disagree ordering, scope rules, or deduplication.
+Used by \code{apply_page_filters()} and \code{apply_component_filters()}
+so they both see the same set of keys and don't disagree on ordering,
+scope rules, or deduplication.
 
 Returns a named character vector mapping bare filter id -> full
 \code{session$userData} key. The mapping is deduplicated by id: if a
@@ -43,10 +43,11 @@ page filter of the same name), the more-local scope wins.
 Scope precedence (most-local first, which is also the precedence order
 for shadowing): \code{component} -> \code{page} -> \code{global}.
 
-Keys returned are also filtered to those that resolve to a callable
-reactive - other \code{session$userData} entries (reactiveValues
-containers, plain lists, ids vectors) that happen to share the prefix
-are silently skipped, preventing \code{global_filter_descriptors} /
-\code{global_filter_rv} false positives.
+Keys come from the per-session filter registry (see
+\code{\link{record_filter_key}()}), not from scanning
+\code{session$userData} for a prefix. Sibling entries such as
+\code{global_filter_descriptors} are never candidates, and a page
+with id \code{"global"} keeps its own page scope rather than merging
+with the app-level one.
 }
 \keyword{internal}

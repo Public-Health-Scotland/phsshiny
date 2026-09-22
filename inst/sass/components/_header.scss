@@ -60,7 +60,7 @@ $phs-page-gutter-narrow: map-get($phs-spacing-scale, 4); // 16px (xs only)
   line-height: 1.5;
   letter-spacing: -0.01em;
   color: var(--phs-color-text-heading);
-  margin: 0 0 map-get($phs-spacing-scale, 3);
+  margin: 0 0 map-get($phs-spacing-scale, 2);
 
   @include media-breakpoint-down(md) {
     font-size: 2.25rem; // 36px on narrow screens
@@ -98,7 +98,7 @@ $phs-page-gutter-narrow: map-get($phs-spacing-scale, 4); // 16px (xs only)
   font-weight: 500;
   line-height: 1.5;
   color: var(--phs-color-fg);
-  margin: 0 0 map-get($phs-spacing-scale, 6) 0; // 24px to meta-strip
+  margin: 0 0 map-get($phs-spacing-scale, 5) 0; // 24px to meta-strip
   max-width: 60ch;
 }
 
@@ -143,6 +143,7 @@ $phs-page-gutter-narrow: map-get($phs-spacing-scale, 4); // 16px (xs only)
   display: flex;
   align-items: center;
   flex-shrink: 0;
+  margin-bottom: map-get($phs-spacing-scale, 4);
 
   > svg {
     display: block;
@@ -167,7 +168,7 @@ $phs-page-gutter-narrow: map-get($phs-spacing-scale, 4); // 16px (xs only)
   display: inline-flex;
   align-items: center;
   padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 4);
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius-pill);
   background-color: var(--phs-color-primary);
   color: var(--phs-color-status-primary-fg);
   font-size: 1rem;
@@ -181,7 +182,7 @@ $phs-page-gutter-narrow: map-get($phs-spacing-scale, 4); // 16px (xs only)
   display: inline-flex;
   align-items: center;
   padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 4);
-  border-radius: 999px;
+  border-radius: var(--bs-border-radius-pill);
   background-color: var(--phs-color-alert-warning-bg);
   color: var(--phs-color-warning-fg);
   font-size: 1rem;

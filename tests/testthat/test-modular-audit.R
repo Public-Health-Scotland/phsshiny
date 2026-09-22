@@ -1,5 +1,5 @@
-# Modular-audit guards. These tests don't check rendered output; they
-# enforce structural invariants the package promises to maintain so
+# Modular-audit guards. These tests don't check rendered output. Instead
+# they enforce structural invariants the package promises to maintain so
 # the override surface against bslib + DT internals stays explicit and
 # bounded.
 #
@@ -28,7 +28,7 @@ read_scss_files <- function() {
 
 # --- !important budget ------------------------------------------------------
 test_that("!important usage stays within budget", {
-  # Current baseline as of PR4: 95 instances. Concentrated in:
+  # Current total: 95 instances. Concentrated in:
   #   _tables.scss (34) - DT runtime-inline-style overrides
   #   _cards.scss  (20) - bslib card chrome (overflow, padding)
   #   _navbar.scss (14) - Bootstrap navbar overrides
@@ -61,7 +61,7 @@ test_that("every phs-*.js module has a top-level try/catch safety net", {
 })
 
 # --- inline-style audit -----------------------------------------------------
-# Public-facing materialiser files should be class-driven; the form
+# Public-facing materialiser files should be class-driven. The form
 # system is experimental and exempt.
 test_that("core materialise / component files have no inline style attrs", {
   core_files <- c(
@@ -86,6 +86,32 @@ test_that("core materialise / component files have no inline style attrs", {
   }
 })
 
+# --- Filter-caption performance guard ---------------------------------------
+test_that("R/utils_filters.R contains no suspendWhenHidden override", {
+  f <- "../../R/utils_filters.R"
+  skip_if_not(file.exists(f), "utils_filters.R not found at expected path")
+  src <- paste(readLines(f, warn = FALSE), collapse = "\n")
+  expect_false(
+    grepl("suspendWhenHidden\\s*=", src),
+    info = "suspendWhenHidden override reintroduced in R/utils_filters.R"
+  )
+})
+
+# --- Table escaping guard ---------------------------------------------------
+# Every table renders through the seam in R/utils_table.R, which escapes
+# cell content by default. Passing escape = FALSE anywhere would let a
+# free-text column run markup on the page, so no call site may opt out.
+test_that("no R source passes escape = FALSE", {
+  r_dir <- "../../R"
+  skip_if_not(dir.exists(r_dir), "R/ not found at expected path")
+  files <- list.files(r_dir, pattern = "\\.R$", full.names = TRUE)
+  offenders <- Filter(function(f) {
+    src <- paste(readLines(f, warn = FALSE), collapse = "\n")
+    grepl("escape\\s*=\\s*FALSE", src)
+  }, files)
+  expect_length(offenders, 0)
+})
+
 # --- DT scroll-boundary symmetry -------------------------------------------
 # `.phs-table-body` is the single scroll boundary for wide DT tables (see
 # `_cards.scss`). Both `phs_table` and `phs_chart(show_data_tab = TRUE)`
@@ -98,8 +124,8 @@ test_that("phs_table wraps DTOutput in .phs-table-body", {
   tbl <- phs_table(data.frame(x = 1:3, y = letters[1:3]))
   html <- htmltools::renderTags(materialise(tbl)$ui)$html
   # `.phs-table-body` div should wrap the DT shiny output. Use a broad
-  # match because htmltools may reorder attributes; the class token
-  # itself is the invariant.
+  # match because htmltools may reorder attributes. The class token
+  # itself is what must stay present.
   expect_match(html, 'class="[^"]*\\bphs-table-body\\b[^"]*"',
     label = "phs_table output wraps DTOutput in .phs-table-body"
   )
@@ -107,9 +133,10 @@ test_that("phs_table wraps DTOutput in .phs-table-body", {
 
 test_that("phs_chart data tab wraps DTOutput in .phs-table-body", {
   chart <- phs_chart(
+    data.frame(x = 1:5, y = 1:5),
     function(data) plot(data$x, data$y),
-    title         = "T",
-    data          = data.frame(x = 1:5, y = 1:5),
+    title = "T",
+    alt_text = "Test chart",
     show_data_tab = TRUE
   )
   html <- htmltools::renderTags(materialise(chart)$ui)$html
@@ -118,9 +145,11 @@ test_that("phs_chart data tab wraps DTOutput in .phs-table-body", {
   )
   # The wrapper must live inside the data tab-pane so the scroll
   # boundary is per-tab rather than wrapping the whole card body.
-  # Walk the DOM rather than relying on text-order which htmltools is
-  # free to reshuffle. xml2 is a Suggests-only dependency, so skip
-  # this part of the assertion when the package isn't available.
+  # Walk the page structure (the DOM, short for Document Object Model,
+  # the tree of nested elements a browser builds from HTML) rather than
+  # relying on text-order, which htmltools is free to reshuffle. xml2 is
+  # a Suggests-only dependency, so skip this part of the assertion when
+  # the package isn't available.
   skip_if_not_installed("xml2")
   doc <- xml2::read_html(paste0("<div>", html, "</div>"))
   data_panes <- xml2::xml_find_all(
@@ -245,5 +274,86 @@ test_that("component SCSS uses tokens not bare hex colours", {
     } else {
       succeed()
     }
+  }
+})
+
+# The contract files describe and check a data product and know nothing about
+# an application. Keeping them free of the user interface packages is what
+# makes moving them to a companion package a file move rather than a rewrite.
+# The policy layer is deliberately not in this set, because deciding what
+# happens on a mismatch is a property of the application framework.
+#
+# Reading R/*.R files from disk only finds them in a source checkout. An
+# installed copy of the package (the tree R CMD check runs tests against)
+# keeps no individual source files, only the compiled package, so a guard
+# built that way never runs there. Reaching each function through the
+# loaded namespace instead works in both trees, because the namespace holds
+# every function the package defines regardless of where it was installed
+# from, and deparse() rebuilds a function's code from its parsed body
+# rather than from stored source text, so it needs no file to read.
+#
+# The list below is every function defined in R/phs_data_contract.R,
+# R/phs_data_contract_check.R, R/phs_data_contract_draft.R,
+# R/phs_data_contract_emit.R and R/phs_data_contract_file.R. It is written
+# out by hand, rather than discovered from the files, for the same reason
+# the functions are reached by name rather than by file. Renaming or
+# removing one of these functions without updating the list below fails
+# this test loudly (the name will not be found in the namespace), rather
+# than letting the function quietly drop out of what gets checked.
+
+contract_function_names <- c(
+  # R/phs_data_contract.R
+  "phs_data_column", "is_missing_value", "phs_disclosure_control",
+  "phs_data_source", "phs_accreditation", "phs_data_metadata",
+  "validate_contract_column_name", "phs_data_contract",
+  # R/phs_data_contract_check.R
+  "check_data_contract", "column_type_matches", "column_is_whole_number",
+  "column_is_gyear",
+  # R/phs_data_contract_draft.R
+  "draft_data_contract", "column_type_prompt", "draft_data_column",
+  "r_type_to_contract_type", "propose_grain", "derive_contract_name",
+  "compare_data_contracts", "geography_change_severity",
+  "column_lookup_changes", "accreditation_rank",
+  "accreditation_change_severity",
+  # R/phs_data_contract_emit.R
+  "write_contract_metadata", "column_to_table_schema_entry",
+  "grain_to_primary_key", "disclosure_control_term_value",
+  "accreditation_term_value", "build_table_schema_record",
+  "sort_json_keys", "contract_as_dataset_record", "source_derivation_entry",
+  # R/phs_data_contract_file.R
+  "write_data_contract", "read_data_contract", "check_no_blank_answers",
+  "contract_path_for", "strip_extension", "yaml_scalar",
+  "column_to_yaml_list", "disclosure_to_yaml_list",
+  "accreditation_to_yaml_list", "data_source_to_yaml_list",
+  "metadata_to_yaml_list", "contract_to_yaml_list", "with_contract_context",
+  "column_from_yaml_list", "disclosure_from_yaml_list",
+  "accreditation_from_yaml_list", "data_source_from_yaml_list",
+  "metadata_from_yaml_list", "contract_from_yaml_list"
+)
+
+contract_function_source <- function(name) {
+  fn <- get(name, envir = asNamespace("phsshiny"), inherits = FALSE)
+  paste(deparse(fn), collapse = "\n")
+}
+
+test_that("the contract files do not reach into the user interface packages", {
+  for (name in contract_function_names) {
+    src <- contract_function_source(name)
+    expect_false(grepl("shiny::|bslib::|htmltools::|DT::|plotly::", src),
+      info = paste("reaches into the framework:", name)
+    )
+  }
+})
+
+test_that("the contract files do not read configuration or session state", {
+  for (name in contract_function_names) {
+    src <- contract_function_source(name)
+    expect_false(
+      grepl(
+        "phs_config_get|session\\$userData|getDefaultReactiveDomain",
+        src
+      ),
+      info = paste("reads ambient state:", name)
+    )
   }
 })

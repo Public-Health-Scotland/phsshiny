@@ -39,7 +39,7 @@ test_that("phs_home_page accepts custom icon", {
 test_that("phs_home_page stores children", {
   hp <- phs_home_page(
     phs_text("Welcome"),
-    phs_kpi("Cases", 100)
+    phs_kpi(title = "Cases", value = 100)
   )
   expect_length(hp$children, 2)
 })
@@ -52,8 +52,8 @@ test_that("phs_home_page with sections", {
     ),
     phs_section("Key Stats",
       layout = "columns",
-      phs_kpi("A", 1),
-      phs_kpi("B", 2)
+      phs_kpi(title = "A", value = 1),
+      phs_kpi(title = "B", value = 2)
     )
   )
   expect_length(hp$children, 2)

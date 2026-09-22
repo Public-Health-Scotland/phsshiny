@@ -74,16 +74,16 @@ phs_dev_mode_set(NULL)
 ```
 
 Internal code that wants to emit a dev-only diagnostic uses
-`phs_dev_inform()`:
+`dev_inform()`:
 
 ```{r}
-phs_dev_inform(c(
+dev_inform(c(
   "SCSS parsing failed - falling back to bundled YAML tokens.",
   "i" = "{conditionMessage(e)}"
 ))
 ```
 
-`phs_dev_inform()` is a silent no-op when dev mode is off, and routes
+`dev_inform()` is a silent no-op when dev mode is off, and routes
 through `cli::cli_inform()` with rate-limiting when on, so a reactive
 loop can fire the same diagnostic without spamming the console.
 
@@ -96,6 +96,35 @@ loop can fire the same diagnostic without spamming the console.
 | State-file schema hints | `R/publication_state.R` (planned) | YAML schema mismatches still error, only the "did you mean ..." hints are gated. |
 | Filter announcer build errors | `materialise.phs_control_panel` | Always logged regardless of dev mode (these signal real bugs). |
 | Future contrast / accessibility audits | `R/utils_theme.R` (planned) | Audits don't run, computed-style checks are skipped. |
+| Error detail | `build_app_core()`, applied via the app's `onStart` hook (a function Shiny runs automatically at a fixed point in an app's life, here immediately before it starts serving) | Sets `shiny.sanitize.errors`, so deployed apps show a generic message instead of raw R error text - which can otherwise leak object names, column names and server paths to end users. With dev mode on, full errors are shown. |
+
+
+### When `shiny.sanitize.errors` is actually set
+
+Building an app object (`phs_app()`, `phs_publication()`,
+`phs_data_explorer()`) does **not** touch `options("shiny.sanitize.errors")`.
+The option is only set when the app is actually *started* -
+`shiny::shinyApp()`'s `onStart` hook fires once, immediately before
+`runApp()` starts serving requests, and reads `phs_dev_mode()` at that
+moment. Two things follow:
+
+- Constructing an app purely for inspection (as tests do) leaves the
+  option untouched, and building several apps in the same process
+  never leaves a stale setting behind - whichever app you actually
+  run is the one whose dev-mode state applies.
+- A `phs_dev_mode_set()` call made any time up to the moment `runApp()`
+  is called is honoured, even if it happens after the app object was
+  built.
+
+This is deliberately unconditional. An explicit, bypassing
+`options(shiny.sanitize.errors = ...)` call made before `runApp()` is
+**not** respected - it is overwritten as soon as the app starts. If you
+want non-default behaviour, use `phs_dev_mode_set()` (or
+`PHSSHINY_DEV_MODE`) rather than setting the raw Shiny option directly.
+`onStart` reads that live. This differs from the `bslib` guard below,
+which only ever runs once at package load and has no phsshiny-level
+lever of its own - see the comment above Step 10 in
+`R/build_app_core.R` for the full reasoning.
 
 
 ## bslib contrast warnings

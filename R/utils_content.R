@@ -9,39 +9,174 @@
 NULL
 
 
-#' Detect trend direction from a trend string
+#' Classify a numeric change into a trend direction
 #'
 #' @description
-#' Analyses a trend string (e.g., \code{"+2.1\%"}, \code{"-0.5"}) and
-#' returns the direction. Strings starting with \code{+} or a digit are
-#' \code{"up"}, strings starting with \code{-} are \code{"down"}, and
-#' anything else is \code{"neutral"}.
+#' Maps the sign of a delta (value minus baseline) to a direction. \code{tol}
+#' lets near-zero changes read as flat.
 #'
-#' @param trend Character or \code{NULL}. The trend string to analyse.
+#' @param delta Numeric scalar, or \code{NULL}.
+#' @param tol Numeric. Absolute changes within \code{tol} are \code{"neutral"}.
 #'
 #' @return Character: \code{"up"}, \code{"down"}, or \code{"neutral"}.
 #'
 #' @keywords internal
-detect_trend_direction <- function(trend) {
-  # Defensive against zero-length and non-character input
-  if (is.null(trend) || !is.character(trend) || length(trend) != 1L ||
-    is.na(trend) || !nzchar(trend)) {
+direction_from_delta <- function(delta, tol = 0) {
+  if (is.null(delta) || length(delta) != 1L || is.na(delta)) {
     return("neutral")
   }
+  if (delta > tol) "up" else if (delta < -tol) "down" else "neutral"
+}
 
-  trend_clean <- trimws(trend)
 
-  if (grepl("^\\+", trend_clean)) {
-    return("up")
+#' Resolve a KPI pill's sentiment from direction and trend_val
+#'
+#' @description
+#' Sentiment (\code{"good"} / \code{"bad"} / \code{"neutral"}) is a function of
+#' the observed \code{direction} and the stable \code{trend_val} rule
+#' (the meaning of an \emph{increase}). Colour is therefore recomputed each
+#' render and never encodes a fixed outcome that could go stale on a refresh.
+#'
+#' @param direction Character. \code{"up"}, \code{"down"}, or \code{"neutral"}.
+#' @param trend_val Character. \code{"positive"} (an increase is good),
+#'   \code{"negative"} (an increase is bad), or \code{"neutral"} (no meaning).
+#'
+#' @return Character: \code{"good"}, \code{"bad"}, or \code{"neutral"}.
+#'
+#' @keywords internal
+resolve_pill_sentiment <- function(direction, trend_val) {
+  if (identical(trend_val, "neutral") || identical(direction, "neutral")) {
+    return("neutral")
   }
-  if (grepl("^[0-9]", trend_clean) && !grepl("^0[%]?$", trend_clean)) {
-    return("up")
+  good_on_up <- identical(trend_val, "positive")
+  is_good <- (direction == "up" && good_on_up) ||
+    (direction == "down" && !good_on_up)
+  if (is_good) "good" else "bad"
+}
+
+
+#' Build the text shown inside a KPI trend pill
+#'
+#' @description
+#' Formats the magnitude of a change plus an optional comparison note. The
+#' arrow icon (not a sign) carries direction, so the magnitude is always
+#' rendered positive.
+#'
+#' @param delta Numeric scalar. The signed change.
+#' @param format Character. The KPI value format (see \code{phs_kpi()}).
+#' @param label Character or \code{NULL}. Comparison note, e.g. "vs target".
+#' @param signed Logical. When \code{TRUE}, prefix the magnitude with its sign
+#'   (used for neutral pills, which show no arrow so the sign carries
+#'   direction). When \code{FALSE}, the accompanying arrow carries direction.
+#'
+#' @return Character. e.g. \code{"3.8 pts vs target"} or \code{"+400 vs plan"}.
+#'
+#' @keywords internal
+build_pill_text <- function(delta, format = "number", label = NULL,
+                            signed = FALSE) {
+  mag <- abs(delta)
+  if (identical(format, "percent")) {
+    body <- paste0(format(round(mag * 100, 1), nsmall = 1, trim = TRUE), " pts")
+  } else {
+    body <- format_kpi_value(mag, format)
   }
-  if (grepl("^-", trend_clean)) {
-    return("down")
+  if (signed && !is.na(delta) && delta != 0) {
+    body <- paste0(if (delta > 0) "+" else "-", body)
+  }
+  if (is.null(label) || !nzchar(label)) body else paste0(body, " ", label)
+}
+
+
+#' Resolve a KPI trend (direction, sentiment, pill text)
+#'
+#' @description
+#' One mechanism for both trend modes. When \code{trend} is a string it is
+#' shown verbatim, with the arrow taken from an explicit leading sign. When
+#' \code{trend} is a number it is a baseline, and the change from \code{value}
+#' is computed. Returns \code{NULL} when there is nothing to show (no trend, or
+#' a non-finite value), which the renderer treats as "draw no pill".
+#'
+#' @param value_num Numeric scalar or \code{NULL}. The KPI's hero value.
+#' @param trend Number, character string, or \code{NULL}. See \code{phs_kpi()}.
+#' @param trend_label Character or \code{NULL}. Comparison note for a numeric
+#'   trend.
+#' @param trend_val,format See \code{phs_kpi()}.
+#'
+#' @return \code{list(direction, sentiment, text)} or \code{NULL}.
+#'
+#' @keywords internal
+build_kpi_trend <- function(value_num, trend, trend_label = NULL,
+                            trend_val = "neutral", format = "number") {
+  if (is.null(trend)) {
+    return(NULL)
   }
 
-  "neutral"
+  # Literal string trend, shown as written. Direction comes from an explicit
+  # leading plus or minus so the arrow stays predictable.
+  if (is.character(trend)) {
+    direction <- if (grepl("^\\s*\\+", trend)) {
+      "up"
+    } else if (grepl("^\\s*-", trend)) {
+      "down"
+    } else {
+      "neutral"
+    }
+    return(list(
+      direction = direction,
+      sentiment = resolve_pill_sentiment(direction, trend_val),
+      text = trend
+    ))
+  }
+
+  # Numeric baseline. The change is value minus baseline.
+  if (is.null(value_num) || length(value_num) != 1L || is.na(value_num) ||
+    is.na(trend)) {
+    return(NULL)
+  }
+  delta <- value_num - trend
+  direction <- direction_from_delta(delta)
+  sentiment <- resolve_pill_sentiment(direction, trend_val)
+  # A neutral pill shows no arrow, so the sign carries direction. A good or bad
+  # pill has an arrow and shows the unsigned magnitude.
+  list(
+    direction = direction,
+    sentiment = sentiment,
+    text = build_pill_text(delta, format, trend_label,
+      signed = sentiment == "neutral"
+    )
+  )
+}
+
+
+#' Aggregate a single column with a named aggregation
+#'
+#' @param df Data frame or \code{NULL}.
+#' @param column Character. Column name.
+#' @param calc Character. One of sum/mean/median/count/max/min.
+#' @return Numeric scalar, or \code{NA_real_} on any failure.
+#' @keywords internal
+aggregate_column <- function(df, column, calc) {
+  if (is.null(df) || is.null(column) || is.null(calc) ||
+    !column %in% names(df)) {
+    return(NA_real_)
+  }
+  col <- df[[column]]
+  res <- tryCatch(
+    switch(calc,
+      sum    = sum(col, na.rm = TRUE),
+      mean   = mean(col, na.rm = TRUE),
+      median = stats::median(col, na.rm = TRUE),
+      count  = length(col),
+      max    = max(col, na.rm = TRUE),
+      min    = min(col, na.rm = TRUE),
+      NA_real_
+    ),
+    error = function(e) NA_real_,
+    warning = function(w) NA_real_ # e.g. max/min over zero rows -> -Inf/Inf
+  )
+  # Coerce non-finite results (NaN from mean of empty, +/-Inf from max/min of
+  # empty) to NA so the KPI shows an em-dash and no spurious pill.
+  if (length(res) == 1L && is.numeric(res) && !is.finite(res)) NA_real_ else res
 }
 
 
@@ -272,7 +407,10 @@ build_dt_options <- function(data, page_length = 10L, searchable = FALSE) {
 #'
 #' @keywords internal
 format_kpi_value <- function(value, format = "number") {
-  if (is.na(value) || is.null(value)) {
+  # Guard NULL and non-scalar before is.na(), which returns logical(0) for
+  # NULL and a vector for a length > 1 value, either of which breaks the if.
+  # aggregate_column() can return a zero-length value, so this is reachable.
+  if (is.null(value) || length(value) != 1L || is.na(value)) {
     return("\u2014") # Em dash for missing values
   }
 

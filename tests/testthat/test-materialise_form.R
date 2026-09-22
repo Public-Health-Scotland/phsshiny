@@ -60,7 +60,7 @@ test_that("materialise.phs_input_text returns ui with label and input", {
 })
 
 test_that("materialise.phs_input_text shows required asterisk", {
-  input <- phs_input_text("Name", rules = list(required()))
+  input <- phs_input_text("Name", rules = list(required = TRUE))
   result <- materialise(input)
   html <- as.character(result$ui)
   expect_match(html, "phs-form-required")
@@ -84,7 +84,7 @@ test_that("materialise.phs_input_textarea returns ui", {
 })
 
 test_that("materialise.phs_input_textarea includes character count for max_length", {
-  input <- phs_input_textarea("Description", rules = list(max_length(500)))
+  input <- phs_input_textarea("Description", rules = list(max_length = 500))
   result <- materialise(input)
   html <- as.character(result$ui)
   expect_match(html, "phs-form-char-count")
@@ -213,7 +213,7 @@ test_that("build_form_input_wrapper creates correct wrapper class and id", {
 })
 
 test_that("build_form_input_wrapper adds data-rules for client validation", {
-  input <- phs_input_text("Name", rules = list(required(), max_length(200)))
+  input <- phs_input_text("Name", rules = list(required = TRUE, max_length = 200))
   result <- materialise(input)
   html <- as.character(result$ui)
   expect_match(html, "data-rules")
@@ -223,7 +223,7 @@ test_that("build_form_input_wrapper adds data-rules for client validation", {
 
 test_that("build_form_input_wrapper omits data-rules when no client rules", {
   input <- phs_input_text("Name", rules = list(
-    custom(function(value, all_values) NULL)
+    custom = function(value, all_values) NULL
   ))
   result <- materialise(input)
   html <- as.character(result$ui)
@@ -239,7 +239,7 @@ test_that("build_form_input_wrapper creates aria-describedby", {
 })
 
 test_that("build_form_input_wrapper marks required fields", {
-  input_req <- phs_input_text("Name", rules = list(required()))
+  input_req <- phs_input_text("Name", rules = list(required = TRUE))
   input_opt <- phs_input_text("Name")
 
   html_req <- as.character(materialise(input_req)$ui)
@@ -286,14 +286,14 @@ test_that("collect_form_values handles sections", {
 
 test_that("validate_form returns empty list for valid form", {
   values <- list(name = "Alice")
-  children <- list(phs_input_text("Name", rules = list(required())))
+  children <- list(phs_input_text("Name", rules = list(required = TRUE)))
   errors <- validate_form(values, children)
   expect_length(errors, 0)
 })
 
 test_that("validate_form returns errors for invalid form", {
   values <- list(name = "")
-  children <- list(phs_input_text("Name", rules = list(required())))
+  children <- list(phs_input_text("Name", rules = list(required = TRUE)))
   errors <- validate_form(values, children)
   expect_true("name" %in% names(errors))
 })

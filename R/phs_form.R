@@ -73,13 +73,13 @@ NULL
 #' phs_form(
 #'   id = "register",
 #'   phs_input_text("Product Title",
-#'     rules = list(required(), max_length(200))
+#'     rules = list(required = TRUE, max_length = 200)
 #'   ),
 #'   phs_input_select("Product Type",
 #'     choices = c("Dashboard", "Report", "API")
 #'   ),
 #'   phs_input_textarea("Description",
-#'     rules = list(required(), max_length(500))
+#'     rules = list(required = TRUE, max_length = 500)
 #'   ),
 #'   phs_form_actions(submit = "Register"),
 #'   on_submit = function(values, action) {
@@ -109,7 +109,7 @@ NULL
 #'   ),
 #'   phs_form_step(
 #'     "Details",
-#'     phs_input_text("Title", rules = list(required())),
+#'     phs_input_text("Title", rules = list(required = TRUE)),
 #'     phs_input_textarea("Description")
 #'   ),
 #'   on_submit = function(values, action) {
@@ -209,7 +209,7 @@ phs_form <- function(id, ..., on_submit = NULL, validation = NULL,
 #' @examples
 #' \dontrun{
 #' phs_form_section("Contact details",
-#'   phs_input_text("email", "Email", rules = list(required(), email())),
+#'   phs_input_text("email", "Email", rules = list(required = TRUE, email = TRUE)),
 #'   phs_input_text("phone", "Phone"),
 #'   description = "Who should we contact about this?"
 #' )
@@ -438,7 +438,8 @@ phs_action <- function(api_call = NULL, on_success = NULL,
 #'   child becomes a column). Default: \code{"columns"}.
 #' @param columns Integer (1-4). Number of columns when \code{layout =
 #'   "columns"}. Default: \code{2L}.
-#' @param rules List of validation rules or \code{NULL}. Composite-level
+#' @param rules Named list of validation rules, or \code{NULL}. See
+#'   \link{form_rules}. Composite-level
 #'   (cross-field) validation.
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
 #'
@@ -469,7 +470,7 @@ phs_composite_input <- function(label, ..., id = NULL, layout = "columns",
   validate_string(id, "id")
   validate_choice(layout, "layout", choices = c("rows", "columns"))
   validate_numeric(columns, "columns", min = 1, max = 4)
-  validate_rules(rules)
+  rules <- build_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   children <- list(...)

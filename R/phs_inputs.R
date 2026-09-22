@@ -13,10 +13,10 @@
 #'   \item \strong{value / choices} - type-appropriate initial state
 #'   \item \strong{affordances} - \code{help_text}, \code{placeholder},
 #'         \code{width} where applicable
-#'   \item \strong{validation} - optional \code{rules} list (see
-#'         \code{\link{required}()}, \code{\link{max_length}()}, etc.).
-#'         Rules drive client-side blur validation and a required-asterisk in
-#'         the label.
+#'   \item \strong{validation} - optional \code{rules} list, written as
+#'         \code{rules = list(required = TRUE, max_length = 200)}. See
+#'         \link{form_rules}. Rules drive client-side blur validation and a
+#'         required-asterisk in the label.
 #'   \item \strong{conditional visibility} - optional \code{visible_when}
 #'         function. Receives the current form values and returns
 #'         \code{TRUE}/\code{FALSE}.
@@ -29,7 +29,7 @@
 #' \itemize{
 #'   \item \strong{phs_input_text} - Single-line text
 #'   \item \strong{phs_input_textarea} - Multi-line text (with char counter
-#'         when a \code{max_length()} rule is present)
+#'         when a \code{max_length} rule is present)
 #'   \item \strong{phs_input_number} - Numeric scalar
 #'   \item \strong{phs_input_checkbox} - Single checkbox (boolean)
 #'   \item \strong{phs_input_checkbox_group} - Multiple checkboxes
@@ -55,7 +55,9 @@ NULL
 #'   Auto-generated from \code{label} when \code{NULL}.
 #' @param value Character. Default value. Default: \code{""}.
 #' @param placeholder Character or \code{NULL}. Placeholder text.
-#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param rules Named list of validation rules, or \code{NULL}. See
+#'   \link{form_rules} for the supported rules and how to write them.
+#'   Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text rendered below the
 #'   label, linked via \code{aria-describedby}.
 #' @param width Character or \code{NULL}. CSS width override (e.g.
@@ -75,7 +77,7 @@ phs_input_text <- function(label, id = NULL, value = "", placeholder = NULL,
   validate_string(placeholder, "placeholder", allow_null = TRUE)
   validate_string(help_text, "help_text", allow_null = TRUE)
   validate_string(width, "width", allow_null = TRUE)
-  validate_rules(rules)
+  rules <- build_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   structure(
@@ -97,7 +99,7 @@ phs_input_text <- function(label, id = NULL, value = "", placeholder = NULL,
 
 #' Textarea input
 #'
-#' Creates a multi-line text input descriptor. If a \code{max_length()} rule
+#' Creates a multi-line text input descriptor. If a \code{max_length} rule
 #' is supplied, the materialised widget includes a live character counter.
 #'
 #' @param label Character. Input label.
@@ -105,7 +107,9 @@ phs_input_text <- function(label, id = NULL, value = "", placeholder = NULL,
 #' @param value Character. Default value.
 #' @param placeholder Character or \code{NULL}. Placeholder text.
 #' @param rows Integer. Visible rows. Default: \code{4L}.
-#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param rules Named list of validation rules, or \code{NULL}. See
+#'   \link{form_rules} for the supported rules and how to write them.
+#'   Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
 #' @param width Character or \code{NULL}. CSS width override.
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
@@ -124,7 +128,7 @@ phs_input_textarea <- function(label, id = NULL, value = "",
   validate_string(help_text, "help_text", allow_null = TRUE)
   validate_string(width, "width", allow_null = TRUE)
   validate_numeric(rows, "rows", min = 1)
-  validate_rules(rules)
+  rules <- build_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   structure(
@@ -153,7 +157,9 @@ phs_input_textarea <- function(label, id = NULL, value = "",
 #' @param min Numeric or \code{NULL}. Minimum.
 #' @param max Numeric or \code{NULL}. Maximum.
 #' @param step Numeric. Step increment. Default: \code{1}.
-#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param rules Named list of validation rules, or \code{NULL}. See
+#'   \link{form_rules} for the supported rules and how to write them.
+#'   Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
 #' @param width Character or \code{NULL}. CSS width override.
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
@@ -174,7 +180,7 @@ phs_input_number <- function(label, id = NULL, value = NULL, min = NULL,
   validate_numeric(step, "step", min = 0)
   validate_string(help_text, "help_text", allow_null = TRUE)
   validate_string(width, "width", allow_null = TRUE)
-  validate_rules(rules)
+  rules <- build_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   structure(
@@ -201,7 +207,9 @@ phs_input_number <- function(label, id = NULL, value = NULL, min = NULL,
 #' @param label Character. Input label.
 #' @param id Character or \code{NULL}. Input id.
 #' @param value Logical. Default state. Default: \code{FALSE}.
-#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param rules Named list of validation rules, or \code{NULL}. See
+#'   \link{form_rules} for the supported rules and how to write them.
+#'   Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
 #' @param width Character or \code{NULL}. CSS width override.
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
@@ -218,7 +226,7 @@ phs_input_checkbox <- function(label, id = NULL, value = FALSE, rules = NULL,
   validate_logical(value, "value")
   validate_string(help_text, "help_text", allow_null = TRUE)
   validate_string(width, "width", allow_null = TRUE)
-  validate_rules(rules)
+  rules <- build_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   structure(
@@ -248,7 +256,9 @@ phs_input_checkbox <- function(label, id = NULL, value = FALSE, rules = NULL,
 #'   Default: \code{FALSE}.
 #' @param show_select_all Logical. Render "Select all" / "Deselect all"
 #'   buttons. Default: \code{FALSE}.
-#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param rules Named list of validation rules, or \code{NULL}. See
+#'   \link{form_rules} for the supported rules and how to write them.
+#'   Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
 #' @param width Character or \code{NULL}. CSS width override.
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
@@ -268,7 +278,7 @@ phs_input_checkbox_group <- function(label, id = NULL, choices = NULL,
   validate_logical(show_select_all, "show_select_all")
   validate_string(help_text, "help_text", allow_null = TRUE)
   validate_string(width, "width", allow_null = TRUE)
-  validate_rules(rules)
+  rules <- build_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   if (!is.null(choices) && !is.character(choices) && !is.list(choices)) {
@@ -332,7 +342,9 @@ phs_input_checkbox_group <- function(label, id = NULL, choices = NULL,
 #'   may select. \code{NULL} (default) means no limit. When set, the widget
 #'   displays a \code{"X / N selected"} progress counter and disables further
 #'   selection once the limit is reached.
-#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param rules Named list of validation rules, or \code{NULL}. See
+#'   \link{form_rules} for the supported rules and how to write them.
+#'   Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
 #' @param width Character or \code{NULL}. CSS width override.
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
@@ -362,7 +374,7 @@ phs_input_select <- function(label, id = NULL, choices = NULL, selected = NULL,
   validate_logical(search, "search")
   validate_string(help_text, "help_text", allow_null = TRUE)
   validate_string(width, "width", allow_null = TRUE)
-  validate_rules(rules)
+  rules <- build_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   if (!is.null(choices) && !is.character(choices) && !is.list(choices)) {
@@ -441,7 +453,7 @@ phs_input_select_tree <- function(label, id = NULL, choices = NULL,
   validate_numeric(as.numeric(expand_level), "expand_level", min = 0)
   validate_string(help_text, "help_text", allow_null = TRUE)
   validate_string(width, "width", allow_null = TRUE)
-  validate_rules(rules)
+  rules <- build_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
   if (!is.null(max_select)) {
     validate_numeric(as.numeric(max_select), "max_select", min = 1)
@@ -516,7 +528,7 @@ phs_input_select_search <- function(label, id = NULL, choices = NULL,
   validate_string(placeholder, "placeholder", allow_null = TRUE)
   validate_string(help_text, "help_text", allow_null = TRUE)
   validate_string(width, "width", allow_null = TRUE)
-  validate_rules(rules)
+  rules <- build_rules(rules)
   validate_numeric(as.numeric(min_chars), "min_chars", min = 0)
   validate_numeric(as.numeric(max_results), "max_results", min = 1)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
@@ -552,7 +564,9 @@ phs_input_select_search <- function(label, id = NULL, choices = NULL,
 #' data, or \code{phs_scoped_lookup()} for long-format lookup tables.
 #'
 #' @inheritParams phs_filter_select_scoped
-#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param rules Named list of validation rules, or \code{NULL}. See
+#'   \link{form_rules} for the supported rules and how to write them.
+#'   Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
 #' @param width Character or \code{NULL}. CSS width override.
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
@@ -587,7 +601,7 @@ phs_input_select_scoped <- function(label,
   validate_string(width, "width", allow_null = TRUE)
   validate_logical(multiple, "multiple")
   validate_logical(search, "search")
-  validate_rules(rules)
+  rules <- build_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   if (is.null(level_label) != is.null(value_label)) {
@@ -652,7 +666,9 @@ phs_input_select_scoped <- function(label,
 #' @param value Date, character, or \code{NULL}. Default date.
 #' @param min Date, character, or \code{NULL}. Earliest selectable date.
 #' @param max Date, character, or \code{NULL}. Latest selectable date.
-#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param rules Named list of validation rules, or \code{NULL}. See
+#'   \link{form_rules} for the supported rules and how to write them.
+#'   Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
 #' @param width Character or \code{NULL}. CSS width override.
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
@@ -668,7 +684,7 @@ phs_input_date <- function(label, id = NULL, value = NULL, min = NULL,
   validate_string(id, "id")
   validate_string(help_text, "help_text", allow_null = TRUE)
   validate_string(width, "width", allow_null = TRUE)
-  validate_rules(rules)
+  rules <- build_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   if (!is.null(value)) value <- as.Date(value)
@@ -701,7 +717,9 @@ phs_input_date <- function(label, id = NULL, value = NULL, min = NULL,
 #' @param end Date, character, or \code{NULL}. End of range.
 #' @param min Date, character, or \code{NULL}. Earliest selectable.
 #' @param max Date, character, or \code{NULL}. Latest selectable.
-#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param rules Named list of validation rules, or \code{NULL}. See
+#'   \link{form_rules} for the supported rules and how to write them.
+#'   Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
 #' @param width Character or \code{NULL}. CSS width override.
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
@@ -718,7 +736,7 @@ phs_input_range_date <- function(label, id = NULL, start = NULL, end = NULL,
   validate_string(id, "id")
   validate_string(help_text, "help_text", allow_null = TRUE)
   validate_string(width, "width", allow_null = TRUE)
-  validate_rules(rules)
+  rules <- build_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   if (!is.null(start)) start <- as.Date(start)
@@ -755,7 +773,9 @@ phs_input_range_date <- function(label, id = NULL, start = NULL, end = NULL,
 #' @param max Numeric. Slider maximum.
 #' @param step Numeric or \code{NULL}. Step increment. Default \code{NULL}
 #'   (Shiny picks a sensible default).
-#' @param rules List of validation rules or \code{NULL}. Default: \code{NULL}.
+#' @param rules Named list of validation rules, or \code{NULL}. See
+#'   \link{form_rules} for the supported rules and how to write them.
+#'   Default: \code{NULL}.
 #' @param help_text Character or \code{NULL}. Help text.
 #' @param width Character or \code{NULL}. CSS width override.
 #' @param visible_when Function or \code{NULL}. Conditional visibility.
@@ -774,7 +794,7 @@ phs_input_range <- function(label, id = NULL, value = NULL, min, max,
   if (!is.null(step)) validate_numeric(step, "step", min = 0)
   validate_string(help_text, "help_text", allow_null = TRUE)
   validate_string(width, "width", allow_null = TRUE)
-  validate_rules(rules)
+  rules <- build_rules(rules)
   if (!is.null(visible_when)) validate_function(visible_when, "visible_when")
 
   if (is.null(value)) value <- c(min, max)

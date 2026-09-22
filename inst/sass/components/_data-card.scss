@@ -125,14 +125,15 @@
     }
   }
 
-  // Outer-corner rounding on the first / last tab
+  // Outer-corner rounding on the first / last tab, inset by the container's
+  // 1px border so the curves sit flush.
   > .nav-item:first-child > .nav-link {
-    border-top-left-radius: 3px;
-    border-bottom-left-radius: 3px;
+    border-top-left-radius: calc(var(--border-radius-lg) - 1px);
+    border-bottom-left-radius: calc(var(--border-radius-lg) - 1px);
   }
   > .nav-item:last-child > .nav-link {
-    border-top-right-radius: 3px;
-    border-bottom-right-radius: 3px;
+    border-top-right-radius: calc(var(--border-radius-lg) - 1px);
+    border-bottom-right-radius: calc(var(--border-radius-lg) - 1px);
   }
 }
 

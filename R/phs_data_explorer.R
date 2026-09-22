@@ -46,13 +46,13 @@
 #'       ),
 #'       phs_section("Key Metrics",
 #'         layout = "columns",
-#'         phs_kpi("Admissions",
-#'           data = hospital_data,
-#'           column = "Admissions", agg = "sum"
+#'         phs_kpi(
+#'           title = "Admissions", data = hospital_data,
+#'           column = "Admissions", calc = "sum"
 #'         ),
-#'         phs_kpi("National Total",
-#'           data = hospital_data,
-#'           column = "Admissions", agg = "sum", filters = NULL
+#'         phs_kpi(
+#'           title = "National Total", data = hospital_data,
+#'           column = "Admissions", calc = "sum", filters = NULL
 #'         )
 #'       ),
 #'       phs_section(
@@ -79,6 +79,11 @@ phs_data_explorer <- function(title, subtitle = NULL,
                               metadata = list(),
                               config = NULL, theme_mode = TRUE,
                               banner = NULL, ...) {
+  validate_string(title, "title")
+  validate_string(subtitle, "subtitle", allow_null = TRUE)
+  validate_list(metadata, "metadata")
+  validate_logical(theme_mode, "theme_mode")
+
   phs_app(
     type = "data_explorer",
     title = title,

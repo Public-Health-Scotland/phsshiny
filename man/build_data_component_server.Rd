@@ -38,7 +38,7 @@ filter-state caption block. Pass \code{NULL} to skip caption wiring
 or \code{NULL} when the descriptor has no \code{$data} (e.g. plot-only
 chart). \code{set_page_ctx} is a zero-arg helper the callback must
 invoke at the top of every reactive (e.g. renderPlot / renderText)
-so that \code{\link{get_switch_value}()} and
+so that \code{\link{phs_get_switch_value}()} and
 \code{\link{phs_get_data}()} resolve to this component's own page.}
 }
 \value{
@@ -48,18 +48,24 @@ A \code{function(input, output, session)} ready to attach to the
 \description{
 Factory that returns the \code{function(input, output, session)} server
 body shared by every data-rendering component (\code{phs_kpi},
-\code{phs_table}, \code{phs_chart}). Each component used to inline the
-same five-step scaffold:
+\code{phs_table}, \code{phs_chart}). It runs the same five steps for
+each one:
 \enumerate{
   \item Stash the page id on \code{session$userData} so
-        \code{phs_get_data()} and \code{get_active_filters()} can find it
+        \code{phs_get_data()} and \code{phs_get_active_filters()} can find it
         from \code{phs_custom()} server bodies on the same page.
   \item Run the component's inline control-panel module (when present),
         which registers the panel's filter / switch reactives.
-  \item Build a filtered-data reactive via
-        \code{make_filtered_reactive(x$data, x$filters, context_comp)}.
+  \item Build one filtered-data-and-outcomes bundle via
+        \code{make_filtered_bundle(x$data, x$filters, context_comp)},
+        then split it into a data reactive and an outcomes reactive so
+        the render body and the caption are guaranteed to agree.
   \item Wire a filter-caption \code{renderUI} when the component opts
-        into any filters and supplies a \code{caption_id}.
+        into any filters and supplies a \code{caption_id}. The caption
+        is an ordinary suspend-when-hidden output. It depends on the
+        same bundle the renderer does, so a hidden page's tables and
+        charts (and their captions) simply do not recompute until
+        shown.
   \item Run the type-specific render body (DT::renderDT,
         plotly::renderPlotly, shiny::renderText, ...).
 }

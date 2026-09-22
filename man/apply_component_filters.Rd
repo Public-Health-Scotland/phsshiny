@@ -15,7 +15,8 @@ apply_component_filters(df, session, component_id)
 \code{"comp_p1s1t1"}), used as the key prefix.}
 }
 \value{
-Filtered data frame.
+\code{list(data = <data.frame>, outcomes = <list>)}. See
+  \code{\link{apply_filter_set}()} for the outcome shape.
 }
 \description{
 Applies filters from a component's own inline panel (scope = "component").

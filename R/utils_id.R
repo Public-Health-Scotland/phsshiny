@@ -47,7 +47,7 @@ generate_content_id <- function(page_index, section_index = NULL,
 #' not content, so they auto-generate by default. App producers only
 #' need to set \code{id} explicitly when they want to address the
 #' control programmatically (e.g. cross-page reads via
-#' \code{get_switch_value(id, page_id = ...)}).
+#' \code{phs_get_switch_value(id, page_id = ...)}).
 #'
 #' @param label Character. The field label to slugify.
 #'
@@ -254,14 +254,21 @@ validate_page_ids <- function(page_results) {
 #' URL segment.
 #'
 #' @param title Character. The human-readable title to slugify.
-#' @return Character string. A slug like \code{"vaccination-uptake"}.
+#' @return Character string. A slug like \code{"vaccination-uptake"}, or
+#'   \code{"page"} when the title has no characters left once stripping
+#'   is done (e.g. it was empty, or made up entirely of punctuation).
 #' @keywords internal
 nav_slug <- function(title) {
   slug <- tolower(title)
   slug <- gsub("[[:space:]_]+", "-", slug)
   slug <- gsub("[^a-z0-9-]", "", slug)
   slug <- gsub("-{2,}", "-", slug)
-  gsub("^-|-$", "", slug)
+  slug <- gsub("^-|-$", "", slug)
+  # Non-empty fallback, matching generate_form_id(). An empty slug would
+  # otherwise yield shiny::NS(""), id="main-content-", and an empty
+  # route-registry key - each of which breaks namespacing or routing for
+  # that page.
+  if (!nzchar(slug)) "page" else slug
 }
 
 

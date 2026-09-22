@@ -76,14 +76,48 @@ phs_dev_mode_set <- function(enabled) {
 #' preference to \code{warning()} / \code{message()} for diagnostics
 #' that are useful only while iterating on the framework.
 #'
+#' \code{cli::cli_inform()} fills in any \code{{name}} placeholder in
+#' its message with the value of a variable called \code{name} (a
+#' substitution technique often called "glue"). Left to its own
+#' default it would look that variable up inside \code{dev_inform()}
+#' itself, not in whoever called \code{dev_inform()}. Passing
+#' \code{.envir = parent.frame()} here fixes the lookup to point at
+#' the real caller instead.
+#'
+#' When a message embeds content this package did not write itself
+#' (e.g. an upstream \code{conditionMessage()}), bind it to a local
+#' variable and pass the variable as the value instead of splicing it
+#' into the template, because a stray brace in that content would
+#' otherwise be parsed as a placeholder and can error.
+#'
+#' @section Per-call-site throttling:
+#' Each call site needs its own \code{.frequency_id}, because rlang
+#' does not tell recurring diagnostics apart on its own. Without one,
+#' firing any single diagnostic silences every other one for the rest
+#' of an 8-hour window. Defaulting \code{.id} to a hash of the message
+#' content gives each distinct literal template its own window
+#' automatically. Pass \code{.id} explicitly only when two call sites
+#' share one literal template but should stay independent, as
+#' \code{apply_filter_set()} does.
+#'
 #' @param ... Arguments forwarded to \code{cli::cli_inform()}.
 #' @param .frequency Forwarded to \code{cli::cli_inform()} (defaults
 #'   to "regularly" - suppresses runaway repeat messages in
 #'   reactive contexts).
+#' @param .id Character or \code{NULL}. The \code{.frequency_id} passed
+#'   to \code{cli::cli_inform()}. Defaults to \code{NULL}, which hashes
+#'   \code{list(...)} so distinct messages get independent throttle
+#'   windows (see \emph{Per-call-site throttling}). Supply an explicit
+#'   \code{.id} when two call sites pass literally the same template
+#'   text but should still be throttled independently.
 #' @keywords internal
-phs_dev_inform <- function(..., .frequency = "regularly") {
+dev_inform <- function(..., .frequency = "regularly", .id = NULL) {
   if (!phs_dev_mode()) {
     return(invisible())
   }
-  cli::cli_inform(..., .frequency = .frequency, .frequency_id = "phs_dev")
+  freq_id <- .id %||% rlang::hash(list(...))
+  cli::cli_inform(...,
+    .frequency = .frequency, .frequency_id = freq_id,
+    .envir = parent.frame()
+  )
 }

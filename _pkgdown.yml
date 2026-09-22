@@ -8,7 +8,7 @@ home:
 
 navbar:
   structure:
-    left: [intro, guides, tutorials, developer, reference]
+    left: [intro, tutorials, guides, developer, reference]
   components:
     guides:
       text: Guides
@@ -25,6 +25,8 @@ navbar:
           href: articles/metadata-and-compliance.html
         - text: Publication state
           href: articles/publication-state.html
+        - text: Data contracts
+          href: articles/data-contracts.html
         - text: Customisation
           href: articles/customisation.html
     tutorials:
@@ -72,6 +74,7 @@ articles:
       - filters-and-interactivity
       - metadata-and-compliance
       - publication-state
+      - data-contracts
       - customisation
   - title: Developer
     navbar: Developer
@@ -140,27 +143,47 @@ reference:
     desc: Generate time-period choice vectors for select inputs.
     contents:
       - choice-helpers
-      - month_year_choices
-      - quarter_choices
+      - phs_month_year_choices
+      - phs_quarter_choices
 
   - title: Validation rules
-    desc: Composable client-side validation rules for inputs and forms.
+    desc: >
+      The rules an input can declare, written as a named list on the input's rules argument.
     contents:
-      - required
-      - max_length
-      - min_length
-      - max_value
-      - min_value
-      - pattern
-      - email
-      - url_rule
-      - custom
+      - form_rules
 
   - title: Theming
     desc: >
       The PHS theme is applied automatically by the app builders. This section covers working with the theme system for content.
     contents:
       - phs_theme_aware_img
+
+  - title: Publication state
+    desc: >
+      Record what an application released and when its data was updated. These read and write the governance files an app's about pages surface.
+    contents:
+      - phs_create_app_release
+      - phs_read_app_history
+      - phs_read_app_release
+      - phs_create_data_release
+      - phs_read_data_history
+      - phs_read_data_release
+  - title: Data contracts
+    desc: >
+      Describe a data product, its columns, and its disclosure control status, without holding any of the data itself. Written where the data is produced and read wherever it is used.
+    contents:
+      - phs_data_contract
+      - phs_data_column
+      - phs_disclosure_control
+      - phs_data_source
+      - phs_accreditation
+      - phs_data_metadata
+      - write_data_contract
+      - read_data_contract
+      - check_data_contract
+      - draft_data_contract
+      - write_contract_metadata
+      - compare_data_contracts
 
   - title: Custom and advanced components
     desc: >
@@ -169,8 +192,8 @@ reference:
       - phs_custom
   - subtitle: Adding interactivity
     contents:
-      - get_active_filters
-      - get_switch_value
+      - phs_get_active_filters
+      - phs_get_switch_value
       - phs_get_data
       - phs_require_data
   - subtitle: Navigation interface
@@ -185,17 +208,9 @@ reference:
       - materialise
   - subtitle: Configuration
     contents:
-      - phs_config
       - phs_config_get
       - phs_config_set
-  - subtitle: Interactivity
-    contents:
-      - phs_read_selection
-      - phs_set_selection
-      - phs_on_selection_change
   - subtitle: Styling
     contents:
-      - generate_brand_yaml
       - phs_theme
-      - phs_theme_mode_selector
       - phs_get_theme_mode

@@ -47,14 +47,14 @@ phs_widget <- function(title, value, id = NULL) {
   validate_string(title, "title")
   validate_numeric(value, "value")
 
-  # Generate id if not provided
-  content_id <- id %||% generate_content_id("widget", title)
+  # Ids are assigned at materialise time from the descriptor's position,
+  # so the constructor only stores an explicit one when given.
 
   structure(
     list(
       title = title,
       value = value,
-      id = content_id
+      id = id
     ),
     class = c("phs_widget", "phs_content")
   )
@@ -110,8 +110,9 @@ materialise.phs_widget <- function(x, ns = shiny::NS(NULL),
     htmltools::tags$div(class = "phs-widget-value", x$value)
   )
 
-  # No server logic needed for static widgets
-  list(ui = ui, server = NULL)
+  # No server logic needed for static widgets. Every materialise method
+  # returns through materialised(), which defines the result shape.
+  materialised(ui, server = NULL)
 }
 ```
 

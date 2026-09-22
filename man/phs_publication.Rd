@@ -101,7 +101,7 @@ app <- phs_publication(
   home_page = phs_home_page(
     phs_section(
       "Summary",
-      phs_kpi("Admissions", 250000),
+      phs_kpi(title = "Admissions", value = 250000),
       phs_text("Hospital activity has remained stable.")
     )
   ),

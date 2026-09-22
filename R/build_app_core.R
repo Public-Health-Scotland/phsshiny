@@ -70,7 +70,7 @@ build_app_core <- function(title, subtitle = NULL,
   # data-history file was missing.
   if (!is.null(metadata$publication_subtype) &&
     length(data_release_history) == 0L &&
-    is.null(getOption("phsshiny.suppress_state_file_warnings"))) {
+    !isTRUE(getOption("phsshiny.suppress_state_file_warnings"))) {
     warning(
       "Publication subtype is set but `meta/phs-data-history.yml` was not found. ",
       "The header meta-strip will fall back to `metadata$publication_date`. ",
@@ -147,9 +147,7 @@ build_app_core <- function(title, subtitle = NULL,
   # Route registry: id-safe page_id -> URL route, delivered to the JS router
   # so it translates URL <-> id by lookup. Seeded from content pages here,
   # system/compliance pages are added as they are materialised below.
-  # build_route_registry() is defined in R/phs_router.R; lintr can't resolve
-  # internal cross-file references, hence the nolint below.
-  route_registry <- build_route_registry(page_results) # nolint: object_usage_linter.
+  route_registry <- build_route_registry(page_results)
 
   content_uis <- lapply(page_results, function(r) r$ui)
 
@@ -184,7 +182,7 @@ build_app_core <- function(title, subtitle = NULL,
   if (theme_mode) {
     more_items <- c(more_items, list(
       bslib::nav_item(phs_theme_mode_selector()),
-      bslib::nav_item(htmltools::tags$hr())
+      bslib::nav_item(htmltools::tags$hr(class = "dropdown-divider"))
     ))
   }
 
@@ -267,7 +265,8 @@ build_app_core <- function(title, subtitle = NULL,
     if (spec$section == "compliance" &&
       !"compliance" %in% sections_with_content &&
       length(sections_with_content) > 0) {
-      more_items <- c(more_items, list(bslib::nav_item(htmltools::tags$hr())))
+      divider <- htmltools::tags$hr(class = "dropdown-divider")
+      more_items <- c(more_items, list(bslib::nav_item(divider)))
     }
 
     # System pages (about / compliance) opt out of the control panel.
@@ -310,11 +309,11 @@ build_app_core <- function(title, subtitle = NULL,
 
   banner_ui <- NULL
 
-  # Priority 1: Explicit banner component (passed to app builder)
+  # A banner passed to the app builder wins. Failing that, configuration
+  # can switch one on per environment.
   if (!is.null(banner)) {
     banner_ui <- banner
   } else if (isTRUE(phs_config_get("app.banner.enabled"))) {
-    # Priority 2: Config-based banner (fallback for environment-based toggling)
     banner_ui <- phs_banner(
       type = phs_config_get("app.banner.type") %||% "test",
       message = phs_config_get("app.banner.message"),
@@ -403,16 +402,12 @@ build_app_core <- function(title, subtitle = NULL,
     allTags()
 
   # Attach dependencies
-  # phs_router_dependency() is defined in R/phs_router.R; lintr can't resolve
-  # internal cross-file references, hence the nolint block below.
-  # nolint start: object_usage_linter.
   deps <- list(
     phs_router_dependency(route_registry),
     phs_navbar_dependency(),
     phs_form_validation_dependency(),
     phs_select_input_dependency()
   )
-  # nolint end
 
   # Add theme mode dependency if enabled
   if (theme_mode) {
@@ -425,9 +420,36 @@ build_app_core <- function(title, subtitle = NULL,
     append = TRUE
   )
 
+  # Favicon found by browsers at "/favicon.ico" (the site root), but
+  # .onLoad() registers the package's www/ under the "phsshiny/" resource
+  # prefix, so the file can't be found (404s) unless a <link rel="icon"> tag
+  # names the path explicitly. Shiny pulls any tags$head() content found in
+  # the ui into the actual <head>.
+  ui <- htmltools::tagList(
+    htmltools::tags$head(
+      htmltools::tags$link(
+        rel  = "icon",
+        type = "image/x-icon",
+        href = "phsshiny/favicon.ico"
+      )
+    ),
+    ui
+  )
+
   # ==========================================================================
   # Step 10: Build server
   # ==========================================================================
+
+  # Raw R error text (object names, column names, server paths) must not
+  # reach end users of a deployed app, though app producers working
+  # locally still need the full text. Setting this inside onStart,
+  # rather than at shinyApp() construction, means the option is set
+  # freshly each time the app is actually run, evaluated live from
+  # phs_dev_mode(), consistent with dev_inform().
+
+  on_start <- function() {
+    options(shiny.sanitize.errors = !phs_dev_mode())
+  }
 
   server <- function(input, output, session) {
     # Internal link navigation observer
@@ -507,5 +529,9 @@ build_app_core <- function(title, subtitle = NULL,
   # Step 11: Return app
   # ==========================================================================
 
-  shiny::shinyApp(ui = ui, server = server)
+  shiny::shinyApp(
+    ui      = ui,
+    server  = server,
+    onStart = on_start
+  )
 }

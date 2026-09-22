@@ -101,14 +101,25 @@ filter_batch_manager <- function(input, session, ns,
       for (f in page_filter_items) {
         if (isTRUE(f$optional) && !isTRUE(added_rv[[f$id]])) next
         val <- read_filter_input(input, f)
-        staged_rv[[f$id]] <- build_filter_spec(f, val)
+        # A cleared range/date-range box reaches here as a value with a
+        # stray NA on one side. filter_range_val_cleared() catches this so
+        # NULL ("no filter") is committed instead of build_filter_spec().
+        staged_rv[[f$id]] <- if (filter_range_val_cleared(f, val)) {
+          NULL
+        } else {
+          build_filter_spec(f, val)
+        }
         last_applied_rv[[f$id]] <- val
       }
 
       rv <- session$userData$global_filter_rv
       for (f in global_filter_items) {
         val <- read_filter_input(input, f)
-        spec <- build_filter_spec(f, val)
+        spec <- if (filter_range_val_cleared(f, val)) {
+          NULL
+        } else {
+          build_filter_spec(f, val)
+        }
         staged_rv[[f$id]] <- spec
         last_applied_rv[[f$id]] <- val
         if (!is.null(rv)) rv[[f$id]] <- spec

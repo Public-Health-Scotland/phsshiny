@@ -27,7 +27,7 @@ materialise.phs_input_text <- function(x, ns = shiny::NS(NULL),
     placeholder = x$placeholder,
     width = x$width %||% "100%"
   )
-  list(ui = build_input_wrapper(x, ns, inner), server = NULL)
+  materialised(build_input_wrapper(x, ns, inner), NULL)
 }
 
 
@@ -46,7 +46,7 @@ materialise.phs_input_textarea <- function(x, ns = shiny::NS(NULL),
     width = "100%"
   )
 
-  # A max_length() rule drives a live "n / N" counter beneath the field.
+  # A max_length rule drives a live "n / N" counter beneath the field.
   # phs-form.js reads data-max / data-input to tick the counter on input.
   max_len <- NULL
   if (!is.null(x$rules)) {
@@ -72,7 +72,7 @@ materialise.phs_input_textarea <- function(x, ns = shiny::NS(NULL),
     inner
   }
 
-  list(ui = build_input_wrapper(x, ns, inner_with_counter), server = NULL)
+  materialised(build_input_wrapper(x, ns, inner_with_counter), NULL)
 }
 
 
@@ -80,16 +80,19 @@ materialise.phs_input_textarea <- function(x, ns = shiny::NS(NULL),
 #' @keywords internal
 materialise.phs_input_number <- function(x, ns = shiny::NS(NULL),
                                          context = list(), ...) {
+  # The descriptor leaves an unset bound as NULL, but shiny::numericInput()
+  # tests each bound with is.na(), which errors on NULL because the result is
+  # length zero rather than FALSE. Pass NA for anything the user did not set.
   inner <- shiny::numericInput(
     inputId = ns(x$id),
     label = NULL,
     value = x$value,
-    min = x$min,
-    max = x$max,
-    step = x$step,
+    min = x$min %||% NA,
+    max = x$max %||% NA,
+    step = x$step %||% NA,
     width = "100%"
   )
-  list(ui = build_input_wrapper(x, ns, inner), server = NULL)
+  materialised(build_input_wrapper(x, ns, inner), NULL)
 }
 
 
@@ -129,7 +132,7 @@ materialise.phs_input_checkbox <- function(x, ns = shiny::NS(NULL),
     )
   )
 
-  list(ui = ui, server = NULL)
+  materialised(ui, NULL)
 }
 
 
@@ -174,11 +177,11 @@ materialise.phs_input_checkbox_group <- function(x, ns = shiny::NS(NULL),
     inner <- inner_input
   }
 
-  list(
-    ui = build_input_wrapper(x, ns, inner,
+  materialised(
+    build_input_wrapper(x, ns, inner,
       slot_classes = "phs-input-field--checkbox-group"
     ),
-    server = NULL
+    NULL
   )
 }
 
@@ -255,7 +258,7 @@ materialise.phs_input_select_scoped <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  list(ui = inner, server = server)
+  materialised(inner, server)
 }
 
 
@@ -279,9 +282,9 @@ materialise_select_tree <- function(x, ns) {
 
   # Tree-select's external label is the button's accessible name (via
   # aria-labelledby).
-  list(
-    ui = build_tree_select_wrapper(x, ns, inner, label_id),
-    server = NULL
+  materialised(
+    build_tree_select_wrapper(x, ns, inner, label_id),
+    NULL
   )
 }
 
@@ -366,11 +369,11 @@ materialise.phs_input_date <- function(x, ns = shiny::NS(NULL),
     max = x$max,
     width = "100%"
   )
-  list(
-    ui = build_input_wrapper(x, ns, inner,
+  materialised(
+    build_input_wrapper(x, ns, inner,
       slot_classes = "phs-input-field--date"
     ),
-    server = NULL
+    NULL
   )
 }
 
@@ -389,11 +392,11 @@ materialise.phs_input_range_date <- function(x, ns = shiny::NS(NULL),
     separator = " \u2013 ",
     width = "100%"
   )
-  list(
-    ui = build_input_wrapper(x, ns, inner,
+  materialised(
+    build_input_wrapper(x, ns, inner,
       slot_classes = "phs-input-field--date-range"
     ),
-    server = NULL
+    NULL
   )
 }
 
@@ -411,10 +414,10 @@ materialise.phs_input_range <- function(x, ns = shiny::NS(NULL),
     step = x$step,
     width = "100%"
   )
-  list(
-    ui = build_input_wrapper(x, ns, inner,
+  materialised(
+    build_input_wrapper(x, ns, inner,
       slot_classes = "phs-input-field--range"
     ),
-    server = NULL
+    NULL
   )
 }

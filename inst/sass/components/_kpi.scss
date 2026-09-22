@@ -1,89 +1,175 @@
-// KPI — flat card with label / value+delta row / optional subtitle.
+// KPI cards.
 //
-// Layout:
-//   .phs-kpi-card
-//     .phs-kpi-label                — 16px semibold, sentence case
-//     .phs-kpi-row                  — flex baseline; value + delta inline
-//       .phs-kpi-value              — large number, tabular-nums
-//       .phs-trend-badge            — 16px semibold delta with arrow icon
-//     .phs-kpi-subtitle             — 16px muted secondary line
+// A neutral card carrying a title with an optional icon chip, hero value plus
+// trend pill, an optional measure-note subtitle grouped with the hero,
+// and an optional qualifier tag. Sentiment lives ONLY in the pill (a light
+// valence tint with AAA-contrast text). The card itself has no colour.
 //
-// All sizes meet the 16px floor for UI text accessibility. Differentiation comes from
-// weight + colour, never from sub-16px sizes or `text-transform: uppercase`.
+// Layout: an all-KPI section renders a .phs-kpi-grid. Cards in a row stretch to
+// equal height, and each card is a flex column whose tag is pushed to the
+// bottom by elastic space (margin-top:auto). Optional slots therefore never
+// leave a fixed dead gap, and tags still sit on a shared bottom line.
+//
+// All text is >= 16px (1rem). Differentiation is by weight or colour, never a
+// less than 16px size or using all uppercase.
+
+// -- Grid: cards fill the row (~4-up at full width) and collapse to fewer
+//    columns on narrow viewports with no horizontal scroll.
+.phs-kpi-grid {
+  display: grid;
+  // auto-fill + 1fr: cards fill the row (~4-up at full width inside the 1200px
+  // content column) and never stretch to dominate. The min floor keeps them
+  // from getting too narrow and collapses to fewer columns on small screens.
+  // unquote() so Sass doesn't evaluate the CSS min() (also a Sass fn) at compile.
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(unquote("min(100%, 15rem)"), 1fr)
+  );
+  column-gap: map-get($phs-spacing-scale, 4); // 16px
+  row-gap: map-get($phs-spacing-scale, 4);
+}
 
 .phs-kpi-card {
   background: var(--phs-color-surface);
   border: var(--phs-card-border);
   border-radius: var(--phs-card-radius);
-  padding: map-get($phs-spacing-scale, 4);
+  padding: map-get($phs-spacing-scale, 5); // 24px
   box-shadow: none;
-  height: 100%;
+
+  // Flex column: top cluster (head / figure / subtitle) followed by the tag,
+  // which margin-top:auto pushes to the bottom. Cards stretch to their row's
+  // height, so tags share a bottom line without reserving empty bands.
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+
+  > * {
+    margin: 0; // spacing is set explicitly per element below
+  }
 }
 
-.phs-kpi-label {
-  color: var(--phs-kpi-label-color);
-  font-size: var(--phs-kpi-label-size);
-  font-weight: var(--phs-kpi-label-weight);
-  letter-spacing: var(--phs-kpi-label-spacing);
-  text-transform: var(--phs-kpi-label-transform);
-  margin-bottom: map-get($phs-spacing-scale, 2); // 8px
-}
-
-// Row that puts the headline number and its trend modifier on a single
-// baseline-aligned line.
-.phs-kpi-row {
+.phs-kpi-head {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: map-get($phs-spacing-scale, 2);
+}
+
+.phs-kpi-title {
+  font-size: 1.25rem;
+  font-weight: $headings-font-weight;
+  line-height: 1.3;
+  color: var(--phs-kpi-title-color);
+}
+
+.phs-kpi-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--phs-kpi-icon-bg);
+  color: var(--phs-kpi-icon-fg);
+
+  svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+}
+
+// Hero number and pill share one line when there's room, and the pill wraps
+// beneath the hero when the card narrows. A small gap keeps the hero tight to
+// its title.
+.phs-kpi-figure {
+  display: flex;
   flex-wrap: wrap;
-  gap: map-get($phs-spacing-scale, 3); // 12px
-  margin-bottom: map-get($phs-spacing-scale, 1); // 4px
+  align-items: center;
+  column-gap: map-get($phs-spacing-scale, 3);
+  row-gap: map-get($phs-spacing-scale, 2);
+  margin-top: map-get($phs-spacing-scale, 2); // 8px
 }
 
 .phs-kpi-value {
+  // Prominent, but not larger than the page h1 (2rem), which keeps 4-up cards
+  // balanced rather than letting the hero dominate.
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
   color: var(--phs-kpi-value-color);
-  font-size: var(--phs-kpi-value-size);
-  font-weight: var(--phs-kpi-value-weight);
-  line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
 
-.phs-trend-badge {
+// -- Trend pill. justify-self:start so it hugs its text instead of filling the
+//    subgrid track. Colour comes from sentiment (good/bad/neutral).
+.phs-kpi-pill {
+  justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: map-get($phs-spacing-scale, 1); // 4px
-  font-size: var(--phs-kpi-delta-size);
-  font-weight: var(--phs-kpi-delta-weight);
-  background: none;
+  gap: map-get($phs-spacing-scale, 1);
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--bs-border-radius-pill);
+  font-size: $phs-font-size-base;
+  font-weight: $headings-font-weight;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
 }
 
-// Trend colours use the AAA-pass dark variants for body-text contrast
-// on white (--phs-color-success-fg / --phs-color-danger-fg).
-.phs-trend-positive {
-  background: none;
-  color: var(--phs-color-success-fg);
+.phs-kpi-pill--good {
+  background: var(--phs-kpi-pill-good-bg);
+  color: var(--phs-kpi-pill-good-fg);
 }
 
-.phs-trend-negative {
-  background: none;
-  color: var(--phs-color-danger-fg);
+.phs-kpi-pill--bad {
+  background: var(--phs-kpi-pill-bad-bg);
+  color: var(--phs-kpi-pill-bad-fg);
 }
 
-.phs-trend-neutral {
-  background: none;
-  color: var(--phs-color-text-muted);
+.phs-kpi-pill--neutral {
+  background: var(--phs-kpi-pill-neutral-bg);
+  color: var(--phs-kpi-pill-neutral-fg);
 }
 
+// Grouped tight to the hero as a note about the measure (small top gap).
 .phs-kpi-subtitle {
+  margin-top: map-get($phs-spacing-scale, 1); // 4px, connected to the hero
+  font-size: $phs-font-size-base;
+  line-height: $phs-line-height-base;
   color: var(--phs-color-text-muted);
-  font-size: 1rem;
-  line-height: 1.5;
-  margin-top: map-get($phs-spacing-scale, 1); // 4px
 }
 
-.phs-kpi-strip {
-  background-color: var(--phs-color-surface-variant);
-  padding: 1rem;
+.phs-kpi-tag {
+  // Pushed to the card's bottom. Elastic space above collapses when short, so
+  // there is no dead gap, and equal-height cards keep tags on a shared line.
+  margin-top: auto;
+  align-self: flex-start;
+  padding-top: map-get($phs-spacing-scale, 3); // 12px minimum above the tag
+  display: inline-flex;
+  align-items: center;
+  gap: map-get($phs-spacing-scale, 2);
+  font-size: $phs-font-size-base;
+  font-weight: $headings-font-weight;
+  color: var(--phs-color-text-muted);
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--phs-kpi-icon-fg);
+    opacity: 0.55;
+  }
+}
+
+// When a KPI carries its own inline control panel, the panel and card are
+// wrapped together. The wrapper is the grid child, so the card sizes to it.
+.phs-kpi-with-panel {
+  display: flex;
+  flex-direction: column;
+  gap: map-get($phs-spacing-scale, 3);
 }

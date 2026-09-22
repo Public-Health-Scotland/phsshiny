@@ -15,10 +15,11 @@ apply_page_filters(df, session, filters = NULL, page_id = NULL)
 to apply all filters. Default: \code{NULL} (all filters).}
 
 \item{page_id}{Character. The page ID to scope filter reads. If \code{NULL},
-uses global filter scope (backward compatibility). Default: \code{NULL}.}
+uses global filter scope. Default: \code{NULL}.}
 }
 \value{
-Filtered data frame.
+\code{list(data = <data.frame>, outcomes = <list>)}. See
+  \code{\link{apply_filter_set}()} for the outcome shape.
 }
 \description{
 Applies all active filters to a dataframe in scope order: global filters

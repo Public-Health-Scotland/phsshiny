@@ -28,18 +28,11 @@ vignettes/*.html
 vignettes/*.pdf
 vignettes/*.R
 docs/
-^docs$
-^LICENSE\.md$
-^pkgdown$
-^_pkgdown\.yml$
 
 # Build and deployment
 *-Ex.R
 /*.Rcheck/
 /*.tar.gz
-^revdep$
-^codecov\.yml$
-^\.cache$
 rsconnect/
 ^compile_commands\.json$
 ^CRAN-SUBMISSION$
@@ -52,4 +45,7 @@ rsconnect/
 *.knit.md
 *_cache/
 /cache/
-.Rproj.user
+
+# Example applications (dev)
+inst/examples
+tests/testthat/test-example-apps.R

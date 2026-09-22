@@ -8,7 +8,7 @@
 test_that("phs_dashboard creates correct S3 class", {
   d <- phs_dashboard(
     "Surveillance",
-    phs_section("KPIs", phs_kpi("A", 1))
+    phs_section("KPIs", phs_kpi(title = "A", value = 1))
   )
   expect_s3_class(d, "phs_dashboard")
   expect_s3_class(d, "phs_content")
@@ -16,7 +16,7 @@ test_that("phs_dashboard creates correct S3 class", {
 
 test_that("phs_dashboard stores title, icon, subtitle, id", {
   d <- phs_dashboard("Surveillance",
-    phs_section("S", phs_kpi("A", 1)),
+    phs_section("S", phs_kpi(title = "A", value = 1)),
     icon = "heart-pulse",
     subtitle = "Q4 2025",
     id = "surveillance"
@@ -28,10 +28,10 @@ test_that("phs_dashboard stores title, icon, subtitle, id", {
 })
 
 test_that("phs_dashboard stores compact_charts (defaults to FALSE)", {
-  d_default <- phs_dashboard("X", phs_section("S", phs_kpi("A", 1)))
+  d_default <- phs_dashboard("X", phs_section("S", phs_kpi(title = "A", value = 1)))
   expect_false(d_default$compact_charts)
 
-  d_compact <- phs_dashboard("X", phs_section("S", phs_kpi("A", 1)),
+  d_compact <- phs_dashboard("X", phs_section("S", phs_kpi(title = "A", value = 1)),
     compact_charts = TRUE
   )
   expect_true(d_compact$compact_charts)
@@ -39,7 +39,7 @@ test_that("phs_dashboard stores compact_charts (defaults to FALSE)", {
 
 test_that("phs_dashboard rejects non-logical compact_charts", {
   expect_error(
-    phs_dashboard("X", phs_section("S", phs_kpi("A", 1)),
+    phs_dashboard("X", phs_section("S", phs_kpi(title = "A", value = 1)),
       compact_charts = "yes"
     ),
     "compact_charts"
@@ -50,8 +50,9 @@ test_that("compact_charts dashboards wrap chart controls in an ARIA disclosure",
   d <- phs_dashboard("X",
     phs_section(
       "S",
-      phs_chart(function(data) plot(1:10),
-        data = data.frame(x = 1:10),
+      phs_chart(
+        render_func = function(data) plot(1:10),
+        data = data.frame(x = 1:10), alt_text = "Test chart",
         show_data_tab = TRUE, title = "T"
       )
     ),
@@ -71,8 +72,9 @@ test_that("collapsible_controls = FALSE on a chart overrides the dashboard opt-i
   d <- phs_dashboard("X",
     phs_section(
       "S",
-      phs_chart(function(data) plot(1:10),
-        data = data.frame(x = 1:10),
+      phs_chart(
+        render_func = function(data) plot(1:10),
+        data = data.frame(x = 1:10), alt_text = "Test chart",
         show_data_tab = TRUE, title = "T",
         collapsible_controls = FALSE
       )
@@ -88,8 +90,9 @@ test_that("collapsible_controls = TRUE on a chart works without a dashboard", {
     "P",
     phs_section(
       "S",
-      phs_chart(function(data) plot(1:10),
-        data = data.frame(x = 1:10),
+      phs_chart(
+        render_func = function(data) plot(1:10),
+        data = data.frame(x = 1:10), alt_text = "Test chart",
         show_data_tab = TRUE, title = "T",
         collapsible_controls = TRUE
       )
@@ -106,7 +109,7 @@ test_that("collapsible_controls = TRUE on a chart works without a dashboard", {
 test_that("phs_dashboard always renders the dashboard grid", {
   d <- phs_dashboard(
     "Surveillance",
-    phs_section("S", phs_kpi("A", 1))
+    phs_section("S", phs_kpi(title = "A", value = 1))
   )
   html <- as.character(materialise(d)$ui)
   expect_match(html, "phs-dashboard__grid", fixed = TRUE)
@@ -116,7 +119,7 @@ test_that("phs_dashboard always renders the dashboard grid", {
 test_that("phs_dashboard rejects invalid id", {
   expect_error(
     phs_dashboard("X",
-      phs_section("S", phs_kpi("A", 1)),
+      phs_section("S", phs_kpi(title = "A", value = 1)),
       id = "Has Spaces"
     )
   )
@@ -132,7 +135,7 @@ test_that("phs_dashboard rejects non-content children", {
 test_that("phs_dashboard rejects bad controls type", {
   expect_error(
     phs_dashboard("X",
-      phs_section("S", phs_kpi("A", 1)),
+      phs_section("S", phs_kpi(title = "A", value = 1)),
       controls = "not a panel"
     ),
     "phs_control_panel"
@@ -147,7 +150,7 @@ test_that("phs_dashboard rejects bad controls type", {
 test_that("materialise.phs_dashboard returns ui + server + page_id", {
   d <- phs_dashboard(
     "Surveillance",
-    phs_section("KPIs", phs_kpi("A", 1))
+    phs_section("KPIs", phs_kpi(title = "A", value = 1))
   )
   result <- materialise(d)
   expect_named(result, c("ui", "server", "page_id", "route"), ignore.order = TRUE)
@@ -160,8 +163,8 @@ test_that("materialise.phs_dashboard returns ui + server + page_id", {
 test_that("materialise.phs_dashboard places sections on the grid by width", {
   d <- phs_dashboard(
     "Surveillance",
-    phs_section("S1", phs_kpi("A", 1), width = "two-thirds"),
-    phs_section("S2", phs_kpi("B", 2), width = "third")
+    phs_section("S1", phs_kpi(title = "A", value = 1), width = "two-thirds"),
+    phs_section("S2", phs_kpi(title = "B", value = 2), width = "third")
   )
   html <- as.character(materialise(d)$ui)
   expect_match(html, "phs-dashboard__grid", fixed = TRUE)
@@ -175,8 +178,8 @@ test_that("phs_dashboard with no widths reads as a vertical stack", {
   # Sections default to width = "full"
   d <- phs_dashboard(
     "Long-form",
-    phs_section("S1", phs_kpi("A", 1)),
-    phs_section("S2", phs_kpi("B", 2))
+    phs_section("S1", phs_kpi(title = "A", value = 1)),
+    phs_section("S2", phs_kpi(title = "B", value = 2))
   )
   html <- as.character(materialise(d)$ui)
   expect_match(html, "phs-dashboard__grid", fixed = TRUE)
@@ -187,7 +190,7 @@ test_that("phs_dashboard with no widths reads as a vertical stack", {
 
 test_that("materialise.phs_dashboard emits a <main id='main-content-...'> with one h1", {
   d <- phs_dashboard("Surveillance",
-    phs_section("S", phs_kpi("A", 1)),
+    phs_section("S", phs_kpi(title = "A", value = 1)),
     id = "surveillance"
   )
   html <- as.character(materialise(d)$ui)
@@ -199,7 +202,7 @@ test_that("materialise.phs_dashboard emits a <main id='main-content-...'> with o
 test_that("dashboard reuses the page-header chrome (no gradient variant)", {
   d <- phs_dashboard(
     "Surveillance",
-    phs_section("S", phs_kpi("A", 1))
+    phs_section("S", phs_kpi(title = "A", value = 1))
   )
   html <- as.character(materialise(d, context = list(app_title = "App"))$ui)
   # Same chrome as phs_page so navigation does not visually shift the header
@@ -210,7 +213,7 @@ test_that("dashboard reuses the page-header chrome (no gradient variant)", {
 test_that("section width is ignored outside a bento dashboard", {
   page <- phs_page(
     "Reg",
-    phs_section("S", phs_kpi("A", 1), width = "two-thirds")
+    phs_section("S", phs_kpi(title = "A", value = 1), width = "two-thirds")
   )
   result <- materialise(page,
     context = list(home_page_id = "home", app_title = "App")
@@ -221,7 +224,7 @@ test_that("section width is ignored outside a bento dashboard", {
 
 test_that("phs_dashboard accepts subtitle and renders it in header", {
   d <- phs_dashboard("Surveillance",
-    phs_section("S", phs_kpi("A", 1)),
+    phs_section("S", phs_kpi(title = "A", value = 1)),
     subtitle = "Q4 2025"
   )
   html <- as.character(materialise(d, context = list(app_title = "App"))$ui)
@@ -239,11 +242,11 @@ test_that("phs_topic accepts phs_dashboard children", {
     "Surveillance",
     phs_dashboard(
       "Cardiac",
-      phs_section("S", phs_kpi("A", 1))
+      phs_section("S", phs_kpi(title = "A", value = 1))
     ),
     phs_dashboard(
       "Stroke",
-      phs_section("S", phs_kpi("B", 2))
+      phs_section("S", phs_kpi(title = "B", value = 2))
     )
   )
   expect_s3_class(topic$children[[1]], "phs_dashboard")
@@ -257,7 +260,7 @@ test_that("phs_data_explorer accepts a phs_dashboard top-level page", {
       pages = list(
         phs_dashboard(
           "Surveillance",
-          phs_section("S", phs_kpi("A", 1))
+          phs_section("S", phs_kpi(title = "A", value = 1))
         )
       )
     )
@@ -272,7 +275,7 @@ test_that("phs_publication accepts a phs_dashboard top-level page (cross-mode pe
       pages = list(
         phs_dashboard(
           "Companion",
-          phs_section("S", phs_kpi("A", 1))
+          phs_section("S", phs_kpi(title = "A", value = 1))
         )
       )
     )
@@ -286,7 +289,7 @@ test_that("phs_app rejects phs_dashboard in the home_page slot", {
       type = "publication",
       home_page = phs_dashboard(
         "Bad",
-        phs_section("S", phs_kpi("A", 1))
+        phs_section("S", phs_kpi(title = "A", value = 1))
       )
     ),
     "phs_page"
@@ -327,7 +330,9 @@ test_that("unsupported widths are rejected with a clear message", {
 test_that("phs_section title is now optional and the H2 is omitted when NULL", {
   s <- phs_section(
     layout = "columns", columns = 3,
-    phs_kpi("A", 1), phs_kpi("B", 2), phs_kpi("C", 3)
+    phs_kpi(title = "A", value = 1),
+    phs_kpi(title = "B", value = 2),
+    phs_kpi(title = "C", value = 3)
   )
   expect_null(s$title)
 
@@ -338,7 +343,7 @@ test_that("phs_section title is now optional and the H2 is omitted when NULL", {
 })
 
 test_that("phs_section accepts named width and stores resolved span", {
-  s <- phs_section("X", phs_kpi("A", 1), width = "two-thirds")
+  s <- phs_section("X", phs_kpi(title = "A", value = 1), width = "two-thirds")
   expect_equal(s$span, 8L)
 })
 
@@ -347,10 +352,12 @@ test_that("phs_section accepts named width and stores resolved span", {
 # Section layout - rows, columns, grid
 # ==============================================================================
 
+# These exercise the GENERIC section layout, so they use non-KPI children:
+# an all-KPI section takes the dedicated .phs-kpi-grid path instead.
 test_that("layout='columns' emits row-fill grid attributes", {
   s <- phs_section("X",
     layout = "columns", columns = 3,
-    phs_kpi("A", 1), phs_kpi("B", 2), phs_kpi("C", 3)
+    phs_text("A"), phs_text("B"), phs_text("C")
   )
   html <- as.character(materialise(s)$ui)
   expect_match(html, "phs-section__layout--columns", fixed = TRUE)
@@ -361,7 +368,7 @@ test_that("layout='columns' emits row-fill grid attributes", {
 test_that("layout='rows' always renders as a single column regardless of columns arg", {
   s <- phs_section("X",
     layout = "rows", columns = 3,
-    phs_kpi("1", 1), phs_kpi("2", 2), phs_kpi("3", 3)
+    phs_text("1"), phs_text("2"), phs_text("3")
   )
   html <- as.character(materialise(s)$ui)
   expect_match(html, "phs-section__layout--rows", fixed = TRUE)
@@ -373,7 +380,7 @@ test_that("layout='rows' always renders as a single column regardless of columns
 test_that("layout='grid' emits the auto-fit grid class", {
   s <- phs_section("X",
     layout = "grid", columns = 3,
-    phs_kpi("A", 1), phs_kpi("B", 2), phs_kpi("C", 3)
+    phs_text("A"), phs_text("B"), phs_text("C")
   )
   html <- as.character(materialise(s)$ui)
   expect_match(html, "phs-section__layout--grid", fixed = TRUE)

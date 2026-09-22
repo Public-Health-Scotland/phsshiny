@@ -7,24 +7,35 @@
 
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![R-CMD-check](https://github.com/Public-Health-Scotland/phsshiny/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Public-Health-Scotland/phsshiny/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 Documentation site: <https://public-health-scotland.github.io/phsshiny/>
 
 ## Overview
 
-A comprehensive development toolkit to simplify and standardise Shiny application development and delivery for Public Health Scotland (PHS).
+A comprehensive development toolkit to simplify and standardise Shiny
+application development and delivery for Public Health Scotland (PHS).
 
-**`{phsshiny}`** works from the foundations of Shiny, providing a complete framework for building information products that align to PHS design and governance standards. This is done using themed reusable components up to full app templates, with fully compliant feature implementation, optimised performance, and more.
+**`{phsshiny}`** works from the foundations of Shiny, providing a
+complete framework for building information products that align to PHS
+design and governance standards. This is done using themed reusable
+components up to full app templates, with fully compliant feature
+implementation, optimised performance, and more.
 
-*The package is in early-development and features may change quickly, causing previous use-cases to break.* The intention is for the package to cover:
+*The package is in early-development and features may change quickly,
+causing previous use-cases to break.* The intention is for the package
+to cover:
 
-- **Accessibility** at the core of all user features, building in WCAG 2.1 AA compliant components, aiming for AAA where possible
-- **Branding** integrated with consistent colours, typography, and overall visual identity
-- **Compliance** covering governance and regulatory requirements, such as accessibility statements and metadata
-- **Standardisation** of application components, layouts, and usability to maximise usability and trust in PHS outputs, but minimise development overheads and maintenance
-
-<img src="man/figures/README-hero.png" alt="" width="100%" />
+- **Accessibility** at the core of all user features, building in WCAG
+  2.1 AA compliant components, aiming for AAA where possible
+- **Branding** integrated with consistent colours, typography, and
+  overall visual identity
+- **Compliance** covering governance and regulatory requirements, such
+  as accessibility statements and metadata
+- **Standardisation** of application components, layouts, and usability
+  to maximise usability and trust in PHS outputs, but minimise
+  development overheads and maintenance
 
 ## What you can build
 
@@ -38,7 +49,8 @@ A comprehensive development toolkit to simplify and standardise Shiny applicatio
 - **Filters and interactivity** through `phs_control_panel()` and the
   `phs_filter_*()` family, binding to data components with no server
   code.
-- **Forms** with `phs_form()` and composable validation rules.
+- **Forms** (experimental) with composable validation rules, sharing
+  input components with the filter system.
 - **Theming, configuration, metadata, and compliance** handled by the
   framework.
 
@@ -96,8 +108,10 @@ phs_publication(
   title = "[Topic] incidence in Scotland",
   home_page = phs_home_page(
     phs_section("Key findings", layout = "columns",
-      phs_kpi("New cases", 35000, trend = "+2.1%"),
-      phs_kpi("Mortality", 15000, trend = "-0.5%", theme = "success")
+      phs_kpi(title = "New cases", value = 35000, trend = "+2.1%",
+              trend_val = "negative"),
+      phs_kpi(title = "Mortality", value = 15000, trend = "-0.5%",
+              trend_val = "negative")
     ),
     phs_section("Overview",
       phs_text("[Topic] incidence has risen.")
@@ -110,8 +124,8 @@ Review help files for functions with `?<function_name>` in an R console.
 
 ## Learn more
 
-- [Getting
-  started](https://public-health-scotland.github.io/phsshiny/articles/getting-started.html)
+- [Get
+  started](https://public-health-scotland.github.io/phsshiny/articles/phsshiny.html)
 - [App
   types](https://public-health-scotland.github.io/phsshiny/articles/app-types.html)
 - [Architecture](https://public-health-scotland.github.io/phsshiny/articles/architecture.html)
@@ -120,6 +134,10 @@ Review help files for functions with `?<function_name>` in an R console.
 
 ## Licence
 
-This package is available under the [MIT Licence](LICENSE). This covers both the codebase and any sample code in the documentation.
+This package is available under the [MIT Licence](LICENSE). This covers
+both the codebase and any sample code in the documentation.
 
-© Public Health Scotland, 2026. The documentation in this package is licensed under the [Open Government Licence 3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3), except where otherwise stated.
+© Public Health Scotland, 2026. The documentation in this package is
+licensed under the [Open Government Licence
+3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3),
+except where otherwise stated.

@@ -13,21 +13,21 @@ test_that("phs_table validates server as a logical", {
   expect_error(phs_table(data.frame(x = 1:3), server = "yes"), "server")
 })
 
-test_that("phs_table_output returns a DT output for the dt engine", {
-  out <- phs_table_output("my_table")
+test_that("build_table_output returns a DT output for the dt engine", {
+  out <- build_table_output("my_table")
   html <- as.character(htmltools::renderTags(out)$html)
   expect_true(grepl("my_table", html, fixed = TRUE))
 })
 
-test_that("phs_table_output rejects an unknown engine", {
-  expect_error(phs_table_output("x", engine = "nope"), "engine")
+test_that("build_table_output rejects an unknown engine", {
+  expect_error(build_table_output("x", engine = "nope"), "engine")
 })
 
-test_that("phs_render_table assigns a render function to output[[id]]", {
+test_that("render_table assigns a render function to output[[id]]", {
   # An environment gives the reference semantics that a shinyoutput has,
-  # without needing a running session - the shinyoutput guard is skipped.
+  # without needing a running session.
   output <- new.env()
-  phs_render_table(
+  render_table(
     output,
     id      = "tbl",
     data_fn = function() data.frame(x = 1:3)
@@ -35,9 +35,25 @@ test_that("phs_render_table assigns a render function to output[[id]]", {
   expect_true(is.function(output[["tbl"]]))
 })
 
-test_that("phs_render_table rejects an unknown engine", {
+test_that("render_table escapes cell content by default", {
+  # A free-text column can carry markup, and an unescaped table would run
+  # it on a PHS owned page. The seam therefore escapes by default,
+  # matching what the data tab already does with the same data.
+  output <- new.env()
+  render_table(
+    output,
+    id      = "tbl",
+    data_fn = function() data.frame(x = "<b>bold</b>")
+  )
+  payload <- output[["tbl"]](shiny::MockShinySession$new(), "tbl")
+  payload <- paste(as.character(payload), collapse = "")
+  expect_true(grepl("&lt;b&gt;", payload, fixed = TRUE))
+  expect_false(grepl("<b>", payload, fixed = TRUE))
+})
+
+test_that("render_table rejects an unknown engine", {
   expect_error(
-    phs_render_table(new.env(), "tbl", function() data.frame(x = 1),
+    render_table(new.env(), "tbl", function() data.frame(x = 1),
       engine = "nope"
     ),
     "engine"
@@ -45,12 +61,14 @@ test_that("phs_render_table rejects an unknown engine", {
 })
 
 test_that("warn_large_client_table informs above the threshold", {
-  # Mock phs_dev_inform rather than asserting on the emitted message:
-  # phs_dev_inform throttles by frequency id, so message emission is not
-  # deterministic across a test session. The decision to inform is.
+  # Replace dev_inform with a stand-in that just records whether it was
+  # called, rather than checking the message text. dev_inform limits how
+  # often a repeated message is shown, keyed by an id, so the message
+  # itself is not guaranteed to appear every time the test runs, but
+  # whether the code decided to call dev_inform at all is.
   informed <- FALSE
   testthat::local_mocked_bindings(
-    phs_dev_inform = function(...) informed <<- TRUE
+    dev_inform = function(...) informed <<- TRUE
   )
   warn_large_client_table(data.frame(x = 1:10), threshold = 5L)
   expect_true(informed)
@@ -59,7 +77,7 @@ test_that("warn_large_client_table informs above the threshold", {
 test_that("warn_large_client_table is silent at or below the threshold", {
   informed <- FALSE
   testthat::local_mocked_bindings(
-    phs_dev_inform = function(...) informed <<- TRUE
+    dev_inform = function(...) informed <<- TRUE
   )
   warn_large_client_table(data.frame(x = 1:3), threshold = 5L)
   expect_false(informed)

@@ -29,10 +29,10 @@
 #'
 #' @section Selection model:
 #' Every filter materialiser registers a typed selection slot via
-#' \code{\link{phs_register_slot}()} alongside its reactive in
+#' \code{\link{register_slot}()} alongside its reactive in
 #' \code{session$userData}. Framework code (and future drill-down handlers)
-#' should read through \code{\link{phs_read_selection}()} /
-#' \code{\link{phs_set_selection}()} / \code{\link{phs_on_selection_change}()}
+#' should read through \code{\link{read_selection}()} /
+#' \code{\link{set_selection}()} / \code{\link{on_selection_change}()}
 #' rather than touching raw \code{session$userData} keys directly.
 #'
 #' @section Default values and Clear / Reset semantics:
@@ -1260,8 +1260,11 @@ phs_filter_range_date <- function(id = NULL, column, label,
 #'   If a function, receives \code{ns} (namespace function) as argument
 #'   and should return htmltools tags.
 #' @param filter_func Function. Filtering logic with signature
-#'   \code{function(df, value)}. Receives dataframe and filter value,
-#'   returns filtered dataframe.
+#'   \code{function(df, value)}. Receives the data frame and the current
+#'   filter value, and returns the filtered data frame. Must cope with a
+#'   data frame that already has zero rows, because filters run one
+#'   after another and an earlier filter may have already narrowed the
+#'   data down to nothing.
 #' @param column Character or \code{NULL}. Data column name (optional).
 #'   Used for documentation purposes. Default: \code{NULL}.
 #' @param default_value The value the filter input resets to when Clear or
@@ -1380,7 +1383,7 @@ phs_filter_custom <- function(id = NULL, label, ui, filter_func,
 #' \emph{how} data is displayed.
 #'
 #' Switch values are stored in \code{session$userData} under a key derived
-#' from the page scope and switch ID. Use \code{\link{get_switch_value}()} to
+#' from the page scope and switch ID. Use \code{\link{phs_get_switch_value}()} to
 #' read the current value inside \code{render_func} or custom server code.
 #'
 #' A \code{phs_switch} is placed inside \code{\link{phs_control_panel}()},
@@ -1390,7 +1393,7 @@ phs_filter_custom <- function(id = NULL, label, ui, filter_func,
 #' @param label Character. Label displayed above the switch buttons.
 #' @param choices Named or unnamed character vector of option values.
 #'   When named, names are shown to users and values are stored/returned
-#'   by \code{get_switch_value()}.
+#'   by \code{phs_get_switch_value()}.
 #' @param selected Character or \code{NULL}. Default selected value.
 #'   When \code{NULL} the first choice is selected.
 #' @param optional Logical. Whether the switch is hidden until the user
@@ -1414,7 +1417,7 @@ phs_filter_custom <- function(id = NULL, label, ui, filter_func,
 #' # Read the switch value inside a chart render function
 #' phs_chart(
 #'   render_func = function(data) {
-#'     metric <- get_switch_value("metric") %||% "counts"
+#'     metric <- phs_get_switch_value("metric") %||% "counts"
 #'     col <- if (metric == "counts") "Admissions" else "Rate"
 #'     barplot(data[[col]], names.arg = data[["Year"]])
 #'   },
@@ -1422,7 +1425,7 @@ phs_filter_custom <- function(id = NULL, label, ui, filter_func,
 #' )
 #' }
 #'
-#' @seealso \code{\link{phs_control_panel}()}, \code{\link{get_switch_value}()}
+#' @seealso \code{\link{phs_control_panel}()}, \code{\link{phs_get_switch_value}()}
 #'
 #' @family filters
 #' @export

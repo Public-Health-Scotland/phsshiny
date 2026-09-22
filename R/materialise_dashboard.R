@@ -32,20 +32,19 @@ materialise.phs_dashboard <- function(x, ns = shiny::NS(NULL),
   filter_panel_result <- controls_bundle$filter_panel_result
   filter_descriptors <- controls_bundle$filter_descriptors
 
-  # Materialise children
+  # Materialise children. Narrows the parent context - see the equivalent
+  # block in materialise.phs_page for why this must not be a fresh list.
   children_results <- lapply(seq_along(x$children), function(i) {
-    child_context <- list(
+    child_context <- utils::modifyList(context, list(
       page_index           = context$page_index %||% 1L,
       section_index        = i,
       item_index           = 1L,
-      config               = context$config,
-      has_about_data_page  = context$has_about_data_page,
       has_filters          = !is.null(effective_controls),
       page_id              = page_id,
       filter_descriptors   = filter_descriptors,
       on_dashboard_grid    = TRUE,
       compact_charts       = isTRUE(x$compact_charts)
-    )
+    ))
     materialise(x$children[[i]], ns = page_ns, context = child_context)
   })
 
@@ -97,7 +96,7 @@ materialise.phs_dashboard <- function(x, ns = shiny::NS(NULL),
     all_servers <- c(list(list(server = filter_panel_result$server)), all_servers)
   }
 
-  list(
+  materialised(
     ui      = page_ui,
     server  = compose_servers(all_servers),
     page_id = page_id,

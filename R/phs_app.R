@@ -84,7 +84,7 @@
 #'       "Trends",
 #'       phs_section(
 #'         "Key Findings",
-#'         phs_kpi("New cases", 35000, trend = "+2.1%"),
+#'         phs_kpi(title = "New cases", value = 35000, trend = "+2.1%"),
 #'         phs_text("Incidence has risen slightly.")
 #'       )
 #'     )
@@ -249,7 +249,7 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
 #'   home_page = phs_home_page(
 #'     phs_section(
 #'       "Summary",
-#'       phs_kpi("Admissions", 250000),
+#'       phs_kpi(title = "Admissions", value = 250000),
 #'       phs_text("Hospital activity has remained stable.")
 #'     )
 #'   ),

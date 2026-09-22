@@ -213,12 +213,13 @@ browser back button returns to the previous tab.
 Use `phs_internal_link()` to create navigation links:
 
 ```{r}
-# In any content descriptor
-phs_text("See the [about-data page](javascript:void(0)){.phs-nav-link data-page='about-data'}.")
-
-# Or use the R function
-phs_internal_link("About this data", page_id = "about-data")
+# Anywhere a descriptor accepts UI
+phs_internal_link("About this data", target_id = "about-data")
 ```
+
+The link carries a `data-phs-link-to` attribute that the router reads on
+click. Plain markdown in a `phs_text()` block cannot create one, so route
+internal navigation through `phs_internal_link()`.
 
 From server code:
 

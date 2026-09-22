@@ -45,6 +45,7 @@
 #'   \item{performance}{Performance options (lazy loading, caching)}
 #'   \item{layout}{Layout constraints (max_width, padding)}
 #'   \item{metadata}{Metadata display options (version, data_updated)}
+#'   \item{data}{Data contract policy (contract_level)}
 #' }
 #'
 #' @examples
@@ -71,8 +72,10 @@
 #'
 #' @importFrom yaml read_yaml
 #' @family config
-#' @export
+#' @keywords internal
 phs_config <- function(config = NULL, env = "default") {
+  validate_string(env, "env")
+
   # Load package defaults
   default_path <- system.file("config", "default-config.yml", package = "phsshiny")
 
@@ -147,6 +150,9 @@ phs_config <- function(config = NULL, env = "default") {
 #' @family config
 #' @export
 phs_config_get <- function(key, default = NULL, config = NULL) {
+  validate_string(key, "key")
+  validate_list(config, "config", allow_null = TRUE)
+
   # Use provided config or get from environment
   if (is.null(config)) {
     config <- tryCatch(
@@ -199,6 +205,8 @@ phs_config_get <- function(key, default = NULL, config = NULL) {
 #' @family config
 #' @export
 phs_config_set <- function(key, value) {
+  validate_string(key, "key")
+
   # Get current config
   config <- tryCatch(
     get("current_config", envir = phs_config_env),

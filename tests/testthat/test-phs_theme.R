@@ -13,7 +13,21 @@ test_that("phs_theme() uses default preset", {
 test_that("phs_theme() validates preset", {
   expect_error(
     phs_theme(preset = "invalid"),
-    "Invalid preset"
+    "preset"
+  )
+})
+
+test_that("phs_theme() rejects a non-character brand", {
+  expect_error(
+    phs_theme(brand = 123),
+    "brand"
+  )
+})
+
+test_that("phs_theme() rejects a non-scalar preset", {
+  expect_error(
+    phs_theme(preset = c("phs", "phs-dark")),
+    "preset"
   )
 })
 

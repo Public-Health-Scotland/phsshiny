@@ -118,8 +118,8 @@ test_that("build_publication_app handles multi-page with varied content", {
         "Summary",
         phs_section("KPIs",
           layout = "columns",
-          phs_kpi("Metric A", 1234, trend = "+5%"),
-          phs_kpi("Metric B", 567, trend = "-2%", theme = "danger")
+          phs_kpi(title = "Metric A", value = 1234, trend = "+5%"),
+          phs_kpi(title = "Metric B", value = 567, trend = "-2%", trend_val = "negative")
         ),
         phs_section(
           "Text",
@@ -146,7 +146,10 @@ test_that("build_publication_app handles chart content", {
         "Charts",
         phs_section(
           "Visualisations",
-          phs_chart(function() plot(1:10), title = "Test Chart")
+          phs_chart(
+            data = data.frame(x = 1:10), alt_text = "Test chart",
+            render_func = function(data) plot(1:10), title = "Test Chart"
+          )
         )
       )
     )
@@ -196,7 +199,10 @@ test_that("build_publication_app composes server functions", {
         phs_section(
           "S1",
           phs_table(data.frame(a = 1), caption = "T1"),
-          phs_chart(function() plot(1:5), title = "C1")
+          phs_chart(
+            data = data.frame(x = 1:10), alt_text = "Test chart",
+            render_func = function(data) plot(1:5), title = "C1"
+          )
         )
       ),
       phs_page(

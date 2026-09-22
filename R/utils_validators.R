@@ -565,10 +565,10 @@ validate_css_class <- function(x, arg_name, allow_null = FALSE, allow_empty = TR
     if (!grepl("^[a-zA-Z_-][a-zA-Z0-9_-]*$", cls)) {
       stop(
         sprintf(
-          paste0(
-            '`%s` contains invalid CSS class "%s". Classes must start ',
-            "with a letter, underscore, or hyphen, and contain only ",
-            "letters, digits, underscores, and hyphens."
+          paste(
+            '`%s` contains invalid CSS class "%s".',
+            "Classes must start with a letter, underscore or hyphen, and",
+            "contain only letters, digits, underscores and hyphens."
           ),
           arg_name, cls
         ),
@@ -631,10 +631,10 @@ validate_html_id <- function(x, arg_name, allow_null = FALSE) {
   if (!grepl("^[a-zA-Z][a-zA-Z0-9_:-]*$", x)) {
     stop(
       sprintf(
-        paste0(
-          "`%s` must be a valid HTML ID. Must start with a letter and ",
-          "contain only letters, digits, underscores, hyphens, and ",
-          'colons. Got: "%s".'
+        paste(
+          "`%s` must be a valid HTML ID. It has to start with a letter and",
+          "contain only letters, digits, underscores, hyphens and colons.",
+          "Got: \"%s\"."
         ),
         arg_name, x
       ),
@@ -731,41 +731,40 @@ validate_function <- function(x, arg_name, allow_null = FALSE) {
   invisible(x)
 }
 
-#' Validate a list of \code{phs_form_rule} descriptors
+#' Validate the data argument of a data component
 #'
 #' @description
-#' Ensures the \code{rules} parameter accepted by every input primitive is
-#' either \code{NULL} or a list whose elements were produced by
-#' \code{\link{required}()}, \code{\link{max_length}()} etc.
+#' The single place that decides what the \code{data} argument of a data
+#' component may be. This current expects a data frame, or a function
+#' returning a data frame for reactive data. This is likely going to
+#' expand, so a new accepted shape is added here rather than in every
+#' component constructor.
 #'
-#' @param rules Value to validate.
-#' @param arg_name Character. Argument name for error messages.
+#' @param data The value passed as \code{data}.
+#' @param arg_name Character. Argument name for the error message.
+#' @param required Logical. When \code{TRUE}, \code{NULL} is rejected. When
+#'   \code{FALSE}, \code{NULL} passes (the component has opted out of data).
 #'
-#' @return Invisible NULL.
+#' @return Invisibly \code{data}.
 #' @keywords internal
-validate_rules <- function(rules, arg_name = "rules") {
-  if (is.null(rules)) {
-    return(invisible(NULL))
+validate_data_arg <- function(data, arg_name = "data", required = FALSE) {
+  if (is.null(data)) {
+    if (isTRUE(required)) {
+      stop(sprintf("`%s` is required.", arg_name), call. = FALSE)
+    }
+    return(invisible(data))
   }
-  if (!is.list(rules)) {
-    stop(sprintf("'%s' must be a list of validation rules", arg_name),
+  if (!is.data.frame(data) && !is.function(data)) {
+    stop(
+      sprintf(
+        "`%s` must be a data frame, or a function returning one.",
+        arg_name
+      ),
       call. = FALSE
     )
   }
-  for (i in seq_along(rules)) {
-    if (!inherits(rules[[i]], "phs_form_rule")) {
-      stop(
-        sprintf(
-          "'%s[[%d]]' must be a validation rule (created by required(), max_length(), etc.)",
-          arg_name, i
-        ),
-        call. = FALSE
-      )
-    }
-  }
-  invisible(rules)
+  invisible(data)
 }
-
 
 #' Assert a condition with custom error message
 #'

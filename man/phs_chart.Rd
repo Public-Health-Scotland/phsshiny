@@ -5,14 +5,14 @@
 \title{Create a chart / visualisation descriptor}
 \usage{
 phs_chart(
+  data,
   render_func,
   title = NULL,
   subtitle = NULL,
-  alt_text = NULL,
-  type = "plot",
+  alt_text,
+  engine = "plot",
   height = "400px",
-  data = NULL,
-  show_data_tab = FALSE,
+  show_data_tab = TRUE,
   download = TRUE,
   metadata = NULL,
   filters = "all",
@@ -21,10 +21,15 @@ phs_chart(
 )
 }
 \arguments{
-\item{render_func}{Function. A function that returns a plot object.
-For static charts, use \code{function() \{ ... \}}.
-The function is called inside a \code{renderPlot()} (or
-\code{renderPlotly()}) context.}
+\item{data}{Data frame or function. The data the chart draws, either a
+data frame or a function returning one for reactive data. Required, and
+passed to \code{render_func} after the page filters have been applied.}
+
+\item{render_func}{Function. Draws the chart and returns the plot object.
+Called with the filtered data as its only argument, so
+\code{function(data)}, \code{function(d)} and \code{\\(df)} are all
+equivalent. Runs inside a \code{renderPlot()} or \code{renderPlotly()}
+context.}
 
 \item{title}{Character or \code{NULL}. Chart title displayed prominently
 above the chart.}
@@ -32,24 +37,23 @@ above the chart.}
 \item{subtitle}{Character or \code{NULL}. Subtitle providing additional
 context, displayed below the title in smaller, muted text.}
 
-\item{alt_text}{Character or \code{NULL}. Alternative text for
-accessibility. Describes what the chart shows.}
+\item{alt_text}{Character. A description of what the chart shows, for
+screen reader users. Required, because a chart without one fails
+WCAG 2.1 AA. Pass \code{NA} for a purely decorative chart that adds
+nothing beyond the surrounding text.}
 
-\item{type}{Character. Rendering type: \code{"plot"} for static plots
-(base R, ggplot2) or \code{"plotly"} for interactive plotly charts.
-Default: \code{"plot"}.}
+\item{engine}{Character. Which renderer draws the chart: \code{"plot"}
+for static plots (base R, ggplot2) or \code{"plotly"} for interactive
+plotly charts. Default: \code{"plot"}.}
 
 \item{height}{Character. CSS height of the chart area.
 Default: \code{"400px"}.}
 
-\item{data}{Data frame or function, or \code{NULL}. The underlying data
-for the chart. Can be a static data frame or a function that returns
-a data frame (for reactive data). Used to populate the data tab when
-\code{show_data_tab = TRUE}. Default: \code{NULL}.}
-
 \item{show_data_tab}{Logical. Whether to show a "Data" tab alongside
-the chart, displaying the underlying data as a table. Requires
-\code{data} to be provided. Default: \code{FALSE}.}
+the chart, displaying the underlying data as a table. On by default,
+because a chart alone is not accessible to every reader and the table
+gives the same information in a form screen readers can navigate.
+Default: \code{TRUE}.}
 
 \item{download}{Logical. Whether to show a download button for exporting
 the chart as an image. Default: \code{TRUE}.}
@@ -66,9 +70,8 @@ chart's data:
   \item \code{c("filter1", "filter2")}: Apply only specified filters
   \item \code{NULL}: Disable all filters for this chart
 }
-Only applicable when \code{data} is provided. Filter application occurs
-before the \code{render_func} is called, so the render function receives
-pre-filtered data.}
+Filters are applied before \code{render_func} is called, so the drawing
+function always receives filtered data.}
 
 \item{controls}{Optional \code{\link{phs_control_panel}()} descriptor that
 scopes a control panel to this chart alone. Defaults to \code{NULL} (the
@@ -89,49 +92,64 @@ chart sets its own value.}
 An object of class \code{c("phs_chart", "phs_content")}.
 }
 \description{
-Defines a chart or visualisation. Used to provide a render function
-that returns a plot object; the framework handles all Shiny wiring
-(\code{renderPlot}, \code{plotOutput}, etc.) automatically.
+Defines a chart. Pass the data, then a function that draws it. The
+framework handles the Shiny wiring (\code{renderPlot},
+\code{plotOutput}, and the plotly equivalents) automatically.
+
+\preformatted{
+phs_chart(
+  admissions,
+  function(data) ggplot2::ggplot(data, ggplot2::aes(year, n)) +
+    ggplot2::geom_line(),
+  title    = "Admissions over time",
+  alt_text = "Admissions rising steadily from 2019 to 2024"
+)
+}
+
+The drawing function receives the filtered data as its first argument, so
+the parameter can be called anything. Declaring the data on the descriptor
+rather than wrangling it inside the drawing function is what lets filters,
+the data tab and the CSV download all see the same data. A visual with no
+data of its own belongs in \code{\link{phs_custom}()}.
 }
 \examples{
 \dontrun{
-# Static ggplot2 chart with automatic filtering
+# ggplot2 chart, filtered by the page filters automatically
 phs_chart(
-  render_func = function(data) {
+  mtcars,
+  function(data) {
     ggplot2::ggplot(data, ggplot2::aes(wt, mpg)) +
       ggplot2::geom_point()
   },
   title = "Weight vs MPG",
-  alt_text = "Scatter plot showing inverse relationship",
-  data = mtcars # Will be filtered by page filters
+  alt_text = "Scatter plot showing heavier cars reach fewer miles per gallon"
+)
+
+# The parameter name is up to you, only the position matters
+phs_chart(mtcars, \(d) plot(d$wt, d$mpg),
+  alt_text = "Scatter plot of weight against miles per gallon"
 )
 
 # Interactive plotly chart
 phs_chart(
-  render_func = function() {
-    plotly::plot_ly(mtcars, x = ~wt, y = ~mpg)
-  },
-  type = "plotly"
+  mtcars,
+  function(data) plotly::plot_ly(data, x = ~wt, y = ~mpg),
+  engine = "plotly",
+  alt_text = "Interactive scatter plot of weight against miles per gallon"
 )
 
-# Chart with data tab
+# With a data tab, and ignoring the page filters
 phs_chart(
-  render_func = function() {
-    plot(mtcars$wt, mtcars$mpg)
-  },
-  title = "Weight vs MPG",
-  data = mtcars,
-  show_data_tab = TRUE
+  mtcars,
+  function(data) plot(data$wt, data$mpg),
+  title         = "Weight vs MPG",
+  alt_text      = "Scatter plot of weight against miles per gallon",
+  show_data_tab = TRUE,
+  filters       = NULL
 )
 
-# Chart with filters disabled
-phs_chart(
-  render_func = function(data) {
-    plot(data$wt, data$mpg)
-  },
-  data = mtcars,
-  filters = NULL # Don't apply page filters
-)
+# A decorative chart that the surrounding text already explains
+phs_chart(mtcars, function(data) plot(data$wt), alt_text = NA)
 }
 
 }

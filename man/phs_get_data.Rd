@@ -17,9 +17,11 @@ to filter. Can be a reactive-style function (e.g. \code{function() { ... }}).}
 \code{NULL} to return data unfiltered, or a character vector of specific
 filter IDs to apply.}
 
-\item{page_id}{Character or \code{NULL}. The page ID used to scope filter
-reads. If \code{NULL} (default), the value is read automatically from
-\code{session$userData[["phs_page_id"]]}.}
+\item{page_id}{Character or \code{NULL}. Which page's filters to read.
+Leave as \code{NULL} (the default) and the current page is detected
+automatically, the moment this function is called. Set it explicitly
+only if you want to read another page's filters instead of the one
+this code is running on.}
 }
 \value{
 A Shiny reactive expression returning a filtered data frame. Call
@@ -67,11 +69,11 @@ phs_custom(
 
 }
 \seealso{
-\code{\link{phs_custom}()}, \code{\link{get_active_filters}()}
+\code{\link{phs_custom}()}, \code{\link{phs_get_active_filters}()}
 
 Other filter-access:
-\code{\link[=get_active_filters]{get_active_filters()}},
-\code{\link[=get_switch_value]{get_switch_value()}},
+\code{\link[=phs_get_active_filters]{phs_get_active_filters()}},
+\code{\link[=phs_get_switch_value]{phs_get_switch_value()}},
 \code{\link[=phs_require_data]{phs_require_data()}}
 }
 \concept{filter-access}

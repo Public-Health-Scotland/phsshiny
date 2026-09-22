@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><title>Scoped (compound) select filter — phs_filter_select_scoped • phsshiny</title><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Scoped (compound) select filter — phs_filter_select_scoped"><meta name="description" content="A compound select for any data shaped as a group + item-within-group:
+the user first picks a level (the grouping dimension - e.g.
+geography hierarchy levels, time granularities, organisational tiers)
+and then a specific value within that level. Renders as a single
+&amp;lt;fieldset&amp;gt; with two horizontally-connected dropdowns and an
+arrow connector. The framework owns the relationship between the two
+controls so app producers don't have to wire cascading filters
+themselves."><meta property="og:description" content="A compound select for any data shaped as a group + item-within-group:
+the user first picks a level (the grouping dimension - e.g.
+geography hierarchy levels, time granularities, organisational tiers)
+and then a specific value within that level. Renders as a single
+&amp;lt;fieldset&amp;gt; with two horizontally-connected dropdowns and an
+arrow connector. The framework owns the relationship between the two
+controls so app producers don't have to wire cascading filters
+themselves."><html><head><style>
+  /* Preview-only chrome. None of this exists on the published site. */
+  .preview-dot {
+    display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%;
+    margin-left: 0.35em; vertical-align: middle;
+  }
+  .preview-dot-added { background: #1a7f37; }
+  .preview-dot-changed { background: #d29922; }
+  .preview-banner {
+    border-left: 4px solid; padding: 0.6rem 1rem; margin: 0 0 1.25rem 0;
+    border-radius: 0.25rem; display: flex; gap: 1rem; align-items: center;
+    flex-wrap: wrap;
+  }
+  .preview-banner-added { border-color: #1a7f37; background: #e9f5ec; }
+  .preview-banner-changed { border-color: #d29922; background: #fbf3e0; }
+  .preview-banner button {
+    font: inherit; padding: 0.25rem 0.75rem; border-radius: 0.25rem;
+    border: 1px solid currentColor; background: white; cursor: pointer;
+  }
+  .preview-banner button[aria-pressed="true"] { background: #333; color: white; }
+  #main-diff ins { background: #d3f2dc; text-decoration: underline; }
+  #main-diff del { background: #fadada; text-decoration: line-through; }
+  .preview-summary li { margin-bottom: 0.35rem; }
+  .preview-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head></html></head><body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="../index.html">phsshiny<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
+    <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/content-descriptors.html">Content descriptors<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
+    <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/customisation.html">Customisation<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration<span class="preview-dot preview-dot-added" title="Page added in this pull request"><span class="preview-visually-hidden"> (added in this pull request)</span></span></a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-developer"><li><a class="dropdown-item" href="../articles/architecture.html">Architecture<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/component-guide.html">Component design guide<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/component-overrides.html">Component overrides</a></li>
+    <li><a class="dropdown-item" href="../articles/design-tokens.html">Design tokens<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/javascript-api.html">JavaScript API<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Other</h6></li>
+    <li><a class="dropdown-item" href="../articles/dev-mode.html">Dev mode</a></li>
+    <li><a class="dropdown-item" href="../articles/forms.html">Forms<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+  </ul></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+      <li class="nav-item"><a class="nav-link" href="../preview-changes.html">Changes in this pull request (139)</a></li></ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/public-health-scotland/phsshiny/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul></div>
+
+
+  </div>
+</nav><div class="container template-reference-topic">
+<div class="row">
+  <main id="main" class="col-md-9"><div class="preview-banner preview-banner-changed" role="note"><span>This page is changed by pull request #32.</span><button type="button" data-preview-toggle="" aria-pressed="false">Show changes</button></div><div class="page-header">
+
+      <h1>Scoped (compound) select filter</h1>
+      <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/fix/chart-image-export/R/phs_filters.R" class="external-link"><code>R/phs_filters.R</code></a></small>
+      <div class="d-none name"><code>phs_filter_select_scoped.Rd</code></div>
+    </div>
+
+    <div class="ref-description section level2">
+    <p>A compound select for any data shaped as a group + item-within-group:
+the user first picks a <em>level</em> (the grouping dimension - e.g.
+geography hierarchy levels, time granularities, organisational tiers)
+and then a specific value within that level. Renders as a single
+<code>&lt;fieldset&gt;</code> with two horizontally-connected dropdowns and an
+arrow connector. The framework owns the relationship between the two
+controls so app producers don't have to wire cascading filters
+themselves.</p>
+    </div>
+
+    <div class="section level2">
+    <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">phs_filter_select_scoped</span><span class="op">(</span></span>
+<span>  <span class="va">label</span>,</span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">levels</span>,</span>
+<span>  id <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  top_level <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  all_label <span class="op">=</span> <span class="st">"All"</span>,</span>
+<span>  selected_level <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  selected_value <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  level_label <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  value_label <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  multiple <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  search <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  scope <span class="op">=</span> <span class="st">"global"</span>,</span>
+<span>  optional <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+    </div>
+
+    <div class="section level2">
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
+
+
+<dl><dt id="arg-label">label<a class="anchor" aria-label="anchor" href="#arg-label"></a></dt>
+<dd><p>Character. The accessible name of the compound control.
+When <code>level_label</code> and <code>value_label</code> are both <code>NULL</code>
+(the default), <code>label</code> renders as the visible <code>&lt;legend&gt;</code>.
+When per-input labels are provided, <code>label</code> is kept as the
+fieldset's screen-reader-only legend.</p></dd>
+
+
+<dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
+<dd><p>A data frame. May be record-level (wide-format) or a
+reference / lookup table (long-format) - the shape of <code>levels</code>
+tells the descriptor which.</p></dd>
+
+
+<dt id="arg-levels">levels<a class="anchor" aria-label="anchor" href="#arg-levels"></a></dt>
+<dd><p>Either a non-empty named character vector mapping level
+labels to columns in <code>data</code> (wide-format), or the return value
+of <code><a href="phs_scoped_lookup.html">phs_scoped_lookup()</a></code> (long-format).</p></dd>
+
+
+<dt id="arg-id">id<a class="anchor" aria-label="anchor" href="#arg-id"></a></dt>
+<dd><p>Character or <code>NULL</code>. The slot id. When <code>NULL</code>,
+auto-generated from <code>label</code>.</p></dd>
+
+
+<dt id="arg-top-level">top_level<a class="anchor" aria-label="anchor" href="#arg-top-level"></a></dt>
+<dd><p>Character or <code>NULL</code>. When set, prepends a
+synthesised level to the level dropdown (e.g. <code>"Scotland"</code> as
+a single rollup above the actual hierarchy). The level has no
+real values, picking it resolves to the no-row-restriction state
+(slot value <code>NULL</code>). Default: <code>NULL</code> (no top level).</p></dd>
+
+
+<dt id="arg-all-label">all_label<a class="anchor" aria-label="anchor" href="#arg-all-label"></a></dt>
+<dd><p>Character. The label for the aggregate entry that's
+automatically present at every level. Selecting it sets the slot's
+<code>value</code> to <code>NULL</code> (“no row restriction at this
+level”). Default: <code>"All"</code>.</p></dd>
+
+
+<dt id="arg-selected-level">selected_level<a class="anchor" aria-label="anchor" href="#arg-selected-level"></a></dt>
+<dd><p>Character or <code>NULL</code>. The initial level
+selection. Defaults to <code>top_level</code> when set, otherwise to the
+first entry of <code>levels</code>.</p></dd>
+
+
+<dt id="arg-selected-value">selected_value<a class="anchor" aria-label="anchor" href="#arg-selected-value"></a></dt>
+<dd><p>Character or <code>NULL</code>. The initial value
+selection. <code>NULL</code> resolves to <code>all_label</code>. Must be a real
+value at <code>selected_level</code> if provided.</p></dd>
+
+
+<dt id="arg-level-label">level_label<a class="anchor" aria-label="anchor" href="#arg-level-label"></a></dt>
+<dd><p>Character or <code>NULL</code>. Per-input label rendered
+above the level dropdown. When set, the fieldset's visible legend
+is suppressed (it remains available to screen readers). Default:
+<code>NULL</code>. Must be set with <code>value_label</code> or neither.</p></dd>
+
+
+<dt id="arg-value-label">value_label<a class="anchor" aria-label="anchor" href="#arg-value-label"></a></dt>
+<dd><p>Character or <code>NULL</code>. Per-input label rendered
+above the value dropdown. Same pairing rule as <code>level_label</code>.</p></dd>
+
+
+<dt id="arg-multiple">multiple<a class="anchor" aria-label="anchor" href="#arg-multiple"></a></dt>
+<dd><p>Logical. Allow multi-value selection at the chosen
+level. Default: <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-search">search<a class="anchor" aria-label="anchor" href="#arg-search"></a></dt>
+<dd><p>Logical. Show a search box on the value dropdown. The
+level dropdown is always plain. Default: <code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-scope">scope<a class="anchor" aria-label="anchor" href="#arg-scope"></a></dt>
+<dd><p>Character. <code>"global"</code> or <code>"page"</code>. Default:
+<code>"global"</code>.</p></dd>
+
+
+<dt id="arg-optional">optional<a class="anchor" aria-label="anchor" href="#arg-optional"></a></dt>
+<dd><p>Logical. Hide until the user adds it via the panel's
+“Edit filters” affordance. Default: <code>FALSE</code>.</p></dd>
+
+</dl></div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>A <code>phs_filter_select_scoped</code> descriptor. Writes a
+  <code>scoped</code> slot of shape <code>list(level, value)</code> to
+  <code>session$userData</code> via the selection model.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The descriptor accepts data in either of two natural shapes (record or lookup)</p>
+<dl><dt>Wide-format records (primary)</dt>
+<dd><p>Pass record-level data with one
+    column per level. <code>levels</code> is a named character vector
+    mapping each level's display label to its column in <code>data</code>:</p><div class="sourceCode"><pre><code><span></span>
+<span>    <span class="va">levels</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="st">"Health Board"</span> <span class="op">=</span> <span class="st">"hb_name"</span>,</span>
+<span>      <span class="st">"HSCP"</span>         <span class="op">=</span> <span class="st">"hscp"</span>,</span>
+<span>      <span class="st">"GP Practice"</span>  <span class="op">=</span> <span class="st">"gp_practice_name"</span></span>
+<span>    <span class="op">)</span></span></code></pre></div><p>Level order in the dropdown is the order in <code>levels</code>.</p></dd>
+
+  <dt>Long-format lookup</dt>
+<dd><p>Pass a reference / lookup table with one
+    row per <code>(level, value)</code> pair. Wrap the column references in
+    <code><a href="phs_scoped_lookup.html">phs_scoped_lookup()</a></code>:</p><div class="sourceCode"><pre><code><span></span>
+<span>    <span class="va">levels</span> <span class="op">=</span> <span class="fu"><a href="../reference/phs_scoped_lookup.html">phs_scoped_lookup</a></span><span class="op">(</span></span>
+<span>      level_column <span class="op">=</span> <span class="st">"area_type"</span>,</span>
+<span>      value_column <span class="op">=</span> <span class="st">"area_name"</span></span>
+<span>    <span class="op">)</span></span></code></pre></div><p>Level order is the order levels first appear in the data, or set
+    it explicitly via <code>phs_scoped_lookup(level_order = ...)</code>.</p></dd>
+
+
+</dl><p>Both shapes produce the same scoped slot:
+<code>list(level, value)</code> written to <code>session$userData</code> via the
+selection model. Downstream components read it identically.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="phs_scoped_lookup.html">phs_scoped_lookup()</a></code></p>
+<p>Other filters:
+<code><a href="phs_control_panel.html">phs_control_panel()</a></code>,
+<code><a href="phs_filter_custom.html">phs_filter_custom()</a></code>,
+<code><a href="phs_filter_range.html">phs_filter_range()</a></code>,
+<code><a href="phs_filter_range_date.html">phs_filter_range_date()</a></code>,
+<code><a href="phs_filter_select.html">phs_filter_select()</a></code>,
+<code><a href="phs_filter_select_tree.html">phs_filter_select_tree()</a></code>,
+<code><a href="phs_scoped_lookup.html">phs_scoped_lookup()</a></code>,
+<code><a href="phs_switch.html">phs_switch()</a></code>,
+<code><a href="phs_tree_group.html">phs_tree_group()</a></code></p></div>
+    </div>
+
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co"># Wide-format records (primary model).</span></span></span>
+<span class="r-in"><span><span class="va">practice_records</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  hb_name         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"NHS Lothian"</span>, <span class="fl">3</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  hscp            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"Edinburgh"</span>, <span class="fl">3</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  gp_practice_id  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"70123"</span>, <span class="st">"70124"</span>, <span class="st">"70125"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  gp_practice_nm  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Sciennes"</span>, <span class="st">"Marchmont"</span>, <span class="st">"Tollcross"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  admissions      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">80</span>, <span class="fl">95</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">phs_filter_select_scoped</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  label <span class="op">=</span> <span class="st">"Area"</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">practice_records</span>,</span></span>
+<span class="r-in"><span>  levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"Health Board"</span> <span class="op">=</span> <span class="st">"hb_name"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"HSCP"</span>         <span class="op">=</span> <span class="st">"hscp"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"GP Practice"</span>  <span class="op">=</span> <span class="st">"gp_practice_nm"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  top_level <span class="op">=</span> <span class="st">"Scotland"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Long-format lookup (secondary).</span></span></span>
+<span class="r-in"><span><span class="va">geography_lookup</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  area_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Health Board"</span>, <span class="st">"Health Board"</span>, <span class="st">"HSCP"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  area_name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NHS Lothian"</span>, <span class="st">"NHS Borders"</span>, <span class="st">"Edinburgh"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">phs_filter_select_scoped</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  label <span class="op">=</span> <span class="st">"Area"</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">geography_lookup</span>,</span></span>
+<span class="r-in"><span>  levels <span class="op">=</span> <span class="fu"><a href="phs_scoped_lookup.html">phs_scoped_lookup</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    level_column <span class="op">=</span> <span class="st">"area_type"</span>,</span></span>
+<span class="r-in"><span>    value_column <span class="op">=</span> <span class="st">"area_name"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  top_level <span class="op">=</span> <span class="st">"Scotland"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
+  </main><main id="main-diff" class="col-md-9" hidden="hidden"><div class="preview-banner preview-banner-changed" role="note"><span>This page is changed by pull request #32.</span><button type="button" data-preview-toggle="" aria-pressed="true">Hide changes</button></div><div class="page-header"><h1>Scoped (compound) select filter</h1> <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/fix/chart-image-export/R/phs_filters.R" class="external-link"><code>R/phs_filters.R</code>  </a>  </small> <div class="d-none name"><code>phs_filter_select_scoped.Rd</code></div> </div> <div class="ref-description section level2"><p>A compound select for any data shaped as a group + item-within-group:
+the user first picks a <em>level</em> (the grouping dimension - e.g.
+geography hierarchy levels, time granularities, organisational tiers)
+and then a specific value within that level. Renders as a single
+<code>&lt;fieldset&gt;</code> with two horizontally-connected dropdowns and an
+arrow connector. The framework owns the relationship between the two
+controls so app producers don't have to wire cascading filters
+themselves.</p> </div> <div class="section level2"><h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2> <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">phs_filter_select_scoped</span><span class="op">(</span></span> <span><span class="va">label</span>,</span> <span><span class="va">data</span>,</span> <span><span class="va">levels</span>,</span> <span>id <span class="op">=</span> <span class="cn">NULL</span>,</span> <span>top_level <span class="op">=</span> <span class="cn">NULL</span>,</span> <span>all_label <span class="op">=</span> <span class="st">"All"</span>,</span> <span>selected_level <span class="op">=</span> <span class="cn">NULL</span>,</span> <span>selected_value <span class="op">=</span> <span class="cn">NULL</span>,</span> <span>level_label <span class="op">=</span> <span class="cn">NULL</span>,</span> <span>value_label <span class="op">=</span> <span class="cn">NULL</span>,</span> <span>multiple <span class="op">=</span> <span class="cn">FALSE</span>,</span> <span>search <span class="op">=</span> <span class="cn">TRUE</span>,</span> <span>scope <span class="op">=</span> <span class="st">"global"</span>,</span> <span>optional <span class="op">=</span> <span class="cn">FALSE</span></span> <span><span class="op">)</span></span></code></pre></div> </div> <div class="section level2"><h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2> <dl><dt id="arg-label">label<a class="anchor" aria-label="anchor" href="#arg-label"></a></dt> <dd><p>Character. The accessible name of the compound control.
+When <code>level_label</code> and <code>value_label</code> are both <code>NULL</code> (the default), <code>label</code> renders as the visible <code>&lt;legend&gt;</code>.
+When per-input labels are provided, <code>label</code> is kept as the
+fieldset's screen-reader-only legend.</p></dd> <dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt> <dd><p>A data frame. May be record-level (wide-format) or a
+reference / lookup table (long-format) - the shape of <code>levels</code> tells the descriptor which.</p></dd> <dt id="arg-levels">levels<a class="anchor" aria-label="anchor" href="#arg-levels"></a></dt> <dd><p>Either a non-empty named character vector mapping level
+labels to columns in <code>data</code> (wide-format), or the return value
+of <code><a href="phs_scoped_lookup.html">phs_scoped_lookup()</a></code> (long-format).</p></dd> <dt id="arg-id">id<a class="anchor" aria-label="anchor" href="#arg-id"></a></dt> <dd><p>Character or <code>NULL</code>. The slot id. When <code>NULL</code>,
+auto-generated from <code>label</code>.</p></dd> <dt id="arg-top-level">top_level<a class="anchor" aria-label="anchor" href="#arg-top-level"></a></dt> <dd><p>Character or <code>NULL</code>. When set, prepends a
+synthesised level to the level dropdown (e.g. <code>"Scotland"</code> as
+a single rollup above the actual hierarchy). The level has no
+real values, picking it resolves to the no-row-restriction state
+(slot value <code>NULL</code>). Default: <code>NULL</code> (no top level).</p></dd> <dt id="arg-all-label">all_label<a class="anchor" aria-label="anchor" href="#arg-all-label"></a></dt> <dd><p>Character. The label for the aggregate entry that's
+automatically present at every level. Selecting it sets the slot's
+<code>value</code> to <code>NULL</code> (“no row restriction at this
+level”). Default: <code>"All"</code>.</p></dd> <dt id="arg-selected-level">selected_level<a class="anchor" aria-label="anchor" href="#arg-selected-level"></a></dt> <dd><p>Character or <code>NULL</code>. The initial level
+selection. Defaults to <code>top_level</code> when set, otherwise to the
+first entry of <code>levels</code>.</p></dd> <dt id="arg-selected-value">selected_value<a class="anchor" aria-label="anchor" href="#arg-selected-value"></a></dt> <dd><p>Character or <code>NULL</code>. The initial value
+selection. <code>NULL</code> resolves to <code>all_label</code>. Must be a real
+value at <code>selected_level</code> if provided.</p></dd> <dt id="arg-level-label">level_label<a class="anchor" aria-label="anchor" href="#arg-level-label"></a></dt> <dd><p>Character or <code>NULL</code>. Per-input label rendered
+above the level dropdown. When set, the fieldset's visible legend
+is suppressed (it remains available to screen readers). Default:
+<code>NULL</code>. Must be set with <code>value_label</code> or neither.</p></dd> <dt id="arg-value-label">value_label<a class="anchor" aria-label="anchor" href="#arg-value-label"></a></dt> <dd><p>Character or <code>NULL</code>. Per-input label rendered
+above the value dropdown. Same pairing rule as <code>level_label</code>.</p></dd> <dt id="arg-multiple">multiple<a class="anchor" aria-label="anchor" href="#arg-multiple"></a></dt> <dd><p>Logical. Allow multi-value selection at the chosen
+level. Default: <code>FALSE</code>.</p></dd> <dt id="arg-search">search<a class="anchor" aria-label="anchor" href="#arg-search"></a></dt> <dd><p>Logical. Show a search box on the value dropdown. The
+level dropdown is always plain. Default: <code>TRUE</code>.</p></dd> <dt id="arg-scope">scope<a class="anchor" aria-label="anchor" href="#arg-scope"></a></dt> <dd><p>Character. <code>"global"</code> or <code>"page"</code>. Default:
+<code>"global"</code>.</p></dd> <dt id="arg-optional">optional<a class="anchor" aria-label="anchor" href="#arg-optional"></a></dt> <dd><p>Logical. Hide until the user adds it via the panel's
+“Edit filters” affordance. Default: <code>FALSE</code>.</p></dd> </dl></div> <div class="section level2"><h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2> <p>A <code>phs_filter_select_scoped</code> descriptor. Writes a
+  <code>scoped</code> slot of shape <code>list(level, value)</code> to
+  <code>session$userData</code> via the selection model.</p> </div> <div class="section level2"><h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2> <p>The descriptor accepts data in either of two natural shapes (record or lookup)</p> <dl><dt>Wide-format records (primary)</dt> <dd><p>Pass record-level data with one
+    column per level. <code>levels</code> is a named character vector
+    mapping each level's display label to its column in <code>data</code>:</p><div class="sourceCode"><pre><code><span></span> <span><span class="va">levels</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span> <span><span class="st">"Health Board"</span> <span class="op">=</span> <span class="st">"hb_name"</span>,</span> <span><span class="st">"HSCP"</span> <span class="op">=</span> <span class="st">"hscp"</span>,</span> <span><span class="st">"GP Practice"</span> <span class="op">=</span> <span class="st">"gp_practice_name"</span></span> <span><span class="op">)</span></span></code></pre></div><p>Level order in the dropdown is the order in <code>levels</code>.</p></dd> <dt>Long-format lookup</dt> <dd><p>Pass a reference / lookup table with one
+    row per <code>(level, value)</code> pair. Wrap the column references in
+    <code><a href="phs_scoped_lookup.html">phs_scoped_lookup()</a></code>:</p><div class="sourceCode"><pre><code><span></span> <span><span class="va">levels</span> <span class="op">=</span> <span class="fu"><a href="../reference/phs_scoped_lookup.html">phs_scoped_lookup</a></span><span class="op">(</span></span> <span>level_column <span class="op">=</span> <span class="st">"area_type"</span>,</span> <span>value_column <span class="op">=</span> <span class="st">"area_name"</span></span> <span><span class="op">)</span></span></code></pre></div><p>Level order is the order levels first appear in the data, or set
+    it explicitly via <code>phs_scoped_lookup(level_order = ...)</code>.</p></dd> </dl><p>Both shapes produce the same scoped slot:
+<code>list(level, value)</code> written to <code>session$userData</code> via the
+selection model. Downstream components read it identically.</p> </div> <div class="section level2"><h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2> <div class="dont-index"><p><code><a href="phs_scoped_lookup.html">phs_scoped_lookup()</a></code></p> <p>Other filters:
+<code><a href="phs_control_panel.html">phs_control_panel()</a></code>,
+<code><a href="phs_filter_custom.html">phs_filter_custom()</a></code>,
+<code><a href="phs_filter_range.html">phs_filter_range()</a></code>,
+<code><a href="phs_filter_range_date.html">phs_filter_range_date()</a></code>,
+<code><a href="phs_filter_select.html">phs_filter_select()</a></code>,
+ <del><code><a href="phs_filter_select_search.html">phs_filter_select_search() Link: phs_filter_select_search.html </a></code>,
+</del> <code><a href="phs_filter_select_tree.html">phs_filter_select_tree()</a></code>,
+<code><a href="phs_scoped_lookup.html">phs_scoped_lookup()</a></code>,
+<code><a href="phs_switch.html">phs_switch()</a></code>,
+<code><a href="phs_tree_group.html">phs_tree_group()</a></code></p></div> </div> <div class="section level2"><h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2> <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span> <span class="r-in"><span><span class="co"># Wide-format records (primary model).</span></span></span> <span class="r-in"><span><span class="va">practice_records</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span> <span class="r-in"><span>hb_name         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"NHS Lothian"</span>, <span class="fl">3</span><span class="op">)</span>,</span></span> <span class="r-in"><span>hscp            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"Edinburgh"</span>, <span class="fl">3</span><span class="op">)</span>,</span></span> <span class="r-in"><span>gp_practice_id  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"70123"</span>, <span class="st">"70124"</span>, <span class="st">"70125"</span><span class="op">)</span>,</span></span> <span class="r-in"><span>gp_practice_nm  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Sciennes"</span>, <span class="st">"Marchmont"</span>, <span class="st">"Tollcross"</span><span class="op">)</span>,</span></span> <span class="r-in"><span>admissions      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">80</span>, <span class="fl">95</span><span class="op">)</span></span></span> <span class="r-in"><span><span class="op">)</span></span></span> <span class="r-in"><span><span class="fu">phs_filter_select_scoped</span><span class="op">(</span></span></span> <span class="r-in"><span>label <span class="op">=</span> <span class="st">"Area"</span>,</span></span> <span class="r-in"><span>data <span class="op">=</span> <span class="va">practice_records</span>,</span></span> <span class="r-in"><span>levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span> <span class="r-in"><span><span class="st">"Health Board"</span> <span class="op">=</span> <span class="st">"hb_name"</span>,</span></span> <span class="r-in"><span><span class="st">"HSCP"</span> <span class="op">=</span> <span class="st">"hscp"</span>,</span></span> <span class="r-in"><span><span class="st">"GP Practice"</span> <span class="op">=</span> <span class="st">"gp_practice_nm"</span></span></span> <span class="r-in"><span><span class="op">)</span>,</span></span> <span class="r-in"><span>top_level <span class="op">=</span> <span class="st">"Scotland"</span></span></span> <span class="r-in"><span><span class="op">)</span></span></span> <span class="r-in"><span></span></span> <span class="r-in"><span><span class="co"># Long-format lookup (secondary).</span></span></span> <span class="r-in"><span><span class="va">geography_lookup</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span> <span class="r-in"><span>area_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Health Board"</span>, <span class="st">"Health Board"</span>, <span class="st">"HSCP"</span><span class="op">)</span>,</span></span> <span class="r-in"><span>area_name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NHS Lothian"</span>, <span class="st">"NHS Borders"</span>, <span class="st">"Edinburgh"</span><span class="op">)</span></span></span> <span class="r-in"><span><span class="op">)</span></span></span> <span class="r-in"><span><span class="fu">phs_filter_select_scoped</span><span class="op">(</span></span></span> <span class="r-in"><span>label <span class="op">=</span> <span class="st">"Area"</span>,</span></span> <span class="r-in"><span>data <span class="op">=</span> <span class="va">geography_lookup</span>,</span></span> <span class="r-in"><span>levels <span class="op">=</span> <span class="fu"><a href="phs_scoped_lookup.html">phs_scoped_lookup</a></span><span class="op">(</span></span></span> <span class="r-in"><span>level_column <span class="op">=</span> <span class="st">"area_type"</span>,</span></span> <span class="r-in"><span>value_column <span class="op">=</span> <span class="st">"area_name"</span></span></span> <span class="r-in"><span><span class="op">)</span>,</span></span> <span class="r-in"><span>top_level <span class="op">=</span> <span class="st">"Scotland"</span></span></span> <span class="r-in"><span><span class="op">)</span></span></span> <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span> <span class="r-in"><span></span></span> </code></pre></div> </div> </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Russell McCreath.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+</div>
+
+    </footer></div>
+
+
+
+
+
+  <html><head><script>
+  // Swap the page content for the marked-up copy and back.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-preview-toggle]");
+    if (!button) return;
+    var plain = document.getElementById("main");
+    var diff = document.getElementById("main-diff");
+    if (!plain || !diff) return;
+    var showing = !diff.hidden;
+    diff.hidden = showing;
+    plain.hidden = !showing;
+  });
+</script>
+</head></html></body></html>

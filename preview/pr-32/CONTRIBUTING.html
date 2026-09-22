@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><title>Contributing to phsshiny • phsshiny</title><script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Contributing to phsshiny"><html><head><style>
+  /* Preview-only chrome. None of this exists on the published site. */
+  .preview-dot {
+    display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%;
+    margin-left: 0.35em; vertical-align: middle;
+  }
+  .preview-dot-added { background: #1a7f37; }
+  .preview-dot-changed { background: #d29922; }
+  .preview-banner {
+    border-left: 4px solid; padding: 0.6rem 1rem; margin: 0 0 1.25rem 0;
+    border-radius: 0.25rem; display: flex; gap: 1rem; align-items: center;
+    flex-wrap: wrap;
+  }
+  .preview-banner-added { border-color: #1a7f37; background: #e9f5ec; }
+  .preview-banner-changed { border-color: #d29922; background: #fbf3e0; }
+  .preview-banner button {
+    font: inherit; padding: 0.25rem 0.75rem; border-radius: 0.25rem;
+    border: 1px solid currentColor; background: white; cursor: pointer;
+  }
+  .preview-banner button[aria-pressed="true"] { background: #333; color: white; }
+  #main-diff ins { background: #d3f2dc; text-decoration: underline; }
+  #main-diff del { background: #fadada; text-decoration: line-through; }
+  .preview-summary li { margin-bottom: 0.35rem; }
+  .preview-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head></html></head><body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="index.html">phsshiny<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="articles/phsshiny.html">Get started<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="articles/tutorial-build-a-publication.html">Build a publication<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="articles/tutorial-create-a-component.html">Create a component<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="articles/app-types.html">App types</a></li>
+    <li><a class="dropdown-item" href="articles/navigation-and-routing.html">Navigation and routing<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="articles/content-descriptors.html">Content descriptors<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="articles/filters-and-interactivity.html">Filters and interactivity<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="articles/metadata-and-compliance.html">Metadata and compliance</a></li>
+    <li><a class="dropdown-item" href="articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="articles/data-contracts.html">Data contracts<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="articles/customisation.html">Customisation<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="articles/configuration.html">Configuration<span class="preview-dot preview-dot-added" title="Page added in this pull request"><span class="preview-visually-hidden"> (added in this pull request)</span></span></a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-developer"><li><a class="dropdown-item" href="articles/architecture.html">Architecture<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="articles/component-guide.html">Component design guide<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="articles/component-overrides.html">Component overrides</a></li>
+    <li><a class="dropdown-item" href="articles/design-tokens.html">Design tokens<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="articles/javascript-api.html">JavaScript API<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Other</h6></li>
+    <li><a class="dropdown-item" href="articles/dev-mode.html">Dev mode</a></li>
+    <li><a class="dropdown-item" href="articles/forms.html">Forms<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+  </ul></li>
+<li class="nav-item"><a class="nav-link" href="reference/index.html">Reference<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+      <li class="nav-item"><a class="nav-link" href="preview-changes.html">Changes in this pull request (139)</a></li></ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/public-health-scotland/phsshiny/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul></div>
+
+
+  </div>
+</nav><div class="container template-title-body">
+<div class="row">
+  <main id="main" class="col-md-9"><div class="preview-banner preview-banner-changed" role="note"><span>This page is changed by pull request #32.</span><button type="button" data-preview-toggle="" aria-pressed="false">Show changes</button></div><div class="page-header">
+
+      <h1>Contributing to phsshiny</h1>
+      <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/fix/chart-image-export/CONTRIBUTING.md" class="external-link"><code>CONTRIBUTING.md</code></a></small>
+    </div>
+
+<div id="contributing-to-phsshiny" class="section level1">
+
+<p>Thanks for checking out phsshiny and potentially being interested in contributing to it. This package covers a lot, from branding and accessibility to data handling and policy. This will benefit from many kinds of skill that will only be possible through collaboration. This page records how the repository is run, so that contributions stay consistent and the reasoning behind each rule is easy to find. Guidance related to the package, including content for developers of the package, lives on the <a href="https://code.publichealthscotland.scot/phsshiny">repository site</a>.</p>
+<p>Everything here can be improved, from the documentation, the way a function works, even a rule about how to contribute. If it gets in the way or could be improved, <strong>open an issue</strong>.</p>
+<div class="section level2">
+<h2 id="branches">Branches<a class="anchor" aria-label="anchor" href="#branches"></a></h2>
+<p>As of writing, the package is not yet at its first stable release. Until version 0.1.0 is tagged, <code>main</code> is considered an in-development branch. Every pull request targets <code>main</code>, and every merge lands there. This keeps installation simple for people trying the package, who only need to install from <code>main</code> without knowing anything about branches.</p>
+<p>From 0.1.0 onwards, <code>main</code> holds only released code, with:</p>
+<ul><li>
+<code>develop</code> branching from <code>main</code> where feature and fix branches merge first</li>
+<li>
+<code>release/x.y.z</code> branches are cut from <code>develop</code> when a release is ready, and merge into <code>main</code> through a pull request that carries a version label (see below). That pull request is where the release type is decided and reviewed.</li>
+<li>Hotfixes to a release branch from <code>main</code> and merge back into both <code>main</code> and <code>develop</code>.</li>
+</ul><p>Name working branches by purpose:</p>
+<ul><li><code>feature/short-description</code></li>
+<li><code>fix/short-description</code></li>
+<li><code>docs/short-description</code></li>
+<li><code>chore/short-description</code></li>
+</ul><p>Start a branch from the branch it will merge into. When starting from a remote branch, push it once with <code>git push -u origin &lt;branch&gt;</code> so it tracks its own name rather than the branch it was cut from.</p>
+</div>
+<div class="section level2">
+<h2 id="versions-and-releases">Versions and releases<a class="anchor" aria-label="anchor" href="#versions-and-releases"></a></h2>
+<p>Version numbers aren’t managed by hand. A workflow bumps the version after every merge into <code>main</code> or <code>develop</code>, updating <code>DESCRIPTION</code> and regenerating <code>inst/brand/_brand.yml</code> ensuring the two never disagree. The logic is recorded at the top of <code>.github/workflows/version-bump.yaml</code>.</p>
+<p>The merged pull request’s label chooses the bump:</p>
+<table class="table"><colgroup><col width="33%"><col width="33%"><col width="33%"></colgroup><thead><tr class="header"><th>Label</th>
+<th>Effect</th>
+<th>Use it for</th>
+</tr></thead><tbody><tr class="odd"><td>none</td>
+<td>development bump, <code>x.y.z.9001</code>
+</td>
+<td>ordinary merges</td>
+</tr><tr class="even"><td><code>version: patch</code></td>
+<td>
+<code>x.y.z</code> to <code>x.y.(z+1)</code>
+</td>
+<td>fixes only</td>
+</tr><tr class="odd"><td><code>version: minor</code></td>
+<td>
+<code>x.y.z</code> to <code>x.(y+1).0</code>
+</td>
+<td>new features, or any breaking change before 1.0.0</td>
+</tr><tr class="even"><td><code>version: major</code></td>
+<td>
+<code>x.y.z</code> to <code>(x+1).0.0</code>
+</td>
+<td>breaking changes once past 1.0.0</td>
+</tr></tbody></table><p>A patch, minor or major bump also creates a git tag and a GitHub release. Merges into <code>develop</code> always take a development bump, and the bump commit is authored by the GitHub Actions bot.</p>
+<p><code>NEWS.md</code> is maintained from 0.1.0 onwards. Write entries under the heading <code># phsshiny (development version)</code> without knowing the next number. The release bump renames that heading to the released version and uses the section as the GitHub release notes, then the next development bump adds a fresh development heading on top.</p>
+</div>
+<div class="section level2">
+<h2 id="dependency-versions">Dependency versions<a class="anchor" aria-label="anchor" href="#dependency-versions"></a></h2>
+<p>Every version floor in <code>DESCRIPTION</code> names a version of that dependency the package has actually been run against, not a guess at the oldest version that might happen to work. Raising a floor is a normal part of a change that relies on behaviour a newer release of that dependency added, and the pull request that raises it should say what that behaviour is. A dependency listed with no floor at all has not been tested against an older release.</p>
+</div>
+<div class="section level2">
+<h2 id="pull-requests">Pull requests<a class="anchor" aria-label="anchor" href="#pull-requests"></a></h2>
+<ul><li>Keep each pull request to one purpose - unrelated fixes go in their own branch.</li>
+<li>Describe what changed and why in the pull request body, using the templates provided. If the change alters what app authors write, say what they need to change.</li>
+<li>One approving review is required. Resolve every review thread before merging.</li>
+<li>Every commit is authored by the person who made it.</li>
+<li>Run <code>devtools::test()</code> and, after <code>devtools::load_all()</code>, <code>lintr::lint_package()</code> before opening the pull request. CI runs both, plus <code>R CMD check</code> on the current and previous R release across Linux, macOS and Windows.</li>
+<li>Regenerate help files with <code>devtools::document()</code> only when a function signature or its roxygen comment changed. Discard regeneration churn in files you did not touch.</li>
+</ul></div>
+<div class="section level2">
+<h2 id="issues">Issues<a class="anchor" aria-label="anchor" href="#issues"></a></h2>
+<p>Open an issue for bugs, proposals and documentation gaps. The issue forms apply the <code>bug</code>, <code>enhancement</code> and <code>documentation</code> labels for you. Questions about using the package go to <a href="https://github.com/Public-Health-Scotland/phsshiny/discussions" class="external-link">Discussions</a>, so issues stay for work that needs doing. For a bug, include the package version, a small example that shows the problem, and what you expected instead. For a proposal, describe the need before the solution.</p>
+<p>Pull requests that fix an issue should say so in the body with <code>Fixes #123</code>, so the issue closes on merge.</p>
+</div>
+<div class="section level2">
+<h2 id="style">Style<a class="anchor" aria-label="anchor" href="#style"></a></h2>
+<p>Layout is owned by styler and everything else by lintr, so the two never disagree. <code>styler::style_pkg()</code> decides indentation and spacing, and the indentation check in lintr is switched off. <code>.lintr</code> keeps lines to 100 characters, <code>snake_case</code> names, and S3 methods named <code>generic.class</code>.</p>
+<p>Files styler does not cover, which are markdown, YAML, SCSS, JavaScript and CSS, are formatted by Prettier using <code>.prettierrc.yaml</code>. Prose is left as written, never reflowed. <code>.editorconfig</code> sets the basics for every file as you type: two-space indents, line-feed endings, a final newline and no trailing whitespace.</p>
+<p>Generated files are never formatted or edited by hand. Help files in <code>man/</code> come from roxygen, <code>README.md</code> is knitted from <code>README.Rmd</code>, and the site is built by pkgdown. Regenerate them instead.</p>
+<p>A pre-commit hook in <code>.githooks/</code> runs styler and Prettier on the files in each commit automatically. Enable it once per clone:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">git</span> config core.hooksPath .githooks</span></code></pre></div>
+<p>styler needs <code>Rscript</code> on your path and the styler package installed. Prettier needs Node, which provides <code>npx</code>. Either one missing is skipped with a message rather than blocking the commit. Skip the hook for one commit with <code>git commit --no-verify</code>.</p>
+<p>Before linting, load the package so lintr can see internal functions, otherwise it reports every recently added function as undefined:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">load_all</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu">lintr</span><span class="fu">::</span><span class="fu">lint_package</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>Comments and documentation are written for someone who is not an active programmer. Explain a technical term the first time it appears, say why a decision was made rather than what the code does, and describe only the current behaviour. Avoid capitals for emphasis, semi-colons, and notes about history or earlier approaches.</p>
+</div>
+<div class="section level2">
+<h2 id="tests">Tests<a class="anchor" aria-label="anchor" href="#tests"></a></h2>
+<p>Tests use testthat edition 3 and live in <code>tests/testthat/</code>. New behaviour gets its own test file named for the feature, such as <code>test-phs_text_links.R</code>. Test comments say what behaviour is protected and why it matters. Two files are structural guards rather than behaviour tests: <code>test-modular-audit.R</code> and <code>test-phs_dev_mode.R</code>. Read them before raising any budget they enforce.</p>
+</div>
+<div class="section level2">
+<h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a></h2>
+<p>Public functions carry roxygen comments with an example. Longer guidance goes in a vignette. <code>_pkgdown.yml</code> lists every exported function under a heading, so add new exports there. The site rebuilds on every merge to <code>main</code>.</p>
+<div class="section level3">
+<h3 id="previews-on-pull-requests">Previews on pull requests<a class="anchor" aria-label="anchor" href="#previews-on-pull-requests"></a></h3>
+<p>Every pull request (PR) gets its own copy of the documentation site, built from the branch and published at <code>https://code.publichealthscotland.scot/phsshiny/preview/pr-&lt;number&gt;/</code>. A link will be posted to the PR when it’s deployed. Just like the main site, the preview is public, so reviewers who do not use GitHub can read it too. The copy is rebuilt on every push and deleted when the PR closes.</p>
+<p>The preview marks what the PR changes, compared with the site as currently published:</p>
+<ul><li>A “Changes in this pull request” link in the navigation bar opens a summary of pages added, changed and removed.</li>
+<li>Navigation and sidebar links to added pages carry a green dot, and to changed pages an amber dot. The home, reference and articles index pages carry dots on their content links too.</li>
+<li>Added and changed pages open with a banner saying so.</li>
+<li>Changed pages have a “Show changes” button. Added text is highlighted and underlined, removed text is struck through. The button swaps back to the plain page.</li>
+</ul><p>Pages are compared on their words, so markup, the version number and the footer never count. Expect a few pages to be flagged for small reasons: the reference index changes whenever a function is added, and articles that run code can differ in their output between builds. Treat the marks as a guide to where to look, not as a review in themselves. Nothing from the preview is ever published to the live site.</p>
+<p>If a preview looks wrong, close and reopen the pull request to rebuild it from scratch. If a preview folder is left behind, delete it from the <code>preview/</code> folder on the <code>gh-pages</code> branch. The marking logic lives in <code>.github/scripts/preview_changes.py</code>.</p>
+</div>
+</div>
+</div>
+
+  </main><main id="main-diff" class="col-md-9" hidden="hidden"><div class="preview-banner preview-banner-changed" role="note"><span>This page is changed by pull request #32.</span><button type="button" data-preview-toggle="" aria-pressed="true">Hide changes</button></div><div class="page-header"><h1>Contributing to phsshiny</h1> <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/fix/chart-image-export/CONTRIBUTING.md" class="external-link"><code>CONTRIBUTING.md</code>  </a></small>  </div> <div id="contributing-to-phsshiny" class="section level1"><p>Thanks for checking out phsshiny and potentially being interested in contributing to it. This package covers a lot, from branding and accessibility to data handling and policy. This will benefit from many kinds of skill that will only be possible through collaboration. This page records how the repository is run, so that contributions stay consistent and the reasoning behind each rule is easy to find. Guidance related to the package, including content for developers of the package, lives on the <a href="https://code.publichealthscotland.scot/phsshiny">repository site</a>.</p> <p>Everything here can be improved, from the documentation, the way a function works, even a rule about how to contribute. If it gets in the way or could be improved, <strong>open an issue</strong>.</p> <div class="section level2"><h2 id="branches">Branches<a class="anchor" aria-label="anchor" href="#branches"></a></h2> <p>As of writing, the package is not yet at its first stable release. Until version 0.1.0 is tagged, <code>main</code> is considered an in-development branch. Every pull request targets <code>main</code>, and every merge lands there. This keeps installation simple for people trying the package, who only need to install from <code>main</code> without knowing anything about branches.</p> <p>From 0.1.0 onwards, <code>main</code> holds only released code, with:</p> <ul><li><code>develop</code> branching from <code>main</code> where feature and fix branches merge first</li> <li><code>release/x.y.z</code> branches are cut from <code>develop</code> when a release is ready, and merge into <code>main</code> through a pull request that carries a version label (see below). That pull request is where the release type is decided and reviewed.</li> <li>Hotfixes to a release branch from <code>main</code> and merge back into both <code>main</code> and <code>develop</code>.</li> </ul><p>Name working branches by purpose:</p> <ul><li><code>feature/short-description</code></li> <li><code>fix/short-description</code></li> <li><code>docs/short-description</code></li> <li><code>chore/short-description</code></li> </ul><p>Start a branch from the branch it will merge into. When starting from a remote branch, push it once with <code>git push -u origin &lt;branch&gt;</code> so it tracks its own name rather than the branch it was cut from.</p> </div> <div class="section level2"><h2 id="versions-and-releases">Versions and releases<a class="anchor" aria-label="anchor" href="#versions-and-releases"></a></h2> <p>Version numbers aren’t managed by hand. A workflow bumps the version after every merge into <code>main</code> or <code>develop</code>, updating <code>DESCRIPTION</code> and regenerating <code>inst/brand/_brand.yml</code> ensuring the two never disagree. The logic is recorded at the top of <code>.github/workflows/version-bump.yaml</code>.</p> <p>The merged pull request’s label chooses the bump:</p> <table class="table"><colgroup><col width="33%"><col width="33%"><col width="33%"></colgroup><thead><tr class="header"><th>Label</th> <th>Effect</th> <th>Use it for</th> </tr></thead><tbody><tr class="odd"><td>none</td> <td>development bump, <code>x.y.z.9001</code> </td> <td>ordinary merges</td> </tr><tr class="even"><td><code>version: patch</code></td> <td><code>x.y.z</code> to <code>x.y.(z+1)</code> </td> <td>fixes only</td> </tr><tr class="odd"><td><code>version: minor</code></td> <td><code>x.y.z</code> to <code>x.(y+1).0</code> </td> <td>new features, or any breaking change before 1.0.0</td> </tr><tr class="even"><td><code>version: major</code></td> <td><code>x.y.z</code> to <code>(x+1).0.0</code> </td> <td>breaking changes once past 1.0.0</td> </tr></tbody></table><p>A patch, minor or major bump also creates a git tag and a GitHub release. Merges into <code>develop</code> always take a development bump, and the bump commit is authored by the GitHub Actions bot.</p> <p><code>NEWS.md</code> is maintained from 0.1.0 onwards. Write entries under the heading <code># phsshiny (development version)</code> without knowing the next number. The release bump renames that heading to the released version and uses the section as the GitHub release notes, then the next development bump adds a fresh development heading on top.</p> </div> <div class="section level2"><h2 id="dependency-versions"><ins>Dependency versions<a class="anchor" aria-label="anchor" href="#dependency-versions"> Link: #dependency-versions </a></ins></h2><p><ins>Every version floor in <code>DESCRIPTION</code> names a version of that dependency the package has actually been run against, not a guess at the oldest version that might happen to work. Raising a floor is a normal part of a change that relies on behaviour a newer release of that dependency added, and the pull request that raises it should say what that behaviour is. A dependency listed with no floor at all has not been tested against an older release.</ins></p></div> <div class="section level2"><h2 id="pull-requests">Pull requests<a class="anchor" aria-label="anchor" href="#pull-requests"></a></h2> <ul><li>Keep each pull request to one purpose - unrelated fixes go in their own branch.</li> <li>Describe what changed and why in the pull request body, using the templates provided. If the change alters what app authors write, say what they need to change.</li> <li>One approving review is required. Resolve every review thread before merging.</li> <li>Every commit is authored by the person who made it.</li> <li>Run <code>devtools::test()</code> and, after <code>devtools::load_all()</code>, <code>lintr::lint_package()</code> before opening the pull request. CI runs both, plus <code>R CMD check</code> on the current and previous R release across Linux, macOS and Windows.</li> <li>Regenerate help files with <code>devtools::document()</code> only when a function signature or its roxygen comment changed. Discard regeneration churn in files you did not touch.</li> </ul></div> <div class="section level2"><h2 id="issues">Issues<a class="anchor" aria-label="anchor" href="#issues"></a></h2> <p>Open an issue for bugs, proposals and documentation gaps. The issue forms apply the <code>bug</code>, <code>enhancement</code> and <code>documentation</code> labels for you. Questions about using the package go to <a href="https://github.com/Public-Health-Scotland/phsshiny/discussions" class="external-link">Discussions</a>, so issues stay for work that needs doing. For a bug, include the package version, a small example that shows the problem, and what you expected instead. For a proposal, describe the need before the solution.</p> <p>Pull requests that fix an issue should say so in the body with <code>Fixes #123</code>, so the issue closes on merge.</p> </div> <div class="section level2"><h2 id="style">Style<a class="anchor" aria-label="anchor" href="#style"></a></h2> <p>Layout is owned by styler and everything else by lintr, so the two never disagree. <code>styler::style_pkg()</code> decides indentation and spacing, and the indentation check in lintr is switched off. <code>.lintr</code> keeps lines to 100 characters, <code>snake_case</code> names, and S3 methods named <code>generic.class</code>.</p> <p>Files styler does not cover, which are markdown, YAML, SCSS, JavaScript and CSS, are formatted by Prettier using <code>.prettierrc.yaml</code>. Prose is left as written, never reflowed. <code>.editorconfig</code> sets the basics for every file as you type: two-space indents, line-feed endings, a final newline and no trailing whitespace.</p> <p>Generated files are never formatted or edited by hand. Help files in <code>man/</code> come from roxygen, <code>README.md</code> is knitted from <code>README.Rmd</code>, and the site is built by pkgdown. Regenerate them instead.</p> <p>A pre-commit hook in <code>.githooks/</code> runs styler and Prettier on the files in each commit automatically. Enable it once per clone:</p> <div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">git</span> config core.hooksPath .githooks</span></code></pre></div> <p>styler needs <code>Rscript</code> on your path and the styler package installed. Prettier needs Node, which provides <code>npx</code>. Either one missing is skipped with a message rather than blocking the commit. Skip the hook for one commit with <code>git commit --no-verify</code>.</p> <p>Before linting, load the package so lintr can see internal functions, otherwise it reports every recently added function as undefined:</p> <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r"><code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">load_all</span><span class="op">(</span><span class="op">)</span></span> <span><span class="fu">lintr</span><span class="fu">::</span><span class="fu">lint_package</span><span class="op">(</span><span class="op">)</span></span></code></pre></div> <p>Comments and documentation are written for someone who is not an active programmer. Explain a technical term the first time it appears, say why a decision was made rather than what the code does, and describe only the current behaviour. Avoid capitals for emphasis, semi-colons, and notes about history or earlier approaches.</p> </div> <div class="section level2"><h2 id="tests">Tests<a class="anchor" aria-label="anchor" href="#tests"></a></h2> <p>Tests use testthat edition 3 and live in <code>tests/testthat/</code>. New behaviour gets its own test file named for the feature, such as <code>test-phs_text_links.R</code>. Test comments say what behaviour is protected and why it matters. Two files are structural guards rather than behaviour tests: <code>test-modular-audit.R</code> and <code>test-phs_dev_mode.R</code>. Read them before raising any budget they enforce.</p> </div> <div class="section level2"><h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a></h2> <p>Public functions carry roxygen comments with an example. Longer guidance goes in a vignette. <code>_pkgdown.yml</code> lists every exported function under a heading, so add new exports there. The site rebuilds on every merge to <code>main</code>.</p> <div class="section level3"><h3 id="previews-on-pull-requests">Previews on pull requests<a class="anchor" aria-label="anchor" href="#previews-on-pull-requests"></a></h3> <p>Every pull request (PR) gets its own copy of the documentation site, built from the branch and published at <code>https://code.publichealthscotland.scot/phsshiny/preview/pr-&lt;number&gt;/</code>. A link will be posted to the PR when it’s deployed. Just like the main site, the preview is public, so reviewers who do not use GitHub can read it too. The copy is rebuilt on every push and deleted when the PR closes.</p> <p>The preview marks what the PR changes, compared with the site as currently published:</p> <ul><li>A “Changes in this pull request” link in the navigation bar opens a summary of pages added, changed and removed.</li> <li>Navigation and sidebar links to added pages carry a green dot, and to changed pages an amber dot. The home, reference and articles index pages carry dots on their content links too.</li> <li>Added and changed pages open with a banner saying so.</li> <li>Changed pages have a “Show changes” button. Added text is highlighted and underlined, removed text is struck through. The button swaps back to the plain page.</li> </ul><p>Pages are compared on their words, so markup, the version number and the footer never count. Expect a few pages to be flagged for small reasons: the reference index changes whenever a function is added, and articles that run code can differ in their output between builds. Treat the marks as a guide to where to look, not as a review in themselves. Nothing from the preview is ever published to the live site.</p> <p>If a preview looks wrong, close and reopen the pull request to rebuild it from scratch. If a preview folder is left behind, delete it from the <code>preview/</code> folder on the <code>gh-pages</code> branch. The marking logic lives in <code>.github/scripts/preview_changes.py</code>.</p> </div> </div> </div> </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Russell McCreath.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+</div>
+
+    </footer></div>
+
+
+
+
+
+  <html><head><script>
+  // Swap the page content for the marked-up copy and back.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-preview-toggle]");
+    if (!button) return;
+    var plain = document.getElementById("main");
+    var diff = document.getElementById("main-diff");
+    if (!plain || !diff) return;
+    var showing = !diff.hidden;
+    diff.hidden = showing;
+    plain.hidden = !showing;
+  });
+</script>
+</head></html></body></html>

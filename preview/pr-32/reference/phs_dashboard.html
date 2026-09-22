@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><title>Create a dashboard page descriptor — phs_dashboard • phsshiny</title><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Create a dashboard page descriptor — phs_dashboard"><meta name="description" content="A phs_dashboard is a sibling of phs_page() intended
+for phs_data_explorer() apps. Where phs_page stacks
+sections vertically in a single reading column, a dashboard places
+sections on a 12-column CSS grid - sections control their own width via
+the width argument on phs_section. Dashboards
+inherit the same compact header and rhythm as content pages, so
+navigating between page-mode and dashboard-mode tabs feels continuous.
+Dashboards may also be used inside a phs_publication()
+(e.g. an interactive companion to a release), while pages may also appear
+inside a phs_data_explorer (e.g. a long-form methodology page).
+The package does not enforce strict mode separation. However, more
+specific layouts/subtypes may be developed over time to meet specific needs."><meta property="og:description" content="A phs_dashboard is a sibling of phs_page() intended
+for phs_data_explorer() apps. Where phs_page stacks
+sections vertically in a single reading column, a dashboard places
+sections on a 12-column CSS grid - sections control their own width via
+the width argument on phs_section. Dashboards
+inherit the same compact header and rhythm as content pages, so
+navigating between page-mode and dashboard-mode tabs feels continuous.
+Dashboards may also be used inside a phs_publication()
+(e.g. an interactive companion to a release), while pages may also appear
+inside a phs_data_explorer (e.g. a long-form methodology page).
+The package does not enforce strict mode separation. However, more
+specific layouts/subtypes may be developed over time to meet specific needs."><html><head><style>
+  /* Preview-only chrome. None of this exists on the published site. */
+  .preview-dot {
+    display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%;
+    margin-left: 0.35em; vertical-align: middle;
+  }
+  .preview-dot-added { background: #1a7f37; }
+  .preview-dot-changed { background: #d29922; }
+  .preview-banner {
+    border-left: 4px solid; padding: 0.6rem 1rem; margin: 0 0 1.25rem 0;
+    border-radius: 0.25rem; display: flex; gap: 1rem; align-items: center;
+    flex-wrap: wrap;
+  }
+  .preview-banner-added { border-color: #1a7f37; background: #e9f5ec; }
+  .preview-banner-changed { border-color: #d29922; background: #fbf3e0; }
+  .preview-banner button {
+    font: inherit; padding: 0.25rem 0.75rem; border-radius: 0.25rem;
+    border: 1px solid currentColor; background: white; cursor: pointer;
+  }
+  .preview-banner button[aria-pressed="true"] { background: #333; color: white; }
+  #main-diff ins { background: #d3f2dc; text-decoration: underline; }
+  #main-diff del { background: #fadada; text-decoration: line-through; }
+  .preview-summary li { margin-bottom: 0.35rem; }
+  .preview-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head></html></head><body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="../index.html">phsshiny<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
+    <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/content-descriptors.html">Content descriptors<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
+    <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/customisation.html">Customisation<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration<span class="preview-dot preview-dot-added" title="Page added in this pull request"><span class="preview-visually-hidden"> (added in this pull request)</span></span></a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-developer"><li><a class="dropdown-item" href="../articles/architecture.html">Architecture<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/component-guide.html">Component design guide<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/component-overrides.html">Component overrides</a></li>
+    <li><a class="dropdown-item" href="../articles/design-tokens.html">Design tokens<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/javascript-api.html">JavaScript API<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Other</h6></li>
+    <li><a class="dropdown-item" href="../articles/dev-mode.html">Dev mode</a></li>
+    <li><a class="dropdown-item" href="../articles/forms.html">Forms<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+  </ul></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+      <li class="nav-item"><a class="nav-link" href="../preview-changes.html">Changes in this pull request (139)</a></li></ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/public-health-scotland/phsshiny/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul></div>
+
+
+  </div>
+</nav><div class="container template-reference-topic">
+<div class="row">
+  <main id="main" class="col-md-9"><div class="page-header">
+
+      <h1>Create a dashboard page descriptor</h1>
+      <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/fix/chart-image-export/R/phs_dashboard.R" class="external-link"><code>R/phs_dashboard.R</code></a></small>
+      <div class="d-none name"><code>phs_dashboard.Rd</code></div>
+    </div>
+
+    <div class="ref-description section level2">
+    <p>A <code>phs_dashboard</code> is a sibling of <code><a href="phs_page.html">phs_page()</a></code> intended
+for <code><a href="phs_data_explorer.html">phs_data_explorer()</a></code> apps. Where <code>phs_page</code> stacks
+sections vertically in a single reading column, a dashboard places
+sections on a 12-column CSS grid - sections control their own width via
+the <code>width</code> argument on <code><a href="phs_section.html">phs_section</a></code>. Dashboards
+inherit the same compact header and rhythm as content pages, so
+navigating between page-mode and dashboard-mode tabs feels continuous.</p>
+<p>Dashboards may also be used inside a <code><a href="phs_publication.html">phs_publication()</a></code>
+(e.g. an interactive companion to a release), while pages may also appear
+inside a <code>phs_data_explorer</code> (e.g. a long-form methodology page).
+The package does not enforce strict mode separation. However, more
+specific layouts/subtypes may be developed over time to meet specific needs.</p>
+    </div>
+
+    <div class="section level2">
+    <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">phs_dashboard</span><span class="op">(</span></span>
+<span>  <span class="va">title</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  id <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  icon <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  subtitle <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  controls <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  compact_charts <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+    </div>
+
+    <div class="section level2">
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
+
+
+<dl><dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
+<dd><p>Character. Page title shown in the navbar tab and used as
+the dashboard's H1.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p><code>phs_section</code> (or other <code>phs_content</code>) descriptors
+that make up the dashboard body. Sections place themselves on the
+dashboard grid via the <code>width</code> argument; see
+<code><a href="phs_section.html">phs_section</a></code>.</p></dd>
+
+
+<dt id="arg-id">id<a class="anchor" aria-label="anchor" href="#arg-id"></a></dt>
+<dd><p>Character or <code>NULL</code>. Stable page id for routing
+(<code>#/&lt;id&gt;</code>). Auto-generated from <code>title</code> when <code>NULL</code>.</p></dd>
+
+
+<dt id="arg-icon">icon<a class="anchor" aria-label="anchor" href="#arg-icon"></a></dt>
+<dd><p>Character or <code>NULL</code>. <span class="pkg">bsicons</span> icon name shown
+beside the navbar tab title.</p></dd>
+
+
+<dt id="arg-subtitle">subtitle<a class="anchor" aria-label="anchor" href="#arg-subtitle"></a></dt>
+<dd><p>Character or <code>NULL</code>. Short context line shown in
+the dashboard header below the title.</p></dd>
+
+
+<dt id="arg-controls">controls<a class="anchor" aria-label="anchor" href="#arg-controls"></a></dt>
+<dd><p>A <code><a href="phs_control_panel.html">phs_control_panel</a></code> descriptor or
+<code>NULL</code>/<code>FALSE</code>. Same semantics as
+<code><a href="phs_page.html">phs_page</a>(controls = ...)</code>: <code>NULL</code> renders an implicit
+panel if the app declared <code>global_controls</code>; <code>FALSE</code> opts out.</p></dd>
+
+
+<dt id="arg-compact-charts">compact_charts<a class="anchor" aria-label="anchor" href="#arg-compact-charts"></a></dt>
+<dd><p>Logical. When <code>TRUE</code>, every
+<code><a href="phs_chart.html">phs_chart</a></code> on this dashboard collapses its filter panel,
+Chart/Data toggle and download button(s) into a "Controls" dropdown
+that's closed by default. The "Filtered by:" caption stays
+visible at all times for governance / transparency. Individual
+charts can override with <code>phs_chart(collapsible_controls = ...)</code>.
+Use this to recover vertical space on dashboards where charts share
+tight tile widths and the at-a-glance view matters more than
+immediate visibility of every control. Default: <code>FALSE</code>.</p></dd>
+
+</dl></div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>An object of class
+  <code>c("phs_dashboard", "phs_content")</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="phs_page.html">phs_page()</a></code>, <code><a href="phs_section.html">phs_section()</a></code>,
+  <code><a href="phs_data_explorer.html">phs_data_explorer()</a></code></p>
+<p>Other pages:
+<code><a href="phs_home_page.html">phs_home_page()</a></code>,
+<code><a href="phs_internal_link.html">phs_internal_link()</a></code>,
+<code><a href="phs_navigate.html">phs_navigate()</a></code>,
+<code><a href="phs_navigate_back.html">phs_navigate_back()</a></code>,
+<code><a href="phs_page.html">phs_page()</a></code>,
+<code><a href="phs_topic.html">phs_topic()</a></code></p></div>
+    </div>
+
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="fu">phs_dashboard</span><span class="op">(</span><span class="st">"Cardiovascular surveillance"</span>,</span></span>
+<span class="r-in"><span>  subtitle <span class="op">=</span> <span class="st">"Q4 2025, provisional"</span>,</span></span>
+<span class="r-in"><span>  icon <span class="op">=</span> <span class="st">"heart-pulse"</span>,</span></span>
+<span class="r-in"><span>  <span class="co"># Headerless KPI strip across the full row.</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="phs_section.html">phs_section</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    layout <span class="op">=</span> <span class="st">"columns"</span>, columns <span class="op">=</span> <span class="fl">4</span>,</span></span>
+<span class="r-in"><span>    <span class="fu"><a href="phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Admissions"</span>, value <span class="op">=</span> <span class="fl">12402</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    <span class="fu"><a href="phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Mortality / 100k"</span>, value <span class="op">=</span> <span class="fl">146</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    <span class="fu"><a href="phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Bed days"</span>, value <span class="op">=</span> <span class="fl">87211</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    <span class="fu"><a href="phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Average stay (days)"</span>, value <span class="op">=</span> <span class="fl">7.0</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="co"># 8/4 split: trend chart + companion donut.</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Trend"</span>, width <span class="op">=</span> <span class="st">"two-thirds"</span>, <span class="fu"><a href="phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"By health board"</span>, width <span class="op">=</span> <span class="st">"third"</span>, <span class="fu"><a href="phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Russell McCreath.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+</div>
+
+    </footer></div>
+
+
+
+
+
+  <html><head><script>
+  // Swap the page content for the marked-up copy and back.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-preview-toggle]");
+    if (!button) return;
+    var plain = document.getElementById("main");
+    var diff = document.getElementById("main-diff");
+    if (!plain || !diff) return;
+    var showing = !diff.hidden;
+    diff.hidden = showing;
+    plain.hidden = !showing;
+  });
+</script>
+</head></html></body></html>

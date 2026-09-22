@@ -135,3 +135,103 @@ check_export_size <- function(value) {
   }
   as.integer(value)
 }
+
+
+#' Filter lines for an export
+#'
+#' @description
+#' Reads the same outcome record the "Filtered by" caption reads, so a file
+#' and the card it came from describe the filtering the same way.
+#'
+#' @param outcomes List of outcomes from \code{\link{apply_filter_set}()}.
+#' @param desc_map Named list from \code{\link{build_filter_descriptor_map}()}.
+#'
+#' @return Character vector, one line per filter.
+#' @keywords internal
+export_filter_lines <- function(outcomes, desc_map) {
+  lines <- vapply(outcomes, function(o) {
+    parts <- filter_outcome_parts(o, desc_map)
+    if (identical(o$outcome, "applied")) {
+      paste0(parts$label, ": ", parts$value_text %||% "")
+    } else {
+      filter_not_applied_text(o, parts$label)
+    }
+  }, character(1))
+  unname(lines)
+}
+
+
+#' Describe an export
+#'
+#' @param title,subtitle Character or \code{NULL}. The component's title and
+#'   subtitle.
+#' @param metadata Named list or \code{NULL}. The component's metadata. Reads
+#'   \code{source}, \code{data_period} and \code{notes}.
+#' @param filter_lines Character vector from \code{export_filter_lines()}.
+#' @param rows \code{"shown"} or \code{"all"}.
+#' @param exported Date the file was made.
+#'
+#' @return A named list.
+#' @keywords internal
+export_about <- function(title, subtitle, metadata, filter_lines,
+                         rows = "shown", exported = Sys.Date()) {
+  list(
+    title       = title,
+    subtitle    = subtitle,
+    source      = metadata$source,
+    data_period = metadata$data_period,
+    notes       = metadata$notes,
+    filters     = filter_lines,
+    rows        = if (identical(rows, "all")) "All rows" else "Rows as shown",
+    exported    = trimws(format(exported, "%e %B %Y")),
+    licence     = paste(
+      "Contains public sector information licensed under the Open",
+      "Government Licence v3.0:",
+      phs_config_get("footer.ogl_license_url")
+    )
+  )
+}
+
+
+#' The "About this data" sheet
+#' @param about List from \code{export_about()}.
+#' @return A two-column data frame.
+#' @keywords internal
+export_about_frame <- function(about) {
+  item <- function(label, value) {
+    if (is.null(value) || length(value) == 0L) {
+      return(NULL)
+    }
+    data.frame(Item = label, Detail = as.character(value))
+  }
+  filters <- if (length(about$filters) > 0L) about$filters else "None"
+  frame <- rbind(
+    item("Title", about$title),
+    item("Subtitle", about$subtitle),
+    item("Source", about$source),
+    item("Data period", about$data_period),
+    item("Notes", about$notes),
+    item("Filter", filters),
+    item("Rows", about$rows),
+    item("Exported", about$exported),
+    item("Licence", about$licence)
+  )
+  rownames(frame) <- NULL
+  frame
+}
+
+
+#' One line of attribution for an exported image
+#' @param about List from \code{export_about()}.
+#' @return A single string.
+#' @keywords internal
+export_footer_text <- function(about) {
+  parts <- c(
+    if (!is.null(about$source)) paste0("Source: ", about$source, "."),
+    if (length(about$filters) > 0L) {
+      paste0("Filtered by ", paste(about$filters, collapse = ", "), ".")
+    },
+    paste0("Exported ", about$exported, ".")
+  )
+  paste(parts, collapse = " ")
+}

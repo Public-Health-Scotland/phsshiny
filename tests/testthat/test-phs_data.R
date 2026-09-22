@@ -31,7 +31,7 @@ test_that("phs_data() classifies a file origin by extension and normalises the p
   saveRDS(frame, tmp)
   d <- phs_data("From file", tmp)
   expect_equal(d$origin, "file")
-  expect_equal(d$path, normalizePath(tmp))
+  expect_equal(d$path, normalizePath(tmp, winslash = "/"))
   expect_error(phs_data("Odd", "data.xlsx"), "rds")
 })
 
@@ -67,10 +67,13 @@ test_that("a contract may be an object, a path, or found beside a file origin", 
   saveRDS(frame, data_path)
   contract_path <- file.path(dir, "adm.contract.yml")
   write_data_contract(contract, contract_path)
-  # A contract found beside the data is reported at the same normalised
-  # path as the data itself, which on this platform resolves symlinked
-  # temporary directories.
-  expect_equal(phs_data("X", data_path)$contract, normalizePath(contract_path))
+  # A contract found beside the data is reported in the same form as the
+  # data's own path, fully resolved and written with forward slashes on
+  # every platform.
+  expect_equal(
+    phs_data("X", data_path)$contract,
+    normalizePath(contract_path, winslash = "/")
+  )
   expect_equal(phs_data("X", data_path, contract = contract_path)$contract, contract_path)
 
   bare <- file.path(dir, "other.rds")

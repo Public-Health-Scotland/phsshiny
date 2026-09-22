@@ -75,7 +75,12 @@ phs_data <- function(name, source, id = NULL, contract = NULL,
   }
 
   origin <- classify_origin(source)
-  path <- if (origin == "file") normalizePath(source, mustWork = FALSE) else NULL
+  # Forward slashes on every platform, because the contract found beside a
+  # file is built with file.path(), which writes them on Windows too, and a
+  # declaration holds both paths in one form.
+  path <- if (origin == "file") {
+    normalizePath(source, winslash = "/", mustWork = FALSE)
+  }
   contract <- resolve_declared_contract(contract, origin, path, name)
 
   structure(

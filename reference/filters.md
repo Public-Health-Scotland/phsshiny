@@ -20,9 +20,6 @@ the choice data.
   [`phs_tree_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.md)
   headings.
 
-- **phs_filter_select_search** - Type-ahead / search-first selector for
-  very high option counts (50+).
-
 - **phs_filter_range** - Numeric range (min/max number inputs). Inactive
   when the range spans the full declared min/max.
 

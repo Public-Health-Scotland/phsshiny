@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,7 @@
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -100,7 +101,8 @@
 destination in five minutes. This tutorial walks through the same
 destination one decision at a time, so you can see which descriptor
 solves which problem. By the end you will have a publication application
-with multiple pages, filters, and a data refresh wired in.</p>
+with multiple pages, filters, declared data checked against its
+contract, and a data refresh wired in.</p>
 <div class="section level2">
 <h2 id="pick-the-right-template">1 - pick the right template<a class="anchor" aria-label="anchor" href="#pick-the-right-template"></a>
 </h2>
@@ -139,12 +141,35 @@ fixes the publication type. They exist so the choice is visible at the
 call site, not buried in an argument.</p>
 </div>
 <div class="section level2">
-<h2 id="sketch-the-page-list">2 - sketch the page list<a class="anchor" aria-label="anchor" href="#sketch-the-page-list"></a>
+<h2 id="declare-the-data">2 - declare the data<a class="anchor" aria-label="anchor" href="#declare-the-data"></a>
+</h2>
+<p>A publication usually shows a handful of datasets a pipeline has
+already produced. Name each one once with <code><a href="../reference/phs_data.html">phs_data()</a></code>,
+giving it a name a reader would recognise and the file its rows come
+from.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">activity</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_data.html">phs_data</a></span><span class="op">(</span><span class="st">"Hospital activity"</span>, <span class="st">"data/activity.rds"</span><span class="op">)</span></span></code></pre></div>
+<p>Every component that shows this data holds <code>activity</code>
+rather than a copy of the rows. The file is read once on each server
+process however many components hold it, filtered once for each page,
+and not read at all until a page showing it is opened. A
+<code>.csv</code> or <code>.parquet</code> file, a data frame, a
+function that returns one, or a pin (a dataset kept on a shared board by
+the pins package, see <code><a href="../reference/phs_pin_source.html">phs_pin_source()</a></code>) is declared the
+same way, so moving the data later changes only this line.</p>
+<p>When the pipeline publishes a data contract beside the file, as
+<code>data/activity.contract.yml</code>, it is found without being
+named, and the rows are checked against it when they are read.
+<code><a href="../articles/data-contracts.html">vignette("data-contracts")</a></code> shows how a pipeline drafts and
+fills one in.</p>
+</div>
+<div class="section level2">
+<h2 id="sketch-the-page-list">3 - sketch the page list<a class="anchor" aria-label="anchor" href="#sketch-the-page-list"></a>
 </h2>
 <p>A publication is a navbar of pages. The home page is required, and
 everything else is a <code><a href="../reference/phs_page.html">phs_page()</a></code> (or a group of pages with
 <code><a href="../reference/phs_topic.html">phs_topic()</a></code>).</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pages</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="co"># A grouped dropdown of related pages</span></span>
 <span>  <span class="fu"><a href="../reference/phs_topic.html">phs_topic</a></span><span class="op">(</span><span class="st">"Topic"</span>,</span>
@@ -153,7 +178,7 @@ everything else is a <code><a href="../reference/phs_page.html">phs_page()</a></
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Data"</span>,</span>
 <span>    <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Tables"</span>,</span>
-<span>      <span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span><span class="va">my_data</span>, caption <span class="op">=</span> <span class="st">"Activity by area"</span><span class="op">)</span></span>
+<span>      <span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span><span class="va">activity</span>, caption <span class="op">=</span> <span class="st">"Activity by area"</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Methodology"</span>,</span>
@@ -166,17 +191,20 @@ everything else is a <code><a href="../reference/phs_page.html">phs_page()</a></
 dashboards, and the table of contents.</p>
 </div>
 <div class="section level2">
-<h2 id="add-filters">3 - add filters<a class="anchor" aria-label="anchor" href="#add-filters"></a>
+<h2 id="add-filters">4 - add filters<a class="anchor" aria-label="anchor" href="#add-filters"></a>
 </h2>
 <p>If users need to slice the data, lift the controls to
 <code>global_controls</code> on the entry point. They render once and
-persist across pages:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
+persist across pages. A filter lists its own choices, so keep that list
+beside the declaration it describes:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">boards</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NHS Borders"</span>, <span class="st">"NHS Fife"</span>, <span class="st">"NHS Tayside"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
 <span>  title <span class="op">=</span> <span class="st">"Hospital activity"</span>,</span>
 <span>  global_controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/phs_filter_select.html">phs_filter_select</a></span><span class="op">(</span><span class="st">"board"</span>, <span class="st">"Board"</span>, <span class="st">"NHS Board"</span>,</span>
-<span>                      choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">activity_data</span><span class="op">$</span><span class="va">Board</span><span class="op">)</span>,</span>
+<span>                      choices <span class="op">=</span> <span class="va">boards</span>,</span>
 <span>                      multiple <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="../reference/phs_filter_range_date.html">phs_filter_range_date</a></span><span class="op">(</span><span class="st">"dates"</span>, <span class="st">"Date"</span>, <span class="st">"Date range"</span>,</span>
 <span>                          start <span class="op">=</span> <span class="st">"2020-01-01"</span>, end <span class="op">=</span> <span class="st">"2024-12-31"</span><span class="op">)</span></span>
@@ -191,28 +219,40 @@ it out individually. See
 <code><a href="../articles/filters-and-interactivity.html">vignette("filters-and-interactivity")</a></code>.</p>
 </div>
 <div class="section level2">
-<h2 id="wire-data-history">4 - wire data history<a class="anchor" aria-label="anchor" href="#wire-data-history"></a>
+<h2 id="wire-data-history">5 - wire data history<a class="anchor" aria-label="anchor" href="#wire-data-history"></a>
 </h2>
 <p>If your release has a recurring data refresh, drop a
 <code>meta/phs-data-history.yml</code> file next to <code>app.R</code>.
 The framework reads it at build time and surfaces the most recent entry
 in the home-page meta strip and on the about data page:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">schema_version</span><span class="kw">:</span><span class="at"> </span><span class="dv">1</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">updates</span><span class="kw">:</span></span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">date</span><span class="kw">:</span><span class="at"> 2026-01-01</span></span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="at">    </span><span class="fu">period_covered</span><span class="kw">:</span><span class="at"> </span><span class="st">"2025"</span></span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="at">    </span><span class="fu">next_update</span><span class="kw">:</span><span class="at"> 2027-01-01</span></span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="at">    </span><span class="fu">sources</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">...</span><span class="kw">]</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">schema_version</span><span class="kw">:</span><span class="at"> </span><span class="dv">1</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">updates</span><span class="kw">:</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">date</span><span class="kw">:</span><span class="at"> 2026-01-01</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="at">    </span><span class="fu">period_covered</span><span class="kw">:</span><span class="at"> </span><span class="st">"2025"</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="at">    </span><span class="fu">next_update</span><span class="kw">:</span><span class="at"> 2027-01-01</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="at">    </span><span class="fu">sources</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">...</span><span class="kw">]</span></span></code></pre></div>
 <p>See <code><a href="../articles/publication-state.html">vignette("publication-state")</a></code> for the full schema
 and <code><a href="../articles/metadata-and-compliance.html">vignette("metadata-and-compliance")</a></code> for how it feeds
 the pages.</p>
 </div>
 <div class="section level2">
-<h2 id="run-deploy-iterate">5 - run, deploy, iterate<a class="anchor" aria-label="anchor" href="#run-deploy-iterate"></a>
+<h2 id="check-run-deploy">6 - check, run, deploy<a class="anchor" aria-label="anchor" href="#check-run-deploy"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="st">"app.R"</span><span class="op">)</span>          <span class="co"># local</span></span>
-<span><span class="fu">rsconnect</span><span class="fu">::</span><span class="fu">deployApp</span><span class="op">(</span><span class="st">"."</span><span class="op">)</span>       <span class="co"># deploy</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_check_app.html">phs_check_app</a></span><span class="op">(</span><span class="va">app</span>, read_data <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>   <span class="co"># check, without starting the app</span></span>
+<span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="st">"app.R"</span><span class="op">)</span>                 <span class="co"># local</span></span>
+<span><span class="fu">rsconnect</span><span class="fu">::</span><span class="fu">deployApp</span><span class="op">(</span><span class="st">"."</span><span class="op">)</span>              <span class="co"># deploy</span></span></code></pre></div>
+<p><code><a href="../reference/phs_check_app.html">phs_check_app()</a></code> takes the application
+<code><a href="../reference/phs_publication.html">phs_publication()</a></code> returned and reports on it without
+starting it. It lists each dataset the application declares and warns
+about any that carries no contract. With <code>read_data = TRUE</code>
+it also reads every dataset and compares it against its contract. A
+declared file that cannot be found has already stopped
+<code><a href="../reference/phs_publication.html">phs_publication()</a></code> by this point, with the dataset named in
+the error. A deployment pipeline passes <code>stop_on = "error"</code>
+as well, so that an error fails the build before anything reaches a
+reader. The package carries a workflow that does this, at
+<code>system.file("templates/github-actions/check-app.yml", package = "phsshiny")</code>.</p>
 <p>Iterate on the descriptors, and the framework handles the wiring.</p>
 </div>
 <div class="section level2">
@@ -221,31 +261,31 @@ the pages.</p>
 <p>A minimal explorer is identical in shape, with filters lifted to the
 entry point and a dashboard page in place of the publication home
 page:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/public-health-scotland/phsshiny" class="external-link">phsshiny</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/phs_data_explorer.html">phs_data_explorer</a></span><span class="op">(</span></span>
 <span>  title <span class="op">=</span> <span class="st">"Activity explorer"</span>,</span>
 <span>  global_controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/phs_filter_select.html">phs_filter_select</a></span><span class="op">(</span><span class="st">"board"</span>, <span class="st">"Board"</span>, <span class="st">"NHS Board"</span>,</span>
-<span>                      choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">activity_data</span><span class="op">$</span><span class="va">Board</span><span class="op">)</span>,</span>
+<span>                      choices <span class="op">=</span> <span class="va">boards</span>,</span>
 <span>                      multiple <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/phs_dashboard.html">phs_dashboard</a></span><span class="op">(</span><span class="st">"Overview"</span>,</span>
 <span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Headline KPIs"</span>, layout <span class="op">=</span> <span class="st">"columns"</span>, columns <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Admissions"</span>, data <span class="op">=</span> <span class="va">activity_data</span>,</span>
+<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Admissions"</span>, data <span class="op">=</span> <span class="va">activity</span>,</span>
 <span>                column <span class="op">=</span> <span class="st">"Admissions"</span>, calc <span class="op">=</span> <span class="st">"sum"</span><span class="op">)</span>,</span>
-<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Bed days"</span>,   data <span class="op">=</span> <span class="va">activity_data</span>,</span>
+<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Bed days"</span>,   data <span class="op">=</span> <span class="va">activity</span>,</span>
 <span>                column <span class="op">=</span> <span class="st">"BedDays"</span>,    calc <span class="op">=</span> <span class="st">"sum"</span><span class="op">)</span>,</span>
-<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Average stay (days)"</span>, data <span class="op">=</span> <span class="va">activity_data</span>,</span>
+<span>        <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Average stay (days)"</span>, data <span class="op">=</span> <span class="va">activity</span>,</span>
 <span>                column <span class="op">=</span> <span class="st">"LOS"</span>,        calc <span class="op">=</span> <span class="st">"mean"</span><span class="op">)</span></span>
 <span>      <span class="op">)</span>,</span>
 <span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Trend"</span>, width <span class="op">=</span> <span class="st">"two-thirds"</span>,</span>
-<span>        <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">activity_data</span>, <span class="va">plot_trend</span>, alt_text <span class="op">=</span> <span class="st">"Trend in activity over time"</span><span class="op">)</span></span>
+<span>        <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">activity</span>, <span class="va">plot_trend</span>, alt_text <span class="op">=</span> <span class="st">"Trend in activity over time"</span><span class="op">)</span></span>
 <span>      <span class="op">)</span>,</span>
 <span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"By board"</span>, width <span class="op">=</span> <span class="st">"third"</span>,</span>
-<span>        <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">activity_data</span>, <span class="va">plot_by_board</span>, alt_text <span class="op">=</span> <span class="st">"Activity by NHS board"</span><span class="op">)</span></span>
+<span>        <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">activity</span>, <span class="va">plot_by_board</span>, alt_text <span class="op">=</span> <span class="st">"Activity by NHS board"</span><span class="op">)</span></span>
 <span>      <span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>

@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,7 @@
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
@@ -274,10 +275,10 @@ explicit and exposes tree-only parameters like
 <span>  search <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  expand_level <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>For very large choice lists where users know what they’re searching
-for, use <code><a href="../reference/phs_input_select_search.html">phs_input_select_search()</a></code> instead — it forces
-type-ahead search on and (with grouped choices) surfaces the group label
-as a result suffix.</p>
+<p>For a flat list where the reader knows what they are looking for, add
+a search box to <code><a href="../reference/phs_input_select.html">phs_input_select()</a></code> instead, with
+<code>search = TRUE</code> and a <code>placeholder</code> such as
+<code>"Search..."</code>.</p>
 <p>The <code>choices</code> nested list supports three element
 types:</p>
 <ul>

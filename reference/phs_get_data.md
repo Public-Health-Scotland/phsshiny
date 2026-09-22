@@ -25,8 +25,12 @@ phs_get_data(data, session, filters = "all", page_id = NULL)
 
 - data:
 
-  Data frame or function returning a data frame. The base dataset to
-  filter. Can be a reactive-style function (e.g. `function() { ... }`).
+  Data frame, a function returning a data frame, or a
+  [`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+  declaration. The base dataset to filter. A function is the
+  reactive-style shape (e.g. `function() { ... }`). Components handed
+  the same declaration, or the same data frame, share one read of it,
+  and on one page they share one filtered bundle.
 
 - session:
 

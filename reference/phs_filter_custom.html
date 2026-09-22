@@ -11,7 +11,7 @@ patterns (select, range, date)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,6 +38,7 @@ patterns (select, range, date)."></head><body>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -113,7 +114,9 @@ and should return htmltools tags.</p></dd>
 filter value, and returns the filtered data frame. Must cope with a
 data frame that already has zero rows, because filters run one
 after another and an earlier filter may have already narrowed the
-data down to nothing.</p></dd>
+data down to nothing. The value reaches <code>filter_func</code> exactly as
+the browser sent it, so the function must validate whatever shape it
+relies on.</p></dd>
 
 
 <dt id="arg-column">column<a class="anchor" aria-label="anchor" href="#arg-column"></a></dt>
@@ -182,7 +185,6 @@ that filter - the warning states which filter needs a <code>reset_func</code>.</
 <code><a href="phs_filter_range_date.html">phs_filter_range_date()</a></code>,
 <code><a href="phs_filter_select.html">phs_filter_select()</a></code>,
 <code><a href="phs_filter_select_scoped.html">phs_filter_select_scoped()</a></code>,
-<code><a href="phs_filter_select_search.html">phs_filter_select_search()</a></code>,
 <code><a href="phs_filter_select_tree.html">phs_filter_select_tree()</a></code>,
 <code><a href="phs_scoped_lookup.html">phs_scoped_lookup()</a></code>,
 <code><a href="phs_switch.html">phs_switch()</a></code>,

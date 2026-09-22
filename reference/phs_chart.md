@@ -43,9 +43,13 @@ phs_chart(
 
 - data:
 
-  Data frame or function. The data the chart draws, either a data frame
-  or a function returning one for reactive data. Required, and passed to
-  `render_func` after the page filters have been applied.
+  Data frame, function, or
+  [`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+  declaration. The data the chart draws, either a data frame, a function
+  returning one for reactive data, or a declaration. Components handed
+  the same declaration, or the same data frame, share one read of it.
+  Required, and passed to `render_func` after the page filters have been
+  applied.
 
 - render_func:
 
@@ -67,7 +71,7 @@ phs_chart(
 - alt_text:
 
   Character. A description of what the chart shows, for screen reader
-  users. Required, because a chart without one fails WCAG 2.1 AA. Pass
+  users. Required, because a chart without one fails WCAG 2.2 AA. Pass
   `NA` for a purely decorative chart that adds nothing beyond the
   surrounding text.
 

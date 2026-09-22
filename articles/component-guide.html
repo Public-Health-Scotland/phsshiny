@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,7 @@
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
@@ -532,10 +533,12 @@ active filter set</li>
 <div class="section level3">
 <h3 id="select-filter-variants">Select-filter variants<a class="anchor" aria-label="anchor" href="#select-filter-variants"></a>
 </h3>
-<p>The select-filter family is split into three explicit constructors.
+<p>The select-filter family is split into two explicit constructors.
 Pick the one whose shape matches your data;
 <code><a href="../reference/phs_filter_select.html">phs_filter_select()</a></code> errors on hierarchical choices and
-points to <code><a href="../reference/phs_filter_select_tree.html">phs_filter_select_tree()</a></code>.</p>
+points to <code><a href="../reference/phs_filter_select_tree.html">phs_filter_select_tree()</a></code>. A search box for high
+option counts is a parameter of <code><a href="../reference/phs_filter_select.html">phs_filter_select()</a></code> itself
+(<code>search = TRUE</code>), not a separate constructor.</p>
 <table class="table">
 <colgroup>
 <col width="36%">
@@ -564,17 +567,9 @@ headings</td>
 <td>+ <code>expand_level</code>, <code>multi_level</code>
 </td>
 </tr>
-<tr class="odd">
-<td><code><a href="../reference/phs_filter_select_search.html">phs_filter_select_search()</a></code></td>
-<td>Flat or grouped, optimised for high cardinality</td>
-<td>
-<code>show_group_labels</code>, <code>min_chars</code>,
-<code>max_results</code>
-</td>
-</tr>
 </tbody>
 </table>
-<p>Common-parameter reference (applies across all three):</p>
+<p>Common-parameter reference (applies across both):</p>
 <table class="table">
 <colgroup>
 <col width="37%">
@@ -610,9 +605,8 @@ checks every leaf. Silently dropped on single-select.</td>
 <tr class="even">
 <td><code>search</code></td>
 <td><code>TRUE</code></td>
-<td>Show the in-panel search box. Auto-suppressed for &lt;=5 leaves on
-<code>select</code> / <code>tree</code>; always on for
-<code>search</code>.</td>
+<td>Show the in-panel search box. Auto-suppressed for 5 or fewer
+leaves.</td>
 </tr>
 <tr class="odd">
 <td><code>max_select</code></td>
@@ -623,9 +617,9 @@ checks every leaf. Silently dropped on single-select.</td>
 <td><code>placeholder</code></td>
 <td><code>NULL</code></td>
 <td>Trigger placeholder text when no value is selected. Falls back to
-“Select…” on <code><a href="../reference/phs_filter_select.html">phs_filter_select()</a></code> and
-<code><a href="../reference/phs_filter_select_tree.html">phs_filter_select_tree()</a></code>, and to “Search…” on
-<code><a href="../reference/phs_filter_select_search.html">phs_filter_select_search()</a></code>.</td>
+“Select…” when left as <code>NULL</code>. Pass
+<code>placeholder = "Search..."</code> for a type-ahead style
+prompt.</td>
 </tr>
 <tr class="odd">
 <td><code>optional</code></td>
@@ -664,37 +658,6 @@ affordance.</td>
 <td><code>FALSE</code></td>
 <td>Constrain live selection to one tree depth. Combined with
 <code>max_select</code>, enforces “N items at the same level”.</td>
-</tr>
-</tbody>
-</table>
-<p>Search-only parameters (<code><a href="../reference/phs_filter_select_search.html">phs_filter_select_search()</a></code>):</p>
-<table class="table">
-<colgroup>
-<col width="37%">
-<col width="31%">
-<col width="31%">
-</colgroup>
-<thead><tr class="header">
-<th>Parameter</th>
-<th>Default</th>
-<th>Purpose</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>show_group_labels</code></td>
-<td><code>TRUE</code></td>
-<td>Suffix each result with its group label when <code>choices</code> is
-a named list of vectors.</td>
-</tr>
-<tr class="even">
-<td><code>min_chars</code></td>
-<td><code>1L</code></td>
-<td>Minimum characters before search engages.</td>
-</tr>
-<tr class="odd">
-<td><code>max_results</code></td>
-<td><code>50L</code></td>
-<td>Maximum visible search results.</td>
 </tr>
 </tbody>
 </table>
@@ -1087,8 +1050,9 @@ operable components</li>
 <code>--phs-color-focus-ring</code>
 </li>
 <li>
-<strong>Colour contrast</strong>: all text/background combinations
-meet WCAG AAA (7:1)</li>
+<strong>Colour contrast</strong>: text meets at least WCAG AA
+(4.5:1), most combinations reach AAA (7:1), and the link colour uses AA
+because a shade dark enough for AAA would no longer read as a link</li>
 <li>
 <strong>No colour-only communication</strong>: text / icons are used
 alongside colour</li>

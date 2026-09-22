@@ -13,7 +13,7 @@ logic. Currently a thin pass-through to build_app_core()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,7 @@ logic. Currently a thin pass-through to build_app_core()."></head><body>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -86,7 +87,7 @@ logic. Currently a thin pass-through to <code><a href="build_app_core.html">buil
 <span>  pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  global_controls <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  config <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  config <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  theme_mode <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  banner <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
@@ -119,7 +120,9 @@ or <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-config">config<a class="anchor" aria-label="anchor" href="#arg-config"></a></dt>
-<dd><p>List. Merged configuration.</p></dd>
+<dd><p>List. Merged configuration, as returned by
+<code><a href="phs_config.html">phs_config()</a></code>. <code>NULL</code> uses the configuration currently in
+force, which is the defaults when the app has not loaded its own.</p></dd>
 
 
 <dt id="arg-theme-mode">theme_mode<a class="anchor" aria-label="anchor" href="#arg-theme-mode"></a></dt>

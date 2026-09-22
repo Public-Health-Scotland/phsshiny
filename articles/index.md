@@ -24,6 +24,7 @@
 - [Data contracts - describing and checking pipeline
   data](https://code.publichealthscotland.scot/phsshiny/articles/data-contracts.md):
 - [Customisation](https://code.publichealthscotland.scot/phsshiny/articles/customisation.md):
+- [Configuration](https://code.publichealthscotland.scot/phsshiny/articles/configuration.md):
 
 ### Developer
 

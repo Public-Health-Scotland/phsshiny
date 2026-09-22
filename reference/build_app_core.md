@@ -15,21 +15,23 @@ The build flow is, in order:
 
 3.  Pre-check which system pages will exist
 
-4.  Build base context and materialise content pages
+4.  Collect the declared datasets into the registry
 
-5.  Build the combined "More" dropdown
+5.  Build base context and materialise content pages
 
-6.  Build the navbar brand
+6.  Build the combined "More" dropdown
 
-7.  Build the banner
+7.  Build the navbar brand
 
-8.  Build the footer
+8.  Build the banner
 
-9.  Assemble UI
+9.  Build the footer
 
-10. Build server
+10. Assemble UI
 
-11. Return the
+11. Build server
+
+12. Return the
     [`shiny::shinyApp`](https://rdrr.io/pkg/shiny/man/shinyApp.html)
     object
 
@@ -43,7 +45,7 @@ build_app_core(
   pages = list(),
   global_controls = NULL,
   metadata = list(),
-  config = list(),
+  config = NULL,
   theme_mode = TRUE,
   banner = NULL,
   app_type = NULL,
@@ -75,7 +77,10 @@ build_app_core(
 
 - config:
 
-  List. Merged configuration.
+  List. Merged configuration, as returned by
+  [`phs_config()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config.md).
+  `NULL` uses the configuration currently in force, which is the
+  defaults when the app has not loaded its own.
 
 - theme_mode:
 

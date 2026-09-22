@@ -2,8 +2,10 @@
 
 ## Configuration system
 
-`phsshiny` uses a layered configuration system. Default settings are
-defined in the package which can be overridden at the app level.
+See
+[`vignette("configuration")`](https://code.publichealthscotland.scot/phsshiny/articles/configuration.md)
+for how the layers combine and for the full list of keys, their
+defaults, and what reads them.
 
 ### Disabling compliance and about pages
 

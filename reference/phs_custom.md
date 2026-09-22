@@ -16,7 +16,7 @@ accessibility checks or styling unless you add them yourself.
 ## Usage
 
 ``` r
-phs_custom(ui, server = NULL)
+phs_custom(ui, server = NULL, data = NULL, metadata = NULL)
 ```
 
 ## Arguments
@@ -30,6 +30,25 @@ phs_custom(ui, server = NULL)
 
   A function with signature `function(input, output, session)`, or
   `NULL` if no server logic is needed.
+
+- data:
+
+  A
+  [`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+  declaration, a data frame, a function returning one, or `NULL`. The
+  framework does not read it. The server body still reads its data
+  through
+  [`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md).
+  Naming it here is what makes the dataset visible when the application
+  is built, so it appears alongside every other dataset the application
+  shows.
+
+- metadata:
+
+  A
+  [`phs_data_metadata()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_metadata.md)
+  record, or `NULL`. Describes the dataset named in `data` for the pages
+  that list what an application uses.
 
 ## Value
 

@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,7 @@
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
@@ -380,8 +381,11 @@ directly.</p>
 </tr>
 <tr class="even">
 <td><code>$link-color</code></td>
-<td><code>$phs-blue</code></td>
-<td>Hyperlinks</td>
+<td><code>#0061ab</code></td>
+<td>Hyperlinks — a darker relative of <code>$phs-blue</code>, needed
+because <code>$phs-blue</code> itself falls short of the contrast a
+normal-size link needs against <code>$surface-color</code>
+</td>
 </tr>
 <tr class="odd">
 <td><code>$focus-ring-color</code></td>
@@ -402,6 +406,12 @@ properties (not SCSS variables) in component styling.</p>
 <h3 id="core-properties">Core properties<a class="anchor" aria-label="anchor" href="#core-properties"></a>
 </h3>
 <table class="table">
+<colgroup>
+<col width="31%">
+<col width="21%">
+<col width="18%">
+<col width="28%">
+</colgroup>
 <thead><tr class="header">
 <th>Property</th>
 <th>Light</th>
@@ -437,7 +447,7 @@ properties (not SCSS variables) in component styling.</p>
 <td><code>--phs-color-tertiary</code></td>
 <td><code>#0078d4</code></td>
 <td><code>#80bcea</code></td>
-<td>Tertiary/links</td>
+<td>Tertiary brand colour</td>
 </tr>
 </tbody>
 </table>
@@ -530,12 +540,12 @@ properties (not SCSS variables) in component styling.</p>
 <tbody>
 <tr class="odd">
 <td><code>--phs-color-link</code></td>
-<td><code>#0078d4</code></td>
+<td><code>#0061ab</code></td>
 <td><code>#80bcea</code></td>
 </tr>
 <tr class="even">
 <td><code>--phs-color-link-hover</code></td>
-<td><code>#00528f</code></td>
+<td><code>#00365f</code></td>
 <td><code>#b3d7f2</code></td>
 </tr>
 <tr class="odd">
@@ -919,8 +929,58 @@ guidelines.</p>
 <td>WCAG AAA contrast requirement</td>
 </tr></tbody>
 </table>
-<p>All colour combinations used in the theme meet or exceed this
-contrast ratio.</p>
+<p>Most colour combinations used in the theme meet or exceed this ratio.
+The link colour is the one deliberate exception. It meets the smaller
+4.5 to 1 ratio WCAG AA requires for normal text rather than 7 to 1,
+because a shade dark enough to reach 7 to 1 would no longer read as a
+blue link. See <code>$link-color</code> above.</p>
+<div class="section level3">
+<h3 id="what-wcag-2-2-adds">What WCAG 2.2 adds<a class="anchor" aria-label="anchor" href="#what-wcag-2-2-adds"></a>
+</h3>
+<p>Version 2.2 adds new success criteria on top of 2.1. Five of them
+bear on a dashboard built with this package.</p>
+<ul>
+<li>
+<strong>Target size</strong> (a clickable or tappable area needs to
+be at least 24 by 24 pixels). Two of the package’s own components
+declare a size for this reason. A tree-select row carries a 2.75rem
+(44px) minimum height and the chevron that opens a branch carries a
+2.75rem minimum width, both in
+<code>inst/sass/components/_inputs.scss</code>. A footer icon link is a
+flex box around an svg declared 1.5rem (24px) square in
+<code>inst/sass/components/_footer.scss</code>, so the target is that 24
+by 24 square. Every other control takes its size from Bootstrap’s own
+form-control sizing rather than from a rule of the package’s.</li>
+<li>
+<strong>Focus not obscured</strong> (a keyboard-focused element must
+not end up hidden behind content that stays on screen, such as a sticky
+header) matters here because the navigation bar is fixed to the top of
+the viewport. <code>html { scroll-padding-top: ... }</code> in
+<code>inst/sass/phs-base.scss</code> sums the navbar height, any banner
+height, and a small margin, so a browser scrolling a focused element
+into view stops clear of the fixed bar rather than underneath it.
+Checked in a browser against a running application, where the bar
+measured 145 pixels, the page’s scroll padding computed to 161, and
+moving focus to each control on the page in turn left none of them
+overlapping the bar.</li>
+<li>
+<strong>Dragging movements</strong> (anything operated by a drag
+gesture needs a single-pointer alternative, such as a tap or a click).
+The one drag gesture a reader meets is panning and zooming a
+<code>phs_chart(engine = "plotly")</code> chart. Plotly’s own modebar
+offers the same zoom, pan and reset as buttons, which is the
+single-pointer alternative the criterion asks for. An application that
+adds a drag interaction of its own through <code><a href="../reference/phs_custom.html">phs_custom()</a></code>
+would need to supply that alternative itself.</li>
+<li>
+<strong>Consistent help</strong> and <strong>redundant
+entry</strong> are about what an application asks a reader to do, such
+as where a help contact sits on every page or whether a form asks for
+the same information more than once. Both are decisions for whoever
+writes the application’s content, not something the framework settles on
+their behalf.</li>
+</ul>
+</div>
 </div>
 <div class="section level2">
 <h2 id="using-tokens-in-r-code">Using tokens in R code<a class="anchor" aria-label="anchor" href="#using-tokens-in-r-code"></a>

@@ -41,7 +41,7 @@ data of its own belongs in phs_custom().'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,6 +68,7 @@ data of its own belongs in phs_custom().'></head><body>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -142,9 +143,12 @@ data of its own belongs in <code><a href="phs_custom.html">phs_custom()</a></cod
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>Data frame or function. The data the chart draws, either a
-data frame or a function returning one for reactive data. Required, and
-passed to <code>render_func</code> after the page filters have been applied.</p></dd>
+<dd><p>Data frame, function, or <code><a href="phs_data.html">phs_data()</a></code>
+declaration. The data the chart draws, either a data frame, a
+function returning one for reactive data, or a declaration.
+Components handed the same declaration, or the same data frame,
+share one read of it. Required, and passed to <code>render_func</code>
+after the page filters have been applied.</p></dd>
 
 
 <dt id="arg-render-func">render_func<a class="anchor" aria-label="anchor" href="#arg-render-func"></a></dt>
@@ -168,7 +172,7 @@ context, displayed below the title in smaller, muted text.</p></dd>
 <dt id="arg-alt-text">alt_text<a class="anchor" aria-label="anchor" href="#arg-alt-text"></a></dt>
 <dd><p>Character. A description of what the chart shows, for
 screen reader users. Required, because a chart without one fails
-WCAG 2.1 AA. Pass <code>NA</code> for a purely decorative chart that adds
+WCAG 2.2 AA. Pass <code>NA</code> for a purely decorative chart that adds
 nothing beyond the surrounding text.</p></dd>
 
 

@@ -40,10 +40,13 @@ phs_kpi(
 
 - data:
 
-  Data frame, function, or `NULL`. The data the card computes from,
-  either a data frame or a function returning one for reactive data.
-  Supply this with `column` and `calc`, or supply `value` instead for a
-  static card. Default: `NULL`.
+  Data frame, function,
+  [`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+  declaration, or `NULL`. The data the card computes from, either a data
+  frame, a function returning one for reactive data, or a declaration.
+  Cards handed the same declaration, or the same data frame, share one
+  read of it. Supply this with `column` and `calc`, or supply `value`
+  instead for a static card. Default: `NULL`.
 
 - column:
 

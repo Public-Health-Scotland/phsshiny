@@ -25,6 +25,11 @@ phs_get_active_filters(session, page_id = NULL)
 
 Named list of filter values (filter ID -\> value).
 
+## Details
+
+Filters are found through the registry every materialiser writes to, so
+a page whose id is `"global"` keeps its own scope.
+
 ## See also
 
 Other filter-access:

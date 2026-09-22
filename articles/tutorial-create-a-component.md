@@ -104,7 +104,7 @@ materialise.phs_widget <- function(x, ns = shiny::NS(NULL),
 ```
 
 The `role` and `aria-label` are not optional polish. phsshiny targets
-WCAG 2.1 AA as a baseline, so every component must be announced
+WCAG 2.2 AA as a baseline, so every component must be announced
 correctly to assistive technology. Building this into the materialiser
 is what keeps that true across every app.
 

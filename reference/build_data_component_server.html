@@ -15,8 +15,8 @@ Build one filtered-data-and-outcomes bundle via
 Wire a filter-caption renderUI when the component opts
         into any filters and supplies a caption_id. The caption
         is an ordinary suspend-when-hidden output. It depends on the
-        same bundle the renderer does, so a hidden page's tables and
-        charts (and their captions) simply do not recompute until
+        same bundle the renderer does, so a hidden page's data
+        components (and their captions) simply do not recompute until
         shown.
 Run the type-specific render body (DT::renderDT,
         plotly::renderPlotly, shiny::renderText, ...).
@@ -37,8 +37,8 @@ Build one filtered-data-and-outcomes bundle via
 Wire a filter-caption renderUI when the component opts
         into any filters and supplies a caption_id. The caption
         is an ordinary suspend-when-hidden output. It depends on the
-        same bundle the renderer does, so a hidden page's tables and
-        charts (and their captions) simply do not recompute until
+        same bundle the renderer does, so a hidden page's data
+        components (and their captions) simply do not recompute until
         shown.
 Run the type-specific render body (DT::renderDT,
         plotly::renderPlotly, shiny::renderText, ...).
@@ -51,7 +51,7 @@ them, and the caller supplies step 5 via the render_body callback."></head><body
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,6 +78,7 @@ them, and the caller supplies step 5 via the render_body callback."></head><body
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -124,8 +125,8 @@ each one:</p><ol><li><p>Stash the page id on <code>session$userData</code> so
 <li><p>Wire a filter-caption <code>renderUI</code> when the component opts
         into any filters and supplies a <code>caption_id</code>. The caption
         is an ordinary suspend-when-hidden output. It depends on the
-        same bundle the renderer does, so a hidden page's tables and
-        charts (and their captions) simply do not recompute until
+        same bundle the renderer does, so a hidden page's data
+        components (and their captions) simply do not recompute until
         shown.</p></li>
 <li><p>Run the type-specific render body (DT::renderDT,
         plotly::renderPlotly, shiny::renderText, ...).</p></li>
@@ -141,6 +142,7 @@ them, and the caller supplies step 5 via the <code>render_body</code> callback.<
 <span>  <span class="va">context_comp</span>,</span>
 <span>  <span class="va">panel_result</span>,</span>
 <span>  caption_id <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  caption_builder <span class="op">=</span> <span class="va">build_component_filter_caption</span>,</span>
 <span>  <span class="va">render_body</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -173,8 +175,15 @@ used to scope the inline panel module. Same id is passed to
 
 <dt id="arg-caption-id">caption_id<a class="anchor" aria-label="anchor" href="#arg-caption-id"></a></dt>
 <dd><p>Character or <code>NULL</code>. Bare output id for the
-filter-state caption block. Pass <code>NULL</code> to skip caption wiring
-(used by KPIs which don't render a caption).</p></dd>
+filter-state caption block. Pass <code>NULL</code> to skip caption wiring.</p></dd>
+
+
+<dt id="arg-caption-builder">caption_builder<a class="anchor" aria-label="anchor" href="#arg-caption-builder"></a></dt>
+<dd><p>Function building the caption reactive, with the
+signature of <code><a href="build_component_filter_caption.html">build_component_filter_caption()</a></code>. A KPI
+passes <code><a href="build_kpi_filter_caption.html">build_kpi_filter_caption()</a></code> so its caption fits
+the bounded slot on the card. Both read the same outcome record
+through the same label lookup, so the wording cannot diverge.</p></dd>
 
 
 <dt id="arg-render-body">render_body<a class="anchor" aria-label="anchor" href="#arg-render-body"></a></dt>

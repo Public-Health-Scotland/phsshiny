@@ -27,8 +27,11 @@ phs_table(
 
 - data:
 
-  A `data.frame`, or a function returning a `data.frame` (for reactive
-  data that depends on user inputs).
+  A `data.frame`, a function returning a `data.frame` (for reactive data
+  that depends on user inputs), or a
+  [`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+  declaration. Components handed the same declaration, or the same data
+  frame, share one read of it.
 
 - caption:
 

@@ -56,6 +56,27 @@ occurrence.
   [`phs_invalidate_theme_cache()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_invalidate_theme_cache.md)
   to invalidate that cache when the underlying SCSS tokens change and
   the cached version would otherwise go stale.
+- **declaration** — a
+  [`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+  object that names a dataset once and says where its rows come from,
+  held by every component that shows that dataset rather than each
+  component holding its own copy of the data. The app producer passes
+  the declaration to
+  [`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md),
+  [`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md),
+  [`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)
+  or
+  [`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
+  in place of a data frame, and components handed the same declaration
+  share one read of the data and one filtered result per page per
+  session.
+- **origin** — where a declaration’s rows are read from: a data frame
+  already in memory, a path to a file, a zero-argument function that
+  returns a data frame, or a pin on a pins board via
+  [`phs_pin_source()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_pin_source.md).
+  Whichever origin a declaration names, its rows are read once for the
+  whole application process and shared by every session, rather than
+  read again each time a session opens the page.
 
 ## Four-layer architecture
 
@@ -156,9 +177,8 @@ str(kpi)
     phs_descriptor (non-content descriptors)
     ├── phs_control_panel              → Page-level filter / switch container
     └── phs_filter (base)
-        ├── phs_filter_select          → Flat dropdown (visual grouping optional)
+        ├── phs_filter_select          → Flat dropdown (visual grouping optional, search = TRUE for a search box)
         ├── phs_filter_select_tree     → Hierarchical tree-select
-        ├── phs_filter_select_search   → Type-ahead / search-first combobox
         ├── phs_filter_range           → Numeric min/max
         ├── phs_filter_range_date      → Date min/max
         └── phs_filter_custom          → Escape hatch (custom UI + filter_func)
@@ -310,7 +330,7 @@ materialise(child, ns = page_ns, context = child_context)
 
 The
 [`build_app_core()`](https://code.publichealthscotland.scot/phsshiny/reference/build_app_core.md)
-function assembles a complete app in 11 steps.
+function assembles a complete app in 12 steps.
 
 **Key files:** `R/build_app_core.R`
 
@@ -337,10 +357,29 @@ flowchart LR
     materialisation so the “About” dropdown can be constructed in one
     pass.
 
-4.  **Build base context and materialise content pages** - builds the
+4.  **Collect the declared datasets into the registry** - walks the
+    assembled page tree with
+    [`collect_data_declarations()`](https://code.publichealthscotland.scot/phsshiny/reference/collect_data_declarations.md)
+    and gathers the
+    [`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+    object held by each component, keyed by id, into `app_data`. Each
+    declaration’s origin (where its rows come from) is then checked with
+    [`check_origin_exists()`](https://code.publichealthscotland.scot/phsshiny/reference/check_origin_exists.md),
+    so a missing file stops the build here, before any row is read,
+    rather than at the first render. No file, function or pin is read at
+    this step. A declaration holding a data frame is checked against its
+    contract here instead, because its rows are already in memory. The
+    step ends by counting what the application is made of with
+    [`summarise_app_data()`](https://code.publichealthscotland.scot/phsshiny/reference/summarise_app_data.md),
+    which
+    [`phs_check_app()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_check_app.md)
+    reports. See “The data registry and where declared data is read”
+    below.
+
+5.  **Build base context and materialise content pages** - builds the
     shared `base_context` list (config, metadata, app type, publication
-    subtype, home-page id, data-release history) once and threads it
-    through every
+    subtype, home-page id, data-release history, `app_data`) once and
+    threads it through every
     [`materialise()`](https://code.publichealthscotland.scot/phsshiny/reference/materialise.md)
     call. Pages own the per-page header rendering via
     [`phs_home_header_internal()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_home_header_internal.md)
@@ -348,7 +387,7 @@ flowchart LR
     [`phs_page_header_internal()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page_header_internal.md)
     (content pages).
 
-5.  **Build combined “More” dropdown** - materialises about and
+6.  **Build combined “More” dropdown** - materialises about and
     compliance pages and the theme-mode selector using a data-driven
     loop. Each page spec defines a config key, generator function, and
     section category:
@@ -362,22 +401,25 @@ flowchart LR
     )
     ```
 
-6.  **Build navbar brand** - the only asset here is the logo as the
+7.  **Build navbar brand** - the only asset here is the logo as the
     title and subtitle live in the per-page header.
 
-7.  **Build banner** - builds the optional banner block (test / beta /
+8.  **Build banner** - builds the optional banner block (test / beta /
     prerelease / custom / development). The
     [`phs_official_stats_in_dev()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats_in_dev.md)
     wrapper auto-injects a development banner if not manually included.
 
-8.  **Build footer** - assembles the footer from metadata and config.
+9.  **Build footer** - assembles the footer from metadata and config.
 
-9.  **Assemble UI** - combines navbar, pages, banner, footer, and router
+10. **Assemble UI** - combines navbar, pages, banner, footer, and router
     dependencies into
     [`bslib::page_navbar()`](https://rstudio.github.io/bslib/reference/page_navbar.html).
 
-10. **Compose server functions** - all server functions collected from
-    materialised components are composed into a single function:
+11. **Compose server functions** - the server first resolves the page
+    the session opened on from the URL hash with
+    [`resolve_entry_page()`](https://code.publichealthscotland.scot/phsshiny/reference/resolve_entry_page.md)
+    and selects that tab if the browser has not already, then runs every
+    server function collected from the materialised components:
 
     ``` r
     composed_server <- function(input, output, session) {
@@ -387,11 +429,128 @@ flowchart LR
     }
     ```
 
-11. **Return shinyApp**
+12. **Return shinyApp** - the registry and the counts from step 4 are
+    attached to the application object as its `phs_app_info` attribute,
+    so
+    [`phs_check_app()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_check_app.md)
+    can describe an application without starting it.
 
     ``` r
     shiny::shinyApp(ui = ui, server = composed_server)
     ```
+
+### The data registry and where declared data is read
+
+`R/data_registry.R` holds
+[`collect_data_declarations()`](https://code.publichealthscotland.scot/phsshiny/reference/collect_data_declarations.md),
+the function step 4 above calls. It walks the page tree once, and for
+every `phs_kpi`, `phs_table`, `phs_chart` or `phs_custom` component
+whose `data` is a declaration (built with
+[`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md),
+checked with
+[`is_phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md))
+it adds that declaration to the registry, keyed by its id. A component
+holding a plain data frame or function, rather than a declaration,
+contributes nothing to the registry, because the framework has no name
+for that data beyond the component itself. The registry is exposed to
+every page as `context$app_data` alongside the rest of `base_context`,
+so any part of the framework that needs to know what data the
+application shows can read it from the shared context rather than
+walking the page tree again itself.
+
+No dataset’s rows are read while the registry is built. Reading happens
+later, the first time a component actually needs the data, through
+[`process_data_store()`](https://code.publichealthscotland.scot/phsshiny/reference/process_data_store.md)
+(`R/phs_data.R`), a single cache kept for the life of the R process. The
+store’s key is built from the declaration’s origin:
+
+- a file keys on its path, size and modification time, so an edited file
+  is read again
+- a function keys on the declaration’s id, so it runs once per process
+  regardless of how many sessions or components hold the same
+  declaration
+- a pin keys on its board, name and resolved version
+- a frame is already in memory and needs no key at all
+
+Because the key does not depend on which session or component is asking,
+two sessions open on the same worker, or two components on the same
+page, share the one read rather than each triggering their own.
+
+### Which page renders first, and what is read before it
+
+A reader can open an application on any page through a bookmarked
+address, so the page a session starts on is the one that renders first,
+not the home page. Shiny works out which outputs to compute in its first
+round trip from what is visible in the browser at the moment it
+connects, so the router (`inst/www/js/phs-router.js`,
+`activateEntryTab()`) switches to the page named in the address as soon
+as the document is ready, which is before Shiny starts. Only that page’s
+outputs compute first. The server reads the same address from
+`session$clientData$url_hash_initial`, resolves it with
+[`resolve_entry_page()`](https://code.publichealthscotland.scot/phsshiny/reference/resolve_entry_page.md)
+through the route registry, and selects the tab itself only when the
+browser did not.
+
+Nothing page-scoped is read before its page is shown. The registry step
+reads no rows, a hidden page’s outputs are suspended by Shiny until the
+page is opened, and a declaration’s rows are read through the process
+store the first time a component on a visible page asks for them. Once
+read they are held for every later session on that worker. A dataset
+held only by a page nobody visits is never read at all.
+
+When a change arrives, Shiny marks every output it will affect
+`.recalculating` at once, then recomputes them one at a time. The
+package fades those outputs within 150 milliseconds rather than Shiny’s
+stock half second, and a small script (`phs-busy-state.js`) marks a card
+`aria-busy` for as long as any output in it that a reader can see is
+faded, so a screen reader hears about every card that is about to
+change. A card marked busy also shows a moving bar, which keys on the
+same attribute, so what is seen and what is heard cannot disagree. On a
+KPI card the bar runs along the card’s top edge. On a table or chart it
+runs along the top of the content, below the card’s header, so it stays
+plainly attached to one card when cards are stacked. Recomputing keeps
+the old content in place rather than showing the loading placeholder
+again, because a placeholder would clear the figures a reader is
+comparing against and move the page on every change.
+
+If the connection to the server drops, which on Posit Connect most often
+happens when a page is left open past its idle timeout, Shiny’s grey
+overlay is hidden and a banner takes its place. It says the page has
+stopped updating and what still works, and offers a reload that returns
+the reader to the page they were on. Control panels, forms, buttons and
+downloads are frozen at the same moment, so the figures on screen are
+never shown under filter settings they no longer match, while reading,
+sorting and paging tables, and moving between pages already drawn carry
+on. Frozen controls are disabled rather than hidden, so a screen reader
+still reads them, with their values, as unavailable, and the pointer
+shows they cannot be used. The banner stays pinned under the navigation
+and any application banner at every width, and its message is kept to
+two sentences because it can stack beneath one. A placeholder that can
+no longer load says so, and no card is left marked busy. If Shiny
+reconnects, everything is undone. The banner’s words sit in the page,
+from
+[`phs_disconnect_ui()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_disconnect_ui.md)
+in `R/phs_disconnect.R`, and the behaviour in `phs-disconnect.js`.
+
+A dataset that carries a contract is checked against it on the same
+read. A data frame given directly is checked when the application is
+built instead, because its rows are already in memory. The check costs
+nothing on a dataset with no contract, which is most of them to begin
+with.
+
+Until a component’s data has been read, it shows a placeholder at the
+shape the data will take. The column names come from the contract where
+there is one, from the data where it is already in memory, and from
+nowhere otherwise, which is the same order the rest of the package takes
+a dataset’s shape in. A table’s placeholder is a real table carrying the
+loaded table’s own class, so its header, rows and paging strip sit where
+the loaded ones will, with numeric columns right-aligned as the table
+aligns them. A chart’s data tab holds the same placeholder for its own
+table. A KPI’s placeholder sits on the line the figure will occupy, and
+a chart’s is a small glyph moving between bars and a line, since the
+drawing function could produce either. Every placeholder is hidden from
+assistive technology, which hears the card’s own busy state instead, and
+stops moving for a reader who has asked their system for less motion.
 
 ## Creating a new component
 
@@ -431,7 +590,7 @@ The configuration hierarchy:
 ``` r
 # Dot-notation traversal
 phs_config_get("compliance.accessibility_statement.enabled")
-phs_config_get("theme.preset")
+phs_config_get("app.banner.type")
 
 # With config object (used internally)
 phs_config_get("compliance.about_app.enabled", config = config)
@@ -442,12 +601,14 @@ phs_config_set("app.title", "New Title")
 
 ### Adding a config option
 
-1.  Add the default value to `inst/config/default-config.yml`
-2.  Add a fallback in
-    [`get_builtin_defaults()`](https://code.publichealthscotland.scot/phsshiny/reference/get_builtin_defaults.md)
-    in `R/phs_config.R`
-3.  Access via `phs_config_get("category.key")`
-4.  Document the option
+1.  Add the key and its default to `inst/config/default-config.yml`,
+    with a comment on the same line (or directly above) saying what it
+    does and what reads it. The configuration reference and its test are
+    generated from that comment, so an undescribed key fails the test.
+2.  Read it where it is needed with `phs_config_get("section.key")`.
+    Reading a key without a `default` is an error when the key is
+    absent, so a key the package itself reads always comes from the yaml
+    file.
 
 ## ID generation
 
@@ -556,10 +717,19 @@ Hash-based URL routing:
 
 1.  **Tab → URL**: when a user clicks a tab, `shiny:inputchanged` fires.
     The router updates `window.location.hash`.
-2.  **URL → Tab**: on page load (or back/forward), the router reads the
-    hash and calls `Shiny.setInputValue("phs-nav-goto", hash)`.
-3.  **Server handler**: an `observeEvent` in `build_app_core.R` receives
-    the `phs-nav-goto` input and calls
+2.  **Page load**: at document-ready, before Shiny starts,
+    `activateEntryTab()` activates the page named in the hash so only
+    that page’s outputs compute in Shiny’s first round trip. The server
+    reads the same hash from `session$clientData$url_hash_initial`,
+    resolves it with
+    [`resolve_entry_page()`](https://code.publichealthscotland.scot/phsshiny/reference/resolve_entry_page.md),
+    and calls
+    [`bslib::nav_select()`](https://rstudio.github.io/bslib/reference/nav_select.html)
+    only if the tab the browser reports differs.
+3.  **Back, forward, internal links and
+    [`phs_navigate()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_navigate.md)**:
+    the router sends the target page id as the `phs-nav-goto` input, and
+    an `observeEvent` in `build_app_core.R` receives it and calls
     [`bslib::nav_select()`](https://rstudio.github.io/bslib/reference/nav_select.html).
 
 ### Programmatic navigation

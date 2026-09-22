@@ -5,6 +5,11 @@ disclosure it shows. Returning them together guarantees they cannot
 disagree, because the caption reports what the apply step actually did
 rather than re-deriving its own answer from a second pass over the data.
 
+Within a session, one bundle is built per data object, page and
+component scope, and handed to every component that asks for the same
+one. Two components showing one dataset on one page therefore run the
+filter pass once between them rather than once each.
+
 ## Usage
 
 ``` r
@@ -15,7 +20,9 @@ make_filtered_bundle(data, filters, context)
 
 - data:
 
-  Data frame, or a zero-argument function returning one.
+  Data frame, a zero-argument function returning one, or a
+  [`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+  declaration.
 
 - filters:
 

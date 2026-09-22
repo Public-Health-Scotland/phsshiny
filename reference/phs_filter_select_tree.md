@@ -4,9 +4,8 @@ Hierarchical tree-select filter for genuinely tree-shaped choice data.
 Use when items have parent / child relationships the user should be able
 to expand, collapse, and select across. See
 [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md)
-for flat / visually-grouped data and
-[`phs_filter_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_search.md)
-when leaf counts are very high.
+for flat / visually-grouped data, including a search box for high option
+counts (`search = TRUE`).
 
 ## Usage
 
@@ -133,7 +132,6 @@ Other filters:
 [`phs_filter_range_date()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range_date.md),
 [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md),
 [`phs_filter_select_scoped()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_scoped.md),
-[`phs_filter_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_search.md),
 [`phs_scoped_lookup()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_scoped_lookup.md),
 [`phs_switch()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md),
 [`phs_tree_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.md)

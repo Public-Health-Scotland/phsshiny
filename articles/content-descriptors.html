@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,7 @@
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -119,9 +120,8 @@ the content descriptors are added in the following structure:</p>
   │     ├── phs_text()
   │     └── phs_custom()
   └── phs_control_panel()              (attached via `controls = ...`)
-        ├── phs_filter_select()        (flat, with optional visual grouping)
+        ├── phs_filter_select()        (flat, with optional visual grouping and search)
         ├── phs_filter_select_tree()   (hierarchical - uses `phs_tree_group()`)
-        ├── phs_filter_select_search() (type-ahead combobox)
         ├── phs_filter_range()
         ├── phs_filter_range_date()
         ├── phs_filter_custom()
@@ -423,7 +423,7 @@ argument, so the parameter can be called anything:
 <code>\(df)</code> are all equivalent</li>
 <li>
 <code>alt_text</code> is required, because a chart without a
-description fails WCAG 2.1 AA. Pass <code>alt_text = NA</code> for a
+description fails WCAG 2.2 AA. Pass <code>alt_text = NA</code> for a
 purely decorative chart</li>
 <li>
 <code>engine = "plot"</code> uses base R or ggplot2,
@@ -485,11 +485,45 @@ an issue</a> on the package.</li>
 </div>
 </div>
 <div class="section level2">
+<h2 id="declaring-data">Declaring data<a class="anchor" aria-label="anchor" href="#declaring-data"></a>
+</h2>
+<p>Every example above passes a plain data frame as <code>data</code>,
+and that keeps working exactly as shown. When several components on a
+page show the same dataset, name it once with <code><a href="../reference/phs_data.html">phs_data()</a></code>
+instead of repeating the frame, and hand the result to each component in
+place of the frame.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">adm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_data.html">phs_data</a></span><span class="op">(</span><span class="st">"Admissions"</span>, <span class="st">"data/admissions.parquet"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="va">adm</span>, column <span class="op">=</span> <span class="st">"n"</span>, calc <span class="op">=</span> <span class="st">"sum"</span>, title <span class="op">=</span> <span class="st">"Admissions"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span><span class="va">adm</span>, caption <span class="op">=</span> <span class="st">"Admissions by board"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">adm</span>, <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">data</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">Year</span>, <span class="va">n</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>          alt_text <span class="op">=</span> <span class="st">"Admissions by year"</span><span class="op">)</span></span></code></pre></div>
+<p>A <code><a href="../reference/phs_data.html">phs_data()</a></code> object is a <strong>declaration</strong> (a
+small record naming a dataset and saying where its rows come from), not
+the data itself. <code>"data/admissions.parquet"</code> here is the
+declaration’s <strong>origin</strong> (where the declaration’s rows are
+read from): a file path, a plain data frame, a zero-argument function
+returning one, or <code><a href="../reference/phs_pin_source.html">phs_pin_source()</a></code> for a pin on a pins
+board. Whichever origin is used, the rows behind it are read once for
+the whole application process, and every session that opens the page
+shares that one read rather than each session reading its own copy.
+Components that are handed the same declaration, or the same data frame,
+also share one filtered result per page per session, so applying a
+filter narrows the data once rather than once per component.</p>
+<p><code><a href="../reference/phs_custom.html">phs_custom()</a></code> also accepts a declaration in its
+<code>data</code> argument. The framework does not read it there,
+because a <code><a href="../reference/phs_custom.html">phs_custom()</a></code> server body reads its own data
+through <code><a href="../reference/phs_get_data.html">phs_get_data()</a></code>, but naming the declaration is what
+makes that dataset show up in the application’s data registry alongside
+every other dataset the application declares.</p>
+</div>
+<div class="section level2">
 <h2 id="nesting-example">Nesting example<a class="anchor" aria-label="anchor" href="#nesting-example"></a>
 </h2>
 <p>Here is a complete app demonstrating home page, topics, and content
 types:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
 <span>  title <span class="op">=</span> <span class="st">"Health topic"</span>,</span>
 <span></span>
@@ -534,7 +568,7 @@ types:</p>
 <p>Pages can include a <code><a href="../reference/phs_control_panel.html">phs_control_panel()</a></code> with filter
 descriptors. Filters automatically bind to data components (tables,
 charts, KPIs) on the page:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Dashboard"</span>,</span>
 <span>  controls <span class="op">=</span> <span class="fu"><a href="../reference/phs_control_panel.html">phs_control_panel</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/phs_filter_select.html">phs_filter_select</a></span><span class="op">(</span><span class="st">"board"</span>, column <span class="op">=</span> <span class="st">"Board"</span>,</span>
@@ -561,7 +595,7 @@ This is useful when you are composing a page in pieces, debugging why a
 section is empty, or checking in the console that a helper function
 returned the descriptor you expected. It saves launching the whole app
 just to confirm the structure is right.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/public-health-scotland/phsshiny" class="external-link">phsshiny</a></span><span class="op">)</span></span>
 <span><span class="va">page</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Summary"</span>, <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Hello"</span><span class="op">)</span>, <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"X"</span>, value <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">page</span><span class="op">)</span></span>

@@ -172,11 +172,10 @@ phs_input_select_tree("Health topic",
 )
 ```
 
-For very large choice lists where users know what they’re searching for,
-use
-[`phs_input_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_select_search.md)
-instead — it forces type-ahead search on and (with grouped choices)
-surfaces the group label as a result suffix.
+For a flat list where the reader knows what they are looking for, add a
+search box to
+[`phs_input_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_select.md)
+instead, with `search = TRUE` and a `placeholder` such as `"Search..."`.
 
 The `choices` nested list supports three element types:
 

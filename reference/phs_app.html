@@ -13,7 +13,7 @@ code, navigation, compliance pages, and styling."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,7 @@ code, navigation, compliance pages, and styling."></head><body>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -192,9 +193,10 @@ to show are omitted rather than rendered empty.</p></dd>
 
 
 <dt id="arg-config">config<a class="anchor" aria-label="anchor" href="#arg-config"></a></dt>
-<dd><p>List, character, or <code>NULL</code>. Configuration overrides.
-Passed to <code><a href="phs_config.html">phs_config()</a></code>. If a character string, treated
-as a path to a YAML file.</p></dd>
+<dd><p>List, character, or <code>NULL</code>. Settings that override
+the package defaults, as a named list or the path to a YAML file that
+holds its settings under a <code>default</code> section. See
+<code><a href="../articles/configuration.html">vignette("configuration")</a></code> for every setting and what it does.</p></dd>
 
 
 <dt id="arg-theme-mode">theme_mode<a class="anchor" aria-label="anchor" href="#arg-theme-mode"></a></dt>

@@ -17,7 +17,7 @@ maintaining sensible defaults."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,7 @@ maintaining sensible defaults."></head><body>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -114,42 +115,27 @@ Default: "default".</p></dd>
 configuration file can contain multiple environment sections:</p>
 <p>“`yaml
 default:
-  theme:
-    preset: "phs"</p>
+  app:
+    banner:
+      enabled: false</p>
 <p>production:
   inherits: default
-  performance:
-    cache_assets: true</p>
+  compliance:
+    about_statistics:
+      enabled: true</p>
 <p>development:
   inherits: default
-  performance:
-    cache_assets: false
+  compliance:
+    about_statistics:
+      enabled: false
 “`</p>
     </div>
     <div class="section level2">
     <h2 id="configuration-keys">Configuration Keys<a class="anchor" aria-label="anchor" href="#configuration-keys"></a></h2>
 
 
-<dl><dt>theme</dt>
-<dd><p>Theme settings (preset, brand, colors)</p></dd>
-
-  <dt>compliance</dt>
-<dd><p>Compliance page settings (accessibility, privacy)</p></dd>
-
-  <dt>performance</dt>
-<dd><p>Performance options (lazy loading, caching)</p></dd>
-
-  <dt>layout</dt>
-<dd><p>Layout constraints (max_width, padding)</p></dd>
-
-  <dt>metadata</dt>
-<dd><p>Metadata display options (version, data_updated)</p></dd>
-
-  <dt>data</dt>
-<dd><p>Data contract policy (contract_level)</p></dd>
-
-
-</dl></div>
+<p>Every key, its default and what reads it is listed in <code><a href="../articles/configuration.html">vignette("configuration")</a></code>.</p>
+    </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="phs_config_get.html">phs_config_get()</a></code></p>
@@ -167,8 +153,7 @@ default:
 <span class="r-in"><span><span class="co"># Load with app-level overrides</span></span></span>
 <span class="r-in"><span><span class="va">config</span> <span class="op">&lt;-</span> <span class="fu">phs_config</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  config <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    theme <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>preset <span class="op">=</span> <span class="st">"phs-dark"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>    metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>show_version <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    app <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>banner <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"beta"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>

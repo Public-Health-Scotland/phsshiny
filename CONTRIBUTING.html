@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,6 +34,7 @@
     <li><a class="dropdown-item" href="articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="articles/configuration.html">Configuration</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -111,6 +112,10 @@
 <td>breaking changes once past 1.0.0</td>
 </tr></tbody></table><p>A patch, minor or major bump also creates a git tag and a GitHub release. Merges into <code>develop</code> always take a development bump, and the bump commit is authored by the GitHub Actions bot.</p>
 <p><code>NEWS.md</code> is maintained from 0.1.0 onwards. Write entries under the heading <code># phsshiny (development version)</code> without knowing the next number. The release bump renames that heading to the released version and uses the section as the GitHub release notes, then the next development bump adds a fresh development heading on top.</p>
+</div>
+<div class="section level2">
+<h2 id="dependency-versions">Dependency versions<a class="anchor" aria-label="anchor" href="#dependency-versions"></a></h2>
+<p>Every version floor in <code>DESCRIPTION</code> names a version of that dependency the package has actually been run against, not a guess at the oldest version that might happen to work. Raising a floor is a normal part of a change that relies on behaviour a newer release of that dependency added, and the pull request that raises it should say what that behaviour is. A dependency listed with no floor at all has not been tested against an older release.</p>
 </div>
 <div class="section level2">
 <h2 id="pull-requests">Pull requests<a class="anchor" aria-label="anchor" href="#pull-requests"></a></h2>

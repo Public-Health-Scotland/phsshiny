@@ -37,37 +37,18 @@ A list containing the merged configuration.
 The configuration system uses the `config` package conventions. Each
 configuration file can contain multiple environment sections:
 
-“\`yaml default: theme: preset: "phs"
+“\`yaml default: app: banner: enabled: false
 
-production: inherits: default performance: cache_assets: true
+production: inherits: default compliance: about_statistics: enabled:
+true
 
-development: inherits: default performance: cache_assets: false “\`
+development: inherits: default compliance: about_statistics: enabled:
+false “\`
 
 ## Configuration Keys
 
-- theme:
-
-  Theme settings (preset, brand, colors)
-
-- compliance:
-
-  Compliance page settings (accessibility, privacy)
-
-- performance:
-
-  Performance options (lazy loading, caching)
-
-- layout:
-
-  Layout constraints (max_width, padding)
-
-- metadata:
-
-  Metadata display options (version, data_updated)
-
-- data:
-
-  Data contract policy (contract_level)
+Every key, its default and what reads it is listed in
+[`vignette("configuration")`](https://code.publichealthscotland.scot/phsshiny/articles/configuration.md).
 
 ## See also
 
@@ -87,8 +68,7 @@ config <- phs_config()
 # Load with app-level overrides
 config <- phs_config(
   config = list(
-    theme = list(preset = "phs-dark"),
-    metadata = list(show_version = TRUE)
+    app = list(banner = list(type = "beta"))
   )
 )
 

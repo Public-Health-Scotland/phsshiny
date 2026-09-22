@@ -26,8 +26,14 @@ for products that will be shared with external users.
 
 ## Installation
 
+Until version 0.1.0 is tagged, `main` is the in-development branch, and
+the package installs from there. The repository is private, so
+authenticate with GitHub first, as the
+[README](https://github.com/public-health-scotland/phsshiny#installation)
+describes.
+
 ``` r
-remotes::install_git(url = "git@github.com:public-health-scotland/phsshiny", ref = "epic/prototype")
+remotes::install_git(url = "git@github.com:public-health-scotland/phsshiny")
 ```
 
 ## Structure
@@ -53,6 +59,39 @@ The content provided is then built into a fully functional app, with
 some standard features and various aspects of compliance covered
 automatically. Additional features and automations for app development,
 but also deployment, will be added over time.
+
+## Where the data comes from
+
+A component can be handed a data frame directly, and the first
+publication below does exactly that. Once the same data feeds several
+components, or arrives as a file a pipeline publishes, name it once with
+[`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+and hand that to each component instead.
+
+``` r
+activity <- phs_data("Activity", "data/activity.rds")
+
+phs_table(activity)
+phs_kpi(activity, column = "Count", calc = "sum", title = "Total count")
+```
+
+[`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+is a **declaration** (a small record naming a dataset and saying where
+its rows come from), not the data itself. The file is read once however
+many components hold it, and not until a page that shows it is opened.
+Where the pipeline has published a data contract (a written description
+of the columns the data should have) beside the file, as
+`data/activity.contract.yml`, it is found automatically, and the rows
+are checked against it when they are read.
+
+Before deploying,
+[`phs_check_app()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_check_app.md)
+reports what the application declares and which datasets carry a
+contract, and can read each dataset to compare it against its contract,
+all without starting the application.
+[`vignette("data-contracts")`](https://code.publichealthscotland.scot/phsshiny/articles/data-contracts.md)
+covers both halves, writing a contract in the pipeline and checking an
+application against it.
 
 ## Your first publication in 5 minutes
 
@@ -140,15 +179,17 @@ minimise efforts for all app producers to benefit.
 
 ## Where to go next
 
-| You want to                                      | Read                                                                                                                                   |
-|--------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| Build a publication step by step                 | [`vignette("tutorial-build-a-publication")`](https://code.publichealthscotland.scot/phsshiny/articles/tutorial-build-a-publication.md) |
-| See every component in one place                 | [`vignette("content-descriptors")`](https://code.publichealthscotland.scot/phsshiny/articles/content-descriptors.md)                   |
-| Structure pages, dashboards, and routing         | [`vignette("navigation-and-routing")`](https://code.publichealthscotland.scot/phsshiny/articles/navigation-and-routing.md)             |
-| Add filters, switches, and interactivity         | [`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)       |
-| Understand metadata, about, and compliance pages | [`vignette("metadata-and-compliance")`](https://code.publichealthscotland.scot/phsshiny/articles/metadata-and-compliance.md)           |
-| Document data refreshes and app releases         | [`vignette("publication-state")`](https://code.publichealthscotland.scot/phsshiny/articles/publication-state.md)                       |
-| Customise theme, colours, and fonts              | [`vignette("customisation")`](https://code.publichealthscotland.scot/phsshiny/articles/customisation.md)                               |
+| You want to                                                                       | Read                                                                                                                                   |
+|-----------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
+| Build a publication step by step                                                  | [`vignette("tutorial-build-a-publication")`](https://code.publichealthscotland.scot/phsshiny/articles/tutorial-build-a-publication.md) |
+| See every component in one place                                                  | [`vignette("content-descriptors")`](https://code.publichealthscotland.scot/phsshiny/articles/content-descriptors.md)                   |
+| Structure pages, dashboards, and routing                                          | [`vignette("navigation-and-routing")`](https://code.publichealthscotland.scot/phsshiny/articles/navigation-and-routing.md)             |
+| Add filters, switches, and interactivity                                          | [`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)       |
+| Declare data once, check it against a contract, and check an app before deploying | [`vignette("data-contracts")`](https://code.publichealthscotland.scot/phsshiny/articles/data-contracts.md)                             |
+| Understand metadata, about, and compliance pages                                  | [`vignette("metadata-and-compliance")`](https://code.publichealthscotland.scot/phsshiny/articles/metadata-and-compliance.md)           |
+| Document data refreshes and app releases                                          | [`vignette("publication-state")`](https://code.publichealthscotland.scot/phsshiny/articles/publication-state.md)                       |
+| Customise theme, colours, and fonts                                               | [`vignette("customisation")`](https://code.publichealthscotland.scot/phsshiny/articles/customisation.md)                               |
+| Change a default setting                                                          | [`vignette("configuration")`](https://code.publichealthscotland.scot/phsshiny/articles/configuration.md)                               |
 
 The package is designed to be open and encourages contributions. If
 you’re interested in developing or extending the package itself, there

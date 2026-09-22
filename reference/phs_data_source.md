@@ -58,6 +58,10 @@ An object of class `phs_data_source`.
 
 ## See also
 
+This function records a contract's upstream provenance, the collection a
+data product was built from. Where an application reads its rows from is
+[`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md).
+
 Other contracts:
 [`check_data_contract()`](https://code.publichealthscotland.scot/phsshiny/reference/check_data_contract.md),
 [`compare_data_contracts()`](https://code.publichealthscotland.scot/phsshiny/reference/compare_data_contracts.md),

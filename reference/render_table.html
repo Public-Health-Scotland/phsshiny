@@ -17,7 +17,7 @@ server-side processing but is reliant on the server just now."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,7 @@ server-side processing but is reliant on the server just now."></head><body>
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -116,7 +117,10 @@ the render expression so it tracks reactive dependencies.</p></dd>
 
 <dt id="arg-options-fn">options_fn<a class="anchor" aria-label="anchor" href="#arg-options-fn"></a></dt>
 <dd><p>Function mapping the data frame to a DT options list.
-Defaults to <code><a href="build_dt_options.html">build_dt_options()</a></code> with package defaults.</p></dd>
+Defaults to <code><a href="build_dt_options.html">build_dt_options()</a></code> with package defaults.
+When <code>server = TRUE</code> the seam sets <code>searching</code> to
+<code>FALSE</code> and removes the search box from <code>dom</code> whatever
+this function returns.</p></dd>
 
 
 <dt id="arg-server">server<a class="anchor" aria-label="anchor" href="#arg-server"></a></dt>

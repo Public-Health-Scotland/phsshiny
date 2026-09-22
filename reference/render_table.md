@@ -42,7 +42,9 @@ render_table(
 
   Function mapping the data frame to a DT options list. Defaults to
   [`build_dt_options()`](https://code.publichealthscotland.scot/phsshiny/reference/build_dt_options.md)
-  with package defaults.
+  with package defaults. When `server = TRUE` the seam sets `searching`
+  to `FALSE` and removes the search box from `dom` whatever this
+  function returns.
 
 - server:
 

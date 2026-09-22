@@ -42,7 +42,7 @@ object.
 
 The theme parses design tokens directly from `inst/sass/phs-brand.scss`.
 If SCSS parsing fails, it falls back to `inst/brand/_brand.yml`. All
-colour combinations meet WCAG 2.1 AA+ contrast requirements.
+colour combinations meet WCAG 2.2 AA+ contrast requirements.
 
 ## See also
 

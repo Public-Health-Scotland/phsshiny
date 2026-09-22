@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,7 @@
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -123,8 +124,12 @@ for products that will be shared with external users.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
+<p>Until version 0.1.0 is tagged, <code>main</code> is the
+in-development branch, and the package installs from there. The
+repository is private, so authenticate with GitHub first, as the <a href="https://github.com/public-health-scotland/phsshiny#installation" class="external-link">README</a>
+describes.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_git</span><span class="op">(</span>url <span class="op">=</span> <span class="st">"git@github.com:public-health-scotland/phsshiny"</span>, ref <span class="op">=</span> <span class="st">"epic/prototype"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_git</span><span class="op">(</span>url <span class="op">=</span> <span class="st">"git@github.com:public-health-scotland/phsshiny"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="structure">Structure<a class="anchor" aria-label="anchor" href="#structure"></a>
@@ -147,11 +152,38 @@ automatically. Additional features and automations for app development,
 but also deployment, will be added over time.</p>
 </div>
 <div class="section level2">
+<h2 id="where-the-data-comes-from">Where the data comes from<a class="anchor" aria-label="anchor" href="#where-the-data-comes-from"></a>
+</h2>
+<p>A component can be handed a data frame directly, and the first
+publication below does exactly that. Once the same data feeds several
+components, or arrives as a file a pipeline publishes, name it once with
+<code><a href="../reference/phs_data.html">phs_data()</a></code> and hand that to each component instead.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">activity</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_data.html">phs_data</a></span><span class="op">(</span><span class="st">"Activity"</span>, <span class="st">"data/activity.rds"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span><span class="va">activity</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="va">activity</span>, column <span class="op">=</span> <span class="st">"Count"</span>, calc <span class="op">=</span> <span class="st">"sum"</span>, title <span class="op">=</span> <span class="st">"Total count"</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/phs_data.html">phs_data()</a></code> is a <strong>declaration</strong> (a small
+record naming a dataset and saying where its rows come from), not the
+data itself. The file is read once however many components hold it, and
+not until a page that shows it is opened. Where the pipeline has
+published a data contract (a written description of the columns the data
+should have) beside the file, as
+<code>data/activity.contract.yml</code>, it is found automatically, and
+the rows are checked against it when they are read.</p>
+<p>Before deploying, <code><a href="../reference/phs_check_app.html">phs_check_app()</a></code> reports what the
+application declares and which datasets carry a contract, and can read
+each dataset to compare it against its contract, all without starting
+the application. <code><a href="../articles/data-contracts.html">vignette("data-contracts")</a></code> covers both
+halves, writing a contract in the pipeline and checking an application
+against it.</p>
+</div>
+<div class="section level2">
 <h2 id="your-first-publication-in-5-minutes">Your first publication in 5 minutes<a class="anchor" aria-label="anchor" href="#your-first-publication-in-5-minutes"></a>
 </h2>
 <p>Create an R file, let’s call it <code>app.R</code> and add the
 following content:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/public-health-scotland/phsshiny" class="external-link">phsshiny</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Your data</span></span>
@@ -256,16 +288,25 @@ minimise efforts for all app producers to benefit.</p>
 <td><code><a href="../articles/filters-and-interactivity.html">vignette("filters-and-interactivity")</a></code></td>
 </tr>
 <tr class="odd">
+<td>Declare data once, check it against a contract, and check an app
+before deploying</td>
+<td><code><a href="../articles/data-contracts.html">vignette("data-contracts")</a></code></td>
+</tr>
+<tr class="even">
 <td>Understand metadata, about, and compliance pages</td>
 <td><code><a href="../articles/metadata-and-compliance.html">vignette("metadata-and-compliance")</a></code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Document data refreshes and app releases</td>
 <td><code><a href="../articles/publication-state.html">vignette("publication-state")</a></code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Customise theme, colours, and fonts</td>
 <td><code><a href="../articles/customisation.html">vignette("customisation")</a></code></td>
+</tr>
+<tr class="odd">
+<td>Change a default setting</td>
+<td><code><a href="../articles/configuration.html">vignette("configuration")</a></code></td>
 </tr>
 </tbody>
 </table>

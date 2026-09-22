@@ -16,7 +16,9 @@ make_filtered_reactive(data, filters, context)
 
 - data:
 
-  Data frame, or a zero-argument function returning one.
+  Data frame, a zero-argument function returning one, or a
+  [`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+  declaration.
 
 - filters:
 

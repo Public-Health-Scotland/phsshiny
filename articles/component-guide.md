@@ -315,29 +315,31 @@ CSS classes: `.phs-control-panel`, `.phs-control-body`,
 
 ### Select-filter variants
 
-The select-filter family is split into three explicit constructors. Pick
+The select-filter family is split into two explicit constructors. Pick
 the one whose shape matches your data;
 [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md)
 errors on hierarchical choices and points to
 [`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md).
+A search box for high option counts is a parameter of
+[`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md)
+itself (`search = TRUE`), not a separate constructor.
 
-| Constructor                                                                                                           | Shape                                                                                                                                | Notable params                                                  |
-|-----------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
-| [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md)               | Flat vector, named vector, or named list of vectors (visual grouping)                                                                | `multiple`, `all_option`, `search`, `max_select`, `placeholder` |
-| [`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md)     | Nested list; [`phs_tree_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.md) for labelled headings | \+ `expand_level`, `multi_level`                                |
-| [`phs_filter_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_search.md) | Flat or grouped, optimised for high cardinality                                                                                      | `show_group_labels`, `min_chars`, `max_results`                 |
+| Constructor                                                                                                       | Shape                                                                                                                                | Notable params                                                  |
+|-------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
+| [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md)           | Flat vector, named vector, or named list of vectors (visual grouping)                                                                | `multiple`, `all_option`, `search`, `max_select`, `placeholder` |
+| [`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md) | Nested list; [`phs_tree_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.md) for labelled headings | \+ `expand_level`, `multi_level`                                |
 
-Common-parameter reference (applies across all three):
+Common-parameter reference (applies across both):
 
-| Parameter               | Default                 | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-|-------------------------|-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `id`, `column`, `label` | required                | Slot id, data column, user-visible label                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `multiple`              | `FALSE`                 | Allow multiple selection. Many tree-only parameters require this.                                                                                                                                                                                                                                                                                                                                                                                        |
-| `all_option`            | `"All"` (select / tree) | Label for the wrapper branch in multi-select mode. Toggling it checks every leaf. Silently dropped on single-select.                                                                                                                                                                                                                                                                                                                                     |
-| `search`                | `TRUE`                  | Show the in-panel search box. Auto-suppressed for \<=5 leaves on `select` / `tree`; always on for `search`.                                                                                                                                                                                                                                                                                                                                              |
-| `max_select`            | `NULL`                  | Cap on the number of selected items. Multi-select only.                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `placeholder`           | `NULL`                  | Trigger placeholder text when no value is selected. Falls back to “Select…” on [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md) and [`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md), and to “Search…” on [`phs_filter_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_search.md). |
-| `optional`              | `FALSE`                 | Hide the filter until added via the panel’s “Edit filters” affordance.                                                                                                                                                                                                                                                                                                                                                                                   |
+| Parameter               | Default                 | Purpose                                                                                                                                                          |
+|-------------------------|-------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `id`, `column`, `label` | required                | Slot id, data column, user-visible label                                                                                                                         |
+| `multiple`              | `FALSE`                 | Allow multiple selection. Many tree-only parameters require this.                                                                                                |
+| `all_option`            | `"All"` (select / tree) | Label for the wrapper branch in multi-select mode. Toggling it checks every leaf. Silently dropped on single-select.                                             |
+| `search`                | `TRUE`                  | Show the in-panel search box. Auto-suppressed for 5 or fewer leaves.                                                                                             |
+| `max_select`            | `NULL`                  | Cap on the number of selected items. Multi-select only.                                                                                                          |
+| `placeholder`           | `NULL`                  | Trigger placeholder text when no value is selected. Falls back to “Select…” when left as `NULL`. Pass `placeholder = "Search..."` for a type-ahead style prompt. |
+| `optional`              | `FALSE`                 | Hide the filter until added via the panel’s “Edit filters” affordance.                                                                                           |
 
 Tree-only parameters
 ([`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md)):
@@ -347,15 +349,6 @@ Tree-only parameters
 | `expand_level`       | `1L`    | How many tree levels are expanded on load.                                                                    |
 | `max_select_counter` | `TRUE`  | Show the `"X / N selected"` progress counter when `max_select` is set.                                        |
 | `multi_level`        | `FALSE` | Constrain live selection to one tree depth. Combined with `max_select`, enforces “N items at the same level”. |
-
-Search-only parameters
-([`phs_filter_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_search.md)):
-
-| Parameter           | Default | Purpose                                                                            |
-|---------------------|---------|------------------------------------------------------------------------------------|
-| `show_group_labels` | `TRUE`  | Suffix each result with its group label when `choices` is a named list of vectors. |
-| `min_chars`         | `1L`    | Minimum characters before search engages.                                          |
-| `max_results`       | `50L`   | Maximum visible search results.                                                    |
 
 See
 [`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)
@@ -615,7 +608,8 @@ Every component includes:
 - **Keyboard navigation**: skip-to-main, focusable and operable
   components
 - **Focus indicators**: `--phs-color-focus-ring`
-- **Colour contrast**: all text/background combinations meet WCAG AAA
-  (7:1)
+- **Colour contrast**: text meets at least WCAG AA (4.5:1), most
+  combinations reach AAA (7:1), and the link colour uses AA because a
+  shade dark enough for AAA would no longer read as a link
 - **No colour-only communication**: text / icons are used alongside
   colour

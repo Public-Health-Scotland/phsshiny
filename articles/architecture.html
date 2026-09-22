@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,7 @@
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
@@ -159,6 +160,22 @@ reused. phsshiny caches built theme objects and calls
 <code><a href="../reference/phs_invalidate_theme_cache.html">phs_invalidate_theme_cache()</a></code> to invalidate that cache when
 the underlying SCSS tokens change and the cached version would otherwise
 go stale.</li>
+<li>
+<strong>declaration</strong> — a <code><a href="../reference/phs_data.html">phs_data()</a></code> object that
+names a dataset once and says where its rows come from, held by every
+component that shows that dataset rather than each component holding its
+own copy of the data. The app producer passes the declaration to
+<code><a href="../reference/phs_kpi.html">phs_kpi()</a></code>, <code><a href="../reference/phs_table.html">phs_table()</a></code>,
+<code><a href="../reference/phs_chart.html">phs_chart()</a></code> or <code><a href="../reference/phs_custom.html">phs_custom()</a></code> in place of a data
+frame, and components handed the same declaration share one read of the
+data and one filtered result per page per session.</li>
+<li>
+<strong>origin</strong> — where a declaration’s rows are read from:
+a data frame already in memory, a path to a file, a zero-argument
+function that returns a data frame, or a pin on a pins board via
+<code><a href="../reference/phs_pin_source.html">phs_pin_source()</a></code>. Whichever origin a declaration names, its
+rows are read once for the whole application process and shared by every
+session, rather than read again each time a session opens the page.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -270,9 +287,8 @@ every descriptor for inspection.</li>
 phs_descriptor (non-content descriptors)
 ├── phs_control_panel              → Page-level filter / switch container
 └── phs_filter (base)
-    ├── phs_filter_select          → Flat dropdown (visual grouping optional)
+    ├── phs_filter_select          → Flat dropdown (visual grouping optional, search = TRUE for a search box)
     ├── phs_filter_select_tree     → Hierarchical tree-select
-    ├── phs_filter_select_search   → Type-ahead / search-first combobox
     ├── phs_filter_range           → Numeric min/max
     ├── phs_filter_range_date      → Date min/max
     └── phs_filter_custom          → Escape hatch (custom UI + filter_func)
@@ -441,7 +457,7 @@ This prevents ID collisions between pages:</p>
 <h2 id="build-flow">Build flow<a class="anchor" aria-label="anchor" href="#build-flow"></a>
 </h2>
 <p>The <code><a href="../reference/build_app_core.html">build_app_core()</a></code> function assembles a complete app
-in 11 steps.</p>
+in 12 steps.</p>
 <p><strong>Key files:</strong> <code>R/build_app_core.R</code></p>
 <pre class="mermaid"><code>flowchart LR
   D["content descriptors"] --&gt; B["build_app_core()"]
@@ -463,12 +479,26 @@ warn at build time. See <code>R/publication_state.R</code>.</p></li>
 / compliance pages will exist by checking config flags. This must happen
 before materialisation so the “About” dropdown can be constructed in one
 pass.</p></li>
+<li><p><strong>Collect the declared datasets into the registry</strong>
+- walks the assembled page tree with
+<code><a href="../reference/collect_data_declarations.html">collect_data_declarations()</a></code> and gathers the
+<code><a href="../reference/phs_data.html">phs_data()</a></code> object held by each component, keyed by id, into
+<code>app_data</code>. Each declaration’s origin (where its rows come
+from) is then checked with <code><a href="../reference/check_origin_exists.html">check_origin_exists()</a></code>, so a
+missing file stops the build here, before any row is read, rather than
+at the first render. No file, function or pin is read at this step. A
+declaration holding a data frame is checked against its contract here
+instead, because its rows are already in memory. The step ends by
+counting what the application is made of with
+<code><a href="../reference/summarise_app_data.html">summarise_app_data()</a></code>, which <code><a href="../reference/phs_check_app.html">phs_check_app()</a></code>
+reports. See “The data registry and where declared data is read”
+below.</p></li>
 <li><p><strong>Build base context and materialise content pages</strong>
 - builds the shared <code>base_context</code> list (config, metadata,
-app type, publication subtype, home-page id, data-release history) once
-and threads it through every <code><a href="../reference/materialise.html">materialise()</a></code> call. Pages own
-the per-page header rendering via
-<code><a href="../reference/phs_home_header_internal.html">phs_home_header_internal()</a></code> (home page) or
+app type, publication subtype, home-page id, data-release history,
+<code>app_data</code>) once and threads it through every
+<code><a href="../reference/materialise.html">materialise()</a></code> call. Pages own the per-page header rendering
+via <code><a href="../reference/phs_home_header_internal.html">phs_home_header_internal()</a></code> (home page) or
 <code><a href="../reference/phs_page_header_internal.html">phs_page_header_internal()</a></code> (content pages).</p></li>
 <li>
 <p><strong>Build combined “More” dropdown</strong> - materialises
@@ -495,9 +525,11 @@ metadata and config.</p></li>
 footer, and router dependencies into
 <code><a href="https://rstudio.github.io/bslib/reference/page_navbar.html" class="external-link">bslib::page_navbar()</a></code>.</p></li>
 <li>
-<p><strong>Compose server functions</strong> - all server functions
-collected from materialised components are composed into a single
-function:</p>
+<p><strong>Compose server functions</strong> - the server first
+resolves the page the session opened on from the URL hash with
+<code><a href="../reference/resolve_entry_page.html">resolve_entry_page()</a></code> and selects that tab if the browser
+has not already, then runs every server function collected from the
+materialised components:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">composed_server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="kw">for</span> <span class="op">(</span><span class="va">server_fn</span> <span class="kw">in</span> <span class="va">all_servers</span><span class="op">)</span> <span class="op">{</span></span>
@@ -506,11 +538,123 @@ function:</p>
 <span><span class="op">}</span></span></code></pre></div>
 </li>
 <li>
-<p><strong>Return shinyApp</strong></p>
+<p><strong>Return shinyApp</strong> - the registry and the counts
+from step 4 are attached to the application object as its
+<code>phs_app_info</code> attribute, so <code><a href="../reference/phs_check_app.html">phs_check_app()</a></code> can
+describe an application without starting it.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/shinyApp.html" class="external-link">shinyApp</a></span><span class="op">(</span>ui <span class="op">=</span> <span class="va">ui</span>, server <span class="op">=</span> <span class="va">composed_server</span><span class="op">)</span></span></code></pre></div>
 </li>
 </ol>
+<div class="section level3">
+<h3 id="the-data-registry-and-where-declared-data-is-read">The data registry and where declared data is read<a class="anchor" aria-label="anchor" href="#the-data-registry-and-where-declared-data-is-read"></a>
+</h3>
+<p><code>R/data_registry.R</code> holds
+<code><a href="../reference/collect_data_declarations.html">collect_data_declarations()</a></code>, the function step 4 above
+calls. It walks the page tree once, and for every <code>phs_kpi</code>,
+<code>phs_table</code>, <code>phs_chart</code> or
+<code>phs_custom</code> component whose <code>data</code> is a
+declaration (built with <code><a href="../reference/phs_data.html">phs_data()</a></code>, checked with
+<code><a href="../reference/phs_data.html">is_phs_data()</a></code>) it adds that declaration to the registry,
+keyed by its id. A component holding a plain data frame or function,
+rather than a declaration, contributes nothing to the registry, because
+the framework has no name for that data beyond the component itself. The
+registry is exposed to every page as <code>context$app_data</code>
+alongside the rest of <code>base_context</code>, so any part of the
+framework that needs to know what data the application shows can read it
+from the shared context rather than walking the page tree again
+itself.</p>
+<p>No dataset’s rows are read while the registry is built. Reading
+happens later, the first time a component actually needs the data,
+through <code><a href="../reference/process_data_store.html">process_data_store()</a></code> (<code>R/phs_data.R</code>), a
+single cache kept for the life of the R process. The store’s key is
+built from the declaration’s origin:</p>
+<ul>
+<li>a file keys on its path, size and modification time, so an edited
+file is read again</li>
+<li>a function keys on the declaration’s id, so it runs once per process
+regardless of how many sessions or components hold the same
+declaration</li>
+<li>a pin keys on its board, name and resolved version</li>
+<li>a frame is already in memory and needs no key at all</li>
+</ul>
+<p>Because the key does not depend on which session or component is
+asking, two sessions open on the same worker, or two components on the
+same page, share the one read rather than each triggering their own.</p>
+</div>
+<div class="section level3">
+<h3 id="which-page-renders-first-and-what-is-read-before-it">Which page renders first, and what is read before it<a class="anchor" aria-label="anchor" href="#which-page-renders-first-and-what-is-read-before-it"></a>
+</h3>
+<p>A reader can open an application on any page through a bookmarked
+address, so the page a session starts on is the one that renders first,
+not the home page. Shiny works out which outputs to compute in its first
+round trip from what is visible in the browser at the moment it
+connects, so the router (<code>inst/www/js/phs-router.js</code>,
+<code>activateEntryTab()</code>) switches to the page named in the
+address as soon as the document is ready, which is before Shiny starts.
+Only that page’s outputs compute first. The server reads the same
+address from <code>session$clientData$url_hash_initial</code>, resolves
+it with <code><a href="../reference/resolve_entry_page.html">resolve_entry_page()</a></code> through the route registry,
+and selects the tab itself only when the browser did not.</p>
+<p>Nothing page-scoped is read before its page is shown. The registry
+step reads no rows, a hidden page’s outputs are suspended by Shiny until
+the page is opened, and a declaration’s rows are read through the
+process store the first time a component on a visible page asks for
+them. Once read they are held for every later session on that worker. A
+dataset held only by a page nobody visits is never read at all.</p>
+<p>When a change arrives, Shiny marks every output it will affect
+<code>.recalculating</code> at once, then recomputes them one at a time.
+The package fades those outputs within 150 milliseconds rather than
+Shiny’s stock half second, and a small script
+(<code>phs-busy-state.js</code>) marks a card <code>aria-busy</code> for
+as long as any output in it that a reader can see is faded, so a screen
+reader hears about every card that is about to change. A card marked
+busy also shows a moving bar, which keys on the same attribute, so what
+is seen and what is heard cannot disagree. On a KPI card the bar runs
+along the card’s top edge. On a table or chart it runs along the top of
+the content, below the card’s header, so it stays plainly attached to
+one card when cards are stacked. Recomputing keeps the old content in
+place rather than showing the loading placeholder again, because a
+placeholder would clear the figures a reader is comparing against and
+move the page on every change.</p>
+<p>If the connection to the server drops, which on Posit Connect most
+often happens when a page is left open past its idle timeout, Shiny’s
+grey overlay is hidden and a banner takes its place. It says the page
+has stopped updating and what still works, and offers a reload that
+returns the reader to the page they were on. Control panels, forms,
+buttons and downloads are frozen at the same moment, so the figures on
+screen are never shown under filter settings they no longer match, while
+reading, sorting and paging tables, and moving between pages already
+drawn carry on. Frozen controls are disabled rather than hidden, so a
+screen reader still reads them, with their values, as unavailable, and
+the pointer shows they cannot be used. The banner stays pinned under the
+navigation and any application banner at every width, and its message is
+kept to two sentences because it can stack beneath one. A placeholder
+that can no longer load says so, and no card is left marked busy. If
+Shiny reconnects, everything is undone. The banner’s words sit in the
+page, from <code><a href="../reference/phs_disconnect_ui.html">phs_disconnect_ui()</a></code> in
+<code>R/phs_disconnect.R</code>, and the behaviour in
+<code>phs-disconnect.js</code>.</p>
+<p>A dataset that carries a contract is checked against it on the same
+read. A data frame given directly is checked when the application is
+built instead, because its rows are already in memory. The check costs
+nothing on a dataset with no contract, which is most of them to begin
+with.</p>
+<p>Until a component’s data has been read, it shows a placeholder at the
+shape the data will take. The column names come from the contract where
+there is one, from the data where it is already in memory, and from
+nowhere otherwise, which is the same order the rest of the package takes
+a dataset’s shape in. A table’s placeholder is a real table carrying the
+loaded table’s own class, so its header, rows and paging strip sit where
+the loaded ones will, with numeric columns right-aligned as the table
+aligns them. A chart’s data tab holds the same placeholder for its own
+table. A KPI’s placeholder sits on the line the figure will occupy, and
+a chart’s is a small glyph moving between bars and a line, since the
+drawing function could produce either. Every placeholder is hidden from
+assistive technology, which hears the card’s own busy state instead, and
+stops moving for a reader who has asked their system for less
+motion.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="creating-a-new-component">Creating a new component<a class="anchor" aria-label="anchor" href="#creating-a-new-component"></a>
@@ -547,7 +691,7 @@ specification is the final step to ensure it gets top priority.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Dot-notation traversal</span></span>
 <span><span class="fu"><a href="../reference/phs_config_get.html">phs_config_get</a></span><span class="op">(</span><span class="st">"compliance.accessibility_statement.enabled"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/phs_config_get.html">phs_config_get</a></span><span class="op">(</span><span class="st">"theme.preset"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/phs_config_get.html">phs_config_get</a></span><span class="op">(</span><span class="st">"app.banner.type"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># With config object (used internally)</span></span>
 <span><span class="fu"><a href="../reference/phs_config_get.html">phs_config_get</a></span><span class="op">(</span><span class="st">"compliance.about_app.enabled"</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
@@ -559,15 +703,15 @@ specification is the final step to ensure it gets top priority.</p>
 <h3 id="adding-a-config-option">Adding a config option<a class="anchor" aria-label="anchor" href="#adding-a-config-option"></a>
 </h3>
 <ol style="list-style-type: decimal">
-<li>Add the default value to
-<code>inst/config/default-config.yml</code>
-</li>
-<li>Add a fallback in <code><a href="../reference/get_builtin_defaults.html">get_builtin_defaults()</a></code> in
-<code>R/phs_config.R</code>
-</li>
-<li>Access via <code>phs_config_get("category.key")</code>
-</li>
-<li>Document the option</li>
+<li>Add the key and its default to
+<code>inst/config/default-config.yml</code>, with a comment on the same
+line (or directly above) saying what it does and what reads it. The
+configuration reference and its test are generated from that comment, so
+an undescribed key fails the test.</li>
+<li>Read it where it is needed with
+<code>phs_config_get("section.key")</code>. Reading a key without a
+<code>default</code> is an error when the key is absent, so a key the
+package itself reads always comes from the yaml file.</li>
 </ol>
 </div>
 </div>
@@ -672,13 +816,20 @@ constants - <code>R/build_app_core.R</code> — server-side handler</p>
 <code>shiny:inputchanged</code> fires. The router updates
 <code>window.location.hash</code>.</li>
 <li>
-<strong>URL → Tab</strong>: on page load (or back/forward), the
-router reads the hash and calls
-<code>Shiny.setInputValue("phs-nav-goto", hash)</code>.</li>
+<strong>Page load</strong>: at document-ready, before Shiny starts,
+<code>activateEntryTab()</code> activates the page named in the hash so
+only that page’s outputs compute in Shiny’s first round trip. The server
+reads the same hash from
+<code>session$clientData$url_hash_initial</code>, resolves it with
+<code><a href="../reference/resolve_entry_page.html">resolve_entry_page()</a></code>, and calls
+<code><a href="https://rstudio.github.io/bslib/reference/nav_select.html" class="external-link">bslib::nav_select()</a></code> only if the tab the browser reports
+differs.</li>
 <li>
-<strong>Server handler</strong>: an <code>observeEvent</code> in
-<code>build_app_core.R</code> receives the <code>phs-nav-goto</code>
-input and calls <code><a href="https://rstudio.github.io/bslib/reference/nav_select.html" class="external-link">bslib::nav_select()</a></code>.</li>
+<strong>Back, forward, internal links and
+<code><a href="../reference/phs_navigate.html">phs_navigate()</a></code></strong>: the router sends the target page
+id as the <code>phs-nav-goto</code> input, and an
+<code>observeEvent</code> in <code>build_app_core.R</code> receives it
+and calls <code><a href="https://rstudio.github.io/bslib/reference/nav_select.html" class="external-link">bslib::nav_select()</a></code>.</li>
 </ol>
 </div>
 <div class="section level3">

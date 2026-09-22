@@ -23,7 +23,7 @@ shared by every data-rendering component (`phs_kpi`, `phs_table`,
 4.  Wire a filter-caption `renderUI` when the component opts into any
     filters and supplies a `caption_id`. The caption is an ordinary
     suspend-when-hidden output. It depends on the same bundle the
-    renderer does, so a hidden page's tables and charts (and their
+    renderer does, so a hidden page's data components (and their
     captions) simply do not recompute until shown.
 
 5.  Run the type-specific render body (DT::renderDT,
@@ -41,6 +41,7 @@ build_data_component_server(
   context_comp,
   panel_result,
   caption_id = NULL,
+  caption_builder = build_component_filter_caption,
   render_body
 )
 ```
@@ -71,8 +72,17 @@ build_data_component_server(
 - caption_id:
 
   Character or `NULL`. Bare output id for the filter-state caption
-  block. Pass `NULL` to skip caption wiring (used by KPIs which don't
-  render a caption).
+  block. Pass `NULL` to skip caption wiring.
+
+- caption_builder:
+
+  Function building the caption reactive, with the signature of
+  [`build_component_filter_caption()`](https://code.publichealthscotland.scot/phsshiny/reference/build_component_filter_caption.md).
+  A KPI passes
+  [`build_kpi_filter_caption()`](https://code.publichealthscotland.scot/phsshiny/reference/build_kpi_filter_caption.md)
+  so its caption fits the bounded slot on the card. Both read the same
+  outcome record through the same label lookup, so the wording cannot
+  diverge.
 
 - render_body:
 

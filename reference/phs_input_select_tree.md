@@ -120,6 +120,5 @@ Other inputs:
 [`phs_input_range_date()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_range_date.md),
 [`phs_input_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_select.md),
 [`phs_input_select_scoped()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_select_scoped.md),
-[`phs_input_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_select_search.md),
 [`phs_input_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_text.md),
 [`phs_input_textarea()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_textarea.md)

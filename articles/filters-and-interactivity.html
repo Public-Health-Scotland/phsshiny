@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,7 @@
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -243,7 +244,7 @@ components only update when the user clicks it.</p>
 <div class="section level2">
 <h2 id="filter-types">Filter types<a class="anchor" aria-label="anchor" href="#filter-types"></a>
 </h2>
-<p>The select family is split into three explicit constructors. Pick the
+<p>The select family is split into two explicit constructors. Pick the
 one that matches the shape of your data.</p>
 <table class="table">
 <colgroup>
@@ -259,19 +260,14 @@ one that matches the shape of your data.</p>
 <tbody>
 <tr class="odd">
 <td><code><a href="../reference/phs_filter_select.html">phs_filter_select()</a></code></td>
-<td>Flat dropdown (optional visual grouping)</td>
-<td>Single attribute, up to ~50 options</td>
+<td>Flat dropdown (optional visual grouping, optional search box)</td>
+<td>Single attribute, any option count</td>
 </tr>
 <tr class="even">
 <td><code><a href="../reference/phs_filter_select_tree.html">phs_filter_select_tree()</a></code></td>
 <td>Hierarchical tree-select</td>
 <td>Genuine tree-shaped data, want expand/collapse,
 <code>multi_level</code>, etc.</td>
-</tr>
-<tr class="odd">
-<td><code><a href="../reference/phs_filter_select_search.html">phs_filter_select_search()</a></code></td>
-<td>Type-ahead / search-first combobox</td>
-<td>Hundreds+ options and users know what they want</td>
 </tr>
 </tbody>
 </table>
@@ -343,6 +339,20 @@ selection semantics stay flat.</p>
 <span>  <span class="op">)</span>,</span>
 <span>  multiple <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+<p>For high option counts, add a search box with
+<code>search = TRUE</code> (the default) and a <code>placeholder</code>
+such as <code>"Search..."</code>. It appears once the list has more than
+five options, the same rule every select variant follows.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_filter_select.html">phs_filter_select</a></span><span class="op">(</span></span>
+<span>  id <span class="op">=</span> <span class="st">"area_search"</span>, column <span class="op">=</span> <span class="st">"Area"</span>, label <span class="op">=</span> <span class="st">"Find an area"</span>,</span>
+<span>  choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    <span class="st">"Health board"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,</span>
+<span>    <span class="st">"HSCP"</span>         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,</span>
+<span>    <span class="st">"GP practice"</span>  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  placeholder <span class="op">=</span> <span class="st">"Search NHS boards, HSCPs, or practices..."</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <p>The <code>selected</code> argument doubles as the filter’s documented
 default. The per-filter “Clear” button hides whenever the input value
 matches <code>selected</code> (i.e. there is nothing to clear back to).
@@ -364,7 +374,7 @@ their own children) and the user should be able to expand/collapse
 branches. Supports <code>expand_level</code>, <code>max_select</code>,
 <code>max_select_counter</code>, and <code>multi_level</code>
 constraints.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_filter_select_tree.html">phs_filter_select_tree</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"geography"</span>, column <span class="op">=</span> <span class="st">"Area"</span>, label <span class="op">=</span> <span class="st">"Geography"</span>,</span>
 <span>  choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -379,7 +389,7 @@ constraints.</p>
 <p>For labelled but non-selectable headings inside a tree
 (e.g. separating “Health boards” from “GP practices” under a “Scotland”
 parent), wrap the children in <code><a href="../reference/phs_tree_group.html">phs_tree_group()</a></code>:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_filter_select_tree.html">phs_filter_select_tree</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"geography"</span>, column <span class="op">=</span> <span class="st">"Area"</span>, label <span class="op">=</span> <span class="st">"Geography"</span>,</span>
 <span>  choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -402,7 +412,7 @@ leaf.</p>
 </h4>
 <p>Three parameters constrain what the user can do inside the
 dropdown:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_filter_select_tree.html">phs_filter_select_tree</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="st">"boards"</span>, column <span class="op">=</span> <span class="st">"Board"</span>, label <span class="op">=</span> <span class="st">"NHS board"</span>,</span>
 <span>  choices    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Scotland <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -432,30 +442,6 @@ same level”.</li>
 many tree levels are expanded on load.</li>
 </ul>
 </div>
-</div>
-<div class="section level3">
-<h3 id="phs_filter_select_search-type-ahead-search-first">
-<code>phs_filter_select_search()</code> — type-ahead /
-search-first<a class="anchor" aria-label="anchor" href="#phs_filter_select_search-type-ahead-search-first"></a>
-</h3>
-<p>For high-cardinality choice spaces (hundreds) where scrolling a list
-is impractical. Forces search on. When supplied grouped choices, the
-group label can appear as a suffix on each result item (e.g.
-<code>"Edinburgh (HSCP)"</code>), which is useful when items with
-similar names appear across different levels of a hierarchy.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_filter_select_search.html">phs_filter_select_search</a></span><span class="op">(</span></span>
-<span>  id <span class="op">=</span> <span class="st">"area_search"</span>, column <span class="op">=</span> <span class="st">"Area"</span>, label <span class="op">=</span> <span class="st">"Find an area"</span>,</span>
-<span>  choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    <span class="st">"Health board"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,</span>
-<span>    <span class="st">"HSCP"</span>         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,</span>
-<span>    <span class="st">"GP practice"</span>  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
-<span>  <span class="op">)</span>,</span>
-<span>  show_group_labels <span class="op">=</span> <span class="cn">TRUE</span>,  <span class="co"># suffix each result with its group label</span></span>
-<span>  min_chars         <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>  max_results       <span class="op">=</span> <span class="fl">25L</span>,</span>
-<span>  placeholder       <span class="op">=</span> <span class="st">"Search NHS boards, HSCPs, or practices..."</span></span>
-<span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="phs_filter_range-numeric-range">
@@ -609,6 +595,20 @@ suspend-when-hidden output like any other in the app (Shiny pauses
 recalculation for outputs the reader is not currently viewing), so
 nothing about it forces a hidden page’s tables and charts to keep
 recomputing every time a filter changes somewhere else in the app.</p>
+<div class="section level3">
+<h3 id="sharing-data-across-components">Sharing data across components<a class="anchor" aria-label="anchor" href="#sharing-data-across-components"></a>
+</h3>
+<p>When a table, chart and KPI on the same page are all handed the same
+<code><a href="../reference/phs_data.html">phs_data()</a></code> <strong>declaration</strong> (a small record
+naming a dataset and saying where its rows come from), or the same data
+frame, they share one filtered result per page per session rather than
+each component filtering its own copy. A <code><a href="../reference/phs_kpi.html">phs_kpi()</a></code> card has
+less room than a table or chart, so its caption is a shorter, bounded
+version of the same disclosure - “Filtered by: Year: 2021 – 2024” rather
+than a longer list - built from the same outcome record described above,
+so it can never say something the table and chart caption would disagree
+with.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="app-level-global-controls">App-level global controls<a class="anchor" aria-label="anchor" href="#app-level-global-controls"></a>

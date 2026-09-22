@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,6 +34,7 @@
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
@@ -285,13 +286,6 @@
 
         <dt>
 
-          <code><a href="phs_filter_select_search.html">phs_filter_select_search()</a></code>
-
-        </dt>
-        <dd>Search-first select filter (type-ahead combobox)</dd>
-
-        <dt>
-
           <code><a href="phs_filter_select_tree.html">phs_filter_select_tree()</a></code>
 
         </dt>
@@ -389,13 +383,6 @@
 
         </dt>
         <dd>Level + value scope form input (compound select)</dd>
-
-        <dt>
-
-          <code><a href="phs_input_select_search.html">phs_input_select_search()</a></code>
-
-        </dt>
-        <dd>Search-first select form input (type-ahead combobox)</dd>
 
         <dt>
 
@@ -537,6 +524,45 @@
 
         </dt>
         <dd>Read a specific data release (in development)</dd>
+      </dl></div><div class="section level2">
+      <h2 id="data-declarations">Data declarations<a class="anchor" aria-label="anchor" href="#data-declarations"></a></h2>
+
+      <div class="section-desc"><p>Name a dataset once and hand it to every component that shows it, so the application reads it once and knows what it holds.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="phs_data.html">phs_data()</a></code> <code><a href="phs_data.html">is_phs_data()</a></code>
+
+        </dt>
+        <dd>Declare a dataset an application shows</dd>
+
+        <dt>
+
+          <code><a href="phs_pin_source.html">phs_pin_source()</a></code>
+
+        </dt>
+        <dd>Name a pinned dataset as a data origin</dd>
+      </dl></div><div class="section level2">
+      <h2 id="checking-an-application">Checking an application<a class="anchor" aria-label="anchor" href="#checking-an-application"></a></h2>
+
+      <div class="section-desc"><p>What a deployment pipeline calls to find out what an application declares and what it cannot reach, before the application is deployed.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="phs_check_app.html">phs_check_app()</a></code>
+
+        </dt>
+        <dd>Check an application before it is deployed</dd>
       </dl></div><div class="section level2">
       <h2 id="data-contracts">Data contracts<a class="anchor" aria-label="anchor" href="#data-contracts"></a></h2>
 

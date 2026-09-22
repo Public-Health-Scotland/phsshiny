@@ -150,9 +150,11 @@ phs_data_explorer(
 
 - config:
 
-  List, character, or `NULL`. Configuration overrides. Passed to
-  [`phs_config()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config.md).
-  If a character string, treated as a path to a YAML file.
+  List, character, or `NULL`. Settings that override the package
+  defaults, as a named list or the path to a YAML file that holds its
+  settings under a `default` section. See
+  [`vignette("configuration")`](https://code.publichealthscotland.scot/phsshiny/articles/configuration.md)
+  for every setting and what it does.
 
 - theme_mode:
 

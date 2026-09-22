@@ -1,12 +1,12 @@
 # Get a configuration value by key
 
 Retrieves a specific configuration value from the current configuration.
-Supports nested keys using dot notation (e.g., "theme.preset").
+Supports nested keys using dot notation (e.g., "app.banner.type").
 
 ## Usage
 
 ``` r
-phs_config_get(key, default = NULL, config = NULL)
+phs_config_get(key, default, config = NULL)
 ```
 
 ## Arguments
@@ -14,11 +14,14 @@ phs_config_get(key, default = NULL, config = NULL)
 - key:
 
   Character string. Configuration key. Use dots for nested values (e.g.,
-  "theme.preset", "compliance.accessibility_statement.enabled").
+  "app.banner.type", "compliance.accessibility_statement.enabled").
 
 - default:
 
-  Default value to return if key is not found.
+  Value returned when the key is absent. Leave it out to make an absent
+  key an error that names the nearest real key, which is what you want
+  for a key the package defines. Supply it when reading a key your own
+  configuration may or may not define.
 
 - config:
 
@@ -28,7 +31,9 @@ phs_config_get(key, default = NULL, config = NULL)
 
 ## Value
 
-The configuration value, or `default` if not found.
+The configuration value, or `default` when the key is absent and a
+default was supplied. An absent key with no `default` is an error naming
+the nearest real key.
 
 ## See also
 
@@ -45,14 +50,14 @@ if (FALSE) { # \dontrun{
 # Load configuration first
 phs_config()
 
-# Get theme preset
-preset <- phs_config_get("theme.preset", default = "phs")
+# Get the banner type
+banner_type <- phs_config_get("app.banner.type", default = "test")
 
 # Get nested value
-show_version <- phs_config_get("metadata.show_version", default = TRUE)
+banner_enabled <- phs_config_get("app.banner.enabled", default = FALSE)
 
 # Query specific config
 my_config <- phs_config(config = "my-app.yml")
-value <- phs_config_get("custom.setting", config = my_config)
+value <- phs_config_get("custom.setting", default = NULL, config = my_config)
 } # }
 ```

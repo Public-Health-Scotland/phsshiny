@@ -5,8 +5,8 @@ started](https://code.publichealthscotland.scot/phsshiny/articles/phsshiny.md)
 article shows the destination in five minutes. This tutorial walks
 through the same destination one decision at a time, so you can see
 which descriptor solves which problem. By the end you will have a
-publication application with multiple pages, filters, and a data refresh
-wired in.
+publication application with multiple pages, filters, declared data
+checked against its contract, and a data refresh wired in.
 
 ## 1 - pick the right template
 
@@ -46,7 +46,35 @@ Each wrapper is a thin alias for
 that fixes the publication type. They exist so the choice is visible at
 the call site, not buried in an argument.
 
-## 2 - sketch the page list
+## 2 - declare the data
+
+A publication usually shows a handful of datasets a pipeline has already
+produced. Name each one once with
+[`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md),
+giving it a name a reader would recognise and the file its rows come
+from.
+
+``` r
+activity <- phs_data("Hospital activity", "data/activity.rds")
+```
+
+Every component that shows this data holds `activity` rather than a copy
+of the rows. The file is read once on each server process however many
+components hold it, filtered once for each page, and not read at all
+until a page showing it is opened. A `.csv` or `.parquet` file, a data
+frame, a function that returns one, or a pin (a dataset kept on a shared
+board by the pins package, see
+[`phs_pin_source()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_pin_source.md))
+is declared the same way, so moving the data later changes only this
+line.
+
+When the pipeline publishes a data contract beside the file, as
+`data/activity.contract.yml`, it is found without being named, and the
+rows are checked against it when they are read.
+[`vignette("data-contracts")`](https://code.publichealthscotland.scot/phsshiny/articles/data-contracts.md)
+shows how a pipeline drafts and fills one in.
+
+## 3 - sketch the page list
 
 A publication is a navbar of pages. The home page is required, and
 everything else is a
@@ -63,7 +91,7 @@ pages = list(
   ),
   phs_page("Data",
     phs_section("Tables",
-      phs_table(my_data, caption = "Activity by area")
+      phs_table(activity, caption = "Activity by area")
     )
   ),
   phs_page("Methodology",
@@ -78,17 +106,21 @@ See
 [`vignette("navigation-and-routing")`](https://code.publichealthscotland.scot/phsshiny/articles/navigation-and-routing.md)
 for topics, dashboards, and the table of contents.
 
-## 3 - add filters
+## 4 - add filters
 
 If users need to slice the data, lift the controls to `global_controls`
-on the entry point. They render once and persist across pages:
+on the entry point. They render once and persist across pages. A filter
+lists its own choices, so keep that list beside the declaration it
+describes:
 
 ``` r
+boards <- c("NHS Borders", "NHS Fife", "NHS Tayside")
+
 phs_publication(
   title = "Hospital activity",
   global_controls = list(
     phs_filter_select("board", "Board", "NHS Board",
-                      choices = unique(activity_data$Board),
+                      choices = boards,
                       multiple = TRUE),
     phs_filter_range_date("dates", "Date", "Date range",
                           start = "2020-01-01", end = "2024-12-31")
@@ -104,7 +136,7 @@ there, and `filters = NULL` on a component to opt it out individually.
 See
 [`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md).
 
-## 4 - wire data history
+## 5 - wire data history
 
 If your release has a recurring data refresh, drop a
 `meta/phs-data-history.yml` file next to `app.R`. The framework reads it
@@ -126,12 +158,28 @@ for the full schema and
 [`vignette("metadata-and-compliance")`](https://code.publichealthscotland.scot/phsshiny/articles/metadata-and-compliance.md)
 for how it feeds the pages.
 
-## 5 - run, deploy, iterate
+## 6 - check, run, deploy
 
 ``` r
-shiny::runApp("app.R")          # local
-rsconnect::deployApp(".")       # deploy
+phs_check_app(app, read_data = TRUE)   # check, without starting the app
+shiny::runApp("app.R")                 # local
+rsconnect::deployApp(".")              # deploy
 ```
+
+[`phs_check_app()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_check_app.md)
+takes the application
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
+returned and reports on it without starting it. It lists each dataset
+the application declares and warns about any that carries no contract.
+With `read_data = TRUE` it also reads every dataset and compares it
+against its contract. A declared file that cannot be found has already
+stopped
+[`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md)
+by this point, with the dataset named in the error. A deployment
+pipeline passes `stop_on = "error"` as well, so that an error fails the
+build before anything reaches a reader. The package carries a workflow
+that does this, at
+`system.file("templates/github-actions/check-app.yml", package = "phsshiny")`.
 
 Iterate on the descriptors, and the framework handles the wiring.
 
@@ -147,24 +195,24 @@ phs_data_explorer(
   title = "Activity explorer",
   global_controls = list(
     phs_filter_select("board", "Board", "NHS Board",
-                      choices = unique(activity_data$Board),
+                      choices = boards,
                       multiple = TRUE)
   ),
   pages = list(
     phs_dashboard("Overview",
       phs_section("Headline KPIs", layout = "columns", columns = 3,
-        phs_kpi(title = "Admissions", data = activity_data,
+        phs_kpi(title = "Admissions", data = activity,
                 column = "Admissions", calc = "sum"),
-        phs_kpi(title = "Bed days",   data = activity_data,
+        phs_kpi(title = "Bed days",   data = activity,
                 column = "BedDays",    calc = "sum"),
-        phs_kpi(title = "Average stay (days)", data = activity_data,
+        phs_kpi(title = "Average stay (days)", data = activity,
                 column = "LOS",        calc = "mean")
       ),
       phs_section("Trend", width = "two-thirds",
-        phs_chart(activity_data, plot_trend, alt_text = "Trend in activity over time")
+        phs_chart(activity, plot_trend, alt_text = "Trend in activity over time")
       ),
       phs_section("By board", width = "third",
-        phs_chart(activity_data, plot_by_board, alt_text = "Activity by NHS board")
+        phs_chart(activity, plot_by_board, alt_text = "Activity by NHS board")
       )
     )
   )

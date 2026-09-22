@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,7 @@
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -393,6 +394,96 @@ contract that was already filled in, so the two files never say
 different things about the same dataset.</p>
 </div>
 <div class="section level2">
+<h2 id="pointing-an-app-at-a-contract">Pointing an app at a contract<a class="anchor" aria-label="anchor" href="#pointing-an-app-at-a-contract"></a>
+</h2>
+<p>An app producer attaches a contract to a dataset by passing it to
+<code><a href="../reference/phs_data.html">phs_data()</a></code> (the function that names a dataset once and says
+where its rows come from, described in
+<code><a href="../articles/content-descriptors.html">vignette("content-descriptors")</a></code>), alongside the file the
+contract describes.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">adm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_data.html">phs_data</a></span><span class="op">(</span><span class="st">"Admissions"</span>, <span class="st">"data/admissions.parquet"</span>, contract <span class="op">=</span> <span class="st">"data/admissions.contract.yml"</span><span class="op">)</span></span></code></pre></div>
+<p>With no <code>contract</code> argument at all, and a file
+<strong>origin</strong> (where a declaration’s rows come from, here a
+file rather than a data frame, a function, or a pin), a contract file
+beside the data with the <code>.contract.yml</code> suffix is used
+automatically when one exists, so <code>admissions.parquet</code> picks
+up <code>admissions.contract.yml</code> without the argument being
+given. The next section describes what the application does when a
+dataset’s rows no longer match its contract.</p>
+</div>
+<div class="section level2">
+<h2 id="what-the-application-does-with-a-contract">What the application does with a contract<a class="anchor" aria-label="anchor" href="#what-the-application-does-with-a-contract"></a>
+</h2>
+<p>A dataset that carries a contract is checked against it when its rows
+are read. A dataset held as a data frame is checked when the application
+is built, because its rows are already in memory. Every other kind of
+origin is checked on the read that fills the process store, so the check
+is paid for once on each worker rather than once for each person using
+the application.</p>
+<p>What happens next is a setting rather than a fixed behaviour, because
+an application that fails on first use against data nobody has written a
+contract for would simply not be adopted, and an unadopted framework
+prevents nothing.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th><code>data.contract_level</code></th>
+<th>On a mismatch</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>report</code> (default)</td>
+<td>The developer is told through the developer-mode message, and the
+application carries on</td>
+</tr>
+<tr class="even">
+<td><code>block</code></td>
+<td>The read stops with an error naming the dataset and what did not
+match</td>
+</tr>
+</tbody>
+</table>
+<p>Where that error lands depends on the origin. A dataset held as a
+data frame is checked as the application is built, so the whole
+application stops before anyone reaches it. Every other origin is read
+inside the component that asked for it, so the error fails that
+component and the rest of the page carries on. On a deployed application
+the error text goes to the log, where a developer reads the name of the
+dataset, and the person looking at the page sees only a component that
+did not render.</p>
+<p>A person reading the application is told nothing about the mismatch
+itself at either level. A mismatch is a question for the people who
+build and deploy the application, and the place that guarantees it was
+asked is the check below, not a note on a page.</p>
+</div>
+<div class="section level2">
+<h2 id="checking-before-deploying">Checking before deploying<a class="anchor" aria-label="anchor" href="#checking-before-deploying"></a>
+</h2>
+<p><code><a href="../reference/phs_check_app.html">phs_check_app()</a></code> answers what an application declares,
+what carries a contract and what cannot be reached, without starting
+it.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
+<span>  title <span class="op">=</span> <span class="st">"Admissions"</span>,</span>
+<span>  home_page <span class="op">=</span> <span class="fu"><a href="../reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span><span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span><span class="va">adm</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/phs_check_app.html">phs_check_app</a></span><span class="op">(</span><span class="va">app</span><span class="op">)</span></span></code></pre></div>
+<p>By default it reads no rows. A declared file still has to exist when
+the application is built, because the build stops and names the dataset
+when one does not, so run the check where the data files are present.
+Passing <code>read_data = TRUE</code> reads every declared dataset and
+compares it against its contract.</p>
+<p>Passing <code>stop_on = "error"</code> turns findings into a failure,
+which fails the script that called it. That is what a deployment
+pipeline uses, and the package carries a workflow that does it, at
+<code>system.file("templates/github-actions/check-app.yml", package = "phsshiny")</code>.</p>
+</div>
+<div class="section level2">
 <h2 id="what-changes-between-versions">What changes between versions<a class="anchor" aria-label="anchor" href="#what-changes-between-versions"></a>
 </h2>
 <p>A contract carries a <code>version</code>, a whole number a pipeline
@@ -418,7 +509,7 @@ renamed to <code>board_name</code> in
 of the grain. Comparing the two reports the rename as a removal and an
 addition, plus a separate change to the grain, because the grain now
 names a column that no longer exists in the new contract.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_data_contract.html">phs_data_contract</a></span><span class="op">(</span></span>
 <span>  name    <span class="op">=</span> <span class="st">"admissions"</span>,</span>
 <span>  columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -444,7 +535,7 @@ names a column that no longer exists in the new contract.</p>
 <span>  disclosure_control <span class="op">=</span> <span class="fu"><a href="../reference/phs_disclosure_control.html">phs_disclosure_control</a></span><span class="op">(</span><span class="st">"applied"</span>, method <span class="op">=</span> <span class="st">"rounding to 5"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/write_data_contract.html">write_data_contract</a></span><span class="op">(</span><span class="va">new</span>, <span class="st">"admissions-v2.contract.yml"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/write_data_contract.html">read_data_contract</a></span><span class="op">(</span><span class="st">"admissions-v1.contract.yml"</span><span class="op">)</span></span>
 <span><span class="va">new</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/write_data_contract.html">read_data_contract</a></span><span class="op">(</span><span class="st">"admissions-v2.contract.yml"</span><span class="op">)</span></span>
 <span></span>

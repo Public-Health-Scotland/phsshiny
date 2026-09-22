@@ -24,9 +24,8 @@ the content descriptors are added in the following structure:
       │     ├── phs_text()
       │     └── phs_custom()
       └── phs_control_panel()              (attached via `controls = ...`)
-            ├── phs_filter_select()        (flat, with optional visual grouping)
+            ├── phs_filter_select()        (flat, with optional visual grouping and search)
             ├── phs_filter_select_tree()   (hierarchical - uses `phs_tree_group()`)
-            ├── phs_filter_select_search() (type-ahead combobox)
             ├── phs_filter_range()
             ├── phs_filter_range_date()
             ├── phs_filter_custom()
@@ -300,7 +299,7 @@ phs_chart(
   so the parameter can be called anything: `function(data)`,
   `function(d)` and `\(df)` are all equivalent
 - `alt_text` is required, because a chart without a description fails
-  WCAG 2.1 AA. Pass `alt_text = NA` for a purely decorative chart
+  WCAG 2.2 AA. Pass `alt_text = NA` for a purely decorative chart
 - `engine = "plot"` uses base R or ggplot2, `engine = "plotly"` uses
   plotly (requires the `plotly` package)
 - `show_data_tab` is recommended for accessibility as well as
@@ -350,6 +349,49 @@ phs_custom(
   as an interim approach while you [raise an
   issue](https://github.com/Public-Health-Scotland/phsshiny/issues/new/choose)
   on the package.
+
+## Declaring data
+
+Every example above passes a plain data frame as `data`, and that keeps
+working exactly as shown. When several components on a page show the
+same dataset, name it once with
+[`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+instead of repeating the frame, and hand the result to each component in
+place of the frame.
+
+``` r
+adm <- phs_data("Admissions", "data/admissions.parquet")
+
+phs_kpi(adm, column = "n", calc = "sum", title = "Admissions")
+phs_table(adm, caption = "Admissions by board")
+phs_chart(adm, function(data) ggplot2::ggplot(data, ggplot2::aes(Year, n)) + ggplot2::geom_line(),
+          alt_text = "Admissions by year")
+```
+
+A
+[`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+object is a **declaration** (a small record naming a dataset and saying
+where its rows come from), not the data itself.
+`"data/admissions.parquet"` here is the declaration’s **origin** (where
+the declaration’s rows are read from): a file path, a plain data frame,
+a zero-argument function returning one, or
+[`phs_pin_source()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_pin_source.md)
+for a pin on a pins board. Whichever origin is used, the rows behind it
+are read once for the whole application process, and every session that
+opens the page shares that one read rather than each session reading its
+own copy. Components that are handed the same declaration, or the same
+data frame, also share one filtered result per page per session, so
+applying a filter narrows the data once rather than once per component.
+
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
+also accepts a declaration in its `data` argument. The framework does
+not read it there, because a
+[`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
+server body reads its own data through
+[`phs_get_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_get_data.md),
+but naming the declaration is what makes that dataset show up in the
+application’s data registry alongside every other dataset the
+application declares.
 
 ## Nesting example
 

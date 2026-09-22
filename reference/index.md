@@ -82,9 +82,6 @@ pattern, so pick the variant that fits your data.
 - [`phs_filter_select_scoped()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_scoped.md)
   : Scoped (compound) select filter
 
-- [`phs_filter_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_search.md)
-  : Search-first select filter (type-ahead combobox)
-
 - [`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md)
   : Tree-select filter (hierarchical)
 
@@ -121,8 +118,6 @@ Inert input descriptors shared by control panels and forms.
   : Select (dropdown) input
 - [`phs_input_select_scoped()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_select_scoped.md)
   : Level + value scope form input (compound select)
-- [`phs_input_select_search()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_select_search.md)
-  : Search-first select form input (type-ahead combobox)
 - [`phs_input_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_select_tree.md)
   : Tree-select form input (hierarchical)
 - [`phs_input_text()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_input_text.md)
@@ -176,6 +171,25 @@ read and write the governance files an app’s about pages surface.
   : Read the data release history (in development)
 - [`phs_read_data_release()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_read_data_release.md)
   : Read a specific data release (in development)
+
+## Data declarations
+
+Name a dataset once and hand it to every component that shows it, so the
+application reads it once and knows what it holds.
+
+- [`phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+  [`is_phs_data()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data.md)
+  : Declare a dataset an application shows
+- [`phs_pin_source()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_pin_source.md)
+  : Name a pinned dataset as a data origin
+
+## Checking an application
+
+What a deployment pipeline calls to find out what an application
+declares and what it cannot reach, before the application is deployed.
+
+- [`phs_check_app()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_check_app.md)
+  : Check an application before it is deployed
 
 ## Data contracts
 

@@ -37,9 +37,9 @@ Other config:
 ``` r
 if (FALSE) { # \dontrun{
 # Set a value
-phs_config_set("metadata.show_version", TRUE)
+phs_config_set("app.banner.enabled", TRUE)
 
 # Set nested value
-phs_config_set("theme.preset", "phs-dark")
+phs_config_set("app.banner.type", "beta")
 } # }
 ```

@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,7 @@
     <li><a class="dropdown-item" href="articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="articles/configuration.html">Configuration</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -98,7 +99,7 @@
 <p><em>The package is in early-development and features may change quickly, causing previous use-cases to break.</em> The intention is for the package to cover:</p>
 <ul>
 <li>
-<strong>Accessibility</strong> at the core of all user features, building in WCAG 2.1 AA compliant components, aiming for AAA where possible</li>
+<strong>Accessibility</strong> at the core of all user features, building in WCAG 2.2 AA compliant components, aiming for AAA where possible</li>
 <li>
 <strong>Branding</strong> integrated with consistent colours, typography, and overall visual identity</li>
 <li>
@@ -120,6 +121,8 @@
 <li>
 <strong>Filters and interactivity</strong> through <code><a href="reference/phs_control_panel.html">phs_control_panel()</a></code> and the <code>phs_filter_*()</code> family, binding to data components with no server code.</li>
 <li>
+<strong>Data declared once</strong> with <code><a href="reference/phs_data.html">phs_data()</a></code>, read once however many components show it, checked against a data contract the pipeline publishes, and checked before deployment with <code><a href="reference/phs_check_app.html">phs_check_app()</a></code>.</li>
+<li>
 <strong>Forms</strong> (experimental) with composable validation rules, sharing input components with the filter system.</li>
 <li>
 <strong>Theming, configuration, metadata, and compliance</strong> handled by the framework.</li>
@@ -128,17 +131,12 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>During the early development phase, you will need access to the repo which will require authentication with GitHub as part of the installation process. The recommended approach for this is to use SSH authentication with more info on this in the <a href="https://public-health-scotland.github.io/git-guide/rstudio-setup.html#authentication-for-remotes" class="external-link">PHS Git Guide - authentication for remotes</a> chapter.</p>
-<p>With authentication available, you can install the package. This will need to be from a specific branch, the active branch at the moment is <code>epic/prototype</code>, and this is done like so:</p>
+<p>Until version 0.1.0 is tagged, <code>main</code> is the in-development branch, and the package installs from there without needing to reference any other branch.</p>
+<p>The repository is currently private, so you will need to authenticate with GitHub before installing. The recommended approach is SSH authentication, with more detail in the <a href="https://public-health-scotland.github.io/git-guide/rstudio-setup.html#authentication-for-remotes" class="external-link">PHS Git Guide - authentication for remotes</a> chapter. With that set up, install the package like so:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_git</span><span class="op">(</span>url <span class="op">=</span> <span class="st">"git@github.com:public-health-scotland/phsshiny"</span>, ref <span class="op">=</span> <span class="st">"epic/prototype"</span><span class="op">)</span></span></code></pre></div>
-<p>When the repo is made public, the requirement for authentication will be removed, which will allow the usual installation process(es) from GitHub.</p>
-<p>You can install the latest released version of <a href="https://github.com/public-health-scotland/phsshiny" class="external-link">phsshiny</a> like so:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Install from GitHub</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"Public-Health-Scotland/phsshiny"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_git</span><span class="op">(</span>url <span class="op">=</span> <span class="st">"git@github.com:public-health-scotland/phsshiny"</span><span class="op">)</span></span></code></pre></div>
 <p>Where network security settings require, it is possible to download a zip of the repository and install like so:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Install from local zip</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_local</span><span class="op">(</span><span class="st">"&lt;FILEPATH OF ZIPPED FILE&gt;/phsshiny-main.zip"</span>,</span>
 <span>  upgrade <span class="op">=</span> <span class="st">"never"</span></span>
@@ -148,20 +146,26 @@
 <h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
 </h2>
 <p>Load <a href="https://github.com/public-health-scotland/phsshiny" class="external-link">phsshiny</a> like so:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/public-health-scotland/phsshiny" class="external-link">phsshiny</a></span><span class="op">)</span></span></code></pre></div>
 <p>A minimal publication needs only a title and a home page:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
 <span>  title <span class="op">=</span> <span class="st">"[Topic] incidence in Scotland"</span>,</span>
 <span>  home_page <span class="op">=</span> <span class="fu"><a href="reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Key findings"</span>, layout <span class="op">=</span> <span class="st">"columns"</span>,</span>
-<span>      <span class="fu"><a href="reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"New cases"</span>, value <span class="op">=</span> <span class="fl">35000</span>, trend <span class="op">=</span> <span class="st">"+2.1%"</span>,</span>
-<span>              trend_val <span class="op">=</span> <span class="st">"negative"</span><span class="op">)</span>,</span>
-<span>      <span class="fu"><a href="reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Mortality"</span>, value <span class="op">=</span> <span class="fl">15000</span>, trend <span class="op">=</span> <span class="st">"-0.5%"</span>,</span>
-<span>              trend_val <span class="op">=</span> <span class="st">"negative"</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Key findings"</span>,</span>
+<span>      layout <span class="op">=</span> <span class="st">"columns"</span>,</span>
+<span>      <span class="fu"><a href="reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span></span>
+<span>        title <span class="op">=</span> <span class="st">"New cases"</span>, value <span class="op">=</span> <span class="fl">35000</span>, trend <span class="op">=</span> <span class="st">"+2.1%"</span>,</span>
+<span>        trend_val <span class="op">=</span> <span class="st">"negative"</span></span>
+<span>      <span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span></span>
+<span>        title <span class="op">=</span> <span class="st">"Mortality"</span>, value <span class="op">=</span> <span class="fl">15000</span>, trend <span class="op">=</span> <span class="st">"-0.5%"</span>,</span>
+<span>        trend_val <span class="op">=</span> <span class="st">"negative"</span></span>
+<span>      <span class="op">)</span></span>
 <span>    <span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Overview"</span>,</span>
+<span>    <span class="fu"><a href="reference/phs_section.html">phs_section</a></span><span class="op">(</span></span>
+<span>      <span class="st">"Overview"</span>,</span>
 <span>      <span class="fu"><a href="reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"[Topic] incidence has risen."</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
@@ -174,6 +178,7 @@
 <ul>
 <li><a href="https://public-health-scotland.github.io/phsshiny/articles/phsshiny.html" class="external-link">Get started</a></li>
 <li><a href="https://public-health-scotland.github.io/phsshiny/articles/app-types.html" class="external-link">App types</a></li>
+<li><a href="https://public-health-scotland.github.io/phsshiny/articles/data-contracts.html" class="external-link">Data contracts</a></li>
 <li><a href="https://public-health-scotland.github.io/phsshiny/articles/architecture.html" class="external-link">Architecture</a></li>
 <li><a href="https://public-health-scotland.github.io/phsshiny/reference/" class="external-link">Full function reference</a></li>
 </ul>

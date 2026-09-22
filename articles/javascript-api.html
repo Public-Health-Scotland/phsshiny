@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,7 @@
     <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
     <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
     <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
@@ -343,16 +344,20 @@ configuration needed — it activates automatically.</p>
 <div class="section level3">
 <h3 id="deep-linking">Deep linking<a class="anchor" aria-label="anchor" href="#deep-linking"></a>
 </h3>
-<p>Users can share URLs with hash fragments. On page load, the
-router:</p>
-<ol style="list-style-type: decimal">
-<li>Reads the URL hash</li>
-<li>Waits 100ms for bslib navbar initialisation</li>
-<li>Sends a <code>phs-nav-goto</code> Shiny input value with the
-hash</li>
-<li>The server handler calls <code><a href="https://rstudio.github.io/bslib/reference/nav_select.html" class="external-link">bslib::nav_select()</a></code> to
-activate the tab</li>
-</ol>
+<p>Users can share URLs with hash fragments. At document-ready, before
+Shiny starts, <code>activateEntryTab()</code> activates the page named
+in the hash by moving the active state onto that page’s navbar link and
+its own pane, so only that page’s outputs compute in Shiny’s first round
+trip. Once connected, the router sends the route parameters (the part of
+the address after <code>?</code>, the query string) as the
+<code>phs-route-params</code> input, and scrolls to a section anchor if
+the hash carries one. The server reads the same hash from
+<code>session$clientData$url_hash_initial</code>, resolves it with
+<code><a href="../reference/resolve_entry_page.html">resolve_entry_page()</a></code>, and calls
+<code><a href="https://rstudio.github.io/bslib/reference/nav_select.html" class="external-link">bslib::nav_select()</a></code> only if the tab the browser reports
+differs. <code>phs-nav-goto</code> carries a page id for an internal
+link, <code><a href="../reference/phs_navigate.html">phs_navigate()</a></code>, and the browser’s back and forward
+buttons.</p>
 </div>
 <div class="section level3">
 <h3 id="browser-history">Browser history<a class="anchor" aria-label="anchor" href="#browser-history"></a>

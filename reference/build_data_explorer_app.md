@@ -18,7 +18,7 @@ build_data_explorer_app(
   pages = list(),
   global_controls = NULL,
   metadata = list(),
-  config = list(),
+  config = NULL,
   theme_mode = TRUE,
   banner = NULL,
   ...
@@ -49,7 +49,10 @@ build_data_explorer_app(
 
 - config:
 
-  List. Merged configuration.
+  List. Merged configuration, as returned by
+  [`phs_config()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_config.md).
+  `NULL` uses the configuration currently in force, which is the
+  defaults when the app has not loaded its own.
 
 - theme_mode:
 

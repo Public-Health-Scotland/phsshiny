@@ -564,6 +564,23 @@
 
   // Additional Bootstrap overrides for dark mode
   color-scheme: dark;
+
+  // Bootstrap sets an outline button's colours on the button itself from
+  // the brand purple, which is too dark to read on the dark background. The
+  // dark theme's primary colour is the lighter tint, and a hovered or
+  // pressed button fills with it and takes the page colour for its text.
+  .btn-outline-primary {
+    --bs-btn-color: var(--phs-color-primary);
+    --bs-btn-border-color: var(--phs-color-primary);
+    --bs-btn-hover-color: var(--phs-color-bg);
+    --bs-btn-hover-bg: var(--phs-color-primary);
+    --bs-btn-hover-border-color: var(--phs-color-primary);
+    --bs-btn-active-color: var(--phs-color-bg);
+    --bs-btn-active-bg: var(--phs-color-primary);
+    --bs-btn-active-border-color: var(--phs-color-primary);
+    --bs-btn-disabled-color: var(--phs-color-primary);
+    --bs-btn-disabled-border-color: var(--phs-color-primary);
+  }
 }
 
 // ============================================================================

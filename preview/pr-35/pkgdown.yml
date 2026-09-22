@@ -1,0 +1,27 @@
+pandoc: 3.1.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  app-types: app-types.html
+  architecture: architecture.html
+  component-guide: component-guide.html
+  component-overrides: component-overrides.html
+  configuration: configuration.html
+  content-descriptors: content-descriptors.html
+  customisation: customisation.html
+  data-contracts: data-contracts.html
+  design-tokens: design-tokens.html
+  dev-mode: dev-mode.html
+  filters-and-interactivity: filters-and-interactivity.html
+  forms: forms.html
+  javascript-api: javascript-api.html
+  metadata-and-compliance: metadata-and-compliance.html
+  navigation-and-routing: navigation-and-routing.html
+  phsshiny: phsshiny.html
+  publication-state: publication-state.html
+  tutorial-build-a-publication: tutorial-build-a-publication.html
+  tutorial-create-a-component: tutorial-create-a-component.html
+last_built: 2026-09-22T17:02Z
+urls:
+  reference: https://code.publichealthscotland.scot/phsshiny/reference
+  article: https://code.publichealthscotland.scot/phsshiny/articles

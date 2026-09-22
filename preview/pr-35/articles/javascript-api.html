@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>JavaScript API reference • phsshiny</title>
+<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="JavaScript API reference">
+<html><head><style>
+  /* Preview-only chrome. None of this exists on the published site. */
+  .preview-dot {
+    display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%;
+    margin-left: 0.35em; vertical-align: middle;
+  }
+  .preview-dot-added { background: #1a7f37; }
+  .preview-dot-changed { background: #d29922; }
+  .preview-banner {
+    border-left: 4px solid; padding: 0.6rem 1rem; margin: 0 0 1.25rem 0;
+    border-radius: 0.25rem; display: flex; gap: 1rem; align-items: center;
+    flex-wrap: wrap;
+  }
+  .preview-banner-added { border-color: #1a7f37; background: #e9f5ec; }
+  .preview-banner-changed { border-color: #d29922; background: #fbf3e0; }
+  .preview-banner button {
+    font: inherit; padding: 0.25rem 0.75rem; border-radius: 0.25rem;
+    border: 1px solid currentColor; background: white; cursor: pointer;
+  }
+  .preview-banner button[aria-pressed="true"] { background: #333; color: white; }
+  #main-diff ins { background: #d3f2dc; text-decoration: underline; }
+  #main-diff del { background: #fadada; text-decoration: line-through; }
+  .preview-summary li { margin-bottom: 0.35rem; }
+  .preview-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head></html></head>
+<body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9012</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
+    <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
+    <li><a class="dropdown-item" href="../articles/content-descriptors.html">Content descriptors</a></li>
+    <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
+    <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
+    <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
+    <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
+  </ul>
+</li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-developer">
+<li><a class="dropdown-item" href="../articles/architecture.html">Architecture</a></li>
+    <li><a class="dropdown-item" href="../articles/component-guide.html">Component design guide</a></li>
+    <li><a class="dropdown-item" href="../articles/component-overrides.html">Component overrides</a></li>
+    <li><a class="dropdown-item" href="../articles/design-tokens.html">Design tokens</a></li>
+    <li><a class="dropdown-item" href="../articles/javascript-api.html">JavaScript API</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Other</h6></li>
+    <li><a class="dropdown-item" href="../articles/dev-mode.html">Dev mode</a></li>
+    <li><a class="dropdown-item" href="../articles/forms.html">Forms</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <li class="nav-item"><a class="nav-link" href="../preview-changes.html">Changes in this pull request (30)</a></li></ul>
+<ul class="navbar-nav">
+<li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
+</form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/public-health-scotland/phsshiny/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul>
+</div>
+
+
+  </div>
+</nav><div class="container template-article">
+
+
+
+
+<div class="row">
+  <main id="main" class="col-md-9"><div class="page-header">
+
+      <h1>JavaScript API reference</h1>
+            
+      
+      <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/bug-fix/bug-report-template/vignettes/javascript-api.Rmd" class="external-link"><code>vignettes/javascript-api.Rmd</code></a></small>
+      <div class="d-none name"><code>javascript-api.Rmd</code></div>
+    </div>
+
+    
+    
+<div class="section level2">
+<h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
+</h2>
+<p>phsshiny includes client-side JavaScript for theme mode management
+and URL routing. These scripts run entirely in the browser with zero
+server overhead. You can interact with them via the public API
+documented here.</p>
+</div>
+<div class="section level2">
+<h2 id="theme-mode-api-window-phsthememode">Theme mode API: <code>window.PHSThemeMode</code><a class="anchor" aria-label="anchor" href="#theme-mode-api-window-phsthememode"></a>
+</h2>
+<p>The <code>PHSThemeMode</code> object is available globally and
+controls light/dark/auto theme switching.</p>
+<div class="section level3">
+<h3 id="methods">Methods<a class="anchor" aria-label="anchor" href="#methods"></a>
+</h3>
+<div class="section level4">
+<h4 id="phsthememode-getmode">
+<code>PHSThemeMode.getMode()</code><a class="anchor" aria-label="anchor" href="#phsthememode-getmode"></a>
+</h4>
+<p>Returns the current theme mode as applied to the document.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>PHSThemeMode<span class="op">.</span><span class="fu">getMode</span>()<span class="op">;</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="co">// Returns: "light" | "dark"</span></span></code></pre></div>
+<p>Note: This returns the <em>resolved</em> mode. If the user selected
+“auto” and their system preference is dark, this returns
+<code>"dark"</code>.</p>
+</div>
+<div class="section level4">
+<h4 id="phsthememode-getresolvedtheme">
+<code>PHSThemeMode.getResolvedTheme()</code><a class="anchor" aria-label="anchor" href="#phsthememode-getresolvedtheme"></a>
+</h4>
+<p>Returns the effective visual theme.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>PHSThemeMode<span class="op">.</span><span class="fu">getResolvedTheme</span>()<span class="op">;</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">// Returns: "light" | "dark"</span></span></code></pre></div>
+<p>This reads the <code>data-phs-resolved-theme</code> attribute on the
+<code>&lt;html&gt;</code> element, which is the single source of truth
+for the current visual theme.</p>
+</div>
+<div class="section level4">
+<h4 id="phsthememode-setmodemode">
+<code>PHSThemeMode.setMode(mode)</code><a class="anchor" aria-label="anchor" href="#phsthememode-setmodemode"></a>
+</h4>
+<p>Sets the theme mode. Accepts <code>"light"</code>,
+<code>"dark"</code>, or <code>"auto"</code>.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>PHSThemeMode<span class="op">.</span><span class="fu">setMode</span>(<span class="st">"dark"</span>)<span class="op">;</span></span></code></pre></div>
+<p>This method:</p>
+<ol style="list-style-type: decimal">
+<li>Resolves the effective theme (<code>"auto"</code> checks system
+preference)</li>
+<li>Sets <code>data-bs-theme</code> on the <code>&lt;html&gt;</code>
+element</li>
+<li>Sets <code>data-phs-resolved-theme</code> on the
+<code>&lt;html&gt;</code> element</li>
+<li>Updates <code>color-scheme</code> CSS property</li>
+<li>Persists the choice to <code>localStorage</code>
+</li>
+<li>Syncs all theme selector radio buttons</li>
+<li>Updates theme-aware image sources</li>
+</ol>
+</div>
+<div class="section level4">
+<h4 id="phsthememode-toggle">
+<code>PHSThemeMode.toggle()</code><a class="anchor" aria-label="anchor" href="#phsthememode-toggle"></a>
+</h4>
+<p>Cycles through modes: <code>light</code> → <code>dark</code> →
+<code>auto</code> and then back to <code>light</code>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>PHSThemeMode<span class="op">.</span><span class="fu">toggle</span>()<span class="op">;</span></span></code></pre></div>
+</div>
+<div class="section level4">
+<h4 id="phsthememode-updatethemeawareassets">
+<code>PHSThemeMode.updateThemeAwareAssets()</code><a class="anchor" aria-label="anchor" href="#phsthememode-updatethemeawareassets"></a>
+</h4>
+<p>Manually triggers an update of theme-aware images. Called
+automatically by <code>setMode()</code>, but useful if you add
+theme-aware images dynamically.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>PHSThemeMode<span class="op">.</span><span class="fu">updateThemeAwareAssets</span>()<span class="op">;</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level3">
+<h3 id="storage">Storage<a class="anchor" aria-label="anchor" href="#storage"></a>
+</h3>
+<p>The user’s theme preference is stored in <code>localStorage</code>
+under the key <code>"phs-theme-mode"</code>. Valid values:
+<code>"light"</code>, <code>"dark"</code>, <code>"auto"</code>. If the
+stored value is invalid, it defaults to <code>"light"</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="dom-attributes">DOM attributes<a class="anchor" aria-label="anchor" href="#dom-attributes"></a>
+</h3>
+<p>The theme system sets these attributes on
+<code>document.documentElement</code>:</p>
+<table class="table">
+<colgroup>
+<col width="39%">
+<col width="28%">
+<col width="32%">
+</colgroup>
+<thead><tr class="header">
+<th>Attribute</th>
+<th>Values</th>
+<th>Purpose</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>data-bs-theme</code></td>
+<td>
+<code>"light"</code> / <code>"dark"</code>
+</td>
+<td>Bootstrap 5 theme switching</td>
+</tr>
+<tr class="even">
+<td><code>data-phs-resolved-theme</code></td>
+<td>
+<code>"light"</code> / <code>"dark"</code>
+</td>
+<td>Single source of truth</td>
+</tr>
+<tr class="odd">
+<td><code>style.colorScheme</code></td>
+<td>
+<code>"light"</code> / <code>"dark"</code>
+</td>
+<td>Browser UI hints</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="using-from-r">Using from R<a class="anchor" aria-label="anchor" href="#using-from-r"></a>
+</h3>
+<p>In a <code><a href="../reference/phs_custom.html">phs_custom()</a></code> server function, read the theme mode
+reactively using <code><a href="../reference/phs_get_theme_mode.html">phs_get_theme_mode()</a></code>:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_custom.html">phs_custom</a></span><span class="op">(</span></span>
+<span>  ui <span class="op">=</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html" class="external-link">plotOutput</a></span><span class="op">(</span><span class="st">"themed_plot"</span><span class="op">)</span>,</span>
+<span>  server <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">output</span><span class="op">$</span><span class="va">themed_plot</span> <span class="op">&lt;-</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html" class="external-link">renderPlot</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>      <span class="va">mode</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_get_theme_mode.html">phs_get_theme_mode</a></span><span class="op">(</span><span class="va">input</span><span class="op">)</span></span>
+<span>      <span class="va">bg</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">mode</span> <span class="op">==</span> <span class="st">"dark"</span><span class="op">)</span> <span class="st">"#1a1a2e"</span> <span class="kw">else</span> <span class="st">"#ffffff"</span></span>
+<span>      <span class="va">fg</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">mode</span> <span class="op">==</span> <span class="st">"dark"</span><span class="op">)</span> <span class="st">"#e8e8e8"</span> <span class="kw">else</span> <span class="st">"#333333"</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>bg <span class="op">=</span> <span class="va">bg</span>, fg <span class="op">=</span> <span class="va">fg</span>, col.axis <span class="op">=</span> <span class="va">fg</span>, col.lab <span class="op">=</span> <span class="va">fg</span><span class="op">)</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, pch <span class="op">=</span> <span class="fl">19</span>, col <span class="op">=</span> <span class="va">fg</span>, main <span class="op">=</span> <span class="st">"Themed Plot"</span><span class="op">)</span></span>
+<span>    <span class="op">}</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><code>phs_get_theme_mode(input)</code> reads the Shiny input value
+that is synced from the client-side theme state.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="theme-aware-images">Theme-aware images<a class="anchor" aria-label="anchor" href="#theme-aware-images"></a>
+</h2>
+<p>Images can automatically switch sources based on the active theme.
+This is required for things like the PHS logo, with the full-colour
+version only suitable for presentation on a white background. A
+theme-aware image allows an alternative, like the all-white version of
+the logo, to be available.</p>
+<div class="section level3">
+<h3 id="html-attributes">HTML attributes<a class="anchor" aria-label="anchor" href="#html-attributes"></a>
+</h3>
+<table class="table">
+<thead><tr class="header">
+<th>Attribute</th>
+<th>Required</th>
+<th>Purpose</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>data-phs-asset-light</code></td>
+<td>Yes</td>
+<td>Image path for light mode</td>
+</tr>
+<tr class="even">
+<td><code>data-phs-asset-dark</code></td>
+<td>No</td>
+<td>Image path for dark mode</td>
+</tr>
+</tbody>
+</table>
+<p>If <code>data-phs-asset-dark</code> is not set, the light path is
+used for all themes.</p>
+</div>
+<div class="section level3">
+<h3 id="from-r">From R<a class="anchor" aria-label="anchor" href="#from-r"></a>
+</h3>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_theme_aware_img.html">phs_theme_aware_img</a></span><span class="op">(</span></span>
+<span>  light_src <span class="op">=</span> <span class="st">"www/img/logo-light.png"</span>,</span>
+<span>  dark_src <span class="op">=</span> <span class="st">"www/img/logo-dark.png"</span>,</span>
+<span>  alt <span class="op">=</span> <span class="st">"Organisation logo"</span>,</span>
+<span>  width <span class="op">=</span> <span class="st">"200px"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="from-html">From HTML<a class="anchor" aria-label="anchor" href="#from-html"></a>
+</h3>
+<div class="sourceCode" id="cb8"><pre class="sourceCode html"><code class="sourceCode html"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">img</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="ot">  src=</span><span class="st">"img/logo-light.png"</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="ot">  data-phs-asset-light=</span><span class="st">"img/logo-light.png"</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="ot">  data-phs-asset-dark=</span><span class="st">"img/logo-dark.png"</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="ot">  alt=</span><span class="st">"Organisation logo"</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="dt">/&gt;</span></span></code></pre></div>
+<p>The <code>src</code> attribute is updated by
+<code>updateThemeAwareAssets()</code> whenever the theme mode
+changes.</p>
+</div>
+<div class="section level3">
+<h3 id="dynamic-images">Dynamic images<a class="anchor" aria-label="anchor" href="#dynamic-images"></a>
+</h3>
+<p>If you add theme-aware images to the DOM after page load (e.g., in a
+Shiny render function), call the update manually:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co">// After adding new img elements with data-phs-asset-* attributes</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>PHSThemeMode<span class="op">.</span><span class="fu">updateThemeAwareAssets</span>()<span class="op">;</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="url-router">URL router<a class="anchor" aria-label="anchor" href="#url-router"></a>
+</h2>
+<p>The router syncs the browser URL hash with the active navbar tab. No
+configuration needed — it activates automatically.</p>
+<div class="section level3">
+<h3 id="url-format">URL format<a class="anchor" aria-label="anchor" href="#url-format"></a>
+</h3>
+<table class="table">
+<thead><tr class="header">
+<th>URL</th>
+<th>Active page</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>/#/</code></td>
+<td>Default (first) tab</td>
+</tr>
+<tr class="even">
+<td><code>/#/about-data</code></td>
+<td>“About the data” page</td>
+</tr>
+<tr class="odd">
+<td><code>/#/topic-page/group-a</code></td>
+<td>Topic child page</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="deep-linking">Deep linking<a class="anchor" aria-label="anchor" href="#deep-linking"></a>
+</h3>
+<p>Users can share URLs with hash fragments. At document-ready, before
+Shiny starts, <code>activateEntryTab()</code> activates the page named
+in the hash by moving the active state onto that page’s navbar link and
+its own pane, so only that page’s outputs compute in Shiny’s first round
+trip. Once connected, the router sends the route parameters (the part of
+the address after <code>?</code>, the query string) as the
+<code>phs-route-params</code> input, and scrolls to a section anchor if
+the hash carries one. The server reads the same hash from
+<code>session$clientData$url_hash_initial</code>, resolves it with
+<code><a href="../reference/resolve_entry_page.html">resolve_entry_page()</a></code>, and calls
+<code><a href="https://rstudio.github.io/bslib/reference/nav_select.html" class="external-link">bslib::nav_select()</a></code> only if the tab the browser reports
+differs. <code>phs-nav-goto</code> carries a page id for an internal
+link, <code><a href="../reference/phs_navigate.html">phs_navigate()</a></code>, and the browser’s back and forward
+buttons.</p>
+</div>
+<div class="section level3">
+<h3 id="browser-history">Browser history<a class="anchor" aria-label="anchor" href="#browser-history"></a>
+</h3>
+<p>Back and forward buttons work via <code>popstate</code> event
+handling. Each tab change pushes a new history entry (using
+<code>history.pushState</code>), so the browser back button returns to
+the previous tab.</p>
+</div>
+<div class="section level3">
+<h3 id="programmatic-navigation-from-r">Programmatic navigation from R<a class="anchor" aria-label="anchor" href="#programmatic-navigation-from-r"></a>
+</h3>
+<p>Use <code><a href="../reference/phs_internal_link.html">phs_internal_link()</a></code> to create navigation links:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Anywhere a descriptor accepts UI</span></span>
+<span><span class="fu"><a href="../reference/phs_internal_link.html">phs_internal_link</a></span><span class="op">(</span><span class="st">"About this data"</span>, target_id <span class="op">=</span> <span class="st">"about-data"</span><span class="op">)</span></span></code></pre></div>
+<p>The link carries a <code>data-phs-link-to</code> attribute that the
+router reads on click. Plain markdown in a <code><a href="../reference/phs_text.html">phs_text()</a></code> block
+cannot create one, so route internal navigation through
+<code><a href="../reference/phs_internal_link.html">phs_internal_link()</a></code>.</p>
+<p>From server code:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Navigate programmatically</span></span>
+<span><span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/nav_select.html" class="external-link">nav_select</a></span><span class="op">(</span><span class="st">"phs-nav"</span>, selected <span class="op">=</span> <span class="st">"about-data"</span>, session <span class="op">=</span> <span class="va">session</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="constants">Constants<a class="anchor" aria-label="anchor" href="#constants"></a>
+</h3>
+<p>The router uses constants defined in both R and JavaScript:</p>
+<table class="table">
+<colgroup>
+<col width="22%">
+<col width="53%">
+<col width="8%">
+<col width="15%">
+</colgroup>
+<thead><tr class="header">
+<th>Constant</th>
+<th>R (<code>route_constants.R</code>)</th>
+<th>JS</th>
+<th>Value</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Nav element ID</td>
+<td><code>NAV_ID</code></td>
+<td><code>NAV_ID</code></td>
+<td><code>"phs-nav"</code></td>
+</tr>
+<tr class="even">
+<td>Navigation input</td>
+<td><code>NAV_GOTO_INPUT</code></td>
+<td><code>NAV_GOTO_INPUT</code></td>
+<td><code>"phs-nav-goto"</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="section level2">
+<h2 id="tab-download-button-management">Tab-download button management<a class="anchor" aria-label="anchor" href="#tab-download-button-management"></a>
+</h2>
+<p>For charts with data tabs, a delegated event handler manages download
+button visibility. When the user switches between “Chart” and “Data”
+tabs, the corresponding download button is shown/hidden.</p>
+<p><strong>Key file:</strong>
+<code>inst/www/js/phs-tab-download.js</code></p>
+<div class="section level3">
+<h3 id="data-attributes">Data attributes<a class="anchor" aria-label="anchor" href="#data-attributes"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="37%">
+<col width="31%">
+<col width="31%">
+</colgroup>
+<thead><tr class="header">
+<th>Attribute</th>
+<th>Element</th>
+<th>Purpose</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>data-phs-tab-download</code></td>
+<td>Container div</td>
+<td>Marks a tabbed chart container</td>
+</tr>
+<tr class="even">
+<td><code>data-phs-download-chart</code></td>
+<td>Download button</td>
+<td>Download for chart tab</td>
+</tr>
+<tr class="odd">
+<td><code>data-phs-download-data</code></td>
+<td>Download button</td>
+<td>Download for data tab</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="how-it-works">How it works<a class="anchor" aria-label="anchor" href="#how-it-works"></a>
+</h3>
+<ol style="list-style-type: decimal">
+<li>On <code>shown.bs.tab</code> events within a
+<code>[data-phs-tab-download]</code> container, the handler checks the
+active tab</li>
+<li>If the “Chart” tab is active, <code>data-phs-download-chart</code>
+buttons are shown and <code>data-phs-download-data</code> buttons are
+hidden</li>
+<li>If the “Data” tab is active, the reverse applies</li>
+</ol>
+<p>This uses event delegation — a single listener on
+<code>document</code> handles all chart instances. No per-instance
+JavaScript is injected.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="custom-event-integration">Custom event integration<a class="anchor" aria-label="anchor" href="#custom-event-integration"></a>
+</h2>
+<div class="section level3">
+<h3 id="listening-for-theme-changes">Listening for theme changes<a class="anchor" aria-label="anchor" href="#listening-for-theme-changes"></a>
+</h3>
+<p>To respond to theme mode changes in custom JavaScript:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co">// Option 1: Watch the data-bs-theme attribute</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="kw">const</span> observer <span class="op">=</span> <span class="kw">new</span> <span class="bu">MutationObserver</span>(<span class="kw">function</span>(mutations) {</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  mutations<span class="op">.</span><span class="fu">forEach</span>(<span class="kw">function</span>(mutation) {</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>    <span class="cf">if</span> (mutation<span class="op">.</span><span class="at">attributeName</span> <span class="op">===</span> <span class="st">"data-bs-theme"</span>) {</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>      <span class="kw">const</span> theme <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="at">documentElement</span><span class="op">.</span><span class="fu">getAttribute</span>(<span class="st">"data-bs-theme"</span>)<span class="op">;</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>      <span class="bu">console</span><span class="op">.</span><span class="fu">log</span>(<span class="st">"Theme changed to:"</span><span class="op">,</span> theme)<span class="op">;</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>      <span class="co">// Update your custom components</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>    }</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>})<span class="op">;</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a>observer<span class="op">.</span><span class="fu">observe</span>(<span class="bu">document</span><span class="op">.</span><span class="at">documentElement</span><span class="op">,</span> {</span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a>  <span class="dt">attributes</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a>  <span class="dt">attributeFilter</span><span class="op">:</span> [<span class="st">"data-bs-theme"</span>]</span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co">// Option 2: Check on demand</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="kw">const</span> isDark <span class="op">=</span> PHSThemeMode<span class="op">.</span><span class="fu">getResolvedTheme</span>() <span class="op">===</span> <span class="st">"dark"</span><span class="op">;</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="listening-for-page-navigation">Listening for page navigation<a class="anchor" aria-label="anchor" href="#listening-for-page-navigation"></a>
+</h3>
+<div class="sourceCode" id="cb14"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co">// Watch for hash changes</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">"popstate"</span><span class="op">,</span> <span class="kw">function</span>() {</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="kw">const</span> page <span class="op">=</span> <span class="bu">window</span><span class="op">.</span><span class="at">location</span><span class="op">.</span><span class="at">hash</span><span class="op">.</span><span class="fu">substring</span>(<span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="bu">console</span><span class="op">.</span><span class="fu">log</span>(<span class="st">"Navigated to:"</span><span class="op">,</span> page <span class="op">||</span> <span class="st">"home"</span>)<span class="op">;</span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>})<span class="op">;</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">// Or watch Shiny input changes</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="fu">$</span>(<span class="bu">document</span>)<span class="op">.</span><span class="fu">on</span>(<span class="st">"shiny:inputchanged"</span><span class="op">,</span> <span class="kw">function</span>(<span class="bu">event</span>) {</span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>  <span class="cf">if</span> (<span class="bu">event</span><span class="op">.</span><span class="at">name</span> <span class="op">===</span> <span class="st">"phs-nav"</span>) {</span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">log</span>(<span class="st">"Tab changed to:"</span><span class="op">,</span> <span class="bu">event</span><span class="op">.</span><span class="at">value</span>)<span class="op">;</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>  }</span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="file-reference">File reference<a class="anchor" aria-label="anchor" href="#file-reference"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="40%">
+<col width="60%">
+</colgroup>
+<thead><tr class="header">
+<th>File</th>
+<th>Purpose</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>inst/www/js/phs-theme-mode.js</code></td>
+<td>Theme mode management, asset switching</td>
+</tr>
+<tr class="even">
+<td><code>inst/www/js/phs-router.js</code></td>
+<td>URL hash routing, deep linking</td>
+</tr>
+<tr class="odd">
+<td><code>inst/www/js/phs-tab-download.js</code></td>
+<td>Tab-download button delegation</td>
+</tr>
+<tr class="even">
+<td><code>R/phs_theme_mode.R</code></td>
+<td>R-side theme mode functions</td>
+</tr>
+<tr class="odd">
+<td><code>R/route_constants.R</code></td>
+<td>Shared navigation constants</td>
+</tr>
+</tbody>
+</table>
+</div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
+</div>
+
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Russell McCreath.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+</div>
+
+    </footer>
+</div>
+
+
+
+
+
+  <html><head><script>
+  // Swap the page content for the marked-up copy and back.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-preview-toggle]");
+    if (!button) return;
+    var plain = document.getElementById("main");
+    var diff = document.getElementById("main-diff");
+    if (!plain || !diff) return;
+    var showing = !diff.hidden;
+    diff.hidden = showing;
+    plain.hidden = !showing;
+  });
+</script>
+</head></html></body>
+</html>

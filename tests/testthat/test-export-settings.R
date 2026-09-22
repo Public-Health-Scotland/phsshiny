@@ -36,7 +36,9 @@ test_that("a valid data request is returned cleaned", {
 
 test_that("unknown or mismatched formats are refused", {
   expect_error(
-    check_export_settings(list(what = "image", format = "gif", width = 800, height = 600), chart_target),
+    check_export_settings(
+      list(what = "image", format = "gif", width = 800, height = 600), chart_target
+    ),
     class = "phs_export_refused"
   )
   expect_error(
@@ -44,7 +46,9 @@ test_that("unknown or mismatched formats are refused", {
     class = "phs_export_refused"
   )
   expect_error(
-    check_export_settings(list(what = "image", format = "png", width = 800, height = 600), table_target),
+    check_export_settings(
+      list(what = "image", format = "png", width = 800, height = 600), table_target
+    ),
     class = "phs_export_refused"
   )
 })

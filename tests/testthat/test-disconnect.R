@@ -97,6 +97,10 @@ test_that("controls that need the server are frozen rather than left doing nothi
   freeze <- js_block(disconnect_js, "function freeze()")
   expect_match(freeze, ".phs-control-panel", fixed = TRUE)
   expect_match(freeze, ".shiny-download-link", fixed = TRUE)
+  # The visible Download button that opens the export dialog is a plain
+  # button rather than a download link itself, so it needs its own entry
+  # in the freeze list to read as unavailable like other downloads.
+  expect_match(freeze, "[data-phs-export]", fixed = TRUE)
   expect_match(js_block(disconnect_js, "function disable("), "el.disabled = true", fixed = TRUE)
   expect_match(js_block(disconnect_js, "function freezeLink("), "aria-disabled", fixed = TRUE)
   # The navigation tabs are a Shiny input too, but moving between pages

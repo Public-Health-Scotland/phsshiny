@@ -77,6 +77,16 @@
       if (!isFinite(n)) return null;
       return Math.min(MAX_SIZE, Math.max(MIN_SIZE, n));
     }
+    // Clamps a size field's own value and writes the clamped number back
+    // into it, so a reader who typed 5000 sees 4000 rather than a preview
+    // silently made at a size the field no longer shows.
+    function clampField(el) {
+      var value = clamp(el.value);
+      if (value !== null && String(value) !== el.value) {
+        el.value = value;
+      }
+      return value;
+    }
     function setStatus(text) {
       q(".phs-export-status").textContent = text;
     }
@@ -105,7 +115,7 @@
       var preset = q("#phs-export-size").value;
       var size;
       if (preset === "custom") {
-        size = [clamp(q("#phs-export-width").value), clamp(q("#phs-export-height").value)];
+        size = [clampField(q("#phs-export-width")), clampField(q("#phs-export-height"))];
       } else if (preset === "screen") {
         size = screenSize();
       } else {
@@ -356,6 +366,11 @@
       setChecked("image-format", "png");
       setChecked("data-format", "csv");
       setChecked("rows", "shown");
+      // Plain labels, not whatever counts the last component's preview
+      // left behind. updateRowCounts() fills the real counts in once
+      // this component's own preview replies.
+      q('label[for="phs-export-rows-shown"]').textContent = "Rows as shown";
+      q('label[for="phs-export-rows-all"]').textContent = "All rows";
       q("#phs-export-size").value = "screen";
       var size = screenSize();
       q("#phs-export-width").value = size[0];
@@ -400,12 +415,19 @@
           });
         return;
       }
+      // The preview already holds an object URL for this blob when there
+      // is one to reuse. Only a URL made here, for the anchor alone, is
+      // this function's own to revoke.
+      var url = state.objectUrl;
+      var ownUrl = !url;
+      if (ownUrl) url = URL.createObjectURL(state.blob);
       var a = document.createElement("a");
-      a.href = state.objectUrl || URL.createObjectURL(state.blob);
+      a.href = url;
       a.download = filename;
       document.body.appendChild(a);
       a.click();
       a.remove();
+      if (ownUrl) URL.revokeObjectURL(url);
       bootstrap.Modal.getOrCreateInstance(dialog()).hide();
     }
 
@@ -417,7 +439,15 @@
     document.addEventListener("DOMContentLoaded", function () {
       var d = dialog();
       if (!d) return;
-      d.querySelector(".phs-export-form").addEventListener("change", scheduleRender);
+      // The file name field fires "change" on blur, including the blur
+      // caused by a mousedown on Save, which would disable Save before
+      // its click is handled and lose that first click. Its own "input"
+      // listener below already keeps the extension in step as the reader
+      // types, so nothing is lost by skipping it here.
+      d.querySelector(".phs-export-form").addEventListener("change", function (e) {
+        if (e.target.id === "phs-export-filename") return;
+        scheduleRender();
+      });
       d.querySelector(".phs-export-form").addEventListener("input", function (e) {
         if (e.target.id === "phs-export-filename") {
           updateFields();
@@ -429,16 +459,10 @@
         e.preventDefault();
       });
       d.querySelector(".phs-export-save").addEventListener("click", save);
-      // Focus must leave the dialog before Bootstrap marks it aria-hidden,
-      // which happens between hide.bs.modal and hidden.bs.modal, so the
-      // first call moves focus out at that point. Bootstrap's own focus
-      // trap is still active at hide.bs.modal and immediately pulls focus
-      // back onto the close button, so a second call on hidden.bs.modal
-      // (once the trap has deactivated) is what actually leaves focus on
-      // the trigger — without it the browser drops focus to <body> once
-      // the close button itself stops being focusable. The rest of the
-      // cleanup has no such ordering constraint and stays on
-      // hidden.bs.modal.
+      // Bootstrap's focus trap is still active at hide.bs.modal and pulls
+      // focus straight back to the close button, so the trigger needs
+      // focusing again on hidden.bs.modal, once the trap has deactivated,
+      // for it to stick.
       d.addEventListener("hide.bs.modal", function () {
         if (state.trigger) state.trigger.focus();
       });
@@ -458,11 +482,9 @@
       Shiny.addCustomMessageHandler("phs-export-ready", onReady);
     }
 
-    // phs-disconnect.js freezes every other control on the page and sets
-    // the "phs-disconnected" class disconnected() reads, but a dialog
-    // already open with a ready preview sits outside that sweep — nothing
-    // re-runs render() to notice the class changed — so the same
-    // shiny:disconnected signal is listened for here directly.
+    // phs-disconnect.js freezes every other control on the page, but a
+    // dialog already open with a ready preview sits outside that sweep,
+    // so the same shiny:disconnected signal is listened for here too.
     $(document).on("shiny:disconnected", function () {
       var d = dialog();
       if (d && d.classList.contains("show")) {

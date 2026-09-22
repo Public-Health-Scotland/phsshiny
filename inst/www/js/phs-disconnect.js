@@ -132,7 +132,7 @@
       document.querySelectorAll(".shiny-download-link").forEach(freezeLink);
       document
         .querySelectorAll(
-          ".shiny-bound-input, .action-button, .phs-chart-controls-trigger",
+          ".shiny-bound-input, .action-button, .phs-chart-controls-trigger, [data-phs-export]",
         )
         .forEach(freezeControl);
     }

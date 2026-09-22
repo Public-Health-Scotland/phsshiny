@@ -70,15 +70,6 @@ probe_svg_device <- function() {
 }
 
 
-#' File extension for an export format
-#' @param format Character. One of the formats in \code{.EXPORT_FORMATS}.
-#' @return Character.
-#' @keywords internal
-export_extension <- function(format) {
-  format
-}
-
-
 #' Check download settings sent by the browser
 #'
 #' @description
@@ -150,7 +141,7 @@ check_export_settings <- function(settings, target) {
     height   = height,
     annotate = annotate,
     rows     = rows,
-    filename = paste0(stem, ".", export_extension(format))
+    filename = paste0(stem, ".", format)
   )
 }
 
@@ -473,15 +464,31 @@ prepare_export <- function(request, session) {
     return(refuse("This chart's image is made in your browser."))
   }
 
-  entry$set_ctx()
-  data <- shiny::isolate(
-    if (identical(settings$rows, "all")) entry$get_all_data() else entry$get_data()
-  )
-  about <- entry$about(settings$rows)
-  path <- file.path(export_session_dir(session), settings$filename)
-
-  written <- tryCatch(
+  # Everything from here on can fail in ways the caller does not control
+  # (a data source erroring, a req() inside get_data() raising a silent
+  # validation failure), and any of it running unguarded would either end
+  # the reader's session or leave the dialog waiting for a reply that
+  # never comes. One tryCatch around the whole thing means every failure
+  # reaches the reader as a plain refusal instead.
+  tryCatch(
     {
+      entry$set_ctx()
+      data <- shiny::isolate(
+        if (identical(settings$rows, "all")) entry$get_all_data() else entry$get_data()
+      )
+      about <- entry$about(settings$rows)
+
+      # Filed under the component as well as the file name, so two
+      # components preparing a file with the same name in one session
+      # cannot overwrite each other's file while the reader is deciding
+      # between them. The name served to the reader is settings$filename
+      # alone.
+      component_dir <- file.path(
+        export_session_dir(session), export_file_stem(component, fallback = "component")
+      )
+      dir.create(component_dir, showWarnings = FALSE)
+      path <- file.path(component_dir, settings$filename)
+
       if (identical(settings$what, "image")) {
         write_chart_image(
           path, entry$render_func, data, settings$format,
@@ -491,45 +498,59 @@ prepare_export <- function(request, session) {
       } else {
         write_data_file(path, data, settings$format, about)
       }
-      TRUE
+
+      entry$prepared <- list(path = path, filename = settings$filename)
+
+      n_rows <- if (is.data.frame(data)) nrow(data) else 0L
+      row_counts <- NULL
+      if (identical(settings$what, "data")) {
+        shown <- if (identical(settings$rows, "shown")) {
+          n_rows
+        } else {
+          nrow(shiny::isolate(entry$get_data()))
+        }
+        row_counts <- list(shown = shown)
+        if (isTRUE(entry$allow_all_rows)) {
+          row_counts$all <- if (identical(settings$rows, "all")) {
+            n_rows
+          } else {
+            nrow(shiny::isolate(entry$get_all_data()))
+          }
+        }
+      }
+
+      c(reply, list(
+        ok = TRUE,
+        filename = settings$filename,
+        rows = as.integer(n_rows),
+        row_counts = if (!is.null(row_counts)) lapply(row_counts, as.integer),
+        preview = if (identical(settings$what, "data")) export_preview(data)
+      ))
     },
     phs_export_draw_failed = function(e) {
-      # Passed as a cli value ("{msg}"), not spliced into the template -
-      # see dev_inform(). A stray brace in an upstream conditionMessage()
-      # would otherwise be parsed as a placeholder of its own.
+      # Passed as a cli value, not spliced into the template. A stray
+      # brace in an upstream conditionMessage() would otherwise be
+      # parsed as a placeholder of its own. See dev_inform().
       # nolint next: object_usage_linter. Read by the "{msg}" template below.
       msg <- conditionMessage(e)
       dev_inform("{msg}", .id = "phs_export_draw")
-      "The chart could not be drawn at this size."
+      refuse("The chart could not be drawn at this size.")
+    },
+    # req(FALSE) and similar validation failures raise this class rather
+    # than a plain error, and carry no message worth reporting, but they
+    # still need a reply so the dialog does not hang waiting for one.
+    shiny.silent.error = function(e) {
+      refuse("The file could not be prepared.")
     },
     error = function(e) {
-      # Same cli-value precaution as above, and for the same reason - see
+      # Same cli value precaution as above, for the same reason. See
       # dev_inform().
       # nolint next: object_usage_linter. Read by the "{msg}" template below.
       msg <- conditionMessage(e)
       dev_inform("{msg}", .id = "phs_export_write")
-      "The file could not be prepared."
+      refuse("The file could not be prepared.")
     }
   )
-  if (!isTRUE(written)) {
-    return(refuse(written))
-  }
-
-  entry$prepared <- list(path = path, filename = settings$filename)
-
-  n_rows <- if (is.data.frame(data)) nrow(data) else 0L
-  row_counts <- list(shown = nrow(shiny::isolate(entry$get_data())))
-  if (isTRUE(entry$allow_all_rows)) {
-    row_counts$all <- nrow(shiny::isolate(entry$get_all_data()))
-  }
-
-  c(reply, list(
-    ok = TRUE,
-    filename = settings$filename,
-    rows = as.integer(n_rows),
-    row_counts = lapply(row_counts, as.integer),
-    preview = if (identical(settings$what, "data")) export_preview(data)
-  ))
 }
 
 
@@ -805,6 +826,7 @@ build_export_dialog <- function() {
 
 
 #' htmlDependency for the download dialog script
+#' @return An \code{htmlDependency}.
 #' @keywords internal
 phs_export_dialog_dependency <- function() {
   htmltools::htmlDependency(

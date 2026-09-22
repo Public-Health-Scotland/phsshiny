@@ -6,6 +6,9 @@
 \usage{
 phs_export_dialog_dependency()
 }
+\value{
+An \code{htmlDependency}.
+}
 \description{
 htmlDependency for the download dialog script
 }

@@ -20,6 +20,16 @@ make_entry <- function(kind = "table", allow_all_rows = FALSE, engine = NULL) {
   entry
 }
 
+# Reads the id a materialised component's Download button carries, the
+# same attribute the dialog script reads, rather than reconstructing the
+# id from the page and component names by hand.
+export_button_component_id <- function(ui) {
+  html <- as.character(htmltools::renderTags(ui)$html)
+  doc <- xml2::read_html(html)
+  button <- xml2::xml_find_first(doc, "//*[@data-phs-export]")
+  xml2::xml_attr(button, "data-phs-export")
+}
+
 test_that("a data request writes the file and replies with a preview", {
   session <- shiny::MockShinySession$new()
   register_export(session, "page-table1", make_entry())
@@ -122,6 +132,32 @@ test_that("empty data is reported so Save can be disabled", {
   expect_identical(reply$rows, 0L)
 })
 
+test_that("an error reading the data is reported as a plain message", {
+  session <- shiny::MockShinySession$new()
+  entry <- make_entry()
+  entry$get_data <- function() stop("database connection lost")
+  register_export(session, "page-table1", entry)
+  reply <- prepare_export(list(
+    request_id = 1, component = "page-table1",
+    settings = list(what = "data", format = "csv")
+  ), session)
+  expect_false(reply$ok)
+  expect_identical(reply$message, "The file could not be prepared.")
+})
+
+test_that("a silent validation failure in the data is reported as a plain message", {
+  session <- shiny::MockShinySession$new()
+  entry <- make_entry()
+  entry$get_data <- function() shiny::req(FALSE)
+  register_export(session, "page-table1", entry)
+  reply <- prepare_export(list(
+    request_id = 1, component = "page-table1",
+    settings = list(what = "data", format = "csv")
+  ), session)
+  expect_false(reply$ok)
+  expect_identical(reply$message, "The file could not be prepared.")
+})
+
 test_that("prepared files live in one folder per session", {
   session <- shiny::MockShinySession$new()
   dir1 <- export_session_dir(session)
@@ -140,14 +176,21 @@ test_that("a materialised table registers itself and can be prepared", {
     caption = "Cases", download = TRUE
   )
   result <- materialise(tbl,
-    ns = shiny::NS("p"),
     context = list(
       page_index = 1, section_index = 1, item_index = 1, page_id = "p"
     )
   )
 
+  # Read the id the button carries rather than typing it out, so this test
+  # still finds the right component if the id-generation scheme changes.
+  # A page-level module is not wired up here, so the id the button
+  # carries has not been namespaced yet, unlike a running app. Applying
+  # the live session's own ns() to it reaches the same key
+  # register_export() stores the entry under.
+  local_id <- export_button_component_id(result$ui)
+  output_id <- paste0(local_id, "_export")
   shiny::testServer(result$server, {
-    component_id <- session$ns("pg1-sec1-table1")
+    component_id <- session$ns(local_id)
     entry <- session$userData$.phs_export_registry[[component_id]]
     expect_false(is.null(entry))
 
@@ -155,10 +198,7 @@ test_that("a materialised table registers itself and can be prepared", {
     # before anything has been prepared reaches our own refusal rather than
     # Shiny's "no such output" error, which proves the handler is registered
     # under this id and reads from this entry.
-    expect_error(
-      output[["pg1-sec1-table1_export"]],
-      "No file has been prepared"
-    )
+    expect_error(output[[output_id]], "No file has been prepared")
 
     reply <- prepare_export(list(
       request_id = 1, component = component_id,
@@ -168,7 +208,7 @@ test_that("a materialised table registers itself and can be prepared", {
     expect_identical(reply$rows, 2L)
 
     # Now that a file is prepared, the same handler serves it without error.
-    expect_no_error(output[["pg1-sec1-table1_export"]])
+    expect_no_error(output[[output_id]])
   })
 })
 
@@ -179,20 +219,20 @@ test_that("a materialised chart registers itself and can be prepared", {
     engine = "plot", alt_text = "Cases by year", download = TRUE
   )
   result <- materialise(chart,
-    ns = shiny::NS("p"),
     context = list(
       page_index = 1, section_index = 1, item_index = 1, page_id = "p"
     )
   )
 
+  # See the table test above for why the id is read from the button and
+  # then namespaced through the live session.
+  local_id <- export_button_component_id(result$ui)
+  output_id <- paste0(local_id, "_export")
   shiny::testServer(result$server, {
-    component_id <- session$ns("pg1-sec1-chart1")
+    component_id <- session$ns(local_id)
     entry <- session$userData$.phs_export_registry[[component_id]]
     expect_false(is.null(entry))
-    expect_error(
-      output[["pg1-sec1-chart1_export"]],
-      "No file has been prepared"
-    )
+    expect_error(output[[output_id]], "No file has been prepared")
 
     reply <- prepare_export(list(
       request_id = 1, component = component_id,
@@ -200,6 +240,33 @@ test_that("a materialised chart registers itself and can be prepared", {
     ), session)
     expect_true(reply$ok)
 
-    expect_no_error(output[["pg1-sec1-chart1_export"]])
+    expect_no_error(output[[output_id]])
   })
+})
+
+test_that("the app-level observer replies to a prepare request with phs-export-ready", {
+  app <- phs_app(
+    title = "Export reply test",
+    home_page = phs_home_page(phs_section("S", phs_table(data.frame(x = 1))))
+  )
+
+  # MockShinySession's own sendCustomMessage is a no-op, so the message the
+  # observer sends is captured by overriding it on this session rather than
+  # reading it back from the session afterwards.
+  session <- shiny::MockShinySession$new()
+  sent <- NULL
+  session$sendCustomMessage <- function(type, message) {
+    sent <<- list(type = type, message = message)
+  }
+
+  shiny::testServer(app, session = session, {
+    component_id <- names(session$userData$.phs_export_registry)[[1]]
+    session$setInputs(phs_export_prepare = list(
+      request_id = 1, component = component_id,
+      settings = list(what = "data", format = "csv")
+    ))
+  })
+
+  expect_identical(sent$type, "phs-export-ready")
+  expect_true(sent$message$ok)
 })

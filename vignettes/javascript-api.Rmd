@@ -255,6 +255,53 @@ A chart's single Download button opens the shared download dialog
 data whichever tab is showing.
 
 
+## Download dialog
+
+Every chart and table with `download = TRUE` gets one Download button,
+and every app with at least one of those buttons gets one shared dialog.
+The button carries what the dialog needs as data attributes, and the
+dialog talks to the server through one Shiny input and one custom
+message.
+
+**Key file:** `inst/www/js/phs-export-dialog.js`
+
+### The Download button
+
+The button `build_export_button()` builds carries these attributes,
+read by the dialog when it opens:
+
+| Attribute | Holds |
+|-----------|-------|
+| `data-phs-export` | The component's namespaced id, sent back as `component` in a prepare request |
+| `data-phs-export-kind` | `"chart"` or `"table"` |
+| `data-phs-export-engine` | The chart's rendering engine, `"plotly"` for a plotly chart |
+| `data-phs-export-stem` | The file name stem, before the date stamp and extension |
+| `data-phs-export-title` / `data-phs-export-subtitle` / `data-phs-export-source` | Shown in the dialog title and drawn into an annotated image |
+| `data-phs-export-alt` | The chart's alt text, used as the preview image's own alt text |
+| `data-phs-export-all-rows` | `"true"` when the "All rows" choice should be offered |
+| `data-phs-export-svg` | `"true"` when the server can draw SVG for this chart |
+
+### Preparing a file
+
+A plotly image is drawn in the browser and never reaches the server.
+Everything else, an image from a static chart, a table's CSV or Excel
+file, goes through one round trip:
+
+1. The dialog sends the reader's settings as the `phs_export_prepare`
+   input: `request_id`, `component` (the button's `data-phs-export`
+   value) and `settings` (what, format, size, rows and file name).
+2. The server checks the settings, writes the file, and replies with
+   the `phs-export-ready` custom message: the same `request_id`, `ok`,
+   and either a `message` explaining a refusal or the file's name, row
+   count and a preview.
+3. Once `ok` is `TRUE`, the dialog fetches the file through the
+   component's hidden download link and shows the preview.
+
+The `request_id` exists because a reader can change a setting before an
+earlier request has replied. Only a reply whose `request_id` matches the
+most recent request is used.
+
+
 ## Custom event integration
 
 ### Listening for theme changes

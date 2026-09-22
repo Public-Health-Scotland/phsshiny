@@ -26,7 +26,10 @@ test_that("a table card has one Download button and a hidden link", {
   expect_match(html, "data-phs-export-kind=\"table\"", fixed = TRUE)
   expect_match(html, "data-phs-export-stem=\"Cases_by_board\"", fixed = TRUE)
   expect_match(html, "data-phs-export-all-rows=\"false\"", fixed = TRUE)
-  expect_match(html, "table1_export\"[^>]*shiny-download-link|shiny-download-link[^>]*table1_export\"")
+  expect_match(
+    html,
+    "table1_export\"[^>]*shiny-download-link|shiny-download-link[^>]*table1_export\""
+  )
   expect_no_match(html, "Download CSV", fixed = TRUE)
   expect_equal(lengths(regmatches(html, gregexpr("data-phs-export=", html))), 1L)
 })

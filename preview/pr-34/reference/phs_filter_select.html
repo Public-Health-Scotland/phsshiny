@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><title>Select filter — phs_filter_select • phsshiny</title><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Select filter — phs_filter_select"><meta name="description" content="Creates a select / dropdown filter that matches values in a data column.
+Supports single or multiple selection.
+For multi-select with all_option, the &quot;All&quot; label is rendered as a
+tree branch wrapping the choices as children. Native tree-checkbox
+semantics handle the parent &amp;lt;-&amp;gt; descendants linking - clicking the &quot;All&quot;
+branch checks every leaf, unchecking any leaf flips the branch to an
+indeterminate state. When every leaf is checked, the filter applies no
+restriction.
+For single-select, all_option is silently ignored - a single-select
+filter is exclusionary by definition (the user must pick exactly one
+value), so a generic &quot;show everything&quot; option doesn't fit. Use
+multiple = TRUE if you need an &quot;all&quot; affordance, or
+phs_switch() when the need is to toggle options (an
+aggregation / faceting concern, not a filter concern)."><meta property="og:description" content="Creates a select / dropdown filter that matches values in a data column.
+Supports single or multiple selection.
+For multi-select with all_option, the &quot;All&quot; label is rendered as a
+tree branch wrapping the choices as children. Native tree-checkbox
+semantics handle the parent &amp;lt;-&amp;gt; descendants linking - clicking the &quot;All&quot;
+branch checks every leaf, unchecking any leaf flips the branch to an
+indeterminate state. When every leaf is checked, the filter applies no
+restriction.
+For single-select, all_option is silently ignored - a single-select
+filter is exclusionary by definition (the user must pick exactly one
+value), so a generic &quot;show everything&quot; option doesn't fit. Use
+multiple = TRUE if you need an &quot;all&quot; affordance, or
+phs_switch() when the need is to toggle options (an
+aggregation / faceting concern, not a filter concern)."><html><head><style>
+  /* Preview-only chrome. None of this exists on the published site. */
+  .preview-dot {
+    display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%;
+    margin-left: 0.35em; vertical-align: middle;
+  }
+  .preview-dot-added { background: #1a7f37; }
+  .preview-dot-changed { background: #d29922; }
+  .preview-banner {
+    border-left: 4px solid; padding: 0.6rem 1rem; margin: 0 0 1.25rem 0;
+    border-radius: 0.25rem; display: flex; gap: 1rem; align-items: center;
+    flex-wrap: wrap;
+  }
+  .preview-banner-added { border-color: #1a7f37; background: #e9f5ec; }
+  .preview-banner-changed { border-color: #d29922; background: #fbf3e0; }
+  .preview-banner button {
+    font: inherit; padding: 0.25rem 0.75rem; border-radius: 0.25rem;
+    border: 1px solid currentColor; background: white; cursor: pointer;
+  }
+  .preview-banner button[aria-pressed="true"] { background: #333; color: white; }
+  #main-diff ins { background: #d3f2dc; text-decoration: underline; }
+  #main-diff del { background: #fadada; text-decoration: line-through; }
+  .preview-summary li { margin-bottom: 0.35rem; }
+  .preview-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head></html></head><body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9011</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
+    <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
+    <li><a class="dropdown-item" href="../articles/content-descriptors.html">Content descriptors</a></li>
+    <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
+    <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
+    <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
+    <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-developer"><li><a class="dropdown-item" href="../articles/architecture.html">Architecture</a></li>
+    <li><a class="dropdown-item" href="../articles/component-guide.html">Component design guide</a></li>
+    <li><a class="dropdown-item" href="../articles/component-overrides.html">Component overrides</a></li>
+    <li><a class="dropdown-item" href="../articles/design-tokens.html">Design tokens</a></li>
+    <li><a class="dropdown-item" href="../articles/javascript-api.html">JavaScript API</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Other</h6></li>
+    <li><a class="dropdown-item" href="../articles/dev-mode.html">Dev mode</a></li>
+    <li><a class="dropdown-item" href="../articles/forms.html">Forms</a></li>
+  </ul></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <li class="nav-item"><a class="nav-link" href="../preview-changes.html">Changes in this pull request (31)</a></li></ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/public-health-scotland/phsshiny/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul></div>
+
+
+  </div>
+</nav><div class="container template-reference-topic">
+<div class="row">
+  <main id="main" class="col-md-9"><div class="page-header">
+
+      <h1>Select filter</h1>
+      <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/bug-fix/caption-busy-state/R/phs_filters.R" class="external-link"><code>R/phs_filters.R</code></a></small>
+      <div class="d-none name"><code>phs_filter_select.Rd</code></div>
+    </div>
+
+    <div class="ref-description section level2">
+    <p>Creates a select / dropdown filter that matches values in a data column.
+Supports single or multiple selection.</p>
+<p>For multi-select with <code>all_option</code>, the "All" label is rendered as a
+<strong>tree branch</strong> wrapping the choices as children. Native tree-checkbox
+semantics handle the parent &lt;-&gt; descendants linking - clicking the "All"
+branch checks every leaf, unchecking any leaf flips the branch to an
+indeterminate state. When every leaf is checked, the filter applies no
+restriction.</p>
+<p>For single-select, <code>all_option</code> is silently ignored - a single-select
+filter is exclusionary by definition (the user must pick exactly one
+value), so a generic "show everything" option doesn't fit. Use
+<code>multiple = TRUE</code> if you need an "all" affordance, or
+<code><a href="phs_switch.html">phs_switch()</a></code> when the need is to toggle options (an
+aggregation / faceting concern, not a filter concern).</p>
+    </div>
+
+    <div class="section level2">
+    <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">phs_filter_select</span><span class="op">(</span></span>
+<span>  id <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">column</span>,</span>
+<span>  <span class="va">label</span>,</span>
+<span>  choices <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  data <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  selected <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  multiple <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  all_option <span class="op">=</span> <span class="st">"All"</span>,</span>
+<span>  search <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  max_select <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  max_select_counter <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  placeholder <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  optional <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+    </div>
+
+    <div class="section level2">
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
+
+
+<dl><dt id="arg-id">id<a class="anchor" aria-label="anchor" href="#arg-id"></a></dt>
+<dd><p>Character. Filter input ID (unique within page). Used in URL
+query parameters and for opting in/out of filters.</p></dd>
+
+
+<dt id="arg-column">column<a class="anchor" aria-label="anchor" href="#arg-column"></a></dt>
+<dd><p>Character. Data column name to filter on. Must match a
+column in the data passed to tables/charts/KPIs.</p></dd>
+
+
+<dt id="arg-label">label<a class="anchor" aria-label="anchor" href="#arg-label"></a></dt>
+<dd><p>Character. Filter label displayed to users.</p></dd>
+
+
+<dt id="arg-choices">choices<a class="anchor" aria-label="anchor" href="#arg-choices"></a></dt>
+<dd><p>Character vector or named character vector, or <code>NULL</code>.
+If named, names are shown to users and values are matched against data.
+If <code>NULL</code>, <code>data</code> must be provided and choices are derived
+from the unique sorted non-NA values in <code>column</code>.
+Can also be computed dynamically, e.g.
+<code>choices = unique(sort(my_data$Board))</code>.</p></dd>
+
+
+<dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
+<dd><p>Data frame or <code>NULL</code>. When <code>choices</code> is <code>NULL</code>,
+unique sorted values from <code>data[[column]]</code> are used as choices.
+Ignored when <code>choices</code> is provided.</p></dd>
+
+
+<dt id="arg-selected">selected<a class="anchor" aria-label="anchor" href="#arg-selected"></a></dt>
+<dd><p>Character or <code>NULL</code>. Default selection(s).
+When <code>NULL</code>:</p><ul><li><p>Multi-select: defaults to all choices (no rows excluded).</p></li>
+<li><p>Single-select: defaults to the first choice.</p></li>
+</ul><p>Supplying an explicit <code>selected</code> sets the documented default for
+the per-filter Clear button - pressing Clear restores this value.</p></dd>
+
+
+<dt id="arg-multiple">multiple<a class="anchor" aria-label="anchor" href="#arg-multiple"></a></dt>
+<dd><p>Logical. Allow multiple selections? Default: <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-all-option">all_option<a class="anchor" aria-label="anchor" href="#arg-all-option"></a></dt>
+<dd><p>Character or <code>NULL</code>. Multi-select only. Label for
+an "All" branch wrapping the choices: selecting it checks every leaf
+(which equals "no filter applied"). Silently ignored for single-select.
+Default: <code>"All"</code>.</p></dd>
+
+
+<dt id="arg-search">search<a class="anchor" aria-label="anchor" href="#arg-search"></a></dt>
+<dd><p>Logical. Show a search box inside the dropdown panel. The
+box is auto-suppressed for short lists (5 or fewer leaves) so it
+doesn't clutter small filters; set <code>search = FALSE</code> to force-hide
+it on longer lists. Default: <code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-max-select">max_select<a class="anchor" aria-label="anchor" href="#arg-max-select"></a></dt>
+<dd><p>Integer or <code>NULL</code>. Maximum number of items the
+user may select. <code>NULL</code> (default) means no limit. Multi-select
+only. When set, further selection is blocked once the cap is reached.</p></dd>
+
+
+<dt id="arg-max-select-counter">max_select_counter<a class="anchor" aria-label="anchor" href="#arg-max-select-counter"></a></dt>
+<dd><p>Logical. Show the <code>"X / N selected"</code>
+counter beside the trigger when <code>max_select</code> is set.
+Default: <code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-placeholder">placeholder<a class="anchor" aria-label="anchor" href="#arg-placeholder"></a></dt>
+<dd><p>Character or <code>NULL</code>. Placeholder shown in the
+trigger button when no value is selected. Default: <code>NULL</code> (the
+component falls back to the localised default).</p></dd>
+
+
+<dt id="arg-optional">optional<a class="anchor" aria-label="anchor" href="#arg-optional"></a></dt>
+<dd><p>Logical. Whether the filter is hidden until the user adds
+it via the panel's "Edit filters" affordance. Default: <code>FALSE</code>
+(always visible).</p></dd>
+
+</dl></div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>A <code>phs_filter_select</code> descriptor.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="choice-shapes">Choice shapes<a class="anchor" aria-label="anchor" href="#choice-shapes"></a></h2>
+
+
+<p><code>choices</code> accepts two shapes. The shape determines how the
+dropdown renders, semantics stay flat in both cases.</p><dl><dt>Flat</dt>
+<dd><p>A character vector, optionally named. Renders as a list
+    of leaves with no nesting. Example: <code>c("A", "B", "C")</code>.</p></dd>
+
+  <dt>Grouped</dt>
+<dd><p>A named list of character vectors. Group names render
+    as non-selectable branch headings; values become leaves under
+    each branch. Example:
+    <code>list(East = c("Fife", "Lothian"), South = "Borders")</code>.</p></dd>
+
+
+</dl><p>Hierarchical (tree) data requires <code><a href="phs_filter_select_tree.html">phs_filter_select_tree()</a></code>,
+which exposes tree-only options like <code>expand_level</code> and
+<code>multi_level</code> and supports <code><a href="phs_tree_group.html">phs_tree_group()</a></code> headings.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="phs_control_panel.html">phs_control_panel()</a></code>, <code><a href="phs_page.html">phs_page()</a></code>,
+  <code><a href="phs_switch.html">phs_switch()</a></code> for view-mode toggles (aggregation / facet).</p>
+<p>Other filters:
+<code><a href="phs_control_panel.html">phs_control_panel()</a></code>,
+<code><a href="phs_filter_custom.html">phs_filter_custom()</a></code>,
+<code><a href="phs_filter_range.html">phs_filter_range()</a></code>,
+<code><a href="phs_filter_range_date.html">phs_filter_range_date()</a></code>,
+<code><a href="phs_filter_select_scoped.html">phs_filter_select_scoped()</a></code>,
+<code><a href="phs_filter_select_tree.html">phs_filter_select_tree()</a></code>,
+<code><a href="phs_scoped_lookup.html">phs_scoped_lookup()</a></code>,
+<code><a href="phs_switch.html">phs_switch()</a></code>,
+<code><a href="phs_tree_group.html">phs_tree_group()</a></code></p></div>
+    </div>
+
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co"># Auto-derive choices from data (unique sorted values of the column)</span></span></span>
+<span class="r-in"><span><span class="fu">phs_filter_select</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  id <span class="op">=</span> <span class="st">"board"</span>,</span></span>
+<span class="r-in"><span>  column <span class="op">=</span> <span class="st">"Board"</span>,</span></span>
+<span class="r-in"><span>  label <span class="op">=</span> <span class="st">"NHS Board"</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">hospital_data</span> <span class="co"># choices derived from unique(hospital_data$Board)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Multi-select with "All" branch (the default for multiple = TRUE).</span></span></span>
+<span class="r-in"><span><span class="co"># Selecting "All boards" checks every child; unchecking any leaf marks</span></span></span>
+<span class="r-in"><span><span class="co"># the branch indeterminate. With every leaf checked, no rows are excluded.</span></span></span>
+<span class="r-in"><span><span class="fu">phs_filter_select</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  id <span class="op">=</span> <span class="st">"board"</span>,</span></span>
+<span class="r-in"><span>  column <span class="op">=</span> <span class="st">"Board"</span>,</span></span>
+<span class="r-in"><span>  label <span class="op">=</span> <span class="st">"NHS Board"</span>,</span></span>
+<span class="r-in"><span>  choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NHS Ayrshire and Arran"</span>, <span class="st">"NHS Borders"</span>, <span class="st">"NHS Shetland"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  multiple <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  all_option <span class="op">=</span> <span class="st">"All boards"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Single-select: pick exactly one value. all_option is ignored here</span></span></span>
+<span class="r-in"><span><span class="fu">phs_filter_select</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  id <span class="op">=</span> <span class="st">"metric"</span>,</span></span>
+<span class="r-in"><span>  column <span class="op">=</span> <span class="st">"Metric"</span>,</span></span>
+<span class="r-in"><span>  label <span class="op">=</span> <span class="st">"Metric"</span>,</span></span>
+<span class="r-in"><span>  choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Admissions"</span>, <span class="st">"Bed days"</span>, <span class="st">"Length of stay"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  selected <span class="op">=</span> <span class="st">"Admissions"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Named choices (display label vs stored value)</span></span></span>
+<span class="r-in"><span><span class="fu">phs_filter_select</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  id <span class="op">=</span> <span class="st">"region"</span>,</span></span>
+<span class="r-in"><span>  column <span class="op">=</span> <span class="st">"Region_Code"</span>,</span></span>
+<span class="r-in"><span>  label <span class="op">=</span> <span class="st">"Region"</span>,</span></span>
+<span class="r-in"><span>  choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"East"</span> <span class="op">=</span> <span class="st">"E"</span>, <span class="st">"West"</span> <span class="op">=</span> <span class="st">"W"</span>, <span class="st">"North"</span> <span class="op">=</span> <span class="st">"N"</span>, <span class="st">"South"</span> <span class="op">=</span> <span class="st">"S"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Russell McCreath.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+</div>
+
+    </footer></div>
+
+
+
+
+
+  <html><head><script>
+  // Swap the page content for the marked-up copy and back.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-preview-toggle]");
+    if (!button) return;
+    var plain = document.getElementById("main");
+    var diff = document.getElementById("main-diff");
+    if (!plain || !diff) return;
+    var showing = !diff.hidden;
+    diff.hidden = showing;
+    plain.hidden = !showing;
+  });
+</script>
+</head></html></body></html>

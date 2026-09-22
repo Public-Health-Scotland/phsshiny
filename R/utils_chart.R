@@ -93,53 +93,6 @@ render_chart <- function(output, id, data_fn, render_func,
 }
 
 
-#' Export control for a chart (in development)
-#'
-#' @description
-#' Builds the "Export image" control for the active chart engine, the
-#' download counterpart to \code{\link{build_chart_output}()}.
-#'
-#' Static charts are redrawn on the server into an image, so the control is a
-#' Shiny download link served by \code{\link{write_chart_image}()}. Plotly
-#' charts are already drawn in the reader's browser, so the control is a
-#' plain button that asks plotly to write the image there. That path needs
-#' no browser or document converter on the server, takes no server time, and
-#' captures the chart exactly as the reader sees it.
-#'
-#' @param download_id Character. The (already namespaced) id for the control.
-#'   For the plot engine this is the id of the download handler.
-#' @param engine Character. Chart engine, \code{"plot"} or \code{"plotly"}.
-#' @param chart_output_id Character. The (already namespaced) id of the chart
-#'   output, which the browser export reads the drawn chart from.
-#' @param file_stem Character. File name without date or extension, from
-#'   \code{\link{export_file_stem}()}.
-#'
-#' @return An htmltools tag.
-#' @keywords internal
-build_chart_export_control <- function(download_id, engine, chart_output_id,
-                                       file_stem) {
-  switch(engine,
-    plot = build_download_button(
-      download_id,
-      label = "Export image", icon_name = "image"
-    ),
-    plotly = htmltools::attachDependencies(
-      htmltools::tags$button(
-        id = download_id,
-        type = "button",
-        class = "btn btn-sm btn-outline-secondary phs-download-btn",
-        `data-phs-plotly-export` = chart_output_id,
-        `data-phs-export-filename` = file_stem,
-        bsicons::bs_icon("image"),
-        htmltools::tags$span("Export image")
-      ),
-      phs_chart_export_dependency()
-    ),
-    stop(sprintf("Unknown chart engine: \"%s\".", engine), call. = FALSE)
-  )
-}
-
-
 #' File name stem for a chart or table export (in development)
 #'
 #' @description
@@ -158,26 +111,5 @@ export_file_stem <- function(title, fallback = "chart") {
     return(fallback)
   }
   gsub("[^A-Za-z0-9_-]", "_", title)
-}
-
-
-#' htmlDependency for the browser chart export
-#'
-#' @description
-#' Provides the script behind the plotly "Export image" button. Uses event
-#' delegation on \code{[data-phs-plotly-export]}, so the script is loaded once
-#' however many plotly charts an app holds.
-#'
-#' @return An \code{htmltools::htmlDependency}.
-#' @keywords internal
-phs_chart_export_dependency <- function() {
-  htmltools::htmlDependency(
-    name = "phs-chart-export",
-    version = as.character(utils::packageVersion("phsshiny")),
-    package = "phsshiny",
-    src = "www/js",
-    script = "phs-chart-export.js",
-    all_files = FALSE
-  )
 }
 

@@ -13,7 +13,8 @@ summarise_app_data(pages, registry)
 returned for the same pages.}
 }
 \value{
-A named list of counts.
+A named list of counts, including \code{downloads}, the tables
+  and charts that offer the download dialog.
 }
 \description{
 Walks the page tree once and counts the data components it holds, how

@@ -597,3 +597,182 @@ register_component_export <- function(x, kind, component_id, context_comp,
   shiny::outputOptions(output, output_id, suspendWhenHidden = FALSE)
   invisible(entry)
 }
+
+
+#' The Download button for a chart or table
+#'
+#' @param namespaced_id Character. The component's namespaced id.
+#' @param kind \code{"chart"} or \code{"table"}.
+#' @param x The descriptor.
+#'
+#' @return A tag list: the button, then the hidden download link the dialog
+#'   fetches prepared files through.
+#' @keywords internal
+build_export_button <- function(namespaced_id, kind, x) {
+  title <- if (identical(kind, "table")) x$caption else x$title
+  fallback <- if (identical(kind, "table")) "data" else "chart"
+  alt <- if (identical(kind, "chart") && !(length(x$alt_text) == 1L && is.na(x$alt_text))) {
+    x$alt_text
+  }
+  htmltools::tagList(
+    htmltools::tags$button(
+      type = "button",
+      class = "btn btn-sm btn-outline-secondary phs-download-btn",
+      `aria-haspopup` = "dialog",
+      `data-phs-export` = namespaced_id,
+      `data-phs-export-kind` = kind,
+      `data-phs-export-engine` = x$engine,
+      `data-phs-export-stem` = export_file_stem(title, fallback = fallback),
+      `data-phs-export-title` = title,
+      `data-phs-export-subtitle` = x$subtitle,
+      `data-phs-export-source` = x$metadata$source,
+      `data-phs-export-alt` = alt,
+      `data-phs-export-all-rows` = if (isTRUE(x$download_all_rows)) "true" else "false",
+      `data-phs-export-svg` = if (export_svg_available()) "true" else "false",
+      bsicons::bs_icon("download"),
+      htmltools::tags$span("Download")
+    ),
+    htmltools::tags$a(
+      id = paste0(namespaced_id, "_export"),
+      class = "shiny-download-link phs-export-link phs-hidden",
+      href = "",
+      download = NA,
+      tabindex = "-1",
+      `aria-hidden` = "true"
+    )
+  )
+}
+
+
+#' The download dialog
+#'
+#' @description
+#' One dialog per app, filled from the pressed button's data attributes by
+#' \code{phs-export-dialog.js}. Fields the current export does not use are
+#' hidden by the script with \code{.phs-hidden}.
+#'
+#' @return A tag.
+#' @keywords internal
+build_export_dialog <- function() {
+  radio <- function(name, value, label, checked = FALSE) {
+    id <- paste0("phs-export-", name, "-", value)
+    htmltools::tags$div(
+      class = "form-check",
+      htmltools::tags$input(
+        class = "form-check-input", type = "radio", name = paste0("phs-export-", name),
+        id = id, value = value, checked = if (checked) NA
+      ),
+      htmltools::tags$label(class = "form-check-label", `for` = id, label)
+    )
+  }
+  field <- function(name, legend, ...) {
+    htmltools::tags$fieldset(
+      class = "phs-export-field", `data-phs-export-field` = name,
+      htmltools::tags$legend(class = "phs-export-legend", legend),
+      ...
+    )
+  }
+
+  htmltools::tags$div(
+    class = "modal fade", id = "phs-export-dialog", tabindex = "-1",
+    role = "dialog", `aria-modal` = "true",
+    `aria-labelledby` = "phs-export-dialog-title",
+    htmltools::tags$div(
+      class = "modal-dialog modal-lg modal-dialog-scrollable",
+      htmltools::tags$div(
+        class = "modal-content phs-modal phs-export-dialog",
+        htmltools::tags$div(
+          class = "modal-header",
+          htmltools::tags$h2(class = "modal-title phs-modal-title", id = "phs-export-dialog-title", "Download"),
+          htmltools::tags$button(type = "button", class = "btn-close", `data-bs-dismiss` = "modal", `aria-label` = "Close")
+        ),
+        htmltools::tags$div(
+          class = "modal-body phs-export-body",
+          htmltools::tags$form(
+            class = "phs-export-form", novalidate = NA,
+            field(
+              "what", "What to download",
+              radio("what", "image", "Image", checked = TRUE),
+              radio("what", "data", "Data")
+            ),
+            field(
+              "image-format", "Format",
+              radio("image-format", "png", "PNG", checked = TRUE),
+              radio("image-format", "svg", "SVG")
+            ),
+            field(
+              "data-format", "Format",
+              radio("data-format", "csv", "CSV", checked = TRUE),
+              radio("data-format", "xlsx", "Excel")
+            ),
+            field(
+              "size", "Size",
+              htmltools::tags$label(class = "form-label", `for` = "phs-export-size", "Image size"),
+              htmltools::tags$select(
+                class = "form-select", id = "phs-export-size",
+                htmltools::tags$option(value = "screen", selected = NA, "As on screen"),
+                htmltools::tags$option(value = "document", "Document (1600 × 900)"),
+                htmltools::tags$option(value = "slide", "Slide (1920 × 1080)"),
+                htmltools::tags$option(value = "square", "Square (1080 × 1080)"),
+                htmltools::tags$option(value = "custom", "Custom")
+              ),
+              htmltools::tags$div(
+                class = "phs-export-custom-size phs-hidden",
+                htmltools::tags$label(class = "form-label", `for` = "phs-export-width", "Width in pixels"),
+                htmltools::tags$input(class = "form-control", type = "number", id = "phs-export-width", min = 300, max = 4000, step = 1),
+                htmltools::tags$label(class = "form-label", `for` = "phs-export-height", "Height in pixels"),
+                htmltools::tags$input(class = "form-control", type = "number", id = "phs-export-height", min = 300, max = 4000, step = 1)
+              )
+            ),
+            htmltools::tags$div(
+              class = "form-check phs-export-field", `data-phs-export-field` = "annotate",
+              htmltools::tags$input(class = "form-check-input", type = "checkbox", id = "phs-export-annotate", checked = NA),
+              htmltools::tags$label(class = "form-check-label", `for` = "phs-export-annotate", "Include title and source")
+            ),
+            field(
+              "rows", "Rows",
+              radio("rows", "shown", "Rows as shown", checked = TRUE),
+              radio("rows", "all", "All rows")
+            ),
+            htmltools::tags$div(
+              class = "phs-export-field", `data-phs-export-field` = "filename",
+              htmltools::tags$label(class = "form-label", `for` = "phs-export-filename", "File name"),
+              htmltools::tags$div(
+                class = "input-group",
+                htmltools::tags$input(class = "form-control", type = "text", id = "phs-export-filename", maxlength = 100, autocomplete = "off"),
+                htmltools::tags$span(class = "input-group-text phs-export-extension", ".png")
+              ),
+              htmltools::tags$p(class = "form-text phs-export-location", "")
+            )
+          ),
+          htmltools::tags$section(
+            class = "phs-export-preview", `aria-labelledby` = "phs-export-preview-heading",
+            htmltools::tags$h3(class = "phs-export-preview-heading", id = "phs-export-preview-heading", "Preview"),
+            htmltools::tags$div(class = "phs-export-preview-body")
+          ),
+          htmltools::tags$p(class = "phs-export-status", role = "status", `aria-live` = "polite")
+        ),
+        htmltools::tags$div(
+          class = "modal-footer",
+          htmltools::tags$button(type = "button", class = "btn btn-outline-secondary", `data-bs-dismiss` = "modal", "Cancel"),
+          htmltools::tags$button(type = "button", class = "btn btn-primary phs-export-save", disabled = NA, "Save")
+        )
+      )
+    ),
+    phs_export_dialog_dependency()
+  )
+}
+
+
+#' htmlDependency for the download dialog script
+#' @keywords internal
+phs_export_dialog_dependency <- function() {
+  htmltools::htmlDependency(
+    name = "phs-export-dialog",
+    version = as.character(utils::packageVersion("phsshiny")),
+    package = "phsshiny",
+    src = "www/js",
+    script = "phs-export-dialog.js",
+    all_files = FALSE
+  )
+}

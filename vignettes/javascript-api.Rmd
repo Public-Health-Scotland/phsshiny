@@ -233,32 +233,26 @@ The router uses constants defined in both R and JavaScript:
 | Navigation input | `NAV_GOTO_INPUT` | `NAV_GOTO_INPUT` | `"phs-nav-goto"` |
 
 
-## Tab-download button management
+## Chart tabs
 
-For charts with data tabs, a delegated event handler manages download
-button visibility. When the user switches between "Chart" and "Data"
-tabs, the corresponding download button is shown/hidden.
+For charts with data tabs, DataTables cannot measure column widths while
+its table sits inside a hidden tab pane, so a delegated event handler
+adjusts the columns each time a tab is shown.
 
-**Key file:** `inst/www/js/phs-tab-download.js`
-
-### Data attributes
-
-| Attribute | Element | Purpose |
-|-----------|---------|---------|
-| `data-phs-tab-download` | Container div | Marks a tabbed chart container |
-| `data-phs-download-chart` | Download button | Download for chart tab |
-| `data-phs-download-data` | Download button | Download for data tab |
+**Key file:** `inst/www/js/phs-chart-tabs.js`
 
 ### How it works
 
-1. On `shown.bs.tab` events within a `[data-phs-tab-download]` container,
-   the handler checks the active tab
-2. If the "Chart" tab is active, `data-phs-download-chart` buttons are
-   shown and `data-phs-download-data` buttons are hidden
-3. If the "Data" tab is active, the reverse applies
+On `shown.bs.tab` events, the handler finds any `table.dataTable`
+inside the pane that was just shown and calls
+`DataTable.columns.adjust().draw(false)` on it.
 
 This uses event delegation — a single listener on `document` handles
 all chart instances. No per-instance JavaScript is injected.
+
+A chart's single Download button opens the shared download dialog
+(`inst/www/js/phs-export-dialog.js`), which offers the image and the
+data whichever tab is showing.
 
 
 ## Custom event integration
@@ -314,6 +308,7 @@ $(document).on("shiny:inputchanged", function(event) {
 |------|---------|
 | `inst/www/js/phs-theme-mode.js` | Theme mode management, asset switching |
 | `inst/www/js/phs-router.js` | URL hash routing, deep linking |
-| `inst/www/js/phs-tab-download.js` | Tab-download button delegation |
+| `inst/www/js/phs-chart-tabs.js` | Adjusts DataTables columns when a chart's Data tab is shown |
+| `inst/www/js/phs-export-dialog.js` | The shared download dialog for every chart and table |
 | `R/phs_theme_mode.R` | R-side theme mode functions |
 | `R/route_constants.R` | Shared navigation constants |

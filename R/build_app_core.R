@@ -462,6 +462,12 @@ build_app_core <- function(title, subtitle = NULL,
     addAttrs(`aria-label` = "Main")$
     allTags()
 
+  # The download dialog is shared by every chart and table, so it is added
+  # once, and only when some component offers a download.
+  if (app_summary$downloads > 0L) {
+    ui <- htmltools::tagQuery(ui)$find(".navbar")$after(build_export_dialog())$allTags()
+  }
+
   for (attr_name in names(page_attrs)) {
     attr(ui, attr_name) <- page_attrs[[attr_name]]
   }

@@ -65,7 +65,8 @@ collect_data_declarations <- function(pages) {
 #' @param pages A list of page descriptors.
 #' @param registry The registry \code{\link{collect_data_declarations}()}
 #'   returned for the same pages.
-#' @return A named list of counts.
+#' @return A named list of counts, including \code{downloads}, the tables
+#'   and charts that offer the download dialog.
 #' @keywords internal
 summarise_app_data <- function(pages, registry) {
   # An environment rather than a list, because the walk is recursive and
@@ -75,6 +76,7 @@ summarise_app_data <- function(pages, registry) {
   counts$declared <- 0L
   counts$undeclared <- 0L
   counts$custom <- 0L
+  counts$downloads <- 0L
 
   visit <- function(node) {
     if (is.null(node)) {
@@ -93,6 +95,9 @@ summarise_app_data <- function(pages, registry) {
           counts$undeclared <- counts$undeclared + 1L
         }
       }
+      if (inherits(node, c("phs_table", "phs_chart")) && isTRUE(node$download)) {
+        counts$downloads <- counts$downloads + 1L
+      }
       return(invisible())
     }
     for (child in node$children %||% list()) visit(child)
@@ -107,6 +112,7 @@ summarise_app_data <- function(pages, registry) {
     declared = counts$declared,
     undeclared = counts$undeclared,
     custom = counts$custom,
+    downloads = counts$downloads,
     datasets = length(registry),
     with_contract = sum(vapply(registry, function(d) {
       # A contract that cannot be read is not a contract for counting

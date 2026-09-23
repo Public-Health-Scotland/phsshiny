@@ -388,6 +388,8 @@ body {
 .btn-link:focus-visible,
 .btn-check:focus-visible + .btn,
 .nav-link:focus-visible,
+.navbar-toggler:focus-visible,
+.navbar-toggle:focus-visible,
 .nav-tabs > li > a:focus-visible,
 .nav-pills > li > a:focus-visible,
 :where(ul.nav.navbar-nav > li) > a:focus-visible,

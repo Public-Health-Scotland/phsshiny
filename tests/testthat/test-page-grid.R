@@ -55,6 +55,7 @@ test_that("a dashboard with filters uses the grid with a sidebar", {
 test_that("the sidebar body is a size container for its filters", {
   scss_dir <- system.file("sass", package = "phsshiny")
   if (!nzchar(scss_dir)) scss_dir <- "../../inst/sass"
-  scss <- paste(readLines(file.path(scss_dir, "components", "_filter-sidebar.scss")), collapse = "\n")
+  sidebar_scss <- file.path(scss_dir, "components", "_filter-sidebar.scss")
+  scss <- paste(readLines(sidebar_scss), collapse = "\n")
   expect_match(scss, "container-type: inline-size", fixed = TRUE)
 })

@@ -317,8 +317,15 @@ $phs-sidebar-offset: calc(
     // The drawer is the scrolling box, rather than the body inside it,
     // because a phone cannot scroll the page behind a fixed drawer. This
     // is what lets the actions sit directly under the last filter on a
-    // short list and stick to the bottom edge on a long one.
+    // short list and stick to the bottom edge on a long one. Scrolling to
+    // a focused filter parks it flush against the edge, where the box
+    // clips the part of its focus ring drawn outside it, so the resting
+    // place is pulled in by the ring's own reach.
     overflow-y: auto;
+    // The room is the focus ring's own reach, its width plus the 1px it
+    // is offset by, in a calc() because the width is in rem and the
+    // offset in px, which LibSass cannot add itself.
+    scroll-padding-block: calc(#{$focus-ring-width} + 1px);
     // unquote() so Sass doesn't evaluate the CSS min() (also a Sass fn) at compile.
     width: unquote("min(360px, 90vw)");
     border-radius: 0;

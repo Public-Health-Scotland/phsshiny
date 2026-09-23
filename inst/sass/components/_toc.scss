@@ -121,9 +121,17 @@
 // TOC nav (the link list itself)
 // =============================================================================
 
+// The list's own container scrolls, and a scrolling box clips whatever is
+// drawn outside its edge. A link runs the full width, so without room on
+// the right its focus ring is cut down that side. The room is the ring's
+// own reach, its width plus its offset, so it follows the ring if that
+// ever changes.
 .phs-toc__nav {
-  padding: map-get($phs-spacing-scale, 3) 0 map-get($phs-spacing-scale, 3)
-    map-get($phs-spacing-scale, 4);
+  // The room is the focus ring's own reach, its width plus the 1px it is
+  // offset by, in a calc() because the width is in rem and the offset in
+  // px, which LibSass cannot add itself.
+  padding: map-get($phs-spacing-scale, 3) calc(#{$focus-ring-width} + 1px)
+    map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
   border-left: 2px solid var(--phs-color-border, #{$grey-medium});
 
   @include media-breakpoint-down(lg) {

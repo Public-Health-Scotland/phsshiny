@@ -21,8 +21,8 @@ phsshiny gives every app a bookmarkable, keyboard-friendly navigation
 model with no setup. Pages become navbar tabs, topics become dropdowns,
 and the URL stays in step with the active tab and the section a reader is
 viewing. An application with more pages than the navbar row can hold
-keeps the pages that fit in the row and reaches the rest through the
-"More" menu, which lists them under a "Pages" heading. Nothing about a
+shows a menu button in place of the row, the same one a narrow screen
+gets, and every page and topic sits in the menu it opens. Nothing about a
 page changes, and its address is the same either way.
 
 This article covers how pages are structured, how the table of

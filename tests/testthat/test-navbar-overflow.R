@@ -1,8 +1,9 @@
-# The navbar row cannot wrap, so phs-navbar.js decides which page links fit
-# and moves the rest into the More menu. The decision is one function taking
-# item widths and the room available, which these tests call directly. What
-# they protect is the rule a reader sees: the links that fit stay in reading
-# order, and the first one that does not take every link after it with it.
+# The navbar row cannot wrap, so phs-navbar.js measures the page links and
+# gives the whole navbar its collapsed presentation, the menu button and the
+# menu, as soon as they do not fit. The decision is one function taking item
+# widths and the room available, which these tests call directly. They
+# protect the rule a reader sees, that the row stays a row only while every
+# link in it fits, so no link is ever left out of a row that is still shown.
 
 navbar_js <- function() {
   path <- system.file("www", "js", "phs-navbar.js", package = "phsshiny")
@@ -13,7 +14,7 @@ navbar_js <- function() {
 # The module is written for a browser. These stand-ins are enough for it to
 # reach the line that publishes the measuring function, and its own safety
 # net swallows whatever it asks for afterwards that is not here.
-overflow_context <- function() {
+fit_context <- function() {
   ctx <- V8::v8()
   ctx$eval("
     var window = globalThis;
@@ -32,50 +33,45 @@ overflow_context <- function() {
 
 # I() keeps a one-element vector an array on the way into JavaScript, where
 # it would otherwise arrive as a bare number with no length to walk.
-first_overflow_index <- function(ctx, widths, available) {
-  ctx$call(
-    "phsNavbarOverflow.firstOverflowIndex",
-    I(as.numeric(widths)),
-    available
-  )
+items_fit <- function(ctx, widths, available) {
+  ctx$call("phsNavbarFit.itemsFit", I(as.numeric(widths)), available)
 }
 
 test_that("the measuring function is reachable outside a browser", {
   skip_if_not_installed("V8")
   skip_if_not(file.exists(navbar_js()), "phs-navbar.js not found")
-  ctx <- overflow_context()
-  expect_identical(ctx$eval("typeof phsNavbarOverflow.firstOverflowIndex"), "function")
+  ctx <- fit_context()
+  expect_identical(ctx$eval("typeof phsNavbarFit.itemsFit"), "function")
 })
 
-test_that("nothing overflows when every item fits the room", {
+test_that("a row with room to spare fits", {
   skip_if_not_installed("V8")
   skip_if_not(file.exists(navbar_js()), "phs-navbar.js not found")
-  ctx <- overflow_context()
-  expect_identical(first_overflow_index(ctx, c(100, 100, 100), 400), 3L)
+  ctx <- fit_context()
+  expect_true(items_fit(ctx, c(100, 100, 100), 400))
   # A row filled exactly to the edge still fits. A strictly-greater test is
-  # what makes the last item stay rather than move into the menu over a
-  # width it occupies perfectly.
-  expect_identical(first_overflow_index(ctx, c(100, 100, 100), 300), 3L)
+  # what keeps the navbar a row over a width it occupies perfectly.
+  expect_true(items_fit(ctx, c(100, 100, 100), 300))
 })
 
-test_that("the first item past the room takes the rest with it", {
+test_that("one item past the room is enough to not fit", {
   skip_if_not_installed("V8")
   skip_if_not(file.exists(navbar_js()), "phs-navbar.js not found")
-  ctx <- overflow_context()
-  # Room for two of these three, so the third is where the overflow starts.
-  expect_identical(first_overflow_index(ctx, c(100, 100, 100), 250), 2L)
-  # A narrow item after a wide one does not jump the queue, because the row
-  # must keep its reading order rather than fill its gaps.
-  expect_identical(first_overflow_index(ctx, c(100, 400, 10), 150), 1L)
+  ctx <- fit_context()
+  # Room for two of these three.
+  expect_false(items_fit(ctx, c(100, 100, 100), 250))
+  # A single pixel over is over. Nothing is dropped to make the rest fit,
+  # so the answer turns on the whole row rather than on any one item.
+  expect_false(items_fit(ctx, c(100, 100, 100), 299))
 })
 
 test_that("no room and no items are both answered", {
   skip_if_not_installed("V8")
   skip_if_not(file.exists(navbar_js()), "phs-navbar.js not found")
-  ctx <- overflow_context()
-  expect_identical(first_overflow_index(ctx, c(100, 100), 0), 0L)
+  ctx <- fit_context()
+  expect_false(items_fit(ctx, c(100, 100), 0))
   # Negative room happens when the More menu alone is wider than the space,
   # and must not be read as room for the first item.
-  expect_identical(first_overflow_index(ctx, c(100), -50), 0L)
-  expect_identical(first_overflow_index(ctx, numeric(0), 500), 0L)
+  expect_false(items_fit(ctx, c(100), -50))
+  expect_true(items_fit(ctx, numeric(0), 500))
 })

@@ -12,7 +12,8 @@ filter_batch_manager(
   global_filter_items,
   added_rv,
   last_applied_rv,
-  filter_prefix
+  filter_prefix,
+  group_ids = list()
 )
 }
 \arguments{
@@ -38,6 +39,9 @@ Updated on each Apply so reset handlers can find the post-Apply value.}
 \item{filter_prefix}{Character. The page-scoped prefix for
 \code{session$userData} keys (e.g. \code{"home_filter_"}). Computed
 by the panel from \code{context$component_id} or \code{context$page_id}.}
+
+\item{group_ids}{Named list mapping each sidebar group key to its filter
+ids, so the unsaved marker can show on the group that holds the change.}
 }
 \value{
 The \code{staged_rv} \code{reactiveValues} so the panel server

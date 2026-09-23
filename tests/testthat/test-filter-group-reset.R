@@ -1,0 +1,114 @@
+# Each sidebar group resets only its own filters, so a reader can clear page
+# filters without losing the filters that apply to every page.
+#
+# reset_single_filter() only reaches the browser through
+# session$sendInputMessage(), which shiny::testServer() does not feed back
+# into input. So the assertions here watch state the reset handler writes
+# directly (added_rv, gating an optional filter's own userData reactive,
+# and the global filter store) rather than the raw input value, the same
+# limitation test-control_panel_server.R's "Reset" test notes. The board
+# filter below is optional for this reason - its own userData reactive
+# reads added_rv directly, so a group reset shows up without needing that
+# round trip.
+#
+# Every test sets up session$userData$nav_rv and global_filter_rv before
+# touching input, because the panel always wires an observer that restores
+# the global ("year") filter's input on navigation to this page, and that
+# observer errors without a nav_rv in place - even in a test that never
+# exercises the global filter itself.
+#
+# The edit_filter and reset_group observers are ignoreInit-guarded, and the
+# very first setInputs() call in a testServer session consumes that initial
+# flush regardless of which input it carries (the same shape the "optional
+# filter" test in test-control_panel_server.R needs), so each test below
+# opens with an unrelated priming call.
+
+group_panel <- function(mode = "instant") {
+  materialise(
+    phs_control_panel(
+      phs_filter_select("board", "Board", "Board", c("A", "B"),
+        multiple = TRUE, optional = TRUE
+      ),
+      mode = mode
+    ),
+    ns = shiny::NS("p"),
+    context = list(
+      page_id = "p", scope = "page", content_page_count = 2L,
+      global_items = list(
+        phs_filter_select("year", "Year", "Year", c("2024", "2025"), multiple = TRUE)
+      )
+    )
+  )
+}
+
+test_that("resetting the page group leaves global filters alone", {
+  result <- group_panel()
+  shiny::testServer(result$server, {
+    session$userData$global_filter_rv <- shiny::reactiveValues(year = NULL)
+    session$userData$nav_rv <- shiny::reactive("p")
+    session$setInputs(year = "2024")
+
+    session$setInputs(edit_filter = list(id = "board", action = "add"))
+    session$setInputs(board = "A", year = "2025")
+
+    expect_equal(session$userData[["p_filter_board"]]()$value, "A")
+    expect_false(is.null(session$userData$global_filter_rv$year))
+
+    session$setInputs(reset_group = "page")
+
+    # The page group's own filter is back to its unadded default.
+    expect_null(session$userData[["p_filter_board"]]())
+    # The global group, not part of this reset, keeps its value.
+    expect_false(is.null(session$userData$global_filter_rv$year))
+  })
+})
+
+test_that("an unknown group key is ignored", {
+  result <- group_panel()
+  shiny::testServer(result$server, {
+    session$userData$global_filter_rv <- shiny::reactiveValues(year = NULL)
+    session$userData$nav_rv <- shiny::reactive("p")
+    session$setInputs(board = character(0))
+
+    session$setInputs(edit_filter = list(id = "board", action = "add"))
+    session$setInputs(board = "A")
+    expect_false(is.null(session$userData[["p_filter_board"]]()))
+
+    expect_no_error(session$setInputs(reset_group = "nope"))
+    expect_false(is.null(session$userData[["p_filter_board"]]()))
+  })
+})
+
+test_that("a component-scoped batch panel sends the unsaved message without a group", {
+  # A component-scoped panel (a chart or table's own toolbar) has no
+  # sidebar groups at all, so filter_batch_manager() is called with an
+  # empty group_ids. The unsaved-indicator observer still needs to send
+  # its message on every input change - it just reports no groups.
+  #
+  # shiny::testServer() does not record custom messages, and an error
+  # inside a plain shiny::observe() is isolated to that observer rather
+  # than raised to the caller of setInputs(), so a bug here would not
+  # otherwise show up as a test failure. Standing in for
+  # session$sendCustomMessage() on the test's own session instance
+  # records what was actually sent.
+  panel <- phs_control_panel(
+    phs_filter_select("board", "Board", "Board", c("A", "B"), multiple = TRUE),
+    mode = "batch"
+  )
+  result <- materialise(panel,
+    ns = shiny::NS("p"),
+    context = list(page_id = "p", scope = "component", component_id = "comp_x")
+  )
+  shiny::testServer(result$server, {
+    sent <- list()
+    session$sendCustomMessage <- function(type, message) {
+      sent[[length(sent) + 1]] <<- list(type = type, message = message)
+      invisible(NULL)
+    }
+    session$setInputs(board = "A")
+
+    apply_msgs <- Filter(function(m) identical(m$type, "phs_filter_apply"), sent)
+    expect_true(length(apply_msgs) > 0)
+    expect_identical(apply_msgs[[length(apply_msgs)]]$message$groups, list())
+  })
+})

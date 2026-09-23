@@ -50,6 +50,8 @@
 #' @param filter_prefix Character. The page-scoped prefix for
 #'   \code{session$userData} keys (e.g. \code{"home_filter_"}). Computed
 #'   by the panel from \code{context$component_id} or \code{context$page_id}.
+#' @param group_ids Named list mapping each sidebar group key to its filter
+#'   ids, so the unsaved marker can show on the group that holds the change.
 #'
 #' @return The \code{staged_rv} \code{reactiveValues} so the panel server
 #'   can read it inside reset / clear handlers.
@@ -57,7 +59,7 @@
 filter_batch_manager <- function(input, session, ns,
                                  page_filter_items, global_filter_items,
                                  added_rv, last_applied_rv,
-                                 filter_prefix) {
+                                 filter_prefix, group_ids = list()) {
   staged_rv <- shiny::reactiveValues()
   for (f in c(page_filter_items, global_filter_items)) {
     staged_rv[[f$id]] <- NULL
@@ -135,7 +137,7 @@ filter_batch_manager <- function(input, session, ns,
   page_ids <- vapply(page_filter_items, `[[`, character(1), "id")
   shiny::observe({
     all_filter_items <- c(page_filter_items, global_filter_items)
-    has_unsaved <- any(vapply(all_filter_items, function(f) {
+    unsaved <- vapply(all_filter_items, function(f) {
       # Optional page filters that haven't been added contribute no
       # "unsaved-ness" - they're not part of the active set.
       if (isTRUE(f$optional) && f$id %in% page_ids &&
@@ -147,11 +149,25 @@ filter_batch_manager <- function(input, session, ns,
         error = function(e) NULL
       )
       !identical(current, staged_rv[[f$id]])
-    }, logical(1)))
-    session$sendCustomMessage(
-      "phs_filter_apply",
-      list(btn_id = apply_btn_id, show = has_unsaved)
-    )
+    }, logical(1))
+    names(unsaved) <- vapply(all_filter_items, `[[`, character(1), "id")
+
+    # A component-scoped panel has no sidebar groups at all (group_ids is
+    # then empty), and setNames() rejects a NULL/empty name vector, so the
+    # group breakdown is only built when there is at least one group.
+    groups <- if (length(group_ids) == 0L) {
+      list()
+    } else {
+      lapply(
+        stats::setNames(names(group_ids), ns(paste0("group_", names(group_ids)))),
+        function(key) any(unsaved[group_ids[[key]]])
+      )
+    }
+    session$sendCustomMessage("phs_filter_apply", list(
+      btn_id = apply_btn_id,
+      show = any(unsaved),
+      groups = groups
+    ))
   })
 
   staged_rv

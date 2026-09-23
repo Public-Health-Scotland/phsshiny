@@ -744,7 +744,10 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         global_filter_items = global_filter_items,
         added_rv            = added_rv,
         last_applied_rv     = last_applied_rv,
-        filter_prefix       = filter_prefix
+        filter_prefix       = filter_prefix,
+        group_ids           = lapply(group_items, function(items) {
+          vapply(items, `[[`, character(1), "id")
+        })
       )
     } else {
       # Instant mode: gate optional page filters by added_rv. A non-optional
@@ -879,34 +882,38 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
 
     # -- Reset all filters ------------------------------------------------------
     if (has_filters) {
-      shiny::observeEvent(input[["do_reset"]],
-        {
-          for (f in filter_items) {
-            reset_single_filter(session, f)
-            page_ids <- vapply(page_filter_items, `[[`, character(1), "id")
-            if (isTRUE(f$optional) && f$id %in% page_ids) {
-              added_rv[[f$id]] <- FALSE
-              session$sendCustomMessage("phs_edit_filter_state", list(
-                row_id = ns(paste0("edit_filter_row_", f$id)),
-                active = FALSE
-              ))
-            }
-            if (batch_mode) {
-              staged_rv[[f$id]] <- NULL
-              last_applied_rv[[f$id]] <- get_default_input_value(f)
-            }
-          }
-          # Reset global filter rv values too
-          rv <- session$userData$global_filter_rv
-          if (!is.null(rv)) {
-            for (f in global_filter_items) rv[[f$id]] <- NULL
-          }
-          for (f in filter_items) {
-            session$sendCustomMessage("phs_filter_single_active", list(
-              btn_filter_id = ns(f$id),
-              active        = FALSE
+      # Resets the given filters to their defaults, clearing staged values in
+      # batch mode and the shared store for any global filter among them.
+      # Shared by "Reset all" (all filters) and each group's own "Reset"
+      # button (only that group's filters), so the two stay in lockstep.
+      reset_items <- function(items) {
+        page_ids <- vapply(page_filter_items, `[[`, character(1), "id")
+        global_ids <- vapply(global_filter_items, `[[`, character(1), "id")
+        rv <- session$userData$global_filter_rv
+        for (f in items) {
+          reset_single_filter(session, f)
+          if (isTRUE(f$optional) && f$id %in% page_ids) {
+            added_rv[[f$id]] <- FALSE
+            session$sendCustomMessage("phs_edit_filter_state", list(
+              row_id = ns(paste0("edit_filter_row_", f$id)),
+              active = FALSE
             ))
           }
+          if (batch_mode) {
+            staged_rv[[f$id]] <- NULL
+            last_applied_rv[[f$id]] <- get_default_input_value(f)
+          }
+          if (f$id %in% global_ids && !is.null(rv)) rv[[f$id]] <- NULL
+          session$sendCustomMessage("phs_filter_single_active", list(
+            btn_filter_id = ns(f$id),
+            active        = FALSE
+          ))
+        }
+      }
+
+      shiny::observeEvent(input[["do_reset"]],
+        {
+          reset_items(filter_items)
           session$sendCustomMessage("phs_filter_reset_done", list(
             group_id     = ns("filter_reset_group"),
             announcer_id = ns("filter_announcer")
@@ -915,33 +922,58 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         ignoreNULL = TRUE
       )
 
-      # Per-filter Clear button + Reset button visibility.
+      shiny::observeEvent(input[["reset_group"]],
+        {
+          key <- input[["reset_group"]]
+          # The browser sends the key, so it is checked against the groups
+          # this panel actually has.
+          if (!is.character(key) || length(key) != 1L || !key %in% names(group_items)) {
+            return()
+          }
+          reset_items(group_items[[key]])
+          session$sendCustomMessage("phs_filter_announce", list(
+            announcer_id = ns("filter_announcer"),
+            text = "Filters in this group have been reset to their defaults."
+          ))
+        },
+        ignoreNULL = TRUE,
+        ignoreInit = TRUE
+      )
+
+      # Per-filter Clear button + Reset button visibility, both overall and
+      # per group, so a group's own "Reset" only shows while that group
+      # holds an active filter.
       #
       # Both buttons gate on `filter_value_equals_default(f, val)`
       shiny::observe({
-        any_clearable <- any(vapply(filter_items, function(f) {
-          # Optional page filters that haven't been added don't add a Clear
-          # button or data filtering.
-          if (isTRUE(f$optional) &&
-            f$id %in% vapply(page_filter_items, `[[`, character(1), "id") &&
-            !isTRUE(added_rv[[f$id]])) {
+        page_ids <- vapply(page_filter_items, `[[`, character(1), "id")
+        clearable <- vapply(filter_items, function(f) {
+          if (isTRUE(f$optional) && f$id %in% page_ids && !isTRUE(added_rv[[f$id]])) {
             return(FALSE)
           }
           val <- read_filter_input(input, f)
           at_default <- tryCatch(filter_value_equals_default(f, val),
             error = function(e) FALSE
           )
-          show_clear <- !at_default
           session$sendCustomMessage("phs_filter_single_active", list(
             btn_filter_id = ns(f$id),
-            active        = show_clear
+            active        = !at_default
           ))
-          show_clear
-        }, logical(1)))
+          !at_default
+        }, logical(1))
+        names(clearable) <- vapply(filter_items, `[[`, character(1), "id")
+
         session$sendCustomMessage("phs_filter_reset_visibility", list(
           group_id = ns("filter_reset_group"),
-          show     = any_clearable
+          show     = any(clearable)
         ))
+        for (key in names(group_items)) {
+          ids <- vapply(group_items[[key]], `[[`, character(1), "id")
+          session$sendCustomMessage("phs_filter_group_reset_visibility", list(
+            btn_id = ns(paste0("reset_group_", key)),
+            show   = any(clearable[ids])
+          ))
+        }
       })
 
       shiny::observeEvent(input[["clear_filter"]],

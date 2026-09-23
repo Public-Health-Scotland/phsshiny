@@ -113,6 +113,20 @@ test_that("each group's legend is a direct child of its fieldset", {
   expect_match(html, "<fieldset[^>]*>\\s*<legend")
 })
 
+test_that("the visible group name mirrors the legend and is aria-hidden", {
+  # The legend carries the group's accessible name but is visually-hidden.
+  # The heading row's span is what a sighted reader sees, marked
+  # aria-hidden so a screen reader is not told the name twice.
+  html <- render_html(page_panel()$ui)
+  expect_match(html, "<legend[^>]*>This page</legend>")
+  expect_match(html, "phs-filter-group__legend visually-hidden", fixed = TRUE)
+  name_span <- regmatches(html, regexpr(
+    "<span class=\"phs-filter-group__name\"[^>]*>This page</span>", html
+  ))
+  expect_length(name_span, 1)
+  expect_match(name_span, "aria-hidden=\"true\"", fixed = TRUE)
+})
+
 test_that("a global item that is only a switch still gets its own group", {
   # The group a switch-only global renders into, and the filters that
   # group's reset would act on, must be decided by the same rule. A
@@ -175,4 +189,17 @@ test_that("the toolbar label follows the component's own noun", {
   )
   html <- render_html(result$ui)
   expect_match(html, "Table options", fixed = TRUE)
+})
+
+test_that("the footer carries the class the script hides it by", {
+  # The script adds phs-filter-sidebar__footer--empty when every control in
+  # the footer is hidden, so the class must exist in the stylesheet for that
+  # to have an effect.
+  scss_dir <- system.file("sass", package = "phsshiny")
+  if (!nzchar(scss_dir)) scss_dir <- "../../inst/sass"
+  scss <- paste(
+    readLines(file.path(scss_dir, "components", "_filter-sidebar.scss")),
+    collapse = "\n"
+  )
+  expect_match(scss, "phs-filter-sidebar__footer--empty", fixed = TRUE)
 })

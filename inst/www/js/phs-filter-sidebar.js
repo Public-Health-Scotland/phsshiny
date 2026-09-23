@@ -6,6 +6,7 @@
  *   2. Drawer below 992px, with focus kept inside and returned on close.
  *   3. Active filter counts on the heading, tab and drawer button.
  *   4. Group reset buttons send the group key to the server.
+ *   5. The footer hides itself when it has nothing to show.
  */
 (function () {
   "use strict";
@@ -164,15 +165,38 @@
       }
     }
 
+    // 5. Footer visibility -------------------------------------------------------
+    // The footer renders whenever a panel has any filters, whether or not
+    // any of them are currently set, so it can hold nothing but hidden
+    // controls. The reset group and the Apply button carry d-none when
+    // hidden, and the unsaved line carries phs-hidden. When all three are
+    // hidden the footer has nothing to show and is hidden itself, rather
+    // than leaving its border and padding around empty space.
+    function updateFooter(sidebar) {
+      var footer = sidebar.querySelector(".phs-filter-sidebar__footer");
+      if (!footer) return;
+      var controls = footer.querySelectorAll(
+        ".phs-filter-footer-reset-group, .phs-apply-btn, .phs-filter-unsaved",
+      );
+      var empty = Array.prototype.every.call(controls, function (el) {
+        return el.classList.contains("d-none") || el.classList.contains("phs-hidden");
+      });
+      footer.classList.toggle("phs-filter-sidebar__footer--empty", empty);
+    }
+
     function initSidebar(sidebar) {
       if (sidebar.getAttribute("data-phs-sidebar-init")) return;
       sidebar.setAttribute("data-phs-sidebar-init", "true");
       setCollapsed(sidebar, readCollapsed(), false);
       updateCount(sidebar);
+      updateFooter(sidebar);
       // Clear buttons show and hide as filters change, so watching their
-      // classes keeps the count right without a message of its own.
+      // classes keeps the count right without a message of its own. The
+      // same class changes are what the footer's controls toggle, so one
+      // observer keeps both in step.
       new MutationObserver(function () {
         updateCount(sidebar);
+        updateFooter(sidebar);
       }).observe(sidebar, { subtree: true, attributes: true, attributeFilter: ["class"] });
     }
 

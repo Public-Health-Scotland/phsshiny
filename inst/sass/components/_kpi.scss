@@ -17,12 +17,16 @@
 //    columns on narrow viewports with no horizontal scroll.
 .phs-kpi-grid {
   display: grid;
-  // auto-fill + 1fr: cards fill the row (~4-up at full width inside the 1200px
-  // content column) and never stretch to dominate. The min floor keeps them
-  // from getting too narrow and collapses to fewer columns on small screens.
+  // auto-fit + 1fr: cards fill the row (~4-up at full width inside the 1200px
+  // content column) and never stretch to dominate. auto-fit collapses any
+  // track a card doesn't occupy, so a row with fewer cards than the row's
+  // capacity has none left empty, for example when a narrower filter sidebar
+  // leaves more room and the row would otherwise have a spare track. The min
+  // floor keeps cards from getting too narrow and collapses to fewer columns
+  // on small screens.
   // unquote() so Sass doesn't evaluate the CSS min() (also a Sass fn) at compile.
   grid-template-columns: repeat(
-    auto-fill,
+    auto-fit,
     minmax(unquote("min(100%, 15rem)"), 1fr)
   );
   column-gap: map-get($phs-spacing-scale, 4); // 16px

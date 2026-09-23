@@ -77,22 +77,37 @@ build_filter_group <- function(ns, key, label, description = NULL, items,
                                extra = NULL) {
   # The legend must be a direct child of the fieldset, immediately after
   # the fieldset's opening tag, or it is not recognised as the fieldset's
-  # caption and the group name drops out of the accessibility tree. The
-  # reset button is a second direct child rather than sharing a wrapper
-  # with the legend, so nothing sits between the two.
+  # caption and the group name drops out of the accessibility tree. It
+  # carries the group name but is not the visible copy. Visually-hidden
+  # keeps it readable to a screen reader while taking no space in the
+  # layout, so it cannot affect how anything else in the group lines up.
+  # A group name can wrap onto more than one line (for example a section
+  # filter's "Section: Admissions by health board"), so the visible copy
+  # is an ordinary span, marked aria-hidden so it is not announced a
+  # second time, laid out with the reset button as plain flex siblings in
+  # the heading row below. Two elements doing this job, rather than one
+  # legend trying to be both the accessible name and the visual heading,
+  # is what keeps the reset button aligned with the name regardless of
+  # how many lines the name takes.
   htmltools::tags$fieldset(
     id = ns(paste0("group_", key)),
     class = "phs-filter-group",
     `data-group` = key,
-    htmltools::tags$legend(class = "phs-filter-group__legend", label),
-    htmltools::tags$button(
-      type = "button",
-      id = ns(paste0("reset_group_", key)),
-      class = "btn btn-sm btn-link phs-filter-group__reset d-none",
-      `data-shiny-input` = ns("reset_group"),
-      `data-group` = key,
-      `aria-label` = paste("Reset", label, "filters"),
-      "Reset"
+    htmltools::tags$legend(class = "phs-filter-group__legend visually-hidden", label),
+    htmltools::tags$div(
+      class = "phs-filter-group__heading",
+      htmltools::tags$span(
+        class = "phs-filter-group__name", `aria-hidden` = "true", label
+      ),
+      htmltools::tags$button(
+        type = "button",
+        id = ns(paste0("reset_group_", key)),
+        class = "btn btn-sm btn-link phs-filter-group__reset d-none",
+        `data-shiny-input` = ns("reset_group"),
+        `data-group` = key,
+        `aria-label` = paste("Reset", label, "filters"),
+        "Reset"
+      )
     ),
     if (!is.null(description)) {
       htmltools::tags$p(class = "phs-filter-group__description", description)

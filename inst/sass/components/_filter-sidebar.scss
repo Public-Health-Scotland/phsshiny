@@ -68,6 +68,15 @@ $phs-sidebar-offset: calc(
   background-color: var(--phs-color-surface);
 }
 
+// A panel can hold filters while none of them differ from their default,
+// which leaves the reset group, the Apply button and the unsaved line all
+// hidden at once. The footer's border and padding would otherwise still
+// show around nothing. phs-filter-sidebar.js adds this class whenever every
+// control inside the footer is hidden.
+.phs-filter-sidebar__footer--empty {
+  display: none;
+}
+
 .phs-filter-sidebar__actions {
   display: flex;
   flex-wrap: wrap;
@@ -80,49 +89,36 @@ $phs-sidebar-offset: calc(
   font-size: 0.875rem;
 }
 
-// The legend and the group's Reset button are direct siblings inside the
-// fieldset (see build_filter_group() in R/components_filter_sidebar.R,
-// which keeps the legend as the fieldset's first child so it is read as
-// the fieldset's accessible name). Laying the fieldset out as a wrapping
-// flex row, rather than wrapping the two in a heading element, puts them
-// on one line without breaking that requirement. The description and the
-// items list each take `flex-basis: 100%`, which forces them onto their
-// own row in a wrapping flex container.
+// The legend stays the fieldset's first child (see build_filter_group() in
+// R/components_filter_sidebar.R), so it is still read as the fieldset's
+// accessible name, but it is visually-hidden and takes no space of its
+// own, so it cannot affect how anything else in the group lines up. The
+// heading row underneath is the visible copy, an ordinary flex row
+// holding the group name and the reset button as plain siblings. A
+// fieldset's rendered legend always occupies exactly one line however
+// long its text runs, so a button sharing that line can only be
+// positioned by guessing the line's height. A name that wraps onto more
+// than one line, such as a section filter's "Section: Admissions by
+// health board", still leaves the reset button pinned to the row's right
+// edge in a plain flex row, which a legend's own rendered line cannot
+// guarantee. The description and the items list stack below the heading
+// row in the fieldset's own column layout.
 .phs-filter-group {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: map-get($phs-spacing-scale, 2);
+  flex-direction: column;
   border: 0;
   margin: 0;
   padding: 0;
 
-  > .phs-filter-group__legend {
-    flex: 1 1 auto;
-    float: none;
-    width: auto;
-    margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  > .phs-filter-group__reset {
-    flex: 0 0 auto;
-  }
-
-  // flex-basis: 100% is only the two rows' *preferred* size. Without an
-  // explicit min-width, a flex item's automatic minimum on the main axis
-  // (horizontal, since .phs-filter-group is a row) is its content's
-  // un-shrunk width, so a wide compound filter inside .phs-filter-group__items
-  // would set the floor these rows are allowed to shrink to, and the
-  // fieldset — and everything above it, up to the sidebar itself — would
-  // rather overflow than go narrower than that. min-width: 0 removes that
-  // floor so the rows actually shrink to the sidebar's column.
+  // A flex item's automatic minimum size defaults to its content's
+  // un-shrunk width unless overridden. Without min-width: 0 here, a wide
+  // compound filter inside .phs-filter-group__items (the scoped-filter
+  // pair, a numeric range, a date range) would set a floor that the
+  // fieldset, and everything above it up to the sidebar itself, would
+  // rather overflow than go narrower than.
+  > .phs-filter-group__heading,
   > .phs-filter-group__description,
   > .phs-filter-group__items {
-    flex-basis: 100%;
     min-width: 0;
   }
 
@@ -177,6 +173,26 @@ $phs-sidebar-offset: calc(
   }
 }
 
+.phs-filter-group__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: map-get($phs-spacing-scale, 2);
+}
+
+.phs-filter-group__name {
+  flex: 1 1 auto;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.phs-filter-group__reset {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
 .phs-filter-group__description {
   margin: 0 0 map-get($phs-spacing-scale, 2);
   font-size: 0.8125rem;
@@ -191,7 +207,68 @@ $phs-sidebar-offset: calc(
   min-width: 0;
 }
 
-.phs-filter-group--unsaved .phs-filter-group__legend::after {
+// The per-filter clear button (built in R/materialise_layout.R) is styled
+// in _control-bar.scss, but that rule is scoped to .phs-control-panel,
+// which the sidebar's markup does not have as an ancestor, so the button
+// needs its own rule here. .phs-filter-item-wrapper carries
+// `position: relative` already (see _control-bar.scss), so the button
+// anchors to it and sits at the right of the filter's label row instead
+// of in normal document flow above it. The 24px square gives it the
+// minimum accessible target size without changing its icon or markup.
+.phs-filter-sidebar .phs-filter-clear-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--phs-color-text-muted, #{$grey-dark});
+  font-size: 1rem;
+  line-height: 1;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--phs-color-danger, #{$phs-rust});
+    background-color: transparent;
+  }
+}
+
+// A filter's own label can wrap onto more than one line, in the sidebar's
+// narrower column more readily than in the wider inline control panel.
+// The clear button sits above it at the right, so the label needs the
+// same reserved space the group name reserves for the group's reset
+// button, or a wrapped label's first line runs under the icon. Each
+// selector reaches only the label or legend immediately inside a
+// filter's own top-level container (.shiny-input-container for a
+// checklist, dateRangeInput or a scoped select's fieldset, .phs-range-
+// input for a numeric range), not any label deeper than that, so this
+// does not also pad a compound filter's own inner sub-labels (the
+// scoped-select level/value pair, for example), which sit well below the
+// button and have no need of it.
+.phs-filter-sidebar .phs-filter-item-wrapper {
+  > .shiny-input-container > label,
+  > .shiny-input-container > .control-label,
+  > .shiny-input-container > fieldset > legend,
+  > .phs-range-input > label,
+  > .phs-range-input > .control-label {
+    padding-right: 32px;
+  }
+}
+
+// The unsaved dot decorates the visible group name, not the legend. The
+// legend is visually-hidden, so a pseudo-element on it would never be
+// seen.
+.phs-filter-group--unsaved .phs-filter-group__name::after {
   content: "";
   display: inline-block;
   width: 0.5rem;

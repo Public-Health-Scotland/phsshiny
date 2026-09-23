@@ -66,29 +66,21 @@ materialise.phs_dashboard <- function(x, ns = shiny::NS(NULL),
     !!!child_uis
   )
 
-  main_children <- c(
-    list(page_header_ui),
-    if (!is.null(filter_panel_result)) list(filter_panel_result$ui) else list(),
-    list(grid_ui)
-  )
-
-  main_content <- do.call(
-    htmltools::tags$main,
-    c(
-      list(
-        id    = paste0("main-content-", page_id),
-        class = "phs-main-content phs-dashboard",
-        role  = "main"
-      ),
-      main_children
-    )
+  page_body <- assemble_page_grid(
+    page_id = page_id,
+    header = page_header_ui,
+    toc_aside = NULL,
+    main_children = list(grid_ui),
+    sidebar = if (!is.null(filter_panel_result)) filter_panel_result$ui,
+    sidebar_id = page_ns("filter_sidebar"),
+    main_class = "phs-main-content phs-dashboard"
   )
 
   page_ui <- bslib::nav_panel(
     title = x$title,
     value = page_id,
     icon  = icon_el,
-    main_content
+    page_body
   )
 
   all_servers <- children_results

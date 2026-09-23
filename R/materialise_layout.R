@@ -88,6 +88,63 @@ resolve_page_controls <- function(x, page_id, page_ns, context) {
   )
 }
 
+#' Lay out a page's header, contents list, content and filter sidebar
+#'
+#' @description
+#' A page with a contents list or a filter sidebar is a grid, with the page
+#' header lifted out of \code{<main>} so it spans the columns. A page with
+#' neither is \code{<main>} alone, with the header as its first child. The
+#' grid records the width at which the contents list becomes a column, which
+#' is wider when a sidebar shares the row.
+#'
+#' @param page_id Character.
+#' @param header The page header tag.
+#' @param toc_aside Contents list tag or \code{NULL}.
+#' @param main_children List of tags for \code{<main>}, without the header.
+#' @param sidebar Filter sidebar tag or \code{NULL}.
+#' @param sidebar_id Character or \code{NULL}. The sidebar's id, for the
+#'   drawer button.
+#' @param main_class Character. Classes for \code{<main>}.
+#'
+#' @return A tag.
+#' @keywords internal
+assemble_page_grid <- function(page_id, header, toc_aside, main_children,
+                               sidebar = NULL, sidebar_id = NULL,
+                               main_class = "phs-main-content") {
+  has_grid <- !is.null(toc_aside) || !is.null(sidebar)
+  drawer_button <- if (!is.null(sidebar)) build_filter_drawer_button(sidebar_id)
+
+  main_content <- do.call(
+    htmltools::tags$main,
+    c(
+      list(id = paste0("main-content-", page_id), class = main_class, role = "main"),
+      if (!has_grid) list(header),
+      list(drawer_button),
+      main_children
+    )
+  )
+
+  if (!has_grid) {
+    return(main_content)
+  }
+
+  htmltools::tags$div(
+    class = paste(
+      c(
+        "phs-page-grid",
+        if (!is.null(toc_aside)) "phs-page-grid--toc",
+        if (!is.null(sidebar)) "phs-page-grid--filters"
+      ),
+      collapse = " "
+    ),
+    `data-phs-toc-wide` = if (!is.null(sidebar)) "1400" else "992",
+    header,
+    toc_aside,
+    main_content,
+    sidebar
+  )
+}
+
 
 # ==============================================================================
 # phs_section -> heading + layout container
@@ -286,62 +343,18 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
     phs_page_header_internal(context, x)
   }
 
-  # Layout shape differs depending on whether the TOC is enabled:
-  #
-  #   Without TOC: page-header sits inside <main> as its introductory
-  #     content (HTML5: <header> can be the first child of <main>).
-  #
-  #   With TOC:    page-header is lifted out of <main> to become a
-  #     direct child of the grid wrapper, so it can span both grid
-  #     columns at wide widths (full-width header above the
-  #     [toc | main] grid row). The <main> then carries only the
-  #     filter panel + section children.
-  if (isTRUE(x$toc) && !is.null(toc_bundle$aside)) {
-    main_children <- c(
-      if (!is.null(filter_panel_result)) list(filter_panel_result$ui) else list(),
-      child_uis
-    )
-  } else {
-    main_children <- c(
-      list(page_header_ui),
-      if (!is.null(filter_panel_result)) list(filter_panel_result$ui) else list(),
-      child_uis
-    )
-  }
-
-  main_content <- do.call(
-    htmltools::tags$main,
-    c(
-      list(
-        id    = paste0("main-content-", page_id),
-        class = "phs-main-content",
-        role  = "main"
-      ),
-      main_children
-    )
+  sidebar_ui <- if (!is.null(filter_panel_result)) filter_panel_result$ui
+  page_body <- htmltools::tagList(
+    assemble_page_grid(
+      page_id = page_id,
+      header = page_header_ui,
+      toc_aside = toc_bundle$aside,
+      main_children = child_uis,
+      sidebar = sidebar_ui,
+      sidebar_id = page_ns("filter_sidebar")
+    ),
+    if (!is.null(toc_bundle$aside)) phs_toc_dependency()
   )
-
-  # When TOC is on, the grid wrapper holds three children:
-  #   1. <header> (spans both columns via grid-template-areas)
-  #   2. <aside class="phs-toc"> (left column)
-  #   3. <main> (right column)
-  # CSS handles the area mapping (`"header header" / "toc main"`).
-  # The IntersectionObserver script (phs-toc.js) is attached as a
-  # sibling htmlDependency so it loads once even when many pages have
-  # TOCs.
-  page_body <- if (!is.null(toc_bundle$aside)) {
-    htmltools::tagList(
-      htmltools::tags$div(
-        class = "phs-page-with-toc",
-        page_header_ui,
-        toc_bundle$aside,
-        main_content
-      ),
-      phs_toc_dependency()
-    )
-  } else {
-    main_content
-  }
 
   page_ui <- bslib::nav_panel(
     title = x$title,

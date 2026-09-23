@@ -28,9 +28,9 @@ read_scss_files <- function() {
 
 # --- !important budget ------------------------------------------------------
 test_that("!important usage stays within budget", {
-  # Current total: 95 instances. Concentrated in:
-  #   _tables.scss (34) - DT runtime-inline-style overrides
-  #   _cards.scss  (20) - bslib card chrome (overflow, padding)
+  # Current total: 96 instances. Concentrated in:
+  #   _tables.scss (36) - DT runtime-inline-style overrides
+  #   _cards.scss  (19) - bslib card chrome (overflow, padding)
   #   _navbar.scss (15) - Bootstrap navbar overrides
   #   _control-bar.scss (12) - reset / apply confirm panels
   #   phs-base.scss (6)  - skip link + .phs-hidden utility

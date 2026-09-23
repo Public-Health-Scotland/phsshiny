@@ -672,11 +672,12 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         id = tab_data_id,
         role = "tabpanel",
         `aria-labelledby` = paste0(tab_data_id, "_btn"),
-        # `.phs-table-body` is the scroll boundary; wrapping the
-        # data-tab DTOutput in it reuses the same wide-table containment
-        # rules that `phs_table` relies on (see `_cards.scss`), so wide
-        # data tables inside a chart card scroll internally instead of
-        # pushing the whole page horizontally.
+        # Wrapping the data tab's table in the same container a
+        # `phs_table` uses gives it the chrome and the width rules in
+        # `_cards.scss`, so a wide table here scrolls within the card
+        # rather than pushing the page sideways. The table engine owns
+        # the scrolling box itself, which is what keeps the row count
+        # and the pagination still while the table moves.
         htmltools::tags$div(
           class = "phs-table-body",
           table_skeleton(

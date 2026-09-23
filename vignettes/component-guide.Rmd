@@ -326,8 +326,9 @@ Key design elements:
   content, each group a `<fieldset>` with its own Reset button set across
   from the group name, and no internal scrolling - the sidebar grows to
   fit its filters and stays in view while it fits the window
-- **Navbar control** - a "Filters" control in the navbar's header row, at
-  every width, shows and hides the sidebar. It appears only on a page
+- **Navbar control** - a "Filters" control at the right-hand end of the
+  navbar, at every width, shows and hides the sidebar, reading "Show
+  filters" or "Hide filters" for what it will do next. It appears only on a page
   that has filters. On wide screens it collapses the sidebar entirely,
   leaving no rail. Below 992px it opens the sidebar as a drawer instead
 - **Sidebar dropdowns** - open leftwards over the page content, capped at

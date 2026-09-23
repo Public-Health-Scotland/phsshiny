@@ -185,8 +185,9 @@ The sidebar has no internal scrolling. It grows to fit its filters and
 stays in view, sticky below the navbar, while it fits the window. A page
 with more filters than the window can show scrolls the whole page instead.
 
-A "Filters" control sits in the navbar's header row, at every width, and
-shows only on a page that has filters. On wide screens it collapses the
+A "Filters" control sits at the right-hand end of the navbar, at every
+width, and shows only on a page that has filters. It reads "Show filters"
+or "Hide filters" for what it will do next. On wide screens it collapses the
 sidebar entirely, and the page grid gives the sidebar's column back to the
 content, so a collapsed sidebar leaves no rail. The collapsed choice lasts
 for the browser session. Below 992px the same control opens the sidebar as

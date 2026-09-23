@@ -101,11 +101,12 @@ test_that("three applied filters show names only, with values in the accessible 
   expect_false(grepl("2024", visible, fixed = TRUE))
   expect_false(grepl("NHS Lothian", visible, fixed = TRUE))
 
-  # The values are still reachable, by screen reader and by tooltip.
+  # The values are still reachable, by screen reader and by tooltip, in
+  # the grouped-by-scope form used everywhere the full detail is shown.
   full <- tag$attribs[["aria-label"]]
-  expect_match(full, "Year: 2024", fixed = TRUE)
-  expect_match(full, "Health Board: NHS Lothian", fixed = TRUE)
-  expect_match(full, "Sex: Female", fixed = TRUE)
+  expect_match(full, "Year = 2024", fixed = TRUE)
+  expect_match(full, "Health Board = NHS Lothian", fixed = TRUE)
+  expect_match(full, "Sex = Female", fixed = TRUE)
   expect_identical(tag$attribs[["title"]], full)
 })
 
@@ -160,12 +161,19 @@ test_that("no outcomes returns NULL", {
   expect_null(kpi_caption_tag(list(), list()))
 })
 
-test_that("opting out of filters returns NULL", {
+test_that("component_filters does not gate the caption on its own", {
+  # The caption shows whenever there is an outcome to disclose, whatever
+  # the component's own `filters` argument says - a card narrowed only
+  # by its own control panel still needs to disclose that.
   outcomes <- list(make_kpi_outcome("year", "Year", "%in%", "2024"))
-  expect_null(kpi_caption_tag(outcomes, list(), component_filters = NULL))
+  expect_false(is.null(kpi_caption_tag(outcomes, list(), component_filters = NULL)))
 })
 
-test_that("a filtered KPI card carries the caption slot and an opted-out one does not", {
+test_that("every KPI card carries the caption slot, filtered or opted out", {
+  # The slot itself renders unconditionally, the same as a table's or
+  # chart's caption slot - a card opting out of page filters can still
+  # be narrowed by its own control panel, so the slot needs somewhere
+  # to appear whether or not that happens.
   kpi <- phs_kpi(
     data.frame(n = c(1, 2, 3)),
     column = "n", calc = "sum", title = "Admissions"
@@ -180,5 +188,7 @@ test_that("a filtered KPI card carries the caption slot and an opted-out one doe
     column = "n", calc = "sum", title = "Admissions", filters = NULL
   )
   html_out <- htmltools::renderTags(materialise(opted_out)$ui)$html
-  expect_false(grepl("phs-kpi-caption", html_out, fixed = TRUE))
+  expect_match(html_out, 'class="[^"]*\\bphs-kpi-caption\\b[^"]*"',
+    label = "an opted-out KPI still renders the caption slot"
+  )
 })

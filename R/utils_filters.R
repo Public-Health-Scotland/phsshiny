@@ -318,13 +318,10 @@ build_data_component_server <- function(x,
     get_outcomes <- if (!is.null(bundle)) shiny::reactive(bundle()$outcomes) else NULL
 
     # Filter caption: visible summary of which filters are active. Wired
-    # here only when the caller passed both a caption slot id and the
-    # component has not opted out of filters (x$filters is not NULL). A
-    # component that opts out of page filters but still has its own
-    # component-scoped control panel shows no caption at all, even though
-    # that panel's filters do narrow its data (they are still applied via
-    # apply_component_filters() inside the `bundle` above).
-    if (!is.null(caption_id) && !is.null(x$filters)) {
+    # whenever any filter can reach this component: page and global
+    # filters unless the component opted out, and its own panel's filters
+    # always.
+    if (!is.null(caption_id) && (!is.null(x$filters) || !is.null(context_comp$component_id))) {
       # Component-scoped panel (when present) registers its descriptors
       # under <component_id>_filter_descriptors in session$userData via
       # materialise.phs_control_panel(scope = "component").
@@ -340,7 +337,10 @@ build_data_component_server <- function(x,
         component_filters            = x$filters,
         filter_descriptors           = context_comp$filter_descriptors %||% list(),
         outcomes_r                   = get_outcomes,
-        component_filter_descriptors = comp_descs
+        component_filter_descriptors = comp_descs,
+        scope_labels                 = caption_scope_labels(
+          context_comp$content_page_count %||% 2L, component_caption_noun(x)
+        )
       )
       # The caption follows Shiny's default suspend-when-hidden
       # behaviour. It depends on the same bundle the renderer does, so it
@@ -360,6 +360,18 @@ build_data_component_server <- function(x,
     # lookups resolve to this component's own page.
     render_body(input, output, session, get_data, set_page_ctx)
   }
+}
+
+
+# The word a caption uses for the component itself.
+component_caption_noun <- function(x) {
+  if (inherits(x, "phs_chart")) {
+    return("chart")
+  }
+  if (inherits(x, "phs_table")) {
+    return("table")
+  }
+  "card"
 }
 
 
@@ -1024,9 +1036,13 @@ spec_to_input_value <- function(spec, filter) {
 #' @keywords internal
 apply_filter_set <- function(df, session, key_map) {
   outcomes <- list()
+  registry <- session$userData[[.FILTER_REGISTRY_KEY]] %||% list()
 
   record <- function(id, spec, outcome, reason = NULL) {
-    list(id = id, spec = spec, outcome = outcome, reason = reason)
+    # The caption groups filters by scope, and reads it here from the same
+    # registry that decided which filters apply, so the two cannot differ.
+    scope <- registry[[key_map[[id]]]]$scope %||% NA_character_
+    list(id = id, spec = spec, outcome = outcome, reason = reason, scope = scope)
   }
 
   for (id in names(key_map)) {
@@ -1955,33 +1971,123 @@ filter_not_applied_text <- function(outcome, label) {
 }
 
 
+#' Labels for each filter scope in a caption
+#'
+#' @param content_page_count Integer. Content pages in the app. With one
+#'   page, "All pages" would mislead, so global filters read as "This page".
+#' @param component_noun Character. "chart", "table" or "card".
+#'
+#' @return Named character vector with \code{global}, \code{page},
+#'   \code{section} and \code{component}.
+#' @keywords internal
+caption_scope_labels <- function(content_page_count = 2L, component_noun = "card") {
+  c(
+    global    = if (identical(as.integer(content_page_count), 1L)) "This page" else "All pages",
+    page      = "This page",
+    section   = "This section",
+    component = paste("This", component_noun)
+  )
+}
+
+
+#' Group filter outcomes by scope
+#'
+#' @description
+#' Scopes are listed in the order filters apply, global first. Scopes that
+#' share a label (global and page on a one-page app) become one group.
+#'
+#' @param outcomes Outcome list from \code{\link{apply_filter_set}()}.
+#' @param desc_map Named descriptor list from
+#'   \code{\link{build_filter_descriptor_map}()}.
+#' @param scope_labels Named vector from \code{caption_scope_labels()}.
+#'
+#' @return A list of \code{list(label, active, not_applied)}. Groups with
+#'   nothing to say are dropped.
+#' @keywords internal
+caption_scope_groups <- function(outcomes, desc_map, scope_labels) {
+  # An outcome whose scope is unknown (a registry entry missing its
+  # scope) still narrowed the data, and must still be disclosed. It
+  # joins the component group, the most local one, rather than being
+  # silently dropped.
+  outcomes <- lapply(outcomes, function(o) {
+    if (is.null(o$scope) || is.na(o$scope)) o$scope <- "component"
+    o
+  })
+
+  order <- c("global", "page", "section", "component")
+  groups <- list()
+  for (scope in order) {
+    label <- scope_labels[[scope]]
+    in_scope <- Filter(function(o) identical(o$scope, scope), outcomes)
+    active <- character(0)
+    not_applied <- character(0)
+    for (o in in_scope) {
+      parts <- filter_outcome_parts(o, desc_map)
+      if (identical(o$outcome, "applied")) {
+        if (!is.null(parts$value_text)) {
+          active <- c(active, paste0(parts$label, " = ", parts$value_text))
+        }
+      } else {
+        not_applied <- c(not_applied, filter_not_applied_text(o, parts$label))
+      }
+    }
+    if (length(active) == 0L && length(not_applied) == 0L) next
+    existing <- which(vapply(groups, `[[`, "", "label") == label)
+    if (length(existing) == 1L) {
+      groups[[existing]]$active <- c(groups[[existing]]$active, active)
+      groups[[existing]]$not_applied <- c(groups[[existing]]$not_applied, not_applied)
+    } else {
+      groups[[length(groups) + 1L]] <- list(
+        label = label, active = active, not_applied = not_applied
+      )
+    }
+  }
+  groups
+}
+
+
+#' One sentence per scope, for accessible names and tooltips
+#' @param groups List from \code{caption_scope_groups()}.
+#' @return A single string.
+#' @keywords internal
+caption_scope_text <- function(groups) {
+  sentences <- vapply(groups, function(g) {
+    paste0(g$label, ": ", paste(c(g$active, g$not_applied), collapse = ", "), ".")
+  }, character(1))
+  paste(sentences, collapse = " ")
+}
+
+
 #' Build Filter Caption for Components
 #'
 #' @description
-#' Builds the "Filtered by" caption shown under a table, chart, or KPI,
-#' covering global, page-scoped, and component-scoped filters together.
-#' The caption never works out its own answer - it reads the same
+#' Builds the "Filtered by" caption shown under a table or chart, grouped
+#' by scope (all pages, this page, this component) in the order filters
+#' apply. The caption never works out its own answer - it reads the same
 #' \code{applied} / \code{skipped} / \code{failed} outcome that
 #' \code{\link{apply_filter_set}()} already recorded for each filter, so
 #' what it discloses can never drift from what actually happened to the
 #' data. A \code{skipped} filter (its column is absent from this
 #' component's data) is still shown as "not applied", because active
 #' filters must always be disclosed even when they had no effect on this
-#' dataset. A \code{failed} filter is shown separately and never hidden.
+#' dataset. A \code{failed} filter reads the same way, through the same
+#' wording.
 #'
 #' @param session Shiny session object.
-#' @param component_filters \code{"all"}, or a character vector of filter
-#'   ids applied to this component. \code{NULL} means no caption is shown.
+#' @param component_filters Unused, kept for a stable call signature
+#'   alongside \code{\link{build_kpi_filter_caption}()}. The caption now
+#'   shows whenever there is an outcome to disclose, whatever the
+#'   component's own \code{filters} argument says.
 #' @param filter_descriptors List of page-level filter descriptor objects,
 #'   used to look up each filter's label.
 #' @param outcomes_r Reactive returning the per-filter outcome record from
 #'   \code{\link{make_filtered_bundle}()}, or \code{NULL} when the
-#'   component holds no data. See \code{\link{build_data_component_server}()}
-#'   for the one case where a component's own filters narrow its data but
-#'   no caption is shown at all.
+#'   component holds no data.
 #' @param component_filter_descriptors List or \code{NULL}. Descriptor
 #'   objects for the component-scoped panel, used to label
 #'   component-scoped filter ids.
+#' @param scope_labels Named vector from \code{caption_scope_labels()},
+#'   naming each scope group.
 #'
 #' @return A reactive that returns an HTML tag, or \code{NULL} if no
 #'   caption is needed.
@@ -1991,94 +2097,44 @@ build_component_filter_caption <- function(session,
                                            component_filters,
                                            filter_descriptors,
                                            outcomes_r = NULL,
-                                           component_filter_descriptors = NULL) {
+                                           component_filter_descriptors = NULL,
+                                           scope_labels = caption_scope_labels()) {
   shiny::reactive({
-    if (is.null(component_filters)) {
-      return(NULL)
-    }
-
     desc_map <- build_filter_descriptor_map(
       session, filter_descriptors, component_filter_descriptors
     )
-
     outcomes <- if (is.null(outcomes_r)) list() else outcomes_r()
-    if (length(outcomes) == 0L) {
+    groups <- caption_scope_groups(outcomes, desc_map, scope_labels)
+    if (length(groups) == 0L) {
       return(NULL)
     }
 
-    active_parts <- character(0)
-    skipped_parts <- character(0)
-    failed_parts <- character(0)
-
-    for (outcome in outcomes) {
-      parts <- filter_outcome_parts(outcome, desc_map)
-      label <- parts$label
-
-      # The disclosure is derived from what the apply step actually did.
-      # A skipped filter is the intentional cross-dataset no-op. A failed
-      # one is a bug and is never abbreviated away.
-      if (identical(outcome$outcome, "skipped")) {
-        skipped_parts <- c(skipped_parts, filter_not_applied_text(outcome, label))
-        next
-      }
-      if (identical(outcome$outcome, "failed")) {
-        failed_parts <- c(failed_parts, filter_not_applied_text(outcome, label))
-        next
-      }
-      # No value text means the filter was not restricting rows, so there
-      # is nothing to disclose for it.
-      if (is.null(parts$value_text)) next
-
-      active_parts <- c(active_parts, paste0(label, ": ", parts$value_text))
-    }
-
-    if (length(active_parts) == 0 && length(skipped_parts) == 0 &&
-      length(failed_parts) == 0) {
-      return(NULL)
-    }
-
-    caption_parts <- list()
-
-    if (length(active_parts) > 0) {
-      caption_text <- paste(active_parts, collapse = " | ")
-      caption_parts <- c(caption_parts, list(
-        htmltools::tags$span(
-          class = "phs-filter-caption-active",
-          bsicons::bs_icon("funnel"),
-          paste0(" Filtered by: ", caption_text)
-        )
-      ))
-    }
-
-    if (length(skipped_parts) > 0) {
-      for (msg in skipped_parts) {
-        caption_parts <- c(caption_parts, list(
+    group_tags <- lapply(groups, function(g) {
+      htmltools::tags$span(
+        class = "phs-filter-caption-group",
+        htmltools::tags$span(class = "phs-filter-caption-scope", paste0(g$label, ":")),
+        if (length(g$active) > 0L) {
+          htmltools::tags$span(
+            class = "phs-filter-caption-active",
+            paste0(" ", paste(g$active, collapse = ", "), ".")
+          )
+        },
+        lapply(g$not_applied, function(msg) {
           htmltools::tags$span(
             class = "phs-filter-caption-skipped",
             bsicons::bs_icon("exclamation-triangle"),
-            paste0(" ", msg)
+            paste0(" ", msg, ".")
           )
-        ))
-      }
-    }
-
-    if (length(failed_parts) > 0L) {
-      caption_parts <- c(caption_parts, list(
-        htmltools::tags$span(
-          class = "phs-filter-caption-failed",
-          bsicons::bs_icon("exclamation-triangle-fill"),
-          paste(failed_parts, collapse = " | ")
-        )
-      ))
-    }
+        })
+      )
+    })
 
     htmltools::tags$div(
       class = "phs-component-filter-caption",
-      `aria-label` = paste(c(active_parts, skipped_parts, failed_parts),
-        collapse = "; "
-      ),
+      `aria-label` = paste("Filtered by.", caption_scope_text(groups)),
       `aria-live` = "polite",
-      caption_parts
+      htmltools::tags$span(class = "phs-filter-caption-lead", bsicons::bs_icon("funnel"), " Filtered by"),
+      group_tags
     )
   })
 }
@@ -2106,6 +2162,10 @@ build_component_filter_caption <- function(session,
 #' \code{\link{build_data_component_server}()} needs no per-component
 #' branch.
 #'
+#' @param component_filters Unused, kept for a stable call signature
+#'   alongside \code{\link{build_component_filter_caption}()}. The caption
+#'   shows whenever there is an outcome to disclose, whatever the
+#'   component's own \code{filters} argument says.
 #' @inheritParams build_component_filter_caption
 #'
 #' @return A reactive that returns an HTML tag, or \code{NULL} if no
@@ -2116,16 +2176,17 @@ build_kpi_filter_caption <- function(session,
                                      component_filters,
                                      filter_descriptors,
                                      outcomes_r = NULL,
-                                     component_filter_descriptors = NULL) {
+                                     component_filter_descriptors = NULL,
+                                     scope_labels = caption_scope_labels()) {
   shiny::reactive({
-    if (is.null(component_filters)) {
-      return(NULL)
-    }
-
     desc_map <- build_filter_descriptor_map(
       session, filter_descriptors, component_filter_descriptors
     )
 
+    # A KPI shows a caption whenever there is an outcome to disclose,
+    # whatever its own `filters` argument says - the same rule as
+    # build_component_filter_caption(). With no outcomes there is
+    # nothing to report, so the slot stays empty.
     outcomes <- if (is.null(outcomes_r)) list() else outcomes_r()
     if (length(outcomes) == 0L) {
       return(NULL)
@@ -2179,7 +2240,14 @@ build_kpi_filter_caption <- function(session,
         collapse = "; "
       )
     }
-    full_text <- compose(paste(applied_details, collapse = " | "))
+    # The visible slot stays the bounded short form above. The accessible
+    # name and tooltip carry the full grouped-by-scope text instead, so a
+    # screen reader or a hover always gets which control to change, not
+    # just an abbreviated list of labels.
+    full_text <- paste(
+      "Filtered by.",
+      caption_scope_text(caption_scope_groups(outcomes, desc_map, scope_labels))
+    )
 
     htmltools::tags$span(
       class = "phs-kpi-caption-text",

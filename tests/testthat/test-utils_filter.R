@@ -652,8 +652,8 @@ test_that("caption includes a component-scoped filter alongside a global one", {
       component_filter_descriptors = list(comp_admissions_desc)
     )
     html <- as.character(caption_r())
-    expect_match(html, "Year: 2024", fixed = TRUE)
-    expect_match(html, "Admissions: 1000 – 5000", fixed = TRUE)
+    expect_match(html, "Year = 2024", fixed = TRUE)
+    expect_match(html, "Admissions = 1000 – 5000", fixed = TRUE)
   })
 })
 
@@ -685,19 +685,19 @@ test_that("caption renders page-scoped and component-scoped filters sharing an i
     )
     html <- as.character(caption_r())
     # Both values render, joined the same way multiple distinct filters
-    # are - not deduplicated down to a single "Year: 2024" entry.
-    expect_match(html, "Year: 2024 | Year: 2025", fixed = TRUE)
+    # in the same scope group are - not deduplicated down to a single
+    # "Year = 2024" entry.
+    expect_match(html, "Year = 2024, Year = 2025", fixed = TRUE)
   })
 })
 
-test_that("caption returns NULL when component_filters is NULL", {
-  # `phs_table(filters = NULL)` opts out entirely - no caption at all.
-  sess <- make_caption_session(
-    global = list(year = list(
-      column = "Year", operator = "%in%",
-      value = "2024"
-    ))
-  )
+test_that("caption returns NULL when there is nothing to disclose", {
+  # component_filters does not gate the caption on its own - a component
+  # narrowed only by its own panel shows a caption whatever its `filters`
+  # argument says (see test-filter-caption-scope.R). With no outcomes at
+  # all, though, there is nothing to group into a scope, so the caption
+  # renders nothing.
+  sess <- make_caption_session()
   shiny::isolate({
     caption_r <- build_component_filter_caption(
       session            = sess,

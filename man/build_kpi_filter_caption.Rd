@@ -9,27 +9,31 @@ build_kpi_filter_caption(
   component_filters,
   filter_descriptors,
   outcomes_r = NULL,
-  component_filter_descriptors = NULL
+  component_filter_descriptors = NULL,
+  scope_labels = caption_scope_labels()
 )
 }
 \arguments{
 \item{session}{Shiny session object.}
 
-\item{component_filters}{\code{"all"}, or a character vector of filter
-ids applied to this component. \code{NULL} means no caption is shown.}
+\item{component_filters}{Unused, kept for a stable call signature
+alongside \code{\link{build_component_filter_caption}()}. The caption
+shows whenever there is an outcome to disclose, whatever the
+component's own \code{filters} argument says.}
 
 \item{filter_descriptors}{List of page-level filter descriptor objects,
 used to look up each filter's label.}
 
 \item{outcomes_r}{Reactive returning the per-filter outcome record from
 \code{\link{make_filtered_bundle}()}, or \code{NULL} when the
-component holds no data. See \code{\link{build_data_component_server}()}
-for the one case where a component's own filters narrow its data but
-no caption is shown at all.}
+component holds no data.}
 
 \item{component_filter_descriptors}{List or \code{NULL}. Descriptor
 objects for the component-scoped panel, used to label
 component-scoped filter ids.}
+
+\item{scope_labels}{Named vector from \code{caption_scope_labels()},
+naming each scope group.}
 }
 \value{
 A reactive that returns an HTML tag, or \code{NULL} if no

@@ -166,7 +166,8 @@ build_app_core <- function(title, subtitle = NULL,
     home_page_id = home_page_id,
     app_release_history = app_release_history,
     data_release_history = data_release_history,
-    current_data_release = current_data_release
+    current_data_release = current_data_release,
+    content_page_count = count_content_pages(content_pages)
   )
 
   page_results <- lapply(seq_along(content_pages), function(i) {
@@ -627,4 +628,12 @@ build_app_core <- function(title, subtitle = NULL,
     summary = app_summary
   )
   app
+}
+
+
+# Pages a reader can open, counting each page inside a topic.
+count_content_pages <- function(pages) {
+  sum(vapply(pages, function(p) {
+    if (inherits(p, "phs_topic")) length(p$children) else 1L
+  }, integer(1)))
 }

@@ -549,7 +549,10 @@ test_that("caption discloses a skipped filter as not applied", {
   html <- as.character(shiny::isolate(caption()))
   expect_match(html, "not applied")
   expect_match(html, "absent from this dataset")
-  expect_false(grepl("Filtered by", html))
+  # The "Filtered by" lead names the scope group even when nothing in it
+  # narrowed the data, because a reader still needs to know which control
+  # to check.
+  expect_match(html, "Filtered by")
 })
 
 test_that("caption distinguishes a failed filter from a skipped one", {

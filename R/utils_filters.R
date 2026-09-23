@@ -321,11 +321,15 @@ build_data_component_server <- function(x,
     get_data <- if (!is.null(bundle)) shiny::reactive(bundle()$data) else NULL
     get_outcomes <- if (!is.null(bundle)) shiny::reactive(bundle()$outcomes) else NULL
 
-    # Filter caption: visible summary of which filters are active. Wired
-    # whenever any filter can reach this component: page and global
-    # filters unless the component opted out, and its own panel's filters
-    # always.
-    if (!is.null(caption_id) && (!is.null(x$filters) || !is.null(context_comp$component_id))) {
+    # Filter caption: visible summary of which filters are active. The
+    # slot is always given a value, even an empty one, because Shiny marks
+    # an output as recalculating until its first value arrives and the
+    # busy-state script keeps a card busy while any visible output in it
+    # carries that mark, so a slot left unfilled would show its card as
+    # busy for the whole session. The caption covers a component's own
+    # panel as well as the page and global filters that reach it, so a
+    # component narrowed only by its own panel still says so.
+    if (!is.null(caption_id)) {
       # Component-scoped panel (when present) registers its descriptors
       # under <component_id>_filter_descriptors in session$userData via
       # materialise.phs_control_panel(scope = "component").

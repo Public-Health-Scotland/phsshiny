@@ -182,15 +182,18 @@ materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
 
   # A card that reads filter state says so, because a headline figure
   # narrowed by a filter the reader cannot see is the shape most able to
-  # mislead. The slot renders unconditionally, the same as a table's or
-  # chart's caption slot: a card opting out of page filters can still be
-  # narrowed by its own control panel, and the caption needs somewhere
-  # to appear when that happens.
+  # mislead. The slot is there when anything can narrow the card, which
+  # means the page and global filters it has not opted out of, or a
+  # control panel of its own. A card nothing can narrow has no slot,
+  # because a slot that never receives a value leaves its card marked
+  # busy for the whole session.
   caption_id <- paste0(kpi_id, "_caption")
-  caption_slot <- htmltools::tags$div(
-    class = "phs-kpi-caption",
-    shiny::uiOutput(ns(caption_id), inline = FALSE)
-  )
+  caption_slot <- if (!is.null(x$filters) || !is.null(panel$panel_result)) {
+    htmltools::tags$div(
+      class = "phs-kpi-caption",
+      shiny::uiOutput(ns(caption_id), inline = FALSE)
+    )
+  }
 
   kpi_card <- build_kpi_card(x, chrome, value_slot, pill_slot, caption_slot)
 

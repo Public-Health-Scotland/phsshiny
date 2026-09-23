@@ -160,11 +160,12 @@ test_that("no outcomes returns NULL", {
   expect_null(kpi_caption_tag(list(), list()))
 })
 
-test_that("every KPI card carries the caption slot, filtered or opted out", {
-  # The slot itself renders unconditionally, the same as a table's or
-  # chart's caption slot. A card opting out of page filters can still
-  # be narrowed by its own control panel, so the slot needs somewhere
-  # to appear whether or not that happens.
+test_that("a KPI carries the caption slot when anything can narrow it", {
+  # The slot is the place the caption appears, so it is there whenever the
+  # card can be narrowed, by the page and global filters it has not opted
+  # out of or by a panel of its own. A card nothing can narrow has no slot,
+  # which test-caption-output.R holds, because a slot that never receives a
+  # value leaves its card marked busy for the whole session.
   kpi <- phs_kpi(
     data.frame(n = c(1, 2, 3)),
     column = "n", calc = "sum", title = "Admissions"
@@ -174,12 +175,15 @@ test_that("every KPI card carries the caption slot, filtered or opted out", {
     label = "a filtered KPI renders the caption slot"
   )
 
-  opted_out <- phs_kpi(
+  own_panel <- phs_kpi(
     data.frame(n = c(1, 2, 3)),
-    column = "n", calc = "sum", title = "Admissions", filters = NULL
+    column = "n", calc = "sum", title = "Admissions", filters = NULL,
+    controls = phs_control_panel(
+      phs_filter_select("n", "n", "Count", c(1, 2, 3), multiple = TRUE)
+    )
   )
-  html_out <- htmltools::renderTags(materialise(opted_out)$ui)$html
-  expect_match(html_out, 'class="[^"]*\\bphs-kpi-caption\\b[^"]*"',
-    label = "an opted-out KPI still renders the caption slot"
+  html_panel <- htmltools::renderTags(materialise(own_panel)$ui)$html
+  expect_match(html_panel, 'class="[^"]*\\bphs-kpi-caption\\b[^"]*"',
+    label = "a KPI narrowed only by its own panel renders the caption slot"
   )
 })

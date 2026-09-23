@@ -203,3 +203,17 @@ test_that("the footer carries the class the script hides it by", {
   )
   expect_match(scss, "phs-filter-sidebar__footer--empty", fixed = TRUE)
 })
+
+test_that("the sidebar body is not a scroll container", {
+  # Internal scrolling hides filters from a keyboard and clips dropdowns, so
+  # the sidebar grows instead and the page scrolls.
+  scss_dir <- system.file("sass", package = "phsshiny")
+  if (!nzchar(scss_dir)) scss_dir <- "../../inst/sass"
+  scss <- readLines(file.path(scss_dir, "components", "_filter-sidebar.scss"))
+  body_block <- grep("\\.phs-filter-sidebar__body", scss)
+  expect_true(length(body_block) > 0)
+  # The wide-screen body block must not set overflow-y: auto. The drawer's own
+  # block may, which is why this reads the first block only.
+  first <- scss[body_block[[1]]:(body_block[[1]] + 12)]
+  expect_false(any(grepl("overflow-y:\\s*auto", first)))
+})

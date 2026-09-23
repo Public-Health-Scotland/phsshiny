@@ -1,9 +1,12 @@
 // ==============================================================================
 // Filter sidebar
 // ==============================================================================
-// Page and global filters beside the content. Sticky below the navbar with
-// its own scroll, a pinned footer, a collapsed tab on wide screens and a
-// drawer from the right below 992px.
+// Page and global filters beside the content. Sticky below the navbar, a
+// collapsed tab on wide screens and a drawer from the right below 992px.
+// The sidebar has no internal scrolling of its own. It grows to fit its
+// filters and scrolls with the page once it is taller than the window. The
+// drawer keeps an internal scroll, because a phone cannot scroll the page
+// behind a fixed drawer.
 
 $phs-sidebar-offset: calc(
   var(--phs-navbar-height, 160px) + var(--phs-banner-height, 0px) +
@@ -16,7 +19,6 @@ $phs-sidebar-offset: calc(
   align-self: start;
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - #{$phs-sidebar-offset} - #{map-get($phs-spacing-scale, 4)});
   border: 1px solid var(--phs-color-border);
   border-radius: var(--border-radius);
   background-color: var(--phs-color-surface);
@@ -54,8 +56,6 @@ $phs-sidebar-offset: calc(
 .phs-filter-sidebar__body {
   container-type: inline-size;
   flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
   padding: map-get($phs-spacing-scale, 4);
   display: flex;
   flex-direction: column;
@@ -171,6 +171,44 @@ $phs-sidebar-offset: calc(
   .phs-scoped-select .phs-scoped-select-value {
     min-width: 0;
   }
+}
+
+// _inputs.scss anchors the tree-select panel to the trigger's left edge and
+// grows it rightwards. The sidebar sits at the right of the page, so there
+// is little room to the right of a trigger before the viewport edge. Here
+// the panel anchors to the trigger's right edge instead and grows
+// leftwards, over the page content. This covers ordinary filters and the
+// scoped filter's value half (both render through
+// build_tree_select_inner(), see R/utils_inputs.R), but not its level
+// half, which the rule below exempts because its trigger sits mid-row
+// rather than at the sidebar's right edge, so growing leftwards from
+// there would leave the viewport. The two-class selector out-specifies
+// _inputs.scss's own single-class `.phs-tree-select-panel` rule
+// regardless of import order, the same pattern as the
+// .phs-scoped-select-level rule above.
+.phs-filter-sidebar .phs-tree-select-panel {
+  right: 0;
+  left: auto;
+  // unquote() so Sass doesn't evaluate the CSS min() (also a Sass fn) at compile.
+  max-width: unquote("min(28rem, 70vw)");
+}
+
+// The level half of the scoped-filter pair sits left of centre, not at the
+// sidebar's right edge (see .phs-scoped-select-pair's 50/50 split above).
+// Anchoring its panel to its own trigger's right edge and growing left can
+// push it past the left of the viewport. In the drawer this is worse
+// still, because it would make the body scroll sideways as well as
+// vertically, exactly what the sidebar is meant to avoid. The level half
+// keeps _inputs.scss's original left-anchored, rightward-growing
+// behaviour instead. The three-class selector out-specifies the
+// right-anchored rule above (two classes), the same specificity contest
+// the comment on .phs-scoped-select-level (further up this file) already
+// describes.
+.phs-filter-sidebar .phs-scoped-select-level .phs-tree-select-panel {
+  left: 0;
+  right: auto;
+  // unquote() so Sass doesn't evaluate the CSS min() (also a Sass fn) at compile.
+  max-width: unquote("min(720px, 95vw)");
 }
 
 .phs-filter-group__heading {
@@ -336,12 +374,22 @@ $phs-sidebar-offset: calc(
     align-self: stretch;
     // unquote() so Sass doesn't evaluate the CSS min() (also a Sass fn) at compile.
     width: unquote("min(360px, 90vw)");
-    max-height: none;
     border-radius: 0;
     z-index: 1060;
     transform: translateX(100%);
     visibility: hidden;
     transition: transform 0.2s ease, visibility 0s linear 0.2s;
+  }
+
+  // The drawer is fixed to the full viewport height, so unlike the
+  // wide-screen sidebar it keeps its own scroll, because a phone cannot
+  // scroll the page behind a fixed drawer. min-height: 0 lets the flex item
+  // shrink below its content's height so overflow-y: auto can actually
+  // clip it, rather than the column layout stretching to fit the content
+  // instead.
+  .phs-filter-sidebar__body {
+    min-height: 0;
+    overflow-y: auto;
   }
 
   .phs-filter-sidebar--open {

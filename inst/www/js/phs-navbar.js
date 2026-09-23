@@ -62,6 +62,284 @@
       return window.innerWidth < 992; // Bootstrap's lg breakpoint
     }
 
+    // ── Nav overflow ─────────────────────────────────────────────────────
+    //
+    // The navbar is a fixed height and the row of page links cannot wrap,
+    // so an application with more pages than fit has to put the surplus
+    // somewhere a reader can still reach. They go into the More menu as a
+    // section of their own, and their own list items are hidden in place.
+
+    var OVERFLOW_CLASS = "phs-nav-overflowed";
+    var MIRROR_CLASS = "phs-nav-overflow-mirror";
+    var CURRENT_CLASS = "phs-nav-overflow-current";
+    var READY_ATTR = "data-phs-nav-overflow";
+    var naturalWidths = new WeakMap();
+
+    /**
+     * The index of the first item that does not fit.
+     *
+     * `available` is the room left once the More menu has taken its own.
+     * Every item from the returned index on is overflow, so the row keeps
+     * its reading order and the surplus is a tail rather than a gap in the
+     * middle of the bar.
+     *
+     * Kept free of the document, and put on `window`, so a test can call it
+     * with plain numbers instead of driving a browser.
+     */
+    function firstOverflowIndex(widths, available) {
+      var used = 0;
+      for (var i = 0; i < widths.length; i++) {
+        used += widths[i];
+        if (used > available) return i;
+      }
+      return widths.length;
+    }
+    window.phsNavbarOverflow = { firstOverflowIndex: firstOverflowIndex };
+
+    /**
+     * The pieces of the row the overflow works over, or null when this
+     * application has no More menu to move anything into.
+     *
+     * The empty spacer list item build_app_core() puts between the pages
+     * and the More menu is the boundary: everything before it is a page or
+     * a topic, and the list item after it is the menu.
+     */
+    function overflowParts() {
+      var navUl = document.getElementById("phs-nav");
+      if (!navUl) return null;
+      var spacer = navUl.querySelector(":scope > li.phs-nav-spacer");
+      if (!spacer) return null;
+      var more = spacer.nextElementSibling;
+      while (more && more.tagName !== "LI") more = more.nextElementSibling;
+      var menu = more ? more.querySelector(".dropdown-menu") : null;
+      var toggle = more ? more.querySelector(".dropdown-toggle") : null;
+      if (!menu || !toggle) return null;
+      var items = [];
+      for (
+        var el = navUl.firstElementChild;
+        el && el !== spacer;
+        el = el.nextElementSibling
+      ) {
+        if (el.tagName === "LI") items.push(el);
+      }
+      return {
+        navUl: navUl,
+        items: items,
+        more: more,
+        menu: menu,
+        toggle: toggle,
+      };
+    }
+
+    /**
+     * How wide a list item is when nothing is hiding it.
+     *
+     * A link's width is set by its own text and does not change with the
+     * window, so each is read once and kept. An item that has never been
+     * measured while it was showing is unhidden for the measurement and
+     * hidden again.
+     */
+    function naturalWidth(li) {
+      var known = naturalWidths.get(li);
+      if (known > 0) return known;
+      var hidden = li.classList.contains(OVERFLOW_CLASS);
+      if (hidden) li.classList.remove(OVERFLOW_CLASS);
+      var width = li.getBoundingClientRect().width;
+      if (hidden) li.classList.add(OVERFLOW_CLASS);
+      if (width > 0) naturalWidths.set(li, width);
+      return width;
+    }
+
+    function mirrorRow(child, role) {
+      var li = document.createElement("li");
+      li.className = MIRROR_CLASS;
+      if (role) li.setAttribute("role", role);
+      li.appendChild(child);
+      return li;
+    }
+
+    function mirrorHeading(text) {
+      var heading = document.createElement("h6");
+      heading.className = "dropdown-header";
+      heading.textContent = text;
+      return mirrorRow(heading, "presentation");
+    }
+
+    /**
+     * One page's link, copied as a menu item.
+     *
+     * data-phs-link-to is all the click needs. The router holds a single
+     * delegated listener for it, so the copy navigates without any handler
+     * of its own and without the copy having to be a tab trigger, which
+     * only the original may be.
+     */
+    function mirrorLink(link) {
+      var a = document.createElement("a");
+      a.className = "dropdown-item";
+      a.setAttribute("href", link.getAttribute("href") || "#");
+      a.setAttribute("data-phs-link-to", link.getAttribute("data-value") || "");
+      a.textContent = link.textContent.trim();
+      return mirrorRow(a, null);
+    }
+
+    /**
+     * Rebuild the mirrored section at the top of the More menu.
+     *
+     * Built from nothing each time rather than patched, so repeated
+     * resizing cannot leave an entry behind for a link that is back in the
+     * row.
+     */
+    function buildMirror(parts, overflowed) {
+      parts.menu.querySelectorAll("." + MIRROR_CLASS).forEach(function (li) {
+        li.remove();
+      });
+      if (overflowed.length === 0) return;
+
+      var rows = [mirrorHeading("Pages")];
+      overflowed.forEach(function (li) {
+        var submenu = li.querySelector(".dropdown-menu");
+        if (submenu) {
+          // A topic is itself a dropdown in the row, so it arrives as its
+          // own title over its child pages rather than as one link.
+          var toggle = li.querySelector(":scope > a.dropdown-toggle");
+          if (toggle) rows.push(mirrorHeading(toggle.textContent.trim()));
+          submenu
+            .querySelectorAll("a.dropdown-item[data-value]")
+            .forEach(function (child) {
+              rows.push(mirrorLink(child));
+            });
+          return;
+        }
+        var link = li.querySelector(":scope > a[data-value]");
+        if (link) rows.push(mirrorLink(link));
+      });
+
+      var rule = document.createElement("hr");
+      rule.className = "dropdown-divider";
+      rows.push(mirrorRow(rule, "separator"));
+
+      var first = parts.menu.firstChild;
+      rows.forEach(function (row) {
+        parts.menu.insertBefore(row, first);
+      });
+    }
+
+    /**
+     * Show where the reader is when their page has left the row.
+     *
+     * The mirrored anchor takes aria-current and the More toggle takes a
+     * marker class of its own. Not `.active`: bs3compat switches the
+     * navbar to the Bootstrap 3 tab plugin as soon as a navbar list item
+     * carries that class, and bslib::nav_select() then fails with no error.
+     */
+    function syncOverflowCurrent() {
+      var parts = overflowParts();
+      if (!parts) return;
+      var active = parts.navUl.querySelector(
+        'a[data-value].active:not(.dropdown-toggle), a[data-value][aria-current="page"]:not(.dropdown-toggle)',
+      );
+      var pageId = active ? active.getAttribute("data-value") : null;
+      var found = false;
+      parts.menu
+        .querySelectorAll("." + MIRROR_CLASS + " a[data-phs-link-to]")
+        .forEach(function (a) {
+          if (pageId && a.getAttribute("data-phs-link-to") === pageId) {
+            a.setAttribute("aria-current", "page");
+            found = true;
+          } else {
+            a.removeAttribute("aria-current");
+          }
+        });
+      parts.toggle.classList.toggle(CURRENT_CLASS, found);
+    }
+
+    /**
+     * Decide the overflow and apply it.
+     *
+     * The room is the collapse's own width, because the collapse takes
+     * whatever the brand and the Filters control leave it. Reading the room
+     * there rather than off the list is what keeps this from feeding on
+     * itself: hiding a link changes the list's width but not the collapse's.
+     */
+    function recomputeOverflow() {
+      var parts = overflowParts();
+      var collapse = document.querySelector(".navbar-collapse");
+      if (!parts || !collapse) return;
+
+      // Below the breakpoint the list is a stack inside the opened menu,
+      // with a whole column to grow down, so nothing is moved.
+      var overflowed = [];
+      if (!isMobileView()) {
+        // The list sets a gap between items, and a hidden item takes its
+        // own gap with it, so each item costs its own width plus the one
+        // gap in front of it. The room reserves the More menu and the two
+        // gaps around the spacer that always sits before it.
+        var gap = parseFloat(getComputedStyle(parts.navUl).columnGap) || 0;
+        var widths = parts.items.map(function (li, i) {
+          return naturalWidth(li) + (i > 0 ? gap : 0);
+        });
+        var room =
+          collapse.clientWidth -
+          parts.more.getBoundingClientRect().width -
+          gap * 2;
+        overflowed = parts.items.slice(firstOverflowIndex(widths, room));
+      }
+      parts.items.forEach(function (li) {
+        li.classList.toggle(OVERFLOW_CLASS, overflowed.indexOf(li) !== -1);
+      });
+      buildMirror(parts, overflowed);
+      parts.navUl.setAttribute(READY_ATTR, "ready");
+      syncOverflowCurrent();
+    }
+
+    /**
+     * Watch everything that changes how much room the row has.
+     */
+    function initNavOverflow(navbar, collapse) {
+      // The Filters control shows only on a page that has filters, and its
+      // label changes width with its state, so the room the row has changes
+      // as the reader moves between pages. Watching the control itself is
+      // what catches that, because the collapse beside it is not resized in
+      // a way the observer below reports.
+      var filtersControl = document.querySelector(".phs-navbar-filters");
+
+      if (typeof ResizeObserver !== "undefined") {
+        var roomObserver = new ResizeObserver(recomputeOverflow);
+        roomObserver.observe(collapse);
+        if (filtersControl) roomObserver.observe(filtersControl);
+      } else {
+        window.addEventListener("resize", recomputeOverflow);
+      }
+
+      // Showing and hiding the control is a class change, which leaves it
+      // with no box at all, so its size is not always the signal.
+      if (filtersControl) {
+        new MutationObserver(recomputeOverflow).observe(filtersControl, {
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+      }
+
+      // Gaining or losing `shrunk` resizes the logo, which changes the room
+      // left for links.
+      new MutationObserver(recomputeOverflow).observe(navbar, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+
+      recomputeOverflow();
+
+      // A fallback face gives different widths from the one the row is
+      // finally drawn with, so the cache is dropped and the row measured
+      // again once the real fonts are in.
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          naturalWidths = new WeakMap();
+          recomputeOverflow();
+        });
+      }
+    }
+
     /**
      * Prevent dropdowns from auto-opening when bslib programmatically adds .show
      * to a dropdown-menu during tab activation (e.g. when the router navigates to
@@ -403,8 +681,11 @@
       }
 
       // A session opened on a page inside a dropdown has that link active
-      // from the start, and the toggle above it needs to say so too.
+      // from the start, and the toggle above it needs to say so too. A
+      // session opened on a page whose link is in the overflow needs the
+      // same from the More menu.
       syncDropdownToggleActive(activeLink);
+      syncOverflowCurrent();
 
       // Remove tabpanel roles from content panes.
       // Each pane wraps a <main role="main"> element which already provides
@@ -592,6 +873,7 @@
 
         // Sync dropdown toggle .active states
         syncDropdownToggleActive(link);
+        syncOverflowCurrent();
       });
 
       // Update aria-current on user-initiated navigation (direct click).
@@ -611,6 +893,7 @@
           });
           link.setAttribute("aria-current", "page");
           syncDropdownToggleActive(link);
+          syncOverflowCurrent();
         }, 0);
         // Plain navigation: scroll to top - only skip-to-main moves keyboard focus
         resetScrollOnNavigation();
@@ -630,6 +913,7 @@
           });
           if (newLink) newLink.setAttribute("aria-current", "page");
           syncDropdownToggleActive(newLink);
+          syncOverflowCurrent();
           // Server-initiated navigation (back/forward, bslib nav_select())
           // also resets scroll.
           resetScrollOnNavigation();
@@ -656,6 +940,9 @@
 
       // Handle navbar shrink on scroll
       updateNavbarOnScroll();
+
+      // Move the page links that do not fit the row into the More menu
+      initNavOverflow(navbar, collapse);
 
       // Measure the banner once at init and again on resize
       syncBannerHeight();

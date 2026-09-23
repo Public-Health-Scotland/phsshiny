@@ -73,9 +73,20 @@ body {
     margin: 0 auto;
     padding-left: map-get($phs-spacing-scale, 8); // 32px
     padding-right: map-get($phs-spacing-scale, 8); // 32px
+    // The brand bar is drawn over the foot of the navbar, so the row is
+    // centred in what is left above it rather than in the whole height.
+    // Taking the bar out here keeps the logo, the links and the Filters
+    // control on one centre line at every navbar height, including the
+    // shrunk one, without any of them carrying an offset of their own.
+    padding-bottom: $phs-navbar-brand-bar-height;
     display: flex;
     align-items: center;
     justify-content: space-between; // Brand on left, nav items on right
+    // One row, whatever is in it. The navbar is a fixed height, so a
+    // second row would be drawn over the page rather than given space of
+    // its own. The row's pieces give way to each other instead, and the
+    // page links that no longer fit move into the More menu.
+    flex-wrap: nowrap;
   }
 
   // Navbar brand - ensure flexbox layout
@@ -158,41 +169,111 @@ body {
   margin-left: auto;
 }
 
-// `.navbar-header` holds the mobile menu toggle and the brand, and unlike
-// `.navbar-collapse` it is never display:none, so it is where the Filters
-// control lives too. It is reachable at every width without opening any
-// menu. flex: 1 1 auto grows it to fill whatever room the nav links leave it at
-// desktop widths, and the whole row once the collapse is hidden at mobile
-// widths, which is what lets the control's own margin-left: auto push it
-// to the right in both cases: up against the nav links at desktop, to the
-// screen edge at mobile.
+// Links that do not fit the row move into the More menu, so the row never
+// wraps into a second line the navbar has no height for. phs-navbar.js
+// measures the room and adds this class to whichever links are beyond it,
+// keeping them in the document where Shiny's bindings, bslib::nav_select()
+// and the router still find them. display:none also takes them out of the
+// tab order, which is what we want, because the mirrored copy inside the
+// menu carries them instead.
+.navbar-nav > li.phs-nav-overflowed {
+  display: none;
+}
+
+// From the breakpoint at which the row is a row at all.
+@include media-breakpoint-up(lg) {
+  .navbar .navbar-collapse {
+    // A flex item's default minimum size is its content, which for a row
+    // that cannot wrap is every link laid end to end. Without this the
+    // collapse would push the whole row wider than the navbar instead of
+    // taking the share left to it, and the measurement below would read
+    // the room as unlimited.
+    min-width: 0;
+  }
+
+  .navbar .navbar-nav {
+    flex-wrap: nowrap;
+  }
+
+  // Natural widths are what the script measures, so nothing may shrink
+  // away from them.
+  .navbar .navbar-nav > li {
+    flex: 0 0 auto;
+  }
+
+  // Until the script has run once, clipping is what keeps an oversized
+  // row from spilling over the rest of the navbar. Afterwards nothing
+  // overflows, and the clip is dropped because it would otherwise cut off
+  // every dropdown menu that opens out of the row.
+  .navbar .navbar-nav:not([data-phs-nav-overflow="ready"]) {
+    overflow: hidden;
+  }
+}
+
+// The More menu's mirrored page links. The marker sits on the toggle when
+// the page being read is one of them, so the reader can still see where
+// they are once its own link has left the row.
+.navbar-nav .nav-link.phs-nav-overflow-current {
+  color: var(--phs-color-primary);
+  font-weight: 600;
+}
+
+// `.navbar-header` holds the mobile menu toggle and the brand. It takes
+// only the room its own contents need, so the rest of the row is left for
+// the nav links, which is where the pressure on space actually is.
 .navbar-header {
   display: flex;
   align-items: center;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
+
+  // Below the collapse breakpoint bs3compat gives the header the whole
+  // row. It keeps that, so the Filters control's own automatic margin
+  // still carries it to the right-hand edge, and gives back only as much
+  // of the row as the control needs.
+  @include media-breakpoint-down(lg) {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    // The menu button opens the pages and the Filters control opens the
+    // filters, so each takes an end of the row and the logo keeps the
+    // left with the button. bs3compat orders the button after the brand
+    // and spreads the two apart, which puts both controls at the right
+    // and leaves the left end empty.
+    justify-content: flex-start;
+
+    .navbar-toggle {
+      order: -1;
+    }
+  }
 }
 
-// A <button> inside `.navbar-header`, not inside `.navbar-nav`'s list, so
-// it carries its own copy of the padding, font and colour the shared
-// `.navbar-nav .nav-link` rule gives every page link, rather than
-// inheriting it. It still carries the `nav-link` class itself, because
-// `.nav-link:focus-visible` in phs-base.scss is what wins back the PHS
-// focus ring over Bootstrap's own per-component rule, so the class stays
-// load-bearing even outside the list it usually styles. phs-filter-sidebar.js
-// shows it, hides it and keeps its count in step with whichever page is
-// open.
+// A <button> outside `.navbar-nav`'s list, so it carries its own copy of
+// the padding, font and colour the shared `.navbar-nav .nav-link` rule
+// gives every page link, rather than inheriting it. It still carries the
+// `nav-link` class itself, because `.nav-link:focus-visible` in
+// phs-base.scss is what wins back the PHS focus ring over Bootstrap's own
+// per-component rule, so the class stays load-bearing even outside the
+// list it usually styles. As the row's last child its automatic left
+// margin takes whatever space is going, which puts it at the right-hand
+// end whether the collapse is beside it or out of the row.
+// phs-filter-sidebar.js shows it, hides it, and keeps its label and count
+// in step with whichever page is open.
 .phs-navbar-filters {
   appearance: none;
   border: 0;
   background: transparent;
   display: inline-flex;
   align-items: center;
+  // Keeps its own width while the rest of the row gives way, so the words
+  // on it never have to wrap or be cut short.
+  flex: 0 0 auto;
   margin-left: auto;
   padding: 0.75rem 1rem;
   font-weight: 500;
   font-size: 1rem;
   color: var(--phs-color-fg);
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.2s ease;
 
   &:hover {
@@ -204,21 +285,40 @@ body {
   }
 }
 
-// Below 576px the brand logo alone (180px plus its own margin, set in the
-// mobile block of .navbar under .phs-navbar-logo) already leaves little
-// room in the header row beside the menu toggle. Dropping the text label
-// keeps the control to icon-and-count width, which is enough for it and
-// its neighbours to sit on one line without wrapping or clipping off the
-// edge of the screen. The accessible name still comes from the button's
-// own aria-label ("Filters" / "Filters, N active"), kept in step by
-// phs-filter-sidebar.js regardless of what is visible, so hiding the
-// label loses nothing for a screen reader.
-@include media-breakpoint-down(sm) {
+// Below 768px the brand logo alone (180px plus its own margin, set in the
+// mobile block of .navbar under .phs-navbar-logo) leaves too little room
+// in the row beside the menu toggle for two words. Dropping the text
+// label keeps the control to icon-and-count width, which is enough for it
+// and its neighbours to sit on one line without wrapping or clipping off
+// the edge of the screen. The accessible name still comes from the
+// button's own aria-label ("Show filters" / "Hide filters", with the
+// active count appended), kept in step by phs-filter-sidebar.js
+// regardless of what is visible, so hiding the label loses nothing for a
+// screen reader.
+@include media-breakpoint-down(md) {
   .phs-navbar-filters {
     padding: 0.5rem;
   }
   .phs-navbar-filters__label {
     display: none;
+  }
+}
+
+// Below 576px the row has to hold the brand, the menu toggle and the
+// Filters control across a screen narrower than the gutters and the
+// brand's side spacing were drawn for. Both give way, and the logo keeps
+// its size, because a shrunken brand reads as a mistake where a tighter
+// gap does not. The logo's top and bottom margins are untouched, so the
+// height the row is centred in does not move.
+@include media-breakpoint-down(sm) {
+  .navbar .container-fluid {
+    padding-left: map-get($phs-spacing-scale, 4); // 16px
+    padding-right: map-get($phs-spacing-scale, 4); // 16px
+  }
+
+  .navbar .phs-navbar-logo {
+    margin-left: map-get($phs-spacing-scale, 2); // 8px
+    margin-right: map-get($phs-spacing-scale, 2); // 8px
   }
 }
 

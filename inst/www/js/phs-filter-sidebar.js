@@ -253,15 +253,26 @@
         : !sidebar.classList.contains("phs-filter-sidebar--collapsed");
       control.setAttribute("aria-expanded", expanded ? "true" : "false");
 
+      // The visible word and aria-expanded are two halves of one fact, so
+      // they are written together here. Every path that opens or closes
+      // anything ends in this function, which is what keeps them from
+      // drifting apart.
+      var action = expanded ? "Hide filters" : "Show filters";
+      var labelEl = control.querySelector(".phs-navbar-filters__label");
+      if (labelEl) labelEl.textContent = action;
+
       var count = countFor(sidebar);
       var countEl = control.querySelector(".phs-navbar-filters__count");
       if (countEl) {
         countEl.textContent = count > 0 ? String(count) : "";
         countEl.classList.toggle("phs-hidden", count === 0);
       }
+      // The accessible name opens with the same words the label shows, so
+      // a reader who says what they see is understood by voice control
+      // even at the widths where the label is not rendered.
       control.setAttribute(
         "aria-label",
-        count > 0 ? "Filters, " + count + " active" : "Filters",
+        count > 0 ? action + ", " + count + " active" : action,
       );
     }
 

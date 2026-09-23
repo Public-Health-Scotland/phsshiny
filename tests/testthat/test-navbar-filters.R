@@ -1,6 +1,7 @@
 # The Filters control lives in the navbar so it never floats over content and
 # is reachable at every width. It is only rendered for an app whose pages hold
-# filters, and the script decides which pages show it.
+# filters, and the script decides which pages show it. Its label says what a
+# press will do, and starts on the closed state the markup declares.
 
 render_html <- function(tag) as.character(htmltools::renderTags(tag)$html)
 
@@ -47,12 +48,11 @@ test_that("an app with no filters has no navbar Filters control", {
   expect_no_match(rendered_app_html(app), "phs-navbar-filters", fixed = TRUE)
 })
 
-test_that("the navbar Filters control sits in the always-visible header row", {
-  # .navbar-header holds the brand and the mobile menu toggle and is never
-  # display:none. .navbar-collapse is what collapses to nothing until a
-  # narrow-screen reader opens the menu. The control must render before
-  # that div starts, not inside it, so it is reachable without opening
-  # anything.
+test_that("the navbar Filters control is the last thing in the navbar row", {
+  # .navbar-collapse collapses to nothing until a narrow-screen reader
+  # opens the menu, so a control inside it would be unreachable at the
+  # widths that need it most. It renders after that div closes, and still
+  # inside the row, which is what puts it at the right-hand end.
   app <- phs_app(
     type = "data_explorer",
     title = "T",
@@ -62,11 +62,34 @@ test_that("the navbar Filters control sits in the always-visible header row", {
     pages = list(phs_page("P", phs_section("S", phs_text("x"))))
   )
   html <- rendered_app_html(app)
-  header_at <- regexpr("class=\"navbar-header\"", html, fixed = TRUE)[1]
-  control_at <- regexpr("phs-navbar-filters", html, fixed = TRUE)[1]
   collapse_at <- regexpr("class=\"navbar-collapse", html, fixed = TRUE)[1]
-  expect_true(header_at > 0 && collapse_at > 0)
-  expect_true(header_at < control_at && control_at < collapse_at)
+  control_at <- regexpr("phs-navbar-filters", html, fixed = TRUE)[1]
+  nav_end_at <- regexpr("</nav>", html, fixed = TRUE)[1]
+  expect_true(collapse_at > 0 && nav_end_at > 0)
+  expect_true(collapse_at < control_at)
+  expect_true(control_at < nav_end_at)
+})
+
+test_that("the navbar Filters control opens on the closed label", {
+  app <- phs_app(
+    type = "data_explorer",
+    title = "T",
+    global_controls = list(
+      phs_filter_select("year", "Year", "Year", c("2024", "2025"))
+    ),
+    pages = list(phs_page("P", phs_section("S", phs_text("x"))))
+  )
+  html <- rendered_app_html(app)
+  expect_match(html, "aria-label=\"Show filters\"", fixed = TRUE)
+  expect_match(
+    html,
+    "class=\"phs-navbar-filters__label\">Show filters<",
+    fixed = TRUE
+  )
+  # The word and aria-expanded are two halves of one fact, so a control
+  # that says "Show filters" must also say it is not expanded.
+  expect_match(html, "aria-expanded=\"false\"", fixed = TRUE)
+  expect_no_match(html, "aria-label=\"Hide filters\"", fixed = TRUE)
 })
 
 test_that("the sidebar carries no tab or drawer button of its own", {

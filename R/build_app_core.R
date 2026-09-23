@@ -463,15 +463,19 @@ build_app_core <- function(title, subtitle = NULL,
     addAttrs(`aria-label` = "Main")$
     allTags()
 
-  # The Filters control lives in `.navbar-header`, the row that stays on
-  # screen at every width beside the brand and the mobile menu toggle,
-  # rather than inside `.navbar-collapse`, which is display:none until a
-  # narrow-screen reader opens the menu. One instance, added only when
-  # some page would actually render a sidebar. phs-filter-sidebar.js
-  # shows and hides it per page and points it at whichever page is open.
+  # The Filters control is the last child of the navbar's own
+  # `.container-fluid`, after `.navbar-collapse`, rather than inside it.
+  # The collapse is display:none until a narrow-screen reader opens the
+  # menu, so a control placed there would be unreachable at the widths
+  # that need it most. As the row's last child it lands at the right-hand
+  # end, beside the More menu on a wide screen and beside the brand once
+  # the collapse drops out of the row. One instance, added only when some
+  # page would actually render a sidebar. phs-filter-sidebar.js shows and
+  # hides it per page and points it at whichever page is open.
   if (isTRUE(app_has_filters(content_pages, global_controls))) {
     ui <- htmltools::tagQuery(ui)$
-      find(".navbar-header")$
+      find("nav.navbar")$
+      children(".container-fluid")$
       append(build_navbar_filters_control())$
       allTags()
   }

@@ -93,48 +93,112 @@ render_chart <- function(output, id, data_fn, render_func,
 }
 
 
-#' Write a chart to a PNG file for download (in development)
+#' Export control for a chart (in development)
 #'
 #' @description
-#' Download counterpart to \code{\link{render_chart}()}. Re-draws the chart
-#' into a PNG device. Plotly takes a different path because plotly objects are
-#' htmlwidgets rather than base graphics, so \pkg{webshot2} captures them when
-#' available. An empty filter result becomes a "no data" image so the download
-#' is something a user can open rather than a broken file.
+#' Builds the "Export image" control for the active chart engine, the
+#' download counterpart to \code{\link{build_chart_output}()}.
+#'
+#' Static charts are redrawn on the server into a PNG, so the control is a
+#' Shiny download link served by \code{\link{write_chart_png}()}. Plotly
+#' charts are already drawn in the reader's browser, so the control is a
+#' plain button that asks plotly to write the image there. That path needs
+#' no browser or document converter on the server, takes no server time, and
+#' captures the chart exactly as the reader sees it.
+#'
+#' @param download_id Character. The (already namespaced) id for the control.
+#'   For the plot engine this is the id of the download handler.
+#' @param engine Character. Chart engine, \code{"plot"} or \code{"plotly"}.
+#' @param chart_output_id Character. The (already namespaced) id of the chart
+#'   output, which the browser export reads the drawn chart from.
+#' @param file_stem Character. File name without date or extension, from
+#'   \code{\link{export_file_stem}()}.
+#'
+#' @return An htmltools tag.
+#' @keywords internal
+build_chart_export_control <- function(download_id, engine, chart_output_id,
+                                       file_stem) {
+  switch(engine,
+    plot = build_download_button(
+      download_id,
+      label = "Export image", icon_name = "image"
+    ),
+    plotly = htmltools::attachDependencies(
+      htmltools::tags$button(
+        id = download_id,
+        type = "button",
+        class = "btn btn-sm btn-outline-secondary phs-download-btn",
+        `data-phs-plotly-export` = chart_output_id,
+        `data-phs-export-filename` = file_stem,
+        bsicons::bs_icon("image"),
+        htmltools::tags$span("Export image")
+      ),
+      phs_chart_export_dependency()
+    ),
+    stop(sprintf("Unknown chart engine: \"%s\".", engine), call. = FALSE)
+  )
+}
+
+
+#' File name stem for a chart or table export (in development)
+#'
+#' @description
+#' Replaces every character outside letters, digits, underscore and hyphen
+#' with an underscore, so the name is safe on every operating system. The
+#' server download handlers and the browser export share this rule, so a
+#' chart's image and its data carry matching names.
+#'
+#' @param title Character or \code{NULL}. The component title.
+#' @param fallback Character. The stem used when there is no title.
+#'
+#' @return A single character string.
+#' @keywords internal
+export_file_stem <- function(title, fallback = "chart") {
+  if (is.null(title)) {
+    return(fallback)
+  }
+  gsub("[^A-Za-z0-9_-]", "_", title)
+}
+
+
+#' htmlDependency for the browser chart export
+#'
+#' @description
+#' Provides the script behind the plotly "Export image" button. Uses event
+#' delegation on \code{[data-phs-plotly-export]}, so the script is loaded once
+#' however many plotly charts an app holds.
+#'
+#' @return An \code{htmltools::htmlDependency}.
+#' @keywords internal
+phs_chart_export_dependency <- function() {
+  htmltools::htmlDependency(
+    name = "phs-chart-export",
+    version = as.character(utils::packageVersion("phsshiny")),
+    package = "phsshiny",
+    src = "www/js",
+    script = "phs-chart-export.js",
+    all_files = FALSE
+  )
+}
+
+
+#' Write a static chart to a PNG file for download (in development)
+#'
+#' @description
+#' Server side of \code{\link{build_chart_export_control}()} for the plot
+#' engine. Redraws the chart into a PNG device. An empty filter result
+#' becomes a "no data" image so the download is something a user can open
+#' rather than a broken file. Plotly charts never reach this function because
+#' they export in the browser.
 #'
 #' @param file Character. The path to write the PNG to.
 #' @param render_func Function. Draws the chart from the data.
 #' @param data_fn Function returning the data frame to draw.
-#' @param engine Character. Chart engine, \code{"plot"} or \code{"plotly"}.
 #'
 #' @return Invisibly \code{NULL}.
 #' @keywords internal
-write_chart_png <- function(file, render_func, data_fn, engine = "plot") {
-  if (!engine %in% c("plot", "plotly")) {
-    stop(sprintf("Unknown chart engine: \"%s\".", engine), call. = FALSE)
-  }
-  if (identical(engine, "plotly")) {
-    if (requireNamespace("webshot2", quietly = TRUE)) {
-      tryCatch(
-        {
-          temp_html <- tempfile(fileext = ".html")
-          htmlwidgets::saveWidget(render_func(data_fn()), temp_html)
-          webshot2::webshot(temp_html, file, vwidth = 1200, vheight = 600)
-          unlink(temp_html)
-        },
-        error = function(e) {
-          chart_png_placeholder(
-            file, "Unable to export plotly chart.\nPlease use browser screenshot."
-          )
-        }
-      )
-    } else {
-      chart_png_placeholder(file, "Install 'webshot2' package for plotly export.")
-    }
-    return(invisible(NULL))
-  }
-
-  # Static engines. An empty filter result becomes a "no data" PNG.
+write_chart_png <- function(file, render_func, data_fn) {
+  # An empty filter result becomes a "no data" PNG.
   data <- data_fn()
   if (is.data.frame(data) && nrow(data) == 0) {
     chart_png_placeholder(file, "No data matches the current filters.")
@@ -145,8 +209,8 @@ write_chart_png <- function(file, render_func, data_fn, engine = "plot") {
   tryCatch(
     {
       result <- render_func(data)
-      # ggplot needs an explicit print to commit to the device; base R draws as
-      # a side effect of the render call.
+      # ggplot needs an explicit print to commit to the device. Base R draws
+      # as a side effect of the render call.
       if (inherits(result, "ggplot")) {
         print(result)
       } else if (inherits(result, c("grob", "gTree"))) {
@@ -165,8 +229,8 @@ write_chart_png <- function(file, render_func, data_fn, engine = "plot") {
 }
 
 
-# A placeholder PNG carrying a short message, used when a chart cannot be
-# exported (missing plotly export dependency, or no data to draw).
+# A placeholder PNG carrying a short message, used when there is no data to
+# draw.
 chart_png_placeholder <- function(file, message) {
   grDevices::png(file, width = 1200, height = 600, res = 96, bg = "white")
   graphics::plot.new()

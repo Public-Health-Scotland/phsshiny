@@ -212,7 +212,7 @@ materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
     component_id = kpi_id,
     context_comp = panel$context_comp,
     panel_result = panel$panel_result,
-    caption_id = caption_id,
+    caption_id = if (!is.null(caption_slot)) caption_id,
     caption_builder = build_kpi_filter_caption,
     render_body = function(input, output, session, get_data, set_page_ctx) {
       kpi_value <- shiny::reactive({
@@ -439,13 +439,10 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
       if (isTRUE(x$download)) {
         output[[paste0(table_id, "_download")]] <- shiny::downloadHandler(
           filename = function() {
-            fname <- if (!is.null(x$caption)) {
-              # Sanitise: drop any character that isn't a safe filename token.
-              gsub("[^A-Za-z0-9_-]", "_", x$caption)
-            } else {
-              "data"
-            }
-            paste0(fname, "_", format(Sys.Date(), "%Y%m%d"), ".csv")
+            paste0(
+              export_file_stem(x$caption, fallback = "data"), "_",
+              format(Sys.Date(), "%Y%m%d"), ".csv"
+            )
           },
           content = function(file) {
             utils::write.csv(get_data(), file, row.names = FALSE)
@@ -596,18 +593,25 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  # Build the download buttons
+  # Build the download buttons. The image control depends on the engine
+  # (R/utils_chart.R): static charts download from the server, plotly charts
+  # export in the browser.
+  image_export_control <- if (isTRUE(x$download)) {
+    build_chart_export_control(
+      paste0(namespaced_id, "_download"),
+      engine = x$engine,
+      chart_output_id = ns(chart_id),
+      file_stem = export_file_stem(x$title)
+    )
+  }
   download_buttons <- if (isTRUE(x$download)) {
     if (is_tabbed) {
-      download_id_image <- paste0(namespaced_id, "_download")
       htmltools::tagList(
         htmltools::tags$div(
           id = paste0(namespaced_id, "_btn_image"),
           class = "phs-download-container",
           `data-phs-download-chart` = TRUE,
-          build_download_button(download_id_image,
-            label = "Export image", icon_name = "image"
-          )
+          image_export_control
         ),
         htmltools::tags$div(
           id = paste0(namespaced_id, "_btn_table"),
@@ -622,10 +626,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         )
       )
     } else {
-      build_download_button(
-        paste0(namespaced_id, "_download"),
-        label = "Export image", icon_name = "image"
-      )
+      image_export_control
     }
   }
 
@@ -823,33 +824,32 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         )
       }
 
-      # PNG download, written through the chart-engine seam.
       if (isTRUE(x$download)) {
-        output[[paste0(chart_id, "_download")]] <- shiny::downloadHandler(
-          filename = function() {
-            fname <- if (!is.null(x$title)) {
-              gsub("[^A-Za-z0-9_-]", "_", x$title)
-            } else {
-              "chart"
+        # PNG download for static charts, written through the chart-engine
+        # seam. Plotly charts export in the browser and need no handler.
+        if (identical(x$engine, "plot")) {
+          output[[paste0(chart_id, "_download")]] <- shiny::downloadHandler(
+            filename = function() {
+              paste0(
+                export_file_stem(x$title), "_",
+                format(Sys.Date(), "%Y%m%d"), ".png"
+              )
+            },
+            content = function(file) {
+              set_page_ctx() # render_func may invoke phs_get_switch_value()
+              write_chart_png(file, x$render_func, get_data)
             }
-            paste0(fname, "_", format(Sys.Date(), "%Y%m%d"), ".png")
-          },
-          content = function(file) {
-            set_page_ctx() # render_func may invoke phs_get_switch_value()
-            write_chart_png(file, x$render_func, get_data, x$engine)
-          }
-        )
+          )
+        }
 
         # CSV download for the data tab.
         if (isTRUE(x$show_data_tab)) {
           output[[paste0(chart_id, "_download_table")]] <- shiny::downloadHandler(
             filename = function() {
-              fname <- if (!is.null(x$title)) {
-                gsub("[^A-Za-z0-9_-]", "_", x$title)
-              } else {
-                "chart_data"
-              }
-              paste0(fname, "_", format(Sys.Date(), "%Y%m%d"), ".csv")
+              paste0(
+                export_file_stem(x$title, fallback = "chart_data"), "_",
+                format(Sys.Date(), "%Y%m%d"), ".csv"
+              )
             },
             content = function(file) {
               utils::write.csv(get_data(), file, row.names = FALSE)

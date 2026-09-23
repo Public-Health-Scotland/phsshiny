@@ -138,6 +138,20 @@ phs_app <- function(type = "publication", title, subtitle = NULL,
           i, paste(class(global_controls[[i]]), collapse = "/")
         )
       )
+      # Optional filters are toggled on or off through a page's own
+      # "Edit filters" menu. The sidebar group global filters render into
+      # has no such menu, so an optional filter declared here would show
+      # with no way to add or remove it.
+      assert_that(
+        !isTRUE(global_controls[[i]]$optional),
+        sprintf(
+          paste0(
+            "global_controls item %d is optional, which is available on a ",
+            "page control panel only. Move it to phs_page(controls = )."
+          ),
+          i
+        )
+      )
     }
   }
 

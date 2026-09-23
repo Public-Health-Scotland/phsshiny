@@ -73,13 +73,15 @@ NULL
 #'   \code{phs_control_panel()}. Pass \code{FALSE} to suppress the panel on
 #'   this page even when global filters exist; a warning is emitted if data
 #'   components would still be affected by those hidden filters.
-#' @param toc Logical. When \code{TRUE}, renders a sticky table-of-contents
-#'   sidebar on the right listing every top-level \code{\link{phs_section}}
-#'   with a non-empty title. Each link scrolls to the corresponding section
-#'   anchor and the active section is highlighted. On small viewports the sidebar
-#'   collapses to a \code{<details>} accordion above the main content.
-#'   Nested sections (sub-sections within a section) are NOT included in the
-#'   TOC. Default: \code{FALSE}.
+#' @param toc Logical. When \code{TRUE}, renders a sticky contents list on
+#'   the left listing every top-level \code{\link{phs_section}} with a
+#'   non-empty title. Each link scrolls to the corresponding section anchor
+#'   and the active section is highlighted. The contents list keeps its own
+#'   column only on the widest screens, and below that opens as an
+#'   "On this page" button disclosure above the main content, so a page can
+#'   also carry a filter sidebar without the two crowding each other. Nested
+#'   sections (sub-sections within a section) are not included in the TOC.
+#'   Default: \code{FALSE}.
 #'
 #' @return An object of class \code{c("phs_page", "phs_content")}.
 #'
@@ -1371,17 +1373,20 @@ phs_custom <- function(ui, server = NULL, data = NULL, metadata = NULL) {
 #' Create a control / filter panel descriptor
 #'
 #' @description
-#' Creates an always-visible control bar containing any mix of data-filter
-#' inputs (\code{\link{phs_filter_select}},
-#' \code{\link{phs_filter_select_tree}},
-#' \code{\link{phs_filter_range}},
-#' \code{\link{phs_filter_range_date}}, \code{\link{phs_filter_custom}}) and
-#' view-mode switches (\code{\link{phs_switch}}).
+#' Creates a control panel containing any mix of data-filter inputs
+#' (\code{\link{phs_filter_select}}, \code{\link{phs_filter_select_tree}},
+#' \code{\link{phs_filter_range}}, \code{\link{phs_filter_range_date}},
+#' \code{\link{phs_filter_custom}}) and view-mode switches
+#' (\code{\link{phs_switch}}). Where it renders depends on what it is
+#' attached to. On \code{phs_app()}/\code{phs_page()} it joins the page's
+#' filter sidebar, in a labelled group alongside any other scope the page
+#' carries. On a single \code{phs_table()} / \code{phs_chart()} /
+#' \code{phs_kpi()} it renders as a toolbar in that component's own card.
 #'
 #' When filters are present they automatically apply to all data-displaying
 #' components (tables, charts, KPIs) unless a component opts out via its
 #' \code{filters} parameter. Mandatory captions on every component disclose
-#' which filters are active.
+#' which filters are active, grouped by the scope each one came from.
 #'
 #' @param ... Any mix of \code{\link{phs_filter_select}},
 #'   \code{\link{phs_filter_select_tree}},

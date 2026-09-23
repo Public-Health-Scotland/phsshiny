@@ -228,6 +228,24 @@ test_that("phs_app rejects global_controls as phs_control_panel", {
   )
 })
 
+test_that("phs_app rejects an optional filter inside global_controls", {
+  # Optional filters (toggled on or off via the "Edit filters" menu) are a
+  # page-level feature only. The global group in the sidebar has no menu to
+  # add or remove them from, so declaring one at the app level is an error
+  # rather than a control that silently does nothing.
+  expect_error(
+    phs_app(
+      type = "publication",
+      title = "Bad Global Optional Filter",
+      home_page = phs_home_page(),
+      global_controls = list(
+        phs_filter_select("f1", "Col", "Label", c("A", "B"), optional = TRUE)
+      )
+    ),
+    "optional"
+  )
+})
+
 test_that("phs_page no longer accepts global_controls parameter (fails child validation)", {
   expect_error(
     phs_page("Test", global_controls = FALSE, phs_text("Content")),

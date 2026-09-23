@@ -1,0 +1,100 @@
+// ==============================================================================
+// Page grid
+// ==============================================================================
+// A page with a contents list or a filter sidebar lays out on this grid.
+//
+//   Contents list only:   header / toc main          (from 992px)
+//   Filters only:         header / main filters      (from 992px)
+//   Both, 1400px and up:  header / toc main filters
+//   Both, 992 to 1399px:  header / toc filters, main filters
+//   Below 992px:          header / toc / main, filters become a drawer
+
+$phs-toc-width: 220px;
+$phs-sidebar-width: 280px;
+
+.phs-page-grid {
+  max-width: $phs-max-width;
+  margin: 0 auto map-get($phs-spacing-scale, 12) auto;
+  padding: 0 map-get($phs-spacing-scale, 10);
+  display: grid;
+  column-gap: map-get($phs-spacing-scale, 8);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "header"
+    "toc"
+    "main";
+
+  @include media-breakpoint-down(sm) {
+    padding-left: map-get($phs-spacing-scale, 4);
+    padding-right: map-get($phs-spacing-scale, 4);
+  }
+
+  > .phs-page-header {
+    grid-area: header;
+  }
+  > .phs-toc {
+    grid-area: toc;
+  }
+  > .phs-main-content {
+    grid-area: main;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  > .phs-filter-sidebar {
+    grid-area: filters;
+  }
+}
+
+.phs-page-grid--toc:not(.phs-page-grid--filters) {
+  @include media-breakpoint-up(lg) {
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-areas:
+      "header header"
+      "toc    main";
+  }
+}
+
+.phs-page-grid--filters {
+  max-width: $phs-max-width-wide;
+
+  @include media-breakpoint-up(lg) {
+    grid-template-columns: minmax(0, 1fr) $phs-sidebar-width;
+    grid-template-areas:
+      "header header"
+      "toc    filters"
+      "main   filters";
+    grid-template-rows: auto auto 1fr;
+  }
+
+  @include media-breakpoint-up(xxl) {
+    &.phs-page-grid--toc {
+      grid-template-columns: $phs-toc-width minmax(0, 1fr) $phs-sidebar-width;
+      grid-template-areas:
+        "header header header"
+        "toc    main   filters";
+      grid-template-rows: auto 1fr;
+    }
+  }
+
+  // Collapsed: no rail. The filters column is dropped entirely and the
+  // content takes the full width, same as a page with no sidebar at all.
+  &.phs-page-grid--filters-collapsed {
+    @include media-breakpoint-up(lg) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "header"
+        "toc"
+        "main";
+    }
+    @include media-breakpoint-up(xxl) {
+      &.phs-page-grid--toc {
+        grid-template-columns: $phs-toc-width minmax(0, 1fr);
+        grid-template-areas:
+          "header header"
+          "toc    main";
+      }
+    }
+  }
+}

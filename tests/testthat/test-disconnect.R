@@ -104,6 +104,17 @@ test_that("controls that need the server are frozen rather than left doing nothi
   expect_match(js_block(disconnect_js, "function exempt("), ".navbar", fixed = TRUE)
 })
 
+test_that("a filter sidebar is frozen and paused on disconnect", {
+  # A page or global panel renders as an aside carrying phs-filter-sidebar,
+  # not phs-control-panel, so both the freeze pass and the paused note it
+  # adds need to reach that class directly, not only the component toolbar,
+  # which does carry phs-control-panel.
+  freeze <- js_block(disconnect_js, "function freeze()")
+  expect_match(freeze, ".phs-filter-sidebar", fixed = TRUE)
+  region <- js_block(disconnect_js, "function freezeRegion(")
+  expect_match(region, 'classList.contains("phs-filter-sidebar")', fixed = TRUE)
+})
+
 test_that("frozen controls stay readable to assistive technology", {
   # A disabled control is still read out, with its value, as unavailable.
   # Hiding the controls instead would leave a screen reader with no way to

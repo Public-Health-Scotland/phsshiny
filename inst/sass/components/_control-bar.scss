@@ -1,15 +1,14 @@
 // PHS Control Panel — always-visible inputs
 //
 // Layout:
-//   div.phs-control-panel.phs-control-panel--{global|page|section|component}
-//     button.phs-control-toggle          ← mobile-only collapse toggle (optional)
-//     div.phs-control-body               ← flex row; collapses on mobile
-//       div.phs-control-inputs           ← display:contents → children join body flex
-//       div.phs-control-actions          ← margin-left:auto → right-aligned in same row
+//   div.phs-control-panel.phs-control-panel--component (flex row)
+//     div.phs-control-inputs             ← display:contents → children join the row
+//     div.phs-control-actions            ← margin-left:auto → right-aligned in same row
 //
 // Chips are intentionally absent — the inputs themselves show current state.
-// Scope modifiers: --global (above all tabs), --page, --section, --component.
-// --collapsible modifier added by R when multiple items exist.
+// Page and global filters render in the filter sidebar (_filter-sidebar.scss)
+// instead of this panel. The component modifier is what remains: a
+// component's own controls, rendered as a toolbar in its card.
 
 // Shared control height — matches Bootstrap's default input height.
 // Defined at file scope so both .phs-control-panel and .phs-switch-control
@@ -52,7 +51,7 @@ $phs-ctrl-height: 2.375rem;
 
     // Compact inputs — slightly narrower than page-level panels.
     // Targets .phs-control-inputs children (display:contents makes them
-    // participate in .phs-control-body flex, but they are still DOM children
+    // direct flex items of the toolbar, but they are still DOM children
     // of .phs-control-inputs, so we must target them via their real parent).
     .phs-control-inputs {
       > .shiny-input-container,
@@ -79,112 +78,12 @@ $phs-ctrl-height: 2.375rem;
 }
 
 // ==============================================================================
-// Collapse toggle button
-// ==============================================================================
-// Rendered as the leading child of .phs-control-panel when the panel has multiple
-// items, visible only on narrow widths
-
-.phs-control-toggle {
-  display: none; // Revealed at narrow panel widths via @container query below
-
-  align-items: center;
-  justify-content: space-between;
-  gap: map-get($phs-spacing-scale, 2);
-  width: auto;
-  padding: 0.375rem 0.75rem;
-  background-color: transparent;
-  border: 1px solid var(--phs-color-primary, #{$phs-purple});
-  border-radius: var(--border-radius);
-  font-size: $phs-font-size-base;
-  font-weight: 600;
-  color: var(--phs-color-primary, #{$phs-purple});
-  cursor: pointer;
-  text-align: left;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
-
-  &:hover {
-    background-color: $phs-purple-10;
-    border-color: darken($phs-purple, 10%);
-    color: darken($phs-purple, 10%);
-  }
-
-  // Left cluster: label + active-count badge
-  .phs-control-toggle-label {
-    display: flex;
-    align-items: center;
-    gap: map-get($phs-spacing-scale, 2);
-  }
-
-  // Active filter count badge — hidden when count is zero
-  .phs-toggle-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.25rem;
-    height: 1.25rem;
-    padding: 0 0.3rem;
-    background-color: var(--phs-color-primary, #{$phs-purple});
-    color: var(--phs-color-on-primary);
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1;
-    border-radius: var(--bs-border-radius-pill);
-
-    &.d-none {
-      display: none !important;
-    }
-  }
-
-  // Chevron: rotates to indicate open/closed state
-  .phs-control-toggle-icon {
-    flex-shrink: 0;
-    transition: transform 0.2s ease;
-  }
-
-  &[aria-expanded="false"] .phs-control-toggle-icon {
-    transform: rotate(0deg);
-  }
-
-  &[aria-expanded="true"] .phs-control-toggle-icon {
-    transform: rotate(180deg);
-  }
-}
-
-@container (max-width: 767px) {
-  .phs-control-toggle {
-    display: flex;
-  }
-}
-
-.phs-control-toggle.phs-toggle-visible {
-  display: flex;
-}
-
-// ==============================================================================
 // Input row
 // ==============================================================================
 
-// .phs-control-body is the flex container shared by inputs and actions.
-// display:contents on .phs-control-inputs makes its children direct flex items
-// of .phs-control-body, so actions can sit on the same row via margin-left:auto.
-.phs-control-body {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
-
-  // JS adds this class on mobile when collapsed.
-  &.phs-inputs-collapsed {
-    display: none;
-  }
-}
-
 // display:contents dissolves the element so its children become direct flex
-// items of .phs-control-body.  This lets inputs and the actions block share
-// the same wrapping row.
+// items of the toolbar (.phs-component-toolbar, itself display:flex). This
+// lets inputs and the actions block share the same wrapping row.
 .phs-control-inputs {
   display: contents;
 
@@ -213,10 +112,8 @@ $phs-ctrl-height: 2.375rem;
   // capped at 16rem and grows to 24rem with a 50/50 split between the
   // inputs (see .phs-scoped-select-pair in _inputs.scss).
   //
-  // Related rules for the wide wrapper:
-  //   * the component-panel override at the top of this file (narrower
-  //     max for component-scoped panels)
-  //   * the narrow @container override below (full row on mobile)
+  // The component-panel override at the top of this file caps it
+  // narrower for component-scoped panels.
   > div.phs-filter-item-wrapper--wide,
   > div.phs-optional-filter-wrapper:has(.phs-filter-item-wrapper--wide) {
     flex: 1 1 auto;
@@ -250,85 +147,6 @@ $phs-ctrl-height: 2.375rem;
   gap: map-get($phs-spacing-scale, 2);
   flex-shrink: 0;
   margin-left: auto;
-}
-
-// ==============================================================================
-// Narrow-panel layout (panel width ≤767px)
-// ==============================================================================
-// Uses CSS Container Queries so the breakpoint responds to the panel's own
-// rendered width, not the viewport.  This matters because the panel lives
-// inside a bslib tab-pane which can be much narrower than the viewport.
-// Container root is .phs-control-panel (container-type: inline-size above).
-
-// Note: the toggle button is NOT styled here because it lives in
-// .phs-page-heading-row (outside .phs-control-panel), so @container cannot
-// reach it.  Toggle visibility is controlled entirely by JS (.phs-toggle-visible).
-@container (max-width: 767px) {
-  .phs-control-body {
-    flex-direction: column;
-    align-items: stretch;
-    gap: map-get($phs-spacing-scale, 3);
-  }
-
-  // Grey frame appears only when the body is expanded (JS removes the class).
-  // border-radius matches the panel's own rounding when it is present.
-  .phs-control-panel--collapsible .phs-control-body:not(.phs-inputs-collapsed) {
-    background-color: var(--phs-color-surface-variant, #{$grey-light});
-    border: 1px solid var(--phs-color-border, #{$grey-medium});
-    border-radius: var(--border-radius-lg);
-    padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
-    margin-top: map-get($phs-spacing-scale, 2);
-  }
-
-  // Switch display:contents → wrapping flex so inputs form a 2-column grid
-  // instead of a single stretched column.  min-width: 200px means items fall
-  // back to single-column at ≈ 412px (2 × 200px + 12px gap), covering xs devices.
-  .phs-control-inputs {
-    display: flex;
-    align-items: center;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: map-get($phs-spacing-scale, 3);
-    width: 100%;
-
-    > .shiny-input-container,
-    > .form-group,
-    > .phs-range-input,
-    > .phs-switch-control,
-    > .phs-filter-item-wrapper,
-    > .phs-optional-filter-wrapper,
-    > div:not(.phs-control-actions) {
-      // flex-basis of ~50% gives two columns; min-width causes a single-column
-      // fallback below ≈412px (xs).  max-width prevents items stretching
-      // excessively on wider collapsed panels (e.g. 640px tab at ≤767px).
-      flex: 1 1 calc(50% - #{map-get($phs-spacing-scale, 3) / 2});
-      min-width: 200px;
-      max-width: calc(50% - #{map-get($phs-spacing-scale, 3) / 2});
-    }
-
-    // Compound descriptors (scoped) always take the full row in the
-    // narrow / stacked layout. `div.x` matches the (0,1,1) specificity
-    // of `> div:not(.phs-control-actions)` above.
-    > div.phs-filter-item-wrapper--wide,
-    > div.phs-optional-filter-wrapper:has(.phs-filter-item-wrapper--wide) {
-      flex: 1 1 100%;
-      min-width: 0;
-      max-width: 100%;
-    }
-    > div.phs-optional-filter-wrapper > div.phs-filter-item-wrapper--wide {
-      flex: 1 1 100%;
-      min-width: 0;
-      max-width: 100%;
-    }
-  }
-
-  // Actions: full-width row at the bottom of the stacked column layout.
-  // margin-left: 0 overrides the desktop push-right (which is meaningless here).
-  .phs-control-actions {
-    margin-left: 0;
-    width: 100%;
-    justify-content: flex-end;
-  }
 }
 
 // Per-filter item wrapper: positions the clear button absolutely so it
@@ -427,7 +245,12 @@ $phs-ctrl-height: 2.375rem;
 // Form controls within the control panel
 // ==============================================================================
 
-.phs-control-panel {
+// The sidebar shares this block with the control panel, because a page or
+// global panel's filters render as an aside carrying phs-filter-sidebar
+// rather than phs-control-panel, and its selects, inputs, tree-select
+// triggers, filter labels and small buttons need the same sizing.
+.phs-control-panel,
+.phs-filter-sidebar {
   select.form-select,
   select.form-control,
   input.form-control {
@@ -500,13 +323,16 @@ $phs-ctrl-height: 2.375rem;
   // Hidden by default; JS shows it when the filter departs from its default.
   .phs-filter-clear-btn {
     position: absolute;
-    top: 2px;
+    top: 0;
     right: 0;
     z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 2px;
+    // 24px is the minimum accessible target size, shared by both scopes
+    // this rule now reaches (the sidebar and the component toolbar).
+    width: 24px;
+    height: 24px;
     border: none;
     background: transparent;
     color: var(--phs-color-text-muted, #{$grey-dark});
@@ -518,19 +344,15 @@ $phs-ctrl-height: 2.375rem;
       color 0.15s,
       background-color 0.15s;
 
-    &:hover {
+    // The universal `*:focus-visible` rule draws the ring. This adds the
+    // same colour cue hover gets, so a keyboard user sees the button react
+    // the same way a mouse user does, not only the generic ring.
+    &:hover,
+    &:focus-visible {
       color: var(--phs-color-danger, #{$phs-rust});
       background-color: transparent;
     }
-
-    // Focus styling comes from the universal `*:focus-visible` rule.
   }
-
-  // Selectize is no longer emitted by phs_filter_select — every filter
-  // select now renders through the unified .phs-tree-select checklist
-  // component, so the selectize-specific layout rules that used to live
-  // here (height clamp, "+N more" badge, focus ring on .input-active,
-  // etc.) have been removed. Tree-select styling is in _inputs.scss.
 
   // Enforce 1rem minimum for Bootstrap utility classes that default smaller.
   // Bootstrap's btn-sm uses ~0.875rem and would otherwise fall below the
@@ -749,22 +571,6 @@ $phs-ctrl-height: 2.375rem;
   }
 }
 
-// Heading rows inside the Edit filters dropdown
-.phs-edit-filter-group-heading {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  color: var(--phs-color-text-muted, #{$grey-dark});
-  padding: map-get($phs-spacing-scale, 1) map-get($phs-spacing-scale, 2);
-  margin-top: map-get($phs-spacing-scale, 1);
-  border-top: 1px solid var(--phs-color-border, #{$grey-medium});
-
-  &:first-child {
-    border-top: none;
-    margin-top: 0;
-  }
-}
-
 // ==============================================================================
 // Edit filters panel
 // ==============================================================================
@@ -809,18 +615,6 @@ $phs-ctrl-height: 2.375rem;
 }
 
 // ==============================================================================
-// Selectize dropdowns appended to <body> (dropdownParent: 'body')
-// ==============================================================================
-// When dropdownParent is set to body, the dropdown is a direct child of <body>
-// and escapes all overflow:hidden parents. Ensure a consistent high z-index
-// since the scoped .phs-control-panel rule no longer applies.
-
-body > .selectize-dropdown {
-  z-index: 1090 !important;
-  font-size: $phs-font-size-base;
-}
-
-// ==============================================================================
 // Date picker: always open downward
 // ==============================================================================
 // CSS-only approach is insufficient (the datepicker recalculates top/bottom on
@@ -854,6 +648,24 @@ body > .selectize-dropdown {
   margin-bottom: map-get($phs-spacing-scale, 2);
 }
 
+// "Filtered by" — the fixed opening phrase, ahead of the per-scope groups.
+.phs-filter-caption-lead {
+  font-weight: 600;
+  color: var(--phs-color-fg, #{$phs-dark-grey});
+}
+
+// One scope's worth of the caption (its label plus what applied or was
+// skipped for it), wrapping as a unit within the caption's own flex-wrap.
+.phs-filter-caption-group {
+  color: var(--phs-color-text-muted, #{$grey-dark});
+}
+
+// The scope label itself, e.g. "All pages:" or "This chart:".
+.phs-filter-caption-scope {
+  font-weight: 600;
+  color: var(--phs-color-fg, #{$phs-dark-grey});
+}
+
 .phs-filter-caption-active {
   display: inline-flex;
   align-items: center;
@@ -862,11 +674,14 @@ body > .selectize-dropdown {
 }
 
 // .phs-filter-caption-skipped: a filter whose column is absent from this
-// component's data (intentional cross-dataset no-op).
+// component's data (intentional cross-dataset no-op). Renders with an
+// outline triangle icon.
 // .phs-filter-caption-failed: shown when reading or applying a filter raises
-// an unexpected error. Never abbreviated - this is the case where a reader
-// would otherwise be misled about what shaped the number.
-// Both currently share identical chrome, only the disclosed text differs.
+// an unexpected error. Never abbreviated. This is the case where a reader
+// would otherwise be misled about what shaped the number. Renders with a
+// filled triangle icon so it reads as more severe than a skip.
+// Both share the same colour and weight. The icon fill is what tells them
+// apart.
 .phs-filter-caption-skipped,
 .phs-filter-caption-failed {
   display: inline-flex;
@@ -877,59 +692,3 @@ body > .selectize-dropdown {
   font-weight: 600;
 }
 
-// =============================================================================
-// Narrow-viewport accordion: integration with the TOC
-// =============================================================================
-//
-// At narrow viewports (< lg, i.e. < 992px - the same threshold as the
-// TOC accordion and the navbar collapse), the control-panel toggle
-// renders as an accordion alongside the TOC accordion. When both are
-// present they read as a connected pair. These rules are additive
-// (no overrides of the base `.phs-control-toggle` block).
-
-@include media-breakpoint-down(lg) {
-  // Toggle button- the base rule defines the structural
-  // shape; these overrides adapt the colour palette, padding, hover
-  // treatment, and the expand-state border.
-  .phs-control-toggle {
-    width: 100%;
-    padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
-    background-color: var(--phs-color-surface);
-    border: 1px solid var(--phs-color-border, #{$grey-medium});
-    color: var(--phs-color-fg, #{$phs-dark-grey});
-
-    &:hover {
-      background-color: var(--phs-color-surface);
-      border-color: var(--phs-color-border, #{$grey-medium});
-      color: var(--phs-color-primary, #{$phs-purple});
-      font-weight: 700;
-    }
-
-    &[aria-expanded="true"] {
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-      border-bottom: none;
-    }
-  }
-
-  .phs-control-toggle-icon {
-    display: inline-flex;
-    align-items: center;
-
-    > svg {
-      width: 1em;
-      height: 1em;
-    }
-  }
-
-  // Content card (expanded state)
-  .phs-control-panel--collapsible .phs-control-body:not(.phs-inputs-collapsed) {
-    background-color: var(--phs-color-surface);
-    border: 1px solid var(--phs-color-border, #{$grey-medium});
-    border-top: none;
-    border-bottom-left-radius: var(--border-radius);
-    border-bottom-right-radius: var(--border-radius);
-    padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
-    margin-top: 0;
-  }
-}

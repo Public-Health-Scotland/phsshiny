@@ -9,7 +9,6 @@
 //   6. Selectize "+N more" badge: compact count for overflow multi-select items.
 //   7. Switch control: update active class and fire Shiny.setInputValue on radio change.
 //   8. Per-filter clear button: show/hide based on active state from server.
-//   9. Mobile control panel collapse: toggle inputs visibility at ≤575px.
 //
 // Tree-select all-option (the "All" label is a tree-branch wrapping the choices).
 
@@ -109,18 +108,31 @@ $(document).on("shiny:connected", function () {
       },
     );
 
+    // A panel's own inputs sit inside one of two containers depending on
+    // scope: a component toolbar's .phs-control-inputs, or a sidebar
+    // group's .phs-filter-group__items (a sidebar can hold more than one
+    // group, but $panel.find() below already searches the whole subtree,
+    // so naming the items container once covers every group in it).
+    // Building the selector from both, rather than naming only one,
+    // keeps this in step with FILTER_SCOPE_SELECTOR below.
+    var FOCUSABLE_CONTROL_SELECTOR = [".phs-control-inputs", ".phs-filter-group__items"]
+      .map(function (container) {
+        return [
+          container + " button:not(.d-none)",
+          container + ' [tabindex="0"]',
+          container + ' input:not([type="hidden"])',
+          container + " select",
+          container + " textarea",
+        ].join(", ");
+      })
+      .join(", ");
+
     // Move focus to the first focusable control inside a panel. Called
     // after Apply, Reset, or Clear removes the previously-focused button.
     function focusFirstControlIn($panel) {
       if (!$panel || !$panel.length) return;
       var $first = $panel
-        .find(
-          ".phs-control-inputs button:not(.d-none), " +
-            '.phs-control-inputs [tabindex="0"], ' +
-            '.phs-control-inputs input:not([type="hidden"]), ' +
-            ".phs-control-inputs select, " +
-            ".phs-control-inputs textarea",
-        )
+        .find(FOCUSABLE_CONTROL_SELECTOR)
         .filter(":visible")
         .first();
       if ($first.length) $first.trigger("focus");
@@ -134,11 +146,19 @@ $(document).on("shiny:connected", function () {
     //   data-shiny-input = the namespaced Shiny input ID to fire
     //   data-action      = "add" | "remove"
 
+    // An optional filter's own row lives inside whichever scope holds its
+    // controls: a page or global panel is a .phs-filter-sidebar, a
+    // component's own panel is a .phs-control-panel. closest() on a
+    // selector that never matches an ancestor returns an empty jQuery set
+    // rather than failing loudly, so a lookup that only names one of the
+    // two silently does nothing in the other. This names both.
+    var FILTER_SCOPE_SELECTOR = ".phs-control-panel, .phs-filter-sidebar";
+
     $(document).on("click", ".phs-filter-edit-item", function () {
       var filterId = $(this).data("filterId");
       var inputId = $(this).data("shinyInput");
       var action = $(this).data("action");
-      var $panel = $(this).closest(".phs-control-panel");
+      var $panel = $(this).closest(FILTER_SCOPE_SELECTOR);
 
       if (!filterId || !inputId || typeof Shiny === "undefined") return;
 
@@ -185,8 +205,23 @@ $(document).on("shiny:connected", function () {
       // don't land on <body>. The panel's aria-live region announces the
       // applied filter state, so the move is silent for screen readers.
       if (hadFocus) {
-        var $panel = $(el).closest(".phs-control-panel");
+        var $panel = $(el).closest(FILTER_SCOPE_SELECTOR);
         focusFirstControlIn($panel);
+      }
+      // Each key is a group fieldset's id, keyed by whether that group
+      // holds a staged value away from what was last applied.
+      if (msg.groups) {
+        Object.keys(msg.groups).forEach(function (groupId) {
+          var group = document.getElementById(groupId);
+          if (group) {
+            group.classList.toggle("phs-filter-group--unsaved", msg.groups[groupId]);
+          }
+        });
+      }
+      var sidebar = el.closest(".phs-filter-sidebar");
+      if (sidebar) {
+        var unsaved = sidebar.querySelector(".phs-filter-unsaved");
+        if (unsaved) unsaved.classList.toggle("phs-hidden", !msg.show);
       }
     });
 
@@ -205,7 +240,7 @@ $(document).on("shiny:connected", function () {
         .find(".phs-filter-edit-item")
         .first()
         .attr("data-filter-id");
-      var $panel = $row.closest(".phs-control-panel");
+      var $panel = $row.closest(FILTER_SCOPE_SELECTOR);
       $panel
         .find('.phs-optional-filter-wrapper[data-filter-id="' + filterId + '"]')
         .toggleClass("d-none", !isActive);
@@ -262,7 +297,7 @@ $(document).on("shiny:connected", function () {
       // After a reset, the group itself hides (no filters are active) — focus
       // would fall to <body>. Move it to the first control so keyboard users
       // stay anchored in the panel.
-      var $panel = $group.closest(".phs-control-panel");
+      var $panel = $group.closest(FILTER_SCOPE_SELECTOR);
       focusFirstControlIn($panel);
       // Announce to screen readers
       var announcer = document.getElementById(msg.announcer_id);
@@ -273,51 +308,7 @@ $(document).on("shiny:connected", function () {
     });
 
     // ============================================================================
-    // 6. Selectize "+N more" badge
-    // ============================================================================
-    // Height-locked selectize inputs show only the first tag. A "+N more" badge
-    // after the first tag indicates additional selections. The dropdown
-    // (closeAfterSelect = FALSE) lets users see and toggle all items.
-
-    function updateSelectizeSummary($container) {
-      var $input = $container.find(".selectize-input");
-      var $items = $input.children(".item");
-      if ($items.length === 0) return;
-
-      $input.find(".phs-selectize-count").remove();
-      $items.removeClass("phs-selectize-hidden");
-
-      if ($items.length <= 1) return;
-
-      $items.slice(1).addClass("phs-selectize-hidden");
-      var extra = $items.length - 1;
-      $(
-        '<span class="phs-selectize-count">+' + extra + " more</span>",
-      ).insertAfter($items.first());
-    }
-
-    $(document).on("shiny:value shiny:idle", function () {
-      requestAnimationFrame(function () {
-        $(".phs-control-panel .selectize-control").each(function () {
-          updateSelectizeSummary($(this));
-        });
-      });
-    });
-
-    $(document).on("change", ".phs-control-panel select", function () {
-      var $ctrl = $(this)
-        .closest(".shiny-input-container")
-        .find(".selectize-control");
-      if ($ctrl.length) updateSelectizeSummary($ctrl);
-    });
-
-    // Fired by onInitialize after silent removeItem calls (which suppress DOM events)
-    $(document).on("phs:badge-update", ".selectize-control", function () {
-      updateSelectizeSummary($(this));
-    });
-
-    // ============================================================================
-    // 7. Switch control — sync active class and fire Shiny input
+    // 6. Switch control — sync active class and fire Shiny input
     // ============================================================================
     // btn-check radio inputs are not automatically bound by Shiny's input system.
     // We listen for the native "change" event on the hidden radio inputs and:
@@ -347,7 +338,7 @@ $(document).on("shiny:connected", function () {
         // Native radio change is announced by most screen readers, but the group's
         // accessible name + value isn't always read together — this makes the
         // change unambiguous (e.g. "View by: Rates").
-        var $panel = $group.closest(".phs-control-panel");
+        var $panel = $group.closest(FILTER_SCOPE_SELECTOR);
         var $announcer = $panel.find('[id$="filter_announcer"]').first();
         if ($announcer.length) {
           var groupLabel = ($group.attr("aria-label") || "").trim();
@@ -373,7 +364,7 @@ $(document).on("shiny:connected", function () {
     $(document).on("shiny:idle", initSwitchActiveState);
 
     // ============================================================================
-    // 8. Per-filter clear button: show/hide based on active state from server,
+    // 7. Per-filter clear button: show/hide based on active state from server,
     //    and fire a Shiny input when clicked so the server can reset the filter.
     // ============================================================================
 
@@ -388,21 +379,6 @@ $(document).on("shiny:connected", function () {
         $clearBtn.removeClass("d-none");
       } else {
         $clearBtn.addClass("d-none");
-      }
-
-      // Update the active-filter count badge on the toggle button for this panel.
-      // Count visible clear buttons (one per active filter) within the panel.
-      var $panel = $clearBtn.closest(".phs-control-panel");
-      var activeCount = $panel.find(
-        ".phs-filter-clear-btn:not(.d-none)",
-      ).length;
-      var $badge = $panel.find(".phs-toggle-count").first();
-      if ($badge.length) {
-        if (activeCount > 0) {
-          $badge.text(activeCount).removeClass("d-none");
-        } else {
-          $badge.text("").addClass("d-none");
-        }
       }
     });
 
@@ -427,76 +403,6 @@ $(document).on("shiny:connected", function () {
           .first();
         if ($focusTarget.length) $focusTarget.trigger("focus");
       });
-    });
-
-    // ============================================================================
-    // 9. Control-panel collapse (viewport-based, aligned with TOC + navbar)
-    // ============================================================================
-
-    var CTRL_NARROW_QUERY = window.matchMedia("(max-width: 991.98px)");
-
-    function applyCollapseForViewport($btn, $body, isNarrow) {
-      if (isNarrow) {
-        // First entry to narrow viewport: collapse and record init flag
-        // so subsequent matchMedia firings inside the narrow band keep
-        // the user's chosen state.
-        if (!$body.data("phs-collapse-init")) {
-          $body.addClass("phs-inputs-collapsed");
-          $btn.attr("aria-expanded", "false");
-          $body.data("phs-collapse-init", true);
-        }
-        $btn.addClass("phs-toggle-visible");
-      } else {
-        // Wide viewport: body always visible; clear init so next narrow
-        // visit starts collapsed again. Forces expansion regardless of
-        // the user's prior collapse - at wide widths there's no toggle
-        // affordance for them to re-open, so we cannot leave it
-        // collapsed.
-        $body.removeClass("phs-inputs-collapsed");
-        $btn.attr("aria-expanded", "true");
-        $body.removeData("phs-collapse-init");
-        $btn.removeClass("phs-toggle-visible");
-      }
-    }
-
-    // Wire each collapse-toggle button to a matchMedia listener.
-    $("[data-phs-collapse-target]").each(function () {
-      var $btn = $(this);
-      var bodyId = $btn.data("phsCollapseTarget");
-      // Look up by literal id rather than parsing a selector: getElementById
-      // accepts any id, so a special character in the id can never throw and
-      // abort init (jQuery's $('#' + id) would).
-      var $body = $(document.getElementById(bodyId));
-      if (!$body.length) return;
-
-      // Apply once with the current matchMedia state, then listen for
-      // future threshold crossings.
-      applyCollapseForViewport($btn, $body, CTRL_NARROW_QUERY.matches);
-
-      var listener = function (e) {
-        applyCollapseForViewport($btn, $body, e.matches);
-      };
-      if (typeof CTRL_NARROW_QUERY.addEventListener === "function") {
-        CTRL_NARROW_QUERY.addEventListener("change", listener);
-      } else if (typeof CTRL_NARROW_QUERY.addListener === "function") {
-        // Safari < 14 fallback.
-        CTRL_NARROW_QUERY.addListener(listener);
-      }
-    });
-
-    $(document).on("click", "[data-phs-collapse-target]", function () {
-      var $btn = $(this);
-      var bodyId = $btn.data("phsCollapseTarget");
-      var $body = $(document.getElementById(bodyId));
-      var collapsed = $body.hasClass("phs-inputs-collapsed");
-
-      if (collapsed) {
-        $body.removeClass("phs-inputs-collapsed");
-        $btn.attr("aria-expanded", "true");
-      } else {
-        $body.addClass("phs-inputs-collapsed");
-        $btn.attr("aria-expanded", "false");
-      }
     });
   } catch (_phs_err) {
     if (window.console && console.error) {

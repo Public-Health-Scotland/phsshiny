@@ -28,11 +28,11 @@ read_scss_files <- function() {
 
 # --- !important budget ------------------------------------------------------
 test_that("!important usage stays within budget", {
-  # Current total: 95 instances. Concentrated in:
-  #   _tables.scss (34) - DT runtime-inline-style overrides
-  #   _cards.scss  (20) - bslib card chrome (overflow, padding)
-  #   _navbar.scss (14) - Bootstrap navbar overrides
-  #   _control-bar.scss (14) - reset / apply confirm panels
+  # Current total: 96 instances. Concentrated in:
+  #   _tables.scss (36) - DT runtime-inline-style overrides
+  #   _cards.scss  (19) - bslib card chrome (overflow, padding)
+  #   _navbar.scss (15) - Bootstrap navbar overrides
+  #   _control-bar.scss (12) - reset / apply confirm panels
   #   phs-base.scss (6)  - skip link + .phs-hidden utility
   #
   # The remaining instances fight either bslib defaults or DT's
@@ -668,4 +668,28 @@ test_that("the placeholder header shows no loose sort arrows", {
   start <- grep("thead th.sorting::before,", skeleton, fixed = TRUE)
   expect_length(start, 1L)
   expect_true(any(grepl("content: none", skeleton[start:(start + 3L)], fixed = TRUE)))
+})
+
+test_that("the stylesheet never sets text in capitals", {
+  # A word set in capitals loses the shape a reader recognises it by and
+  # takes longer to read, so a heading earns its place in the hierarchy
+  # through size, weight and colour instead. Rules are read
+  # through audit_rules() so a declaration nested inside another rule is
+  # found as part of that rule's body.
+  for (file in read_scss_files()) {
+    rules <- audit_rules(readLines(file, warn = FALSE))
+    offenders <- vapply(rules, function(rule) {
+      if (grepl("text-transform\\s*:\\s*uppercase", rule$body)) rule$selector else ""
+    }, character(1))
+    offenders <- offenders[nzchar(offenders)]
+    if (length(offenders) > 0L) {
+      fail(paste0(
+        "text-transform: uppercase in ", basename(file), " under ",
+        paste(offenders, collapse = " / "),
+        ". Distinguish text by size, weight and colour instead."
+      ))
+    } else {
+      succeed()
+    }
+  }
 })

@@ -48,7 +48,7 @@ build_component_panel <- function(x, base_id, ns, context) {
     context,
     list(
       scope = "component", component_id = component_id,
-      page_id = context$page_id
+      page_id = context$page_id, component_noun = component_caption_noun(x)
     )
   ))
   list(
@@ -182,9 +182,13 @@ materialise.phs_kpi_data <- function(x, ns = shiny::NS(NULL),
 
   # A card that reads filter state says so, because a headline figure
   # narrowed by a filter the reader cannot see is the shape most able to
-  # mislead. A card opting out of filters has nothing to disclose.
+  # mislead. The slot is there when anything can narrow the card, which
+  # means the page and global filters it has not opted out of, or a
+  # control panel of its own. A card nothing can narrow has no slot,
+  # because a slot that never receives a value leaves its card marked
+  # busy for the whole session.
   caption_id <- paste0(kpi_id, "_caption")
-  caption_slot <- if (!is.null(x$filters)) {
+  caption_slot <- if (!is.null(x$filters) || !is.null(panel$panel_result)) {
     htmltools::tags$div(
       class = "phs-kpi-caption",
       shiny::uiOutput(ns(caption_id), inline = FALSE)
@@ -282,8 +286,9 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
   namespaced_id <- ns(table_id)
 
   # Component panel: inline controls scoped to this table only. Filters use
-  # {component_id}_filter_* keys (isolated from page filters); switches use
-  # {page_id}_switch_* keys (page-scoped so phs_get_switch_value() works).
+  # {component_id}_filter_* keys (isolated from page filters). Switches use
+  # {component_id}_switch_* keys so two components on one page can hold a
+  # switch with the same label without sharing a value.
   panel <- build_component_panel(x, table_id, ns, context)
   context_comp <- panel$context_comp
   panel_result <- panel$panel_result
@@ -671,11 +676,12 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
         id = tab_data_id,
         role = "tabpanel",
         `aria-labelledby` = paste0(tab_data_id, "_btn"),
-        # `.phs-table-body` is the scroll boundary; wrapping the
-        # data-tab DTOutput in it reuses the same wide-table containment
-        # rules that `phs_table` relies on (see `_cards.scss`), so wide
-        # data tables inside a chart card scroll internally instead of
-        # pushing the whole page horizontally.
+        # Wrapping the data tab's table in the same container a
+        # `phs_table` uses gives it the chrome and the width rules in
+        # `_cards.scss`, so a wide table here scrolls within the card
+        # rather than pushing the page sideways. The table engine owns
+        # the scrolling box itself, which is what keeps the row count
+        # and the pagination still while the table moves.
         htmltools::tags$div(
           class = "phs-table-body",
           table_skeleton(

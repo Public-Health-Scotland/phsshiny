@@ -140,7 +140,7 @@ test_that("materialise.phs_page with toc = FALSE renders no TOC sidebar", {
   result <- materialise(page, ns = shiny::NS(NULL), context = list(page_index = 1L))
   html <- as.character(result$ui)
   expect_no_match(html, "phs-toc", fixed = TRUE)
-  expect_no_match(html, "phs-page-with-toc", fixed = TRUE)
+  expect_no_match(html, "phs-page-grid--toc", fixed = TRUE)
 })
 
 test_that("materialise.phs_page with toc = TRUE wraps main in the grid + sidebar", {
@@ -153,7 +153,7 @@ test_that("materialise.phs_page with toc = TRUE wraps main in the grid + sidebar
   html <- as.character(result$ui)
 
   # Grid wrapper present
-  expect_match(html, "phs-page-with-toc", fixed = TRUE)
+  expect_match(html, "phs-page-grid--toc", fixed = TRUE)
   # TOC sidebar present
   expect_match(html, "<aside class=\"phs-toc\"", fixed = TRUE)
   expect_match(html, "phs-toc__link", fixed = TRUE)
@@ -166,8 +166,12 @@ test_that("materialise.phs_page with toc = TRUE wraps main in the grid + sidebar
   expect_match(html, 'id="year-trends"', fixed = TRUE)
   # The page header is lifted OUT of <main> so it can span both grid
   # columns at wide widths. Source order: header -> aside -> main.
+  # The aside position is anchored on its opening tag, not a bare
+  # "phs-toc" substring search, because the grid wrapper's own
+  # data-phs-toc-wide attribute also contains that substring and sits
+  # earlier in the markup.
   header_pos <- regexpr("phs-page-header", html, fixed = TRUE)
-  aside_pos <- regexpr("phs-toc", html, fixed = TRUE)
+  aside_pos <- regexpr("<aside class=\"phs-toc\"", html, fixed = TRUE)
   main_pos <- regexpr("phs-main-content", html, fixed = TRUE)
   expect_true(header_pos < aside_pos)
   expect_true(aside_pos < main_pos)
@@ -182,7 +186,7 @@ test_that("materialise.phs_page with toc = TRUE but no titled sections skips the
   html <- as.character(result$ui)
   # No TOC chrome when there's nothing to list.
   expect_no_match(html, "phs-toc", fixed = TRUE)
-  expect_no_match(html, "phs-page-with-toc", fixed = TRUE)
+  expect_no_match(html, "phs-page-grid--toc", fixed = TRUE)
 })
 
 

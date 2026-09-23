@@ -62,6 +62,208 @@
       return window.innerWidth < 992; // Bootstrap's lg breakpoint
     }
 
+    // ── Does the row fit ─────────────────────────────────────────────────
+    //
+    // The navbar is a fixed height and the row of page links cannot wrap,
+    // so an application with more pages than fit cannot show them as a row
+    // at all. When that happens the whole navbar takes the collapsed
+    // presentation instead, the menu button and the menu a narrow screen
+    // already gets, at whatever width the row runs out. Every link stays
+    // where it is and reaches the reader through the menu.
+
+    var STACKED_CLASS = "phs-navbar-stacked";
+    var MEASURED_ATTR = "data-phs-nav-fit";
+    var rowCosts = null;
+    var moreCost = 0;
+
+    /**
+     * Whether every item fits the room available.
+     *
+     * Kept free of the document, and put on `window`, so a test can call it
+     * with plain numbers instead of driving a browser.
+     */
+    function itemsFit(widths, available) {
+      var used = 0;
+      for (var i = 0; i < widths.length; i++) used += widths[i];
+      return used <= available;
+    }
+    window.phsNavbarFit = { itemsFit: itemsFit };
+
+    /**
+     * The pieces of the row the measurement works over, or null when this
+     * application has no More menu, which is the only case where the row
+     * has nothing fixed at its right-hand end to measure against.
+     *
+     * The empty spacer list item build_app_core() puts between the pages
+     * and the More menu is the boundary: everything before it is a page or
+     * a topic, and the list item after it is the menu.
+     */
+    function navRowParts() {
+      var navUl = document.getElementById("phs-nav");
+      if (!navUl) return null;
+      var spacer = navUl.querySelector(":scope > li.phs-nav-spacer");
+      if (!spacer) return null;
+      var more = spacer.nextElementSibling;
+      while (more && more.tagName !== "LI") more = more.nextElementSibling;
+      if (!more) return null;
+      var items = [];
+      for (
+        var el = navUl.firstElementChild;
+        el && el !== spacer;
+        el = el.nextElementSibling
+      ) {
+        if (el.tagName === "LI") items.push(el);
+      }
+      return { navUl: navUl, items: items, more: more };
+    }
+
+    /**
+     * An element's width with its own margins, which is what it costs the
+     * row. A margin the layout resolved to `auto` reads as zero, because
+     * that one is free space rather than a cost.
+     */
+    function rowWidth(el) {
+      if (!el) return 0;
+      var style = getComputedStyle(el);
+      return (
+        el.getBoundingClientRect().width +
+        (parseFloat(style.marginLeft) || 0) +
+        (parseFloat(style.marginRight) || 0)
+      );
+    }
+
+    /**
+     * Read what the row's items cost, while there is a row to read.
+     *
+     * A collapsed navbar takes the list out of the row, where every item
+     * reads as no width at all, so the costs are read while the row is
+     * showing and kept. Each is set by its own link's text, which does not
+     * change with the window.
+     *
+     * The list sets a gap between items, so each item costs its own width
+     * plus the one gap in front of it.
+     */
+    function measureRow(parts, gap) {
+      var more = parts.more.getBoundingClientRect().width;
+      if (more <= 0) return;
+      rowCosts = parts.items.map(function (li, i) {
+        return li.getBoundingClientRect().width + (i > 0 ? gap : 0);
+      });
+      moreCost = more;
+    }
+
+    /**
+     * How much of the row is left for the page links.
+     *
+     * The container's content box less the brand and the Filters control,
+     * which are the row's other two pieces and keep their own widths in
+     * either presentation. Reading the room off the collapse instead would
+     * make the answer chase itself, because a collapsed navbar takes the
+     * collapse out of the row and leaves it no width to read.
+     */
+    function rowRoom(navbar) {
+      var container = navbar.querySelector(".container-fluid");
+      if (!container) return 0;
+      var style = getComputedStyle(container);
+      return (
+        container.clientWidth -
+        (parseFloat(style.paddingLeft) || 0) -
+        (parseFloat(style.paddingRight) || 0) -
+        rowWidth(navbar.querySelector(".navbar-brand")) -
+        rowWidth(navbar.querySelector(".phs-navbar-filters"))
+      );
+    }
+
+    function setStacked(navbar, stacked) {
+      if (navbar.classList.contains(STACKED_CLASS) === stacked) return;
+      navbar.classList.toggle(STACKED_CLASS, stacked);
+      // A menu left open as the row comes back would be an open menu with
+      // nothing to open it, because the button that closes it goes with the
+      // collapsed presentation.
+      if (!stacked) closeNavbar();
+    }
+
+    /**
+     * Decide whether the row fits and set the presentation to match.
+     */
+    function recomputeFit() {
+      var parts = navRowParts();
+      var navbar = document.querySelector(".navbar");
+      if (!parts || !navbar) return;
+
+      var gap = parseFloat(getComputedStyle(parts.navUl).columnGap) || 0;
+      var stacked = navbar.classList.contains(STACKED_CLASS);
+
+      // Below the breakpoint the stylesheet already gives the collapsed
+      // presentation, so the marker would say nothing new and there is no
+      // row to read.
+      if (isMobileView()) {
+        setStacked(navbar, false);
+        parts.navUl.setAttribute(MEASURED_ATTR, "ready");
+        return;
+      }
+
+      if (!stacked) measureRow(parts, gap);
+
+      // The room reserves the More menu and the two gaps around the spacer
+      // that always sits before it.
+      var room = rowRoom(navbar) - moreCost - gap * 2;
+      setStacked(navbar, rowCosts !== null && !itemsFit(rowCosts, room));
+      parts.navUl.setAttribute(MEASURED_ATTR, "ready");
+    }
+
+    /**
+     * Watch everything that changes how much room the row has.
+     */
+    function initNavFit(navbar) {
+      // The Filters control shows only on a page that has filters, and its
+      // label changes width with its state, so the room the row has changes
+      // as the reader moves between pages.
+      var filtersControl = navbar.querySelector(".phs-navbar-filters");
+      var container = navbar.querySelector(".container-fluid");
+
+      if (typeof ResizeObserver !== "undefined") {
+        var roomObserver = new ResizeObserver(recomputeFit);
+        // The container is the one piece of the row whose size the answer
+        // cannot change, so watching it is what keeps a change of
+        // presentation from setting off another measurement.
+        if (container) roomObserver.observe(container);
+        if (filtersControl) roomObserver.observe(filtersControl);
+      } else {
+        window.addEventListener("resize", recomputeFit);
+      }
+
+      // Showing and hiding the control is a class change, which leaves it
+      // with no box at all, so its size is not always the signal.
+      if (filtersControl) {
+        new MutationObserver(recomputeFit).observe(filtersControl, {
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+      }
+
+      // Gaining or losing `shrunk` resizes the logo, which changes the room
+      // left for links.
+      new MutationObserver(recomputeFit).observe(navbar, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+
+      recomputeFit();
+
+      // A fallback face gives different widths from the one the row is
+      // finally drawn with, so what was read is thrown away once the real
+      // fonts are in. Dropping it puts the row back for a frame, which is
+      // what gives the measurement something to read, and the class change
+      // that follows brings the answer back through the observer above.
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          rowCosts = null;
+          recomputeFit();
+        });
+      }
+    }
+
     /**
      * Prevent dropdowns from auto-opening when bslib programmatically adds .show
      * to a dropdown-menu during tab activation (e.g. when the router navigates to
@@ -200,26 +402,71 @@
       observer.observe(navbar, { childList: true, subtree: true });
     }
 
+    /**
+     * Put the open menu at the foot of whatever is pinned above it.
+     *
+     * The navbar, and the banner beneath it in an application that has one,
+     * are both held in place as the page scrolls, so the menu hangs from
+     * their combined foot rather than from the top of the window.
+     */
     function updateCollapsePosition() {
       var navbar = document.querySelector(".navbar");
       var collapse = document.querySelector(".navbar-collapse");
 
       if (!navbar || !collapse) return;
 
-      // Get navbar height (always from top of viewport, not current scroll position)
-      var navbarRect = navbar.getBoundingClientRect();
-      var navbarHeight = navbarRect.height;
-      var navbarTop = navbarRect.top + window.pageYOffset; // Account for scroll
+      var navbarHeight = navbar.getBoundingClientRect().height;
+      var banner = document.querySelector(".phs-banner");
+      var offset =
+        navbarHeight + (banner ? banner.getBoundingClientRect().height : 0);
 
-      // For fixed positioning, use the height directly (not scroll-adjusted position)
-      collapse.style.top = navbarHeight + "px";
+      collapse.style.top = offset + "px";
+      // What is left of the window below the menu's own top, less enough
+      // that a full menu does not sit flush against the bottom edge.
+      collapse.style.maxHeight = window.innerHeight - offset - 20 + "px";
 
-      // Calculate max height for collapse (viewport - navbar - small buffer)
-      var maxHeight = window.innerHeight - navbarHeight - 20; // 20px buffer
-      collapse.style.maxHeight = maxHeight + "px";
-
-      // Set CSS custom property for backdrop positioning
+      // The backdrop is drawn from the navbar, which cannot read the
+      // navbar's height any other way.
       navbar.style.setProperty("--phs-navbar-height", navbarHeight + "px");
+    }
+
+    /**
+     * Keep the open menu on the navbar's foot while that foot moves.
+     *
+     * The navbar changes height on scroll over a transition, so the height
+     * passes through every value between the two rather than jumping. A
+     * size observation reports each of those frames, where a scroll
+     * listener would report only that the scroll happened.
+     */
+    var navbarHeightObserver = null;
+
+    function followNavbarHeight(navbar) {
+      if (typeof ResizeObserver === "undefined") return;
+      if (!navbarHeightObserver) {
+        navbarHeightObserver = new ResizeObserver(updateCollapsePosition);
+      }
+      navbarHeightObserver.observe(navbar);
+      var banner = document.querySelector(".phs-banner");
+      if (banner) navbarHeightObserver.observe(banner);
+    }
+
+    function stopFollowingNavbarHeight() {
+      if (navbarHeightObserver) navbarHeightObserver.disconnect();
+    }
+
+    /**
+     * The menu button says what pressing it will do.
+     *
+     * Its symbol is drawn from `aria-expanded` by the stylesheet, and the
+     * words inside it are its accessible name, so the two are set together
+     * and neither can drift from the state of the menu.
+     */
+    function syncMenuButton(expanded) {
+      var button = document.querySelector(".navbar-toggle");
+      if (!button) return;
+      button.setAttribute("aria-expanded", expanded ? "true" : "false");
+      var label = button.querySelector(".visually-hidden");
+      if (label) label.textContent = expanded ? "Hide menu" : "Show menu";
     }
 
     /**
@@ -657,12 +904,22 @@
       // Handle navbar shrink on scroll
       updateNavbarOnScroll();
 
+      // Give the whole navbar its collapsed presentation whenever the row
+      // of page links does not fit
+      initNavFit(navbar);
+
       // Measure the banner once at init and again on resize
       syncBannerHeight();
+
+      // The menu starts closed, and the button has to say so before anyone
+      // has pressed it
+      syncMenuButton(collapse.classList.contains("show"));
 
       // Update collapse position when opening
       collapse.addEventListener("show.bs.collapse", function () {
         updateCollapsePosition();
+        followNavbarHeight(navbar);
+        syncMenuButton(true);
       });
 
       // Add/remove backdrop class when navbar opens/closes
@@ -671,8 +928,13 @@
         updateCollapsePosition(); // Update again after animation
       });
 
+      collapse.addEventListener("hide.bs.collapse", function () {
+        syncMenuButton(false);
+      });
+
       collapse.addEventListener("hidden.bs.collapse", function () {
         navbar.classList.remove("has-open-collapse");
+        stopFollowingNavbarHeight();
       });
 
       // Update position and banner height on window resize

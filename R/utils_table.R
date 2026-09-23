@@ -76,6 +76,19 @@ render_table <- function(output, id, data_fn, options_fn = NULL,
     options_fn <- function(data) build_dt_options(data)
   }
 
+  # Sideways scrolling belongs to the engine rather than to the descriptor,
+  # so it is set here for every table instead of in the options builder.
+  # The engine puts the table in a scrolling box of its own and leaves the
+  # row count and the pagination outside it, so a table wider than its card
+  # moves without taking its controls with it. A table that fits shows no
+  # scrollbar.
+  base_options_fn <- options_fn
+  options_fn <- function(data) {
+    opts <- base_options_fn(data)
+    opts$scrollX <- TRUE
+    opts
+  }
+
   # Server-side processing sends the search box's text to the server on
   # every keystroke. No end-user free text reaches server processing until
   # a sanitisation seam exists, so searching is forced off here regardless

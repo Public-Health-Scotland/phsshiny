@@ -1,0 +1,432 @@
+// ==============================================================================
+// Filter sidebar
+// ==============================================================================
+// Page and global filters beside the content. Sticky below the navbar on
+// wide screens, where a collapsed sidebar leaves no rail behind, and a
+// drawer from the right below 992px.
+// The sidebar has no internal scrolling of its own. It grows to fit its
+// filters and scrolls with the page once it is taller than the window. The
+// drawer scrolls itself, because a phone cannot scroll the page behind a
+// fixed drawer. Its title row and its actions stay in view while the
+// filters scroll between them.
+
+$phs-sidebar-offset: calc(
+  var(--phs-navbar-height, 160px) + var(--phs-banner-height, 0px) +
+    #{map-get($phs-spacing-scale, 4)}
+);
+
+.phs-filter-sidebar {
+  position: sticky;
+  top: $phs-sidebar-offset;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--phs-color-border);
+  border-radius: var(--border-radius);
+  background-color: var(--phs-color-surface);
+}
+
+.phs-filter-sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: map-get($phs-spacing-scale, 2);
+  padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
+  border-bottom: 1px solid var(--phs-color-border);
+}
+
+.phs-filter-sidebar__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.phs-filter-sidebar__count {
+  display: inline-block;
+  margin-left: map-get($phs-spacing-scale, 2);
+  padding: 0 map-get($phs-spacing-scale, 2);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background-color: var(--phs-color-primary);
+  color: var(--phs-color-on-primary, #{$white});
+}
+
+// A size container for its own filters, so the tree-select and range
+// inputs inside (already built as container-query components for the
+// inline control panel) also adapt correctly to the sidebar's width.
+.phs-filter-sidebar__body {
+  container-type: inline-size;
+  flex: 1 1 auto;
+  padding: map-get($phs-spacing-scale, 4);
+  display: flex;
+  flex-direction: column;
+  gap: map-get($phs-spacing-scale, 5);
+}
+
+.phs-filter-sidebar__footer {
+  border-top: 1px solid var(--phs-color-border);
+  padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
+  background-color: var(--phs-color-surface);
+}
+
+// A panel can hold filters while none of them differ from their default,
+// which leaves the reset group, the Apply button and the unsaved line all
+// hidden at once. The footer's border and padding would otherwise still
+// show around nothing. phs-filter-sidebar.js adds this class whenever every
+// control inside the footer is hidden.
+.phs-filter-sidebar__footer--empty {
+  display: none;
+}
+
+.phs-filter-sidebar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: map-get($phs-spacing-scale, 2);
+}
+
+.phs-filter-unsaved {
+  margin: 0 0 map-get($phs-spacing-scale, 2);
+  font-size: 0.875rem;
+}
+
+// The legend stays the fieldset's first child (see build_filter_group() in
+// R/components_filter_sidebar.R), so it is still read as the fieldset's
+// accessible name, but it is visually-hidden and takes no space of its
+// own, so it cannot affect how anything else in the group lines up. The
+// heading row underneath is the visible copy, an ordinary flex row
+// holding the group name and the reset button as plain siblings. A
+// fieldset's rendered legend always occupies exactly one line however
+// long its text runs, so a button sharing that line can only be
+// positioned by guessing the line's height. A name that wraps onto more
+// than one line, such as a section filter's "Section: Admissions by
+// health board", still leaves the reset button pinned to the row's right
+// edge in a plain flex row, which a legend's own rendered line cannot
+// guarantee. The description and the items list stack below the heading
+// row in the fieldset's own column layout.
+.phs-filter-group {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  margin: 0;
+  padding: 0;
+
+  // A flex item's automatic minimum size defaults to its content's
+  // un-shrunk width unless overridden. Without min-width: 0 here, a wide
+  // compound filter inside .phs-filter-group__items (the scoped-filter
+  // pair, a numeric range, a date range) would set a floor that the
+  // fieldset, and everything above it up to the sidebar itself, would
+  // rather overflow than go narrower than.
+  > .phs-filter-group__heading,
+  > .phs-filter-group__description,
+  > .phs-filter-group__items {
+    min-width: 0;
+  }
+
+  // Inputs fill the sidebar width, one per row. Each is a cross-axis item
+  // of .phs-filter-group__items' column layout, which already stretches
+  // it to that width. min-width: 0 stops a flex or grid row nested inside
+  // it (the scoped-filter pair, a numeric range, a date range) from
+  // reasserting its own un-shrunk content width back up through it.
+  .phs-filter-item-wrapper,
+  .phs-filter-item-wrapper--wide,
+  .phs-optional-filter-wrapper,
+  .shiny-input-container,
+  .form-group,
+  .phs-range-input,
+  .phs-switch-control {
+    max-width: 100%;
+    width: 100%;
+    min-width: 0;
+  }
+
+  // The scoped-filter level/value pair and the numeric-range / date-range
+  // compounds are row-flex layouts in their own right (see _inputs.scss
+  // and _control-bar.scss), so the same min-width: 0 is needed one level
+  // further in, on the row itself and on the tree-select trigger, so they
+  // fill the sidebar's width rather than their own content width.
+  .phs-scoped-select-pair,
+  .phs-range-controls,
+  .input-daterange,
+  .phs-tree-select,
+  .phs-tree-select-trigger {
+    width: 100%;
+    min-width: 0;
+  }
+
+  // _inputs.scss gives each half of the scoped-filter compound a 7rem
+  // floor, sized for the wider inline control panel it was designed
+  // for. The sidebar column doesn't have 7rem to spare either side of
+  // the arrow separator, so here the halves shrink freely instead — the
+  // 50/50 split (flex: 1 1 0, unchanged) still holds, and the tree-select
+  // trigger's own text-overflow: ellipsis is what keeps a long selection
+  // legible at whatever width that leaves each half.
+  //
+  // _inputs.scss's own rule is `.phs-scoped-select .phs-scoped-select-level`
+  // — two classes, the same specificity a bare `.phs-filter-group
+  // .phs-scoped-select-level` would have, so it would lose the tie to
+  // source order (_inputs.scss imports after this file). Including the
+  // `.phs-scoped-select` ancestor here too adds a third class, so this
+  // rule wins on specificity rather than on import order.
+  .phs-scoped-select .phs-scoped-select-level,
+  .phs-scoped-select .phs-scoped-select-value {
+    min-width: 0;
+  }
+}
+
+// _inputs.scss anchors the tree-select panel to the trigger's left edge and
+// grows it rightwards. The sidebar sits at the right of the page, so there
+// is little room to the right of a trigger before the viewport edge. Here
+// the panel anchors to the trigger's right edge instead and grows
+// leftwards, over the page content. This covers ordinary filters and the
+// scoped filter's value half (both render through
+// build_tree_select_inner(), see R/utils_inputs.R), but not its level
+// half, which the rule below exempts because its trigger sits mid-row
+// rather than at the sidebar's right edge, so growing leftwards from
+// there would leave the viewport. The two-class selector out-specifies
+// _inputs.scss's own single-class `.phs-tree-select-panel` rule
+// regardless of import order, the same pattern as the
+// .phs-scoped-select-level rule above.
+.phs-filter-sidebar .phs-tree-select-panel {
+  right: 0;
+  left: auto;
+  // unquote() so Sass doesn't evaluate the CSS min() (also a Sass fn) at compile.
+  max-width: unquote("min(28rem, 70vw)");
+}
+
+// The level half of the scoped-filter pair sits left of centre, not at the
+// sidebar's right edge (see .phs-scoped-select-pair's 50/50 split above).
+// Anchoring its panel to its own trigger's right edge and growing left can
+// push it past the left of the viewport. In the drawer this is worse
+// still, because it would make the body scroll sideways as well as
+// vertically, exactly what the sidebar is meant to avoid. The level half
+// keeps _inputs.scss's original left-anchored, rightward-growing
+// behaviour instead. The three-class selector out-specifies the
+// right-anchored rule above (two classes), the same specificity contest
+// the comment on .phs-scoped-select-level (further up this file) already
+// describes.
+.phs-filter-sidebar .phs-scoped-select-level .phs-tree-select-panel {
+  left: 0;
+  right: auto;
+  // unquote() so Sass doesn't evaluate the CSS min() (also a Sass fn) at compile.
+  max-width: unquote("min(720px, 95vw)");
+}
+
+.phs-filter-group__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: map-get($phs-spacing-scale, 2);
+}
+
+// The filter labels under the group name are 1rem at weight 600 in the
+// muted text colour, so the name reads as their heading on weight and on
+// the full-strength colour it inherits. Capitals are not used to make
+// that difference, because a word set in capitals loses the shape a
+// reader recognises it by and takes longer to read.
+.phs-filter-group__name {
+  flex: 1 1 auto;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.phs-filter-group__reset {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.phs-filter-group__description {
+  margin: 0 0 map-get($phs-spacing-scale, 2);
+  font-size: 0.8125rem;
+  color: var(--phs-color-text-muted);
+}
+
+.phs-filter-group__items {
+  display: flex;
+  flex-direction: column;
+  gap: map-get($phs-spacing-scale, 3);
+  margin-top: map-get($phs-spacing-scale, 2);
+  min-width: 0;
+}
+
+// The menu that adds and removes a group's optional filters is the next
+// item in the group's stack after the filters themselves, so it stands
+// the same distance from the last filter as the filters stand from each
+// other. Without a margin of its own it starts exactly where the filter
+// above it ends, because the fieldset lays its children out with no gap.
+.phs-filter-group__edit {
+  margin-top: map-get($phs-spacing-scale, 3);
+}
+
+// A filter's own label can wrap onto more than one line, in the sidebar's
+// narrower column more readily than in the wider inline control panel.
+// The clear button sits above it at the right, so the label needs the
+// same reserved space the group name reserves for the group's reset
+// button, or a wrapped label's first line runs under the icon. Each
+// selector reaches only the label or legend immediately inside a
+// filter's own top-level container (.shiny-input-container for a
+// checklist, dateRangeInput or a scoped select's fieldset, .phs-range-
+// input for a numeric range), not any label deeper than that, so this
+// does not also pad a compound filter's own inner sub-labels (the
+// scoped-select level/value pair, for example), which sit well below the
+// button and have no need of it.
+.phs-filter-sidebar .phs-filter-item-wrapper {
+  > .shiny-input-container > label,
+  > .shiny-input-container > .control-label,
+  > .shiny-input-container > fieldset > legend,
+  > .phs-range-input > label,
+  > .phs-range-input > .control-label {
+    padding-right: 32px;
+  }
+}
+
+// The unsaved dot decorates the visible group name, not the legend. The
+// legend is visually-hidden, so a pseudo-element on it would never be
+// seen.
+.phs-filter-group--unsaved .phs-filter-group__name::after {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: map-get($phs-spacing-scale, 2);
+  border-radius: 50%;
+  background-color: var(--phs-color-primary);
+  vertical-align: middle;
+}
+
+// Collapsed: the sidebar leaves no rail, so the grid gives its column back
+// to the content (see .phs-page-grid--filters-collapsed in
+// _page-grid.scss). The navbar's Filters control is what reopens it.
+.phs-filter-sidebar--collapsed {
+  display: none;
+}
+
+@include media-breakpoint-down(lg) {
+  .phs-filter-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    // top: 0 with bottom: 0 gives the drawer the full height of the
+    // window, so it covers the page behind it and has room to scroll
+    // within. align-self goes back to its initial value here, because
+    // the start alignment in the rule above belongs to the sticky grid
+    // placement rather than to the drawer.
+    align-self: stretch;
+    // The drawer is the scrolling box, rather than the body inside it,
+    // because a phone cannot scroll the page behind a fixed drawer. This
+    // is what lets the actions sit directly under the last filter on a
+    // short list and stick to the bottom edge on a long one. Scrolling to
+    // a focused filter parks it flush against the edge, where the box
+    // clips the part of its focus ring drawn outside it, so the resting
+    // place is pulled in by the ring's own reach.
+    overflow-y: auto;
+    // The room is the focus ring's own reach, its width plus the 1px it
+    // is offset by, in a calc() because the width is in rem and the
+    // offset in px, which LibSass cannot add itself.
+    scroll-padding-block: calc(#{$focus-ring-width} + 1px);
+    // unquote() so Sass doesn't evaluate the CSS min() (also a Sass fn) at compile.
+    width: unquote("min(360px, 90vw)");
+    border-radius: 0;
+    z-index: 1060;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
+  }
+
+  // Natural height, so a short list of filters leaves its empty space
+  // below the actions rather than between the filters and the actions.
+  .phs-filter-sidebar__body {
+    flex: 0 0 auto;
+  }
+
+  // The title row stays in view while the filters scroll under it, so it
+  // needs a background of its own to stay readable and a stacking order
+  // above the filter wrappers, which are positioned in their own right
+  // for their clear buttons and would otherwise paint over it. The
+  // tree-select panel sits well above both, so a dropdown opened at the
+  // top of the list still covers the title row.
+  .phs-filter-sidebar__header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: var(--phs-color-surface);
+  }
+
+  // Sticky rather than pinned, so the actions follow the last filter when
+  // the list is short and hold the bottom edge once it scrolls. The
+  // footer already carries a background and a top border, which is what
+  // keeps it readable while filters pass under it.
+  .phs-filter-sidebar__footer {
+    position: sticky;
+    bottom: 0;
+  }
+
+  // The wide-screen panel cap above (min(28rem, 70vw)) assumes room to grow
+  // into outside the sidebar's own width, which holds when the sidebar sits
+  // over page content but not here, where the panel's containing block is
+  // the drawer itself. min(28rem, 70vw) can still exceed the drawer's own
+  // content width once the drawer narrows below roughly 470px, and the
+  // drawer is a scroll container, so the excess reads as horizontal
+  // scroll rather than a clipped panel. Capping the panel to 100% keeps it
+  // within its containing block, the same wrapper .phs-filter-item-wrapper
+  // already fits to the drawer's width, so it can never exceed what the
+  // drawer already shows.
+  .phs-filter-sidebar .phs-tree-select-panel {
+    max-width: 100%;
+  }
+
+  // The scoped-filter level half keeps its own wide-screen cap
+  // (min(720px, 95vw), three classes), which outranks the two-class cap
+  // just above regardless of source order, so it does not shrink to fit
+  // the drawer on its own. This repeats the same override at the same
+  // three-class specificity so it does, for the same reason the rule
+  // above exists: the level half's containing block is already sized to
+  // the drawer, so 100% can never exceed what the drawer shows.
+  .phs-filter-sidebar .phs-scoped-select-level .phs-tree-select-panel {
+    max-width: 100%;
+  }
+
+  .phs-filter-sidebar--open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.2s ease;
+  }
+}
+
+// The same overlay token _navbar.scss uses for its own backdrop, so the
+// drawer darkens the page behind it by the same amount, and follows the
+// light/dark theme toggle at runtime rather than a value fixed at compile.
+.phs-filter-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  background-color: var(--phs-color-overlay);
+}
+
+body.phs-filter-drawer-open {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phs-filter-sidebar {
+    transition: none;
+  }
+}
+
+// Component toolbar: one row in the card header.
+.phs-component-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: map-get($phs-spacing-scale, 3);
+  padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 4);
+}
+
+.phs-component-toolbar__label {
+  align-self: center;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--phs-color-text-muted);
+}

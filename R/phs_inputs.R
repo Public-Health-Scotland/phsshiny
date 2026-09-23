@@ -309,16 +309,16 @@ phs_input_checkbox_group <- function(label, id = NULL, choices = NULL,
 #' Select (dropdown) input
 #'
 #' @description
-#' Unified select primitive supporting three rendering modes, chosen
-#' implicitly from the shape of \code{choices}:
+#' Unified select primitive. Every shape of \code{choices} renders as the
+#' \code{.phs-tree-select} custom component, and the shape decides how many
+#' levels the reader sees:
 #' \itemize{
-#'   \item \strong{flat} - atomic vector (named or unnamed). Renders as a
-#'         flat selectize dropdown.
+#'   \item \strong{flat} - atomic vector (named or unnamed). One level, every
+#'         choice listed side by side in the dropdown panel.
 #'   \item \strong{grouped} - named list whose elements are atomic vectors.
-#'         Renders as selectize with \code{<optgroup>} headings.
+#'         One collapsible branch per group name, holding that group's choices.
 #'   \item \strong{tree} - nested list with at least one list-valued element.
-#'         Renders as the \code{.phs-tree-select} custom component with
-#'         collapsible branches.
+#'         Collapsible branches to whatever depth the list nests.
 #' }
 #'
 #' See \code{\link{detect_select_mode}} for the detection rule.

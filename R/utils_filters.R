@@ -2145,7 +2145,10 @@ build_component_filter_caption <- function(session,
       class = "phs-component-filter-caption",
       `aria-label` = paste("Filtered by.", caption_scope_text(groups)),
       `aria-live` = "polite",
-      htmltools::tags$span(class = "phs-filter-caption-lead", bsicons::bs_icon("funnel"), " Filtered by"),
+      htmltools::tags$span(
+        class = "phs-filter-caption-lead",
+        bsicons::bs_icon("funnel"), " Filtered by"
+      ),
       group_tags
     )
   })

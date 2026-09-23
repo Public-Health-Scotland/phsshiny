@@ -134,12 +134,20 @@ The table of contents:
 
 - Lists every top-level `phs_section()` that has a title. Nested
   sub-sections are not included.
-- Renders as a sticky right-column sidebar on wide viewports, and
-  collapses to an accessible disclosure accordion below the `lg`
-  breakpoint so it does not crowd the content.
+- Renders as a sticky left-column contents list from the `lg` breakpoint
+  (992px) and up, and below that collapses to an "On this page" button
+  disclosure above the main content. When the page also carries a filter
+  sidebar, the contents list keeps its own column only from `xxl` (1400px)
+  and stays a disclosure between 992px and 1399px, so it never crowds the
+  sidebar.
 - Highlights the section currently in view as the user scrolls.
 - Follows the ARIA disclosure pattern, with a labelled toggle and keyboard
   support.
+
+A page with filters — its own or inherited app-level globals — also gets a
+sidebar on the right, so the full wide-screen layout reads contents list,
+main content, filters, left to right. See `vignette("filters-and-interactivity")`
+for the sidebar itself.
 
 Dashboard-type pages do not render a table of contents. A dashboard should
 be designed as a compact display and need as much of the screen space as

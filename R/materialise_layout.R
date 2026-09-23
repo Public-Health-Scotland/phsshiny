@@ -673,7 +673,7 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   # Optional filters (toggled on or off via the "Edit filters" menu) are
   # a page-level feature only. phs_app(global_controls = ) rejects an
   # optional filter at build time, so the global group never gets its
-  # own edit menu - there would be nothing for its Add/Remove buttons
+  # own edit menu. There would be nothing for its Add/Remove buttons
   # to act on.
   groups_ui <- list()
   group_items <- list()

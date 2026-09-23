@@ -40,7 +40,7 @@
     }
 
     // The one navbar control tracks whichever page is open, because only
-    // one .tab-pane is ever active at a time - see phs-router.js.
+    // one .tab-pane is ever active at a time. See phs-router.js.
     function navbarControl() {
       return document.querySelector(".phs-navbar-filters");
     }
@@ -73,13 +73,52 @@
     function trapFocus(e) {
       if (!openDrawer) return;
       if (e.key === "Escape") {
-        // The mobile menu's own collapse can be open behind the drawer
-        // (a reader can tap the hamburger, then tap the always-visible
-        // Filters control) and phs-navbar.js listens for Escape too, to
+        // An open tree-select panel is a second, nested dismissable layer,
+        // but only while focus is actually inside it or on its trigger.
+        // Checking merely "is some panel open somewhere in the drawer"
+        // was wrong: a reader can Tab out of an open panel (nothing
+        // closes it on blur), and Escape then found an open panel,
+        // returned, and did nothing, because the element that now holds
+        // focus has no Escape handler of its own. Scoping the check to
+        // the focused element's own ancestor tree-select fixes that: this
+        // branch only defers when that ancestor's own panel is the one
+        // that is open.
+        var focusedSelect =
+          document.activeElement && document.activeElement.closest
+            ? document.activeElement.closest(".phs-tree-select")
+            : null;
+        var focusedPanelOpen =
+          focusedSelect &&
+          focusedSelect.querySelector(".phs-tree-select-panel:not([hidden])");
+        if (focusedPanelOpen) {
+          // Returning here without stopping propagation leaves the event
+          // to reach the panel's own Escape handler in
+          // phs-select-input.js, which closes just the panel and returns
+          // focus to its trigger. A second Escape then finds focus back
+          // on the trigger with its panel closed, and reaches the branch
+          // below.
+          //
+          // This does mean the keypress also reaches phs-navbar.js's own
+          // document-level Escape listener for the mobile menu's
+          // collapse, an intentional trade-off rather than an oversight:
+          // a capture-phase stopPropagation() here would stop the event
+          // reaching the tree-select's own listeners too, breaking the
+          // very close-just-the-panel behaviour this branch exists for.
+          // In practice that listener only acts when the collapse still
+          // carries `.show`, which openDrawerFor() already closes before
+          // the drawer (and any panel inside it) can open, so this only
+          // matters in the degraded case documented there (Bootstrap's
+          // JS not loaded), where letting one Escape clear both is a
+          // reasonable outcome rather than a bug.
+          return;
+        }
+        // The mobile menu's own collapse can be open behind the drawer. A
+        // reader can tap the hamburger, then tap the always-visible
+        // Filters control, and phs-navbar.js listens for Escape too, to
         // close that collapse. Stopping the event here, registered below
-        // in the capture phase, means the drawer - the topmost open
-        // thing - always gets this Escape to itself. The collapse, if it
-        // was open, is left for a second Escape to close.
+        // in the capture phase, means the drawer, the topmost open thing,
+        // always gets this Escape to itself. The collapse, if it was
+        // open, is left for a second Escape to close.
         e.stopPropagation();
         closeDrawer();
         return;
@@ -110,7 +149,7 @@
 
     // The navbar control that opens the drawer sits outside the mobile
     // menu's own collapse (see build_app_core.R), so the two are
-    // otherwise unrelated - but the collapse's page links sit in the same
+    // otherwise unrelated. The collapse's page links do sit in the same
     // area of the screen the drawer opens into. Mirrors phs-navbar.js's
     // own closeNavbar(), which is internal to that file and not
     // reachable from here.
@@ -142,7 +181,7 @@
       // regions of page links and filters stacked on top of each other.
       // Marking it inert too covers the rare case where it is still
       // showing anyway (closeMobileMenu() is a no-op without Bootstrap's
-      // JS loaded) - either way, a screen reader cannot reach the page
+      // JS loaded). Either way, a screen reader cannot reach the page
       // links behind the drawer, same as it cannot reach <main>.
       closeMobileMenu();
       var collapse = document.querySelector(".navbar-collapse");
@@ -150,11 +189,13 @@
       var main = mainOf(sidebar);
       if (main) main.setAttribute("inert", "");
       sidebar.querySelector(".phs-filter-sidebar__title").focus();
-      // Capture phase, so trapFocus() runs, and can stop the Escape key
-      // going any further, before any other document-level keydown
-      // listener sees it - see the comment inside trapFocus() for why.
-      // A future document keydown listener that also reacts to Escape
-      // will not fire while the drawer is open, by design.
+      // Capture phase, so trapFocus() runs before any other document-level
+      // keydown listener sees the key. See the comment inside trapFocus()
+      // for how it shares Escape with an open tree-select panel and with
+      // the mobile menu's own collapse. A future document keydown
+      // listener that also reacts to Escape will not fire while the
+      // drawer is open and no tree-select panel inside it is open, by
+      // design.
       document.addEventListener("keydown", trapFocus, true);
     }
 
@@ -165,7 +206,7 @@
     // control lives in the navbar's always-visible header row (see
     // build_app_core.R), never inside anything this function or
     // anything else can hide out from under it, so this is the only
-    // place focus needs to be sent - no separate fallback is needed for
+    // place focus needs to be sent. No separate fallback is needed for
     // a path that closes the mobile menu at the same time.
     function closeDrawer(moveFocusToControl) {
       if (moveFocusToControl === undefined) moveFocusToControl = true;
@@ -199,17 +240,6 @@
     function syncNavbarControl() {
       var control = navbarControl();
       if (!control) return;
-      // Bootstrap's Tab plugin treats every .nav-link sharing this control's
-      // <ul> as one tablist and marks each one role="tab" / aria-selected /
-      // tabindex="-1" whenever any tab is shown, including a control that
-      // switches no page - tabindex="-1" would otherwise make it
-      // unreachable by keyboard. phs-navbar.js does the equivalent cleanup
-      // for the page links themselves. This control needs its own, run
-      // every time its state is synced rather than once, because the same
-      // event re-applies the attributes.
-      control.removeAttribute("role");
-      control.removeAttribute("aria-selected");
-      control.setAttribute("tabindex", "0");
       var sidebar = activeSidebar();
       if (!sidebar) {
         control.classList.add("phs-hidden");
@@ -348,7 +378,7 @@
     // on navigation (see the routing section of CLAUDE.md), and a back
     // press is navigation. This listener also runs before the router has
     // switched the page, so the control it would focus still belongs to
-    // the page being left - a moment later the new page might have no
+    // the page being left. A moment later the new page might have no
     // filters, hiding that control and dropping focus to <body>.
     window.addEventListener("popstate", function () {
       closeDrawer(false);
@@ -402,7 +432,7 @@
       jQuery(document).on("shiny:connected", function () {
         initAll();
         // Registered on every connect, alongside initAll(), rather than
-        // once at script evaluation - a dependency-order change could
+        // once at script evaluation. A dependency-order change could
         // otherwise run this before window.Shiny exists and silently
         // skip it.
         if (window.Shiny) {
@@ -414,7 +444,7 @@
       });
       // An output's value can arrive, and change a card's filter caption or
       // a component's own controls, without any class on the sidebar
-      // itself changing - the MutationObserver in initSidebar() would miss
+      // itself changing. The MutationObserver in initSidebar() would miss
       // that. This keeps the navbar control's count right in that case too.
       jQuery(document).on("shiny:value", syncNavbarControl);
     }

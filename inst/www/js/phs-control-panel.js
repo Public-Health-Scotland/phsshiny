@@ -114,7 +114,7 @@ $(document).on("shiny:connected", function () {
     // group, but $panel.find() below already searches the whole subtree,
     // so naming the items container once covers every group in it).
     // Building the selector from both, rather than naming only one,
-    // keeps this in step with FILTER_SCOPE_SELECTOR above.
+    // keeps this in step with FILTER_SCOPE_SELECTOR below.
     var FOCUSABLE_CONTROL_SELECTOR = [".phs-control-inputs", ".phs-filter-group__items"]
       .map(function (container) {
         return [
@@ -151,7 +151,7 @@ $(document).on("shiny:connected", function () {
     // component's own panel is a .phs-control-panel. closest() on a
     // selector that never matches an ancestor returns an empty jQuery set
     // rather than failing loudly, so a lookup that only names one of the
-    // two silently does nothing in the other - this names both.
+    // two silently does nothing in the other. This names both.
     var FILTER_SCOPE_SELECTOR = ".phs-control-panel, .phs-filter-sidebar";
 
     $(document).on("click", ".phs-filter-edit-item", function () {
@@ -333,7 +333,7 @@ $(document).on("shiny:connected", function () {
 
     // A descendant selector, not an ancestor one, so it needs both halves
     // of FILTER_SCOPE_SELECTOR written out rather than reusing that
-    // string directly - ".phs-control-panel, .phs-filter-sidebar
+    // string directly. ".phs-control-panel, .phs-filter-sidebar
     // .selectize-control" would only apply the descendant part to the
     // second half.
     $(document).on("shiny:value shiny:idle", function () {

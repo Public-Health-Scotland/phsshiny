@@ -5,7 +5,7 @@
 render_html <- function(tag) as.character(htmltools::renderTags(tag)$html)
 
 # phs_app() returns a shiny.appobj, which holds its page as a request
-# handler rather than a tag - see rendered_app_html() in
+# handler rather than a tag. See rendered_app_html() in
 # test-build_publication.R, matched here so both files ask the app for its
 # markup the same way.
 rendered_app_html <- function(app) {
@@ -21,7 +21,7 @@ rendered_app_html <- function(app) {
 }
 
 test_that("an app with filters gets a navbar Filters control", {
-  # type = "data_explorer" so the app needs no home_page - phs_app()
+  # type = "data_explorer" so the app needs no home_page. phs_app()
   # requires one for type = "publication" (see test-phs_app.R), which the
   # markup this test checks does not depend on.
   app <- phs_app(
@@ -50,7 +50,7 @@ test_that("an app with no filters has no navbar Filters control", {
 test_that("the navbar Filters control sits in the always-visible header row", {
   # .navbar-header holds the brand and the mobile menu toggle and is never
   # display:none. .navbar-collapse is what collapses to nothing until a
-  # narrow-screen reader opens the menu - the control must render before
+  # narrow-screen reader opens the menu. The control must render before
   # that div starts, not inside it, so it is reachable without opening
   # anything.
   app <- phs_app(
@@ -69,7 +69,7 @@ test_that("the navbar Filters control sits in the always-visible header row", {
   expect_true(header_at < control_at && control_at < collapse_at)
 })
 
-test_that("the sidebar no longer carries its own tab or drawer button", {
+test_that("the sidebar carries no tab or drawer button of its own", {
   result <- materialise(
     phs_control_panel(phs_filter_select("b", "Board", "Board", c("A", "B"))),
     ns = shiny::NS("p"),

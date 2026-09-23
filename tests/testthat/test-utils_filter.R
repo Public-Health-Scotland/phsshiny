@@ -683,8 +683,8 @@ test_that("caption renders page-scoped and component-scoped filters sharing an i
     )
     html <- as.character(caption_r())
     # Both values render, joined the same way multiple distinct filters
-    # in the same scope group are - not deduplicated down to a single
-    # "Year = 2024" entry.
+    # in the same scope group are. They are not deduplicated down to a
+    # single "Year = 2024" entry.
     expect_match(html, "Year = 2024, Year = 2025", fixed = TRUE)
   })
 })

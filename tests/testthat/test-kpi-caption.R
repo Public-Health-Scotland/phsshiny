@@ -162,7 +162,7 @@ test_that("no outcomes returns NULL", {
 
 test_that("every KPI card carries the caption slot, filtered or opted out", {
   # The slot itself renders unconditionally, the same as a table's or
-  # chart's caption slot - a card opting out of page filters can still
+  # chart's caption slot. A card opting out of page filters can still
   # be narrowed by its own control panel, so the slot needs somewhere
   # to appear whether or not that happens.
   kpi <- phs_kpi(

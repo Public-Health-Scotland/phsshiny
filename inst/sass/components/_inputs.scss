@@ -259,7 +259,11 @@
   position: absolute;
   top: 100%;
   left: 0;
-  z-index: 100; // Checked against ordinary page content, not the navbar (1030), the navbar's own dropdowns (1050, the closest analogue to a panel like this one) or the drawer (1060). It only ever needs to clear content, never any of those.
+  // Checked against ordinary page content, not the navbar (1030), the
+  // navbar's own dropdowns (1050, the closest analogue to a panel like
+  // this one) or the drawer (1060). It only ever needs to clear content,
+  // never any of those.
+  z-index: 100;
   min-width: 100%;
   max-width: calc(min(720px, 95vw));
   background-color: var(--phs-color-surface, #ffffff);

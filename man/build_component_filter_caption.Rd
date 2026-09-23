@@ -36,7 +36,7 @@ A reactive that returns an HTML tag, or \code{NULL} if no
 \description{
 Builds the "Filtered by" caption shown under a table or chart, grouped
 by scope (all pages, this page, this component) in the order filters
-apply. The caption never works out its own answer - it reads the same
+apply. The caption never works out its own answer. It reads the same
 \code{applied} / \code{skipped} / \code{failed} outcome that
 \code{\link{apply_filter_set}()} already recorded for each filter, so
 what it discloses can never drift from what actually happened to the

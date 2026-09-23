@@ -216,7 +216,7 @@ test_that("the sidebar body is not a scroll container", {
 # FILTER_SCOPE_SELECTOR (".phs-control-panel, .phs-filter-sidebar") and
 # searching inside it. These two tests lock the markup contract that walk
 # depends on for each scope it must work in. They cannot exercise the walk
-# itself - there is no JS test runner in this package (only R/testthat), so
+# itself. There is no JS test runner in this package (only R/testthat), so
 # a change that narrowed the selector back to one class would pass these
 # and only be caught in a browser or by the modular-audit-style discipline
 # of reading the script when scope markup changes.
@@ -248,7 +248,7 @@ test_that("a component toolbar's own filters sit inside .phs-control-panel", {
   # skipped entirely for scope == "component" in
   # materialise.phs_control_panel), so there is no edit-filters row to
   # locate a wrapper for at component scope, and no filter-demo page has
-  # one either - confirmed by reading materialise_layout.R and grepping
+  # one either. Confirmed by reading materialise_layout.R and grepping
   # inst/examples/filter-demo/app.R for optional = TRUE (one match, the
   # page-scope filter this file's other test above uses). What still needs
   # checking for this scope is the half of FILTER_SCOPE_SELECTOR the

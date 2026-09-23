@@ -116,7 +116,7 @@ build_filter_group <- function(ns, key, label, description = NULL, items,
 #'   \code{NULL} when the panel holds no filters to reset.
 #' @param batch_mode Logical.
 #'
-#' @return A tag, or \code{NULL} when a panel holds only switches - Apply
+#' @return A tag, or \code{NULL} when a panel holds only switches. Apply
 #'   and Reset all both act on filters, so there is nothing for the
 #'   footer strip to show.
 #' @keywords internal

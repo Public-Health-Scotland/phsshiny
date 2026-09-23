@@ -17,7 +17,7 @@ build_filter_footer(ns, apply_ui, reset_ui, batch_mode)
 \item{batch_mode}{Logical.}
 }
 \value{
-A tag, or \code{NULL} when a panel holds only switches - Apply
+A tag, or \code{NULL} when a panel holds only switches. Apply
   and Reset all both act on filters, so there is nothing for the
   footer strip to show.
 }

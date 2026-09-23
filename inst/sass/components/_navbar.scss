@@ -160,8 +160,8 @@ body {
 
 // `.navbar-header` holds the mobile menu toggle and the brand, and unlike
 // `.navbar-collapse` it is never display:none, so it is where the Filters
-// control lives too - reachable at every width without opening any menu.
-// flex: 1 1 auto grows it to fill whatever room the nav links leave it at
+// control lives too. It is reachable at every width without opening any
+// menu. flex: 1 1 auto grows it to fill whatever room the nav links leave it at
 // desktop widths, and the whole row once the collapse is hidden at mobile
 // widths, which is what lets the control's own margin-left: auto push it
 // to the right in both cases: up against the nav links at desktop, to the
@@ -172,11 +172,15 @@ body {
   flex: 1 1 auto;
 }
 
-// A plain <button> inside `.navbar-header`, not a .nav-link inside
-// `.navbar-nav`, so it carries its own copy of the padding, font and
-// colour the shared `.navbar-nav .nav-link` rule gives every page link,
-// rather than inheriting it. phs-filter-sidebar.js shows it, hides it and
-// keeps its count in step with whichever page is open.
+// A <button> inside `.navbar-header`, not inside `.navbar-nav`'s list, so
+// it carries its own copy of the padding, font and colour the shared
+// `.navbar-nav .nav-link` rule gives every page link, rather than
+// inheriting it. It still carries the `nav-link` class itself, because
+// `.nav-link:focus-visible` in phs-base.scss is what wins back the PHS
+// focus ring over Bootstrap's own per-component rule, so the class stays
+// load-bearing even outside the list it usually styles. phs-filter-sidebar.js
+// shows it, hides it and keeps its count in step with whichever page is
+// open.
 .phs-navbar-filters {
   appearance: none;
   border: 0;

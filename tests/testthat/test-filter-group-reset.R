@@ -7,14 +7,14 @@
 # directly (added_rv, gating an optional filter's own userData reactive,
 # and the global filter store) rather than the raw input value, the same
 # limitation test-control_panel_server.R's "Reset" test notes. The board
-# filter below is optional for this reason - its own userData reactive
+# filter below is optional for this reason. Its own userData reactive
 # reads added_rv directly, so a group reset shows up without needing that
 # round trip.
 #
 # Every test sets up session$userData$nav_rv and global_filter_rv before
 # touching input, because the panel always wires an observer that restores
-# the global ("year") filter's input on navigation to this page, and that
-# observer errors without a nav_rv in place - even in a test that never
+# the global ("year") filter's input on navigation to this page. That
+# observer errors without a nav_rv in place, even in a test that never
 # exercises the global filter itself.
 #
 # The edit_filter and reset_group observers are ignoreInit-guarded, and the
@@ -118,7 +118,7 @@ test_that("a component-scoped batch panel sends the unsaved message without a gr
   # A component-scoped panel (a chart or table's own toolbar) has no
   # sidebar groups at all, so filter_batch_manager() is called with an
   # empty group_ids. The unsaved-indicator observer still needs to send
-  # its message on every input change - it just reports no groups.
+  # its message on every input change. It just reports no groups.
   #
   # shiny::testServer() does not record custom messages, and an error
   # inside a plain shiny::observe() is isolated to that observer rather

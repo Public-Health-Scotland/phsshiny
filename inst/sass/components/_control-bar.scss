@@ -245,7 +245,12 @@ $phs-ctrl-height: 2.375rem;
 // Form controls within the control panel
 // ==============================================================================
 
-.phs-control-panel {
+// The sidebar shares this block with the control panel, because a page or
+// global panel's filters render as an aside carrying phs-filter-sidebar
+// rather than phs-control-panel, and its selects, inputs, tree-select
+// triggers, filter labels and small buttons need the same sizing.
+.phs-control-panel,
+.phs-filter-sidebar {
   select.form-select,
   select.form-control,
   input.form-control {
@@ -318,13 +323,16 @@ $phs-ctrl-height: 2.375rem;
   // Hidden by default; JS shows it when the filter departs from its default.
   .phs-filter-clear-btn {
     position: absolute;
-    top: 2px;
+    top: 0;
     right: 0;
     z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 2px;
+    // 24px is the minimum accessible target size, shared by both scopes
+    // this rule now reaches (the sidebar and the component toolbar).
+    width: 24px;
+    height: 24px;
     border: none;
     background: transparent;
     color: var(--phs-color-text-muted, #{$grey-dark});
@@ -336,12 +344,14 @@ $phs-ctrl-height: 2.375rem;
       color 0.15s,
       background-color 0.15s;
 
-    &:hover {
+    // The universal `*:focus-visible` rule draws the ring. This adds the
+    // same colour cue hover gets, so a keyboard user sees the button react
+    // the same way a mouse user does, not only the generic ring.
+    &:hover,
+    &:focus-visible {
       color: var(--phs-color-danger, #{$phs-rust});
       background-color: transparent;
     }
-
-    // Focus styling comes from the universal `*:focus-visible` rule.
   }
 
   // Selectize is no longer emitted by phs_filter_select — every filter
@@ -685,10 +695,10 @@ body > .selectize-dropdown {
 // component's data (intentional cross-dataset no-op). Renders with an
 // outline triangle icon.
 // .phs-filter-caption-failed: shown when reading or applying a filter raises
-// an unexpected error. Never abbreviated - this is the case where a reader
+// an unexpected error. Never abbreviated. This is the case where a reader
 // would otherwise be misled about what shaped the number. Renders with a
 // filled triangle icon so it reads as more severe than a skip.
-// Both share the same colour and weight - the icon fill is what tells them
+// Both share the same colour and weight. The icon fill is what tells them
 // apart.
 .phs-filter-caption-skipped,
 .phs-filter-caption-failed {

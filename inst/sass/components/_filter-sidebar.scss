@@ -1,8 +1,9 @@
 // ==============================================================================
 // Filter sidebar
 // ==============================================================================
-// Page and global filters beside the content. Sticky below the navbar, a
-// collapsed tab on wide screens and a drawer from the right below 992px.
+// Page and global filters beside the content. Sticky below the navbar on
+// wide screens, where a collapsed sidebar leaves no rail behind, and a
+// drawer from the right below 992px.
 // The sidebar has no internal scrolling of its own. It grows to fit its
 // filters and scrolls with the page once it is taller than the window. The
 // drawer keeps an internal scroll, because a phone cannot scroll the page
@@ -245,42 +246,6 @@ $phs-sidebar-offset: calc(
   min-width: 0;
 }
 
-// The per-filter clear button (built in R/materialise_layout.R) is styled
-// in _control-bar.scss, but that rule is scoped to .phs-control-panel,
-// which the sidebar's markup does not have as an ancestor, so the button
-// needs its own rule here. .phs-filter-item-wrapper carries
-// `position: relative` already (see _control-bar.scss), so the button
-// anchors to it and sits at the right of the filter's label row instead
-// of in normal document flow above it. The 24px square gives it the
-// minimum accessible target size without changing its icon or markup.
-.phs-filter-sidebar .phs-filter-clear-btn {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border: none;
-  background: transparent;
-  color: var(--phs-color-text-muted, #{$grey-dark});
-  font-size: 1rem;
-  line-height: 1;
-  border-radius: var(--border-radius);
-  cursor: pointer;
-  transition:
-    color 0.15s,
-    background-color 0.15s;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--phs-color-danger, #{$phs-rust});
-    background-color: transparent;
-  }
-}
-
 // A filter's own label can wrap onto more than one line, in the sidebar's
 // narrower column more readily than in the wider inline control panel.
 // The clear button sits above it at the right, so the label needs the
@@ -355,6 +320,31 @@ $phs-sidebar-offset: calc(
   .phs-filter-sidebar__body {
     min-height: 0;
     overflow-y: auto;
+  }
+
+  // The wide-screen panel cap above (min(28rem, 70vw)) assumes room to grow
+  // into outside the sidebar's own width, which holds when the sidebar sits
+  // over page content but not here, where the panel's containing block is
+  // the drawer itself. min(28rem, 70vw) can still exceed the drawer's own
+  // content width once the drawer narrows below roughly 470px, and the
+  // body above is a scroll container, so the excess reads as horizontal
+  // scroll rather than a clipped panel. Capping the panel to 100% keeps it
+  // within its containing block, the same wrapper .phs-filter-item-wrapper
+  // already fits to the drawer's width, so it can never exceed what the
+  // drawer already shows.
+  .phs-filter-sidebar .phs-tree-select-panel {
+    max-width: 100%;
+  }
+
+  // The scoped-filter level half keeps its own wide-screen cap
+  // (min(720px, 95vw), three classes), which outranks the two-class cap
+  // just above regardless of source order, so it does not shrink to fit
+  // the drawer on its own. This repeats the same override at the same
+  // three-class specificity so it does, for the same reason the rule
+  // above exists: the level half's containing block is already sized to
+  // the drawer, so 100% can never exceed what the drawer shows.
+  .phs-filter-sidebar .phs-scoped-select-level .phs-tree-select-panel {
+    max-width: 100%;
   }
 
   .phs-filter-sidebar--open {

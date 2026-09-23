@@ -2085,7 +2085,7 @@ caption_scope_text <- function(groups) {
 #' @description
 #' Builds the "Filtered by" caption shown under a table or chart, grouped
 #' by scope (all pages, this page, this component) in the order filters
-#' apply. The caption never works out its own answer - it reads the same
+#' apply. The caption never works out its own answer. It reads the same
 #' \code{applied} / \code{skipped} / \code{failed} outcome that
 #' \code{\link{apply_filter_set}()} already recorded for each filter, so
 #' what it discloses can never drift from what actually happened to the
@@ -2203,8 +2203,8 @@ build_kpi_filter_caption <- function(session,
     )
 
     # A KPI shows a caption whenever there is an outcome to disclose,
-    # whatever its own `filters` argument says - the same rule as
-    # build_component_filter_caption(). With no outcomes there is
+    # whatever its own `filters` argument says. That is the same rule
+    # build_component_filter_caption() uses. With no outcomes there is
     # nothing to report, so the slot stays empty.
     outcomes <- if (is.null(outcomes_r)) list() else outcomes_r()
     if (length(outcomes) == 0L) {

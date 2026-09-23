@@ -15,7 +15,9 @@ caption_scope_groups(outcomes, desc_map, scope_labels)
 \item{scope_labels}{Named vector from \code{caption_scope_labels()}.}
 }
 \value{
-A list of \code{list(label, active, not_applied)}. Groups with
+A list of \code{list(label, active, not_applied, not_applied_kind)}.
+  \code{not_applied_kind} holds \code{"skipped"} or \code{"failed"} for
+  each entry of \code{not_applied}, at the same index. Groups with
   nothing to say are dropped.
 }
 \description{

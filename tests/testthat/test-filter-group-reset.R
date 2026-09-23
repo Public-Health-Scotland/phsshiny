@@ -79,6 +79,41 @@ test_that("an unknown group key is ignored", {
   })
 })
 
+test_that("batch mode: resetting one group leaves the other's staged value intact", {
+  result <- group_panel(mode = "batch")
+  shiny::testServer(result$server, {
+    session$userData$global_filter_rv <- shiny::reactiveValues(year = NULL)
+    session$userData$nav_rv <- shiny::reactive("p")
+    sent <- list()
+    session$sendCustomMessage <- function(type, message) {
+      sent[[length(sent) + 1]] <<- list(type = type, message = message)
+      invisible(NULL)
+    }
+    session$setInputs(year = "2024")
+
+    session$setInputs(edit_filter = list(id = "board", action = "add"))
+    session$setInputs(board = "A", year = "2025")
+    session$setInputs(apply_filters = 1)
+
+    # Applying committed both groups' current input into staged_rv.
+    expect_false(is.null(session$userData[["p_filter_board"]]()))
+    expect_false(is.null(session$userData[["global_filter_year"]]()))
+
+    session$setInputs(reset_group = "page")
+
+    # The page group's own filter is back to unstaged.
+    expect_null(session$userData[["p_filter_board"]]())
+    # The global group's staged value survives a page-only reset.
+    expect_false(is.null(session$userData[["global_filter_year"]]()))
+
+    # The global group's input still matches what was staged for it, so
+    # a page-only reset must not mark it unsaved.
+    apply_msgs <- Filter(function(m) identical(m$type, "phs_filter_apply"), sent)
+    last_groups <- apply_msgs[[length(apply_msgs)]]$message$groups
+    expect_false(isTRUE(last_groups[["p-group_global"]]))
+  })
+})
+
 test_that("a component-scoped batch panel sends the unsaved message without a group", {
   # A component-scoped panel (a chart or table's own toolbar) has no
   # sidebar groups at all, so filter_batch_manager() is called with an

@@ -6,7 +6,6 @@
 \usage{
 build_component_filter_caption(
   session,
-  component_filters,
   filter_descriptors,
   outcomes_r = NULL,
   component_filter_descriptors = NULL,
@@ -15,11 +14,6 @@ build_component_filter_caption(
 }
 \arguments{
 \item{session}{Shiny session object.}
-
-\item{component_filters}{Unused, kept for a stable call signature
-alongside \code{\link{build_kpi_filter_caption}()}. The caption now
-shows whenever there is an outcome to disclose, whatever the
-component's own \code{filters} argument says.}
 
 \item{filter_descriptors}{List of page-level filter descriptor objects,
 used to look up each filter's label.}

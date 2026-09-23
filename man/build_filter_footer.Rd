@@ -11,12 +11,15 @@ build_filter_footer(ns, apply_ui, reset_ui, batch_mode)
 
 \item{apply_ui}{Apply button tag, or \code{NULL} in instant mode.}
 
-\item{reset_ui}{The "Reset all" group with its confirmation.}
+\item{reset_ui}{The "Reset all" group with its confirmation, or
+\code{NULL} when the panel holds no filters to reset.}
 
 \item{batch_mode}{Logical.}
 }
 \value{
-A tag.
+A tag, or \code{NULL} when a panel holds only switches - Apply
+  and Reset all both act on filters, so there is nothing for the
+  footer strip to show.
 }
 \description{
 The sidebar footer

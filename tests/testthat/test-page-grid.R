@@ -26,6 +26,17 @@ test_that("a page with a contents list and no filters has no sidebar column", {
   expect_no_match(html, "phs-filter-sidebar", fixed = TRUE)
 })
 
+test_that("a page with filters and no contents list uses the grid with only the filters modifier", {
+  page <- phs_page("Trends",
+    controls = phs_control_panel(phs_filter_select("b", "b", "Board", c("A", "B"))),
+    phs_section("One", phs_text("x"))
+  )
+  html <- render_html(materialise(page, context = list(content_page_count = 2L))$ui)
+  expect_match(html, "phs-page-grid phs-page-grid--filters\"", fixed = TRUE)
+  expect_no_match(html, "phs-page-grid--toc", fixed = TRUE)
+  expect_match(html, "data-phs-toc-wide=\"1400\"", fixed = TRUE)
+})
+
 test_that("a plain page keeps its header inside main", {
   html <- render_html(materialise(phs_page("Plain", phs_text("x")))$ui)
   expect_no_match(html, "phs-page-grid", fixed = TRUE)

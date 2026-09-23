@@ -646,7 +646,6 @@ test_that("caption includes a component-scoped filter alongside a global one", {
   shiny::isolate({
     caption_r <- build_component_filter_caption(
       session                      = sess,
-      component_filters            = "all",
       filter_descriptors           = list(),
       outcomes_r                   = function() outcomes,
       component_filter_descriptors = list(comp_admissions_desc)
@@ -678,7 +677,6 @@ test_that("caption renders page-scoped and component-scoped filters sharing an i
   shiny::isolate({
     caption_r <- build_component_filter_caption(
       session                      = sess,
-      component_filters            = "all",
       filter_descriptors           = list(year_desc),
       outcomes_r                   = function() outcomes,
       component_filter_descriptors = list(year_desc)
@@ -692,16 +690,15 @@ test_that("caption renders page-scoped and component-scoped filters sharing an i
 })
 
 test_that("caption returns NULL when there is nothing to disclose", {
-  # component_filters does not gate the caption on its own - a component
-  # narrowed only by its own panel shows a caption whatever its `filters`
-  # argument says (see test-filter-caption-scope.R). With no outcomes at
-  # all, though, there is nothing to group into a scope, so the caption
-  # renders nothing.
+  # The component's own `filters` argument does not gate the caption -
+  # a component narrowed only by its own panel shows a caption whatever
+  # that argument says (see test-filter-caption-scope.R). With no
+  # outcomes at all, though, there is nothing to group into a scope, so
+  # the caption renders nothing.
   sess <- make_caption_session()
   shiny::isolate({
     caption_r <- build_component_filter_caption(
       session            = sess,
-      component_filters  = NULL,
       filter_descriptors = list()
     )
     expect_null(caption_r())

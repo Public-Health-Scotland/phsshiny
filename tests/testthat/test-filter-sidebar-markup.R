@@ -48,6 +48,20 @@ test_that("batch mode puts Apply and the unsaved line in the footer", {
   expect_match(footer, "Reset all", fixed = TRUE)
 })
 
+test_that("a panel holding only switches renders no footer strip", {
+  # Apply and Reset all act on filters. A panel with nothing but switches
+  # has neither, so the bordered footer strip has nothing to show and
+  # should not render at all.
+  html <- render_html(materialise(
+    phs_control_panel(
+      phs_switch("mode", label = "Mode", choices = c("Count", "Rate"))
+    ),
+    ns = shiny::NS("p"),
+    context = list(page_id = "p", scope = "page", content_page_count = 2L)
+  )$ui)
+  expect_no_match(html, "phs-filter-sidebar__footer", fixed = TRUE)
+})
+
 test_that("instant mode footer has Reset all and no Apply", {
   html <- render_html(page_panel(mode = "instant")$ui)
   expect_match(html, "Reset all", fixed = TRUE)
@@ -66,6 +80,21 @@ test_that("component scope renders a labelled toolbar, not a sidebar", {
   expect_match(html, "role=\"group\"", fixed = TRUE)
   expect_match(html, "Chart options", fixed = TRUE)
   expect_no_match(html, "<aside", fixed = TRUE)
+})
+
+test_that("a component toolbar says Reset, not Reset all", {
+  # A component toolbar has exactly one scope (this card's own filters),
+  # so "all" would overstate what the button does. The sidebar footer
+  # keeps "Reset all" because it can hold more than one group.
+  result <- materialise(
+    phs_control_panel(phs_filter_select("sex", "Sex", "Sex", c("F", "M"))),
+    ns = shiny::NS("p-chart1"),
+    context = list(page_id = "p", scope = "component",
+      component_id = "comp_chart1", component_noun = "chart")
+  )
+  html <- render_html(result$ui)
+  expect_match(html, "Reset\\s*</button>", perl = TRUE)
+  expect_no_match(html, "Reset all", fixed = TRUE)
 })
 
 test_that("the drawer button controls the sidebar", {
@@ -108,7 +137,11 @@ test_that("a global item that is only a switch still gets its own group", {
   expect_match(html, "<legend[^>]*>This page</legend>")
 })
 
-test_that("optional global and page filters get separate edit-filters menus", {
+test_that("only the page group gets an edit-filters menu", {
+  # Optional filters are a page-level feature. phs_app() rejects an
+  # optional filter declared in global_controls at build time (see
+  # test-filter-integration.R), so the global group in the sidebar never
+  # has optional items to offer and renders no edit-filters menu at all.
   html <- render_html(materialise(
     phs_control_panel(
       phs_filter_select("board", "Board", "Board", c("A", "B"), optional = TRUE)
@@ -117,25 +150,16 @@ test_that("optional global and page filters get separate edit-filters menus", {
     context = list(
       page_id = "p", scope = "page", content_page_count = 2L,
       global_items = list(
-        phs_filter_select("year", "Year", "Year", c("2024", "2025"), optional = TRUE)
+        phs_filter_select("year", "Year", "Year", c("2024", "2025"))
       )
     )
   )$ui)
-  expect_match(html, "id=\"p-edit_filters_btn_global\"", fixed = TRUE)
+  expect_no_match(html, "id=\"p-edit_filters_btn_global\"", fixed = TRUE)
   expect_match(html, "id=\"p-edit_filters_btn_page\"", fixed = TRUE)
-  # The global group's menu lists only the global optional filter, and
-  # comes before the page group opens, so it cannot be inside it.
-  global_group <- regmatches(html, regexpr(
-    "(?s)<fieldset[^>]*id=\"p-group_global\".*?</fieldset>", html, perl = TRUE
-  ))
   page_group <- regmatches(html, regexpr(
     "(?s)<fieldset[^>]*id=\"p-group_page\".*?</fieldset>", html, perl = TRUE
   ))
-  expect_match(global_group, "edit_filter_row_year", fixed = TRUE)
-  expect_no_match(global_group, "edit_filter_row_board", fixed = TRUE)
   expect_match(page_group, "edit_filter_row_board", fixed = TRUE)
-  expect_no_match(page_group, "edit_filter_row_year", fixed = TRUE)
-  expect_no_match(html, "phs-edit-filter-group-heading", fixed = TRUE)
 })
 
 test_that("the toolbar label follows the component's own noun", {

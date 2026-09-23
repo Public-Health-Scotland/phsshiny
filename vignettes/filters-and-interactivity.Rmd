@@ -441,9 +441,10 @@ phs_section("Comparison", layout = "columns",
 
 Below every filtered table and chart is a caption line, grouped by the
 scope each filter came from, in the order it applies, e.g. `Filtered by.
-All pages: Year 2025. This page: Board NHS Lothian. This chart: Age 65 and
-over.` A number without its filter context is easy to misread, so the
-caption is how a reader confirms what shaped the data they're looking at.
+All pages: Year = 2025. This page: Board = NHS Lothian. This chart: Age =
+65 and over.` A number without its filter context is easy to misread, so
+the caption is how a reader confirms what shaped the data they're looking
+at.
 
 A filter meeting a component's data ends in exactly one of three
 outcomes, and the caption discloses whichever one actually happened -
@@ -453,7 +454,7 @@ it never re-derives its own opinion from a second look at the data:
 |---------|----------------|------|---------|
 | `applied` | the filter narrowed the rows | filtered | listed under its scope |
 | `skipped` | the filter's column is absent from this component's data - the intended cross-dataset behaviour described above | unfiltered | disclosed under its scope as "… not applied — column \"X\" absent from this dataset" |
-| `failed`  | reading or applying the filter raised an unexpected error | unfiltered | disclosed separately as "… could not be applied", and reported to the developer console via `dev_inform()` |
+| `failed`  | reading or applying the filter raised an unexpected error | unfiltered | disclosed under its scope as "… could not be applied", with a filled rather than outline icon so it reads as more severe than a skipped filter, and reported to the developer console via `dev_inform()` |
 
 The data a component renders and the outcome record its caption reads
 come from the *same* apply step, so whenever a caption is shown, the two

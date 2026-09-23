@@ -107,12 +107,18 @@ build_filter_group <- function(ns, key, label, description = NULL, items,
 #'
 #' @param ns Namespace function of the page.
 #' @param apply_ui Apply button tag, or \code{NULL} in instant mode.
-#' @param reset_ui The "Reset all" group with its confirmation.
+#' @param reset_ui The "Reset all" group with its confirmation, or
+#'   \code{NULL} when the panel holds no filters to reset.
 #' @param batch_mode Logical.
 #'
-#' @return A tag.
+#' @return A tag, or \code{NULL} when a panel holds only switches - Apply
+#'   and Reset all both act on filters, so there is nothing for the
+#'   footer strip to show.
 #' @keywords internal
 build_filter_footer <- function(ns, apply_ui, reset_ui, batch_mode) {
+  if (is.null(apply_ui) && is.null(reset_ui)) {
+    return(NULL)
+  }
   htmltools::tags$div(
     class = "phs-filter-sidebar__footer",
     if (batch_mode) {

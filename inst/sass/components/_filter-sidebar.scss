@@ -272,17 +272,6 @@ $phs-sidebar-offset: calc(
     visibility: visible;
     transition: transform 0.2s ease;
   }
-
-  .phs-filter-sidebar--collapsed {
-    .phs-filter-sidebar__header,
-    .phs-filter-sidebar__body,
-    .phs-filter-sidebar__footer {
-      display: flex;
-    }
-    .phs-filter-sidebar__tab {
-      display: none;
-    }
-  }
 }
 
 // The same overlay token _navbar.scss uses for its own backdrop, so the

@@ -50,11 +50,10 @@ kpi_caption_visible <- function(tag) {
   xml2::xml_text(xml2::read_html(as.character(tag)))
 }
 
-kpi_caption_tag <- function(outcomes, descs, component_filters = "all") {
+kpi_caption_tag <- function(outcomes, descs) {
   shiny::isolate(
     build_kpi_filter_caption(
       session            = make_kpi_caption_session(global_descs = descs),
-      component_filters  = component_filters,
       filter_descriptors = list(),
       outcomes_r         = function() outcomes
     )()
@@ -159,14 +158,6 @@ test_that("a skipped filter shows in full, never abbreviated", {
 
 test_that("no outcomes returns NULL", {
   expect_null(kpi_caption_tag(list(), list()))
-})
-
-test_that("component_filters does not gate the caption on its own", {
-  # The caption shows whenever there is an outcome to disclose, whatever
-  # the component's own `filters` argument says - a card narrowed only
-  # by its own control panel still needs to disclose that.
-  outcomes <- list(make_kpi_outcome("year", "Year", "%in%", "2024"))
-  expect_false(is.null(kpi_caption_tag(outcomes, list(), component_filters = NULL)))
 })
 
 test_that("every KPI card carries the caption slot, filtered or opted out", {

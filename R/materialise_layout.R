@@ -477,7 +477,6 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   validate_descriptor_ids(all_items, scope_label = "control panel")
 
   optional_page_items <- Filter(function(f) isTRUE(f$optional), page_filter_items)
-  optional_global_items <- Filter(function(f) isTRUE(f$optional), global_filter_items)
 
   # Materialise global items with a global key prefix directly (no namespace here;
   # inputs are namespaced by the page module's ns function passed in as `ns`)
@@ -621,6 +620,10 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     NULL
   }
 
+  # A component toolbar has exactly one scope, so "Reset" says what it
+  # does without the "all" the sidebar footer needs to distinguish its
+  # one button from each group's own "Reset".
+  reset_label <- if (scope == "component") "Reset" else "Reset all"
   reset_ui <- if (has_filters) {
     htmltools::tags$div(
       id = ns("filter_reset_group"),
@@ -629,13 +632,15 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         type = "button",
         class = "btn btn-sm btn-outline-secondary phs-filter-reset-btn",
         `data-phs-confirm-target` = ns("reset_confirm"),
-        `aria-label` = "Reset all filters to their defaults",
-        bsicons::bs_icon("arrow-counterclockwise"), " Reset all"
+        `aria-label` = paste0(reset_label, " filters to their defaults"),
+        bsicons::bs_icon("arrow-counterclockwise"), paste0(" ", reset_label)
       ),
       htmltools::tags$div(
         id = ns("reset_confirm"),
         class = "phs-reset-confirm-panel d-none",
-        htmltools::tags$span(class = "phs-reset-confirm-text", "Reset all filters?"),
+        htmltools::tags$span(
+          class = "phs-reset-confirm-text", paste0(reset_label, " filters?")
+        ),
         htmltools::tags$button(
           type  = "button",
           class = "btn btn-sm btn-outline-secondary phs-reset-cancel-btn",
@@ -664,28 +669,30 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   # Whether global and page filters share one sidebar group. On a
   # one-page app "All pages" and "This page" would say the same thing.
   # With no global items at all (filters or switches) there is nothing
-  # to put in a group of its own. `group_items` (what Task 4's per-group
-  # reset acts on) is built from this same condition as the groups
-  # themselves, so the two can never disagree about which groups exist.
+  # to put in a group of its own. `group_items` is built from this same
+  # condition as the groups themselves, so the two are read from one
+  # shared branch rather than two separate decisions that could drift.
   one_page <- identical(as.integer(context$content_page_count %||% 2L), 1L)
   merge_groups <- one_page || length(global_items) == 0L
 
+  # Optional filters (toggled on or off via the "Edit filters" menu) are
+  # a page-level feature only. phs_app(global_controls = ) rejects an
+  # optional filter at build time, so the global group never gets its
+  # own edit menu - there would be nothing for its Add/Remove buttons
+  # to act on.
   groups_ui <- list()
   group_items <- list()
   if (scope != "component") {
     if (merge_groups) {
       groups_ui <- list(build_filter_group(ns, "page", "This page",
         items = c(global_input_items, page_input_items),
-        extra = build_edit_filters_menu(
-          c(optional_global_items, optional_page_items), "page"
-        )
+        extra = build_edit_filters_menu(optional_page_items, "page")
       ))
       group_items <- list(page = filter_items)
     } else {
       groups_ui <- Filter(Negate(is.null), list(
         build_filter_group(ns, "global", "All pages",
-          items = global_input_items,
-          extra = build_edit_filters_menu(optional_global_items, "global")
+          items = global_input_items
         ),
         if (length(page_input_items) > 0L) {
           build_filter_group(ns, "page", "This page",

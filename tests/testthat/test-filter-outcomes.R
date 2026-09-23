@@ -517,7 +517,6 @@ test_that("caption lists an applied filter from the outcome record", {
 
   caption <- phsshiny:::build_component_filter_caption(
     session            = list(userData = new.env(parent = emptyenv())),
-    component_filters  = "all",
     filter_descriptors = list(list(id = "board", label = "Health Board")),
     outcomes_r         = function() outcomes
   )
@@ -541,7 +540,6 @@ test_that("caption discloses a skipped filter as not applied", {
 
   caption <- phsshiny:::build_component_filter_caption(
     session            = list(userData = new.env(parent = emptyenv())),
-    component_filters  = "all",
     filter_descriptors = list(list(id = "board", label = "Health Board")),
     outcomes_r         = function() outcomes
   )
@@ -553,6 +551,8 @@ test_that("caption discloses a skipped filter as not applied", {
   # narrowed the data, because a reader still needs to know which control
   # to check.
   expect_match(html, "Filtered by")
+  expect_match(html, "phs-filter-caption-skipped", fixed = TRUE)
+  expect_no_match(html, "phs-filter-caption-failed", fixed = TRUE)
 })
 
 test_that("caption distinguishes a failed filter from a skipped one", {
@@ -568,7 +568,6 @@ test_that("caption distinguishes a failed filter from a skipped one", {
 
   caption <- phsshiny:::build_component_filter_caption(
     session            = list(userData = new.env(parent = emptyenv())),
-    component_filters  = "all",
     filter_descriptors = list(list(id = "board", label = "Health Board")),
     outcomes_r         = function() outcomes
   )
@@ -582,6 +581,10 @@ test_that("caption distinguishes a failed filter from a skipped one", {
   # reaches the rendered HTML, not just that the "skipped" phrasing is
   # absent.
   expect_false(grepl("upstream exploded", html, fixed = TRUE))
+  # A failed filter shaped a number and must look different from an
+  # intentional skip, not just read differently.
+  expect_match(html, "phs-filter-caption-failed", fixed = TRUE)
+  expect_no_match(html, "phs-filter-caption-skipped", fixed = TRUE)
 })
 
 test_that("caption never leaks a realistic apply_single_filter() error into rendered HTML", {
@@ -598,7 +601,6 @@ test_that("caption never leaks a realistic apply_single_filter() error into rend
 
   caption <- phsshiny:::build_component_filter_caption(
     session            = list(userData = new.env(parent = emptyenv())),
-    component_filters  = "all",
     filter_descriptors = list(list(id = "board", label = "Health Board")),
     outcomes_r         = function() outcomes
   )
@@ -628,7 +630,6 @@ test_that("caption falls back to a stock phrase when a skipped outcome's reason 
 
   caption <- phsshiny:::build_component_filter_caption(
     session            = list(userData = new.env(parent = emptyenv())),
-    component_filters  = "all",
     filter_descriptors = list(list(id = "board", label = "Health Board")),
     outcomes_r         = function() outcomes
   )
@@ -637,15 +638,13 @@ test_that("caption falls back to a stock phrase when a skipped outcome's reason 
   expect_match(html, "not applied", fixed = TRUE)
 })
 
-test_that("caption discloses a component-scoped outcome not named in component_filters", {
+test_that("caption discloses an outcome from the component's own inline panel", {
   # A component can narrow its data in two ways at once: by opting into
-  # page or global filters (`component_filters`, e.g.
-  # `phs_chart(filters = c("year"))`), and by declaring its own inline
-  # filters (`controls = phs_control_panel(...)`). These are separate
-  # lists, so a filter declared inline is never named in
-  # `component_filters`. Both lists genuinely narrow the data, so both
-  # must be listed in the caption, not only the one named in
-  # `component_filters`.
+  # page or global filters (`phs_chart(filters = c("year"))`), and by
+  # declaring its own inline filters (`controls = phs_control_panel(...)`).
+  # These are separate lists, so a filter declared inline never appears
+  # among the page-level descriptors. Both lists genuinely narrow the
+  # data, so both must be listed in the caption.
   outcomes <- list(
     list(
       id = "year", spec = list(
@@ -665,7 +664,6 @@ test_that("caption discloses a component-scoped outcome not named in component_f
 
   caption <- phsshiny:::build_component_filter_caption(
     session = list(userData = new.env(parent = emptyenv())),
-    component_filters = c("year"),
     filter_descriptors = list(list(id = "year", label = "Year")),
     outcomes_r = function() outcomes,
     component_filter_descriptors = list(list(id = "region", label = "Region"))
@@ -695,7 +693,6 @@ test_that("caption does not error when an outcome carries a NULL id", {
 
   caption <- phsshiny:::build_component_filter_caption(
     session            = list(userData = new.env(parent = emptyenv())),
-    component_filters  = "board",
     filter_descriptors = list(list(id = "board", label = "Health Board")),
     outcomes_r         = function() outcomes
   )
@@ -706,10 +703,9 @@ test_that("caption does not error when an outcome carries a NULL id", {
   expect_match(html, "Health Board", fixed = TRUE)
 })
 
-test_that("caption returns NULL when the component opts out of filters", {
+test_that("caption returns NULL when there are no outcomes to disclose", {
   caption <- phsshiny:::build_component_filter_caption(
     session            = list(userData = new.env(parent = emptyenv())),
-    component_filters  = NULL,
     filter_descriptors = list(),
     outcomes_r         = function() list()
   )

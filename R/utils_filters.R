@@ -336,7 +336,6 @@ build_data_component_server <- function(x,
       }
       caption_r <- caption_builder(
         session                      = session,
-        component_filters            = x$filters,
         filter_descriptors           = context_comp$filter_descriptors %||% list(),
         outcomes_r                   = get_outcomes,
         component_filter_descriptors = comp_descs,
@@ -2013,7 +2012,9 @@ caption_scope_labels <- function(content_page_count = 2L, component_noun = "card
 #'   \code{\link{build_filter_descriptor_map}()}.
 #' @param scope_labels Named vector from \code{caption_scope_labels()}.
 #'
-#' @return A list of \code{list(label, active, not_applied)}. Groups with
+#' @return A list of \code{list(label, active, not_applied, not_applied_kind)}.
+#'   \code{not_applied_kind} holds \code{"skipped"} or \code{"failed"} for
+#'   each entry of \code{not_applied}, at the same index. Groups with
 #'   nothing to say are dropped.
 #' @keywords internal
 caption_scope_groups <- function(outcomes, desc_map, scope_labels) {
@@ -2026,13 +2027,17 @@ caption_scope_groups <- function(outcomes, desc_map, scope_labels) {
     o
   })
 
-  order <- c("global", "page", "section", "component")
+  scope_order <- c("global", "page", "section", "component")
   groups <- list()
-  for (scope in order) {
+  for (scope in scope_order) {
     label <- scope_labels[[scope]]
     in_scope <- Filter(function(o) identical(o$scope, scope), outcomes)
     active <- character(0)
     not_applied <- character(0)
+    # not_applied_kind carries "skipped" or "failed" alongside the text at
+    # the same index, so a renderer can style a failed filter differently
+    # from an intentional skip without re-deriving which is which.
+    not_applied_kind <- character(0)
     for (o in in_scope) {
       parts <- filter_outcome_parts(o, desc_map)
       if (identical(o$outcome, "applied")) {
@@ -2041,6 +2046,7 @@ caption_scope_groups <- function(outcomes, desc_map, scope_labels) {
         }
       } else {
         not_applied <- c(not_applied, filter_not_applied_text(o, parts$label))
+        not_applied_kind <- c(not_applied_kind, o$outcome)
       }
     }
     if (length(active) == 0L && length(not_applied) == 0L) next
@@ -2048,9 +2054,13 @@ caption_scope_groups <- function(outcomes, desc_map, scope_labels) {
     if (length(existing) == 1L) {
       groups[[existing]]$active <- c(groups[[existing]]$active, active)
       groups[[existing]]$not_applied <- c(groups[[existing]]$not_applied, not_applied)
+      groups[[existing]]$not_applied_kind <- c(
+        groups[[existing]]$not_applied_kind, not_applied_kind
+      )
     } else {
       groups[[length(groups) + 1L]] <- list(
-        label = label, active = active, not_applied = not_applied
+        label = label, active = active, not_applied = not_applied,
+        not_applied_kind = not_applied_kind
       )
     }
   }
@@ -2086,10 +2096,6 @@ caption_scope_text <- function(groups) {
 #' wording.
 #'
 #' @param session Shiny session object.
-#' @param component_filters Unused, kept for a stable call signature
-#'   alongside \code{\link{build_kpi_filter_caption}()}. The caption now
-#'   shows whenever there is an outcome to disclose, whatever the
-#'   component's own \code{filters} argument says.
 #' @param filter_descriptors List of page-level filter descriptor objects,
 #'   used to look up each filter's label.
 #' @param outcomes_r Reactive returning the per-filter outcome record from
@@ -2106,7 +2112,6 @@ caption_scope_text <- function(groups) {
 #'
 #' @keywords internal
 build_component_filter_caption <- function(session,
-                                           component_filters,
                                            filter_descriptors,
                                            outcomes_r = NULL,
                                            component_filter_descriptors = NULL,
@@ -2131,10 +2136,14 @@ build_component_filter_caption <- function(session,
             paste0(" ", paste(g$active, collapse = ", "), ".")
           )
         },
-        lapply(g$not_applied, function(msg) {
+        lapply(seq_along(g$not_applied), function(i) {
+          msg <- g$not_applied[[i]]
+          failed <- identical(g$not_applied_kind[[i]], "failed")
           htmltools::tags$span(
-            class = "phs-filter-caption-skipped",
-            bsicons::bs_icon("exclamation-triangle"),
+            class = if (failed) "phs-filter-caption-failed" else "phs-filter-caption-skipped",
+            bsicons::bs_icon(
+              if (failed) "exclamation-triangle-fill" else "exclamation-triangle"
+            ),
             paste0(" ", msg, ".")
           )
         })
@@ -2177,10 +2186,6 @@ build_component_filter_caption <- function(session,
 #' \code{\link{build_data_component_server}()} needs no per-component
 #' branch.
 #'
-#' @param component_filters Unused, kept for a stable call signature
-#'   alongside \code{\link{build_component_filter_caption}()}. The caption
-#'   shows whenever there is an outcome to disclose, whatever the
-#'   component's own \code{filters} argument says.
 #' @inheritParams build_component_filter_caption
 #'
 #' @return A reactive that returns an HTML tag, or \code{NULL} if no
@@ -2188,7 +2193,6 @@ build_component_filter_caption <- function(session,
 #'
 #' @keywords internal
 build_kpi_filter_caption <- function(session,
-                                     component_filters,
                                      filter_descriptors,
                                      outcomes_r = NULL,
                                      component_filter_descriptors = NULL,

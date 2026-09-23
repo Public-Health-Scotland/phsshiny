@@ -1,10 +1,9 @@
 // PHS Control Panel — always-visible inputs
 //
 // Layout:
-//   div.phs-control-panel.phs-control-panel--component
-//     div.phs-control-body               ← flex row; collapses on mobile
-//       div.phs-control-inputs           ← display:contents → children join body flex
-//       div.phs-control-actions          ← margin-left:auto → right-aligned in same row
+//   div.phs-control-panel.phs-control-panel--component (flex row)
+//     div.phs-control-inputs             ← display:contents → children join the row
+//     div.phs-control-actions            ← margin-left:auto → right-aligned in same row
 //
 // Chips are intentionally absent — the inputs themselves show current state.
 // Page and global filters render in the filter sidebar (_filter-sidebar.scss)
@@ -52,7 +51,7 @@ $phs-ctrl-height: 2.375rem;
 
     // Compact inputs — slightly narrower than page-level panels.
     // Targets .phs-control-inputs children (display:contents makes them
-    // participate in .phs-control-body flex, but they are still DOM children
+    // direct flex items of the toolbar, but they are still DOM children
     // of .phs-control-inputs, so we must target them via their real parent).
     .phs-control-inputs {
       > .shiny-input-container,
@@ -82,19 +81,9 @@ $phs-ctrl-height: 2.375rem;
 // Input row
 // ==============================================================================
 
-// .phs-control-body is the flex container shared by inputs and actions.
-// display:contents on .phs-control-inputs makes its children direct flex items
-// of .phs-control-body, so actions can sit on the same row via margin-left:auto.
-.phs-control-body {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
-}
-
 // display:contents dissolves the element so its children become direct flex
-// items of .phs-control-body.  This lets inputs and the actions block share
-// the same wrapping row.
+// items of the toolbar (.phs-component-toolbar, itself display:flex). This
+// lets inputs and the actions block share the same wrapping row.
 .phs-control-inputs {
   display: contents;
 
@@ -123,10 +112,8 @@ $phs-ctrl-height: 2.375rem;
   // capped at 16rem and grows to 24rem with a 50/50 split between the
   // inputs (see .phs-scoped-select-pair in _inputs.scss).
   //
-  // Related rules for the wide wrapper:
-  //   * the component-panel override at the top of this file (narrower
-  //     max for component-scoped panels)
-  //   * the narrow @container override below (full row on mobile)
+  // The component-panel override at the top of this file caps it
+  // narrower for component-scoped panels.
   > div.phs-filter-item-wrapper--wide,
   > div.phs-optional-filter-wrapper:has(.phs-filter-item-wrapper--wide) {
     flex: 1 1 auto;
@@ -160,72 +147,6 @@ $phs-ctrl-height: 2.375rem;
   gap: map-get($phs-spacing-scale, 2);
   flex-shrink: 0;
   margin-left: auto;
-}
-
-// ==============================================================================
-// Narrow-panel layout (panel width ≤767px)
-// ==============================================================================
-// Uses CSS Container Queries so the breakpoint responds to the panel's own
-// rendered width, not the viewport.  This matters because the panel lives
-// inside a bslib tab-pane which can be much narrower than the viewport.
-// Container root is .phs-control-panel (container-type: inline-size above).
-
-@container (max-width: 767px) {
-  .phs-control-body {
-    flex-direction: column;
-    align-items: stretch;
-    gap: map-get($phs-spacing-scale, 3);
-  }
-
-  // Switch display:contents → wrapping flex so inputs form a 2-column grid
-  // instead of a single stretched column.  min-width: 200px means items fall
-  // back to single-column at ≈ 412px (2 × 200px + 12px gap), covering xs devices.
-  .phs-control-inputs {
-    display: flex;
-    align-items: center;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: map-get($phs-spacing-scale, 3);
-    width: 100%;
-
-    > .shiny-input-container,
-    > .form-group,
-    > .phs-range-input,
-    > .phs-switch-control,
-    > .phs-filter-item-wrapper,
-    > .phs-optional-filter-wrapper,
-    > div:not(.phs-control-actions) {
-      // flex-basis of ~50% gives two columns; min-width causes a single-column
-      // fallback below ≈412px (xs).  max-width prevents items stretching
-      // excessively on wider collapsed panels (e.g. 640px tab at ≤767px).
-      flex: 1 1 calc(50% - #{map-get($phs-spacing-scale, 3) / 2});
-      min-width: 200px;
-      max-width: calc(50% - #{map-get($phs-spacing-scale, 3) / 2});
-    }
-
-    // Compound descriptors (scoped) always take the full row in the
-    // narrow / stacked layout. `div.x` matches the (0,1,1) specificity
-    // of `> div:not(.phs-control-actions)` above.
-    > div.phs-filter-item-wrapper--wide,
-    > div.phs-optional-filter-wrapper:has(.phs-filter-item-wrapper--wide) {
-      flex: 1 1 100%;
-      min-width: 0;
-      max-width: 100%;
-    }
-    > div.phs-optional-filter-wrapper > div.phs-filter-item-wrapper--wide {
-      flex: 1 1 100%;
-      min-width: 0;
-      max-width: 100%;
-    }
-  }
-
-  // Actions: full-width row at the bottom of the stacked column layout.
-  // margin-left: 0 overrides the desktop push-right (which is meaningless here).
-  .phs-control-actions {
-    margin-left: 0;
-    width: 100%;
-    justify-content: flex-end;
-  }
 }
 
 // Per-filter item wrapper: positions the clear button absolutely so it
@@ -761,11 +682,14 @@ body > .selectize-dropdown {
 }
 
 // .phs-filter-caption-skipped: a filter whose column is absent from this
-// component's data (intentional cross-dataset no-op).
+// component's data (intentional cross-dataset no-op). Renders with an
+// outline triangle icon.
 // .phs-filter-caption-failed: shown when reading or applying a filter raises
 // an unexpected error. Never abbreviated - this is the case where a reader
-// would otherwise be misled about what shaped the number.
-// Both currently share identical chrome, only the disclosed text differs.
+// would otherwise be misled about what shaped the number. Renders with a
+// filled triangle icon so it reads as more severe than a skip.
+// Both share the same colour and weight - the icon fill is what tells them
+// apart.
 .phs-filter-caption-skipped,
 .phs-filter-caption-failed {
   display: inline-flex;

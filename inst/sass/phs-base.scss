@@ -485,11 +485,18 @@ $phs-navbar-brand-bar-height: 6px;
   --phs-navbar-height: #{$navbar-height};
   --phs-banner-height: 0px;
   --phs-scroll-headroom: #{map-get($phs-spacing-scale, 4)}; // 16px breathing room
+  // The sticky "Filters" drawer button (_filter-sidebar.scss) only renders
+  // below lg, so this stays 0 above that breakpoint and a focused control
+  // is never actually covered by it.
+  --phs-filter-toggle-height: 0px;
 }
 
 @include media-breakpoint-down(lg) {
   :root {
     --phs-navbar-height: #{$navbar-height-mobile};
+    // Matches $phs-ctrl-height in _control-bar.scss - the drawer button
+    // is a standard, unsized Bootstrap button.
+    --phs-filter-toggle-height: 2.375rem;
   }
 }
 
@@ -506,7 +513,7 @@ html {
   height: 100%;
   scroll-padding-top: calc(
     var(--phs-navbar-height) + var(--phs-banner-height) +
-      var(--phs-scroll-headroom)
+      var(--phs-scroll-headroom) + var(--phs-filter-toggle-height)
   );
 }
 

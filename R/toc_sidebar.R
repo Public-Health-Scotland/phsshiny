@@ -122,6 +122,7 @@ build_toc_from_page <- function(page, page_id = page$id) {
   # collapsed and explicitly open it via the toggle.
   aside <- htmltools::tags$aside(
     class = "phs-toc",
+    `aria-label` = "On this page",
     htmltools::tags$button(
       type = "button",
       class = "phs-toc__toggle",
@@ -131,9 +132,8 @@ build_toc_from_page <- function(page, page_id = page$id) {
         class = "phs-toc__toggle-label",
         "On this page"
       ),
-      # Chevron uses bsicons (same as `.phs-control-toggle`) so the
-      # two accordion toggles share identical iconography. Spec is
-      # owned by the bsicons SVG; size and rotation by CSS.
+      # Chevron uses bsicons. Spec is owned by the bsicons SVG; size and
+      # rotation by CSS.
       htmltools::tags$span(
         class         = "phs-toc__toggle-chevron",
         `aria-hidden` = "true",

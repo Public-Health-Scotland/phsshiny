@@ -85,6 +85,11 @@
       }
     }
 
+    function mainOf(sidebar) {
+      var grid = gridOf(sidebar);
+      return grid ? grid.querySelector("main") : null;
+    }
+
     function openDrawerFor(sidebar) {
       openDrawer = sidebar;
       sidebar.classList.add("phs-filter-sidebar--open");
@@ -100,11 +105,20 @@
       drawerButtons(sidebar).forEach(function (b) {
         b.setAttribute("aria-expanded", "true");
       });
+      // A screen reader can otherwise still read the page behind the
+      // drawer even though it is visually and functionally covered.
+      var main = mainOf(sidebar);
+      if (main) main.setAttribute("inert", "");
       sidebar.querySelector(".phs-filter-sidebar__title").focus();
       document.addEventListener("keydown", trapFocus);
     }
 
-    function closeDrawer() {
+    // `moveFocusToToggle` defaults to true (a click or Escape wants focus
+    // back on the control that reopens the drawer). Callers that close
+    // the drawer because the viewport grew past it - where that toggle
+    // is display:none - pass false and place focus themselves.
+    function closeDrawer(moveFocusToToggle) {
+      if (moveFocusToToggle === undefined) moveFocusToToggle = true;
       var sidebar = openDrawer;
       if (!sidebar) return;
       openDrawer = null;
@@ -118,11 +132,13 @@
       });
       document.body.classList.remove("phs-filter-drawer-open");
       document.removeEventListener("keydown", trapFocus);
+      var main = mainOf(sidebar);
+      if (main) main.removeAttribute("inert");
       var buttons = drawerButtons(sidebar);
       buttons.forEach(function (b) {
         b.setAttribute("aria-expanded", "false");
       });
-      if (buttons.length) buttons[0].focus();
+      if (moveFocusToToggle && buttons.length) buttons[0].focus();
     }
 
     // 3. Counts ----------------------------------------------------------------
@@ -199,6 +215,13 @@
       }
     });
 
+    // Switching page while the drawer is open would otherwise leave its
+    // backdrop and the body scroll lock in place until the reader
+    // separately clicks the backdrop or presses Escape.
+    document.addEventListener("shown.bs.tab", function () {
+      closeDrawer();
+    });
+
     function onBreakpoint() {
       if (NARROW.matches) {
         // Going narrow hides an expanded sidebar behind the drawer's
@@ -215,7 +238,16 @@
           }
         });
       } else {
-        closeDrawer();
+        // Growing past the drawer breakpoint. closeDrawer() would
+        // normally focus the drawer toggle button, but that button is
+        // display:none at this width, so the focus would otherwise
+        // drop to <body>. Send it to the sidebar's own heading instead.
+        var sidebar = openDrawer;
+        closeDrawer(false);
+        if (sidebar) {
+          var title = sidebar.querySelector(".phs-filter-sidebar__title");
+          if (title) title.focus();
+        }
       }
       document.querySelectorAll(".phs-filter-sidebar").forEach(function (s) {
         setCollapsed(s, readCollapsed(), false);
@@ -233,13 +265,18 @@
       initAll();
     }
     if (window.jQuery) {
-      jQuery(document).on("shiny:connected", initAll);
-    }
-
-    if (window.Shiny) {
-      Shiny.addCustomMessageHandler("phs_filter_group_reset_visibility", function (msg) {
-        var el = document.getElementById(msg.btn_id);
-        if (el) el.classList.toggle("d-none", !msg.show);
+      jQuery(document).on("shiny:connected", function () {
+        initAll();
+        // Registered on every connect, alongside initAll(), rather than
+        // once at script evaluation - a dependency-order change could
+        // otherwise run this before window.Shiny exists and silently
+        // skip it.
+        if (window.Shiny) {
+          Shiny.addCustomMessageHandler("phs_filter_group_reset_visibility", function (msg) {
+            var el = document.getElementById(msg.btn_id);
+            if (el) el.classList.toggle("d-none", !msg.show);
+          });
+        }
       });
     }
   } catch (_phs_err) {

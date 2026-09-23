@@ -465,7 +465,6 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
 
   optional_page_items <- Filter(function(f) isTRUE(f$optional), page_filter_items)
   optional_global_items <- Filter(function(f) isTRUE(f$optional), global_filter_items)
-  has_optional <- length(optional_page_items) > 0 || length(optional_global_items) > 0
 
   # Materialise global items with a global key prefix directly (no namespace here;
   # inputs are namespaced by the page module's ns function passed in as `ns`)
@@ -484,9 +483,6 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   all_item_results <- c(global_item_results, page_item_results)
   item_uis <- lapply(all_item_results, `[[`, "ui")
   item_servers <- Filter(Negate(is.null), lapply(all_item_results, `[[`, "server"))
-
-  # Panel aria-label: the panel always holds controls (filters + switches).
-  panel_label <- "Page controls"
 
   # -- Helper to wrap a filter item with a clear button ------------------------
   wrap_filter_item <- function(f, ui) {
@@ -541,10 +537,6 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     }
   })
 
-  # Global filters always appear first, followed by page-level filters.
-  # No group labels in the panel - filters render as a flat inline list.
-  input_items <- c(global_input_items, page_input_items)
-
   # -- Actions: Apply (batch) + Edit filters (optional) + Reset ----------------
   has_filters <- length(filter_items) > 0
 
@@ -576,33 +568,20 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  edit_filters_ui <- if (has_optional) {
-    # Build dropdown rows, adding group headings only when both groups have optional items
-    dropdown_rows <- list()
-    if (length(optional_global_items) > 0 && length(optional_page_items) > 0) {
-      dropdown_rows <- c(
-        dropdown_rows,
-        list(htmltools::tags$li(
-          class = "phs-edit-filter-group-heading",
-          role  = "presentation",
-          "App filters"
-        )),
-        lapply(optional_global_items, make_edit_row),
-        list(htmltools::tags$li(
-          class = "phs-edit-filter-group-heading",
-          role  = "presentation",
-          "Page filters"
-        )),
-        lapply(optional_page_items, make_edit_row)
-      )
-    } else {
-      dropdown_rows <- lapply(c(optional_global_items, optional_page_items), make_edit_row)
+  # One "Edit filters" menu per sidebar group, listing only that group's
+  # own optional filters. A menu built from both scopes and attached to
+  # one group would let that group add a filter it cannot reset, so each
+  # group gets its own menu and its own button id (`key`, the same key
+  # the group and its reset button carry) rather than one shared id.
+  build_edit_filters_menu <- function(items, key) {
+    if (length(items) == 0L) {
+      return(NULL)
     }
-
     htmltools::tags$div(
       class = "dropdown d-inline-block",
       htmltools::tags$button(
         type = "button",
+        id = ns(paste0("edit_filters_btn_", key)),
         class = "btn btn-sm btn-outline-primary dropdown-toggle phs-edit-filters-btn",
         `data-bs-toggle` = "dropdown",
         `data-bs-auto-close` = "outside",
@@ -614,48 +593,45 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
         class        = "dropdown-menu dropdown-menu-end phs-edit-filters-menu",
         role         = "list",
         `aria-label` = "Available filters",
-        htmltools::tagList(dropdown_rows)
+        htmltools::tagList(lapply(items, make_edit_row))
       )
+    )
+  }
+
+  apply_ui <- if (has_filters && batch_mode) {
+    shiny::actionButton(
+      ns("apply_filters"),
+      label = htmltools::tagList(bsicons::bs_icon("check2"), " Apply filters"),
+      class = "btn btn-sm btn-primary phs-apply-btn d-none"
     )
   } else {
     NULL
   }
 
-  actions_ui <- if (has_filters) {
+  reset_ui <- if (has_filters) {
     htmltools::tags$div(
-      class = "phs-control-actions",
-      if (batch_mode) {
-        shiny::actionButton(
-          ns("apply_filters"),
-          label = htmltools::tagList(bsicons::bs_icon("check2"), " Apply filters"),
-          class = "btn btn-sm btn-primary phs-apply-btn d-none"
-        )
-      },
-      edit_filters_ui,
+      id = ns("filter_reset_group"),
+      class = "phs-filter-footer-reset-group d-none",
+      htmltools::tags$button(
+        type = "button",
+        class = "btn btn-sm btn-outline-secondary phs-filter-reset-btn",
+        `data-phs-confirm-target` = ns("reset_confirm"),
+        `aria-label` = "Reset all filters to their defaults",
+        bsicons::bs_icon("arrow-counterclockwise"), " Reset all"
+      ),
       htmltools::tags$div(
-        id = ns("filter_reset_group"),
-        class = "phs-filter-footer-reset-group d-none",
+        id = ns("reset_confirm"),
+        class = "phs-reset-confirm-panel d-none",
+        htmltools::tags$span(class = "phs-reset-confirm-text", "Reset all filters?"),
         htmltools::tags$button(
-          type = "button",
-          class = "btn btn-sm btn-outline-secondary phs-filter-reset-btn",
-          `data-phs-confirm-target` = ns("reset_confirm"),
-          `aria-label` = "Reset all filters to their defaults",
-          bsicons::bs_icon("arrow-counterclockwise"), " Reset"
+          type  = "button",
+          class = "btn btn-sm btn-outline-secondary phs-reset-cancel-btn",
+          "Cancel"
         ),
-        htmltools::tags$div(
-          id = ns("reset_confirm"),
-          class = "phs-reset-confirm-panel d-none",
-          htmltools::tags$span(class = "phs-reset-confirm-text", "Reset all filters?"),
-          htmltools::tags$button(
-            type  = "button",
-            class = "btn btn-sm btn-outline-secondary phs-reset-cancel-btn",
-            "Cancel"
-          ),
-          shiny::actionButton(
-            ns("do_reset"),
-            label = "Reset filters",
-            class = "btn btn-sm btn-danger"
-          )
+        shiny::actionButton(
+          ns("do_reset"),
+          label = "Reset filters",
+          class = "btn btn-sm btn-danger"
         )
       )
     )
@@ -664,79 +640,71 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
   }
 
   # -- Full UI ------------------------------------------------------------------
-  body_id <- ns("control_body")
-  has_multiple_items <- length(all_items) > 1
+  # The status region that announces filter changes is shared by both the
+  # sidebar and the component toolbar, so it is built once here.
+  announcer <- htmltools::tags$div(
+    class = "visually-hidden", role = "status",
+    `aria-live` = "polite", `aria-atomic` = "true",
+    id = ns("filter_announcer")
+  )
 
-  # Toggle button: rendered only when multiple items exist.
-  # CSS hides it on desktop; JS collapses/expands the body div on mobile.
-  # The count badge (.phs-toggle-count) is updated by JS as filters activate.
-  toggle_btn <- if (has_multiple_items) {
-    htmltools::tags$button(
-      type = "button",
-      class = "phs-control-toggle",
-      `data-phs-collapse-target` = body_id,
-      `aria-expanded` = "true",
-      `aria-controls` = body_id,
-      htmltools::tags$span(
-        class = "phs-control-toggle-label",
-        htmltools::tags$span(class = "phs-control-toggle-text", "Filters"),
-        htmltools::tags$span(
-          class = "phs-toggle-count d-none",
-          `aria-live` = "polite",
-          `aria-atomic` = "true"
+  # Whether global and page filters share one sidebar group. On a
+  # one-page app "All pages" and "This page" would say the same thing.
+  # With no global items at all (filters or switches) there is nothing
+  # to put in a group of its own. `group_items` (what Task 4's per-group
+  # reset acts on) is built from this same condition as the groups
+  # themselves, so the two can never disagree about which groups exist.
+  one_page <- identical(as.integer(context$content_page_count %||% 2L), 1L)
+  merge_groups <- one_page || length(global_items) == 0L
+
+  groups_ui <- list()
+  group_items <- list()
+  if (scope != "component") {
+    if (merge_groups) {
+      groups_ui <- list(build_filter_group(ns, "page", "This page",
+        items = c(global_input_items, page_input_items),
+        extra = build_edit_filters_menu(
+          c(optional_global_items, optional_page_items), "page"
         )
-      ),
-      htmltools::tags$span(
-        class         = "phs-control-toggle-icon",
-        `aria-hidden` = "true",
-        bsicons::bs_icon("chevron-down")
-      )
-    )
-  } else {
-    NULL
+      ))
+      group_items <- list(page = filter_items)
+    } else {
+      groups_ui <- Filter(Negate(is.null), list(
+        build_filter_group(ns, "global", "All pages",
+          items = global_input_items,
+          extra = build_edit_filters_menu(optional_global_items, "global")
+        ),
+        if (length(page_input_items) > 0L) {
+          build_filter_group(ns, "page", "This page",
+            items = page_input_items,
+            extra = build_edit_filters_menu(optional_page_items, "page")
+          )
+        }
+      ))
+      group_items <- list(global = global_filter_items, page = page_filter_items)
+    }
   }
 
-  # The collapsible body holds both inputs and actions. On mobile, JS hides
-  # the whole body; on desktop the body is always visible.
-  control_body <- htmltools::tags$div(
-    class = "phs-control-body",
-    id = body_id,
-    htmltools::tags$div(
-      class = "phs-control-inputs",
-      htmltools::tagList(input_items)
-    ),
-    actions_ui
-  )
-
-  # Panel classes: --collapsible added when a toggle is rendered so CSS can
-  # apply the mobile background frame only to panels that have a toggle.
-  panel_class <- paste(
-    "phs-control-panel",
-    paste0("phs-control-panel--", scope),
-    if (has_multiple_items) "phs-control-panel--collapsible" else NULL
-  )
-
-  # The toggle button is the panel's leading child so the panel is
-  # self-contained - no external slot is needed in the page materialiser.
-  ui <- htmltools::tagList(
-    htmltools::tags$div(
-      class = panel_class,
-      `data-filter-mode` = x$mode,
-      `data-filter-scope` = scope,
-      role = "region",
-      `aria-label` = panel_label,
-      toggle_btn,
-      control_body,
-      htmltools::tags$div(
-        class         = "visually-hidden",
-        role          = "status",
-        `aria-live`   = "polite",
-        `aria-atomic` = "true",
-        id            = ns("filter_announcer")
-      )
-    ),
-    phs_control_panel_dependency()
-  )
+  # Page and global filters render in a sidebar, one labelled group per
+  # scope. Component filters render as a toolbar inside their own card,
+  # so a control that only changes that card reads differently from one
+  # that changes the whole page.
+  ui <- if (scope == "component") {
+    noun <- context$component_noun %||% "card"
+    build_component_toolbar(
+      label = paste0(toupper(substr(noun, 1, 1)), substring(noun, 2), " options"),
+      inputs = c(global_input_items, page_input_items),
+      actions = if (has_filters) htmltools::tags$div(class = "phs-control-actions", reset_ui),
+      announcer = announcer
+    )
+  } else {
+    build_filter_sidebar(
+      ns, groups_ui,
+      build_filter_footer(ns, apply_ui, if (has_filters) reset_ui, batch_mode),
+      announcer
+    )
+  }
+  ui <- htmltools::tagList(ui, phs_control_panel_dependency())
 
   # -- Server -------------------------------------------------------------------
   server <- function(input, output, session) {

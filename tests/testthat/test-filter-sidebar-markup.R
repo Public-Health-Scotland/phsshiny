@@ -1,0 +1,154 @@
+# Page filters sit in a sidebar landmark with one labelled group per scope,
+# and component filters sit in a toolbar inside their card.
+
+render_html <- function(tag) as.character(htmltools::renderTags(tag)$html)
+
+page_panel <- function(content_page_count = 2L, mode = "instant") {
+  materialise(
+    phs_control_panel(
+      phs_filter_select("board", "Board", "Board", c("A", "B"), multiple = TRUE),
+      mode = mode
+    ),
+    ns = shiny::NS("p"),
+    context = list(
+      page_id = "p", scope = "page", content_page_count = content_page_count,
+      global_items = list(
+        phs_filter_select("year", "Year", "Year", c("2024", "2025"), multiple = TRUE)
+      )
+    )
+  )
+}
+
+test_that("page scope renders a labelled sidebar with a group per scope", {
+  html <- render_html(page_panel()$ui)
+  expect_match(html, "<aside[^>]*id=\"p-filter_sidebar\"")
+  expect_match(html, "aria-labelledby=\"p-filter_sidebar_title\"", fixed = TRUE)
+  expect_match(html, "<fieldset[^>]*id=\"p-group_global\"")
+  expect_match(html, "<legend[^>]*>All pages</legend>")
+  expect_match(html, "<fieldset[^>]*id=\"p-group_page\"")
+  expect_match(html, "<legend[^>]*>This page</legend>")
+  expect_match(html, "data-group=\"global\"", fixed = TRUE)
+  expect_match(html, "phs-filter-sidebar__footer", fixed = TRUE)
+  expect_no_match(html, "phs-control-toggle", fixed = TRUE)
+})
+
+test_that("a one-page app shows global and page filters in one group", {
+  html <- render_html(page_panel(content_page_count = 1L)$ui)
+  expect_no_match(html, "p-group_global", fixed = TRUE)
+  expect_match(html, "<legend[^>]*>This page</legend>")
+  expect_match(html, "p-year", fixed = TRUE)
+  expect_match(html, "p-board", fixed = TRUE)
+})
+
+test_that("batch mode puts Apply and the unsaved line in the footer", {
+  html <- render_html(page_panel(mode = "batch")$ui)
+  footer <- regmatches(html, regexpr("phs-filter-sidebar__footer.*$", html))
+  expect_match(footer, "p-apply_filters", fixed = TRUE)
+  expect_match(footer, "phs-filter-unsaved", fixed = TRUE)
+  expect_match(footer, "Reset all", fixed = TRUE)
+})
+
+test_that("instant mode footer has Reset all and no Apply", {
+  html <- render_html(page_panel(mode = "instant")$ui)
+  expect_match(html, "Reset all", fixed = TRUE)
+  expect_no_match(html, "p-apply_filters", fixed = TRUE)
+})
+
+test_that("component scope renders a labelled toolbar, not a sidebar", {
+  result <- materialise(
+    phs_control_panel(phs_filter_select("sex", "Sex", "Sex", c("F", "M"))),
+    ns = shiny::NS("p-chart1"),
+    context = list(page_id = "p", scope = "component",
+      component_id = "comp_chart1", component_noun = "chart")
+  )
+  html <- render_html(result$ui)
+  expect_match(html, "phs-component-toolbar", fixed = TRUE)
+  expect_match(html, "role=\"group\"", fixed = TRUE)
+  expect_match(html, "Chart options", fixed = TRUE)
+  expect_no_match(html, "<aside", fixed = TRUE)
+})
+
+test_that("the drawer button controls the sidebar", {
+  html <- render_html(build_filter_drawer_button("p-filter_sidebar"))
+  expect_match(html, "aria-controls=\"p-filter_sidebar\"", fixed = TRUE)
+  expect_match(html, "aria-expanded=\"false\"", fixed = TRUE)
+  expect_match(html, "phs-filter-drawer-toggle", fixed = TRUE)
+})
+
+test_that("each group's legend is a direct child of its fieldset", {
+  # A <legend> only becomes the fieldset's accessible name when it is the
+  # fieldset's own child, not nested inside a wrapper div. A regression
+  # here would silently drop the group name from the accessibility tree
+  # while still looking right on screen.
+  html <- render_html(page_panel()$ui)
+  expect_match(html, "<fieldset[^>]*>\\s*<legend")
+})
+
+test_that("a global item that is only a switch still gets its own group", {
+  # The group a switch-only global renders into, and the filters that
+  # group's reset would act on, must be decided by the same rule. A
+  # switch has no filter to reset, but the group it sits in ("All
+  # pages") must still be the one rendered, not silently merged into
+  # "This page" because the merge check only counted filters.
+  html <- render_html(materialise(
+    phs_control_panel(
+      phs_filter_select("board", "Board", "Board", c("A", "B"))
+    ),
+    ns = shiny::NS("p"),
+    context = list(
+      page_id = "p", scope = "page", content_page_count = 2L,
+      global_items = list(
+        phs_switch("mode", label = "Mode", choices = c("Count", "Rate"))
+      )
+    )
+  )$ui)
+  expect_match(html, "<fieldset[^>]*id=\"p-group_global\"")
+  expect_match(html, "<legend[^>]*>All pages</legend>")
+  expect_match(html, "<fieldset[^>]*id=\"p-group_page\"")
+  expect_match(html, "<legend[^>]*>This page</legend>")
+})
+
+test_that("optional global and page filters get separate edit-filters menus", {
+  html <- render_html(materialise(
+    phs_control_panel(
+      phs_filter_select("board", "Board", "Board", c("A", "B"), optional = TRUE)
+    ),
+    ns = shiny::NS("p"),
+    context = list(
+      page_id = "p", scope = "page", content_page_count = 2L,
+      global_items = list(
+        phs_filter_select("year", "Year", "Year", c("2024", "2025"), optional = TRUE)
+      )
+    )
+  )$ui)
+  expect_match(html, "id=\"p-edit_filters_btn_global\"", fixed = TRUE)
+  expect_match(html, "id=\"p-edit_filters_btn_page\"", fixed = TRUE)
+  # The global group's menu lists only the global optional filter, and
+  # comes before the page group opens, so it cannot be inside it.
+  global_group <- regmatches(html, regexpr(
+    "(?s)<fieldset[^>]*id=\"p-group_global\".*?</fieldset>", html, perl = TRUE
+  ))
+  page_group <- regmatches(html, regexpr(
+    "(?s)<fieldset[^>]*id=\"p-group_page\".*?</fieldset>", html, perl = TRUE
+  ))
+  expect_match(global_group, "edit_filter_row_year", fixed = TRUE)
+  expect_no_match(global_group, "edit_filter_row_board", fixed = TRUE)
+  expect_match(page_group, "edit_filter_row_board", fixed = TRUE)
+  expect_no_match(page_group, "edit_filter_row_year", fixed = TRUE)
+  expect_no_match(html, "phs-edit-filter-group-heading", fixed = TRUE)
+})
+
+test_that("the toolbar label follows the component's own noun", {
+  # component_noun travels from the descriptor (via component_caption_noun())
+  # through build_component_panel() into the panel's context, so the
+  # toolbar label and the filter caption always name the component the
+  # same way.
+  result <- materialise(
+    phs_control_panel(phs_filter_select("sex", "Sex", "Sex", c("F", "M"))),
+    ns = shiny::NS("p-table1"),
+    context = list(page_id = "p", scope = "component",
+      component_id = "comp_table1", component_noun = "table")
+  )
+  html <- render_html(result$ui)
+  expect_match(html, "Table options", fixed = TRUE)
+})

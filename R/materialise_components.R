@@ -48,7 +48,7 @@ build_component_panel <- function(x, base_id, ns, context) {
     context,
     list(
       scope = "component", component_id = component_id,
-      page_id = context$page_id
+      page_id = context$page_id, component_noun = component_caption_noun(x)
     )
   ))
   list(

@@ -417,7 +417,7 @@ test_that("each materialised page renders exactly one <h1>", {
   expect_equal(length(gregexpr("<h1\\b", html_content)[[1]]), 1)
 })
 
-test_that("control panel renders the collapse toggle as its leading child", {
+test_that("the filter sidebar renders after the page header", {
   page <- phs_page(
     "Filtered",
     controls = phs_control_panel(
@@ -432,12 +432,12 @@ test_that("control panel renders the collapse toggle as its leading child", {
     app_title = "Test", app_subtitle = NULL, app_meta = list(),
     publication_subtype = NULL, home_page_id = "home"
   ))
-  expect_match(html, "phs-control-toggle", fixed = TRUE)
-  # The toggle sits inside .phs-control-panel — find both tokens and
-  # confirm the toggle appears after the panel container opens.
-  panel_open <- regexpr("phs-control-panel", html)[1]
-  toggle_open <- regexpr("phs-control-toggle", html)[1]
-  expect_true(panel_open > 0 && toggle_open > panel_open)
+  expect_match(html, "phs-filter-sidebar", fixed = TRUE)
+  # The header is the page's introductory content, so it opens before the
+  # sidebar that follows it.
+  header_open <- regexpr("phs-page-header", html)[1]
+  sidebar_open <- regexpr("phs-filter-sidebar", html)[1]
+  expect_true(header_open > 0 && sidebar_open > header_open)
 })
 
 test_that("phs_page subtitle renders inside the page header text block", {

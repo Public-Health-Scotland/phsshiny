@@ -147,3 +147,21 @@ test_that("a component-scoped batch panel sends the unsaved message without a gr
     expect_identical(apply_msgs[[length(apply_msgs)]]$message$groups, list())
   })
 })
+
+test_that("a group's optional filter menu carries the group's own class", {
+  # The menu arrives inside Bootstrap's dropdown container, whose class
+  # names a behaviour every dropdown on the page shares. The stylesheet
+  # sets the space between the menu and the filters above it through
+  # .phs-filter-group__edit, so that class has to reach the wrapper the
+  # group renders.
+  doc <- xml2::read_html(paste0(
+    "<body>", as.character(htmltools::renderTags(group_panel()$ui)$html), "</body>"
+  ))
+  menu <- xml2::xml_find_first(
+    doc, "//div[contains(concat(' ', @class, ' '), ' phs-filter-group__edit ')]"
+  )
+  expect_false(is.na(menu))
+  expect_false(is.na(
+    xml2::xml_find_first(menu, ".//button[@id='p-edit_filters_btn_page']")
+  ))
+})

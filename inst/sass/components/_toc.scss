@@ -32,10 +32,17 @@
   );
   overflow-y: auto;
 
+  // Collapsed into the disclosure, the contents list sits in the same
+  // column as the content, directly above the first section heading,
+  // which carries no top margin of its own. The margin belongs to the
+  // whole disclosure rather than to the toggle, because the toggle and
+  // the open list are drawn as one joined box and anything between them
+  // breaks that seam.
   @include media-breakpoint-down(lg) {
     position: static;
     max-height: none;
     overflow: visible;
+    margin-bottom: map-get($phs-spacing-scale, 8);
   }
 
   .phs-page-grid--filters & {
@@ -43,6 +50,7 @@
       position: static;
       max-height: none;
       overflow: visible;
+      margin-bottom: map-get($phs-spacing-scale, 8);
     }
   }
 }

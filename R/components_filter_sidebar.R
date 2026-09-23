@@ -103,7 +103,13 @@ build_filter_group <- function(ns, key, label, description = NULL, items,
       htmltools::tags$p(class = "phs-filter-group__description", description)
     },
     htmltools::tags$div(class = "phs-filter-group__items", items),
-    extra
+    # The menu arrives wrapped in Bootstrap's own dropdown container, which
+    # names a behaviour every dropdown on the page shares. The group's own
+    # class is added alongside it so the stylesheet can space this one menu
+    # from the filters above it without reaching for a Bootstrap class name.
+    if (!is.null(extra)) {
+      htmltools::tagAppendAttributes(extra, class = "phs-filter-group__edit")
+    }
   )
 }
 

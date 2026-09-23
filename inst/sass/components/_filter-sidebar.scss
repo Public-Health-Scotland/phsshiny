@@ -6,8 +6,9 @@
 // drawer from the right below 992px.
 // The sidebar has no internal scrolling of its own. It grows to fit its
 // filters and scrolls with the page once it is taller than the window. The
-// drawer keeps an internal scroll, because a phone cannot scroll the page
-// behind a fixed drawer.
+// drawer scrolls itself, because a phone cannot scroll the page behind a
+// fixed drawer. Its title row and its actions stay in view while the
+// filters scroll between them.
 
 $phs-sidebar-offset: calc(
   var(--phs-navbar-height, 160px) + var(--phs-banner-height, 0px) +
@@ -219,12 +220,15 @@ $phs-sidebar-offset: calc(
   column-gap: map-get($phs-spacing-scale, 2);
 }
 
+// The filter labels under the group name are 1rem at weight 600 in the
+// muted text colour, so the name reads as their heading on weight and on
+// the full-strength colour it inherits. Capitals are not used to make
+// that difference, because a word set in capitals loses the shape a
+// reader recognises it by and takes longer to read.
 .phs-filter-group__name {
   flex: 1 1 auto;
-  font-size: 0.8125rem;
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .phs-filter-group__reset {
@@ -244,6 +248,15 @@ $phs-sidebar-offset: calc(
   gap: map-get($phs-spacing-scale, 3);
   margin-top: map-get($phs-spacing-scale, 2);
   min-width: 0;
+}
+
+// The menu that adds and removes a group's optional filters is the next
+// item in the group's stack after the filters themselves, so it stands
+// the same distance from the last filter as the filters stand from each
+// other. Without a margin of its own it starts exactly where the filter
+// above it ends, because the fieldset lays its children out with no gap.
+.phs-filter-group__edit {
+  margin-top: map-get($phs-spacing-scale, 3);
 }
 
 // A filter's own label can wrap onto more than one line, in the sidebar's
@@ -295,13 +308,17 @@ $phs-sidebar-offset: calc(
     top: 0;
     right: 0;
     bottom: 0;
-    // The wide-screen rule above sets align-self: start for the sticky
-    // grid placement. Fixed positioning takes the drawer out of that grid,
-    // but the drawer would otherwise still float at its content height
-    // instead of filling top: 0 to bottom: 0 — stretch is what makes the
-    // fixed box take the full viewport height, so the body can scroll
-    // inside it and the footer stays pinned to the bottom of the screen.
+    // top: 0 with bottom: 0 gives the drawer the full height of the
+    // window, so it covers the page behind it and has room to scroll
+    // within. align-self goes back to its initial value here, because
+    // the start alignment in the rule above belongs to the sticky grid
+    // placement rather than to the drawer.
     align-self: stretch;
+    // The drawer is the scrolling box, rather than the body inside it,
+    // because a phone cannot scroll the page behind a fixed drawer. This
+    // is what lets the actions sit directly under the last filter on a
+    // short list and stick to the bottom edge on a long one.
+    overflow-y: auto;
     // unquote() so Sass doesn't evaluate the CSS min() (also a Sass fn) at compile.
     width: unquote("min(360px, 90vw)");
     border-radius: 0;
@@ -311,15 +328,32 @@ $phs-sidebar-offset: calc(
     transition: transform 0.2s ease, visibility 0s linear 0.2s;
   }
 
-  // The drawer is fixed to the full viewport height, so unlike the
-  // wide-screen sidebar it keeps its own scroll, because a phone cannot
-  // scroll the page behind a fixed drawer. min-height: 0 lets the flex item
-  // shrink below its content's height so overflow-y: auto can actually
-  // clip it, rather than the column layout stretching to fit the content
-  // instead.
+  // Natural height, so a short list of filters leaves its empty space
+  // below the actions rather than between the filters and the actions.
   .phs-filter-sidebar__body {
-    min-height: 0;
-    overflow-y: auto;
+    flex: 0 0 auto;
+  }
+
+  // The title row stays in view while the filters scroll under it, so it
+  // needs a background of its own to stay readable and a stacking order
+  // above the filter wrappers, which are positioned in their own right
+  // for their clear buttons and would otherwise paint over it. The
+  // tree-select panel sits well above both, so a dropdown opened at the
+  // top of the list still covers the title row.
+  .phs-filter-sidebar__header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: var(--phs-color-surface);
+  }
+
+  // Sticky rather than pinned, so the actions follow the last filter when
+  // the list is short and hold the bottom edge once it scrolls. The
+  // footer already carries a background and a top border, which is what
+  // keeps it readable while filters pass under it.
+  .phs-filter-sidebar__footer {
+    position: sticky;
+    bottom: 0;
   }
 
   // The wide-screen panel cap above (min(28rem, 70vw)) assumes room to grow
@@ -327,7 +361,7 @@ $phs-sidebar-offset: calc(
   // over page content but not here, where the panel's containing block is
   // the drawer itself. min(28rem, 70vw) can still exceed the drawer's own
   // content width once the drawer narrows below roughly 470px, and the
-  // body above is a scroll container, so the excess reads as horizontal
+  // drawer is a scroll container, so the excess reads as horizontal
   // scroll rather than a clipped panel. Capping the panel to 100% keeps it
   // within its containing block, the same wrapper .phs-filter-item-wrapper
   // already fits to the drawer's width, so it can never exceed what the

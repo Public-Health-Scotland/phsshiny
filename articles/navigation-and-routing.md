@@ -5,8 +5,13 @@
 phsshiny gives every app a bookmarkable, keyboard-friendly navigation
 model with no setup. Pages become navbar tabs, topics become dropdowns,
 and the URL stays in step with the active tab and the section a reader
-is viewing. This article covers how pages are structured, how the table
-of contents works, and how to move around an app from code.
+is viewing. An application with more pages than the navbar row can hold
+shows a menu button in place of the row, the same one a narrow screen
+gets, and every page and topic sits in the menu it opens. Nothing about
+a page changes, and its address is the same either way.
+
+This article covers how pages are structured, how the table of contents
+works, and how to move around an app from code.
 
 ## Pages, topics, and dashboards
 
@@ -135,12 +140,21 @@ The table of contents:
 - Lists every top-level
   [`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md)
   that has a title. Nested sub-sections are not included.
-- Renders as a sticky right-column sidebar on wide viewports, and
-  collapses to an accessible disclosure accordion below the `lg`
-  breakpoint so it does not crowd the content.
+- Renders as a sticky left-column contents list from the `lg` breakpoint
+  (992px) and up, and below that collapses to an “On this page” button
+  disclosure above the main content. When the page also carries a filter
+  sidebar, the contents list keeps its own column only from `xxl`
+  (1400px) and stays a disclosure between 992px and 1399px, so it never
+  crowds the sidebar.
 - Highlights the section currently in view as the user scrolls.
 - Follows the ARIA disclosure pattern, with a labelled toggle and
   keyboard support.
+
+A page with filters — its own or inherited app-level globals — also gets
+a sidebar on the right, so the full wide-screen layout reads contents
+list, main content, filters, left to right. See
+[`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)
+for the sidebar itself.
 
 Dashboard-type pages do not render a table of contents. A dashboard
 should be designed as a compact display and need as much of the screen
@@ -166,9 +180,9 @@ flowchart LR
 ## Accessibility
 
 Navigation is built for keyboard and screen-reader use. The navbar
-exposes proper roles and a “skip to main content” link, tab changes move
-focus to the new page heading, and the table of contents uses the ARIA
-disclosure pattern with a visible focus ring. See the accessibility
-notes in
+exposes proper roles and a “skip to main content” link, and the table of
+contents uses the ARIA disclosure pattern with a visible focus ring.
+Changing tab leaves focus where the reader put it, so the skip link is
+the way into the new page’s content. See the accessibility notes in
 [`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)
 and the project accessibility statement for the full picture.

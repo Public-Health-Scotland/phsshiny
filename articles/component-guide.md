@@ -281,10 +281,10 @@ function receives `input`, `output`, and `session` from the parent app.
 
 ## Control panel
 
-The control panel is an inline block above page content holding filters
-and switches. It lays out horizontally on wide viewports and collapses
-to a toggle on narrow ones. Attach it to a page via
-`controls = phs_control_panel(...)`.
+A page or app-level control panel holds filters and switches and renders
+in a sidebar on the right of the page content, one labelled group per
+scope (“All pages” for app-level globals, “This page” for the page’s own
+panel). Attach one to a page via `controls = phs_control_panel(...)`.
 
 ``` r
 phs_page("Dashboard",
@@ -300,18 +300,39 @@ phs_page("Dashboard",
 
 Key design elements:
 
-- **Inline layout** - controls sit above page content in a flex row
-- **Mobile toggle** - below 768px, the panel collapses behind a toggle
-  button
+- **Sidebar layout** - filter groups sit in an `<aside>` beside the page
+  content, each group a `<fieldset>` with its own Reset button set
+  across from the group name, and no internal scrolling - the sidebar
+  grows to fit its filters and stays in view while it fits the window
+- **Navbar control** - a “Filters” control at the right-hand end of the
+  navbar, at every width, shows and hides the sidebar, reading “Show
+  filters” or “Hide filters” for what it will do next. It appears only
+  on a page that has filters. On wide screens it collapses the sidebar
+  entirely, leaving no rail. Below 992px it opens the sidebar as a
+  drawer instead
+- **Sidebar dropdowns** - open leftwards over the page content, capped
+  at roughly 28rem, so a long option list cannot force the page to
+  scroll sideways
 - **Per-filter clear** - each active filter shows a clear button next to
   its label
-- **Reset all** - single button resets every filter to its default
+- **Reset all** - footer button resets every group to its default. The
+  footer itself stays hidden until it has something to show
 - **Apply button** (batch mode only) - appears when staged changes exist
 - **Live announcements** - aria-live region announces the active filter
   set
 
-CSS classes: `.phs-control-panel`, `.phs-control-body`,
-`.phs-control-inputs`, `.phs-filter-clear-btn`, `.phs-apply-btn`
+A panel attached directly to one
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)
+/
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)
+/
+[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md)
+instead renders as a toolbar in that component’s own card - see
+[`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)
+for both.
+
+CSS classes: `.phs-filter-sidebar`, `.phs-filter-group`,
+`.phs-filter-sidebar__body`, `.phs-filter-clear-btn`, `.phs-apply-btn`
 
 ### Select-filter variants
 
@@ -476,11 +497,13 @@ collapses to full width to keep dashboards usable on narrow screens.
 
 Pass `toc = TRUE` to
 [`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
-to render a right-column sidebar listing every top-level
+to render a left-column contents list listing every top-level
 [`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md)
-as an anchor link. The TOC collapses into an ARIA disclosure pattern
-below the `lg` breakpoint (below 992px) so it doesn’t crowd the main
-content.
+as an anchor link. Below the `lg` breakpoint (992px) it collapses into
+an “On this page” ARIA disclosure above the main content so it doesn’t
+crowd the content. On a page that also carries a filter sidebar, the
+contents list only keeps its own column from `xxl` (1400px), staying a
+disclosure until then so it never competes with the sidebar for width.
 
 ``` r
 phs_page("Annual analysis", toc = TRUE,

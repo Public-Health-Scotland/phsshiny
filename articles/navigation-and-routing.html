@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9013</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,8 +103,12 @@
 <p>phsshiny gives every app a bookmarkable, keyboard-friendly navigation
 model with no setup. Pages become navbar tabs, topics become dropdowns,
 and the URL stays in step with the active tab and the section a reader
-is viewing. This article covers how pages are structured, how the table
-of contents works, and how to move around an app from code.</p>
+is viewing. An application with more pages than the navbar row can hold
+shows a menu button in place of the row, the same one a narrow screen
+gets, and every page and topic sits in the menu it opens. Nothing about
+a page changes, and its address is the same either way.</p>
+<p>This article covers how pages are structured, how the table of
+contents works, and how to move around an app from code.</p>
 </div>
 <div class="section level2">
 <h2 id="pages-topics-and-dashboards">Pages, topics, and dashboards<a class="anchor" aria-label="anchor" href="#pages-topics-and-dashboards"></a>
@@ -214,13 +218,21 @@ navigation to the scroll-location within that page.</p>
 <ul>
 <li>Lists every top-level <code><a href="../reference/phs_section.html">phs_section()</a></code> that has a title.
 Nested sub-sections are not included.</li>
-<li>Renders as a sticky right-column sidebar on wide viewports, and
-collapses to an accessible disclosure accordion below the
-<code>lg</code> breakpoint so it does not crowd the content.</li>
+<li>Renders as a sticky left-column contents list from the
+<code>lg</code> breakpoint (992px) and up, and below that collapses to
+an “On this page” button disclosure above the main content. When the
+page also carries a filter sidebar, the contents list keeps its own
+column only from <code>xxl</code> (1400px) and stays a disclosure
+between 992px and 1399px, so it never crowds the sidebar.</li>
 <li>Highlights the section currently in view as the user scrolls.</li>
 <li>Follows the ARIA disclosure pattern, with a labelled toggle and
 keyboard support.</li>
 </ul>
+<p>A page with filters — its own or inherited app-level globals — also
+gets a sidebar on the right, so the full wide-screen layout reads
+contents list, main content, filters, left to right. See
+<code><a href="../articles/filters-and-interactivity.html">vignette("filters-and-interactivity")</a></code> for the sidebar
+itself.</p>
 <p>Dashboard-type pages do not render a table of contents. A dashboard
 should be designed as a compact display and need as much of the screen
 space as possible. If a dashboard is long enough that a table of
@@ -245,11 +257,12 @@ rendered.</p>
 <h2 id="accessibility">Accessibility<a class="anchor" aria-label="anchor" href="#accessibility"></a>
 </h2>
 <p>Navigation is built for keyboard and screen-reader use. The navbar
-exposes proper roles and a “skip to main content” link, tab changes move
-focus to the new page heading, and the table of contents uses the ARIA
-disclosure pattern with a visible focus ring. See the accessibility
-notes in <code><a href="../articles/filters-and-interactivity.html">vignette("filters-and-interactivity")</a></code> and the
-project accessibility statement for the full picture.</p>
+exposes proper roles and a “skip to main content” link, and the table of
+contents uses the ARIA disclosure pattern with a visible focus ring.
+Changing tab leaves focus where the reader put it, so the skip link is
+the way into the new page’s content. See the accessibility notes in
+<code><a href="../articles/filters-and-interactivity.html">vignette("filters-and-interactivity")</a></code> and the project
+accessibility statement for the full picture.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

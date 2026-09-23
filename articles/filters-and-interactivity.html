@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9013</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,9 +109,17 @@ them to data-displaying components (<code><a href="../reference/phs_table.html">
 <p>Key features:</p>
 <ul>
 <li>
-<strong>Inline control panel</strong> — filters render as a block
-above the page content in a flex layout. On narrow viewports the panel
-collapses behind a toggle and opens as a fixed overlay.</li>
+<strong>Filter sidebar</strong> — page and global filters render in
+a sidebar on the right of the page content, one labelled group per
+scope. A “Filters” control in the navbar shows and hides it, and appears
+only on a page that has filters. On wide screens the control collapses
+the sidebar entirely, giving its width back to the page content. Below
+992px it opens the sidebar as a drawer instead.</li>
+<li>
+<strong>Component toolbar</strong> — a filter panel attached
+directly to one <code><a href="../reference/phs_table.html">phs_table()</a></code> / <code><a href="../reference/phs_chart.html">phs_chart()</a></code> /
+<code><a href="../reference/phs_kpi.html">phs_kpi()</a></code> stays in that component’s card, as a labelled
+toolbar rather than a sidebar group.</li>
 <li>
 <strong>Automatic binding</strong> — tables, charts and KPIs filter
 without server code.</li>
@@ -240,6 +248,62 @@ components only update when the user clicks it.</p>
 <span>  mode <span class="op">=</span> <span class="st">"batch"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
+</div>
+<div class="section level2">
+<h2 id="the-filter-sidebar">The filter sidebar<a class="anchor" aria-label="anchor" href="#the-filter-sidebar"></a>
+</h2>
+<p>A page carrying any filters — its own, or app-level globals it
+inherits — renders a sidebar on the right of the page content. Every
+other page component (a contents list from
+<code>phs_page(toc = TRUE)</code>, the main content) sits to its left,
+so the sidebar never displaces what the reader is looking at.</p>
+<p>The sidebar groups filters by scope, one labelled
+<code>&lt;fieldset&gt;</code> per group:</p>
+<ul>
+<li>
+<strong>“All pages”</strong> for app-level
+<code>global_controls</code>.</li>
+<li>
+<strong>“This page”</strong> for the page’s own
+<code><a href="../reference/phs_control_panel.html">phs_control_panel()</a></code>.</li>
+</ul>
+<p>An app with a single content page merges the “All pages” group into
+“This page”, because naming an “all pages” scope would mislead when
+there is only one page to apply to.</p>
+<p>Each group has its own Reset button, sitting across from the group
+name and shown once that group holds a value away from its default. A
+footer at the foot of the sidebar carries “Reset all”, and in batch mode
+an “Unsaved changes” line plus the “Apply” button. The footer stays
+hidden until it has one of these to show.</p>
+<p>The sidebar has no internal scrolling. It grows to fit its filters
+and stays in view, sticky below the navbar, while it fits the window. A
+page with more filters than the window can show scrolls the whole page
+instead.</p>
+<p>A “Filters” control sits at the right-hand end of the navbar, at
+every width, and shows only on a page that has filters. It reads “Show
+filters” or “Hide filters” for what it will do next. On wide screens it
+collapses the sidebar entirely, and the page grid gives the sidebar’s
+column back to the content, so a collapsed sidebar leaves no rail. The
+collapsed choice lasts for the browser session. Below 992px the same
+control opens the sidebar as a drawer instead. The drawer opens over the
+content with a backdrop, keeps focus inside it, and returns focus to the
+navbar control when it closes (Escape, the backdrop, or the sidebar’s
+own “Close” button all close it). The sidebar’s own header also carries
+a “Hide filters” button doing the same job as the navbar control, so a
+reader already inside it does not need to move focus back to the navbar
+first.</p>
+<p>Dropdowns inside the sidebar open leftwards, over the page content,
+capped at roughly 28rem so a long option list never forces the page to
+scroll sideways. The scoped filter’s level dropdown is the exception,
+because its trigger sits mid-row rather than at the sidebar’s edge, so
+it keeps opening rightwards.</p>
+<p>A component-scoped filter panel — one attached directly to a single
+<code><a href="../reference/phs_table.html">phs_table()</a></code> / <code><a href="../reference/phs_chart.html">phs_chart()</a></code> /
+<code><a href="../reference/phs_kpi.html">phs_kpi()</a></code> via
+<code>controls = phs_control_panel(...)</code> — is not part of this
+sidebar. It stays inside that component’s card, rendered as a toolbar
+labelled “Chart options”, “Table options”, or “Card options” for a
+<code><a href="../reference/phs_kpi.html">phs_kpi()</a></code>, rather than a sidebar group.</p>
 </div>
 <div class="section level2">
 <h2 id="filter-types">Filter types<a class="anchor" aria-label="anchor" href="#filter-types"></a>
@@ -524,10 +588,11 @@ one.</p>
 <div class="section level2">
 <h2 id="filter-disclosure-the-filtered-by-caption">Filter disclosure — the “Filtered by” caption<a class="anchor" aria-label="anchor" href="#filter-disclosure-the-filtered-by-caption"></a>
 </h2>
-<p>Below every filtered table and chart is a caption line,
-e.g. <code>Filtered by: NHS Board: NHS Lothian, NHS Tayside</code>. A
-number without its filter context is easy to misread, so the caption is
-how a reader confirms what shaped the data they’re looking at.</p>
+<p>Below every filtered table and chart is a caption line, grouped by
+the scope each filter came from, in the order it applies,
+e.g. <code>Filtered by. All pages: Year = 2025. This page: Board = NHS Lothian. This chart: Age = 65 and over.</code>
+A number without its filter context is easy to misread, so the caption
+is how a reader confirms what shaped the data they’re looking at.</p>
 <p>A filter meeting a component’s data ends in exactly one of three
 outcomes, and the caption discloses whichever one actually happened - it
 never re-derives its own opinion from a second look at the data:</p>
@@ -549,22 +614,24 @@ never re-derives its own opinion from a second look at the data:</p>
 <td><code>applied</code></td>
 <td>the filter narrowed the rows</td>
 <td>filtered</td>
-<td>listed after “Filtered by:”</td>
+<td>listed under its scope</td>
 </tr>
 <tr class="even">
 <td><code>skipped</code></td>
 <td>the filter’s column is absent from this component’s data - the
 intended cross-dataset behaviour described above</td>
 <td>unfiltered</td>
-<td>disclosed as “… not applied — column "X" absent from this
-dataset”</td>
+<td>disclosed under its scope as “… not applied — column "X" absent from
+this dataset”</td>
 </tr>
 <tr class="odd">
 <td><code>failed</code></td>
 <td>reading or applying the filter raised an unexpected error</td>
 <td>unfiltered</td>
-<td>disclosed separately as “… could not be applied”, and reported to
-the developer console via <code><a href="../reference/dev_inform.html">dev_inform()</a></code>
+<td>disclosed under its scope as “… could not be applied”, with a filled
+rather than outline icon so it reads as more severe than a skipped
+filter, and reported to the developer console via
+<code><a href="../reference/dev_inform.html">dev_inform()</a></code>
 </td>
 </tr>
 </tbody>
@@ -578,15 +645,13 @@ stays a fixed phrase for <code>failed</code> rather than showing the
 underlying error, because that message can be an arbitrary internal
 detail (e.g. a raw R error) that isn’t safe or meaningful to show a
 reader.</p>
-<p>One case renders no caption at all, rather than a disagreeing one. A
-component declared with <code>filters = NULL</code> (opting out of
+<p>A component declared with <code>filters = NULL</code> (opting out of
 page/global filters) that <em>also</em> carries its own component-scoped
 <code>controls = phs_control_panel(...)</code> still has that panel’s
-filters applied to its data - but the framework only wires the caption
-when the component’s own <code>filters</code> argument is
-non-<code>NULL</code>, so the narrowing goes completely undisclosed. No
-caption is shown at all in that case, so there is nothing that could
-disagree with the data.</p>
+filters applied to its data, and shows a caption for it under the “This
+chart” / “This table” / “This card” scope - whatever the component’s
+<code>filters</code> argument says. The caption always names every
+filter that actually narrowed the data, at every scope it came from.</p>
 <p>You will not normally touch this machinery directly -
 <code><a href="../reference/phs_table.html">phs_table()</a></code>/<code><a href="../reference/phs_chart.html">phs_chart()</a></code>/<code><a href="../reference/phs_kpi.html">phs_kpi()</a></code>
 wire it up automatically for any component that hasn’t opted out
@@ -660,12 +725,13 @@ controls reach only the component they are attached to.</p>
     end
   end</code></pre>
 <p>A control panel defaults to <code>scope = "page"</code>, meaning its
-filters apply to every filter-respecting component on the page. You can
-also attach a component-scoped panel directly to a single
-<code><a href="../reference/phs_table.html">phs_table()</a></code> / <code><a href="../reference/phs_chart.html">phs_chart()</a></code> /
-<code><a href="../reference/phs_kpi.html">phs_kpi()</a></code> via
+filters apply to every filter-respecting component on the page, and
+render as a group in the page’s filter sidebar. You can also attach a
+component-scoped panel directly to a single <code><a href="../reference/phs_table.html">phs_table()</a></code> /
+<code><a href="../reference/phs_chart.html">phs_chart()</a></code> / <code><a href="../reference/phs_kpi.html">phs_kpi()</a></code> via
 <code>controls = phs_control_panel(...)</code> - those filters only
-affect that component.</p>
+affect that component, and render as a toolbar in its card rather than
+in the sidebar.</p>
 </div>
 <div class="section level2">
 <h2 id="switches">Switches<a class="anchor" aria-label="anchor" href="#switches"></a>

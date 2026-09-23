@@ -8,6 +8,8 @@ or inside a
 [`phs_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_custom.md)
 server function. The switch must have been declared in the same page's
 [`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md).
+Inside a chart, table or KPI with its own control panel, that
+component's switch is read first, then the page's, then the app's.
 
 ## Usage
 

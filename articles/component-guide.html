@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9013</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -492,9 +492,10 @@ the parent app.</p>
 <div class="section level2">
 <h2 id="control-panel">Control panel<a class="anchor" aria-label="anchor" href="#control-panel"></a>
 </h2>
-<p>The control panel is an inline block above page content holding
-filters and switches. It lays out horizontally on wide viewports and
-collapses to a toggle on narrow ones. Attach it to a page via
+<p>A page or app-level control panel holds filters and switches and
+renders in a sidebar on the right of the page content, one labelled
+group per scope (“All pages” for app-level globals, “This page” for the
+page’s own panel). Attach one to a page via
 <code>controls = phs_control_panel(...)</code>.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Dashboard"</span>,</span>
@@ -509,17 +510,29 @@ collapses to a toggle on narrow ones. Attach it to a page via
 <p>Key design elements:</p>
 <ul>
 <li>
-<strong>Inline layout</strong> - controls sit above page content in
-a flex row</li>
+<strong>Sidebar layout</strong> - filter groups sit in an
+<code>&lt;aside&gt;</code> beside the page content, each group a
+<code>&lt;fieldset&gt;</code> with its own Reset button set across from
+the group name, and no internal scrolling - the sidebar grows to fit its
+filters and stays in view while it fits the window</li>
 <li>
-<strong>Mobile toggle</strong> - below 768px, the panel collapses
-behind a toggle button</li>
+<strong>Navbar control</strong> - a “Filters” control at the
+right-hand end of the navbar, at every width, shows and hides the
+sidebar, reading “Show filters” or “Hide filters” for what it will do
+next. It appears only on a page that has filters. On wide screens it
+collapses the sidebar entirely, leaving no rail. Below 992px it opens
+the sidebar as a drawer instead</li>
+<li>
+<strong>Sidebar dropdowns</strong> - open leftwards over the page
+content, capped at roughly 28rem, so a long option list cannot force the
+page to scroll sideways</li>
 <li>
 <strong>Per-filter clear</strong> - each active filter shows a clear
 button next to its label</li>
 <li>
-<strong>Reset all</strong> - single button resets every filter to
-its default</li>
+<strong>Reset all</strong> - footer button resets every group to its
+default. The footer itself stays hidden until it has something to
+show</li>
 <li>
 <strong>Apply button</strong> (batch mode only) - appears when
 staged changes exist</li>
@@ -527,8 +540,12 @@ staged changes exist</li>
 <strong>Live announcements</strong> - aria-live region announces the
 active filter set</li>
 </ul>
-<p>CSS classes: <code>.phs-control-panel</code>,
-<code>.phs-control-body</code>, <code>.phs-control-inputs</code>,
+<p>A panel attached directly to one <code><a href="../reference/phs_table.html">phs_table()</a></code> /
+<code><a href="../reference/phs_chart.html">phs_chart()</a></code> / <code><a href="../reference/phs_kpi.html">phs_kpi()</a></code> instead renders as a
+toolbar in that component’s own card - see
+<code><a href="../articles/filters-and-interactivity.html">vignette("filters-and-interactivity")</a></code> for both.</p>
+<p>CSS classes: <code>.phs-filter-sidebar</code>,
+<code>.phs-filter-group</code>, <code>.phs-filter-sidebar__body</code>,
 <code>.phs-filter-clear-btn</code>, <code>.phs-apply-btn</code></p>
 <div class="section level3">
 <h3 id="select-filter-variants">Select-filter variants<a class="anchor" aria-label="anchor" href="#select-filter-variants"></a>
@@ -829,10 +846,13 @@ narrow screens.</p>
 <h2 id="page-level-table-of-contents">Page-level table of contents<a class="anchor" aria-label="anchor" href="#page-level-table-of-contents"></a>
 </h2>
 <p>Pass <code>toc = TRUE</code> to <code><a href="../reference/phs_page.html">phs_page()</a></code> to render a
-right-column sidebar listing every top-level <code><a href="../reference/phs_section.html">phs_section()</a></code>
-as an anchor link. The TOC collapses into an ARIA disclosure pattern
-below the <code>lg</code> breakpoint (below 992px) so it doesn’t crowd
-the main content.</p>
+left-column contents list listing every top-level
+<code><a href="../reference/phs_section.html">phs_section()</a></code> as an anchor link. Below the <code>lg</code>
+breakpoint (992px) it collapses into an “On this page” ARIA disclosure
+above the main content so it doesn’t crowd the content. On a page that
+also carries a filter sidebar, the contents list only keeps its own
+column from <code>xxl</code> (1400px), staying a disclosure until then
+so it never competes with the sidebar for width.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Annual analysis"</span>, toc <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Headline trends"</span>,   <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"..."</span><span class="op">)</span><span class="op">)</span>,</span>

@@ -1,7 +1,6 @@
 # Create a control / filter panel descriptor
 
-Creates an always-visible control bar containing any mix of data-filter
-inputs
+Creates a control panel containing any mix of data-filter inputs
 ([`phs_filter_select`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md),
 [`phs_filter_select_tree`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md),
 [`phs_filter_range`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range.md),
@@ -9,11 +8,21 @@ inputs
 [`phs_filter_custom`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_custom.md))
 and view-mode switches
 ([`phs_switch`](https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.md)).
+Where it renders depends on what it is attached to. On
+[`phs_app()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_app.md)/[`phs_page()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page.md)
+it joins the page's filter sidebar, in a labelled group alongside any
+other scope the page carries. On a single
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)
+/
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)
+/
+[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md)
+it renders as a toolbar in that component's own card.
 
 When filters are present they automatically apply to all data-displaying
 components (tables, charts, KPIs) unless a component opts out via its
 `filters` parameter. Mandatory captions on every component disclose
-which filters are active.
+which filters are active, grouped by the scope each one came from.
 
 ## Usage
 

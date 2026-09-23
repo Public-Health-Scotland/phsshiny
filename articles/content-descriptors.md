@@ -79,7 +79,7 @@ phs_page(
   icon = "house",              # Optional Bootstrap icon name
   id = "overview",             # Optional custom ID
   subtitle = NULL,             # Optional short context line under the main heading
-  toc = FALSE,                 # TRUE to render the right-column TOC sidebar
+  toc = FALSE,                 # TRUE to render the left-column contents list
   controls = NULL              # Optional phs_control_panel(...)
 )
 ```
@@ -95,7 +95,7 @@ phs_page(
 - `id` must start with a letter, including only letters, numbers, or
   hyphens. If `id` is not specified, one is generated from the title
   (e.g. `"Quick glance"` → `"quick-glance"`).
-- `toc = TRUE` adds a right-column anchor list of the page’s top-level
+- `toc = TRUE` adds a left-column anchor list of the page’s top-level
   sections. See
   [`phs_section()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md)
   below.

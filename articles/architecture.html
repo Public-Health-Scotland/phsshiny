@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9013</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1013,7 +1013,7 @@ back to <code>metadata$*</code> keys when the state file is absent.</p>
 <div class="section level3">
 <h3 id="page-level-toc-mechanism">Page-level TOC mechanism<a class="anchor" aria-label="anchor" href="#page-level-toc-mechanism"></a>
 </h3>
-<p><code>phs_page(toc = TRUE)</code> opts a page into a right-column
+<p><code>phs_page(toc = TRUE)</code> opts a page into a left-column
 anchor list. Three pieces collaborate:</p>
 <ol style="list-style-type: decimal">
 <li>
@@ -1026,8 +1026,9 @@ generates stable slug-based anchor IDs (de-duplicated via
 <li>
 <strong>Materialiser side</strong> —
 <code>materialise.phs_page</code> lifts the per-page header out of
-<code>&lt;main&gt;</code> for TOC pages so the header spans both grid
-columns, then injects the anchor IDs onto each section’s
+<code>&lt;main&gt;</code> for any page with a contents list or a filter
+sidebar, via <code><a href="../reference/assemble_page_grid.html">assemble_page_grid()</a></code>, so the header spans
+every grid column, then injects the anchor IDs onto each section’s
 <code>&lt;section&gt;</code> element via
 <code><a href="https://rstudio.github.io/htmltools/reference/tagAppendAttributes.html" class="external-link">htmltools::tagAppendAttributes()</a></code>.</li>
 <li>

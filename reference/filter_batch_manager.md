@@ -46,7 +46,8 @@ filter_batch_manager(
   global_filter_items,
   added_rv,
   last_applied_rv,
-  filter_prefix
+  filter_prefix,
+  group_ids = list()
 )
 ```
 
@@ -87,6 +88,11 @@ filter_batch_manager(
   Character. The page-scoped prefix for `session$userData` keys (e.g.
   `"home_filter_"`). Computed by the panel from `context$component_id`
   or `context$page_id`.
+
+- group_ids:
+
+  Named list mapping each sidebar group key to its filter ids, so the
+  unsaved marker can show on the group that holds the change.
 
 ## Value
 

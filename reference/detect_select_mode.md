@@ -1,20 +1,22 @@
 # Detect the rendering mode of a `phs_input_select` choices object
 
-The unified select primitive supports three rendering modes, selected
-implicitly from the shape of `choices`:
+The unified select primitive always renders as the `.phs-tree-select`
+custom component. The shape of `choices` decides how many levels that
+component shows:
 
 - **flat** - atomic vector (e.g. `c("A", "B")`) or named atomic vector
-  (`c(A = "a", B = "b")`). Rendered as a single flat selectize dropdown.
+  (`c(A = "a", B = "b")`). A single level, every choice listed side by
+  side in the dropdown panel.
 
 - **grouped** - named list whose elements are atomic vectors (e.g.
   `list(East = c("Fife", "Lothian"), South = c("Ayrshire", "Borders"))`).
-  Rendered as a selectize dropdown with `<optgroup>` children.
+  One collapsible branch per group name, holding that group's choices.
 
 - **tree** - nested list with at least one list-valued element (e.g.
-  `list(East = c("Fife", "Lothian"))`). Rendered as the
-  `.phs-tree-select` custom component.
+  `list(East = list(Fife = "fife"))`). Collapsible branches to whatever
+  depth the list nests.
 
-`NULL` or empty choices resolve to `"flat"` (the empty dropdown).
+`NULL` or empty choices resolve to `"flat"`, an empty panel.
 
 ## Usage
 

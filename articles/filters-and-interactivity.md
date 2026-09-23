@@ -13,9 +13,20 @@ and the framework automatically binds them to data-displaying components
 
 Key features:
 
-- **Inline control panel** — filters render as a block above the page
-  content in a flex layout. On narrow viewports the panel collapses
-  behind a toggle and opens as a fixed overlay.
+- **Filter sidebar** — page and global filters render in a sidebar on
+  the right of the page content, one labelled group per scope. A
+  “Filters” control in the navbar shows and hides it, and appears only
+  on a page that has filters. On wide screens the control collapses the
+  sidebar entirely, giving its width back to the page content. Below
+  992px it opens the sidebar as a drawer instead.
+- **Component toolbar** — a filter panel attached directly to one
+  [`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)
+  /
+  [`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)
+  /
+  [`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md)
+  stays in that component’s card, as a labelled toolbar rather than a
+  sidebar group.
 - **Automatic binding** — tables, charts and KPIs filter without server
   code.
 - **Per-component opt-out** — disable or select specific filters per
@@ -147,6 +158,68 @@ phs_control_panel(
   mode = "batch"
 )
 ```
+
+## The filter sidebar
+
+A page carrying any filters — its own, or app-level globals it inherits
+— renders a sidebar on the right of the page content. Every other page
+component (a contents list from `phs_page(toc = TRUE)`, the main
+content) sits to its left, so the sidebar never displaces what the
+reader is looking at.
+
+The sidebar groups filters by scope, one labelled `<fieldset>` per
+group:
+
+- **“All pages”** for app-level `global_controls`.
+- **“This page”** for the page’s own
+  [`phs_control_panel()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_control_panel.md).
+
+An app with a single content page merges the “All pages” group into
+“This page”, because naming an “all pages” scope would mislead when
+there is only one page to apply to.
+
+Each group has its own Reset button, sitting across from the group name
+and shown once that group holds a value away from its default. A footer
+at the foot of the sidebar carries “Reset all”, and in batch mode an
+“Unsaved changes” line plus the “Apply” button. The footer stays hidden
+until it has one of these to show.
+
+The sidebar has no internal scrolling. It grows to fit its filters and
+stays in view, sticky below the navbar, while it fits the window. A page
+with more filters than the window can show scrolls the whole page
+instead.
+
+A “Filters” control sits at the right-hand end of the navbar, at every
+width, and shows only on a page that has filters. It reads “Show
+filters” or “Hide filters” for what it will do next. On wide screens it
+collapses the sidebar entirely, and the page grid gives the sidebar’s
+column back to the content, so a collapsed sidebar leaves no rail. The
+collapsed choice lasts for the browser session. Below 992px the same
+control opens the sidebar as a drawer instead. The drawer opens over the
+content with a backdrop, keeps focus inside it, and returns focus to the
+navbar control when it closes (Escape, the backdrop, or the sidebar’s
+own “Close” button all close it). The sidebar’s own header also carries
+a “Hide filters” button doing the same job as the navbar control, so a
+reader already inside it does not need to move focus back to the navbar
+first.
+
+Dropdowns inside the sidebar open leftwards, over the page content,
+capped at roughly 28rem so a long option list never forces the page to
+scroll sideways. The scoped filter’s level dropdown is the exception,
+because its trigger sits mid-row rather than at the sidebar’s edge, so
+it keeps opening rightwards.
+
+A component-scoped filter panel — one attached directly to a single
+[`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)
+/
+[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)
+/
+[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md)
+via `controls = phs_control_panel(...)` — is not part of this sidebar.
+It stays inside that component’s card, rendered as a toolbar labelled
+“Chart options”, “Table options”, or “Card options” for a
+[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md),
+rather than a sidebar group.
 
 ## Filter types
 
@@ -393,20 +466,21 @@ phs_section("Comparison", layout = "columns",
 
 ## Filter disclosure — the “Filtered by” caption
 
-Below every filtered table and chart is a caption line,
-e.g. `Filtered by: NHS Board: NHS Lothian, NHS Tayside`. A number
-without its filter context is easy to misread, so the caption is how a
-reader confirms what shaped the data they’re looking at.
+Below every filtered table and chart is a caption line, grouped by the
+scope each filter came from, in the order it applies,
+e.g. `Filtered by. All pages: Year = 2025. This page: Board = NHS Lothian. This chart: Age = 65 and over.`
+A number without its filter context is easy to misread, so the caption
+is how a reader confirms what shaped the data they’re looking at.
 
 A filter meeting a component’s data ends in exactly one of three
 outcomes, and the caption discloses whichever one actually happened - it
 never re-derives its own opinion from a second look at the data:
 
-| Outcome   | What happened                                                                                                   | Data       | Caption                                                                                                                                                                               |
-|-----------|-----------------------------------------------------------------------------------------------------------------|------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `applied` | the filter narrowed the rows                                                                                    | filtered   | listed after “Filtered by:”                                                                                                                                                           |
-| `skipped` | the filter’s column is absent from this component’s data - the intended cross-dataset behaviour described above | unfiltered | disclosed as “… not applied — column "X" absent from this dataset”                                                                                                                    |
-| `failed`  | reading or applying the filter raised an unexpected error                                                       | unfiltered | disclosed separately as “… could not be applied”, and reported to the developer console via [`dev_inform()`](https://code.publichealthscotland.scot/phsshiny/reference/dev_inform.md) |
+| Outcome   | What happened                                                                                                   | Data       | Caption                                                                                                                                                                                                                                                                             |
+|-----------|-----------------------------------------------------------------------------------------------------------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `applied` | the filter narrowed the rows                                                                                    | filtered   | listed under its scope                                                                                                                                                                                                                                                              |
+| `skipped` | the filter’s column is absent from this component’s data - the intended cross-dataset behaviour described above | unfiltered | disclosed under its scope as “… not applied — column "X" absent from this dataset”                                                                                                                                                                                                  |
+| `failed`  | reading or applying the filter raised an unexpected error                                                       | unfiltered | disclosed under its scope as “… could not be applied”, with a filled rather than outline icon so it reads as more severe than a skipped filter, and reported to the developer console via [`dev_inform()`](https://code.publichealthscotland.scot/phsshiny/reference/dev_inform.md) |
 
 The data a component renders and the outcome record its caption reads
 come from the *same* apply step, so whenever a caption is shown, the two
@@ -418,14 +492,13 @@ is silent in a deployed app. The caption text stays a fixed phrase for
 can be an arbitrary internal detail (e.g. a raw R error) that isn’t safe
 or meaningful to show a reader.
 
-One case renders no caption at all, rather than a disagreeing one. A
-component declared with `filters = NULL` (opting out of page/global
+A component declared with `filters = NULL` (opting out of page/global
 filters) that *also* carries its own component-scoped
 `controls = phs_control_panel(...)` still has that panel’s filters
-applied to its data - but the framework only wires the caption when the
-component’s own `filters` argument is non-`NULL`, so the narrowing goes
-completely undisclosed. No caption is shown at all in that case, so
-there is nothing that could disagree with the data.
+applied to its data, and shows a caption for it under the “This chart” /
+“This table” / “This card” scope - whatever the component’s `filters`
+argument says. The caption always names every filter that actually
+narrowed the data, at every scope it came from.
 
 You will not normally touch this machinery directly -
 [`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)/[`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)/[`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md)
@@ -504,15 +577,17 @@ flowchart TB
 ```
 
 A control panel defaults to `scope = "page"`, meaning its filters apply
-to every filter-respecting component on the page. You can also attach a
-component-scoped panel directly to a single
+to every filter-respecting component on the page, and render as a group
+in the page’s filter sidebar. You can also attach a component-scoped
+panel directly to a single
 [`phs_table()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_table.md)
 /
 [`phs_chart()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.md)
 /
 [`phs_kpi()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_kpi.md)
 via `controls = phs_control_panel(...)` - those filters only affect that
-component.
+component, and render as a toolbar in its card rather than in the
+sidebar.
 
 ## Switches
 

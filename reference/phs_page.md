@@ -61,13 +61,15 @@ phs_page(
 
 - toc:
 
-  Logical. When `TRUE`, renders a sticky table-of-contents sidebar on
-  the right listing every top-level
+  Logical. When `TRUE`, renders a sticky contents list on the left
+  listing every top-level
   [`phs_section`](https://code.publichealthscotland.scot/phsshiny/reference/phs_section.md)
   with a non-empty title. Each link scrolls to the corresponding section
-  anchor and the active section is highlighted. On small viewports the
-  sidebar collapses to a `<details>` accordion above the main content.
-  Nested sections (sub-sections within a section) are NOT included in
+  anchor and the active section is highlighted. The contents list keeps
+  its own column only on the widest screens, and below that opens as an
+  "On this page" button disclosure above the main content, so a page can
+  also carry a filter sidebar without the two crowding each other.
+  Nested sections (sub-sections within a section) are not included in
   the TOC. Default: `FALSE`.
 
 ## Value

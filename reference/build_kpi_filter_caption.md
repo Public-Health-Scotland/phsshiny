@@ -32,10 +32,10 @@ needs no per-component branch.
 ``` r
 build_kpi_filter_caption(
   session,
-  component_filters,
   filter_descriptors,
   outcomes_r = NULL,
-  component_filter_descriptors = NULL
+  component_filter_descriptors = NULL,
+  scope_labels = caption_scope_labels()
 )
 ```
 
@@ -44,11 +44,6 @@ build_kpi_filter_caption(
 - session:
 
   Shiny session object.
-
-- component_filters:
-
-  `"all"`, or a character vector of filter ids applied to this
-  component. `NULL` means no caption is shown.
 
 - filter_descriptors:
 
@@ -59,15 +54,18 @@ build_kpi_filter_caption(
 
   Reactive returning the per-filter outcome record from
   [`make_filtered_bundle()`](https://code.publichealthscotland.scot/phsshiny/reference/make_filtered_bundle.md),
-  or `NULL` when the component holds no data. See
-  [`build_data_component_server()`](https://code.publichealthscotland.scot/phsshiny/reference/build_data_component_server.md)
-  for the one case where a component's own filters narrow its data but
-  no caption is shown at all.
+  or `NULL` when the component holds no data.
 
 - component_filter_descriptors:
 
   List or `NULL`. Descriptor objects for the component-scoped panel,
   used to label component-scoped filter ids.
+
+- scope_labels:
+
+  Named vector from
+  [`caption_scope_labels()`](https://code.publichealthscotland.scot/phsshiny/reference/caption_scope_labels.md),
+  naming each scope group.
 
 ## Value
 

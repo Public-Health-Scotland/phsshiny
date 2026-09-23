@@ -1,16 +1,17 @@
 # Select (dropdown) input
 
-Unified select primitive supporting three rendering modes, chosen
-implicitly from the shape of `choices`:
+Unified select primitive. Every shape of `choices` renders as the
+`.phs-tree-select` custom component, and the shape decides how many
+levels the reader sees:
 
-- **flat** - atomic vector (named or unnamed). Renders as a flat
-  selectize dropdown.
+- **flat** - atomic vector (named or unnamed). One level, every choice
+  listed side by side in the dropdown panel.
 
-- **grouped** - named list whose elements are atomic vectors. Renders as
-  selectize with `<optgroup>` headings.
+- **grouped** - named list whose elements are atomic vectors. One
+  collapsible branch per group name, holding that group's choices.
 
-- **tree** - nested list with at least one list-valued element. Renders
-  as the `.phs-tree-select` custom component with collapsible branches.
+- **tree** - nested list with at least one list-valued element.
+  Collapsible branches to whatever depth the list nests.
 
 See
 [`detect_select_mode`](https://code.publichealthscotland.scot/phsshiny/reference/detect_select_mode.md)

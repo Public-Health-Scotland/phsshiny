@@ -51,7 +51,7 @@ branch."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9013</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -138,10 +138,10 @@ branch.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">build_kpi_filter_caption</span><span class="op">(</span></span>
 <span>  <span class="va">session</span>,</span>
-<span>  <span class="va">component_filters</span>,</span>
 <span>  <span class="va">filter_descriptors</span>,</span>
 <span>  outcomes_r <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  component_filter_descriptors <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  component_filter_descriptors <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  scope_labels <span class="op">=</span> <span class="fu"><a href="caption_scope_labels.html">caption_scope_labels</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -153,11 +153,6 @@ branch.</p>
 <dd><p>Shiny session object.</p></dd>
 
 
-<dt id="arg-component-filters">component_filters<a class="anchor" aria-label="anchor" href="#arg-component-filters"></a></dt>
-<dd><p><code>"all"</code>, or a character vector of filter
-ids applied to this component. <code>NULL</code> means no caption is shown.</p></dd>
-
-
 <dt id="arg-filter-descriptors">filter_descriptors<a class="anchor" aria-label="anchor" href="#arg-filter-descriptors"></a></dt>
 <dd><p>List of page-level filter descriptor objects,
 used to look up each filter's label.</p></dd>
@@ -166,15 +161,18 @@ used to look up each filter's label.</p></dd>
 <dt id="arg-outcomes-r">outcomes_r<a class="anchor" aria-label="anchor" href="#arg-outcomes-r"></a></dt>
 <dd><p>Reactive returning the per-filter outcome record from
 <code><a href="make_filtered_bundle.html">make_filtered_bundle()</a></code>, or <code>NULL</code> when the
-component holds no data. See <code><a href="build_data_component_server.html">build_data_component_server()</a></code>
-for the one case where a component's own filters narrow its data but
-no caption is shown at all.</p></dd>
+component holds no data.</p></dd>
 
 
 <dt id="arg-component-filter-descriptors">component_filter_descriptors<a class="anchor" aria-label="anchor" href="#arg-component-filter-descriptors"></a></dt>
 <dd><p>List or <code>NULL</code>. Descriptor
 objects for the component-scoped panel, used to label
 component-scoped filter ids.</p></dd>
+
+
+<dt id="arg-scope-labels">scope_labels<a class="anchor" aria-label="anchor" href="#arg-scope-labels"></a></dt>
+<dd><p>Named vector from <code><a href="caption_scope_labels.html">caption_scope_labels()</a></code>,
+naming each scope group.</p></dd>
 
 </dl></div>
     <div class="section level2">

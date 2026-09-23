@@ -3,11 +3,15 @@
 within a reactive context, such as inside render_func of
 phs_chart() or inside a phs_custom() server
 function. The switch must have been declared in the same page's
-phs_control_panel()."><meta property="og:description" content="Reads the current value of a phs_switch() control from
+phs_control_panel(). Inside a chart, table or KPI with its own
+control panel, that component's switch is read first, then the page's, then
+the app's."><meta property="og:description" content="Reads the current value of a phs_switch() control from
 within a reactive context, such as inside render_func of
 phs_chart() or inside a phs_custom() server
 function. The switch must have been declared in the same page's
-phs_control_panel()."></head><body>
+phs_control_panel(). Inside a chart, table or KPI with its own
+control panel, that component's switch is read first, then the page's, then
+the app's."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +19,7 @@ phs_control_panel()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9013</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,7 +82,9 @@ phs_control_panel()."></head><body>
 within a reactive context, such as inside <code>render_func</code> of
 <code><a href="phs_chart.html">phs_chart()</a></code> or inside a <code><a href="phs_custom.html">phs_custom()</a></code> server
 function. The switch must have been declared in the same page's
-<code><a href="phs_control_panel.html">phs_control_panel()</a></code>.</p>
+<code><a href="phs_control_panel.html">phs_control_panel()</a></code>. Inside a chart, table or KPI with its own
+control panel, that component's switch is read first, then the page's, then
+the app's.</p>
     </div>
 
     <div class="section level2">

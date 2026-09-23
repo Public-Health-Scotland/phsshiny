@@ -889,8 +889,8 @@ falls back to `metadata$*` keys when the state file is absent.
 
 ### Page-level TOC mechanism
 
-`phs_page(toc = TRUE)` opts a page into a right-column anchor list.
-Three pieces collaborate:
+`phs_page(toc = TRUE)` opts a page into a left-column anchor list. Three
+pieces collaborate:
 
 1.  **Descriptor side** — `build_toc_from_page(page, page_id)` in
     `R/toc_sidebar.R` walks the page’s titled top-level sections,
@@ -898,9 +898,11 @@ Three pieces collaborate:
     [`ensure_unique_ids()`](https://code.publichealthscotland.scot/phsshiny/reference/ensure_unique_ids.md)),
     and builds the `<aside>` with the ARIA disclosure pattern.
 2.  **Materialiser side** — `materialise.phs_page` lifts the per-page
-    header out of `<main>` for TOC pages so the header spans both grid
-    columns, then injects the anchor IDs onto each section’s `<section>`
-    element via
+    header out of `<main>` for any page with a contents list or a filter
+    sidebar, via
+    [`assemble_page_grid()`](https://code.publichealthscotland.scot/phsshiny/reference/assemble_page_grid.md),
+    so the header spans every grid column, then injects the anchor IDs
+    onto each section’s `<section>` element via
     [`htmltools::tagAppendAttributes()`](https://rstudio.github.io/htmltools/reference/tagAppendAttributes.html).
 3.  **Client side** — `inst/www/js/phs-toc.js` attaches an
     `IntersectionObserver` per TOC, maintains `aria-current="location"`

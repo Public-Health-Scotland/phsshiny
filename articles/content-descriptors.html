@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9013</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -171,7 +171,7 @@ component level.</p>
 <span>  icon <span class="op">=</span> <span class="st">"house"</span>,              <span class="co"># Optional Bootstrap icon name</span></span>
 <span>  id <span class="op">=</span> <span class="st">"overview"</span>,             <span class="co"># Optional custom ID</span></span>
 <span>  subtitle <span class="op">=</span> <span class="cn">NULL</span>,             <span class="co"># Optional short context line under the main heading</span></span>
-<span>  toc <span class="op">=</span> <span class="cn">FALSE</span>,                 <span class="co"># TRUE to render the right-column TOC sidebar</span></span>
+<span>  toc <span class="op">=</span> <span class="cn">FALSE</span>,                 <span class="co"># TRUE to render the left-column contents list</span></span>
 <span>  controls <span class="op">=</span> <span class="cn">NULL</span>              <span class="co"># Optional phs_control_panel(...)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><strong>Key points:</strong></p>
@@ -188,8 +188,8 @@ numbers, or hyphens. If <code>id</code> is not specified, one is
 generated from the title (e.g. <code>"Quick glance"</code> →
 <code>"quick-glance"</code>).</li>
 <li>
-<code>toc = TRUE</code> adds a right-column anchor list of the
-page’s top-level sections. See <code><a href="../reference/phs_section.html">phs_section()</a></code> below.</li>
+<code>toc = TRUE</code> adds a left-column anchor list of the page’s
+top-level sections. See <code><a href="../reference/phs_section.html">phs_section()</a></code> below.</li>
 <li>Pass <code>controls = FALSE</code> to suppress the implicit panel a
 page would otherwise inherit from app-level
 <code>global_controls</code>.</li>

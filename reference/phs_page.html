@@ -11,7 +11,7 @@ as a tab in the navbar and contains one or more content descriptors
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9013</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -133,13 +133,15 @@ components would still be affected by those hidden filters.</p></dd>
 
 
 <dt id="arg-toc">toc<a class="anchor" aria-label="anchor" href="#arg-toc"></a></dt>
-<dd><p>Logical. When <code>TRUE</code>, renders a sticky table-of-contents
-sidebar on the right listing every top-level <code><a href="phs_section.html">phs_section</a></code>
-with a non-empty title. Each link scrolls to the corresponding section
-anchor and the active section is highlighted. On small viewports the sidebar
-collapses to a <code>&lt;details&gt;</code> accordion above the main content.
-Nested sections (sub-sections within a section) are NOT included in the
-TOC. Default: <code>FALSE</code>.</p></dd>
+<dd><p>Logical. When <code>TRUE</code>, renders a sticky contents list on
+the left listing every top-level <code><a href="phs_section.html">phs_section</a></code> with a
+non-empty title. Each link scrolls to the corresponding section anchor
+and the active section is highlighted. The contents list keeps its own
+column only on the widest screens, and below that opens as an
+"On this page" button disclosure above the main content, so a page can
+also carry a filter sidebar without the two crowding each other. Nested
+sections (sub-sections within a section) are not included in the TOC.
+Default: <code>FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

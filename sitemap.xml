@@ -30,10 +30,12 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/about_data_page.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/about_statistics_page.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/aggregate_column.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/app_has_filters.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/apply_component_filters.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/apply_filter_set.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/apply_page_filters.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/apply_single_filter.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/assemble_page_grid.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/assert_that.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/attach_aria_describedby.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_app_core.html</loc></url>
@@ -41,12 +43,16 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_chart_export_control.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_chart_output.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_component_filter_caption.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_component_toolbar.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_data_component_server.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_data_explorer_app.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_download_button.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_dt_options.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_error_summary.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_filter_descriptor_map.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_filter_footer.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_filter_group.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_filter_sidebar.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_filter_spec.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_form_success_ui.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_header_meta_strip.html</loc></url>
@@ -55,6 +61,7 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_kpi_filter_caption.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_kpi_trend.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_metadata_footer.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_navbar_filters_control.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_phs_theme.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_pill_text.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_publication_app.html</loc></url>
@@ -67,6 +74,9 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_tree_html.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_tree_select_inner.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_yaml_structure.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/caption_scope_groups.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/caption_scope_labels.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/caption_scope_text.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/check_children.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/check_data_contract.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/check_declared_data.html</loc></url>
@@ -194,6 +204,7 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_scoped.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_sidebar_dependency.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_font_collection.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_footer_internal.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_form.html</loc></url>

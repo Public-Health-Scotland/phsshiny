@@ -65,7 +65,7 @@ this manager is invoked only when batch_mode is TRUE."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9013</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -163,7 +163,8 @@ this manager is invoked only when <code>batch_mode</code> is <code>TRUE</code>.<
 <span>  <span class="va">global_filter_items</span>,</span>
 <span>  <span class="va">added_rv</span>,</span>
 <span>  <span class="va">last_applied_rv</span>,</span>
-<span>  <span class="va">filter_prefix</span></span>
+<span>  <span class="va">filter_prefix</span>,</span>
+<span>  group_ids <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -206,6 +207,11 @@ Updated on each Apply so reset handlers can find the post-Apply value.</p></dd>
 <dd><p>Character. The page-scoped prefix for
 <code>session$userData</code> keys (e.g. <code>"home_filter_"</code>). Computed
 by the panel from <code>context$component_id</code> or <code>context$page_id</code>.</p></dd>
+
+
+<dt id="arg-group-ids">group_ids<a class="anchor" aria-label="anchor" href="#arg-group-ids"></a></dt>
+<dd><p>Named list mapping each sidebar group key to its filter
+ids, so the unsaved marker can show on the group that holds the change.</p></dd>
 
 </dl></div>
     <div class="section level2">

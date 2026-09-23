@@ -1,0 +1,250 @@
+/**
+ * PHS Filter Sidebar
+ *
+ * Behaviour for the page filter sidebar:
+ *   1. Collapse to a tab on wide screens, remembered for the session.
+ *   2. Drawer below 992px, with focus kept inside and returned on close.
+ *   3. Active filter counts on the heading, tab and drawer button.
+ *   4. Group reset buttons send the group key to the server.
+ */
+(function () {
+  "use strict";
+
+  try {
+    var NARROW = window.matchMedia("(max-width: 991.98px)");
+    var STORE_KEY = "phs-filter-sidebar-collapsed";
+    var FOCUSABLE =
+      'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
+      'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function readCollapsed() {
+      try {
+        return window.sessionStorage.getItem(STORE_KEY) === "true";
+      } catch (_e) {
+        return false;
+      }
+    }
+    function writeCollapsed(value) {
+      try {
+        window.sessionStorage.setItem(STORE_KEY, value ? "true" : "false");
+      } catch (_e) {
+        // Storage can be blocked. The sidebar still works for this page.
+      }
+    }
+
+    function gridOf(sidebar) {
+      return sidebar.closest(".phs-page-grid");
+    }
+    function drawerButtons(sidebar) {
+      return document.querySelectorAll(
+        '.phs-filter-drawer-toggle[aria-controls="' + sidebar.id + '"]',
+      );
+    }
+
+    // 1. Collapse --------------------------------------------------------------
+    function setCollapsed(sidebar, collapsed, moveFocus) {
+      if (NARROW.matches) collapsed = false;
+      sidebar.classList.toggle("phs-filter-sidebar--collapsed", collapsed);
+      var grid = gridOf(sidebar);
+      if (grid) grid.classList.toggle("phs-page-grid--filters-collapsed", collapsed);
+      var hide = sidebar.querySelector(".phs-filter-sidebar__hide");
+      var tab = sidebar.querySelector(".phs-filter-sidebar__tab");
+      if (hide) hide.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      if (tab) tab.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      if (moveFocus) {
+        if (collapsed && tab) tab.focus();
+        if (!collapsed) sidebar.querySelector(".phs-filter-sidebar__title").focus();
+      }
+    }
+
+    // 2. Drawer ----------------------------------------------------------------
+    var openDrawer = null;
+
+    function trapFocus(e) {
+      if (!openDrawer) return;
+      if (e.key === "Escape") {
+        closeDrawer();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      var items = Array.prototype.filter.call(
+        openDrawer.querySelectorAll(FOCUSABLE),
+        function (el) {
+          return el.offsetParent !== null;
+        },
+      );
+      if (items.length === 0) return;
+      var first = items[0];
+      var last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    function openDrawerFor(sidebar) {
+      openDrawer = sidebar;
+      sidebar.classList.add("phs-filter-sidebar--open");
+      sidebar.setAttribute("role", "dialog");
+      sidebar.setAttribute("aria-modal", "true");
+      sidebar.querySelector(".phs-filter-sidebar__hide-text").classList.add("phs-hidden");
+      sidebar.querySelector(".phs-filter-sidebar__close-text").classList.remove("phs-hidden");
+      var backdrop = document.createElement("div");
+      backdrop.className = "phs-filter-drawer-backdrop";
+      backdrop.addEventListener("click", closeDrawer);
+      document.body.appendChild(backdrop);
+      document.body.classList.add("phs-filter-drawer-open");
+      drawerButtons(sidebar).forEach(function (b) {
+        b.setAttribute("aria-expanded", "true");
+      });
+      sidebar.querySelector(".phs-filter-sidebar__title").focus();
+      document.addEventListener("keydown", trapFocus);
+    }
+
+    function closeDrawer() {
+      var sidebar = openDrawer;
+      if (!sidebar) return;
+      openDrawer = null;
+      sidebar.classList.remove("phs-filter-sidebar--open");
+      sidebar.removeAttribute("role");
+      sidebar.removeAttribute("aria-modal");
+      sidebar.querySelector(".phs-filter-sidebar__hide-text").classList.remove("phs-hidden");
+      sidebar.querySelector(".phs-filter-sidebar__close-text").classList.add("phs-hidden");
+      document.querySelectorAll(".phs-filter-drawer-backdrop").forEach(function (b) {
+        b.remove();
+      });
+      document.body.classList.remove("phs-filter-drawer-open");
+      document.removeEventListener("keydown", trapFocus);
+      var buttons = drawerButtons(sidebar);
+      buttons.forEach(function (b) {
+        b.setAttribute("aria-expanded", "false");
+      });
+      if (buttons.length) buttons[0].focus();
+    }
+
+    // 3. Counts ----------------------------------------------------------------
+    function updateCount(sidebar) {
+      var count = sidebar.querySelectorAll(".phs-filter-clear-btn:not(.d-none)").length;
+      var targets = Array.prototype.slice.call(
+        sidebar.querySelectorAll(".phs-filter-sidebar__count"),
+      );
+      drawerButtons(sidebar).forEach(function (b) {
+        var c = b.querySelector(".phs-filter-sidebar__count");
+        if (c) targets.push(c);
+      });
+      targets.forEach(function (el) {
+        el.textContent = count > 0 ? String(count) : "";
+        el.classList.toggle("phs-hidden", count === 0);
+      });
+      var tab = sidebar.querySelector(".phs-filter-sidebar__tab");
+      if (tab) {
+        tab.setAttribute(
+          "aria-label",
+          count > 0 ? "Show filters, " + count + " active" : "Show filters",
+        );
+      }
+    }
+
+    function initSidebar(sidebar) {
+      if (sidebar.getAttribute("data-phs-sidebar-init")) return;
+      sidebar.setAttribute("data-phs-sidebar-init", "true");
+      setCollapsed(sidebar, readCollapsed(), false);
+      updateCount(sidebar);
+      // Clear buttons show and hide as filters change, so watching their
+      // classes keeps the count right without a message of its own.
+      new MutationObserver(function () {
+        updateCount(sidebar);
+      }).observe(sidebar, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    }
+
+    function initAll() {
+      document.querySelectorAll(".phs-filter-sidebar").forEach(initSidebar);
+    }
+
+    // Events -------------------------------------------------------------------
+    document.addEventListener("click", function (e) {
+      var hide = e.target.closest(".phs-filter-sidebar__hide");
+      if (hide) {
+        var sidebar = hide.closest(".phs-filter-sidebar");
+        if (NARROW.matches) {
+          closeDrawer();
+        } else {
+          writeCollapsed(true);
+          setCollapsed(sidebar, true, true);
+        }
+        return;
+      }
+      var tab = e.target.closest(".phs-filter-sidebar__tab");
+      if (tab) {
+        writeCollapsed(false);
+        setCollapsed(tab.closest(".phs-filter-sidebar"), false, true);
+        return;
+      }
+      var toggle = e.target.closest(".phs-filter-drawer-toggle");
+      if (toggle) {
+        var target = document.getElementById(toggle.getAttribute("aria-controls"));
+        if (target) openDrawerFor(target);
+        return;
+      }
+      var reset = e.target.closest(".phs-filter-group__reset");
+      if (reset && window.Shiny) {
+        Shiny.setInputValue(
+          reset.getAttribute("data-shiny-input"),
+          reset.getAttribute("data-group"),
+          { priority: "event" },
+        );
+      }
+    });
+
+    function onBreakpoint() {
+      if (NARROW.matches) {
+        // Going narrow hides an expanded sidebar behind the drawer's
+        // closed state (fixed, translated off-screen). A control inside
+        // it would otherwise lose focus to <body> with no way back —
+        // send it to the drawer toggle that now opens the same sidebar.
+        document.querySelectorAll(".phs-filter-sidebar").forEach(function (s) {
+          if (
+            s.contains(document.activeElement) &&
+            !s.classList.contains("phs-filter-sidebar--open")
+          ) {
+            var toggle = drawerButtons(s)[0];
+            if (toggle) toggle.focus();
+          }
+        });
+      } else {
+        closeDrawer();
+      }
+      document.querySelectorAll(".phs-filter-sidebar").forEach(function (s) {
+        setCollapsed(s, readCollapsed(), false);
+      });
+    }
+    if (typeof NARROW.addEventListener === "function") {
+      NARROW.addEventListener("change", onBreakpoint);
+    } else if (typeof NARROW.addListener === "function") {
+      NARROW.addListener(onBreakpoint);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initAll);
+    } else {
+      initAll();
+    }
+    if (window.jQuery) {
+      jQuery(document).on("shiny:connected", initAll);
+    }
+
+    if (window.Shiny) {
+      Shiny.addCustomMessageHandler("phs_filter_group_reset_visibility", function (msg) {
+        var el = document.getElementById(msg.btn_id);
+        if (el) el.classList.toggle("d-none", !msg.show);
+      });
+    }
+  } catch (_phs_err) {
+    if (window.console && console.error) {
+      console.error("[phsshiny:phs-filter-sidebar] init failed:", _phs_err);
+    }
+  }
+})();

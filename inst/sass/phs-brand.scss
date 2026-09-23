@@ -180,6 +180,8 @@ $font-family-monospace: "Source Code Pro";
 // ============================================================================
 
 $phs-max-width: 1290px;
+// Page width when a filter sidebar shares the row, so content keeps about 800px
+$phs-max-width-wide: 1440px;
 $phs-content-narrow: 760px;
 $phs-content-padding: map-get($phs-spacing-scale, 4); // 16px
 

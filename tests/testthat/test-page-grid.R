@@ -41,3 +41,10 @@ test_that("a dashboard with filters uses the grid with a sidebar", {
   expect_match(html, "phs-page-grid phs-page-grid--filters", fixed = TRUE)
   expect_match(html, "phs-main-content phs-dashboard", fixed = TRUE)
 })
+
+test_that("the sidebar body is a size container for its filters", {
+  scss_dir <- system.file("sass", package = "phsshiny")
+  if (!nzchar(scss_dir)) scss_dir <- "../../inst/sass"
+  scss <- paste(readLines(file.path(scss_dir, "components", "_filter-sidebar.scss")), collapse = "\n")
+  expect_match(scss, "container-type: inline-size", fixed = TRUE)
+})

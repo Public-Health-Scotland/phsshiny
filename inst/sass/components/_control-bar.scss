@@ -1,15 +1,15 @@
 // PHS Control Panel — always-visible inputs
 //
 // Layout:
-//   div.phs-control-panel.phs-control-panel--{global|page|section|component}
-//     button.phs-control-toggle          ← mobile-only collapse toggle (optional)
+//   div.phs-control-panel.phs-control-panel--component
 //     div.phs-control-body               ← flex row; collapses on mobile
 //       div.phs-control-inputs           ← display:contents → children join body flex
 //       div.phs-control-actions          ← margin-left:auto → right-aligned in same row
 //
 // Chips are intentionally absent — the inputs themselves show current state.
-// Scope modifiers: --global (above all tabs), --page, --section, --component.
-// --collapsible modifier added by R when multiple items exist.
+// Page and global filters render in the filter sidebar (_filter-sidebar.scss)
+// instead of this panel. The component modifier is what remains: a
+// component's own controls, rendered as a toolbar in its card.
 
 // Shared control height — matches Bootstrap's default input height.
 // Defined at file scope so both .phs-control-panel and .phs-switch-control
@@ -79,91 +79,6 @@ $phs-ctrl-height: 2.375rem;
 }
 
 // ==============================================================================
-// Collapse toggle button
-// ==============================================================================
-// Rendered as the leading child of .phs-control-panel when the panel has multiple
-// items, visible only on narrow widths
-
-.phs-control-toggle {
-  display: none; // Revealed at narrow panel widths via @container query below
-
-  align-items: center;
-  justify-content: space-between;
-  gap: map-get($phs-spacing-scale, 2);
-  width: auto;
-  padding: 0.375rem 0.75rem;
-  background-color: transparent;
-  border: 1px solid var(--phs-color-primary, #{$phs-purple});
-  border-radius: var(--border-radius);
-  font-size: $phs-font-size-base;
-  font-weight: 600;
-  color: var(--phs-color-primary, #{$phs-purple});
-  cursor: pointer;
-  text-align: left;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
-
-  &:hover {
-    background-color: $phs-purple-10;
-    border-color: darken($phs-purple, 10%);
-    color: darken($phs-purple, 10%);
-  }
-
-  // Left cluster: label + active-count badge
-  .phs-control-toggle-label {
-    display: flex;
-    align-items: center;
-    gap: map-get($phs-spacing-scale, 2);
-  }
-
-  // Active filter count badge — hidden when count is zero
-  .phs-toggle-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.25rem;
-    height: 1.25rem;
-    padding: 0 0.3rem;
-    background-color: var(--phs-color-primary, #{$phs-purple});
-    color: var(--phs-color-on-primary);
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1;
-    border-radius: var(--bs-border-radius-pill);
-
-    &.d-none {
-      display: none !important;
-    }
-  }
-
-  // Chevron: rotates to indicate open/closed state
-  .phs-control-toggle-icon {
-    flex-shrink: 0;
-    transition: transform 0.2s ease;
-  }
-
-  &[aria-expanded="false"] .phs-control-toggle-icon {
-    transform: rotate(0deg);
-  }
-
-  &[aria-expanded="true"] .phs-control-toggle-icon {
-    transform: rotate(180deg);
-  }
-}
-
-@container (max-width: 767px) {
-  .phs-control-toggle {
-    display: flex;
-  }
-}
-
-.phs-control-toggle.phs-toggle-visible {
-  display: flex;
-}
-
-// ==============================================================================
 // Input row
 // ==============================================================================
 
@@ -175,11 +90,6 @@ $phs-ctrl-height: 2.375rem;
   align-items: flex-end;
   flex-wrap: wrap;
   gap: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
-
-  // JS adds this class on mobile when collapsed.
-  &.phs-inputs-collapsed {
-    display: none;
-  }
 }
 
 // display:contents dissolves the element so its children become direct flex
@@ -260,24 +170,11 @@ $phs-ctrl-height: 2.375rem;
 // inside a bslib tab-pane which can be much narrower than the viewport.
 // Container root is .phs-control-panel (container-type: inline-size above).
 
-// Note: the toggle button is NOT styled here because it lives in
-// .phs-page-heading-row (outside .phs-control-panel), so @container cannot
-// reach it.  Toggle visibility is controlled entirely by JS (.phs-toggle-visible).
 @container (max-width: 767px) {
   .phs-control-body {
     flex-direction: column;
     align-items: stretch;
     gap: map-get($phs-spacing-scale, 3);
-  }
-
-  // Grey frame appears only when the body is expanded (JS removes the class).
-  // border-radius matches the panel's own rounding when it is present.
-  .phs-control-panel--collapsible .phs-control-body:not(.phs-inputs-collapsed) {
-    background-color: var(--phs-color-surface-variant, #{$grey-light});
-    border: 1px solid var(--phs-color-border, #{$grey-medium});
-    border-radius: var(--border-radius-lg);
-    padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
-    margin-top: map-get($phs-spacing-scale, 2);
   }
 
   // Switch display:contents → wrapping flex so inputs form a 2-column grid
@@ -749,22 +646,6 @@ $phs-ctrl-height: 2.375rem;
   }
 }
 
-// Heading rows inside the Edit filters dropdown
-.phs-edit-filter-group-heading {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  color: var(--phs-color-text-muted, #{$grey-dark});
-  padding: map-get($phs-spacing-scale, 1) map-get($phs-spacing-scale, 2);
-  margin-top: map-get($phs-spacing-scale, 1);
-  border-top: 1px solid var(--phs-color-border, #{$grey-medium});
-
-  &:first-child {
-    border-top: none;
-    margin-top: 0;
-  }
-}
-
 // ==============================================================================
 // Edit filters panel
 // ==============================================================================
@@ -854,6 +735,24 @@ body > .selectize-dropdown {
   margin-bottom: map-get($phs-spacing-scale, 2);
 }
 
+// "Filtered by" — the fixed opening phrase, ahead of the per-scope groups.
+.phs-filter-caption-lead {
+  font-weight: 600;
+  color: var(--phs-color-fg, #{$phs-dark-grey});
+}
+
+// One scope's worth of the caption (its label plus what applied or was
+// skipped for it), wrapping as a unit within the caption's own flex-wrap.
+.phs-filter-caption-group {
+  color: var(--phs-color-text-muted, #{$grey-dark});
+}
+
+// The scope label itself, e.g. "All pages:" or "This chart:".
+.phs-filter-caption-scope {
+  font-weight: 600;
+  color: var(--phs-color-fg, #{$phs-dark-grey});
+}
+
 .phs-filter-caption-active {
   display: inline-flex;
   align-items: center;
@@ -877,59 +776,3 @@ body > .selectize-dropdown {
   font-weight: 600;
 }
 
-// =============================================================================
-// Narrow-viewport accordion: integration with the TOC
-// =============================================================================
-//
-// At narrow viewports (< lg, i.e. < 992px - the same threshold as the
-// TOC accordion and the navbar collapse), the control-panel toggle
-// renders as an accordion alongside the TOC accordion. When both are
-// present they read as a connected pair. These rules are additive
-// (no overrides of the base `.phs-control-toggle` block).
-
-@include media-breakpoint-down(lg) {
-  // Toggle button- the base rule defines the structural
-  // shape; these overrides adapt the colour palette, padding, hover
-  // treatment, and the expand-state border.
-  .phs-control-toggle {
-    width: 100%;
-    padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
-    background-color: var(--phs-color-surface);
-    border: 1px solid var(--phs-color-border, #{$grey-medium});
-    color: var(--phs-color-fg, #{$phs-dark-grey});
-
-    &:hover {
-      background-color: var(--phs-color-surface);
-      border-color: var(--phs-color-border, #{$grey-medium});
-      color: var(--phs-color-primary, #{$phs-purple});
-      font-weight: 700;
-    }
-
-    &[aria-expanded="true"] {
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-      border-bottom: none;
-    }
-  }
-
-  .phs-control-toggle-icon {
-    display: inline-flex;
-    align-items: center;
-
-    > svg {
-      width: 1em;
-      height: 1em;
-    }
-  }
-
-  // Content card (expanded state)
-  .phs-control-panel--collapsible .phs-control-body:not(.phs-inputs-collapsed) {
-    background-color: var(--phs-color-surface);
-    border: 1px solid var(--phs-color-border, #{$grey-medium});
-    border-top: none;
-    border-bottom-left-radius: var(--border-radius);
-    border-bottom-right-radius: var(--border-radius);
-    padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
-    margin-top: 0;
-  }
-}

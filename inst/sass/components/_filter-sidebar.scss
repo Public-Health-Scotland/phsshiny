@@ -1,0 +1,322 @@
+// ==============================================================================
+// Filter sidebar
+// ==============================================================================
+// Page and global filters beside the content. Sticky below the navbar with
+// its own scroll, a pinned footer, a collapsed tab on wide screens and a
+// drawer from the right below 992px.
+
+$phs-sidebar-offset: calc(
+  var(--phs-navbar-height, 160px) + var(--phs-banner-height, 0px) +
+    #{map-get($phs-spacing-scale, 4)}
+);
+
+.phs-filter-sidebar {
+  position: sticky;
+  top: $phs-sidebar-offset;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - #{$phs-sidebar-offset} - #{map-get($phs-spacing-scale, 4)});
+  border: 1px solid var(--phs-color-border);
+  border-radius: var(--border-radius);
+  background-color: var(--phs-color-surface);
+}
+
+.phs-filter-sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: map-get($phs-spacing-scale, 2);
+  padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
+  border-bottom: 1px solid var(--phs-color-border);
+}
+
+.phs-filter-sidebar__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.phs-filter-sidebar__count {
+  display: inline-block;
+  margin-left: map-get($phs-spacing-scale, 2);
+  padding: 0 map-get($phs-spacing-scale, 2);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background-color: var(--phs-color-primary);
+  color: var(--phs-color-on-primary, #{$white});
+}
+
+// A size container for its own filters, so the tree-select and range
+// inputs inside (already built as container-query components for the
+// inline control panel) also adapt correctly to the sidebar's width.
+.phs-filter-sidebar__body {
+  container-type: inline-size;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: map-get($phs-spacing-scale, 4);
+  display: flex;
+  flex-direction: column;
+  gap: map-get($phs-spacing-scale, 5);
+}
+
+.phs-filter-sidebar__footer {
+  border-top: 1px solid var(--phs-color-border);
+  padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
+  background-color: var(--phs-color-surface);
+}
+
+.phs-filter-sidebar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: map-get($phs-spacing-scale, 2);
+}
+
+.phs-filter-unsaved {
+  margin: 0 0 map-get($phs-spacing-scale, 2);
+  font-size: 0.875rem;
+}
+
+// The legend and the group's Reset button are direct siblings inside the
+// fieldset (see build_filter_group() in R/components_filter_sidebar.R,
+// which keeps the legend as the fieldset's first child so it is read as
+// the fieldset's accessible name). Laying the fieldset out as a wrapping
+// flex row, rather than wrapping the two in a heading element, puts them
+// on one line without breaking that requirement. The description and the
+// items list each take `flex-basis: 100%`, which forces them onto their
+// own row in a wrapping flex container.
+.phs-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: map-get($phs-spacing-scale, 2);
+  border: 0;
+  margin: 0;
+  padding: 0;
+
+  > .phs-filter-group__legend {
+    flex: 1 1 auto;
+    float: none;
+    width: auto;
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  > .phs-filter-group__reset {
+    flex: 0 0 auto;
+  }
+
+  // flex-basis: 100% is only the two rows' *preferred* size. Without an
+  // explicit min-width, a flex item's automatic minimum on the main axis
+  // (horizontal, since .phs-filter-group is a row) is its content's
+  // un-shrunk width, so a wide compound filter inside .phs-filter-group__items
+  // would set the floor these rows are allowed to shrink to, and the
+  // fieldset — and everything above it, up to the sidebar itself — would
+  // rather overflow than go narrower than that. min-width: 0 removes that
+  // floor so the rows actually shrink to the sidebar's column.
+  > .phs-filter-group__description,
+  > .phs-filter-group__items {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  // Inputs fill the sidebar width, one per row. Each is a cross-axis item
+  // of .phs-filter-group__items' column layout, which already stretches
+  // it to that width. min-width: 0 stops a flex or grid row nested inside
+  // it (the scoped-filter pair, a numeric range, a date range) from
+  // reasserting its own un-shrunk content width back up through it.
+  .phs-filter-item-wrapper,
+  .phs-filter-item-wrapper--wide,
+  .phs-optional-filter-wrapper,
+  .shiny-input-container,
+  .form-group,
+  .phs-range-input,
+  .phs-switch-control {
+    max-width: 100%;
+    width: 100%;
+    min-width: 0;
+  }
+
+  // The scoped-filter level/value pair and the numeric-range / date-range
+  // compounds are row-flex layouts in their own right (see _inputs.scss
+  // and _control-bar.scss), so the same min-width: 0 is needed one level
+  // further in, on the row itself and on the tree-select trigger, so they
+  // fill the sidebar's width rather than their own content width.
+  .phs-scoped-select-pair,
+  .phs-range-controls,
+  .input-daterange,
+  .phs-tree-select,
+  .phs-tree-select-trigger {
+    width: 100%;
+    min-width: 0;
+  }
+
+  // _inputs.scss gives each half of the scoped-filter compound a 7rem
+  // floor, sized for the wider inline control panel it was designed
+  // for. The sidebar column doesn't have 7rem to spare either side of
+  // the arrow separator, so here the halves shrink freely instead — the
+  // 50/50 split (flex: 1 1 0, unchanged) still holds, and the tree-select
+  // trigger's own text-overflow: ellipsis is what keeps a long selection
+  // legible at whatever width that leaves each half.
+  //
+  // _inputs.scss's own rule is `.phs-scoped-select .phs-scoped-select-level`
+  // — two classes, the same specificity a bare `.phs-filter-group
+  // .phs-scoped-select-level` would have, so it would lose the tie to
+  // source order (_inputs.scss imports after this file). Including the
+  // `.phs-scoped-select` ancestor here too adds a third class, so this
+  // rule wins on specificity rather than on import order.
+  .phs-scoped-select .phs-scoped-select-level,
+  .phs-scoped-select .phs-scoped-select-value {
+    min-width: 0;
+  }
+}
+
+.phs-filter-group__description {
+  margin: 0 0 map-get($phs-spacing-scale, 2);
+  font-size: 0.8125rem;
+  color: var(--phs-color-text-muted);
+}
+
+.phs-filter-group__items {
+  display: flex;
+  flex-direction: column;
+  gap: map-get($phs-spacing-scale, 3);
+  margin-top: map-get($phs-spacing-scale, 2);
+  min-width: 0;
+}
+
+.phs-filter-group--unsaved .phs-filter-group__legend::after {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: map-get($phs-spacing-scale, 2);
+  border-radius: 50%;
+  background-color: var(--phs-color-primary);
+  vertical-align: middle;
+}
+
+// Collapsed tab: only shown when collapsed on wide screens.
+.phs-filter-sidebar__tab {
+  display: none;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--phs-color-fg);
+  writing-mode: vertical-rl;
+  padding: map-get($phs-spacing-scale, 4) map-get($phs-spacing-scale, 2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.phs-filter-sidebar--collapsed {
+  .phs-filter-sidebar__header,
+  .phs-filter-sidebar__body,
+  .phs-filter-sidebar__footer {
+    display: none;
+  }
+  .phs-filter-sidebar__tab {
+    display: flex;
+    align-items: center;
+    gap: map-get($phs-spacing-scale, 2);
+  }
+}
+
+// Drawer button: narrow screens only, sticky under the navbar.
+.phs-filter-drawer-toggle {
+  display: none;
+}
+
+@include media-breakpoint-down(lg) {
+  .phs-filter-drawer-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: map-get($phs-spacing-scale, 2);
+    position: sticky;
+    top: $phs-sidebar-offset;
+    z-index: 5;
+    margin-bottom: map-get($phs-spacing-scale, 4);
+    background-color: var(--phs-color-surface);
+  }
+
+  .phs-filter-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    // The wide-screen rule above sets align-self: start for the sticky
+    // grid placement. Fixed positioning takes the drawer out of that grid,
+    // but the drawer would otherwise still float at its content height
+    // instead of filling top: 0 to bottom: 0 — stretch is what makes the
+    // fixed box take the full viewport height, so the body can scroll
+    // inside it and the footer stays pinned to the bottom of the screen.
+    align-self: stretch;
+    // unquote() so Sass doesn't evaluate the CSS min() (also a Sass fn) at compile.
+    width: unquote("min(360px, 90vw)");
+    max-height: none;
+    border-radius: 0;
+    z-index: 1060;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
+  }
+
+  .phs-filter-sidebar--open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.2s ease;
+  }
+
+  .phs-filter-sidebar--collapsed {
+    .phs-filter-sidebar__header,
+    .phs-filter-sidebar__body,
+    .phs-filter-sidebar__footer {
+      display: flex;
+    }
+    .phs-filter-sidebar__tab {
+      display: none;
+    }
+  }
+}
+
+// The same overlay token _navbar.scss uses for its own backdrop, so the
+// drawer darkens the page behind it by the same amount, and follows the
+// light/dark theme toggle at runtime rather than a value fixed at compile.
+.phs-filter-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  background-color: var(--phs-color-overlay);
+}
+
+body.phs-filter-drawer-open {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phs-filter-sidebar {
+    transition: none;
+  }
+}
+
+// Component toolbar: one row in the card header.
+.phs-component-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: map-get($phs-spacing-scale, 3);
+  padding: map-get($phs-spacing-scale, 2) map-get($phs-spacing-scale, 4);
+}
+
+.phs-component-toolbar__label {
+  align-self: center;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--phs-color-text-muted);
+}

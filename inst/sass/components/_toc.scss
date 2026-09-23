@@ -1,77 +1,17 @@
 // Page-level Table of Contents (TOC) sidebar
 //
-// Opt-in via `phs_page(toc = TRUE)`. The `.phs-page-with-toc` wrapper
-// takes over `.phs-main-content`'s width-constraining role and lays
-// out three children on a CSS grid:
+// Opt-in via `phs_page(toc = TRUE)`. The columns that place the contents
+// list beside the header, the content and (when present) the filter
+// sidebar are defined in `_page-grid.scss`. This file styles the
+// `<aside>` itself: its sticky position, its narrow-viewport disclosure
+// toggle, and the link list inside it.
 //
-//   Wide (>= 992px):
-//     +-------------------------------------+
-//     |  <header>     (spans both columns)  |
-//     +------------+------------------------+
-//     |  <aside>   |  <main>                |
-//     |  (sticky)  |  (sections)            |
-//     +------------+------------------------+
-//
-//   Narrow (< 992px):
-//     +-----------------------+
-//     |  <header>             |
-//     +-----------------------+
-//     |  <aside>  (accordion) |
-//     +-----------------------+
-//     |  <main>   (sections)  |
-//     +-----------------------+
-
-// =============================================================================
-// Layout: page-with-toc grid wrapper takes over .phs-main-content's chrome
-// =============================================================================
-
-.phs-page-with-toc {
-  // Same width constraints `.phs-main-content` would apply alone.
-  max-width: $phs-max-width;
-  margin: 0 auto map-get($phs-spacing-scale, 12) auto;
-  padding: 0 map-get($phs-spacing-scale, 10);
-
-  @include media-breakpoint-down(sm) {
-    padding-left: map-get($phs-spacing-scale, 4);
-    padding-right: map-get($phs-spacing-scale, 4);
-  }
-
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  grid-template-areas:
-    "header  header"
-    "toc     main";
-  column-gap: map-get($phs-spacing-scale, 8);
-  row-gap: 0;
-
-  > .phs-page-header {
-    grid-area: header;
-  }
-  > .phs-toc {
-    grid-area: toc;
-  }
-  > .phs-main-content {
-    grid-area: main;
-    // The wrapped takes over <main> width
-    max-width: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  // Narrow viewport: single column, TOC accordion above main content.
-  @include media-breakpoint-down(lg) {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "header"
-      "toc"
-      "main";
-    row-gap: 0;
-
-    > .phs-page-header {
-      margin-bottom: map-get($phs-spacing-scale, 4);
-    }
-  }
-}
+// The disclosure (toggle button + `[hidden]` nav) is not only a narrow-
+// viewport thing. A page with both a contents list and a filter sidebar
+// gives the sidebar the second column from 992px, so the contents list
+// stays a disclosure until 1400px, where a third column opens up for it.
+// Every narrow-viewport rule below is therefore mirrored for that
+// filters-and-medium-width range, wrapped in `.phs-page-grid--filters &`.
 
 // =============================================================================
 // TOC sidebar
@@ -96,6 +36,14 @@
     position: static;
     max-height: none;
     overflow: visible;
+  }
+
+  .phs-page-grid--filters & {
+    @media (min-width: 992px) and (max-width: 1399.98px) {
+      position: static;
+      max-height: none;
+      overflow: visible;
+    }
   }
 }
 
@@ -122,6 +70,12 @@
 
   @include media-breakpoint-down(lg) {
     display: flex;
+  }
+
+  .phs-page-grid--filters & {
+    @media (min-width: 992px) and (max-width: 1399.98px) {
+      display: flex;
+    }
   }
 
   &:hover {
@@ -172,6 +126,17 @@
     border-bottom-right-radius: var(--border-radius);
     padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
   }
+
+  .phs-page-grid--filters & {
+    @media (min-width: 992px) and (max-width: 1399.98px) {
+      border-left: none;
+      border: 1px solid var(--phs-color-border, #{$grey-medium});
+      border-top: none;
+      border-bottom-left-radius: var(--border-radius);
+      border-bottom-right-radius: var(--border-radius);
+      padding: map-get($phs-spacing-scale, 3) map-get($phs-spacing-scale, 4);
+    }
+  }
 }
 
 // Wide-viewport override: the nav is always visible at wide widths,
@@ -180,8 +145,24 @@
 // `!important` is required here. Bootstrap's reset (via bslib) ships
 // `[hidden] { display: none !important; }`. We're overriding for a single,
 // scoped case.
+//
+// The two rules below split "wide" differently depending on whether the
+// page has a filter sidebar, rather than applying one rule and then
+// carving an exception out of it. A page with only a contents list gets
+// its own column from 992px, so the override starts there. A page with
+// both a contents list and a sidebar gives the sidebar the column the
+// contents list would otherwise widen into until 1400px, so there the
+// contents list stays a disclosure ([hidden] still governs it) until the
+// override starts at 1400px instead. Neither rule needs to out-specify
+// the other, so neither needs the override flag repeated to win against it.
 @include media-breakpoint-up(lg) {
-  .phs-toc > .phs-toc__nav {
+  .phs-page-grid--toc:not(.phs-page-grid--filters) .phs-toc > .phs-toc__nav {
+    display: block !important;
+  }
+}
+
+@include media-breakpoint-up(xxl) {
+  .phs-page-grid--filters .phs-toc > .phs-toc__nav {
     display: block !important;
   }
 }
@@ -203,6 +184,20 @@
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
+  }
+
+  .phs-page-grid--filters & {
+    @media (min-width: 992px) and (max-width: 1399.98px) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
   }
 }
 
@@ -249,32 +244,15 @@
       text-decoration: underline;
     }
   }
-}
 
-// =============================================================================
-// Accordion adjacency: drop bottom border when followed by another accordion
-// =============================================================================
-//
-// When a TOC accordion and a control-panel accordion stack at narrow
-// viewports, the TOC's bottom border meets the control panel's top
-// border. Dropping the TOC's bottom border resolves the doubling.
-
-@include media-breakpoint-down(lg) {
-  .phs-page-with-toc:has(.phs-control-toggle.phs-toggle-visible) {
-    > .phs-toc {
-      // Toggle (collapsed): drop bottom border + radii so the next
-      // accordion's top border is the shared line.
-      .phs-toc__toggle:not([aria-expanded="true"]) {
-        border-bottom: none;
-        border-bottom-left-radius: 0;
-        border-bottom-right-radius: 0;
-      }
-
-      // Nav (expanded): same treatment
-      .phs-toc__nav {
-        border-bottom: none;
-        border-bottom-left-radius: 0;
-        border-bottom-right-radius: 0;
+  .phs-page-grid--filters & {
+    @media (min-width: 992px) and (max-width: 1399.98px) {
+      margin-left: 0;
+      padding-left: 0;
+      border-left: none;
+      &[aria-current="location"] {
+        border-left: none;
+        text-decoration: underline;
       }
     }
   }

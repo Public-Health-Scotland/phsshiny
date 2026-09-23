@@ -9,7 +9,6 @@
 //   6. Selectize "+N more" badge: compact count for overflow multi-select items.
 //   7. Switch control: update active class and fire Shiny.setInputValue on radio change.
 //   8. Per-filter clear button: show/hide based on active state from server.
-//   9. Mobile control panel collapse: toggle inputs visibility at ≤575px.
 //
 // Tree-select all-option (the "All" label is a tree-branch wrapping the choices).
 
@@ -187,6 +186,21 @@ $(document).on("shiny:connected", function () {
       if (hadFocus) {
         var $panel = $(el).closest(".phs-control-panel");
         focusFirstControlIn($panel);
+      }
+      // Each key is a group fieldset's id, keyed by whether that group
+      // holds a staged value away from what was last applied.
+      if (msg.groups) {
+        Object.keys(msg.groups).forEach(function (groupId) {
+          var group = document.getElementById(groupId);
+          if (group) {
+            group.classList.toggle("phs-filter-group--unsaved", msg.groups[groupId]);
+          }
+        });
+      }
+      var sidebar = el.closest(".phs-filter-sidebar");
+      if (sidebar) {
+        var unsaved = sidebar.querySelector(".phs-filter-unsaved");
+        if (unsaved) unsaved.classList.toggle("phs-hidden", !msg.show);
       }
     });
 
@@ -389,21 +403,6 @@ $(document).on("shiny:connected", function () {
       } else {
         $clearBtn.addClass("d-none");
       }
-
-      // Update the active-filter count badge on the toggle button for this panel.
-      // Count visible clear buttons (one per active filter) within the panel.
-      var $panel = $clearBtn.closest(".phs-control-panel");
-      var activeCount = $panel.find(
-        ".phs-filter-clear-btn:not(.d-none)",
-      ).length;
-      var $badge = $panel.find(".phs-toggle-count").first();
-      if ($badge.length) {
-        if (activeCount > 0) {
-          $badge.text(activeCount).removeClass("d-none");
-        } else {
-          $badge.text("").addClass("d-none");
-        }
-      }
     });
 
     // When the user clicks a clear button, fire a Shiny input with the bare filter ID.
@@ -427,76 +426,6 @@ $(document).on("shiny:connected", function () {
           .first();
         if ($focusTarget.length) $focusTarget.trigger("focus");
       });
-    });
-
-    // ============================================================================
-    // 9. Control-panel collapse (viewport-based, aligned with TOC + navbar)
-    // ============================================================================
-
-    var CTRL_NARROW_QUERY = window.matchMedia("(max-width: 991.98px)");
-
-    function applyCollapseForViewport($btn, $body, isNarrow) {
-      if (isNarrow) {
-        // First entry to narrow viewport: collapse and record init flag
-        // so subsequent matchMedia firings inside the narrow band keep
-        // the user's chosen state.
-        if (!$body.data("phs-collapse-init")) {
-          $body.addClass("phs-inputs-collapsed");
-          $btn.attr("aria-expanded", "false");
-          $body.data("phs-collapse-init", true);
-        }
-        $btn.addClass("phs-toggle-visible");
-      } else {
-        // Wide viewport: body always visible; clear init so next narrow
-        // visit starts collapsed again. Forces expansion regardless of
-        // the user's prior collapse - at wide widths there's no toggle
-        // affordance for them to re-open, so we cannot leave it
-        // collapsed.
-        $body.removeClass("phs-inputs-collapsed");
-        $btn.attr("aria-expanded", "true");
-        $body.removeData("phs-collapse-init");
-        $btn.removeClass("phs-toggle-visible");
-      }
-    }
-
-    // Wire each collapse-toggle button to a matchMedia listener.
-    $("[data-phs-collapse-target]").each(function () {
-      var $btn = $(this);
-      var bodyId = $btn.data("phsCollapseTarget");
-      // Look up by literal id rather than parsing a selector: getElementById
-      // accepts any id, so a special character in the id can never throw and
-      // abort init (jQuery's $('#' + id) would).
-      var $body = $(document.getElementById(bodyId));
-      if (!$body.length) return;
-
-      // Apply once with the current matchMedia state, then listen for
-      // future threshold crossings.
-      applyCollapseForViewport($btn, $body, CTRL_NARROW_QUERY.matches);
-
-      var listener = function (e) {
-        applyCollapseForViewport($btn, $body, e.matches);
-      };
-      if (typeof CTRL_NARROW_QUERY.addEventListener === "function") {
-        CTRL_NARROW_QUERY.addEventListener("change", listener);
-      } else if (typeof CTRL_NARROW_QUERY.addListener === "function") {
-        // Safari < 14 fallback.
-        CTRL_NARROW_QUERY.addListener(listener);
-      }
-    });
-
-    $(document).on("click", "[data-phs-collapse-target]", function () {
-      var $btn = $(this);
-      var bodyId = $btn.data("phsCollapseTarget");
-      var $body = $(document.getElementById(bodyId));
-      var collapsed = $body.hasClass("phs-inputs-collapsed");
-
-      if (collapsed) {
-        $body.removeClass("phs-inputs-collapsed");
-        $btn.attr("aria-expanded", "true");
-      } else {
-        $body.addClass("phs-inputs-collapsed");
-        $btn.attr("aria-expanded", "false");
-      }
     });
   } catch (_phs_err) {
     if (window.console && console.error) {

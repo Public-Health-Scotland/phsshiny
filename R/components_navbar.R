@@ -49,6 +49,32 @@ phs_navbar_internal <- function(theme_mode = TRUE,
   )
 }
 
+#' The navbar's Filters control
+#'
+#' @description
+#' Opens the filter sidebar, or the drawer on a narrow screen. \code{build_app_core()}
+#' places it in \code{.navbar-header}, the row that holds the brand and the
+#' mobile menu toggle and stays on screen at every width, rather than inside
+#' \code{.navbar-collapse}, which is hidden until a narrow-screen reader opens
+#' the menu. The script shows it only while the open page has filters, and
+#' points it at that page's sidebar.
+#'
+#' @return A \code{<button>} tag.
+#' @keywords internal
+build_navbar_filters_control <- function() {
+  htmltools::tags$button(
+    type = "button",
+    class = "nav-link phs-navbar-filters phs-hidden",
+    `aria-expanded` = "false",
+    bsicons::bs_icon("funnel", a11y = "deco"),
+    htmltools::tags$span(class = "phs-navbar-filters__label", "Filters"),
+    htmltools::tags$span(
+      class = "phs-navbar-filters__count phs-hidden",
+      `aria-hidden` = "true"
+    )
+  )
+}
+
 #' Navbar JavaScript Dependency
 #'
 #' @description

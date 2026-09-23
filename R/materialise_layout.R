@@ -102,24 +102,20 @@ resolve_page_controls <- function(x, page_id, page_ns, context) {
 #' @param toc_aside Contents list tag or \code{NULL}.
 #' @param main_children List of tags for \code{<main>}, without the header.
 #' @param sidebar Filter sidebar tag or \code{NULL}.
-#' @param sidebar_id Character or \code{NULL}. The sidebar's id, for the
-#'   drawer button.
 #' @param main_class Character. Classes for \code{<main>}.
 #'
 #' @return A tag.
 #' @keywords internal
 assemble_page_grid <- function(page_id, header, toc_aside, main_children,
-                               sidebar = NULL, sidebar_id = NULL,
+                               sidebar = NULL,
                                main_class = "phs-main-content") {
   has_grid <- !is.null(toc_aside) || !is.null(sidebar)
-  drawer_button <- if (!is.null(sidebar)) build_filter_drawer_button(sidebar_id)
 
   main_content <- do.call(
     htmltools::tags$main,
     c(
       list(id = paste0("main-content-", page_id), class = main_class, role = "main"),
       if (!has_grid) list(header),
-      list(drawer_button),
       main_children
     )
   )
@@ -350,8 +346,7 @@ materialise.phs_page <- function(x, ns = shiny::NS(NULL),
       header = page_header_ui,
       toc_aside = toc_bundle$aside,
       main_children = child_uis,
-      sidebar = sidebar_ui,
-      sidebar_id = page_ns("filter_sidebar")
+      sidebar = sidebar_ui
     ),
     if (!is.null(toc_bundle$aside)) phs_toc_dependency()
   )

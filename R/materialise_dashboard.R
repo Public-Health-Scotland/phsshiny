@@ -72,7 +72,6 @@ materialise.phs_dashboard <- function(x, ns = shiny::NS(NULL),
     toc_aside = NULL,
     main_children = list(grid_ui),
     sidebar = if (!is.null(filter_panel_result)) filter_panel_result$ui,
-    sidebar_id = page_ns("filter_sidebar"),
     main_class = "phs-main-content phs-dashboard"
   )
 

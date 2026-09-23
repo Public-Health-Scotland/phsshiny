@@ -11,7 +11,6 @@
 
 $phs-toc-width: 220px;
 $phs-sidebar-width: 280px;
-$phs-sidebar-collapsed-width: 44px;
 
 .phs-page-grid {
   max-width: $phs-max-width;
@@ -79,14 +78,22 @@ $phs-sidebar-collapsed-width: 44px;
     }
   }
 
-  // Collapsed to the tab: the content takes the width back.
+  // Collapsed: no rail. The filters column is dropped entirely and the
+  // content takes the full width, same as a page with no sidebar at all.
   &.phs-page-grid--filters-collapsed {
     @include media-breakpoint-up(lg) {
-      grid-template-columns: minmax(0, 1fr) $phs-sidebar-collapsed-width;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "header"
+        "toc"
+        "main";
     }
     @include media-breakpoint-up(xxl) {
       &.phs-page-grid--toc {
-        grid-template-columns: $phs-toc-width minmax(0, 1fr) $phs-sidebar-collapsed-width;
+        grid-template-columns: $phs-toc-width minmax(0, 1fr);
+        grid-template-areas:
+          "header header"
+          "toc    main";
       }
     }
   }

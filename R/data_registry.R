@@ -48,6 +48,62 @@ collect_data_declarations <- function(pages) {
   stats::setNames(found[first], ids[first])
 }
 
+#' Does any page in the application render a filter sidebar?
+#'
+#' @description
+#' Walks the page tree, following the same route into a topic's children as
+#' \code{\link{collect_data_declarations}()} does into a component's, and
+#' decides for each \code{phs_page} / \code{phs_dashboard} whether it would
+#' end up with a filter sidebar. This mirrors the smart-default rule
+#' \code{resolve_page_controls()} (\code{R/materialise_layout.R}) applies at
+#' materialise time: an explicit \code{phs_control_panel} always renders
+#' one, a page left at the default renders one only when the app declares
+#' \code{global_controls}, and a page that opts out with
+#' \code{controls = FALSE} never does. \code{build_app_core()} uses the
+#' answer to decide whether the navbar carries a Filters control at all -
+#' one walk answers it for every page rather than each page deciding for
+#' itself after the fact.
+#'
+#' @param pages A list of page or topic descriptors.
+#' @param global_controls The app's \code{global_controls} argument, or
+#'   \code{NULL}.
+#' @return \code{TRUE} if at least one page would render a sidebar.
+#' @keywords internal
+app_has_filters <- function(pages, global_controls) {
+  globals_declared <- !is.null(global_controls) && length(global_controls) > 0
+
+  page_would_show_sidebar <- function(node) {
+    if (inherits(node$controls, "phs_control_panel")) {
+      return(TRUE)
+    }
+    is.null(node$controls) && globals_declared
+  }
+
+  visit <- function(node) {
+    if (is.null(node)) {
+      return(FALSE)
+    }
+    if (inherits(node, c("phs_page", "phs_dashboard"))) {
+      return(page_would_show_sidebar(node))
+    }
+    if (inherits(node, "phs_topic")) {
+      for (child in node$children %||% list()) {
+        if (visit(child)) {
+          return(TRUE)
+        }
+      }
+    }
+    FALSE
+  }
+
+  for (page in pages) {
+    if (visit(page)) {
+      return(TRUE)
+    }
+  }
+  FALSE
+}
+
 #' Count what an application's pages are made of
 #'
 #' @description

@@ -10,7 +10,6 @@ assemble_page_grid(
   toc_aside,
   main_children,
   sidebar = NULL,
-  sidebar_id = NULL,
   main_class = "phs-main-content"
 )
 }
@@ -24,9 +23,6 @@ assemble_page_grid(
 \item{main_children}{List of tags for \code{<main>}, without the header.}
 
 \item{sidebar}{Filter sidebar tag or \code{NULL}.}
-
-\item{sidebar_id}{Character or \code{NULL}. The sidebar's id, for the
-drawer button.}
 
 \item{main_class}{Character. Classes for \code{<main>}.}
 }

@@ -108,18 +108,31 @@ $(document).on("shiny:connected", function () {
       },
     );
 
+    // A panel's own inputs sit inside one of two containers depending on
+    // scope: a component toolbar's .phs-control-inputs, or a sidebar
+    // group's .phs-filter-group__items (a sidebar can hold more than one
+    // group, but $panel.find() below already searches the whole subtree,
+    // so naming the items container once covers every group in it).
+    // Building the selector from both, rather than naming only one,
+    // keeps this in step with FILTER_SCOPE_SELECTOR above.
+    var FOCUSABLE_CONTROL_SELECTOR = [".phs-control-inputs", ".phs-filter-group__items"]
+      .map(function (container) {
+        return [
+          container + " button:not(.d-none)",
+          container + ' [tabindex="0"]',
+          container + ' input:not([type="hidden"])',
+          container + " select",
+          container + " textarea",
+        ].join(", ");
+      })
+      .join(", ");
+
     // Move focus to the first focusable control inside a panel. Called
     // after Apply, Reset, or Clear removes the previously-focused button.
     function focusFirstControlIn($panel) {
       if (!$panel || !$panel.length) return;
       var $first = $panel
-        .find(
-          ".phs-control-inputs button:not(.d-none), " +
-            '.phs-control-inputs [tabindex="0"], ' +
-            '.phs-control-inputs input:not([type="hidden"]), ' +
-            ".phs-control-inputs select, " +
-            ".phs-control-inputs textarea",
-        )
+        .find(FOCUSABLE_CONTROL_SELECTOR)
         .filter(":visible")
         .first();
       if ($first.length) $first.trigger("focus");
@@ -133,11 +146,19 @@ $(document).on("shiny:connected", function () {
     //   data-shiny-input = the namespaced Shiny input ID to fire
     //   data-action      = "add" | "remove"
 
+    // An optional filter's own row lives inside whichever scope holds its
+    // controls: a page or global panel is a .phs-filter-sidebar, a
+    // component's own panel is a .phs-control-panel. closest() on a
+    // selector that never matches an ancestor returns an empty jQuery set
+    // rather than failing loudly, so a lookup that only names one of the
+    // two silently does nothing in the other - this names both.
+    var FILTER_SCOPE_SELECTOR = ".phs-control-panel, .phs-filter-sidebar";
+
     $(document).on("click", ".phs-filter-edit-item", function () {
       var filterId = $(this).data("filterId");
       var inputId = $(this).data("shinyInput");
       var action = $(this).data("action");
-      var $panel = $(this).closest(".phs-control-panel");
+      var $panel = $(this).closest(FILTER_SCOPE_SELECTOR);
 
       if (!filterId || !inputId || typeof Shiny === "undefined") return;
 
@@ -184,7 +205,7 @@ $(document).on("shiny:connected", function () {
       // don't land on <body>. The panel's aria-live region announces the
       // applied filter state, so the move is silent for screen readers.
       if (hadFocus) {
-        var $panel = $(el).closest(".phs-control-panel");
+        var $panel = $(el).closest(FILTER_SCOPE_SELECTOR);
         focusFirstControlIn($panel);
       }
       // Each key is a group fieldset's id, keyed by whether that group
@@ -219,7 +240,7 @@ $(document).on("shiny:connected", function () {
         .find(".phs-filter-edit-item")
         .first()
         .attr("data-filter-id");
-      var $panel = $row.closest(".phs-control-panel");
+      var $panel = $row.closest(FILTER_SCOPE_SELECTOR);
       $panel
         .find('.phs-optional-filter-wrapper[data-filter-id="' + filterId + '"]')
         .toggleClass("d-none", !isActive);
@@ -276,7 +297,7 @@ $(document).on("shiny:connected", function () {
       // After a reset, the group itself hides (no filters are active) — focus
       // would fall to <body>. Move it to the first control so keyboard users
       // stay anchored in the panel.
-      var $panel = $group.closest(".phs-control-panel");
+      var $panel = $group.closest(FILTER_SCOPE_SELECTOR);
       focusFirstControlIn($panel);
       // Announce to screen readers
       var announcer = document.getElementById(msg.announcer_id);
@@ -310,20 +331,31 @@ $(document).on("shiny:connected", function () {
       ).insertAfter($items.first());
     }
 
+    // A descendant selector, not an ancestor one, so it needs both halves
+    // of FILTER_SCOPE_SELECTOR written out rather than reusing that
+    // string directly - ".phs-control-panel, .phs-filter-sidebar
+    // .selectize-control" would only apply the descendant part to the
+    // second half.
     $(document).on("shiny:value shiny:idle", function () {
       requestAnimationFrame(function () {
-        $(".phs-control-panel .selectize-control").each(function () {
+        $(
+          ".phs-control-panel .selectize-control, .phs-filter-sidebar .selectize-control",
+        ).each(function () {
           updateSelectizeSummary($(this));
         });
       });
     });
 
-    $(document).on("change", ".phs-control-panel select", function () {
-      var $ctrl = $(this)
-        .closest(".shiny-input-container")
-        .find(".selectize-control");
-      if ($ctrl.length) updateSelectizeSummary($ctrl);
-    });
+    $(document).on(
+      "change",
+      ".phs-control-panel select, .phs-filter-sidebar select",
+      function () {
+        var $ctrl = $(this)
+          .closest(".shiny-input-container")
+          .find(".selectize-control");
+        if ($ctrl.length) updateSelectizeSummary($ctrl);
+      },
+    );
 
     // Fired by onInitialize after silent removeItem calls (which suppress DOM events)
     $(document).on("phs:badge-update", ".selectize-control", function () {
@@ -361,7 +393,7 @@ $(document).on("shiny:connected", function () {
         // Native radio change is announced by most screen readers, but the group's
         // accessible name + value isn't always read together — this makes the
         // change unambiguous (e.g. "View by: Rates").
-        var $panel = $group.closest(".phs-control-panel");
+        var $panel = $group.closest(FILTER_SCOPE_SELECTOR);
         var $announcer = $panel.find('[id$="filter_announcer"]').first();
         if ($announcer.length) {
           var groupLabel = ($group.attr("aria-label") || "").trim();

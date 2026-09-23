@@ -24,16 +24,6 @@ build_filter_sidebar <- function(ns, groups, footer, announcer) {
       id = sidebar_id,
       class = "phs-filter-sidebar",
       `aria-labelledby` = title_id,
-      # The collapsed tab is a separate button so that, collapsed, the
-      # sidebar is one control reading "Filters" with its active count.
-      htmltools::tags$button(
-        type = "button",
-        class = "phs-filter-sidebar__tab",
-        `aria-expanded` = "false",
-        `aria-controls` = sidebar_id,
-        htmltools::tags$span(class = "phs-filter-sidebar__tab-text", "Filters"),
-        htmltools::tags$span(class = "phs-filter-sidebar__count phs-hidden")
-      ),
       htmltools::tags$div(
         class = "phs-filter-sidebar__header",
         htmltools::tags$h2(
@@ -144,23 +134,6 @@ build_filter_footer <- function(ns, apply_ui, reset_ui, batch_mode) {
       )
     },
     htmltools::tags$div(class = "phs-filter-sidebar__actions", reset_ui, apply_ui)
-  )
-}
-
-
-#' The button that opens the filter drawer on narrow screens
-#' @param sidebar_id Character. The sidebar's id.
-#' @return A \code{<button>} tag.
-#' @keywords internal
-build_filter_drawer_button <- function(sidebar_id) {
-  htmltools::tags$button(
-    type = "button",
-    class = "btn btn-outline-primary phs-filter-drawer-toggle",
-    `aria-controls` = sidebar_id,
-    `aria-expanded` = "false",
-    bsicons::bs_icon("funnel"),
-    htmltools::tags$span("Filters"),
-    htmltools::tags$span(class = "phs-filter-sidebar__count phs-hidden")
   )
 }
 

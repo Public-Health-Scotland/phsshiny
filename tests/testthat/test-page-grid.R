@@ -15,7 +15,6 @@ test_that("a page with filters and a contents list uses all three areas", {
   main_at <- regexpr("<main", html)[1]
   aside_at <- regexpr("phs-filter-sidebar\"", html)[1]
   expect_true(header_at < main_at && main_at < aside_at)
-  expect_match(html, "phs-filter-drawer-toggle", fixed = TRUE)
 })
 
 test_that("a page with a contents list and no filters has no sidebar column", {

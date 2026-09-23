@@ -1,10 +1,12 @@
 /**
  * PHS Filter Sidebar
  *
- * Behaviour for the page filter sidebar:
- *   1. Collapse to a tab on wide screens, remembered for the session.
+ * Behaviour for the page filter sidebar and the navbar Filters control that
+ * opens it:
+ *   1. Collapse to nothing on wide screens, remembered for the session.
  *   2. Drawer below 992px, with focus kept inside and returned on close.
- *   3. Active filter counts on the heading, tab and drawer button.
+ *   3. The navbar control shows only for the active page's sidebar, and
+ *      carries its open state and active filter count.
  *   4. Group reset buttons send the group key to the server.
  *   5. The footer hides itself when it has nothing to show.
  */
@@ -36,10 +38,17 @@
     function gridOf(sidebar) {
       return sidebar.closest(".phs-page-grid");
     }
-    function drawerButtons(sidebar) {
-      return document.querySelectorAll(
-        '.phs-filter-drawer-toggle[aria-controls="' + sidebar.id + '"]',
-      );
+
+    // The one navbar control tracks whichever page is open, because only
+    // one .tab-pane is ever active at a time - see phs-router.js.
+    function navbarControl() {
+      return document.querySelector(".phs-navbar-filters");
+    }
+    function activeSidebar() {
+      return document.querySelector(".tab-pane.active .phs-filter-sidebar");
+    }
+    function countFor(sidebar) {
+      return sidebar.querySelectorAll(".phs-filter-clear-btn:not(.d-none)").length;
     }
 
     // 1. Collapse --------------------------------------------------------------
@@ -49,11 +58,11 @@
       var grid = gridOf(sidebar);
       if (grid) grid.classList.toggle("phs-page-grid--filters-collapsed", collapsed);
       var hide = sidebar.querySelector(".phs-filter-sidebar__hide");
-      var tab = sidebar.querySelector(".phs-filter-sidebar__tab");
       if (hide) hide.setAttribute("aria-expanded", collapsed ? "false" : "true");
-      if (tab) tab.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      syncNavbarControl();
       if (moveFocus) {
-        if (collapsed && tab) tab.focus();
+        var control = navbarControl();
+        if (collapsed && control) control.focus();
         if (!collapsed) sidebar.querySelector(".phs-filter-sidebar__title").focus();
       }
     }
@@ -64,6 +73,14 @@
     function trapFocus(e) {
       if (!openDrawer) return;
       if (e.key === "Escape") {
+        // The mobile menu's own collapse can be open behind the drawer
+        // (a reader can tap the hamburger, then tap the always-visible
+        // Filters control) and phs-navbar.js listens for Escape too, to
+        // close that collapse. Stopping the event here, registered below
+        // in the capture phase, means the drawer - the topmost open
+        // thing - always gets this Escape to itself. The collapse, if it
+        // was open, is left for a second Escape to close.
+        e.stopPropagation();
         closeDrawer();
         return;
       }
@@ -91,6 +108,21 @@
       return grid ? grid.querySelector("main") : null;
     }
 
+    // The navbar control that opens the drawer sits outside the mobile
+    // menu's own collapse (see build_app_core.R), so the two are
+    // otherwise unrelated - but the collapse's page links sit in the same
+    // area of the screen the drawer opens into. Mirrors phs-navbar.js's
+    // own closeNavbar(), which is internal to that file and not
+    // reachable from here.
+    function closeMobileMenu() {
+      var collapse = document.querySelector(".navbar-collapse");
+      if (!collapse || !collapse.classList.contains("show")) return;
+      if (typeof bootstrap !== "undefined" && bootstrap.Collapse) {
+        var bsCollapse = bootstrap.Collapse.getInstance(collapse);
+        if (bsCollapse) bsCollapse.hide();
+      }
+    }
+
     function openDrawerFor(sidebar) {
       openDrawer = sidebar;
       sidebar.classList.add("phs-filter-sidebar--open");
@@ -100,26 +132,43 @@
       sidebar.querySelector(".phs-filter-sidebar__close-text").classList.remove("phs-hidden");
       var backdrop = document.createElement("div");
       backdrop.className = "phs-filter-drawer-backdrop";
-      backdrop.addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", function () {
+        closeDrawer();
+      });
       document.body.appendChild(backdrop);
       document.body.classList.add("phs-filter-drawer-open");
-      drawerButtons(sidebar).forEach(function (b) {
-        b.setAttribute("aria-expanded", "true");
-      });
-      // A screen reader can otherwise still read the page behind the
-      // drawer even though it is visually and functionally covered.
+      syncNavbarControl();
+      // Closing the mobile menu avoids two independently-scrolling
+      // regions of page links and filters stacked on top of each other.
+      // Marking it inert too covers the rare case where it is still
+      // showing anyway (closeMobileMenu() is a no-op without Bootstrap's
+      // JS loaded) - either way, a screen reader cannot reach the page
+      // links behind the drawer, same as it cannot reach <main>.
+      closeMobileMenu();
+      var collapse = document.querySelector(".navbar-collapse");
+      if (collapse) collapse.setAttribute("inert", "");
       var main = mainOf(sidebar);
       if (main) main.setAttribute("inert", "");
       sidebar.querySelector(".phs-filter-sidebar__title").focus();
-      document.addEventListener("keydown", trapFocus);
+      // Capture phase, so trapFocus() runs, and can stop the Escape key
+      // going any further, before any other document-level keydown
+      // listener sees it - see the comment inside trapFocus() for why.
+      // A future document keydown listener that also reacts to Escape
+      // will not fire while the drawer is open, by design.
+      document.addEventListener("keydown", trapFocus, true);
     }
 
-    // `moveFocusToToggle` defaults to true (a click or Escape wants focus
-    // back on the control that reopens the drawer). Callers that close
-    // the drawer because the viewport grew past it - where that toggle
-    // is display:none - pass false and place focus themselves.
-    function closeDrawer(moveFocusToToggle) {
-      if (moveFocusToToggle === undefined) moveFocusToToggle = true;
+    // `moveFocusToControl` defaults to true (a click, Escape, or a
+    // backdrop tap all want focus back on the navbar control that
+    // reopens the drawer). A caller that closes the drawer because the
+    // viewport grew past it passes false and places focus itself. The
+    // control lives in the navbar's always-visible header row (see
+    // build_app_core.R), never inside anything this function or
+    // anything else can hide out from under it, so this is the only
+    // place focus needs to be sent - no separate fallback is needed for
+    // a path that closes the mobile menu at the same time.
+    function closeDrawer(moveFocusToControl) {
+      if (moveFocusToControl === undefined) moveFocusToControl = true;
       var sidebar = openDrawer;
       if (!sidebar) return;
       openDrawer = null;
@@ -132,37 +181,69 @@
         b.remove();
       });
       document.body.classList.remove("phs-filter-drawer-open");
-      document.removeEventListener("keydown", trapFocus);
+      document.removeEventListener("keydown", trapFocus, true);
       var main = mainOf(sidebar);
       if (main) main.removeAttribute("inert");
-      var buttons = drawerButtons(sidebar);
-      buttons.forEach(function (b) {
-        b.setAttribute("aria-expanded", "false");
-      });
-      if (moveFocusToToggle && buttons.length) buttons[0].focus();
+      var collapse = document.querySelector(".navbar-collapse");
+      if (collapse) collapse.removeAttribute("inert");
+      syncNavbarControl();
+      var control = navbarControl();
+      if (moveFocusToControl && control) control.focus();
     }
 
-    // 3. Counts ----------------------------------------------------------------
-    function updateCount(sidebar) {
-      var count = sidebar.querySelectorAll(".phs-filter-clear-btn:not(.d-none)").length;
-      var targets = Array.prototype.slice.call(
-        sidebar.querySelectorAll(".phs-filter-sidebar__count"),
+    // 3. Navbar control ----------------------------------------------------------
+    // One control, tracking whichever page is open: shown only while that
+    // page has a sidebar, aria-controls pointed at it, aria-expanded and the
+    // count kept in step with it. Called after anything that could change
+    // which sidebar is active or what state it is in.
+    function syncNavbarControl() {
+      var control = navbarControl();
+      if (!control) return;
+      // Bootstrap's Tab plugin treats every .nav-link sharing this control's
+      // <ul> as one tablist and marks each one role="tab" / aria-selected /
+      // tabindex="-1" whenever any tab is shown, including a control that
+      // switches no page - tabindex="-1" would otherwise make it
+      // unreachable by keyboard. phs-navbar.js does the equivalent cleanup
+      // for the page links themselves. This control needs its own, run
+      // every time its state is synced rather than once, because the same
+      // event re-applies the attributes.
+      control.removeAttribute("role");
+      control.removeAttribute("aria-selected");
+      control.setAttribute("tabindex", "0");
+      var sidebar = activeSidebar();
+      if (!sidebar) {
+        control.classList.add("phs-hidden");
+        control.removeAttribute("aria-controls");
+        return;
+      }
+      control.classList.remove("phs-hidden");
+      control.setAttribute("aria-controls", sidebar.id);
+      var expanded = NARROW.matches
+        ? sidebar.classList.contains("phs-filter-sidebar--open")
+        : !sidebar.classList.contains("phs-filter-sidebar--collapsed");
+      control.setAttribute("aria-expanded", expanded ? "true" : "false");
+
+      var count = countFor(sidebar);
+      var countEl = control.querySelector(".phs-navbar-filters__count");
+      if (countEl) {
+        countEl.textContent = count > 0 ? String(count) : "";
+        countEl.classList.toggle("phs-hidden", count === 0);
+      }
+      control.setAttribute(
+        "aria-label",
+        count > 0 ? "Filters, " + count + " active" : "Filters",
       );
-      drawerButtons(sidebar).forEach(function (b) {
-        var c = b.querySelector(".phs-filter-sidebar__count");
-        if (c) targets.push(c);
-      });
-      targets.forEach(function (el) {
+    }
+
+    // Updates the sidebar's own heading count, then the navbar control -
+    // which reads whichever sidebar is active, not necessarily this one.
+    function updateCount(sidebar) {
+      var count = countFor(sidebar);
+      sidebar.querySelectorAll(".phs-filter-sidebar__count").forEach(function (el) {
         el.textContent = count > 0 ? String(count) : "";
         el.classList.toggle("phs-hidden", count === 0);
       });
-      var tab = sidebar.querySelector(".phs-filter-sidebar__tab");
-      if (tab) {
-        tab.setAttribute(
-          "aria-label",
-          count > 0 ? "Show filters, " + count + " active" : "Show filters",
-        );
-      }
+      syncNavbarControl();
     }
 
     // 5. Footer visibility -------------------------------------------------------
@@ -202,31 +283,37 @@
 
     function initAll() {
       document.querySelectorAll(".phs-filter-sidebar").forEach(initSidebar);
+      syncNavbarControl();
     }
 
     // Events -------------------------------------------------------------------
     document.addEventListener("click", function (e) {
+      var control = e.target.closest(".phs-navbar-filters");
+      if (control) {
+        var sidebar = activeSidebar();
+        if (!sidebar) return;
+        if (NARROW.matches) {
+          if (openDrawer === sidebar) {
+            closeDrawer();
+          } else {
+            openDrawerFor(sidebar);
+          }
+        } else {
+          var collapsed = sidebar.classList.contains("phs-filter-sidebar--collapsed");
+          writeCollapsed(!collapsed);
+          setCollapsed(sidebar, !collapsed, true);
+        }
+        return;
+      }
       var hide = e.target.closest(".phs-filter-sidebar__hide");
       if (hide) {
-        var sidebar = hide.closest(".phs-filter-sidebar");
+        var target = hide.closest(".phs-filter-sidebar");
         if (NARROW.matches) {
           closeDrawer();
         } else {
           writeCollapsed(true);
-          setCollapsed(sidebar, true, true);
+          setCollapsed(target, true, true);
         }
-        return;
-      }
-      var tab = e.target.closest(".phs-filter-sidebar__tab");
-      if (tab) {
-        writeCollapsed(false);
-        setCollapsed(tab.closest(".phs-filter-sidebar"), false, true);
-        return;
-      }
-      var toggle = e.target.closest(".phs-filter-drawer-toggle");
-      if (toggle) {
-        var target = document.getElementById(toggle.getAttribute("aria-controls"));
-        if (target) openDrawerFor(target);
         return;
       }
       var reset = e.target.closest(".phs-filter-group__reset");
@@ -241,31 +328,53 @@
 
     // Switching page while the drawer is open would otherwise leave its
     // backdrop and the body scroll lock in place until the reader
-    // separately clicks the backdrop or presses Escape.
+    // separately clicks the backdrop or presses Escape. The navbar control
+    // also has to re-point itself at the page that is now active.
     document.addEventListener("shown.bs.tab", function () {
       closeDrawer();
+      syncNavbarControl();
+    });
+
+    // A drawer must not survive a page change. The browser's back and
+    // forward buttons are a page change too, handled by phs-router.js's
+    // own popstate listener (navigateToHash() sends the new page id to
+    // the server, which switches the tab through bslib::nav_select()),
+    // so this listener closes the drawer on the same event rather than
+    // relying on that to also trigger shown.bs.tab above. closeDrawer()
+    // is a no-op when nothing is open, and closing twice is harmless on
+    // the rare popstate that shown.bs.tab also fires for.
+    //
+    // No focus argument. This package deliberately does not move focus
+    // on navigation (see the routing section of CLAUDE.md), and a back
+    // press is navigation. This listener also runs before the router has
+    // switched the page, so the control it would focus still belongs to
+    // the page being left - a moment later the new page might have no
+    // filters, hiding that control and dropping focus to <body>.
+    window.addEventListener("popstate", function () {
+      closeDrawer(false);
     });
 
     function onBreakpoint() {
       if (NARROW.matches) {
         // Going narrow hides an expanded sidebar behind the drawer's
         // closed state (fixed, translated off-screen). A control inside
-        // it would otherwise lose focus to <body> with no way back —
-        // send it to the drawer toggle that now opens the same sidebar.
+        // it would otherwise lose focus to <body> with no way back, so
+        // it is sent to the navbar control that now opens the same sidebar.
+        var control = navbarControl();
         document.querySelectorAll(".phs-filter-sidebar").forEach(function (s) {
           if (
             s.contains(document.activeElement) &&
-            !s.classList.contains("phs-filter-sidebar--open")
+            !s.classList.contains("phs-filter-sidebar--open") &&
+            control
           ) {
-            var toggle = drawerButtons(s)[0];
-            if (toggle) toggle.focus();
+            control.focus();
           }
         });
       } else {
         // Growing past the drawer breakpoint. closeDrawer() would
-        // normally focus the drawer toggle button, but that button is
-        // display:none at this width, so the focus would otherwise
-        // drop to <body>. Send it to the sidebar's own heading instead.
+        // normally focus the navbar control, which is correct here too,
+        // but a control inside the sidebar itself needs its heading
+        // instead, the same as any other wide-screen reopen.
         var sidebar = openDrawer;
         closeDrawer(false);
         if (sidebar) {
@@ -276,6 +385,7 @@
       document.querySelectorAll(".phs-filter-sidebar").forEach(function (s) {
         setCollapsed(s, readCollapsed(), false);
       });
+      syncNavbarControl();
     }
     if (typeof NARROW.addEventListener === "function") {
       NARROW.addEventListener("change", onBreakpoint);
@@ -302,6 +412,11 @@
           });
         }
       });
+      // An output's value can arrive, and change a card's filter caption or
+      // a component's own controls, without any class on the sidebar
+      // itself changing - the MutationObserver in initSidebar() would miss
+      // that. This keeps the navbar control's count right in that case too.
+      jQuery(document).on("shiny:value", syncNavbarControl);
     }
   } catch (_phs_err) {
     if (window.console && console.error) {

@@ -97,13 +97,6 @@ test_that("a component toolbar says Reset, not Reset all", {
   expect_no_match(html, "Reset all", fixed = TRUE)
 })
 
-test_that("the drawer button controls the sidebar", {
-  html <- render_html(build_filter_drawer_button("p-filter_sidebar"))
-  expect_match(html, "aria-controls=\"p-filter_sidebar\"", fixed = TRUE)
-  expect_match(html, "aria-expanded=\"false\"", fixed = TRUE)
-  expect_match(html, "phs-filter-drawer-toggle", fixed = TRUE)
-})
-
 test_that("each group's legend is a direct child of its fieldset", {
   # A <legend> only becomes the fieldset's accessible name when it is the
   # fieldset's own child, not nested inside a wrapper div. A regression
@@ -216,4 +209,65 @@ test_that("the sidebar body is not a scroll container", {
   # block may, which is why this reads the first block only.
   first <- scss[body_block[[1]]:(body_block[[1]] + 12)]
   expect_false(any(grepl("overflow-y:\\s*auto", first)))
+})
+
+# inst/www/js/phs-control-panel.js finds an optional filter's wrapper by
+# walking up from its "Edit filters" row to the nearest element matching
+# FILTER_SCOPE_SELECTOR (".phs-control-panel, .phs-filter-sidebar") and
+# searching inside it. These two tests lock the markup contract that walk
+# depends on for each scope it must work in. They cannot exercise the walk
+# itself - there is no JS test runner in this package (only R/testthat), so
+# a change that narrowed the selector back to one class would pass these
+# and only be caught in a browser or by the modular-audit-style discipline
+# of reading the script when scope markup changes.
+test_that("an optional filter's wrapper sits inside the sidebar the script walks to", {
+  html <- render_html(materialise(
+    phs_control_panel(
+      phs_filter_select("board", "Board", "Board", c("A", "B"), optional = TRUE)
+    ),
+    ns = shiny::NS("p"),
+    context = list(page_id = "p", scope = "page", content_page_count = 2L)
+  )$ui)
+  doc <- xml2::read_html(paste0("<body>", html, "</body>"))
+  wrapper <- xml2::xml_find_first(
+    doc,
+    "//div[contains(concat(' ', @class, ' '), ' phs-optional-filter-wrapper ')
+      and @data-filter-id='board']"
+  )
+  expect_false(is.na(wrapper))
+  ancestor_classes <- vapply(
+    xml2::xml_parents(wrapper),
+    function(node) xml2::xml_attr(node, "class", default = ""),
+    character(1)
+  )
+  expect_true(any(grepl("phs-filter-sidebar", ancestor_classes, fixed = TRUE)))
+})
+
+test_that("a component toolbar's own filters sit inside .phs-control-panel", {
+  # Optional filters are page-scope only (build_edit_filters_menu() is
+  # skipped entirely for scope == "component" in
+  # materialise.phs_control_panel), so there is no edit-filters row to
+  # locate a wrapper for at component scope, and no filter-demo page has
+  # one either - confirmed by reading materialise_layout.R and grepping
+  # inst/examples/filter-demo/app.R for optional = TRUE (one match, the
+  # page-scope filter this file's other test above uses). What still needs
+  # checking for this scope is the half of FILTER_SCOPE_SELECTOR the
+  # component toolbar actually relies on: that its own filters remain
+  # findable under .phs-control-panel, unchanged by this fix.
+  result <- materialise(
+    phs_control_panel(phs_filter_select("sex", "Sex", "Sex", c("F", "M"))),
+    ns = shiny::NS("p-chart1"),
+    context = list(page_id = "p", scope = "component",
+      component_id = "comp_chart1", component_noun = "chart")
+  )
+  html <- render_html(result$ui)
+  doc <- xml2::read_html(paste0("<body>", html, "</body>"))
+  filter_input <- xml2::xml_find_first(doc, "//*[@id='p-chart1-sex']")
+  expect_false(is.na(filter_input))
+  ancestor_classes <- vapply(
+    xml2::xml_parents(filter_input),
+    function(node) xml2::xml_attr(node, "class", default = ""),
+    character(1)
+  )
+  expect_true(any(grepl("phs-control-panel", ancestor_classes, fixed = TRUE)))
 })

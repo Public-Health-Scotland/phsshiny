@@ -317,49 +317,14 @@ $phs-sidebar-offset: calc(
   vertical-align: middle;
 }
 
-// Collapsed tab: only shown when collapsed on wide screens.
-.phs-filter-sidebar__tab {
-  display: none;
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--phs-color-fg);
-  writing-mode: vertical-rl;
-  padding: map-get($phs-spacing-scale, 4) map-get($phs-spacing-scale, 2);
-  font-weight: 600;
-  cursor: pointer;
-}
-
+// Collapsed: the sidebar leaves no rail, so the grid gives its column back
+// to the content (see .phs-page-grid--filters-collapsed in
+// _page-grid.scss). The navbar's Filters control is what reopens it.
 .phs-filter-sidebar--collapsed {
-  .phs-filter-sidebar__header,
-  .phs-filter-sidebar__body,
-  .phs-filter-sidebar__footer {
-    display: none;
-  }
-  .phs-filter-sidebar__tab {
-    display: flex;
-    align-items: center;
-    gap: map-get($phs-spacing-scale, 2);
-  }
-}
-
-// Drawer button: narrow screens only, sticky under the navbar.
-.phs-filter-drawer-toggle {
   display: none;
 }
 
 @include media-breakpoint-down(lg) {
-  .phs-filter-drawer-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: map-get($phs-spacing-scale, 2);
-    position: sticky;
-    top: $phs-sidebar-offset;
-    z-index: 5;
-    margin-bottom: map-get($phs-spacing-scale, 4);
-    background-color: var(--phs-color-surface);
-  }
-
   .phs-filter-sidebar {
     position: fixed;
     top: 0;

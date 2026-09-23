@@ -158,6 +158,85 @@ body {
   margin-left: auto;
 }
 
+// `.navbar-header` holds the mobile menu toggle and the brand, and unlike
+// `.navbar-collapse` it is never display:none, so it is where the Filters
+// control lives too - reachable at every width without opening any menu.
+// flex: 1 1 auto grows it to fill whatever room the nav links leave it at
+// desktop widths, and the whole row once the collapse is hidden at mobile
+// widths, which is what lets the control's own margin-left: auto push it
+// to the right in both cases: up against the nav links at desktop, to the
+// screen edge at mobile.
+.navbar-header {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+}
+
+// A plain <button> inside `.navbar-header`, not a .nav-link inside
+// `.navbar-nav`, so it carries its own copy of the padding, font and
+// colour the shared `.navbar-nav .nav-link` rule gives every page link,
+// rather than inheriting it. phs-filter-sidebar.js shows it, hides it and
+// keeps its count in step with whichever page is open.
+.phs-navbar-filters {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 0.75rem 1rem;
+  font-weight: 500;
+  font-size: 1rem;
+  color: var(--phs-color-fg);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: var(--phs-color-primary);
+  }
+
+  svg.bi {
+    margin-right: map-get($phs-spacing-scale, 1);
+  }
+}
+
+// Below 576px the brand logo alone (180px plus its own margin, set in the
+// mobile block of .navbar under .phs-navbar-logo) already leaves little
+// room in the header row beside the menu toggle. Dropping the text label
+// keeps the control to icon-and-count width, which is enough for it and
+// its neighbours to sit on one line without wrapping or clipping off the
+// edge of the screen. The accessible name still comes from the button's
+// own aria-label ("Filters" / "Filters, N active"), kept in step by
+// phs-filter-sidebar.js regardless of what is visible, so hiding the
+// label loses nothing for a screen reader.
+@include media-breakpoint-down(sm) {
+  .phs-navbar-filters {
+    padding: 0.5rem;
+  }
+  .phs-navbar-filters__label {
+    display: none;
+  }
+}
+
+// A pill, not a bare strip of colour. Enough horizontal padding and a
+// minimum width keep a single digit reading as a circle rather than a
+// sliver, matching the count badges used elsewhere in the app.
+.phs-navbar-filters__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  margin-left: map-get($phs-spacing-scale, 1);
+  padding: 0 map-get($phs-spacing-scale, 1);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  background-color: var(--phs-color-primary);
+  color: var(--phs-color-on-primary, #{$white});
+}
+
 // Active nav item - DESKTOP style (underline indicator)
 // .active is set by Bootstrap; aria-current="page" is set by package JS.
 // Both selectors are kept in sync so the visual state is always correct.

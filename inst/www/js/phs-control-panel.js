@@ -308,62 +308,7 @@ $(document).on("shiny:connected", function () {
     });
 
     // ============================================================================
-    // 6. Selectize "+N more" badge
-    // ============================================================================
-    // Height-locked selectize inputs show only the first tag. A "+N more" badge
-    // after the first tag indicates additional selections. The dropdown
-    // (closeAfterSelect = FALSE) lets users see and toggle all items.
-
-    function updateSelectizeSummary($container) {
-      var $input = $container.find(".selectize-input");
-      var $items = $input.children(".item");
-      if ($items.length === 0) return;
-
-      $input.find(".phs-selectize-count").remove();
-      $items.removeClass("phs-selectize-hidden");
-
-      if ($items.length <= 1) return;
-
-      $items.slice(1).addClass("phs-selectize-hidden");
-      var extra = $items.length - 1;
-      $(
-        '<span class="phs-selectize-count">+' + extra + " more</span>",
-      ).insertAfter($items.first());
-    }
-
-    // A descendant selector, not an ancestor one, so it needs both halves
-    // of FILTER_SCOPE_SELECTOR written out rather than reusing that
-    // string directly. ".phs-control-panel, .phs-filter-sidebar
-    // .selectize-control" would only apply the descendant part to the
-    // second half.
-    $(document).on("shiny:value shiny:idle", function () {
-      requestAnimationFrame(function () {
-        $(
-          ".phs-control-panel .selectize-control, .phs-filter-sidebar .selectize-control",
-        ).each(function () {
-          updateSelectizeSummary($(this));
-        });
-      });
-    });
-
-    $(document).on(
-      "change",
-      ".phs-control-panel select, .phs-filter-sidebar select",
-      function () {
-        var $ctrl = $(this)
-          .closest(".shiny-input-container")
-          .find(".selectize-control");
-        if ($ctrl.length) updateSelectizeSummary($ctrl);
-      },
-    );
-
-    // Fired by onInitialize after silent removeItem calls (which suppress DOM events)
-    $(document).on("phs:badge-update", ".selectize-control", function () {
-      updateSelectizeSummary($(this));
-    });
-
-    // ============================================================================
-    // 7. Switch control — sync active class and fire Shiny input
+    // 6. Switch control — sync active class and fire Shiny input
     // ============================================================================
     // btn-check radio inputs are not automatically bound by Shiny's input system.
     // We listen for the native "change" event on the hidden radio inputs and:
@@ -419,7 +364,7 @@ $(document).on("shiny:connected", function () {
     $(document).on("shiny:idle", initSwitchActiveState);
 
     // ============================================================================
-    // 8. Per-filter clear button: show/hide based on active state from server,
+    // 7. Per-filter clear button: show/hide based on active state from server,
     //    and fire a Shiny input when clicked so the server can reset the filter.
     // ============================================================================
 

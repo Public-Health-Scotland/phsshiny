@@ -354,12 +354,6 @@ $phs-ctrl-height: 2.375rem;
     }
   }
 
-  // Selectize is no longer emitted by phs_filter_select — every filter
-  // select now renders through the unified .phs-tree-select checklist
-  // component, so the selectize-specific layout rules that used to live
-  // here (height clamp, "+N more" badge, focus ring on .input-active,
-  // etc.) have been removed. Tree-select styling is in _inputs.scss.
-
   // Enforce 1rem minimum for Bootstrap utility classes that default smaller.
   // Bootstrap's btn-sm uses ~0.875rem and would otherwise fall below the
   // 1rem minimum required by PHS accessibility standards.
@@ -618,18 +612,6 @@ $phs-ctrl-height: 2.375rem;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-}
-
-// ==============================================================================
-// Selectize dropdowns appended to <body> (dropdownParent: 'body')
-// ==============================================================================
-// When dropdownParent is set to body, the dropdown is a direct child of <body>
-// and escapes all overflow:hidden parents. Ensure a consistent high z-index
-// since the scoped .phs-control-panel rule no longer applies.
-
-body > .selectize-dropdown {
-  z-index: 1090 !important;
-  font-size: $phs-font-size-base;
 }
 
 // ==============================================================================

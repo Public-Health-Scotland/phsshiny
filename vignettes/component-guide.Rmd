@@ -323,12 +323,19 @@ phs_page("Dashboard",
 Key design elements:
 
 - **Sidebar layout** - filter groups sit in an `<aside>` beside the page
-  content, each group a `<fieldset>` with its own Reset button
-- **Collapse and drawer** - on wide screens "Hide filters" collapses the
-  sidebar to a slim tab carrying the active count. Below 992px it opens
-  instead as a drawer from a sticky "Filters" button
+  content, each group a `<fieldset>` with its own Reset button set across
+  from the group name, and no internal scrolling - the sidebar grows to
+  fit its filters and stays in view while it fits the window
+- **Navbar control** - a "Filters" control in the navbar's header row, at
+  every width, shows and hides the sidebar. It appears only on a page
+  that has filters. On wide screens it collapses the sidebar entirely,
+  leaving no rail. Below 992px it opens the sidebar as a drawer instead
+- **Sidebar dropdowns** - open leftwards over the page content, capped at
+  roughly 28rem, so a long option list cannot force the page to scroll
+  sideways
 - **Per-filter clear** - each active filter shows a clear button next to its label
-- **Reset all** - pinned footer button resets every group to its default
+- **Reset all** - footer button resets every group to its default. The
+  footer itself stays hidden until it has something to show
 - **Apply button** (batch mode only) - appears when staged changes exist
 - **Live announcements** - aria-live region announces the active filter set
 

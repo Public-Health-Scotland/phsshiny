@@ -26,9 +26,11 @@ automatically binds them to data-displaying components (`phs_table()`,
 Key features:
 
 - **Filter sidebar** — page and global filters render in a sidebar on the
-  right of the page content, one labelled group per scope. On wide screens
-  it collapses to a slim tab. Below 992px it opens instead as a drawer from
-  a "Filters" button.
+  right of the page content, one labelled group per scope. A "Filters"
+  control in the navbar shows and hides it, and appears only on a page
+  that has filters. On wide screens the control collapses the sidebar
+  entirely, giving its width back to the page content. Below 992px it
+  opens the sidebar as a drawer instead.
 - **Component toolbar** — a filter panel attached directly to one
   `phs_table()` / `phs_chart()` / `phs_kpi()` stays in that component's
   card, as a labelled toolbar rather than a sidebar group.
@@ -173,22 +175,33 @@ An app with a single content page merges the "All pages" group into "This
 page", because naming an "all pages" scope would mislead when there is only
 one page to apply to.
 
-Each group has its own Reset button, shown once that group holds a value
-away from its default. A pinned footer at the foot of the sidebar carries
-"Reset all", and in batch mode an "Unsaved changes" line plus the "Apply"
-button.
+Each group has its own Reset button, sitting across from the group name and
+shown once that group holds a value away from its default. A footer at the
+foot of the sidebar carries "Reset all", and in batch mode an "Unsaved
+changes" line plus the "Apply" button. The footer stays hidden until it has
+one of these to show.
 
-On wide screens the sidebar is open by default. Its header carries a "Hide
-filters" button that collapses it to a slim vertical tab reading "Filters"
-with the current active count — activating the tab reopens the sidebar and
-moves focus to its heading. The collapsed choice lasts for the browser
-session.
+The sidebar has no internal scrolling. It grows to fit its filters and
+stays in view, sticky below the navbar, while it fits the window. A page
+with more filters than the window can show scrolls the whole page instead.
 
-Below 992px the sidebar becomes a drawer, opened from a sticky "Filters"
-button above the page content. The drawer opens over the content with a
-backdrop, keeps focus inside it, and returns focus to the "Filters" button
-when it closes (Escape, the backdrop, or its own "Close" button all close
-it).
+A "Filters" control sits in the navbar's header row, at every width, and
+shows only on a page that has filters. On wide screens it collapses the
+sidebar entirely, and the page grid gives the sidebar's column back to the
+content, so a collapsed sidebar leaves no rail. The collapsed choice lasts
+for the browser session. Below 992px the same control opens the sidebar as
+a drawer instead. The drawer opens over the content with a backdrop, keeps
+focus inside it, and returns focus to the navbar control when it closes
+(Escape, the backdrop, or the sidebar's own "Close" button all close it).
+The sidebar's own header also carries a "Hide filters" button doing the
+same job as the navbar control, so a reader already inside it does not
+need to move focus back to the navbar first.
+
+Dropdowns inside the sidebar open leftwards, over the page content, capped
+at roughly 28rem so a long option list never forces the page to scroll
+sideways. The scoped filter's level dropdown is the exception, because its
+trigger sits mid-row rather than at the sidebar's edge, so it keeps opening
+rightwards.
 
 A component-scoped filter panel — one attached directly to a single
 `phs_table()` / `phs_chart()` / `phs_kpi()` via `controls =

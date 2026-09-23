@@ -426,13 +426,19 @@ materialise.phs_control_panel <- function(x, ns = shiny::NS(NULL),
 
   # Component scope: filters isolated to {component_id}_filter_* keys so they
   # don't bleed into apply_page_filters() which only scans {page_id}_filter_*.
-  # Switches always use the page-scoped key so phs_get_switch_value() works.
   filter_prefix <- if (scope == "component") {
     paste0(context$component_id, "_filter_")
   } else {
     paste0(page_id, "_filter_")
   }
-  switch_prefix <- paste0(page_id, "_switch_")
+  # Component switches are keyed by component, so two components holding a
+  # switch with the same label keep separate values.
+  # phs_get_switch_value() looks for the component key first.
+  switch_prefix <- if (scope == "component") {
+    paste0(context$component_id, "_switch_")
+  } else {
+    paste0(page_id, "_switch_")
+  }
 
   filter_context <- c(context, list(
     scope         = scope,

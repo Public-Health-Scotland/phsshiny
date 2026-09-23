@@ -279,16 +279,18 @@ build_data_component_server <- function(x,
   page_id <- context_comp$page_id
 
   function(input, output, session) {
-    # `set_page_ctx()` writes this component's page id into
-    # session$userData every time a reactive fires, so any user code
-    # (chart render_funcs calling `phs_get_switch_value()`, custom server
-    # functions calling `phs_get_data()`) sees the right page even
-    # when components on other pages have initialised more recently.
-    # Since Shiny is single-threaded, the write is always correct at
-    # the moment user code runs.
+    # `set_page_ctx()` records the page and, when the component has its own
+    # panel, the component. This is called at the top of every reactive so
+    # phs_get_switch_value() and phs_get_data() resolve to this component's
+    # own page and, for data components with inline panels, this component's
+    # switches instead of another component's.
+    # Since Shiny is single-threaded, the write is always correct at the
+    # moment user code runs.
+    component_key <- context_comp$component_id
     set_page_ctx <- function() {
       if (!is.null(session)) {
         session$userData[["phs_page_id"]] <- page_id
+        session$userData[["phs_component_id"]] <- component_key
       }
     }
     # Initial write so phs_custom() init-time code on this page sees
@@ -1699,7 +1701,9 @@ phs_get_data <- function(data, session, filters = "all", page_id = NULL) {
 #' within a reactive context, such as inside \code{render_func} of
 #' \code{\link{phs_chart}()} or inside a \code{\link{phs_custom}()} server
 #' function. The switch must have been declared in the same page's
-#' \code{\link{phs_control_panel}()}.
+#' \code{\link{phs_control_panel}()}. Inside a chart, table or KPI with its own
+#' control panel, that component's switch is read first, then the page's, then
+#' the app's.
 #'
 #' @param id Character. The switch ID (as passed to
 #'   \code{\link{phs_switch}(id = ...)}).
@@ -1753,10 +1757,18 @@ phs_get_switch_value <- function(id,
   if (is.null(page_id)) {
     page_id <- session$userData[["phs_page_id"]] %||% "global"
   }
-  page_key <- paste0(page_id, "_switch_", id)
-  global_key <- paste0("global_switch_", id)
+  component_id <- session$userData[["phs_component_id"]]
+  keys <- c(
+    if (!is.null(component_id)) paste0(component_id, "_switch_", id),
+    paste0(page_id, "_switch_", id),
+    paste0("global_switch_", id)
+  )
+  rfn <- NULL
+  for (key in keys) {
+    rfn <- session$userData[[key]]
+    if (is.function(rfn)) break
+  }
 
-  rfn <- session$userData[[page_key]] %||% session$userData[[global_key]]
   val <- if (is.function(rfn)) rfn() else NULL
   if (is.null(val) || length(val) == 0L) default else val
 }

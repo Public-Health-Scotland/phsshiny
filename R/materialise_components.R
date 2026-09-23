@@ -283,8 +283,9 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
   namespaced_id <- ns(table_id)
 
   # Component panel: inline controls scoped to this table only. Filters use
-  # {component_id}_filter_* keys (isolated from page filters); switches use
-  # {page_id}_switch_* keys (page-scoped so phs_get_switch_value() works).
+  # {component_id}_filter_* keys (isolated from page filters). Switches use
+  # {component_id}_switch_* keys so two components on one page can hold a
+  # switch with the same label without sharing a value.
   panel <- build_component_panel(x, table_id, ns, context)
   context_comp <- panel$context_comp
   panel_result <- panel$panel_result

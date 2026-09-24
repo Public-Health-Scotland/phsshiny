@@ -31,4 +31,5 @@ summarise_app_data(pages, registry)
 
 ## Value
 
-A named list of counts.
+A named list of counts, including `downloads`, the tables and charts
+that offer the download dialog.

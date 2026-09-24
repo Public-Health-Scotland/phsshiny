@@ -40,15 +40,15 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/attach_aria_describedby.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_app_core.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_card.html</loc></url>
-<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_chart_export_control.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_chart_output.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_component_filter_caption.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_component_toolbar.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_data_component_server.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_data_explorer_app.html</loc></url>
-<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_download_button.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_dt_options.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_error_summary.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_export_button.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_export_dialog.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_filter_descriptor_map.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_filter_footer.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/build_filter_group.html</loc></url>
@@ -80,6 +80,7 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/check_children.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/check_data_contract.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/check_declared_data.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/check_export_settings.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/check_origin_exists.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/choice-helpers.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/collect_data_declarations.html</loc></url>
@@ -112,7 +113,13 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/draft_data_contract.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/ensure_unique_ids.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/expand_scss_imports.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/export_about.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/export_about_frame.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/export_file_stem.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/export_filter_lines.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/export_footer_text.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/export_session_dir.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/export_svg_available.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/extract_first_font_name.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/extract_font_families.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/extract_form_inputs.html</loc></url>
@@ -175,7 +182,7 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_busy_state_dependency.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_chart.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_chart_controls_dependency.html</loc></url>
-<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_chart_export_dependency.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_chart_tabs_dependency.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_check_app.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_composite_input.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_config.html</loc></url>
@@ -198,6 +205,7 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_disclosure_control.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_disconnect_dependency.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_disconnect_ui.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_export_dialog_dependency.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_custom.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range_date.html</loc></url>
@@ -257,7 +265,6 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_select_input_dependency.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_subtype_badge.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_switch.html</loc></url>
-<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_tab_download_dependency.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_table.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_text.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_text_file.html</loc></url>
@@ -270,6 +277,7 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phsshiny-package.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/phsshiny.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/prepare_export.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/print.phs_content.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/process_data_store.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/publication-state.html</loc></url>
@@ -279,6 +287,8 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/read_selection.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/read_state_file.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/record_filter_key.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/register_component_export.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/register_export.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/register_slot.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/register_state_schema.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/render_chart.html</loc></url>
@@ -339,9 +349,10 @@
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/validators.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/warn_large_client_table.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/wrap_conditional_visibility.html</loc></url>
-<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/write_chart_png.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/write_chart_image.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/write_contract_metadata.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/write_data_contract.html</loc></url>
+<url><loc>https://code.publichealthscotland.scot/phsshiny/reference/write_data_file.html</loc></url>
 <url><loc>https://code.publichealthscotland.scot/phsshiny/reference/write_state_entry.html</loc></url>
 </urlset>
 

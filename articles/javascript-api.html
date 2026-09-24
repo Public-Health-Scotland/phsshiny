@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9015</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -418,61 +418,121 @@ cannot create one, so route internal navigation through
 </div>
 </div>
 <div class="section level2">
-<h2 id="tab-download-button-management">Tab-download button management<a class="anchor" aria-label="anchor" href="#tab-download-button-management"></a>
+<h2 id="chart-tabs">Chart tabs<a class="anchor" aria-label="anchor" href="#chart-tabs"></a>
 </h2>
-<p>For charts with data tabs, a delegated event handler manages download
-button visibility. When the user switches between “Chart” and “Data”
-tabs, the corresponding download button is shown/hidden.</p>
+<p>For charts with data tabs, DataTables cannot measure column widths
+while its table sits inside a hidden tab pane, so a delegated event
+handler adjusts the columns each time a tab is shown.</p>
 <p><strong>Key file:</strong>
-<code>inst/www/js/phs-tab-download.js</code></p>
+<code>inst/www/js/phs-chart-tabs.js</code></p>
 <div class="section level3">
-<h3 id="data-attributes">Data attributes<a class="anchor" aria-label="anchor" href="#data-attributes"></a>
+<h3 id="how-it-works">How it works<a class="anchor" aria-label="anchor" href="#how-it-works"></a>
 </h3>
+<p>On <code>shown.bs.tab</code> events, the handler finds any
+<code>table.dataTable</code> inside the pane that was just shown and
+calls <code>DataTable.columns.adjust().draw(false)</code> on it.</p>
+<p>This uses event delegation — a single listener on
+<code>document</code> handles all chart instances. No per-instance
+JavaScript is injected.</p>
+<p>A chart’s single Download button opens the shared download dialog
+(<code>inst/www/js/phs-export-dialog.js</code>), which offers the image
+and the data whichever tab is showing.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="download-dialog">Download dialog<a class="anchor" aria-label="anchor" href="#download-dialog"></a>
+</h2>
+<p>Every chart and table with <code>download = TRUE</code> gets one
+Download button, and every app with at least one of those buttons gets
+one shared dialog. The button carries what the dialog needs as data
+attributes, and the dialog talks to the server through one Shiny input
+and one custom message.</p>
+<p><strong>Key file:</strong>
+<code>inst/www/js/phs-export-dialog.js</code></p>
+<div class="section level3">
+<h3 id="the-download-button">The Download button<a class="anchor" aria-label="anchor" href="#the-download-button"></a>
+</h3>
+<p>The button <code><a href="../reference/build_export_button.html">build_export_button()</a></code> builds carries these
+attributes, read by the dialog when it opens:</p>
 <table class="table">
 <colgroup>
-<col width="37%">
-<col width="31%">
-<col width="31%">
+<col width="61%">
+<col width="38%">
 </colgroup>
 <thead><tr class="header">
 <th>Attribute</th>
-<th>Element</th>
-<th>Purpose</th>
+<th>Holds</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>data-phs-tab-download</code></td>
-<td>Container div</td>
-<td>Marks a tabbed chart container</td>
+<td><code>data-phs-export</code></td>
+<td>The component’s namespaced id, sent back as <code>component</code>
+in a prepare request</td>
 </tr>
 <tr class="even">
-<td><code>data-phs-download-chart</code></td>
-<td>Download button</td>
-<td>Download for chart tab</td>
+<td><code>data-phs-export-kind</code></td>
+<td>
+<code>"chart"</code> or <code>"table"</code>
+</td>
 </tr>
 <tr class="odd">
-<td><code>data-phs-download-data</code></td>
-<td>Download button</td>
-<td>Download for data tab</td>
+<td><code>data-phs-export-engine</code></td>
+<td>The chart’s rendering engine, <code>"plotly"</code> for a plotly
+chart</td>
+</tr>
+<tr class="even">
+<td><code>data-phs-export-stem</code></td>
+<td>The file name stem, before the date stamp and extension</td>
+</tr>
+<tr class="odd">
+<td>
+<code>data-phs-export-title</code> /
+<code>data-phs-export-subtitle</code> /
+<code>data-phs-export-source</code>
+</td>
+<td>Shown in the dialog title and drawn into an annotated image</td>
+</tr>
+<tr class="even">
+<td><code>data-phs-export-alt</code></td>
+<td>The chart’s alt text, used as the preview image’s own alt text</td>
+</tr>
+<tr class="odd">
+<td><code>data-phs-export-all-rows</code></td>
+<td>
+<code>"true"</code> when the “All rows” choice should be
+offered</td>
+</tr>
+<tr class="even">
+<td><code>data-phs-export-svg</code></td>
+<td>
+<code>"true"</code> when the server can draw SVG for this chart</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="how-it-works">How it works<a class="anchor" aria-label="anchor" href="#how-it-works"></a>
+<h3 id="preparing-a-file">Preparing a file<a class="anchor" aria-label="anchor" href="#preparing-a-file"></a>
 </h3>
+<p>A plotly image is drawn in the browser and never reaches the server.
+Everything else, an image from a static chart, a table’s CSV or Excel
+file, goes through one round trip:</p>
 <ol style="list-style-type: decimal">
-<li>On <code>shown.bs.tab</code> events within a
-<code>[data-phs-tab-download]</code> container, the handler checks the
-active tab</li>
-<li>If the “Chart” tab is active, <code>data-phs-download-chart</code>
-buttons are shown and <code>data-phs-download-data</code> buttons are
-hidden</li>
-<li>If the “Data” tab is active, the reverse applies</li>
+<li>The dialog sends the reader’s settings as the
+<code>phs_export_prepare</code> input: <code>request_id</code>,
+<code>component</code> (the button’s <code>data-phs-export</code> value)
+and <code>settings</code> (what, format, size, rows and file name).</li>
+<li>The server checks the settings, writes the file, and replies with
+the <code>phs-export-ready</code> custom message: the same
+<code>request_id</code>, <code>ok</code>, and either a
+<code>message</code> explaining a refusal or the file’s name, row count
+and a preview.</li>
+<li>Once <code>ok</code> is <code>TRUE</code>, the dialog fetches the
+file through the component’s hidden download link and shows the
+preview.</li>
 </ol>
-<p>This uses event delegation — a single listener on
-<code>document</code> handles all chart instances. No per-instance
-JavaScript is injected.</p>
+<p>The <code>request_id</code> exists because a reader can change a
+setting before an earlier request has replied. Only a reply whose
+<code>request_id</code> matches the most recent request is used.</p>
 </div>
 </div>
 <div class="section level2">
@@ -539,14 +599,18 @@ JavaScript is injected.</p>
 <td>URL hash routing, deep linking</td>
 </tr>
 <tr class="odd">
-<td><code>inst/www/js/phs-tab-download.js</code></td>
-<td>Tab-download button delegation</td>
+<td><code>inst/www/js/phs-chart-tabs.js</code></td>
+<td>Adjusts DataTables columns when a chart’s Data tab is shown</td>
 </tr>
 <tr class="even">
+<td><code>inst/www/js/phs-export-dialog.js</code></td>
+<td>The shared download dialog for every chart and table</td>
+</tr>
+<tr class="odd">
 <td><code>R/phs_theme_mode.R</code></td>
 <td>R-side theme mode functions</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>R/route_constants.R</code></td>
 <td>Shared navigation constants</td>
 </tr>

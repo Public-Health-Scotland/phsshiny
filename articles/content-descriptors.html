@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9015</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -359,7 +359,7 @@ navigation</li>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span></span>
 <span>  <span class="va">my_dataframe</span>,                <span class="co"># data.frame or function returning data.frame</span></span>
 <span>  caption <span class="op">=</span> <span class="st">"Table 1: Data"</span>,   <span class="co"># Optional caption</span></span>
-<span>  download <span class="op">=</span> <span class="cn">TRUE</span>,             <span class="co"># Show CSV/Excel download buttons</span></span>
+<span>  download <span class="op">=</span> <span class="cn">TRUE</span>,             <span class="co"># Show a Download button that opens the download dialog</span></span>
 <span>  page_length <span class="op">=</span> <span class="fl">10</span>,            <span class="co"># Rows per page</span></span>
 <span>  metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>         <span class="co"># Optional metadata for the about data page</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -370,8 +370,10 @@ navigation</li>
 <strong>function</strong> that returns one (for reactive data that
 changes based on user filters)</li>
 <li>
-<code>download = TRUE</code> adds a CSV download button to the card
-header</li>
+<code>download = TRUE</code> adds a Download button that opens the
+download dialog, where a reader chooses CSV or Excel, the rows and the
+file name. <code>download_all_rows = TRUE</code> also offers every row
+before filtering.</li>
 <li>
 <code>metadata</code> feeds into the auto-generated “About the data”
 page</li>

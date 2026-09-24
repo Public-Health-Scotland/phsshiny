@@ -41,7 +41,7 @@ data of its own belongs in phs_custom().'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9015</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -131,6 +131,7 @@ data of its own belongs in <code><a href="phs_custom.html">phs_custom()</a></cod
 <span>  height <span class="op">=</span> <span class="st">"400px"</span>,</span>
 <span>  show_data_tab <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  download <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  download_all_rows <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  metadata <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  filters <span class="op">=</span> <span class="st">"all"</span>,</span>
 <span>  controls <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -196,8 +197,15 @@ Default: <code>TRUE</code>.</p></dd>
 
 
 <dt id="arg-download">download<a class="anchor" aria-label="anchor" href="#arg-download"></a></dt>
-<dd><p>Logical. Whether to show a download button for exporting
-the chart as an image. Default: <code>TRUE</code>.</p></dd>
+<dd><p>Logical. Show a "Download" button that opens the download
+dialog, where a reader chooses format, size, rows and file name.
+A chart offers its image and its data. Default: <code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-download-all-rows">download_all_rows<a class="anchor" aria-label="anchor" href="#arg-download-all-rows"></a></dt>
+<dd><p>Logical. Offer "All rows" in the download dialog
+as well as the rows currently shown. Leave <code>FALSE</code> for data that
+must only leave the app in its filtered form. Default: <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-metadata">metadata<a class="anchor" aria-label="anchor" href="#arg-metadata"></a></dt>

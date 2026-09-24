@@ -14,6 +14,7 @@ phs_table(
   caption = NULL,
   subtitle = NULL,
   download = TRUE,
+  download_all_rows = FALSE,
   metadata = NULL,
   page_length = 10L,
   searchable = FALSE,
@@ -45,8 +46,15 @@ phs_table(
 
 - download:
 
-  Logical. Show a CSV download button in the card header (right-aligned
-  opposite the caption). Default: `TRUE`.
+  Logical. Show a "Download" button that opens the download dialog,
+  where a reader chooses format, size, rows and file name. Default:
+  `TRUE`.
+
+- download_all_rows:
+
+  Logical. Offer "All rows" in the download dialog as well as the rows
+  currently shown. Leave `FALSE` for data that must only leave the app
+  in its filtered form. Default: `FALSE`.
 
 - metadata:
 

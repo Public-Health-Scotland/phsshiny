@@ -42,6 +42,7 @@ build_data_component_server(
   panel_result,
   caption_id = NULL,
   caption_builder = build_component_filter_caption,
+  export_kind = NULL,
   render_body
 )
 ```
@@ -85,6 +86,12 @@ build_data_component_server(
   so its caption fits the bounded slot on the card. Both read the same
   outcome record through the same label lookup, so the wording cannot
   diverge.
+
+- export_kind:
+
+  `"chart"`, `"table"` or `NULL`. When set and the descriptor has
+  `download = TRUE`, the component is registered with the download
+  dialog (see `R/utils_export.R`).
 
 - render_body:
 

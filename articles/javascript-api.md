@@ -239,32 +239,73 @@ The router uses constants defined in both R and JavaScript:
 | Nav element ID   | `NAV_ID`                | `NAV_ID`         | `"phs-nav"`      |
 | Navigation input | `NAV_GOTO_INPUT`        | `NAV_GOTO_INPUT` | `"phs-nav-goto"` |
 
-## Tab-download button management
+## Chart tabs
 
-For charts with data tabs, a delegated event handler manages download
-button visibility. When the user switches between “Chart” and “Data”
-tabs, the corresponding download button is shown/hidden.
+For charts with data tabs, DataTables cannot measure column widths while
+its table sits inside a hidden tab pane, so a delegated event handler
+adjusts the columns each time a tab is shown.
 
-**Key file:** `inst/www/js/phs-tab-download.js`
-
-### Data attributes
-
-| Attribute                 | Element         | Purpose                        |
-|---------------------------|-----------------|--------------------------------|
-| `data-phs-tab-download`   | Container div   | Marks a tabbed chart container |
-| `data-phs-download-chart` | Download button | Download for chart tab         |
-| `data-phs-download-data`  | Download button | Download for data tab          |
+**Key file:** `inst/www/js/phs-chart-tabs.js`
 
 ### How it works
 
-1.  On `shown.bs.tab` events within a `[data-phs-tab-download]`
-    container, the handler checks the active tab
-2.  If the “Chart” tab is active, `data-phs-download-chart` buttons are
-    shown and `data-phs-download-data` buttons are hidden
-3.  If the “Data” tab is active, the reverse applies
+On `shown.bs.tab` events, the handler finds any `table.dataTable` inside
+the pane that was just shown and calls
+`DataTable.columns.adjust().draw(false)` on it.
 
 This uses event delegation — a single listener on `document` handles all
 chart instances. No per-instance JavaScript is injected.
+
+A chart’s single Download button opens the shared download dialog
+(`inst/www/js/phs-export-dialog.js`), which offers the image and the
+data whichever tab is showing.
+
+## Download dialog
+
+Every chart and table with `download = TRUE` gets one Download button,
+and every app with at least one of those buttons gets one shared dialog.
+The button carries what the dialog needs as data attributes, and the
+dialog talks to the server through one Shiny input and one custom
+message.
+
+**Key file:** `inst/www/js/phs-export-dialog.js`
+
+### The Download button
+
+The button
+[`build_export_button()`](https://code.publichealthscotland.scot/phsshiny/reference/build_export_button.md)
+builds carries these attributes, read by the dialog when it opens:
+
+| Attribute                                                                       | Holds                                                                        |
+|---------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+| `data-phs-export`                                                               | The component’s namespaced id, sent back as `component` in a prepare request |
+| `data-phs-export-kind`                                                          | `"chart"` or `"table"`                                                       |
+| `data-phs-export-engine`                                                        | The chart’s rendering engine, `"plotly"` for a plotly chart                  |
+| `data-phs-export-stem`                                                          | The file name stem, before the date stamp and extension                      |
+| `data-phs-export-title` / `data-phs-export-subtitle` / `data-phs-export-source` | Shown in the dialog title and drawn into an annotated image                  |
+| `data-phs-export-alt`                                                           | The chart’s alt text, used as the preview image’s own alt text               |
+| `data-phs-export-all-rows`                                                      | `"true"` when the “All rows” choice should be offered                        |
+| `data-phs-export-svg`                                                           | `"true"` when the server can draw SVG for this chart                         |
+
+### Preparing a file
+
+A plotly image is drawn in the browser and never reaches the server.
+Everything else, an image from a static chart, a table’s CSV or Excel
+file, goes through one round trip:
+
+1.  The dialog sends the reader’s settings as the `phs_export_prepare`
+    input: `request_id`, `component` (the button’s `data-phs-export`
+    value) and `settings` (what, format, size, rows and file name).
+2.  The server checks the settings, writes the file, and replies with
+    the `phs-export-ready` custom message: the same `request_id`, `ok`,
+    and either a `message` explaining a refusal or the file’s name, row
+    count and a preview.
+3.  Once `ok` is `TRUE`, the dialog fetches the file through the
+    component’s hidden download link and shows the preview.
+
+The `request_id` exists because a reader can change a setting before an
+earlier request has replied. Only a reply whose `request_id` matches the
+most recent request is used.
 
 ## Custom event integration
 
@@ -314,10 +355,11 @@ $(document).on("shiny:inputchanged", function(event) {
 
 ## File reference
 
-| File                              | Purpose                                |
-|-----------------------------------|----------------------------------------|
-| `inst/www/js/phs-theme-mode.js`   | Theme mode management, asset switching |
-| `inst/www/js/phs-router.js`       | URL hash routing, deep linking         |
-| `inst/www/js/phs-tab-download.js` | Tab-download button delegation         |
-| `R/phs_theme_mode.R`              | R-side theme mode functions            |
-| `R/route_constants.R`             | Shared navigation constants            |
+| File                               | Purpose                                                     |
+|------------------------------------|-------------------------------------------------------------|
+| `inst/www/js/phs-theme-mode.js`    | Theme mode management, asset switching                      |
+| `inst/www/js/phs-router.js`        | URL hash routing, deep linking                              |
+| `inst/www/js/phs-chart-tabs.js`    | Adjusts DataTables columns when a chart’s Data tab is shown |
+| `inst/www/js/phs-export-dialog.js` | The shared download dialog for every chart and table        |
+| `R/phs_theme_mode.R`               | R-side theme mode functions                                 |
+| `R/route_constants.R`              | Shared navigation constants                                 |

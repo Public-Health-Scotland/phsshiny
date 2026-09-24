@@ -240,7 +240,7 @@ phs_kpi(
 phs_table(
   my_dataframe,                # data.frame or function returning data.frame
   caption = "Table 1: Data",   # Optional caption
-  download = TRUE,             # Show CSV/Excel download buttons
+  download = TRUE,             # Show a Download button that opens the download dialog
   page_length = 10,            # Rows per page
   metadata = list(...)         # Optional metadata for the about data page
 )
@@ -250,7 +250,10 @@ phs_table(
 
 - `data` accepts a `data.frame` directly or a **function** that returns
   one (for reactive data that changes based on user filters)
-- `download = TRUE` adds a CSV download button to the card header
+- `download = TRUE` adds a Download button that opens the download
+  dialog, where a reader chooses CSV or Excel, the rows and the file
+  name. `download_all_rows = TRUE` also offers every row before
+  filtering.
 - `metadata` feeds into the auto-generated “About the data” page
 
 #### Reactive tables

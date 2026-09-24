@@ -51,7 +51,7 @@ them, and the caller supplies step 5 via the render_body callback."></head><body
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9015</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -143,6 +143,7 @@ them, and the caller supplies step 5 via the <code>render_body</code> callback.<
 <span>  <span class="va">panel_result</span>,</span>
 <span>  caption_id <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  caption_builder <span class="op">=</span> <span class="va">build_component_filter_caption</span>,</span>
+<span>  export_kind <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">render_body</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -186,6 +187,12 @@ signature of <code><a href="build_component_filter_caption.html">build_component
 passes <code><a href="build_kpi_filter_caption.html">build_kpi_filter_caption()</a></code> so its caption fits
 the bounded slot on the card. Both read the same outcome record
 through the same label lookup, so the wording cannot diverge.</p></dd>
+
+
+<dt id="arg-export-kind">export_kind<a class="anchor" aria-label="anchor" href="#arg-export-kind"></a></dt>
+<dd><p><code>"chart"</code>, <code>"table"</code> or <code>NULL</code>. When set
+and the descriptor has <code>download = TRUE</code>, the component is
+registered with the download dialog (see <code>R/utils_export.R</code>).</p></dd>
 
 
 <dt id="arg-render-body">render_body<a class="anchor" aria-label="anchor" href="#arg-render-body"></a></dt>

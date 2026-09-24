@@ -32,6 +32,7 @@ phs_chart(
   height = "400px",
   show_data_tab = TRUE,
   download = TRUE,
+  download_all_rows = FALSE,
   metadata = NULL,
   filters = "all",
   controls = NULL,
@@ -94,8 +95,15 @@ phs_chart(
 
 - download:
 
-  Logical. Whether to show a download button for exporting the chart as
-  an image. Default: `TRUE`.
+  Logical. Show a "Download" button that opens the download dialog,
+  where a reader chooses format, size, rows and file name. A chart
+  offers its image and its data. Default: `TRUE`.
+
+- download_all_rows:
+
+  Logical. Offer "All rows" in the download dialog as well as the rows
+  currently shown. Leave `FALSE` for data that must only leave the app
+  in its filtered form. Default: `FALSE`.
 
 - metadata:
 

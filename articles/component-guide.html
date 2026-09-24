@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9015</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -226,8 +226,8 @@ alone)</li>
 <h2 id="data-tables">Data tables<a class="anchor" aria-label="anchor" href="#data-tables"></a>
 </h2>
 <p>Tables render as DT DataTables (see <code><a href="https://rdrr.io/pkg/DT/man/datatable.html" class="external-link">DT::datatable()</a></code>)
-inside bslib cards with structured headers, footers, pagination, and
-optional download buttons.</p>
+inside bslib cards with structured headers, footers, pagination, and an
+optional download button that opens the download dialog.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span></span>
 <span>  <span class="va">my_data</span>,</span>
@@ -330,9 +330,10 @@ link on the right. On mobile, these stack vertically.</p>
 <div class="section level2">
 <h2 id="charts">Charts<a class="anchor" aria-label="anchor" href="#charts"></a>
 </h2>
-<p>Charts render inside bslib cards with optional data tabs and download
-buttons. The two current rendering modes are static plots (ggplot2/base
-R) and interactive plotly.</p>
+<p>Charts render inside bslib cards with optional data tabs and an
+optional download button that opens the download dialog. The two current
+rendering modes are static plots (ggplot2/base R) and interactive
+plotly.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span></span>
 <span>  <span class="va">rates</span>,</span>
@@ -376,8 +377,9 @@ data:</p>
 ├──────────────────────────────────────┤
 │ Source: SMR01                        │  ← footer
 └──────────────────────────────────────┘</code></pre>
-<p>The download button intelligently switches between chart download
-(PNG) and data download (CSV) based on the active tab.</p>
+<p>The download button opens a dialog offering both the chart’s image
+(PNG or SVG) and its data (CSV or Excel), whether or not the card has a
+data tab.</p>
 </div>
 <div class="section level3">
 <h3 id="design-tokens-used-2">Design tokens used<a class="anchor" aria-label="anchor" href="#design-tokens-used-2"></a>

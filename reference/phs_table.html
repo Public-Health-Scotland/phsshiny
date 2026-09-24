@@ -15,7 +15,7 @@ caption + "About this data" link (when applicable) in the footer.'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9015</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,6 +88,7 @@ caption + "About this data" link (when applicable) in the footer.</p>
 <span>  caption <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  subtitle <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  download <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  download_all_rows <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  metadata <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  page_length <span class="op">=</span> <span class="fl">10L</span>,</span>
 <span>  searchable <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -119,8 +120,15 @@ context, displayed below the caption in smaller, muted text.</p></dd>
 
 
 <dt id="arg-download">download<a class="anchor" aria-label="anchor" href="#arg-download"></a></dt>
-<dd><p>Logical. Show a CSV download button in the card
-header (right-aligned opposite the caption). Default: <code>TRUE</code>.</p></dd>
+<dd><p>Logical. Show a "Download" button that opens the download
+dialog, where a reader chooses format, size, rows and file name.
+Default: <code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-download-all-rows">download_all_rows<a class="anchor" aria-label="anchor" href="#arg-download-all-rows"></a></dt>
+<dd><p>Logical. Offer "All rows" in the download dialog
+as well as the rows currently shown. Leave <code>FALSE</code> for data that
+must only leave the app in its filtered form. Default: <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-metadata">metadata<a class="anchor" aria-label="anchor" href="#arg-metadata"></a></dt>

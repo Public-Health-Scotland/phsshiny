@@ -11,6 +11,7 @@ build_data_component_server(
   panel_result,
   caption_id = NULL,
   caption_builder = build_component_filter_caption,
+  export_kind = NULL,
   render_body
 )
 }
@@ -39,6 +40,10 @@ signature of \code{\link{build_component_filter_caption}()}. A KPI
 passes \code{\link{build_kpi_filter_caption}()} so its caption fits
 the bounded slot on the card. Both read the same outcome record
 through the same label lookup, so the wording cannot diverge.}
+
+\item{export_kind}{\code{"chart"}, \code{"table"} or \code{NULL}. When set
+and the descriptor has \code{download = TRUE}, the component is
+registered with the download dialog (see \code{R/utils_export.R}).}
 
 \item{render_body}{Function with signature
 \code{function(input, output, session, get_data, set_page_ctx)}.

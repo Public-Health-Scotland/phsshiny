@@ -14,6 +14,7 @@ phs_chart(
   height = "400px",
   show_data_tab = TRUE,
   download = TRUE,
+  download_all_rows = FALSE,
   metadata = NULL,
   filters = "all",
   controls = NULL,
@@ -58,8 +59,13 @@ because a chart alone is not accessible to every reader and the table
 gives the same information in a form screen readers can navigate.
 Default: \code{TRUE}.}
 
-\item{download}{Logical. Whether to show a download button for exporting
-the chart as an image. Default: \code{TRUE}.}
+\item{download}{Logical. Show a "Download" button that opens the download
+dialog, where a reader chooses format, size, rows and file name.
+A chart offers its image and its data. Default: \code{TRUE}.}
+
+\item{download_all_rows}{Logical. Offer "All rows" in the download dialog
+as well as the rows currently shown. Leave \code{FALSE} for data that
+must only leave the app in its filtered form. Default: \code{FALSE}.}
 
 \item{metadata}{Named list or \code{NULL}. Metadata to display in the
 footer, such as \code{source}, \code{data_period}, \code{notes}, etc.

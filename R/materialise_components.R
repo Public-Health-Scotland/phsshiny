@@ -10,7 +10,7 @@
 #
 #       materialise.phs_kpi_data     computed value with optional trend badge
 #       materialise.phs_kpi_static   literal value with optional trend badge
-#       materialise.phs_table        DT-rendered data frame with optional CSV
+#       materialise.phs_table        DT-rendered data frame with optional download
 #       materialise.phs_chart        ggplot or plotly with optional data tab
 #       materialise.phs_text         Markdown-rendered prose block
 #
@@ -294,9 +294,9 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
   panel_result <- panel$panel_result
 
   # Table card structure (top to bottom):
-  #   1. HEADER          - caption + subtitle on the left, optional CSV
-  #                        download button right-aligned. Mirrors the
-  #                        chart card's "title-left, action-right" header.
+  #   1. HEADER          - caption + subtitle on the left, optional Download
+  #                        button right-aligned. Mirrors the chart card's
+  #                        "title-left, action-right" header.
   #   2. FILTER PANEL    - rendered as its own card_header slot when the
   #                        table has component-scoped controls.
   #   3. FILTER CAPTION  - "Filtered by: ..." reactive caption row;
@@ -322,14 +322,11 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
     subtitle_el
   )
 
-  # Download button in the header
+  # Download button in the header, opening the shared download dialog
   download_button <- if (has_download) {
     htmltools::tags$div(
       class = "phs-table-header__actions",
-      build_download_button(
-        paste0(namespaced_id, "_download"),
-        label = "Download CSV", icon_name = "download"
-      )
+      build_export_button(namespaced_id, "table", x)
     )
   }
 
@@ -414,15 +411,16 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
   )
 
   # Server: scaffolding (page_id stash, panel module, filtered-data
-  # reactive, filter caption) is delegated to build_data_component_server;
-  # this callback owns the DT-specific render plus the optional CSV
-  # download handler.
+  # reactive, filter caption, download registration for the shared dialog)
+  # is delegated to build_data_component_server. This callback owns only
+  # the DT-specific render.
   server_func <- build_data_component_server(
     x = x,
     component_id = table_id,
     context_comp = context_comp,
     panel_result = panel_result,
     caption_id = caption_id,
+    export_kind = "table",
     render_body = function(input, output, session, get_data, set_page_ctx) {
       # Rendered through the table-engine seam. Defaults to client-side
       # (x$server is FALSE unless explicitly opted in) so the table works
@@ -437,21 +435,6 @@ materialise.phs_table <- function(x, ns = shiny::NS(NULL),
         server = x$server,
         set_ctx = set_page_ctx # resolves phs_get_switch_value() to this page
       )
-
-      # CSV export: only registered when download = TRUE on the descriptor.
-      if (isTRUE(x$download)) {
-        output[[paste0(table_id, "_download")]] <- shiny::downloadHandler(
-          filename = function() {
-            paste0(
-              export_file_stem(x$caption, fallback = "data"), "_",
-              format(Sys.Date(), "%Y%m%d"), ".csv"
-            )
-          },
-          content = function(file) {
-            utils::write.csv(get_data(), file, row.names = FALSE)
-          }
-        )
-      }
     }
   )
 
@@ -494,8 +477,8 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
   #
   #   1. HEADER  - identity (title + subtitle) on the left, chart-level
   #                control panel filters on the right.
-  #   2. ACTIONS - Chart/Data tabs on the left (tabbed charts only),
-  #                download button(s) on the right.
+  #   2. ACTIONS - Chart/Data tabs on the left (tabbed charts only), the
+  #                Download button on the right.
   #   3. BODY    - the chart output (or Chart/Data tab panes when tabbed).
   #   4. FOOTER  - metadata.
 
@@ -596,41 +579,10 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     )
   }
 
-  # Build the download buttons. The image control depends on the engine
-  # (R/utils_chart.R): static charts download from the server, plotly charts
-  # export in the browser.
-  image_export_control <- if (isTRUE(x$download)) {
-    build_chart_export_control(
-      paste0(namespaced_id, "_download"),
-      engine = x$engine,
-      chart_output_id = ns(chart_id),
-      file_stem = export_file_stem(x$title)
-    )
-  }
+  # One Download button opens the shared dialog, which offers the image and
+  # the data whichever tab is showing.
   download_buttons <- if (isTRUE(x$download)) {
-    if (is_tabbed) {
-      htmltools::tagList(
-        htmltools::tags$div(
-          id = paste0(namespaced_id, "_btn_image"),
-          class = "phs-download-container",
-          `data-phs-download-chart` = TRUE,
-          image_export_control
-        ),
-        htmltools::tags$div(
-          id = paste0(namespaced_id, "_btn_table"),
-          # `phs-hidden` is a one-line class that owns `display: none`.
-          # Keeps the visibility decision class-based (toggleable via
-          # `toggleClass` in `phs-tab-download.js`) rather than inline.
-          class = "phs-download-container phs-hidden",
-          `data-phs-download-data` = TRUE,
-          build_download_button(paste0(namespaced_id, "_download_table"),
-            label = "Download table", icon_name = "download"
-          )
-        )
-      )
-    } else {
-      image_export_control
-    }
+    build_export_button(namespaced_id, "chart", x)
   }
 
   # Filter caption output
@@ -739,7 +691,6 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
 
   card_ui <- htmltools::div(
     class = "phs-chart-container",
-    `data-phs-tab-download` = if (is_tabbed) TRUE,
     build_card(
       variant = "chart",
       full_screen = FALSE,
@@ -782,9 +733,9 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
 
   # Server function
   # Server: scaffolding (page_id stash, panel module, filtered-data
-  # reactive, filter caption) is delegated to build_data_component_server.
-  # The render_body owns chart rendering + optional data-tab table +
-  # optional PNG/CSV download handlers.
+  # reactive, filter caption, download registration for the shared dialog)
+  # is delegated to build_data_component_server. The render_body owns
+  # chart rendering plus the optional data-tab table.
   # A decorative chart declares alt_text = NA, which becomes an empty alt
   # attribute so assistive technology skips it rather than announcing "NA".
   chart_alt <- if (length(x$alt_text) == 1L && is.na(x$alt_text)) {
@@ -799,6 +750,7 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
     context_comp = context_comp,
     panel_result = panel_result,
     caption_id = chart_caption_id,
+    export_kind = "chart",
     render_body = function(input, output, session, get_data, set_page_ctx) {
       # Rendered through the chart-engine seam (R/utils_chart.R), which owns
       # the engine choice, the empty-data message, and the alt text.
@@ -826,48 +778,15 @@ materialise.phs_chart <- function(x, ns = shiny::NS(NULL),
           set_ctx = set_page_ctx
         )
       }
-
-      if (isTRUE(x$download)) {
-        # PNG download for static charts, written through the chart-engine
-        # seam. Plotly charts export in the browser and need no handler.
-        if (identical(x$engine, "plot")) {
-          output[[paste0(chart_id, "_download")]] <- shiny::downloadHandler(
-            filename = function() {
-              paste0(
-                export_file_stem(x$title), "_",
-                format(Sys.Date(), "%Y%m%d"), ".png"
-              )
-            },
-            content = function(file) {
-              set_page_ctx() # render_func may invoke phs_get_switch_value()
-              write_chart_png(file, x$render_func, get_data)
-            }
-          )
-        }
-
-        # CSV download for the data tab.
-        if (isTRUE(x$show_data_tab)) {
-          output[[paste0(chart_id, "_download_table")]] <- shiny::downloadHandler(
-            filename = function() {
-              paste0(
-                export_file_stem(x$title, fallback = "chart_data"), "_",
-                format(Sys.Date(), "%Y%m%d"), ".csv"
-              )
-            },
-            content = function(file) {
-              utils::write.csv(get_data(), file, row.names = FALSE)
-            }
-          )
-        }
-      }
     }
   )
 
-  # Attach tab-download dependency if tabbed chart has downloads
-  if (isTRUE(x$show_data_tab) && isTRUE(x$download)) {
+  # DataTables cannot measure columns inside a hidden tab, so the data tab
+  # needs its columns adjusted when it is shown.
+  if (isTRUE(x$show_data_tab)) {
     card_ui <- htmltools::attachDependencies(
       card_ui,
-      phs_tab_download_dependency(),
+      phs_chart_tabs_dependency(),
       append = TRUE
     )
   }

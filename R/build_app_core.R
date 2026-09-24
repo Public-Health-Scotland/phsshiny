@@ -480,6 +480,12 @@ build_app_core <- function(title, subtitle = NULL,
       allTags()
   }
 
+  # The download dialog is shared by every chart and table, so it is added
+  # once, and only when some component offers a download.
+  if (app_summary$downloads > 0L) {
+    ui <- htmltools::tagQuery(ui)$find("nav.navbar")$after(build_export_dialog())$allTags()
+  }
+
   for (attr_name in names(page_attrs)) {
     attr(ui, attr_name) <- page_attrs[[attr_name]]
   }
@@ -577,6 +583,13 @@ build_app_core <- function(title, subtitle = NULL,
     # Expose the nav input as a reactive in userData so module servers can read
     # it without relying on session$rootScope() (which is Shiny >= 1.8 only).
     session$userData$nav_rv <- shiny::reactive(input[[NAV_ID]])
+
+    # The browser asks for a file, the server checks the settings and
+    # writes it, and the reply tells the browser it may fetch.
+    shiny::observeEvent(input$phs_export_prepare, {
+      reply <- prepare_export(input$phs_export_prepare, session)
+      session$sendCustomMessage("phs-export-ready", reply)
+    })
 
     # Set up shared reactiveValues for global filter state.
     # Each page that includes global filters materialises its own copies of the

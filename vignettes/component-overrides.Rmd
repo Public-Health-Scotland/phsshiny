@@ -126,7 +126,7 @@ phsshiny overrides (1) and (2) with `inst/sass/components/_tables.scss`:
 | `.dataTables_filter input[type=search]` | PHS border-radius, 300px width | Replaces DT's default narrow input. |
 
 DT cannot measure column widths inside a `display: none` tab pane, so
-`phs-tab-download.js` adds a `shown.bs.tab` listener that calls
+`phs-chart-tabs.js` adds a `shown.bs.tab` listener that calls
 `DataTable.columns.adjust().draw(false)` once the pane becomes visible.
 
 

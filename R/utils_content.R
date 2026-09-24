@@ -272,47 +272,22 @@ build_metadata_footer <- function(metadata = NULL) {
 }
 
 
-#' Build download button for charts or tables
-#'
-#' @param download_id Character. The Shiny output ID for download handler
-#' @param label Character. Button label
-#' @param icon_name Character. Bootstrap icon name
-#' @return HTML button
-#' @keywords internal
-build_download_button <- function(download_id, label = "Download",
-                                  icon_name = "download") {
-  # Create button with custom HTML structure to use bsicons
-  htmltools::tags$a(
-    id = download_id,
-    class = "btn btn-sm btn-outline-secondary phs-download-btn shiny-download-link",
-    href = "",
-    target = "_blank",
-    download = NA,
-    bsicons::bs_icon(icon_name),
-    # Spacing between the icon and label is provided by the parent's
-    # `display: inline-flex; gap: ...` in `_tables.scss` - no inline margin.
-    htmltools::tags$span(label)
-  )
-}
 
-
-#' htmlDependency for Tab-Download Toggle JS
+#' htmlDependency for Chart Tabs JS
 #'
 #' @description
-#' Provides the JavaScript that toggles download buttons when switching
-#' between Chart/Data tabs. Uses event delegation on
-#' \code{[data-phs-tab-download]} containers, so the script is loaded once
-#' regardless of how many tabbed charts exist in the app.
+#' Adjusts DataTables columns when a chart's Data tab is shown, because
+#' DataTables cannot measure a table inside a hidden tab.
 #'
-#' @return An \code{htmltools::htmlDependency} for the tab-download script.
+#' @return An \code{htmltools::htmlDependency} for the chart-tabs script.
 #' @keywords internal
-phs_tab_download_dependency <- function() {
+phs_chart_tabs_dependency <- function() {
   htmltools::htmlDependency(
-    name = "phs-tab-download",
+    name = "phs-chart-tabs",
     version = as.character(utils::packageVersion("phsshiny")),
     package = "phsshiny",
     src = "www/js",
-    script = "phs-tab-download.js",
+    script = "phs-chart-tabs.js",
     all_files = FALSE
   )
 }

@@ -124,6 +124,7 @@ materialise.phs_custom <- function(x, ns = shiny::NS(NULL),
     function(input, output, session) {
       if (!is.null(session) && !is.null(page_id)) {
         session$userData[["phs_page_id"]] <- page_id
+        session$userData[["phs_component_id"]] <- NULL
       }
       user_server(input, output, session)
     }

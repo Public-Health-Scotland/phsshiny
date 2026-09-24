@@ -38,14 +38,17 @@
 }
 
 // DT table container
-
+//
+// The table scrolls sideways inside the engine's own box, so nothing here
+// needs to clip. Staying visible is also what lets a focus ring on the
+// search box, the row count or the pagination draw in full, since an
+// outline is painted outside the element it belongs to.
 .phs-table-body {
   width: 100% !important;
   min-width: 0 !important;
   max-width: 100% !important;
   height: auto !important;
-  overflow-x: auto !important;
-  overflow-y: visible !important;
+  overflow: visible !important;
 }
 
 // DT's own wrapper inherits height + min-width from above.
@@ -69,15 +72,20 @@
   overflow: visible !important;
 }
 
-// DT scroll containers (when scrolling is enabled via DT options).
-// Same constraints as above — let the outer .phs-table-body own the
-// scroll boundary.
-.dataTables_scroll,
-.dataTables_scroll .dataTables_scrollBody {
+// The outer wrapper around the engine's scrolling box is flattened so it
+// adds no height or width of its own. The scrolling box inside it keeps
+// the overflow the engine gives it, because that box is what holds the
+// table alone and scrolls it under a header the engine keeps in step.
+.dataTables_scroll {
   height: auto !important;
   min-width: 0 !important;
   max-width: 100% !important;
   overflow: visible !important;
+  // The engine zeroes the table's own bottom margin once the table is in
+  // the scrolling box, which would pull the row count up against the last
+  // row. The same 6px is restated on the box, so the space under a table
+  // matches the space above it.
+  margin-bottom: 6px;
 }
 
 // ============================================================================

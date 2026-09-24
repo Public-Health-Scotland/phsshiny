@@ -4,10 +4,14 @@
   margin: 0 0 map-get($phs-spacing-scale, 8) 0;
 }
 
+// The section above already ends with its own bottom margin, so the
+// heading adds nothing at the top. A top margin here would double the
+// space between two sections and would push the first heading on a page
+// away from the top of the content it belongs to.
 .phs-section-heading {
   color: var(--phs-color-text-heading);
   font-weight: 600;
-  margin: map-get($phs-spacing-scale, 8) 0 map-get($phs-spacing-scale, 4) 0;
+  margin: 0 0 map-get($phs-spacing-scale, 4) 0;
   padding-bottom: 0;
   border-bottom: none;
   line-height: 1.5;

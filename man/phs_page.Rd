@@ -43,13 +43,15 @@ contribute their own filters should pass an explicit
 this page even when global filters exist; a warning is emitted if data
 components would still be affected by those hidden filters.}
 
-\item{toc}{Logical. When \code{TRUE}, renders a sticky table-of-contents
-sidebar on the right listing every top-level \code{\link{phs_section}}
-with a non-empty title. Each link scrolls to the corresponding section
-anchor and the active section is highlighted. On small viewports the sidebar
-collapses to a \code{<details>} accordion above the main content.
-Nested sections (sub-sections within a section) are NOT included in the
-TOC. Default: \code{FALSE}.}
+\item{toc}{Logical. When \code{TRUE}, renders a sticky contents list on
+the left listing every top-level \code{\link{phs_section}} with a
+non-empty title. Each link scrolls to the corresponding section anchor
+and the active section is highlighted. The contents list keeps its own
+column only on the widest screens, and below that opens as an
+"On this page" button disclosure above the main content, so a page can
+also carry a filter sidebar without the two crowding each other. Nested
+sections (sub-sections within a section) are not included in the TOC.
+Default: \code{FALSE}.}
 }
 \value{
 An object of class \code{c("phs_page", "phs_content")}.

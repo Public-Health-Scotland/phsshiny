@@ -31,7 +31,7 @@
 # Known input types the update dispatcher can handle. Keep this list in sync
 # with .dispatch_input_update() below.
 .KNOWN_INPUT_TYPES <- c(
-  "select", "selectize", "tree-select",
+  "select", "tree-select",
   "slider", "daterange", "date",
   "checkbox", "text", "numeric"
 )
@@ -285,7 +285,6 @@ list_slots <- function(scope = NULL,
 .dispatch_input_update <- function(session, input_id, input_type, value) {
   switch(input_type,
     select = shiny::updateSelectInput(session, input_id, selected = value),
-    selectize = shiny::updateSelectizeInput(session, input_id, selected = value),
     `tree-select` = session$sendInputMessage(input_id, list(value = value)),
     slider = shiny::updateSliderInput(session, input_id, value = value),
     daterange = shiny::updateDateRangeInput(

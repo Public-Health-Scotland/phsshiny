@@ -166,7 +166,8 @@ build_app_core <- function(title, subtitle = NULL,
     home_page_id = home_page_id,
     app_release_history = app_release_history,
     data_release_history = data_release_history,
-    current_data_release = current_data_release
+    current_data_release = current_data_release,
+    content_page_count = count_content_pages(content_pages)
   )
 
   page_results <- lapply(seq_along(content_pages), function(i) {
@@ -375,7 +376,7 @@ build_app_core <- function(title, subtitle = NULL,
 
   nav_items <- content_uis
 
-  # Add spacer and combined More menu
+  # Add spacer and the combined More menu
   right_items <- list()
 
   if (length(more_items) > 0) {
@@ -461,6 +462,23 @@ build_app_core <- function(title, subtitle = NULL,
     find("nav.navbar")$
     addAttrs(`aria-label` = "Main")$
     allTags()
+
+  # The Filters control is the last child of the navbar's own
+  # `.container-fluid`, after `.navbar-collapse`, rather than inside it.
+  # The collapse is display:none until a narrow-screen reader opens the
+  # menu, so a control placed there would be unreachable at the widths
+  # that need it most. As the row's last child it lands at the right-hand
+  # end, beside the More menu on a wide screen and beside the brand once
+  # the collapse drops out of the row. One instance, added only when some
+  # page would actually render a sidebar. phs-filter-sidebar.js shows and
+  # hides it per page and points it at whichever page is open.
+  if (isTRUE(app_has_filters(content_pages, global_controls))) {
+    ui <- htmltools::tagQuery(ui)$
+      find("nav.navbar")$
+      children(".container-fluid")$
+      append(build_navbar_filters_control())$
+      allTags()
+  }
 
   # The download dialog is shared by every chart and table, so it is added
   # once, and only when some component offers a download.
@@ -640,4 +658,12 @@ build_app_core <- function(title, subtitle = NULL,
     summary = app_summary
   )
   app
+}
+
+
+# Pages a reader can open, counting each page inside a topic.
+count_content_pages <- function(pages) {
+  sum(vapply(pages, function(p) {
+    if (inherits(p, "phs_topic")) length(p$children) else 1L
+  }, integer(1)))
 }

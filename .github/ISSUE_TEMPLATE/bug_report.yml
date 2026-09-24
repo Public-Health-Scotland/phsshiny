@@ -53,7 +53,7 @@ body:
       render: markdown
     validations:
       required: false
-  - type: checkboxes
+  - type: dropdown
     attributes:
       label: What browsers are you seeing the problem on?
       multiple: true
@@ -92,6 +92,5 @@ body:
         - label: I'm willing to test or code review the changes
   - type: markdown
     attributes:
-      label: Thanks
       value: |
         Thanks for taking the time to fill out this bug report and helping to make the project better!

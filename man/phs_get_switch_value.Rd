@@ -41,7 +41,9 @@ Reads the current value of a \code{\link{phs_switch}()} control from
 within a reactive context, such as inside \code{render_func} of
 \code{\link{phs_chart}()} or inside a \code{\link{phs_custom}()} server
 function. The switch must have been declared in the same page's
-\code{\link{phs_control_panel}()}.
+\code{\link{phs_control_panel}()}. Inside a chart, table or KPI with its own
+control panel, that component's switch is read first, then the page's, then
+the app's.
 }
 \examples{
 \dontrun{

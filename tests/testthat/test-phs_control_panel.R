@@ -203,16 +203,16 @@ test_that("materialise.phs_page renders an implicit panel when globals exist", {
     page_index = 1L, global_controls = globals
   ))
 
-  # An implicit panel should render a .phs-control-body wrapper
+  # An implicit panel should render the filter sidebar
   rendered <- as.character(res$ui)
-  expect_match(rendered, "phs-control-body", fixed = TRUE)
+  expect_match(rendered, "phs-filter-sidebar", fixed = TRUE)
 })
 
 test_that("materialise.phs_page omits panel when no globals and no local controls", {
   page <- phs_page("Summary", phs_text("Hi")) # controls = NULL, no globals
   res <- materialise(page, context = list(page_index = 1L))
   rendered <- as.character(res$ui)
-  expect_false(grepl("phs-control-body", rendered, fixed = TRUE))
+  expect_false(grepl("phs-filter-sidebar", rendered, fixed = TRUE))
 })
 
 test_that("materialise.phs_page warns when controls = FALSE hides a live global filter", {

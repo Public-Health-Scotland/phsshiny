@@ -50,11 +50,10 @@ kpi_caption_visible <- function(tag) {
   xml2::xml_text(xml2::read_html(as.character(tag)))
 }
 
-kpi_caption_tag <- function(outcomes, descs, component_filters = "all") {
+kpi_caption_tag <- function(outcomes, descs) {
   shiny::isolate(
     build_kpi_filter_caption(
       session            = make_kpi_caption_session(global_descs = descs),
-      component_filters  = component_filters,
       filter_descriptors = list(),
       outcomes_r         = function() outcomes
     )()
@@ -101,11 +100,12 @@ test_that("three applied filters show names only, with values in the accessible 
   expect_false(grepl("2024", visible, fixed = TRUE))
   expect_false(grepl("NHS Lothian", visible, fixed = TRUE))
 
-  # The values are still reachable, by screen reader and by tooltip.
+  # The values are still reachable, by screen reader and by tooltip, in
+  # the grouped-by-scope form used everywhere the full detail is shown.
   full <- tag$attribs[["aria-label"]]
-  expect_match(full, "Year: 2024", fixed = TRUE)
-  expect_match(full, "Health Board: NHS Lothian", fixed = TRUE)
-  expect_match(full, "Sex: Female", fixed = TRUE)
+  expect_match(full, "Year = 2024", fixed = TRUE)
+  expect_match(full, "Health Board = NHS Lothian", fixed = TRUE)
+  expect_match(full, "Sex = Female", fixed = TRUE)
   expect_identical(tag$attribs[["title"]], full)
 })
 
@@ -160,12 +160,12 @@ test_that("no outcomes returns NULL", {
   expect_null(kpi_caption_tag(list(), list()))
 })
 
-test_that("opting out of filters returns NULL", {
-  outcomes <- list(make_kpi_outcome("year", "Year", "%in%", "2024"))
-  expect_null(kpi_caption_tag(outcomes, list(), component_filters = NULL))
-})
-
-test_that("a filtered KPI card carries the caption slot and an opted-out one does not", {
+test_that("a KPI carries the caption slot when anything can narrow it", {
+  # The slot is the place the caption appears, so it is there whenever the
+  # card can be narrowed, by the page and global filters it has not opted
+  # out of or by a panel of its own. A card nothing can narrow has no slot,
+  # which test-caption-output.R holds, because a slot that never receives a
+  # value leaves its card marked busy for the whole session.
   kpi <- phs_kpi(
     data.frame(n = c(1, 2, 3)),
     column = "n", calc = "sum", title = "Admissions"
@@ -175,10 +175,15 @@ test_that("a filtered KPI card carries the caption slot and an opted-out one doe
     label = "a filtered KPI renders the caption slot"
   )
 
-  opted_out <- phs_kpi(
+  own_panel <- phs_kpi(
     data.frame(n = c(1, 2, 3)),
-    column = "n", calc = "sum", title = "Admissions", filters = NULL
+    column = "n", calc = "sum", title = "Admissions", filters = NULL,
+    controls = phs_control_panel(
+      phs_filter_select("n", "n", "Count", c(1, 2, 3), multiple = TRUE)
+    )
   )
-  html_out <- htmltools::renderTags(materialise(opted_out)$ui)$html
-  expect_false(grepl("phs-kpi-caption", html_out, fixed = TRUE))
+  html_panel <- htmltools::renderTags(materialise(own_panel)$ui)$html
+  expect_match(html_panel, 'class="[^"]*\\bphs-kpi-caption\\b[^"]*"',
+    label = "a KPI narrowed only by its own panel renders the caption slot"
+  )
 })

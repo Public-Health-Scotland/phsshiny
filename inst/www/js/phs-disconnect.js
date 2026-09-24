@@ -77,7 +77,10 @@
       el.querySelectorAll("a[href], [tabindex]").forEach(function (f) {
         if (!f.matches(NATIVE)) unfocus(f);
       });
-      if (el.classList.contains("phs-control-panel")) {
+      if (
+        el.classList.contains("phs-control-panel") ||
+        el.classList.contains("phs-filter-sidebar")
+      ) {
         var note = copyOf(".phs-disconnect-paused");
         if (note) {
           notes += 1;
@@ -127,7 +130,7 @@
 
     function freeze() {
       document
-        .querySelectorAll(".phs-control-panel, .phs-form")
+        .querySelectorAll(".phs-control-panel, .phs-filter-sidebar, .phs-form")
         .forEach(freezeRegion);
       document.querySelectorAll(".shiny-download-link").forEach(freezeLink);
       document

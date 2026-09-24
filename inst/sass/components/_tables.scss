@@ -94,6 +94,17 @@
         content: "\2193"; // ↓
         opacity: 1;
       }
+
+      // The header sits in a box of its own that has to clip, because
+      // clipping is what lets the engine scroll it in step with the rows.
+      // An outline is painted outside the element it belongs to and would
+      // be cut off there, so the ring is drawn just inside the cell
+      // instead, where the cell's padding keeps it clear of the text. Same
+      // colour and width as every other focus ring in the package.
+      &:focus-visible {
+        @include phs-focus-ring;
+        outline-offset: -#{$focus-ring-width};
+      }
     }
   }
 
@@ -121,6 +132,26 @@
   // Remove striping for cleaner look (hover provides interactivity)
   &.table-striped tbody tr:nth-of-type(odd) {
     background-color: transparent !important;
+  }
+
+  // The engine repeats the header row inside the scrolling box to measure
+  // the columns, and collapses that copy to nothing with inline styles.
+  // The header padding above is forced past the engine's own rules, which
+  // overrides that collapse too, so the collapse is restated here or the
+  // copy leaves a blank strip and a rule above the first row.
+  .dataTables_scrollBody & {
+    thead tr {
+      border-bottom: 0;
+    }
+
+    thead th {
+      padding-block: 0 !important;
+
+      &::before,
+      &::after {
+        content: none;
+      }
+    }
   }
 }
 

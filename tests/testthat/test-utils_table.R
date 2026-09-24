@@ -51,6 +51,53 @@ test_that("render_table escapes cell content by default", {
   expect_false(grepl("<b>", payload, fixed = TRUE))
 })
 
+test_that("render_table scrolls the table sideways in the engine's own box", {
+  # The engine's horizontal scrolling puts the table in a box of its own and
+  # leaves the row count and the pagination outside it, so a table wider
+  # than its card moves without taking its controls with it.
+  output <- new.env()
+  render_table(
+    output,
+    id      = "tbl",
+    data_fn = function() data.frame(x = 1:3)
+  )
+  payload <- output[["tbl"]](shiny::MockShinySession$new(), "tbl")
+  payload <- paste(as.character(payload), collapse = "")
+  expect_match(payload, '"scrollX":true', fixed = TRUE)
+})
+
+test_that("sideways scrolling is added to a caller's own options", {
+  # The seam adds to what the options function returns rather than replacing
+  # it, so a caller keeps every setting it asked for.
+  output <- new.env()
+  render_table(
+    output,
+    id         = "tbl",
+    data_fn    = function() data.frame(x = 1:3),
+    options_fn = function(data) list(pageLength = 25L, ordering = FALSE)
+  )
+  payload <- output[["tbl"]](shiny::MockShinySession$new(), "tbl")
+  payload <- paste(as.character(payload), collapse = "")
+  expect_match(payload, '"scrollX":true', fixed = TRUE)
+  expect_match(payload, '"pageLength":25', fixed = TRUE)
+  expect_match(payload, '"ordering":false', fixed = TRUE)
+})
+
+test_that("a server-side table scrolls sideways too", {
+  # Server-side rendering wraps the options function a second time to close
+  # the search box, and sideways scrolling survives that wrapping.
+  output <- new.env()
+  render_table(
+    output,
+    id      = "tbl",
+    data_fn = function() data.frame(x = 1:3),
+    server  = TRUE
+  )
+  payload <- output[["tbl"]](shiny::MockShinySession$new(), "tbl")
+  payload <- paste(as.character(payload), collapse = "")
+  expect_match(payload, '"scrollX":true', fixed = TRUE)
+})
+
 test_that("render_table rejects an unknown engine", {
   expect_error(
     render_table(new.env(), "tbl", function() data.frame(x = 1),

@@ -22,7 +22,17 @@
   "use strict";
 
   try {
-    var WIDE_QUERY = window.matchMedia("(min-width: 992px)");
+    var WIDE_QUERIES = {
+      992: window.matchMedia("(min-width: 992px)"),
+      1400: window.matchMedia("(min-width: 1400px)"),
+    };
+
+    // The page grid says at which width its contents list becomes a column.
+    // A page with a filter sidebar needs more room before that happens.
+    function wideAt(asideEl) {
+      var grid = asideEl.closest(".phs-page-grid");
+      return (grid && grid.getAttribute("data-phs-toc-wide")) || "992";
+    }
 
     // Per-TOC observer state.
     var observers = new WeakMap();
@@ -112,8 +122,10 @@
 
       e.preventDefault();
 
-      var isNarrow = !WIDE_QUERY.matches;
-      var aside = isNarrow ? link.closest(".phs-toc") : null;
+      var candidateAside = link.closest(".phs-toc");
+      var isNarrow =
+        !candidateAside || !WIDE_QUERIES[wideAt(candidateAside)].matches;
+      var aside = isNarrow ? candidateAside : null;
 
       // Mark the clicked link active immediately. This gives instant
       // feedback before the scroll-driven IntersectionObserver fires.
@@ -271,25 +283,31 @@
     // aria-expanded on the toggle) only matters at narrow widths - at
     // wide widths CSS force-shows the nav regardless. The contract:
     // every time we cross into narrow, reset to closed so the user's
-    // narrow-viewport accordion always starts collapsed.
+    // narrow-viewport accordion always starts collapsed. Each TOC's own
+    // narrow threshold comes from the page grid (`wideAt()`), so a page
+    // with a filter sidebar only closes at the wider of the two queries.
     //
     // Transition into wide is a no-op for the state: the user can
     // leave the accordion open or closed; CSS shows the nav either way.
     // But we don't proactively "open" it on wide either - that keeps
     // the narrow state predictable when they resize back.
-    function handleBreakpointChange(e) {
-      if (e && !e.matches) {
-        // Just crossed to narrow.
-        document.querySelectorAll(".phs-toc").forEach(closeAccordion);
+    function listenFor(threshold) {
+      var query = WIDE_QUERIES[threshold];
+      var handler = function (e) {
+        if (e && e.matches) return;
+        document.querySelectorAll(".phs-toc").forEach(function (aside) {
+          if (wideAt(aside) === threshold) closeAccordion(aside);
+        });
+      };
+      if (typeof query.addEventListener === "function") {
+        query.addEventListener("change", handler);
+      } else if (typeof query.addListener === "function") {
+        // Safari < 14 fallback.
+        query.addListener(handler);
       }
     }
-
-    if (typeof WIDE_QUERY.addEventListener === "function") {
-      WIDE_QUERY.addEventListener("change", handleBreakpointChange);
-    } else if (typeof WIDE_QUERY.addListener === "function") {
-      // Safari < 14 fallback.
-      WIDE_QUERY.addListener(handleBreakpointChange);
-    }
+    listenFor("992");
+    listenFor("1400");
 
     // ---------------------------------------------------------------------------
     // Bootstrap

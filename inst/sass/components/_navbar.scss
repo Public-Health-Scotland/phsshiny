@@ -73,9 +73,20 @@ body {
     margin: 0 auto;
     padding-left: map-get($phs-spacing-scale, 8); // 32px
     padding-right: map-get($phs-spacing-scale, 8); // 32px
+    // The brand bar is drawn over the foot of the navbar, so the row is
+    // centred in what is left above it rather than in the whole height.
+    // Taking the bar out here keeps the logo, the links and the Filters
+    // control on one centre line at every navbar height, including the
+    // shrunk one, without any of them carrying an offset of their own.
+    padding-bottom: $phs-navbar-brand-bar-height;
     display: flex;
     align-items: center;
     justify-content: space-between; // Brand on left, nav items on right
+    // One row, whatever is in it. The navbar is a fixed height, so a
+    // second row would be drawn over the page rather than given space of
+    // its own. The row's pieces give way to each other instead, and the
+    // page links that no longer fit move into the More menu.
+    flex-wrap: nowrap;
   }
 
   // Navbar brand - ensure flexbox layout
@@ -158,6 +169,161 @@ body {
   margin-left: auto;
 }
 
+// From the breakpoint at which the row is a row at all.
+@include media-breakpoint-up(lg) {
+  .navbar .navbar-collapse {
+    // A flex item's default minimum size is its content, which for a row
+    // that cannot wrap is every link laid end to end. Without this the
+    // collapse would push the whole row wider than the navbar instead of
+    // taking the share left to it, and the measurement below would read
+    // the room as unlimited.
+    min-width: 0;
+  }
+
+  .navbar .navbar-nav {
+    flex-wrap: nowrap;
+  }
+
+  // Natural widths are what the script measures, so nothing may shrink
+  // away from them.
+  .navbar .navbar-nav > li {
+    flex: 0 0 auto;
+  }
+
+  // Until the script has run once, clipping is what keeps an oversized
+  // row from spilling over the rest of the navbar. Afterwards nothing
+  // overflows, and the clip is dropped because it would otherwise cut off
+  // every dropdown menu that opens out of the row.
+  .navbar .navbar-nav:not([data-phs-nav-fit="ready"]) {
+    overflow: hidden;
+  }
+}
+
+// `.navbar-header` holds the menu button and the brand. It takes only the
+// room its own contents need, so the rest of the row is left for the nav
+// links, which is where the pressure on space actually is.
+.navbar-header {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+// The menu button is the menu's only control, so while the menu is open it
+// shows the symbol for closing rather than the one for opening. bs3compat
+// draws the three bars on the last of the button's three spans, and this
+// swaps the drawing on that same span. A mask over the button's own colour
+// rather than a glyph, so nothing outside this stylesheet has to be loaded
+// for the symbol to appear. phs-navbar.js changes the button's words with
+// aria-expanded, so what a reader sees and what a screen reader hears stay
+// the same thing.
+.navbar-toggle[aria-expanded="true"] > .icon-bar:last-child {
+  background-image: none;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+// A <button> outside `.navbar-nav`'s list, so it carries its own copy of
+// the padding, font and colour the shared `.navbar-nav .nav-link` rule
+// gives every page link, rather than inheriting it. It still carries the
+// `nav-link` class itself, because `.nav-link:focus-visible` in
+// phs-base.scss is what wins back the PHS focus ring over Bootstrap's own
+// per-component rule, so the class stays load-bearing even outside the
+// list it usually styles. As the row's last child its automatic left
+// margin takes whatever space is going, which puts it at the right-hand
+// end whether the collapse is beside it or out of the row.
+// phs-filter-sidebar.js shows it, hides it, and keeps its label and count
+// in step with whichever page is open.
+.phs-navbar-filters {
+  appearance: none;
+  // The same outline and corners the menu button takes from Bootstrap, so
+  // the two controls at the ends of the row read as a pair of buttons
+  // rather than a button beside a run of text.
+  border: var(--bs-border-width, 1px) solid
+    var(--bs-navbar-toggler-border-color);
+  border-radius: var(--bs-navbar-toggler-border-radius);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  // Keeps its own width while the rest of the row gives way, so the words
+  // on it never have to wrap or be cut short.
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0.75rem 1rem;
+  font-weight: 500;
+  font-size: 1rem;
+  color: var(--phs-color-fg);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: var(--phs-color-primary);
+  }
+
+  svg.bi {
+    margin-right: map-get($phs-spacing-scale, 1);
+  }
+}
+
+// Below 768px the brand logo alone (180px plus its own margin, set in the
+// mobile block of .navbar under .phs-navbar-logo) leaves too little room
+// in the row beside the menu toggle for two words. Dropping the text
+// label keeps the control to icon-and-count width, which is enough for it
+// and its neighbours to sit on one line without wrapping or clipping off
+// the edge of the screen. The accessible name still comes from the
+// button's own aria-label ("Show filters" / "Hide filters", with the
+// active count appended), kept in step by phs-filter-sidebar.js
+// regardless of what is visible, so hiding the label loses nothing for a
+// screen reader.
+@include media-breakpoint-down(md) {
+  .phs-navbar-filters {
+    padding: 0.5rem;
+  }
+  .phs-navbar-filters__label {
+    display: none;
+  }
+}
+
+// Below 576px the row has to hold the brand, the menu toggle and the
+// Filters control across a screen narrower than the gutters and the
+// brand's side spacing were drawn for. Both give way, and the logo keeps
+// its size, because a shrunken brand reads as a mistake where a tighter
+// gap does not. The logo's top and bottom margins are untouched, so the
+// height the row is centred in does not move.
+@include media-breakpoint-down(sm) {
+  .navbar .container-fluid {
+    padding-left: map-get($phs-spacing-scale, 4); // 16px
+    padding-right: map-get($phs-spacing-scale, 4); // 16px
+  }
+
+  .navbar .phs-navbar-logo {
+    margin-left: map-get($phs-spacing-scale, 2); // 8px
+    margin-right: map-get($phs-spacing-scale, 2); // 8px
+  }
+}
+
+// A pill, not a bare strip of colour. Enough horizontal padding and a
+// minimum width keep a single digit reading as a circle rather than a
+// sliver, matching the count badges used elsewhere in the app.
+.phs-navbar-filters__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  margin-left: map-get($phs-spacing-scale, 1);
+  padding: 0 map-get($phs-spacing-scale, 1);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  background-color: var(--phs-color-primary);
+  color: var(--phs-color-on-primary, #{$white});
+}
+
 // Active nav item - DESKTOP style (underline indicator)
 // .active is set by Bootstrap; aria-current="page" is set by package JS.
 // Both selectors are kept in sync so the visual state is always correct.
@@ -168,14 +334,46 @@ body {
   font-weight: 600;
 }
 
-// Collapsible/mobile navbar styles
-@include media-breakpoint-down(lg) {
-  // Backdrop overlay when navbar is expanded
-  // (positioned below navbar, updated dynamically by JavaScript)
-  .navbar.has-open-collapse::before {
+// The collapsed presentation: a menu button in place of the row, and the
+// pages in a menu that hangs below the navbar.
+//
+// Two things reach it. Below the breakpoint the media query at the foot of
+// this file does, because a narrow screen has no room for a row at all.
+// At any width, phs-navbar.js adds a marker to the navbar when it measures
+// the row and finds the links no longer fit. The rules live here once and
+// both callers include them. `&` is the navbar.
+@mixin phs-navbar-collapsed {
+  // The menu button carries the navigation, so it shows and takes the
+  // left-hand end of the row beside the logo. Bootstrap hides it from the
+  // breakpoint up, where the row is the whole navigation.
+  //
+  // The header keeps the whole row, so the Filters control's own automatic
+  // margin still carries it to the right-hand edge, and gives back only as
+  // much of the row as the control needs.
+  .navbar-header {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    // The menu button opens the pages and the Filters control opens the
+    // filters, so each takes an end of the row and the logo keeps the
+    // left with the button. bs3compat orders the button after the brand
+    // and spreads the two apart, which puts both controls at the right
+    // and leaves the left end empty.
+    justify-content: flex-start;
+
+    .navbar-toggle {
+      display: block;
+      order: -1;
+    }
+  }
+
+  // Backdrop overlay when the menu is open. It starts at the foot of
+  // everything pinned above it, so the navbar and any banner stay
+  // readable while the menu covers the page.
+  &.has-open-collapse::before {
     content: "";
     position: fixed;
-    top: var(--phs-navbar-height, 60px); // Default 60px, set by JavaScript
+    top: calc(var(--phs-navbar-height, 60px) + var(--phs-banner-height, 0px));
     left: 0;
     right: 0;
     bottom: 0;
@@ -184,10 +382,11 @@ body {
     pointer-events: auto;
   }
 
-  // Position collapsed nav below navbar at full width
+  // The menu itself, full width below the navbar
   .navbar-collapse {
     position: fixed !important; // Fixed positioning to overlay content reliably
-    // top and max-height are set dynamically by JavaScript
+    // top and max-height are set by phs-navbar.js, which follows the
+    // navbar's height for as long as the menu is open
     left: 0 !important;
     right: 0 !important;
     width: 100% !important;
@@ -217,44 +416,97 @@ body {
   }
 
   .navbar-nav {
+    flex-direction: column;
     align-items: center;
-    padding: map-get($phs-spacing-scale, 2) 0; // 8px vertical (reduced for cleaner look)
-    width: 100%; // Full width
+    padding: map-get($phs-spacing-scale, 2) 0; // 8px vertical
+    width: 100%;
   }
 
   .navbar-nav .nav-item {
     width: 100%;
   }
 
-  // MOBILE collapsed nav - match dropdown styling
+  // Page links in the menu match the dropdown rows they sit among
   .navbar-nav .nav-link {
-    padding: 0.75rem 1rem; // Match dropdown padding
+    padding: 0.75rem 1rem;
     display: block;
-    font-size: 1rem; // Consistent font size
+    font-size: 1rem;
     text-align: center;
-    border-bottom: none; // Remove underline for mobile
+    border-bottom: none; // The row's underline indicator has no place here
 
-    // Hover state - background color like dropdown
     &:hover {
       background-color: var(--phs-color-surface-hover);
       color: var(--phs-color-primary);
     }
   }
 
-  // Active indicator in mobile - background color (match dropdown)
+  // Current page in the menu, a filled row rather than an underline
   .navbar-nav .nav-link.active,
   .navbar-nav .nav-link[aria-current="page"] {
     background-color: var(--phs-color-primary);
     color: var(--phs-color-status-primary-fg);
-    border-bottom: none; // No underline in mobile
-    border-left: none; // No borders
+    border-bottom: none;
+    border-left: none;
     font-weight: 600;
   }
 
-  .navbar .nav-underline .nav-link,
-  .navbar .nav-underline :where(ul.nav.navbar-nav > li) > a {
+  .nav-underline .nav-link,
+  .nav-underline :where(ul.nav.navbar-nav > li) > a {
     margin-bottom: 0;
   }
+
+  // A topic's menu, and the More menu, open in place inside the column
+  // rather than floating out of a row that is no longer there.
+  .navbar-collapse.show .dropdown-menu {
+    position: static !important;
+    transform: none !important;
+    float: none;
+    text-align: center;
+    margin: 0 auto;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .navbar-collapse.show .dropdown-item {
+    text-align: center;
+    padding: 0.75rem 1rem; // Match standard nav link and dropdown padding
+    font-size: 1rem;
+  }
+
+  // The toggle button stays full width so its hover background matches
+  // every other dropdown item — only its content (icon+label, then
+  // current value+caret) is grouped and centered with space between,
+  // instead of being justified to opposite edges of the full-width menu.
+  .navbar-collapse.show button[data-phs-theme-toggle] {
+    justify-content: center;
+    gap: map-get($phs-spacing-scale, 6);
+  }
+}
+
+// Below the breakpoint there is no room for a row, so every navbar is
+// collapsed.
+@include media-breakpoint-down(lg) {
+  .navbar {
+    @include phs-navbar-collapsed;
+  }
+}
+
+// Above it, the marker phs-navbar.js sets when the links do not fit.
+//
+// Bootstrap gives a navbar with no `.navbar-expand-*` class its own wide
+// width rules through a chain of five `:not()` tests, which puts them at a
+// specificity of seven classes, and marks the rule that forces the menu
+// open as important on top of that. The forced state answers that flag on
+// the menu's own display in the mixin, and reaches the specificity by
+// repeating its own marker until the two counts match. Naming a
+// `.navbar-expand-*` class here instead, even inside a `:not()`, is not
+// open to us, because bs3compat extends those classes and the compiler
+// rewrites every selector that mentions one.
+$phs-navbar-stacked: ".navbar.phs-navbar-stacked.phs-navbar-stacked.phs-navbar-stacked.phs-navbar-stacked.phs-navbar-stacked.phs-navbar-stacked";
+
+#{$phs-navbar-stacked} {
+  @include phs-navbar-collapsed;
 }
 
 // Dropdown menu styling
@@ -327,36 +579,6 @@ body {
 .dropdown-divider {
   border-top: 1px solid var(--phs-color-border);
   margin: 0.5rem 0;
-}
-
-// Center dropdowns in mobile collapsed navbar
-// ONLY apply when navbar is actually collapsed (mobile menu is open)
-@include media-breakpoint-down(lg) {
-  .navbar-collapse.show .dropdown-menu {
-    position: static !important;
-    transform: none !important;
-    float: none;
-    text-align: center;
-    margin: 0 auto;
-    border: none;
-    box-shadow: none;
-    background: transparent;
-  }
-
-  .navbar-collapse.show .dropdown-item {
-    text-align: center;
-    padding: 0.75rem 1rem; // Match standard nav link and dropdown padding
-    font-size: 1rem; // Ensure consistent font size
-  }
-
-  // The toggle button stays full width so its hover background matches
-  // every other dropdown item — only its content (icon+label, then
-  // current value+caret) is grouped and centered with space between,
-  // instead of being justified to opposite edges of the full-width menu.
-  .navbar-collapse.show button[data-phs-theme-toggle] {
-    justify-content: center;
-    gap: map-get($phs-spacing-scale, 6);
-  }
 }
 
 // Theme mode selector — toggle button + collapsible options panel.

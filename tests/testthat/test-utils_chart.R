@@ -51,4 +51,3 @@ test_that("export_file_stem makes a file-safe name from the chart title", {
   expect_identical(export_file_stem(NULL), "chart")
   expect_identical(export_file_stem(NULL, fallback = "chart_data"), "chart_data")
 })
-

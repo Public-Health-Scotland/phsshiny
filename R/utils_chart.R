@@ -112,4 +112,3 @@ export_file_stem <- function(title, fallback = "chart") {
   }
   gsub("[^A-Za-z0-9_-]", "_", title)
 }
-

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Get started with phsshiny • phsshiny</title>
+<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Get started with phsshiny">
+<html><head><style>
+  /* Preview-only chrome. None of this exists on the published site. */
+  .preview-dot {
+    display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%;
+    margin-left: 0.35em; vertical-align: middle;
+  }
+  .preview-dot-added { background: #1a7f37; }
+  .preview-dot-changed { background: #d29922; }
+  .preview-banner {
+    border-left: 4px solid; padding: 0.6rem 1rem; margin: 0 0 1.25rem 0;
+    border-radius: 0.25rem; display: flex; gap: 1rem; align-items: center;
+    flex-wrap: wrap;
+  }
+  .preview-banner-added { border-color: #1a7f37; background: #e9f5ec; }
+  .preview-banner-changed { border-color: #d29922; background: #fbf3e0; }
+  .preview-banner button {
+    font: inherit; padding: 0.25rem 0.75rem; border-radius: 0.25rem;
+    border: 1px solid currentColor; background: white; cursor: pointer;
+  }
+  .preview-banner button[aria-pressed="true"] { background: #333; color: white; }
+  #main-diff ins { background: #d3f2dc; text-decoration: underline; }
+  #main-diff del { background: #fadada; text-decoration: line-through; }
+  .preview-summary li { margin-bottom: 0.35rem; }
+  .preview-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head></html></head>
+<body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto">
+<li class="active nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
+    <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
+    <li><a class="dropdown-item" href="../articles/content-descriptors.html">Content descriptors<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
+    <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
+    <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
+    <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-developer">
+<li><a class="dropdown-item" href="../articles/architecture.html">Architecture</a></li>
+    <li><a class="dropdown-item" href="../articles/component-guide.html">Component design guide<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/component-overrides.html">Component overrides<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/design-tokens.html">Design tokens</a></li>
+    <li><a class="dropdown-item" href="../articles/javascript-api.html">JavaScript API<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Other</h6></li>
+    <li><a class="dropdown-item" href="../articles/dev-mode.html">Dev mode</a></li>
+    <li><a class="dropdown-item" href="../articles/forms.html">Forms</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <li class="nav-item"><a class="nav-link" href="../preview-changes.html">Changes in this pull request (59)</a></li></ul>
+<ul class="navbar-nav">
+<li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
+</form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/public-health-scotland/phsshiny/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul>
+</div>
+
+
+  </div>
+</nav><div class="container template-article">
+
+
+
+
+<div class="row">
+  <main id="main" class="col-md-9"><div class="page-header">
+
+      <h1>Get started with phsshiny</h1>
+            
+      
+      <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/feature/export-dialog/vignettes/phsshiny.Rmd" class="external-link"><code>vignettes/phsshiny.Rmd</code></a></small>
+      <div class="d-none name"><code>phsshiny.Rmd</code></div>
+    </div>
+
+    
+    
+<div class="section level2">
+<h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
+</h2>
+<p>The idea for phsshiny is to serve as a development toolkit that
+simplifies building standardised Shiny applications within Public Health
+Scotland. This is done by describing your content (the charts and
+narrative), rather than writing Shiny UI and server code. Providing
+content, phsshiny assembles a complete, branded, accessible
+application.</p>
+<p>This approach is “declarative”. You say what to show, and everything
+else is determined by the package. This means that every app meets the
+same design, accessibility, and governance standards without having to
+directly implement them each time. This also means that we can be
+consistent within and across applications, include complex
+functionality, boost performance, and maintain detailed quality
+assurance because the efforts are agreed and applied once and then made
+available for everyone to benefit.</p>
+<p>The development toolkit is currently in early development and classed
+as “experimental”. There is lots of work still to do, including working
+with areas across the business to ensure requirements and ongoing
+responsibilities. With this in mind, much of the package may change, and
+the active testing needs to be completed before the package can be used
+for products that will be shared with external users.</p>
+</div>
+<div class="section level2">
+<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+</h2>
+<p>Until version 0.1.0 is tagged, <code>main</code> is the
+in-development branch, and the package installs from there. The
+repository is private, so authenticate with GitHub first, as the <a href="https://github.com/public-health-scotland/phsshiny#installation" class="external-link">README</a>
+describes.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_git</span><span class="op">(</span>url <span class="op">=</span> <span class="st">"git@github.com:public-health-scotland/phsshiny"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="structure">Structure<a class="anchor" aria-label="anchor" href="#structure"></a>
+</h2>
+<p>A phsshiny app starts with an app-type (see
+<code><a href="../articles/app-types.html">vignette("app-types")</a></code>), such as
+<code><a href="../reference/phs_publication.html">phs_publication()</a></code>. This includes a number of fields that
+are required, like a title, which will populate areas in the app and
+start to build up the metadata that is required. The app is then given
+some structure with pages and sections which take components for content
+(see <code><a href="../articles/content-descriptors.html">vignette("content-descriptors")</a></code>). These components
+include <code><a href="../reference/phs_chart.html">phs_chart()</a></code> that takes standard visualisation code
+- keeping the app’s content entirely under your control. It is also
+possible to define interactivity, such as using filters for controlling
+the content in some way (see
+<code><a href="../articles/filters-and-interactivity.html">vignette("filters-and-interactivity")</a></code>).</p>
+<p>The content provided is then built into a fully functional app, with
+some standard features and various aspects of compliance covered
+automatically. Additional features and automations for app development,
+but also deployment, will be added over time.</p>
+</div>
+<div class="section level2">
+<h2 id="where-the-data-comes-from">Where the data comes from<a class="anchor" aria-label="anchor" href="#where-the-data-comes-from"></a>
+</h2>
+<p>A component can be handed a data frame directly, and the first
+publication below does exactly that. Once the same data feeds several
+components, or arrives as a file a pipeline publishes, name it once with
+<code><a href="../reference/phs_data.html">phs_data()</a></code> and hand that to each component instead.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">activity</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_data.html">phs_data</a></span><span class="op">(</span><span class="st">"Activity"</span>, <span class="st">"data/activity.rds"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span><span class="va">activity</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span><span class="va">activity</span>, column <span class="op">=</span> <span class="st">"Count"</span>, calc <span class="op">=</span> <span class="st">"sum"</span>, title <span class="op">=</span> <span class="st">"Total count"</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/phs_data.html">phs_data()</a></code> is a <strong>declaration</strong> (a small
+record naming a dataset and saying where its rows come from), not the
+data itself. The file is read once however many components hold it, and
+not until a page that shows it is opened. Where the pipeline has
+published a data contract (a written description of the columns the data
+should have) beside the file, as
+<code>data/activity.contract.yml</code>, it is found automatically, and
+the rows are checked against it when they are read.</p>
+<p>Before deploying, <code><a href="../reference/phs_check_app.html">phs_check_app()</a></code> reports what the
+application declares and which datasets carry a contract, and can read
+each dataset to compare it against its contract, all without starting
+the application. <code><a href="../articles/data-contracts.html">vignette("data-contracts")</a></code> covers both
+halves, writing a contract in the pipeline and checking an application
+against it.</p>
+</div>
+<div class="section level2">
+<h2 id="your-first-publication-in-5-minutes">Your first publication in 5 minutes<a class="anchor" aria-label="anchor" href="#your-first-publication-in-5-minutes"></a>
+</h2>
+<p>Create an R file, let’s call it <code>app.R</code> and add the
+following content:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/public-health-scotland/phsshiny" class="external-link">phsshiny</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Your data</span></span>
+<span><span class="va">my_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Area <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NHS Orkney"</span>, <span class="st">"NHS Shetland"</span>, <span class="st">"NHS Western Isles"</span><span class="op">)</span>,</span>
+<span>  Count <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1200</span>, <span class="fl">1800</span>, <span class="fl">950</span><span class="op">)</span>,</span>
+<span>  Rate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">45.2</span>, <span class="fl">52.1</span>, <span class="fl">38.7</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Build the app</span></span>
+<span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
+<span>  title <span class="op">=</span> <span class="st">"My first publication"</span>,</span>
+<span></span>
+<span>  home_page <span class="op">=</span> <span class="fu"><a href="../reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Key findings"</span>, layout <span class="op">=</span> <span class="st">"columns"</span>,</span>
+<span>      <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Total count"</span>, value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">my_data</span><span class="op">$</span><span class="va">Count</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Areas"</span>, value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">my_data</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Overview"</span>,</span>
+<span>      <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Welcome to my first PHS publication."</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span></span>
+<span>  pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Data"</span>,</span>
+<span>      <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Full data"</span>,</span>
+<span>        <span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span><span class="va">my_data</span>, caption <span class="op">=</span> <span class="st">"Activity by area"</span><span class="op">)</span></span>
+<span>      <span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span></span>
+<span>  metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    description <span class="op">=</span> <span class="st">"My first publication."</span>,</span>
+<span>    contact <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>email <span class="op">=</span> <span class="st">"phs.team@phs.scot"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="va">app</span><span class="op">)</span></span></code></pre></div>
+<p>Running that with <code>shiny::runApp("app.R")</code> will show a
+complete PHS-branded app. The KPI cards and data page are there as the
+described content, but also includes the styling, and sorting,
+searching, and download functionality across all the components. There
+is also a navbar and logo, an automatic “About” menu, footer, and a
+theme toggle. This is all generated automatically through the package
+from the code above, so no Shiny UI or server code.</p>
+</div>
+<div class="section level2">
+<h2 id="what-just-happened">What just happened<a class="anchor" aria-label="anchor" href="#what-just-happened"></a>
+</h2>
+<p><code><a href="../reference/phs_publication.html">phs_publication()</a></code> is a function that creates an app to
+the agreed specification from all the details and content provided.</p>
+<pre class="mermaid"><code>flowchart LR
+  D["content descriptors&lt;br/&gt;phs_home_page() / phs_section() / phs_kpi()"] --&gt; T["phs_publication()"]
+  T --&gt; B["build_app_core()"]
+  B --&gt; A["rendered Shiny app"]</code></pre>
+<ol style="list-style-type: decimal">
+<li>Validates content, highlighting issues while building rather than a
+broken UI element that needs to be discovered.</li>
+<li>Materialises each component into Shiny UI and server code.</li>
+<li>Generates about pages from the metadata and adds the compliance
+pages you enabled.</li>
+<li>Assembles all the above into a themed
+<code><a href="https://rstudio.github.io/bslib/reference/page_navbar.html" class="external-link">bslib::page_navbar()</a></code> with the server functions and
+framework for wider compliance.</li>
+</ol>
+<p>This process is usually repeated for every application developed,
+creating a significant burden to capture every necessary element. This
+is where accessibility and styling issues can vary or be missed. This
+package and the wider toolkit are designed as the core point where the
+approach is agreed, implemented, and maintained. Using the package will
+avoid the decisions and implementation details being duplicated, and
+where updates are required, can be rolled out through the package and
+minimise efforts for all app producers to benefit.</p>
+</div>
+<div class="section level2">
+<h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="55%">
+<col width="44%">
+</colgroup>
+<thead><tr class="header">
+<th>You want to</th>
+<th>Read</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Build a publication step by step</td>
+<td><code><a href="../articles/tutorial-build-a-publication.html">vignette("tutorial-build-a-publication")</a></code></td>
+</tr>
+<tr class="even">
+<td>See every component in one place</td>
+<td><code><a href="../articles/content-descriptors.html">vignette("content-descriptors")</a></code></td>
+</tr>
+<tr class="odd">
+<td>Structure pages, dashboards, and routing</td>
+<td><code><a href="../articles/navigation-and-routing.html">vignette("navigation-and-routing")</a></code></td>
+</tr>
+<tr class="even">
+<td>Add filters, switches, and interactivity</td>
+<td><code><a href="../articles/filters-and-interactivity.html">vignette("filters-and-interactivity")</a></code></td>
+</tr>
+<tr class="odd">
+<td>Declare data once, check it against a contract, and check an app
+before deploying</td>
+<td><code><a href="../articles/data-contracts.html">vignette("data-contracts")</a></code></td>
+</tr>
+<tr class="even">
+<td>Understand metadata, about, and compliance pages</td>
+<td><code><a href="../articles/metadata-and-compliance.html">vignette("metadata-and-compliance")</a></code></td>
+</tr>
+<tr class="odd">
+<td>Document data refreshes and app releases</td>
+<td><code><a href="../articles/publication-state.html">vignette("publication-state")</a></code></td>
+</tr>
+<tr class="even">
+<td>Customise theme, colours, and fonts</td>
+<td><code><a href="../articles/customisation.html">vignette("customisation")</a></code></td>
+</tr>
+<tr class="odd">
+<td>Change a default setting</td>
+<td><code><a href="../articles/configuration.html">vignette("configuration")</a></code></td>
+</tr>
+</tbody>
+</table>
+<p>The package is designed to be open and encourages contributions. If
+you’re interested in developing or extending the package itself, there
+is specific documentation available, with the
+<code><a href="../articles/architecture.html">vignette("architecture")</a></code> being the best place to start.</p>
+</div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
+</div>
+
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Russell McCreath.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+</div>
+
+    </footer>
+</div>
+
+
+
+
+
+  <html><head><script>
+  // Swap the page content for the marked-up copy and back.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-preview-toggle]");
+    if (!button) return;
+    var plain = document.getElementById("main");
+    var diff = document.getElementById("main-diff");
+    if (!plain || !diff) return;
+    var showing = !diff.hidden;
+    diff.hidden = showing;
+    plain.hidden = !showing;
+  });
+</script>
+</head></html></body>
+</html>

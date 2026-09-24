@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><title>Write and read a contract as a file — write_data_contract • phsshiny</title><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Write and read a contract as a file — write_data_contract"><meta name="description" content="A contract (see data_contracts) is only useful if the
+side that produces a dataset and the side that reads it are looking
+at the same description. Writing the contract to a file lets it
+travel with the data. A pipeline writes it once, beside the file it
+describes, and every reader loads that same file instead of each
+side writing out its own idea of what the data looks like.
+write_data_contract() saves a contract as a YAML file (a
+plain-text, human-readable format for structured data). The file
+carries a contract_version field recording which version of
+this file format was used to write it, so a reader can tell
+straight away whether it understands the file in front of it.
+read_data_contract() loads a file written by
+write_data_contract() and rebuilds it using the same
+constructors documented at data_contracts. Rebuilding
+through the constructors means their checks run again on whatever
+was read, so a file that has been hand-edited into an invalid shape
+is rejected on read, rather than causing a confusing failure
+somewhere else later on.
+Writing the same contract twice always produces byte-identical
+files. Fields are written in a fixed order, so that comparing two
+versions of a contract in a code review shows only the changes that
+were actually made. Columns keep the order they were supplied in,
+rather than being sorted, because column order is itself part of
+what a contract says. A later reader can match a data file's columns
+to this contract's columns by position, not only by name."><meta property="og:description" content="A contract (see data_contracts) is only useful if the
+side that produces a dataset and the side that reads it are looking
+at the same description. Writing the contract to a file lets it
+travel with the data. A pipeline writes it once, beside the file it
+describes, and every reader loads that same file instead of each
+side writing out its own idea of what the data looks like.
+write_data_contract() saves a contract as a YAML file (a
+plain-text, human-readable format for structured data). The file
+carries a contract_version field recording which version of
+this file format was used to write it, so a reader can tell
+straight away whether it understands the file in front of it.
+read_data_contract() loads a file written by
+write_data_contract() and rebuilds it using the same
+constructors documented at data_contracts. Rebuilding
+through the constructors means their checks run again on whatever
+was read, so a file that has been hand-edited into an invalid shape
+is rejected on read, rather than causing a confusing failure
+somewhere else later on.
+Writing the same contract twice always produces byte-identical
+files. Fields are written in a fixed order, so that comparing two
+versions of a contract in a code review shows only the changes that
+were actually made. Columns keep the order they were supplied in,
+rather than being sorted, because column order is itself part of
+what a contract says. A later reader can match a data file's columns
+to this contract's columns by position, not only by name."><html><head><style>
+  /* Preview-only chrome. None of this exists on the published site. */
+  .preview-dot {
+    display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%;
+    margin-left: 0.35em; vertical-align: middle;
+  }
+  .preview-dot-added { background: #1a7f37; }
+  .preview-dot-changed { background: #d29922; }
+  .preview-banner {
+    border-left: 4px solid; padding: 0.6rem 1rem; margin: 0 0 1.25rem 0;
+    border-radius: 0.25rem; display: flex; gap: 1rem; align-items: center;
+    flex-wrap: wrap;
+  }
+  .preview-banner-added { border-color: #1a7f37; background: #e9f5ec; }
+  .preview-banner-changed { border-color: #d29922; background: #fbf3e0; }
+  .preview-banner button {
+    font: inherit; padding: 0.25rem 0.75rem; border-radius: 0.25rem;
+    border: 1px solid currentColor; background: white; cursor: pointer;
+  }
+  .preview-banner button[aria-pressed="true"] { background: #333; color: white; }
+  #main-diff ins { background: #d3f2dc; text-decoration: underline; }
+  #main-diff del { background: #fadada; text-decoration: line-through; }
+  .preview-summary li { margin-bottom: 0.35rem; }
+  .preview-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head></html></head><body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
+    <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
+    <li><a class="dropdown-item" href="../articles/content-descriptors.html">Content descriptors<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
+    <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
+    <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
+    <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-developer"><li><a class="dropdown-item" href="../articles/architecture.html">Architecture</a></li>
+    <li><a class="dropdown-item" href="../articles/component-guide.html">Component design guide<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/component-overrides.html">Component overrides<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><a class="dropdown-item" href="../articles/design-tokens.html">Design tokens</a></li>
+    <li><a class="dropdown-item" href="../articles/javascript-api.html">JavaScript API<span class="preview-dot preview-dot-changed" title="Page changed in this pull request"><span class="preview-visually-hidden"> (changed in this pull request)</span></span></a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Other</h6></li>
+    <li><a class="dropdown-item" href="../articles/dev-mode.html">Dev mode</a></li>
+    <li><a class="dropdown-item" href="../articles/forms.html">Forms</a></li>
+  </ul></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <li class="nav-item"><a class="nav-link" href="../preview-changes.html">Changes in this pull request (59)</a></li></ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/public-health-scotland/phsshiny/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul></div>
+
+
+  </div>
+</nav><div class="container template-reference-topic">
+<div class="row">
+  <main id="main" class="col-md-9"><div class="page-header">
+
+      <h1>Write and read a contract as a file</h1>
+      <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/feature/export-dialog/R/phs_data_contract_file.R" class="external-link"><code>R/phs_data_contract_file.R</code></a></small>
+      <div class="d-none name"><code>write_data_contract.Rd</code></div>
+    </div>
+
+    <div class="ref-description section level2">
+    <p>A contract (see <code><a href="data_contracts.html">data_contracts</a></code>) is only useful if the
+side that produces a dataset and the side that reads it are looking
+at the same description. Writing the contract to a file lets it
+travel with the data. A pipeline writes it once, beside the file it
+describes, and every reader loads that same file instead of each
+side writing out its own idea of what the data looks like.</p>
+<p><code>write_data_contract()</code> saves a contract as a YAML file (a
+plain-text, human-readable format for structured data). The file
+carries a <code>contract_version</code> field recording which version of
+this file format was used to write it, so a reader can tell
+straight away whether it understands the file in front of it.</p>
+<p><code>read_data_contract()</code> loads a file written by
+<code>write_data_contract()</code> and rebuilds it using the same
+constructors documented at <code><a href="data_contracts.html">data_contracts</a></code>. Rebuilding
+through the constructors means their checks run again on whatever
+was read, so a file that has been hand-edited into an invalid shape
+is rejected on read, rather than causing a confusing failure
+somewhere else later on.</p>
+<p>Writing the same contract twice always produces byte-identical
+files. Fields are written in a fixed order, so that comparing two
+versions of a contract in a code review shows only the changes that
+were actually made. Columns keep the order they were supplied in,
+rather than being sorted, because column order is itself part of
+what a contract says. A later reader can match a data file's columns
+to this contract's columns by position, not only by name.</p>
+    </div>
+
+    <div class="section level2">
+    <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">write_data_contract</span><span class="op">(</span><span class="va">contract</span>, <span class="va">path</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">read_data_contract</span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span></code></pre></div>
+    </div>
+
+    <div class="section level2">
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
+
+
+<dl><dt id="arg-contract">contract<a class="anchor" aria-label="anchor" href="#arg-contract"></a></dt>
+<dd><p>A <code><a href="phs_data_contract.html">phs_data_contract()</a></code> object.</p></dd>
+
+
+<dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
+<dd><p>Character. Where to write the file, for example
+<code>"admissions.contract.yml"</code>.</p></dd>
+
+</dl></div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p><code>write_data_contract()</code> returns <code>path</code>, invisibly.</p>
+<p><code>read_data_contract()</code> returns the rebuilt
+  <code>phs_data_contract</code> object.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other contracts:
+<code><a href="check_data_contract.html">check_data_contract()</a></code>,
+<code><a href="compare_data_contracts.html">compare_data_contracts()</a></code>,
+<code><a href="draft_data_contract.html">draft_data_contract()</a></code>,
+<code><a href="phs_accreditation.html">phs_accreditation()</a></code>,
+<code><a href="phs_data_column.html">phs_data_column()</a></code>,
+<code><a href="phs_data_contract.html">phs_data_contract()</a></code>,
+<code><a href="phs_data_metadata.html">phs_data_metadata()</a></code>,
+<code><a href="phs_data_source.html">phs_data_source()</a></code>,
+<code><a href="phs_disclosure_control.html">phs_disclosure_control()</a></code>,
+<code><a href="write_contract_metadata.html">write_contract_metadata()</a></code></p></div>
+    </div>
+
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Russell McCreath.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+</div>
+
+    </footer></div>
+
+
+
+
+
+  <html><head><script>
+  // Swap the page content for the marked-up copy and back.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-preview-toggle]");
+    if (!button) return;
+    var plain = document.getElementById("main");
+    var diff = document.getElementById("main-diff");
+    if (!plain || !diff) return;
+    var showing = !diff.hidden;
+    diff.hidden = showing;
+    plain.hidden = !showing;
+  });
+</script>
+</head></html></body></html>

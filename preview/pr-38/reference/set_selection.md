@@ -1,0 +1,44 @@
+# Set the value of a selection slot
+
+Writes a new value to the slot. For slots that registered an
+\`input_id\` and \`input_type\`, dispatches to the appropriate
+\`shiny::update\*Input()\` function so the underlying input (and any UI
+reading it) updates. For slots without a backing input, currently a
+no-op with a warning. Planned refactored components will set their
+\`input_id\` / \`input_type\` so programmatic writes work uniformly.
+
+## Usage
+
+``` r
+set_selection(id, value, session = shiny::getDefaultReactiveDomain())
+```
+
+## Arguments
+
+- id:
+
+  Character. The slot key.
+
+- value:
+
+  The new value. Validated against the slot's registered type.
+
+- session:
+
+  A Shiny session.
+
+## Value
+
+Invisibly returns \`id\`.
+
+## Details
+
+Typical use: a future chart-click handler calling
+\`set_selection("global_filter_board", "NHS xxx")\` so the board filter
+UI updates and downstream data components re-render.
+
+## See also
+
+Other selection:
+[`on_selection_change()`](https://code.publichealthscotland.scot/phsshiny/reference/on_selection_change.md),
+[`read_selection()`](https://code.publichealthscotland.scot/phsshiny/reference/read_selection.md)

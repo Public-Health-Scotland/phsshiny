@@ -1,6 +1,6 @@
 # `{phsshiny}`
 
-Documentation site: <https://public-health-scotland.github.io/phsshiny/>
+Documentation site: <https://code.publichealthscotland.scot/phsshiny/>
 
 ## Overview
 
@@ -126,14 +126,14 @@ Review help files for functions with `?<function_name>` in an R console.
 ## Learn more
 
 - [Get
-  started](https://public-health-scotland.github.io/phsshiny/articles/phsshiny.html)
+  started](https://code.publichealthscotland.scot/phsshiny/articles/phsshiny.html)
 - [App
-  types](https://public-health-scotland.github.io/phsshiny/articles/app-types.html)
+  types](https://code.publichealthscotland.scot/phsshiny/articles/app-types.html)
 - [Data
-  contracts](https://public-health-scotland.github.io/phsshiny/articles/data-contracts.html)
-- [Architecture](https://public-health-scotland.github.io/phsshiny/articles/architecture.html)
+  contracts](https://code.publichealthscotland.scot/phsshiny/articles/data-contracts.html)
+- [Architecture](https://code.publichealthscotland.scot/phsshiny/articles/architecture.html)
 - [Full function
-  reference](https://public-health-scotland.github.io/phsshiny/reference/)
+  reference](https://code.publichealthscotland.scot/phsshiny/reference/)
 
 ## Licence
 

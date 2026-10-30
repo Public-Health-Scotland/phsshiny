@@ -7,24 +7,33 @@
 # deliberately (e.g. a new bslib release requires more inline-style
 # overrides), bump the threshold here and document the reason in NEWS.
 
-scss_dir <- system.file("sass", package = "phsshiny")
+test_that("the shared stylesheet helpers are available to every test file", {
+  expect_true(nzchar(scss_path()))
+  expect_true(dir.exists(scss_path()))
+
+  rules <- scss_rules("components", "_skeleton.scss")
+  expect_true(is.list(rules))
+  expect_true(length(rules) > 0L)
+  expect_true(all(c("selector", "body") %in% names(rules[[1]])))
+
+  expect_match(rule_body(rules, ".phs-skeleton--table"), "min-height")
+  expect_identical(rule_body(rules, ".no-such-rule-exists"), NA_character_)
+})
+
+test_that("the stylesheet path names a directory on its own and a file with parts", {
+  # One function covers both, so a test that wants a whole file to read and a
+  # test that wants the directory to build a path in do not need two.
+  expect_true(dir.exists(scss_path()))
+  expect_true(file.exists(scss_path("phs-brand.scss")))
+  expect_true(file.exists(scss_path("components", "_skeleton.scss")))
+})
+
 js_dir <- system.file("www", "js", package = "phsshiny")
 r_dir <- system.file("R", package = "phsshiny")
 # When running from `devtools::test()` system.file() resolves to the
 # source tree. Fall back to the repository copy when the package is not
 # yet installed.
-if (!nzchar(scss_dir)) scss_dir <- "../../inst/sass"
 if (!nzchar(js_dir)) js_dir <- "../../inst/www/js"
-
-read_scss_files <- function() {
-  files <- list.files(file.path(scss_dir, "components"),
-    pattern = "\\.scss$", full.names = TRUE
-  )
-  c(
-    files,
-    list.files(scss_dir, pattern = "^phs-.*\\.scss$", full.names = TRUE)
-  )
-}
 
 # --- !important budget ------------------------------------------------------
 test_that("!important usage stays within budget", {
@@ -280,7 +289,7 @@ test_that("tree / search variants emit the same tree-select shell", {
 
 # --- bare hex colours -------------------------------------------------------
 test_that("component SCSS uses tokens not bare hex colours", {
-  files <- list.files(file.path(scss_dir, "components"),
+  files <- list.files(file.path(scss_path(), "components"),
     pattern = "\\.scss$", full.names = TRUE
   )
   for (f in files) {
@@ -408,7 +417,7 @@ test_that("markdown is rendered only inside utils_content.R", {
 # This guards the timing numbers only, not that the fade actually applies
 # in a rendered page — the controller's browser check covers that.
 test_that("the busy state shows within 150 milliseconds", {
-  base <- readLines(file.path(scss_dir, "phs-base.scss"), warn = FALSE)
+  base <- readLines(file.path(scss_path(), "phs-base.scss"), warn = FALSE)
   expect_true(any(grepl("--shiny-fade-opacity:", base, fixed = TRUE)))
   start <- grep("^\\.recalculating \\{", base)
   expect_length(start, 1L)
@@ -426,7 +435,7 @@ test_that("the busy state shows within 150 milliseconds", {
 # would be made to shrink by a placeholder that added a second one.
 test_that("the placeholder reserves height where the output has none", {
   skeleton <- readLines(
-    file.path(scss_dir, "components", "_skeleton.scss"),
+    file.path(scss_path(), "components", "_skeleton.scss"),
     warn = FALSE
   )
 
@@ -488,45 +497,6 @@ audit_block <- function(lines, start) {
   out
 }
 
-# The rules in a stylesheet as selector and body pairs, read the way a
-# browser reads them rather than line by line. Comments are dropped and
-# every run of whitespace becomes one space, so a selector the formatter
-# has wrapped across several lines matches exactly as it would written
-# on one. Only rules at the top level are returned, which is where every
-# rule these tests ask about sits.
-audit_rules <- function(lines) {
-  lines <- sub("(^|\\s)//.*$", "", lines)
-  text <- gsub("\\s+", " ", paste(lines, collapse = " "))
-  text <- gsub("/\\*.*?\\*/", "", text, perl = TRUE)
-  chars <- strsplit(text, "", fixed = TRUE)[[1]]
-  rules <- list()
-  depth <- 0L
-  start <- 1L
-  opened <- NA_integer_
-  selector <- ""
-  for (i in seq_along(chars)) {
-    ch <- chars[[i]]
-    if (ch == "{") {
-      if (depth == 0L) {
-        selector <- trimws(paste(chars[start:(i - 1L)], collapse = ""))
-        opened <- i
-      }
-      depth <- depth + 1L
-    } else if (ch == "}") {
-      depth <- depth - 1L
-      if (depth == 0L) {
-        body <- if (i - 1L > opened) paste(chars[(opened + 1L):(i - 1L)], collapse = "") else ""
-        rules[[length(rules) + 1L]] <- list(selector = selector, body = body)
-        start <- i + 1L
-      }
-    } else if (ch == ";" && depth == 0L) {
-      # A top-level statement such as a variable or an import.
-      start <- i + 1L
-    }
-  }
-  rules
-}
-
 # The selectors in a selector list, split only on commas outside
 # brackets, so a comma inside :has() or :not() does not split one
 # selector into two.
@@ -566,7 +536,7 @@ test_that("placeholder and busy animations stop for a reader who asks for less m
   # vestibular conditions, and the operating system setting is how they
   # ask for less of it (WCAG 2.3.3).
   for (file in c(file.path("components", "_skeleton.scss"), "phs-base.scss")) {
-    lines <- readLines(file.path(scss_dir, file), warn = FALSE)
+    lines <- readLines(file.path(scss_path(), file), warn = FALSE)
     start <- grep("@media (prefers-reduced-motion: reduce)", lines, fixed = TRUE)
     expect_gt(length(start), 0L, label = paste("reduced motion rule in", file))
     block <- unlist(lapply(start, function(i) audit_block(lines, i)))
@@ -579,7 +549,7 @@ test_that("a recomputing card shows a moving indicator driven by its busy state"
   # way, so a recomputing card also shows a moving bar. It is keyed on
   # aria-busy, the attribute a screen reader hears, so the two cannot
   # disagree about which cards are busy.
-  base <- audit_rules(readLines(file.path(scss_dir, "phs-base.scss"), warn = FALSE))
+  base <- scss_rules("phs-base.scss")
   bar <- audit_rule(base, "@mixin phs-busy-bar", exact = TRUE)$body
   expect_true(grepl("phs-busy-slide", bar, fixed = TRUE))
 
@@ -617,7 +587,7 @@ test_that("a recomputing card shows a moving indicator driven by its busy state"
 
   # The bar is positioned against the element it runs along, so each has
   # to be a positioning context.
-  kpi <- audit_rules(readLines(file.path(scss_dir, "components", "_kpi.scss"), warn = FALSE))
+  kpi <- scss_rules("components", "_kpi.scss")
   expect_true(grepl(
     "position: relative", audit_rule(kpi, ".phs-kpi-card", exact = TRUE)$body,
     fixed = TRUE
@@ -634,7 +604,7 @@ test_that("an empty caption header takes no space", {
   # bslib gives every card header a minimum height and the package gives
   # it a bottom margin, so a filter caption header with nothing to say
   # would hold a band of empty space between the title and the content.
-  card <- readLines(file.path(scss_dir, "components", "_data-card.scss"), warn = FALSE)
+  card <- readLines(file.path(scss_path(), "components", "_data-card.scss"), warn = FALSE)
   start <- grep("&:has(.phs-chart-caption-slot:empty),", card, fixed = TRUE)
   expect_length(start, 1L)
   block <- audit_block(card, start)
@@ -647,7 +617,7 @@ test_that("the paging strip's bars keep their own size", {
   # have to come after it in the file or the general bar's height and
   # width win and the strip reserves far less than the table's own.
   skeleton <- readLines(
-    file.path(scss_dir, "components", "_skeleton.scss"),
+    file.path(scss_path(), "components", "_skeleton.scss"),
     warn = FALSE
   )
   bar <- grep("^\\.phs-skeleton-cell \\{", skeleton)
@@ -662,7 +632,7 @@ test_that("the placeholder header shows no loose sort arrows", {
   # the arrows that class draws are positioned by DataTables' stylesheet,
   # which does not reach the placeholder, so they are switched off there.
   skeleton <- readLines(
-    file.path(scss_dir, "components", "_skeleton.scss"),
+    file.path(scss_path(), "components", "_skeleton.scss"),
     warn = FALSE
   )
   start <- grep("thead th.sorting::before,", skeleton, fixed = TRUE)

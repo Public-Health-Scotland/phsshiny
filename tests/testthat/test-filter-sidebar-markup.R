@@ -276,3 +276,56 @@ test_that("a component toolbar's own filters sit inside .phs-control-panel", {
   )
   expect_true(any(grepl("phs-control-panel", ancestor_classes, fixed = TRUE)))
 })
+
+test_that("the scope groups are separated by the gap that separates sections", {
+  # Twelve pixels separate the filters inside a group, so the groups need a
+  # gap large enough that the reader sees two groups rather than one list.
+  # Thirty-two is what separates two sections of a page, and reading the
+  # same at both scales is the point.
+  body <- rule_body(
+    scss_rules("components", "_filter-sidebar.scss"),
+    ".phs-filter-sidebar__body"
+  )
+
+  expect_match(body, "gap: map-get\\(\\$phs-spacing-scale, 8\\)")
+})
+
+test_that("a group name and its reset button have room from each other", {
+  # The name grows to fill the row, so the column gap is exactly the space
+  # between the name and the button. When the name is long enough to wrap
+  # the button onto its own line the row gap is what keeps the button off
+  # the name, and it is smaller than the space below the heading so the
+  # button stays with the name rather than drifting toward the filters.
+  body <- rule_body(
+    scss_rules("components", "_filter-sidebar.scss"),
+    ".phs-filter-group__heading"
+  )
+
+  expect_match(body, "column-gap: map-get\\(\\$phs-spacing-scale, 4\\)")
+  expect_match(body, "row-gap: map-get\\(\\$phs-spacing-scale, 1\\)")
+})
+
+test_that("the edit-filters control belongs to its group and not to the filter above", {
+  # Twenty pixels is more than the twelve that separate the filters from
+  # each other, so the control is not read as one more filter, and less
+  # than the thirty-two between groups, so it reads as the foot of this
+  # one.
+  body <- rule_body(
+    scss_rules("components", "_filter-sidebar.scss"),
+    ".phs-filter-group__edit"
+  )
+
+  expect_match(body, "margin-top: map-get\\(\\$phs-spacing-scale, 5\\)")
+})
+
+test_that("a filter label reserves the same room its group name reserves", {
+  # The clear button on a filter and the reset button on a group name are
+  # the same 24px control at the right-hand edge, so the space kept clear of
+  # each is the same, and a wrapped label's first line runs under neither.
+  rules <- scss_rules("components", "_filter-sidebar.scss")
+  heading <- rule_body(rules, ".phs-filter-group__heading")
+  label <- rule_body(rules, ".phs-filter-sidebar .phs-filter-item-wrapper")
+
+  expect_match(heading, "column-gap: map-get\\(\\$phs-spacing-scale, 4\\)")
+  expect_match(label, "padding-right: 40px")
+})

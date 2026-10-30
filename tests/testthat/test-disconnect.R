@@ -212,3 +212,17 @@ test_that("hovering a frozen control shows it cannot be used", {
     fixed = TRUE
   ))
 })
+
+test_that("the disconnect banner still offsets from the whole sticky stack", {
+  # The navbar and the application banner each publish their height, and
+  # anything pinned beneath them reads the sum. Space added above the page
+  # title must come from the header rather than from either of those, or
+  # this offset has to move with it.
+  body <- rule_body(
+    scss_rules("components", "_disconnect.scss"),
+    ".phs-disconnect-banner"
+  )
+
+  expect_match(body, "--phs-navbar-height", fixed = TRUE)
+  expect_match(body, "--phs-banner-height", fixed = TRUE)
+})

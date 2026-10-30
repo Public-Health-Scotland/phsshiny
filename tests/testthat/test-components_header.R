@@ -454,3 +454,13 @@ test_that("phs_page subtitle renders inside the page header text block", {
   expect_match(html, "phs-page-header__subtitle")
   expect_match(html, "Quarterly admissions view", fixed = TRUE)
 })
+
+test_that("the page header has space above it proportionate to the sections", {
+  # Sections sit 32px apart. The space above the page title is three
+  # quarters of that, which separates the title from the chrome above it
+  # without making it read as a sibling of the sections below it.
+  header <- scss_rules("components", "_header.scss")
+  body <- rule_body(header, ".phs-page-header--page .phs-page-header__inner")
+
+  expect_match(body, "padding-top: map-get\\(\\$phs-spacing-scale, 6\\)")
+})

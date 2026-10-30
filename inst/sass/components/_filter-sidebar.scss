@@ -61,7 +61,12 @@ $phs-sidebar-offset: calc(
   padding: map-get($phs-spacing-scale, 4);
   display: flex;
   flex-direction: column;
-  gap: map-get($phs-spacing-scale, 5);
+  // The separation between one scope group and the next. Twelve pixels
+  // separate the filters inside a group, so the groups need enough room
+  // that two of them are read as two. This is the thirty-two that
+  // separates two sections of a page, so the same distance means the same
+  // thing wherever it appears.
+  gap: map-get($phs-spacing-scale, 8);
 }
 
 .phs-filter-sidebar__footer {
@@ -217,7 +222,14 @@ $phs-sidebar-offset: calc(
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: map-get($phs-spacing-scale, 2);
+  // The name grows to fill the row, so the column gap is exactly the room
+  // between the name and the reset button across from it. A name long
+  // enough to wrap takes the button onto a line of its own, where the row
+  // gap holds it clear. That gap is smaller than the space below the
+  // heading, so a wrapped button still belongs to the name above it rather
+  // than to the filters below.
+  column-gap: map-get($phs-spacing-scale, 4);
+  row-gap: map-get($phs-spacing-scale, 1);
 }
 
 // The filter labels under the group name are 1rem at weight 600 in the
@@ -250,13 +262,14 @@ $phs-sidebar-offset: calc(
   min-width: 0;
 }
 
-// The menu that adds and removes a group's optional filters is the next
-// item in the group's stack after the filters themselves, so it stands
-// the same distance from the last filter as the filters stand from each
-// other. Without a margin of its own it starts exactly where the filter
-// above it ends, because the fieldset lays its children out with no gap.
+// The menu that adds and removes a group's optional filters is the last
+// item in the group's stack. It stands further from the filters than they
+// stand from each other, so it is not read as one more of them, and closer
+// than one group stands from the next, so it stays inside its own group.
+// Without a margin it would start exactly where the filter above it ends,
+// because the fieldset lays its children out with no gap.
 .phs-filter-group__edit {
-  margin-top: map-get($phs-spacing-scale, 3);
+  margin-top: map-get($phs-spacing-scale, 5);
 }
 
 // A filter's own label can wrap onto more than one line, in the sidebar's
@@ -277,7 +290,9 @@ $phs-sidebar-offset: calc(
   > .shiny-input-container > fieldset > legend,
   > .phs-range-input > label,
   > .phs-range-input > .control-label {
-    padding-right: 32px;
+    // The 24px button plus the gap the group heading keeps between its own
+    // name and its reset button, so the two read alike.
+    padding-right: 40px;
   }
 }
 
@@ -332,7 +347,9 @@ $phs-sidebar-offset: calc(
     z-index: 1060;
     transform: translateX(100%);
     visibility: hidden;
-    transition: transform 0.2s ease, visibility 0s linear 0.2s;
+    transition:
+      transform 0.2s ease,
+      visibility 0s linear 0.2s;
   }
 
   // Natural height, so a short list of filters leaves its empty space

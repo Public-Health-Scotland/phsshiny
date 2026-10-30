@@ -28,8 +28,12 @@ $phs-page-gutter-narrow: map-get($phs-spacing-scale, 4); // 16px (xs only)
   margin: 0 auto;
 }
 
+// The space between the application chrome above and the page's own title.
+// Three quarters of the thirty-two pixels that separate two sections, so the
+// title stands clear of the navbar while still reading as the parent of the
+// sections rather than another one of them.
 .phs-page-header--page .phs-page-header__inner {
-  padding-top: map-get($phs-spacing-scale, 2);
+  padding-top: map-get($phs-spacing-scale, 6);
 }
 
 // Title row — H1 + (optional) right-aligned subtype badge

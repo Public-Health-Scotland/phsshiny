@@ -13,6 +13,12 @@
 // All text is >= 16px (1rem). Differentiation is by weight or colour, never a
 // less than 16px size or using all uppercase.
 
+// The widest a card grows. Past this a lone card, or one of two or three in a
+// wide row, spreads its icon so far from its title that the two stop reading
+// as one.
+$phs-kpi-card-max: 27.5rem; // 440px
+$phs-kpi-grid-gap: map-get($phs-spacing-scale, 4); // 16px
+
 // -- Grid: cards fill the row (~4-up at full width) and collapse to fewer
 //    columns on narrow viewports with no horizontal scroll.
 .phs-kpi-grid {
@@ -30,11 +36,29 @@
     auto-fit,
     minmax(unquote("min(100%, 15rem)"), 1fr)
   );
-  column-gap: map-get($phs-spacing-scale, 4); // 16px
-  row-gap: map-get($phs-spacing-scale, 4);
+  column-gap: $phs-kpi-grid-gap;
+  row-gap: $phs-kpi-grid-gap;
+}
+
+// A grid of N cards is never wider than N cards at their widest. Without
+// this, the 1fr tracks of a short row keep growing past the cards inside
+// them, and each capped card is left with a wide empty band after it rather
+// than the 16px gap. Capping the tracks themselves is no answer: auto-fit
+// counts columns from a track's maximum, so it would drop a full row from
+// four cards to two. A row reaches the cap only when every card in it is wider
+// than 440px, which in the widest content column (1440px) means three cards
+// at most. Six leaves room for a wider column without a rule per card count.
+@for $n from 1 through 6 {
+  .phs-kpi-grid:has(> :nth-child(#{$n}):last-child) {
+    max-width: calc(
+      #{$n * $phs-kpi-card-max} + #{($n - 1) * $phs-kpi-grid-gap}
+    );
+  }
 }
 
 .phs-kpi-card {
+  // Also caps a card set in a mixed section's column, outside the grid.
+  max-width: $phs-kpi-card-max;
   // A positioning context, so the busy bar in phs-base.scss runs along
   // this card's edge the way it does along a Bootstrap card's.
   position: relative;
@@ -193,6 +217,8 @@
 // When a KPI carries its own inline control panel, the panel and card are
 // wrapped together. The wrapper is the grid child, so the card sizes to it.
 .phs-kpi-with-panel {
+  // The same cap as the card, so the panel above stays flush with it.
+  max-width: $phs-kpi-card-max;
   display: flex;
   flex-direction: column;
   gap: map-get($phs-spacing-scale, 3);

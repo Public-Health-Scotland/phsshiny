@@ -102,3 +102,29 @@ test_that("tag and trend_label must be strings", {
   expect_error(phs_kpi(title = "X", value = 1, tag = 42), "tag")
   expect_error(phs_kpi(title = "X", value = 1, trend_label = 42), "trend_label")
 })
+
+test_that("a KPI card stops growing at 440px", {
+  # A card wider than this leaves its icon so far from its title that the
+  # two no longer read as one. The wrapper that adds an inline panel caps
+  # at the same width so the panel and the card it joins stay flush.
+  lines <- readLines(file.path(scss_path(), "components", "_kpi.scss"), warn = FALSE)
+  expect_true(any(grepl("^\\$phs-kpi-card-max: 27\\.5rem;", lines)))
+  kpi <- audit_rules(lines)
+  for (selector in c(".phs-kpi-card", ".phs-kpi-with-panel")) {
+    expect_match(
+      rule_body(kpi, selector), "max-width: $phs-kpi-card-max",
+      fixed = TRUE, label = selector
+    )
+  }
+})
+
+test_that("a short row of KPI cards keeps its cards together", {
+  # Capping only the card would leave a wide gap after each card in a row
+  # of two or three, because the grid tracks keep growing. The grid caps
+  # its own width by card count so the 16px gap is all that separates them.
+  kpi <- readLines(file.path(scss_path(), "components", "_kpi.scss"), warn = FALSE)
+  expect_true(any(grepl(
+    ".phs-kpi-grid:has(> :nth-child(#{$n}):last-child)", kpi,
+    fixed = TRUE
+  )))
+})

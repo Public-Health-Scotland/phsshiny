@@ -26,6 +26,16 @@
   padding: 6px 0;
 }
 
+// The box the engine gives the loaded table, given to the placeholder as
+// well, so the two are the same width and a wide column set scrolls
+// inside the card instead of painting across the page. Auto rather than
+// scroll, so a narrow column set shows no scrollbar at all. Sideways
+// only, because the reserved height belongs to the shell above.
+.phs-skeleton-table-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 // The placeholder table carries the loaded table's own class and sortable
 // headers, so its header takes the same type, padding and room for a sort
 // arrow. The rules for cell spacing and right alignment key on

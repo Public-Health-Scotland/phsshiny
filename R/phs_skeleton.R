@@ -150,9 +150,12 @@ build_table_skeleton <- function(output_id, columns = NULL, numeric = NULL,
 
   skeleton_shell(
     output_id, "phs-skeleton--table",
-    htmltools::tags$table(
-      class = "table phs-data-table phs-skeleton-table",
-      header, body
+    htmltools::div(
+      class = "phs-skeleton-table-scroll",
+      htmltools::tags$table(
+        class = "table phs-data-table phs-skeleton-table",
+        header, body
+      )
     ),
     pager
   )

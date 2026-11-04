@@ -279,3 +279,76 @@ test_that("a static KPI has nothing to wait for", {
   ui <- as.character(materialise(phs_kpi(title = "Boards", value = 14))$ui)
   expect_false(grepl("phs-skeleton", ui, fixed = TRUE))
 })
+
+test_that("the table placeholder wraps its table in a horizontal scroll box", {
+  # The engine wraps the loaded table in a box that scrolls sideways, so the
+  # placeholder needs the same box or a wide column set pushes it out of the
+  # card and across the filter sidebar. The box has to be an ancestor of the
+  # table, because a box beside the table clips nothing.
+  doc <- xml2::read_html(
+    as.character(build_table_skeleton("tbl", columns = c("Board", "Year")))
+  )
+  table <- xml2::xml_find_first(doc, "//table")
+  ancestors <- xml2::xml_attr(xml2::xml_parents(table), "class")
+
+  expect_true(any(grepl("phs-skeleton-table-scroll", ancestors, fixed = TRUE)))
+})
+
+test_that("the row count and page buttons stay outside the scroll box", {
+  # The engine leaves them outside its own box, so they must not move
+  # sideways with the table or they would be somewhere else when the data
+  # lands.
+  doc <- xml2::read_html(as.character(build_table_skeleton("tbl", paged = TRUE)))
+  pager <- xml2::xml_find_first(doc, "//*[contains(@class,'phs-skeleton-pager')]")
+  ancestors <- xml2::xml_attr(xml2::xml_parents(pager), "class")
+
+  expect_false(is.na(xml2::xml_attr(pager, "class")))
+  expect_false(any(grepl("phs-skeleton-table-scroll", ancestors, fixed = TRUE)))
+})
+
+test_that("the placeholder scroll box scrolls horizontally and not vertically", {
+  # Sideways only. The reserved height is the shell's business, and a
+  # vertical scrollbar here would hide rows the card has already made room
+  # for.
+  body <- rule_body(
+    scss_rules("components", "_skeleton.scss"),
+    ".phs-skeleton-table-scroll"
+  )
+
+  expect_match(body, "overflow-x: auto")
+  expect_match(body, "overflow-y: hidden")
+})
+
+test_that("the placeholder reserves height with a minimum so it can grow", {
+  # A fixed height clips at a narrow viewport and at four hundred percent
+  # zoom. The lookbehind is what keeps min-height from reading as a fixed
+  # one.
+  body <- rule_body(
+    scss_rules("components", "_skeleton.scss"),
+    ".phs-skeleton--table"
+  )
+
+  expect_match(body, "min-height")
+  expect_no_match(body, "(?<!-)height:\\s*[0-9]", perl = TRUE)
+})
+
+test_that("a placeholder with unknown columns draws a narrow table in the same box", {
+  # A component whose columns are not known yet draws three unnamed ones,
+  # which fit any card. It gets the same box as a wide placeholder, and
+  # because that box scrolls only when it has to, three columns show no
+  # scrollbar.
+  doc <- xml2::read_html(as.character(build_table_skeleton("tbl")))
+  headers <- xml2::xml_find_all(doc, "//thead//th")
+  table <- xml2::xml_find_first(doc, "//table")
+  ancestors <- xml2::xml_attr(xml2::xml_parents(table), "class")
+
+  expect_length(headers, 3L)
+  expect_identical(trimws(xml2::xml_text(headers)), rep("", 3L))
+  expect_true(any(grepl("phs-skeleton-table-scroll", ancestors, fixed = TRUE)))
+
+  body <- rule_body(
+    scss_rules("components", "_skeleton.scss"),
+    ".phs-skeleton-table-scroll"
+  )
+  expect_no_match(body, "overflow-x:\\s*scroll")
+})

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Customisation • phsshiny</title>
+<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Customisation">
+<html><head><style>
+  /* Preview-only chrome. None of this exists on the published site. */
+  .preview-dot {
+    display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%;
+    margin-left: 0.35em; vertical-align: middle;
+  }
+  .preview-dot-added { background: #1a7f37; }
+  .preview-dot-changed { background: #d29922; }
+  .preview-banner {
+    border-left: 4px solid; padding: 0.6rem 1rem; margin: 0 0 1.25rem 0;
+    border-radius: 0.25rem; display: flex; gap: 1rem; align-items: center;
+    flex-wrap: wrap;
+  }
+  .preview-banner-added { border-color: #1a7f37; background: #e9f5ec; }
+  .preview-banner-changed { border-color: #d29922; background: #fbf3e0; }
+  .preview-banner button {
+    font: inherit; padding: 0.25rem 0.75rem; border-radius: 0.25rem;
+    border: 1px solid currentColor; background: white; cursor: pointer;
+  }
+  .preview-banner button[aria-pressed="true"] { background: #333; color: white; }
+  #main-diff ins { background: #d3f2dc; text-decoration: underline; }
+  #main-diff del { background: #fadada; text-decoration: line-through; }
+  .preview-summary li { margin-bottom: 0.35rem; }
+  .preview-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head></html></head>
+<body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9016</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul>
+</li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
+    <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
+    <li><a class="dropdown-item" href="../articles/content-descriptors.html">Content descriptors</a></li>
+    <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
+    <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
+    <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
+    <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-developer">
+<li><a class="dropdown-item" href="../articles/architecture.html">Architecture</a></li>
+    <li><a class="dropdown-item" href="../articles/component-guide.html">Component design guide</a></li>
+    <li><a class="dropdown-item" href="../articles/component-overrides.html">Component overrides</a></li>
+    <li><a class="dropdown-item" href="../articles/design-tokens.html">Design tokens</a></li>
+    <li><a class="dropdown-item" href="../articles/javascript-api.html">JavaScript API</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Other</h6></li>
+    <li><a class="dropdown-item" href="../articles/dev-mode.html">Dev mode</a></li>
+    <li><a class="dropdown-item" href="../articles/forms.html">Forms</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <li class="nav-item"><a class="nav-link" href="../preview-changes.html">Changes in this pull request (35)</a></li></ul>
+<ul class="navbar-nav">
+<li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
+</form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/public-health-scotland/phsshiny/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul>
+</div>
+
+
+  </div>
+</nav><div class="container template-article">
+
+
+
+
+<div class="row">
+  <main id="main" class="col-md-9"><div class="page-header">
+
+      <h1>Customisation</h1>
+            
+      
+      <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/bug-fix/table-skeleton-overflow/vignettes/customisation.Rmd" class="external-link"><code>vignettes/customisation.Rmd</code></a></small>
+      <div class="d-none name"><code>customisation.Rmd</code></div>
+    </div>
+
+    
+    
+<div class="section level2">
+<h2 id="configuration-system">Configuration system<a class="anchor" aria-label="anchor" href="#configuration-system"></a>
+</h2>
+<p>See <code><a href="../articles/configuration.html">vignette("configuration")</a></code> for how the layers combine
+and for the full list of keys, their defaults, and what reads them.</p>
+<div class="section level3">
+<h3 id="disabling-compliance-and-about-pages">Disabling compliance and about pages<a class="anchor" aria-label="anchor" href="#disabling-compliance-and-about-pages"></a>
+</h3>
+<p>By default, accessibility statement, privacy notice, and about pages
+are generated automatically. You can disable any of them:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
+<span>  title <span class="op">=</span> <span class="st">"My publication"</span>,</span>
+<span>  home_page <span class="op">=</span> <span class="fu"><a href="../reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span><span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Welcome"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,</span>
+<span>  config <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    compliance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      accessibility_statement <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>      privacy_notice <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>      about_app <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>      about_data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>      about_statistics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="customising-compliance-content">Customising compliance content<a class="anchor" aria-label="anchor" href="#customising-compliance-content"></a>
+</h3>
+<p>You can change the accessibility contact email and compliance
+level:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
+<span>  title <span class="op">=</span> <span class="st">"My publication"</span>,</span>
+<span>  home_page <span class="op">=</span> <span class="fu"><a href="../reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span><span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Welcome"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,</span>
+<span>  config <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    compliance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      accessibility_statement <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>        enabled <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>        contact_email <span class="op">=</span> <span class="st">"phs.accessibility@phs.scot"</span>,</span>
+<span>        compliance_status <span class="op">=</span> <span class="st">"partial"</span></span>
+<span>      <span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="using-a-yaml-configuration-file">Using a YAML configuration file<a class="anchor" aria-label="anchor" href="#using-a-yaml-configuration-file"></a>
+</h3>
+<p>For complex configuration, you can use a YAML file:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># config.yml</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">default</span><span class="kw">:</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="at">  </span><span class="fu">compliance</span><span class="kw">:</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="at">    </span><span class="fu">accessibility_statement</span><span class="kw">:</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="at">      </span><span class="fu">enabled</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="at">      </span><span class="fu">contact_email</span><span class="kw">:</span><span class="at"> phs.accessibility@phs.scot</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="at">      </span><span class="fu">compliance_status</span><span class="kw">:</span><span class="at"> fully</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="at">    </span><span class="fu">privacy_notice</span><span class="kw">:</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="at">      </span><span class="fu">enabled</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="at">    </span><span class="fu">about_app</span><span class="kw">:</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="at">      </span><span class="fu">enabled</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="at">    </span><span class="fu">about_data</span><span class="kw">:</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="at">      </span><span class="fu">enabled</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="at">    </span><span class="fu">about_statistics</span><span class="kw">:</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="at">      </span><span class="fu">enabled</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
+<span>  title <span class="op">=</span> <span class="st">"My publication"</span>,</span>
+<span>  home_page <span class="op">=</span> <span class="fu"><a href="../reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span><span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Welcome"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,</span>
+<span>  config <span class="op">=</span> <span class="st">"config.yml"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="theme-mode">Theme mode<a class="anchor" aria-label="anchor" href="#theme-mode"></a>
+</h2>
+<p>The light/dark/auto theme toggle is enabled by default. The user’s
+preference is stored in the browser (localStorage) and persists across
+sessions.</p>
+<div class="section level3">
+<h3 id="disabling-theme-mode">Disabling theme mode<a class="anchor" aria-label="anchor" href="#disabling-theme-mode"></a>
+</h3>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
+<span>  title <span class="op">=</span> <span class="st">"My publication"</span>,</span>
+<span>  home_page <span class="op">=</span> <span class="fu"><a href="../reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span><span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Welcome"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,</span>
+<span>  theme_mode <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="reading-the-current-theme-mode-in-server-code">Reading the current theme mode in server code<a class="anchor" aria-label="anchor" href="#reading-the-current-theme-mode-in-server-code"></a>
+</h3>
+<p>If you need to react to theme changes in custom content:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_custom.html">phs_custom</a></span><span class="op">(</span></span>
+<span>  ui <span class="op">=</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html" class="external-link">plotOutput</a></span><span class="op">(</span><span class="st">"my_plot"</span><span class="op">)</span>,</span>
+<span>  server <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">output</span><span class="op">$</span><span class="va">my_plot</span> <span class="op">&lt;-</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html" class="external-link">renderPlot</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>      <span class="va">mode</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_get_theme_mode.html">phs_get_theme_mode</a></span><span class="op">(</span><span class="va">input</span><span class="op">)</span></span>
+<span>      <span class="va">bg</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">mode</span> <span class="op">==</span> <span class="st">"dark"</span><span class="op">)</span> <span class="st">"#1a1a2e"</span> <span class="kw">else</span> <span class="st">"white"</span></span>
+<span>      <span class="va">fg</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">mode</span> <span class="op">==</span> <span class="st">"dark"</span><span class="op">)</span> <span class="st">"white"</span> <span class="kw">else</span> <span class="st">"black"</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, col <span class="op">=</span> <span class="va">fg</span>, bg <span class="op">=</span> <span class="va">bg</span>, pch <span class="op">=</span> <span class="fl">19</span><span class="op">)</span></span>
+<span>    <span class="op">}</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="metadata">Metadata<a class="anchor" aria-label="anchor" href="#metadata"></a>
+</h2>
+<p>Metadata serves two purposes: it populates the footer and feeds into
+auto-generated about and compliance pages.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
+<span>  title <span class="op">=</span> <span class="st">"My publication"</span>,</span>
+<span>  home_page <span class="op">=</span> <span class="fu"><a href="../reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span><span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Welcome"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  pages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,</span>
+<span>  metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    description <span class="op">=</span> <span class="st">"Annual report on [topic] activity in Scotland."</span>,</span>
+<span>    contact <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      name <span class="op">=</span> <span class="st">"[Topic] team"</span>,</span>
+<span>      email <span class="op">=</span> <span class="st">"phs.topic@phs.scot"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    publication_date <span class="op">=</span> <span class="st">"2026-01-01"</span>,</span>
+<span>    next_update <span class="op">=</span> <span class="st">"2027-01-01"</span>,</span>
+<span>    data_sources <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>,</span>
+<span>    data_updated <span class="op">=</span> <span class="st">"2025-12-31"</span>,</span>
+<span>    update_frequency <span class="op">=</span> <span class="st">"Annual"</span>,</span>
+<span>    statistics_description <span class="op">=</span> <span class="st">"Rates are age-sex standardised using ESP 2013."</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="what-metadata-drives">What metadata drives<a class="anchor" aria-label="anchor" href="#what-metadata-drives"></a>
+</h3>
+<table class="table">
+<thead><tr class="header">
+<th>Metadata field</th>
+<th>Used by</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>description</code></td>
+<td>About this app page</td>
+</tr>
+<tr class="even">
+<td><code>contact</code></td>
+<td>About this app page, footer</td>
+</tr>
+<tr class="odd">
+<td><code>publication_date</code></td>
+<td>Footer</td>
+</tr>
+<tr class="even">
+<td><code>next_update</code></td>
+<td>Footer</td>
+</tr>
+<tr class="odd">
+<td><code>data_sources</code></td>
+<td>About the data page</td>
+</tr>
+<tr class="even">
+<td><code>data_updated</code></td>
+<td>About the data page</td>
+</tr>
+<tr class="odd">
+<td><code>update_frequency</code></td>
+<td>About the data page</td>
+</tr>
+<tr class="even">
+<td><code>statistics_description</code></td>
+<td>About the statistics page</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="table-level-metadata">Table-level metadata<a class="anchor" aria-label="anchor" href="#table-level-metadata"></a>
+</h3>
+<p>Each <code><a href="../reference/phs_table.html">phs_table()</a></code> can carry metadata that feeds into the
+auto-generated “About the data” page:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span></span>
+<span>  <span class="va">my_data</span>,</span>
+<span>  caption <span class="op">=</span> <span class="st">"Admissions by board"</span>,</span>
+<span>  metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    source <span class="op">=</span> <span class="st">"[Topic] data"</span>,</span>
+<span>    coverage <span class="op">=</span> <span class="st">"Scotland"</span>,</span>
+<span>    date_range <span class="op">=</span> <span class="st">"2020-2025"</span>,</span>
+<span>    notes <span class="op">=</span> <span class="st">"Excludes day cases"</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>When <code>about_data</code> is enabled in config (the default), the
+framework scans all tables for metadata and generates a structured data
+page.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="custom-content">Custom content<a class="anchor" aria-label="anchor" href="#custom-content"></a>
+</h2>
+<p>The <code><a href="../reference/phs_custom.html">phs_custom()</a></code> descriptor is an escape hatch for
+content that doesn’t fit the standard descriptors. Use it when you
+need:</p>
+<ul>
+<li>Custom Shiny inputs/outputs</li>
+<li>Complex interactive visualisations</li>
+<li>Embedded third-party widgets</li>
+</ul>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span></span>
+<span>  <span class="st">"Advanced"</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span></span>
+<span>    <span class="st">"Custom widget"</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_custom.html">phs_custom</a></span><span class="op">(</span></span>
+<span>      ui <span class="op">=</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/htmltools/reference/tagList.html" class="external-link">tagList</a></span><span class="op">(</span></span>
+<span>        <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/selectInput.html" class="external-link">selectInput</a></span><span class="op">(</span><span class="st">"dataset"</span>, <span class="st">"Dataset"</span>,</span>
+<span>          choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mtcars"</span>, <span class="st">"iris"</span>, <span class="st">"diamonds"</span><span class="op">)</span></span>
+<span>        <span class="op">)</span>,</span>
+<span>        <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/textOutput.html" class="external-link">verbatimTextOutput</a></span><span class="op">(</span><span class="st">"summary_output"</span><span class="op">)</span></span>
+<span>      <span class="op">)</span>,</span>
+<span>      server <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="va">output</span><span class="op">$</span><span class="va">summary_output</span> <span class="op">&lt;-</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPrint.html" class="external-link">renderPrint</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>          <span class="va">data</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/switch.html" class="external-link">switch</a></span><span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">dataset</span>,</span>
+<span>            <span class="st">"mtcars"</span> <span class="op">=</span> <span class="va">mtcars</span>,</span>
+<span>            <span class="st">"iris"</span> <span class="op">=</span> <span class="va">iris</span>,</span>
+<span>            <span class="st">"diamonds"</span> <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="va"><a href="https://ggplot2.tidyverse.org/reference/diamonds.html" class="external-link">diamonds</a></span></span>
+<span>          <span class="op">)</span></span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
+<span>        <span class="op">}</span><span class="op">)</span></span>
+<span>      <span class="op">}</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="section-layouts">Section layouts<a class="anchor" aria-label="anchor" href="#section-layouts"></a>
+</h2>
+<p>Sections support three layout modes:</p>
+<div class="section level3">
+<h3 id="flow-default">Flow (default)<a class="anchor" aria-label="anchor" href="#flow-default"></a>
+</h3>
+<p>Children stack vertically, full width:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Analysis"</span>,</span>
+<span>  layout <span class="op">=</span> <span class="st">"rows"</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Paragraph one."</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">admissions</span>, <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span>, alt_text <span class="op">=</span> <span class="st">"Trend in admissions"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Paragraph two."</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="columns">Columns<a class="anchor" aria-label="anchor" href="#columns"></a>
+</h3>
+<p>Children arranged in equal-width columns (1-4):</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"KPIs"</span>,</span>
+<span>  layout <span class="op">=</span> <span class="st">"columns"</span>,</span>
+<span>  columns <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"A"</span>, value <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"B"</span>, value <span class="op">=</span> <span class="fl">200</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"C"</span>, value <span class="op">=</span> <span class="fl">300</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="grid">Grid<a class="anchor" aria-label="anchor" href="#grid"></a>
+</h3>
+<p>Children arranged in a responsive grid that wraps:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Cards"</span>,</span>
+<span>  layout <span class="op">=</span> <span class="st">"grid"</span>,</span>
+<span>  columns <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Metric 1"</span>, value <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Metric 2"</span>, value <span class="op">=</span> <span class="fl">200</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Metric 3"</span>, value <span class="op">=</span> <span class="fl">300</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Metric 4"</span>, value <span class="op">=</span> <span class="fl">400</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+</div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
+</div>
+
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Russell McCreath.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+</div>
+
+    </footer>
+</div>
+
+
+
+
+
+  <html><head><script>
+  // Swap the page content for the marked-up copy and back.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-preview-toggle]");
+    if (!button) return;
+    var plain = document.getElementById("main");
+    var diff = document.getElementById("main-diff");
+    if (!plain || !diff) return;
+    var showing = !diff.hidden;
+    diff.hidden = showing;
+    plain.hidden = !showing;
+  });
+</script>
+</head></html></body>
+</html>

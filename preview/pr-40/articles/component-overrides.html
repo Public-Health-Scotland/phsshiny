@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Component overrides over bslib and DT • phsshiny</title>
+<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Component overrides over bslib and DT">
+<html><head><style>
+  /* Preview-only chrome. None of this exists on the published site. */
+  .preview-dot {
+    display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%;
+    margin-left: 0.35em; vertical-align: middle;
+  }
+  .preview-dot-added { background: #1a7f37; }
+  .preview-dot-changed { background: #d29922; }
+  .preview-banner {
+    border-left: 4px solid; padding: 0.6rem 1rem; margin: 0 0 1.25rem 0;
+    border-radius: 0.25rem; display: flex; gap: 1rem; align-items: center;
+    flex-wrap: wrap;
+  }
+  .preview-banner-added { border-color: #1a7f37; background: #e9f5ec; }
+  .preview-banner-changed { border-color: #d29922; background: #fbf3e0; }
+  .preview-banner button {
+    font: inherit; padding: 0.25rem 0.75rem; border-radius: 0.25rem;
+    border: 1px solid currentColor; background: white; cursor: pointer;
+  }
+  .preview-banner button[aria-pressed="true"] { background: #333; color: white; }
+  #main-diff ins { background: #d3f2dc; text-decoration: underline; }
+  #main-diff del { background: #fadada; text-decoration: line-through; }
+  .preview-summary li { margin-bottom: 0.35rem; }
+  .preview-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head></html></head>
+<body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9016</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
+    <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
+    <li><a class="dropdown-item" href="../articles/content-descriptors.html">Content descriptors</a></li>
+    <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
+    <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
+    <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
+    <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
+  </ul>
+</li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-developer">
+<li><a class="dropdown-item" href="../articles/architecture.html">Architecture</a></li>
+    <li><a class="dropdown-item" href="../articles/component-guide.html">Component design guide</a></li>
+    <li><a class="dropdown-item" href="../articles/component-overrides.html">Component overrides</a></li>
+    <li><a class="dropdown-item" href="../articles/design-tokens.html">Design tokens</a></li>
+    <li><a class="dropdown-item" href="../articles/javascript-api.html">JavaScript API</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Other</h6></li>
+    <li><a class="dropdown-item" href="../articles/dev-mode.html">Dev mode</a></li>
+    <li><a class="dropdown-item" href="../articles/forms.html">Forms</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <li class="nav-item"><a class="nav-link" href="../preview-changes.html">Changes in this pull request (35)</a></li></ul>
+<ul class="navbar-nav">
+<li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
+</form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/public-health-scotland/phsshiny/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul>
+</div>
+
+
+  </div>
+</nav><div class="container template-article">
+
+
+
+
+<div class="row">
+  <main id="main" class="col-md-9"><div class="page-header">
+
+      <h1>Component overrides over bslib and DT</h1>
+            
+      
+      <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/bug-fix/table-skeleton-overflow/vignettes/component-overrides.Rmd" class="external-link"><code>vignettes/component-overrides.Rmd</code></a></small>
+      <div class="d-none name"><code>component-overrides.Rmd</code></div>
+    </div>
+
+    
+    
+<div class="section level2">
+<h2 id="why-this-document-exists">Why this document exists<a class="anchor" aria-label="anchor" href="#why-this-document-exists"></a>
+</h2>
+<p>phsshiny ships PHS-branded styling on top of two libraries we don’t
+control: <strong>bslib</strong> (which itself wraps Bootstrap 5) and
+<strong>DT</strong> (the DataTables HTML widget). Both libraries make
+styling choices we override, including borders, padding, header colours,
+focus, and pagination. The override surface is large enough that a
+mapped overview is useful.</p>
+<p>This vignette catalogues the overrides, including the classes, where
+the SCSS lives, and which compromises (<code>!important</code>, scoped
+wrappers).</p>
+</div>
+<div class="section level2">
+<h2 id="bslib-overrides">bslib overrides<a class="anchor" aria-label="anchor" href="#bslib-overrides"></a>
+</h2>
+<div class="section level3">
+<h3 id="card-structure">Card structure<a class="anchor" aria-label="anchor" href="#card-structure"></a>
+</h3>
+<p><code><a href="https://rstudio.github.io/bslib/reference/card.html" class="external-link">bslib::card()</a></code> produces:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode html"><code class="sourceCode html"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"card"</span><span class="dt">&gt;</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"card-header"</span><span class="dt">&gt;</span>...<span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"card-body"</span><span class="dt">&gt;</span>...<span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"card-footer"</span><span class="dt">&gt;</span>...<span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span></code></pre></div>
+<p>PHS overrides this in two layers:</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong><code>R/phs_card.R</code></strong> wraps
+<code><a href="https://rstudio.github.io/bslib/reference/card.html" class="external-link">bslib::card()</a></code> and appends a <code>phs-card</code> class to
+the outer element. Use <code>build_card(variant = "chart")</code> or
+<code>build_card(variant = "table")</code> at every call site so
+selectors can scope to <code>.phs-card .card-*</code> instead of bare
+<code>.card .card-*</code>. The scoped form beats bslib’s default at
+equal specificity because we ship after bslib in
+<code>phsshiny.scss</code>.</li>
+<li>
+<strong><code>inst/sass/components/_data-card.scss</code></strong>
+owns the chart + table card chrome (header padding, action row, metadata
+footer, download button).
+<strong><code>inst/sass/components/_tables.scss</code></strong> is now
+DT-only.</li>
+</ol>
+<p>The CSS-cascade pattern phsshiny uses:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode scss"><code class="sourceCode scss"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co">// Bad — fights bslib at equal specificity, forces !important</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">.card</span> <span class="fu">.card-header</span> { <span class="kw">padding</span><span class="ch">:</span> <span class="dv">0</span> <span class="at">!important</span><span class="op">;</span> }</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">// Better — phs-card scope beats the bslib default, no !important needed</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">.phs-card</span> <span class="fu">.card-header</span> { <span class="kw">padding</span><span class="ch">:</span> <span class="dv">0</span><span class="op">;</span> }</span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="navbar">Navbar<a class="anchor" aria-label="anchor" href="#navbar"></a>
+</h3>
+<p><code><a href="https://rstudio.github.io/bslib/reference/page_navbar.html" class="external-link">bslib::page_navbar</a></code> generates a tablist with
+<code>role="tablist"</code> / <code>role="tab"</code> /
+<code>role="tabpanel"</code> attributes. For a primary navigation bar
+these are semantically incorrect and they break keyboard navigation (tab
+key won’t move between tabs, only arrow keys).
+<code>phs-navbar.js</code> strips the roles, sets
+<code>tabindex="0"</code> on top-level nav links, and maintains
+<code>aria-current="page"</code> on the active link.</p>
+<p>A <code>MutationObserver</code> watches for bslib re-applying the
+attributes after its initial tab binding runs and re-strips them. The
+override is documented at the head of <code>phs-navbar.js</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="tab-panes">Tab panes<a class="anchor" aria-label="anchor" href="#tab-panes"></a>
+</h3>
+<p>bslib’s tabs use Bootstrap’s <code>tab.js</code> for animated pane
+switching plus its own <code>shiny:bound-tab-input</code> for
+server-side input tracking. We leave both alone — Bootstrap’s
+<code>data-bs-toggle="tab"</code> still drives the visual switch and
+Shiny’s <code>input$["phs-nav"]</code> still updates. Only the ARIA
+roles are stripped, because Bootstrap’s <code>tab.js</code> only manages
+tabindex on <code>[role="tab"]</code> elements.</p>
+</div>
+<div class="section level3">
+<h3 id="colour-contrast-warnings">Colour contrast warnings<a class="anchor" aria-label="anchor" href="#colour-contrast-warnings"></a>
+</h3>
+<p>bslib runs WCAG contrast checks during <code><a href="https://rdrr.io/pkg/shiny/man/devmode.html" class="external-link">shiny::devmode()</a></code>
+and warns about utility classes whose default foreground/background
+combo doesn’t pass AA. PHS apps don’t use most of those classes, and the
+warnings were drowning out messages we care about. The fix is in two
+parts:</p>
+<ol style="list-style-type: decimal">
+<li>
+<code>inst/sass/phs-base.scss</code> aliases every named Bootstrap
+colour (<code>$blue</code>, <code>$indigo</code>, <code>$pink</code>,
+<code>$cyan</code>, …) onto a PHS token so any
+<code>text-bg-&lt;colour&gt;</code> utility an app uses passes contrast
+automatically.</li>
+<li>
+<code>R/phsshiny.R</code> <code>.onLoad()</code> sets
+<code>options(bslib.color_contrast_warnings = FALSE)</code> unless the
+consumer has already set it explicitly.</li>
+</ol>
+<p>See <code><a href="../articles/dev-mode.html">vignette("dev-mode")</a></code> for how to re-enable the
+warnings while developing custom utility-class combinations.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="dt-overrides">DT overrides<a class="anchor" aria-label="anchor" href="#dt-overrides"></a>
+</h2>
+<p><code><a href="https://rdrr.io/pkg/DT/man/datatable.html" class="external-link">DT::datatable</a></code> injects styles three ways:</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>Static stylesheet</strong>
+(<code>jquery.dataTables.css</code>) loaded at widget
+initialisation.</li>
+<li>
+<strong>Runtime inline styles</strong> on
+<code>.dataTables_wrapper</code> for column-width measurement and
+pagination layout.</li>
+<li>
+<strong>Per-cell inline styles</strong> from
+<code>escape = FALSE</code> content authored by the app producer.</li>
+</ol>
+<p>phsshiny overrides (1) and (2) with
+<code>inst/sass/components/_tables.scss</code>:</p>
+<table class="table">
+<colgroup>
+<col width="31%">
+<col width="43%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th>DT class</th>
+<th>PHS override</th>
+<th>Reason</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>.dataTables_wrapper</code></td>
+<td><code>padding: 0 !important; margin: 0 !important;</code></td>
+<td>Fights DT’s default 1em padding that disrupts the card body.</td>
+</tr>
+<tr class="even">
+<td><code>table.dataTable thead th</code></td>
+<td>Transparent bg, no borders, sentence-case heading</td>
+<td>PHS brand spec: 2px purple rule under header, no zebra.</td>
+</tr>
+<tr class="odd">
+<td><code>table.dataTable tbody td</code></td>
+<td><code>border-bottom: 1px solid var(--phs-color-section-separator)</code></td>
+<td>Row separator without vertical rules.</td>
+</tr>
+<tr class="even">
+<td><code>.dataTables_paginate .paginate_button.current</code></td>
+<td><code>background-color: var(--phs-color-primary)</code></td>
+<td>Active pagination cell uses phs-purple.</td>
+</tr>
+<tr class="odd">
+<td><code>.dataTables_filter input[type=search]</code></td>
+<td>PHS border-radius, 300px width</td>
+<td>Replaces DT’s default narrow input.</td>
+</tr>
+</tbody>
+</table>
+<p>DT cannot measure column widths inside a <code>display: none</code>
+tab pane, so <code>phs-chart-tabs.js</code> adds a
+<code>shown.bs.tab</code> listener that calls
+<code>DataTable.columns.adjust().draw(false)</code> once the pane
+becomes visible.</p>
+</div>
+<div class="section level2">
+<h2 id="the-important-budget">The <code>!important</code> budget<a class="anchor" aria-label="anchor" href="#the-important-budget"></a>
+</h2>
+<p>phsshiny ships many <code>!important</code> declarations across SCSS,
+split roughly:</p>
+<table class="table">
+<colgroup>
+<col width="28%">
+<col width="33%">
+<col width="38%">
+</colgroup>
+<thead><tr class="header">
+<th>File</th>
+<th>Proportion</th>
+<th>Reason</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>_tables.scss</code></td>
+<td>30%</td>
+<td>DT runtime-inline-style overrides</td>
+</tr>
+<tr class="even">
+<td><code>_cards.scss</code></td>
+<td>20%</td>
+<td>bslib card chrome (overflow, padding)</td>
+</tr>
+<tr class="odd">
+<td><code>_navbar.scss</code></td>
+<td>15%</td>
+<td>Bootstrap navbar layout</td>
+</tr>
+<tr class="even">
+<td><code>_control-bar.scss</code></td>
+<td>15%</td>
+<td>Reset / apply confirm-panel visibility toggles</td>
+</tr>
+<tr class="odd">
+<td><code>phs-base.scss</code></td>
+<td>5%</td>
+<td>Skip-link visibility, <code>.phs-hidden</code> utility</td>
+</tr>
+<tr class="even">
+<td><code>_toc.scss</code></td>
+<td>&lt;5%</td>
+<td>bslib forcing <code>[hidden]</code> reset</td>
+</tr>
+<tr class="odd">
+<td><code>_inputs.scss</code></td>
+<td>&lt;5%</td>
+<td>Selectize override</td>
+</tr>
+<tr class="even">
+<td><code>_data-card.scss</code></td>
+<td>&lt;5%</td>
+<td>Action row inside card-body</td>
+</tr>
+</tbody>
+</table>
+<p>The plan is to reduce this, depending on bslib’s changes and
+migration to other tools. A test in
+<code>tests/testthat/test-modular-audit.R</code> tracks the total so the
+count can’t grow silently.</p>
+<div class="section level3">
+<h3 id="adding-a-new-override">Adding a new override<a class="anchor" aria-label="anchor" href="#adding-a-new-override"></a>
+</h3>
+<p>When you find yourself reaching for <code>!important</code> on a
+bslib or DT selector, walk through this checklist first:</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>Can a scoped wrapper class beat the bslib default?</strong>
+If you’re already inside a <code>.phs-card</code> or similar wrapper,
+write the rule without <code>!important</code>. The scoped wrapper class
+has higher specificity than bslib’s bare
+<code>.card .card-header</code>, and we ship after bslib so a tie
+resolves to our implementation.</li>
+<li>
+<strong>Is the offending style runtime-injected by DT
+JavaScript?</strong> If yes, <code>!important</code> is the only
+reliable defence — DT writes <code>element.style.* = ...</code> which
+beats every selector regardless of specificity. Add the
+<code>!important</code> with a same-line comment explaining what DT
+injects.</li>
+<li>
+<strong>Is the SCSS already in the right file?</strong> Chart and
+table shared chrome belongs in <code>_data-card.scss</code>, DT-only
+styling belongs in <code>_tables.scss</code>, and navbar lives in
+<code>_navbar.scss</code>. Moving an override to the correct file often
+makes the specificity question simpler.</li>
+</ol>
+<p>The audit test in <code>test-modular-audit.R</code> won’t fail when
+you add a necessary <code>!important</code> — but it does maintain a
+limit that, if exceeded, prompts for a reason why.</p>
+</div>
+</div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
+</div>
+
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Russell McCreath.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+</div>
+
+    </footer>
+</div>
+
+
+
+
+
+  <html><head><script>
+  // Swap the page content for the marked-up copy and back.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-preview-toggle]");
+    if (!button) return;
+    var plain = document.getElementById("main");
+    var diff = document.getElementById("main-diff");
+    if (!plain || !diff) return;
+    var showing = !diff.hidden;
+    diff.hidden = showing;
+    plain.hidden = !showing;
+  });
+</script>
+</head></html></body>
+</html>

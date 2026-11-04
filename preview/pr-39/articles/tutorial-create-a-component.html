@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Tutorial - create a component • phsshiny</title>
+<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Tutorial - create a component">
+<html><head><style>
+  /* Preview-only chrome. None of this exists on the published site. */
+  .preview-dot {
+    display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%;
+    margin-left: 0.35em; vertical-align: middle;
+  }
+  .preview-dot-added { background: #1a7f37; }
+  .preview-dot-changed { background: #d29922; }
+  .preview-banner {
+    border-left: 4px solid; padding: 0.6rem 1rem; margin: 0 0 1.25rem 0;
+    border-radius: 0.25rem; display: flex; gap: 1rem; align-items: center;
+    flex-wrap: wrap;
+  }
+  .preview-banner-added { border-color: #1a7f37; background: #e9f5ec; }
+  .preview-banner-changed { border-color: #d29922; background: #fbf3e0; }
+  .preview-banner button {
+    font: inherit; padding: 0.25rem 0.75rem; border-radius: 0.25rem;
+    border: 1px solid currentColor; background: white; cursor: pointer;
+  }
+  .preview-banner button[aria-pressed="true"] { background: #333; color: white; }
+  #main-diff ins { background: #d3f2dc; text-decoration: underline; }
+  #main-diff del { background: #fadada; text-decoration: line-through; }
+  .preview-summary li { margin-bottom: 0.35rem; }
+  .preview-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head></html></head>
+<body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9015</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
+    <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
+    <li><a class="dropdown-item" href="../articles/content-descriptors.html">Content descriptors</a></li>
+    <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
+    <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
+    <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
+    <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-developer">
+<li><a class="dropdown-item" href="../articles/architecture.html">Architecture</a></li>
+    <li><a class="dropdown-item" href="../articles/component-guide.html">Component design guide</a></li>
+    <li><a class="dropdown-item" href="../articles/component-overrides.html">Component overrides</a></li>
+    <li><a class="dropdown-item" href="../articles/design-tokens.html">Design tokens</a></li>
+    <li><a class="dropdown-item" href="../articles/javascript-api.html">JavaScript API</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Other</h6></li>
+    <li><a class="dropdown-item" href="../articles/dev-mode.html">Dev mode</a></li>
+    <li><a class="dropdown-item" href="../articles/forms.html">Forms</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <li class="nav-item"><a class="nav-link" href="../preview-changes.html">Changes in this pull request (35)</a></li></ul>
+<ul class="navbar-nav">
+<li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
+</form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/public-health-scotland/phsshiny/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul>
+</div>
+
+
+  </div>
+</nav><div class="container template-article">
+
+
+
+
+<div class="row">
+  <main id="main" class="col-md-9"><div class="page-header">
+
+      <h1>Tutorial - create a component</h1>
+            
+      
+      <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/chore/test-scss-helper/vignettes/tutorial-create-a-component.Rmd" class="external-link"><code>vignettes/tutorial-create-a-component.Rmd</code></a></small>
+      <div class="d-none name"><code>tutorial-create-a-component.Rmd</code></div>
+    </div>
+
+    
+    
+<p>This tutorial is for people interested in developing or extending
+phsshiny, not for app producers. It walks through adding a new content
+descriptor, describing the descriptor pattern, the
+<code><a href="../reference/materialise.html">materialise()</a></code> generic, styling, and tests, and how they fit
+together. Read <code><a href="../articles/architecture.html">vignette("architecture")</a></code> first for the
+layers this builds on.</p>
+<p>The worked example is a small <code>phs_widget</code> that shows a
+title and a value. The same six steps apply to any new descriptor.</p>
+<div class="section level2">
+<h2 id="define-the-constructor">1 - define the constructor<a class="anchor" aria-label="anchor" href="#define-the-constructor"></a>
+</h2>
+<p>A descriptor is an inert S3 object. The constructor validates its
+inputs and returns a classed list. Validating at construction time means
+any app producer mistakes are surfaced as a clear error when they build
+the app, rather than as broken UI at render time.</p>
+<p>Add to <code>R/phs_content.R</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#' Create a PHS widget</span></span>
+<span><span class="co">#'</span></span>
+<span><span class="co">#' @param title Character. Widget title.</span></span>
+<span><span class="co">#' @param value Numeric. Widget value.</span></span>
+<span><span class="co">#' @param id Character or NULL. Custom id.</span></span>
+<span><span class="co">#' @return A `phs_widget` descriptor.</span></span>
+<span><span class="co">#' @export</span></span>
+<span><span class="va">phs_widget</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">title</span>, <span class="va">value</span>, <span class="va">id</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="co"># Validate inputs</span></span>
+<span>  <span class="fu"><a href="../reference/validate_string.html">validate_string</a></span><span class="op">(</span><span class="va">title</span>, <span class="st">"title"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/validate_numeric.html">validate_numeric</a></span><span class="op">(</span><span class="va">value</span>, <span class="st">"value"</span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="co"># Ids are assigned at materialise time from the descriptor's position,</span></span>
+<span>  <span class="co"># so the constructor only stores an explicit one when given.</span></span>
+<span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/structure.html" class="external-link">structure</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      title <span class="op">=</span> <span class="va">title</span>,</span>
+<span>      value <span class="op">=</span> <span class="va">value</span>,</span>
+<span>      id <span class="op">=</span> <span class="va">id</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    class <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"phs_widget"</span>, <span class="st">"phs_content"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="add-a-print-method">2 - add a print method<a class="anchor" aria-label="anchor" href="#add-a-print-method"></a>
+</h2>
+<p>Descriptors are plain data, so a <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> method lets a
+developer or app producer inspect one in the console without starting a
+Shiny session. This is how you confirm a descriptor holds what you
+expect before materialising it.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#' @export</span></span>
+<span><span class="va">print.phs_widget</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"&lt;phs_widget&gt;\n"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"  Title:"</span>, <span class="va">x</span><span class="op">$</span><span class="va">title</span>, <span class="st">"\n"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"  Value:"</span>, <span class="va">x</span><span class="op">$</span><span class="va">value</span>, <span class="st">"\n"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="add-the-materialise-method">3 - add the materialise method<a class="anchor" aria-label="anchor" href="#add-the-materialise-method"></a>
+</h2>
+<p><code><a href="../reference/materialise.html">materialise()</a></code> is the generic that turns a descriptor
+into Shiny UI and server. Pick the file by the descriptor’s role:</p>
+<ul>
+<li>A leaf renderer (a single self-contained widget, like
+<code>phs_widget</code>) goes in
+<code>R/materialise_components.R</code>.</li>
+<li>A structural arranger (one that iterates children via
+<code><a href="../reference/materialise.html">materialise()</a></code> and glues the results, like
+<code>phs_section</code>) goes in
+<code>R/materialise_layout.R</code>.</li>
+<li>A change to the generic itself, the <code>default</code> error path,
+or <code>phs_custom</code> goes in <code>R/materialise.R</code>.</li>
+</ul>
+<p>In this case, we have a static <code>phs_widget</code>, so add to
+<code>R/materialise_components.R</code>:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#' @rdname materialise</span></span>
+<span><span class="co">#' @keywords internal</span></span>
+<span><span class="va">materialise.phs_widget</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">ns</span> <span class="op">=</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/NS.html" class="external-link">NS</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span>,</span>
+<span>                                   <span class="va">context</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="co"># Build the UI</span></span>
+<span>  <span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">htmltools</span><span class="fu">::</span><span class="va"><a href="https://rstudio.github.io/htmltools/reference/builder.html" class="external-link">tags</a></span><span class="op">$</span><span class="fu">div</span><span class="op">(</span></span>
+<span>    class <span class="op">=</span> <span class="st">"phs-widget"</span>,</span>
+<span>    role <span class="op">=</span> <span class="st">"group"</span>,</span>
+<span>    `aria-label` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Widget:"</span>, <span class="va">x</span><span class="op">$</span><span class="va">title</span><span class="op">)</span>,</span>
+<span>    <span class="fu">htmltools</span><span class="fu">::</span><span class="va"><a href="https://rstudio.github.io/htmltools/reference/builder.html" class="external-link">tags</a></span><span class="op">$</span><span class="fu">div</span><span class="op">(</span>class <span class="op">=</span> <span class="st">"phs-widget-title"</span>, <span class="va">x</span><span class="op">$</span><span class="va">title</span><span class="op">)</span>,</span>
+<span>    <span class="fu">htmltools</span><span class="fu">::</span><span class="va"><a href="https://rstudio.github.io/htmltools/reference/builder.html" class="external-link">tags</a></span><span class="op">$</span><span class="fu">div</span><span class="op">(</span>class <span class="op">=</span> <span class="st">"phs-widget-value"</span>, <span class="va">x</span><span class="op">$</span><span class="va">value</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span>  <span class="co"># No server logic needed for static widgets. Every materialise method</span></span>
+<span>  <span class="co"># returns through materialised(), which defines the result shape.</span></span>
+<span>  <span class="fu"><a href="../reference/materialised.html">materialised</a></span><span class="op">(</span><span class="va">ui</span>, server <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>The <code>role</code> and <code>aria-label</code> are not optional
+polish. phsshiny targets WCAG 2.2 AA as a baseline, so every component
+must be announced correctly to assistive technology. Building this into
+the materialiser is what keeps that true across every app.</p>
+</div>
+<div class="section level2">
+<h2 id="add-scss-styling">4 - add SCSS styling<a class="anchor" aria-label="anchor" href="#add-scss-styling"></a>
+</h2>
+<p>Style with CSS custom properties rather than hardcoded colours, where
+possible. This means the component will inherit light and dark mode and
+future updates to the core design tokens. Find out more in
+<code><a href="../articles/design-tokens.html">vignette("design-tokens")</a></code>.</p>
+<p>Create <code>inst/sass/components/_widget.scss</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode scss"><code class="sourceCode scss"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">.phs-widget</span> {</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="kw">padding</span><span class="ch">:</span> <span class="fu">map-get(</span><span class="va">$phs-spacing-scale</span><span class="op">,</span> <span class="dv">4</span><span class="fu">)</span><span class="op">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="fu">.phs-widget-title</span> {</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>    <span class="kw">color</span><span class="ch">:</span> <span class="fu">var(</span><span class="va">--phs-color-text-heading</span><span class="fu">)</span><span class="op">;</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>    <span class="kw">font-family</span><span class="ch">:</span> <span class="fu">var(</span><span class="va">--phs-font-family-heading</span><span class="fu">)</span><span class="op">;</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  }</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  <span class="fu">.phs-widget-value</span> {</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>    <span class="kw">color</span><span class="ch">:</span> <span class="fu">var(</span><span class="va">--phs-color-primary</span><span class="fu">)</span><span class="op">;</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>    <span class="kw">font-size</span><span class="ch">:</span> <span class="fu">var(</span><span class="va">--phs-kpi-value-size</span><span class="fu">)</span><span class="op">;</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>  }</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>}</span></code></pre></div>
+<p>Add the import to <code>inst/sass/phs-components.scss</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode scss"><code class="sourceCode scss"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="im">@import</span> <span class="st">'components/widget'</span><span class="op">;</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="write-tests">5 - write tests<a class="anchor" aria-label="anchor" href="#write-tests"></a>
+</h2>
+<p>Cover the three things every descriptor must get right: it
+constructs, it rejects bad input, and it materialises to a valid UI and
+server pair.</p>
+<p>Add <code>tests/testthat/test-phs_widget.R</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">test_that</span><span class="op">(</span><span class="st">"phs_widget creates valid descriptor"</span>, <span class="op">{</span></span>
+<span>  <span class="va">w</span> <span class="op">&lt;-</span> <span class="fu">phs_widget</span><span class="op">(</span><span class="st">"Test"</span>, <span class="fl">42</span><span class="op">)</span></span>
+<span>  <span class="fu">expect_s3_class</span><span class="op">(</span><span class="va">w</span>, <span class="st">"phs_widget"</span><span class="op">)</span></span>
+<span>  <span class="fu">expect_s3_class</span><span class="op">(</span><span class="va">w</span>, <span class="st">"phs_content"</span><span class="op">)</span></span>
+<span>  <span class="fu">expect_equal</span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">title</span>, <span class="st">"Test"</span><span class="op">)</span></span>
+<span>  <span class="fu">expect_equal</span><span class="op">(</span><span class="va">w</span><span class="op">$</span><span class="va">value</span>, <span class="fl">42</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">test_that</span><span class="op">(</span><span class="st">"phs_widget validates inputs"</span>, <span class="op">{</span></span>
+<span>  <span class="fu">expect_error</span><span class="op">(</span><span class="fu">phs_widget</span><span class="op">(</span><span class="fl">123</span>, <span class="fl">42</span><span class="op">)</span><span class="op">)</span> <span class="co"># title must be string</span></span>
+<span>  <span class="fu">expect_error</span><span class="op">(</span><span class="fu">phs_widget</span><span class="op">(</span><span class="st">"Test"</span>, <span class="st">"x"</span><span class="op">)</span><span class="op">)</span> <span class="co"># value must be numeric</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">test_that</span><span class="op">(</span><span class="st">"phs_widget materialises"</span>, <span class="op">{</span></span>
+<span>  <span class="va">w</span> <span class="op">&lt;-</span> <span class="fu">phs_widget</span><span class="op">(</span><span class="st">"Test"</span>, <span class="fl">42</span><span class="op">)</span></span>
+<span>  <span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/materialise.html">materialise</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span></span>
+<span>  <span class="fu">expect_type</span><span class="op">(</span><span class="va">result</span>, <span class="st">"list"</span><span class="op">)</span></span>
+<span>  <span class="fu">expect_named</span><span class="op">(</span><span class="va">result</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ui"</span>, <span class="st">"server"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">expect_s3_class</span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">ui</span>, <span class="st">"shiny.tag"</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="update-documentation">6 - update documentation<a class="anchor" aria-label="anchor" href="#update-documentation"></a>
+</h2>
+<ol style="list-style-type: decimal">
+<li>Run <code>devtools::document()</code> to update NAMESPACE and the
+help files.</li>
+<li>Add the new function to <code>_pkgdown.yml</code> in the appropriate
+reference section.</li>
+<li>Add it to the content descriptors article.</li>
+</ol>
+</div>
+<div class="section level2">
+<h2 id="checklist">Checklist<a class="anchor" aria-label="anchor" href="#checklist"></a>
+</h2>
+<ul class="task-list">
+<li><label><input type="checkbox">Input validation using internal
+validators</label></li>
+<li><label><input type="checkbox">ARIA attributes for
+accessibility</label></li>
+<li><label><input type="checkbox">CSS classes with the
+<code>phs-</code> prefix</label></li>
+<li><label><input type="checkbox">CSS custom properties, not hardcoded
+colours</label></li>
+<li><label><input type="checkbox">Light and dark mode
+tested</label></li>
+<li><label><input type="checkbox"><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>
+method</label></li>
+<li><label><input type="checkbox">Unit tests for creation, validation,
+and materialisation</label></li>
+<li><label><input type="checkbox">roxygen2 documentation with
+<code>@export</code></label></li>
+</ul>
+</div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
+</div>
+
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Russell McCreath.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+</div>
+
+    </footer>
+</div>
+
+
+
+
+
+  <html><head><script>
+  // Swap the page content for the marked-up copy and back.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-preview-toggle]");
+    if (!button) return;
+    var plain = document.getElementById("main");
+    var diff = document.getElementById("main-diff");
+    if (!plain || !diff) return;
+    var showing = !diff.hidden;
+    diff.hidden = showing;
+    plain.hidden = !showing;
+  });
+</script>
+</head></html></body>
+</html>

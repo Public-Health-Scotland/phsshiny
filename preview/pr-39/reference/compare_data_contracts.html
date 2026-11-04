@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><title>Compare two versions of a contract — compare_data_contracts • phsshiny</title><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Compare two versions of a contract — compare_data_contracts"><meta name="description" content="Compares an earlier phs_data_contract() against a later
+one and reports every place the two describe the product differently.
+Each change carries a short code naming what kind of change it is, the
+column it is about (when it is about a column at all), and a severity,
+so a caller can render the list for a person to read or filter it down
+to only the changes that matter for a particular purpose.
+A column that has been renamed is reported as one column removed and
+one column added, never as a rename. Nothing in either contract says
+that the column that vanished and the column that appeared are the
+same one under a new name, and guessing that they are would be exactly
+the kind of assumption this comparison is meant to avoid making."><meta property="og:description" content="Compares an earlier phs_data_contract() against a later
+one and reports every place the two describe the product differently.
+Each change carries a short code naming what kind of change it is, the
+column it is about (when it is about a column at all), and a severity,
+so a caller can render the list for a person to read or filter it down
+to only the changes that matter for a particular purpose.
+A column that has been renamed is reported as one column removed and
+one column added, never as a rename. Nothing in either contract says
+that the column that vanished and the column that appeared are the
+same one under a new name, and guessing that they are would be exactly
+the kind of assumption this comparison is meant to avoid making."><html><head><style>
+  /* Preview-only chrome. None of this exists on the published site. */
+  .preview-dot {
+    display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%;
+    margin-left: 0.35em; vertical-align: middle;
+  }
+  .preview-dot-added { background: #1a7f37; }
+  .preview-dot-changed { background: #d29922; }
+  .preview-banner {
+    border-left: 4px solid; padding: 0.6rem 1rem; margin: 0 0 1.25rem 0;
+    border-radius: 0.25rem; display: flex; gap: 1rem; align-items: center;
+    flex-wrap: wrap;
+  }
+  .preview-banner-added { border-color: #1a7f37; background: #e9f5ec; }
+  .preview-banner-changed { border-color: #d29922; background: #fbf3e0; }
+  .preview-banner button {
+    font: inherit; padding: 0.25rem 0.75rem; border-radius: 0.25rem;
+    border: 1px solid currentColor; background: white; cursor: pointer;
+  }
+  .preview-banner button[aria-pressed="true"] { background: #333; color: white; }
+  #main-diff ins { background: #d3f2dc; text-decoration: underline; }
+  #main-diff del { background: #fadada; text-decoration: line-through; }
+  .preview-summary li { margin-bottom: 0.35rem; }
+  .preview-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head></html></head><body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9015</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
+    <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
+    <li><a class="dropdown-item" href="../articles/content-descriptors.html">Content descriptors</a></li>
+    <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
+    <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
+    <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
+    <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-developer"><li><a class="dropdown-item" href="../articles/architecture.html">Architecture</a></li>
+    <li><a class="dropdown-item" href="../articles/component-guide.html">Component design guide</a></li>
+    <li><a class="dropdown-item" href="../articles/component-overrides.html">Component overrides</a></li>
+    <li><a class="dropdown-item" href="../articles/design-tokens.html">Design tokens</a></li>
+    <li><a class="dropdown-item" href="../articles/javascript-api.html">JavaScript API</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Other</h6></li>
+    <li><a class="dropdown-item" href="../articles/dev-mode.html">Dev mode</a></li>
+    <li><a class="dropdown-item" href="../articles/forms.html">Forms</a></li>
+  </ul></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <li class="nav-item"><a class="nav-link" href="../preview-changes.html">Changes in this pull request (35)</a></li></ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/public-health-scotland/phsshiny/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul></div>
+
+
+  </div>
+</nav><div class="container template-reference-topic">
+<div class="row">
+  <main id="main" class="col-md-9"><div class="page-header">
+
+      <h1>Compare two versions of a contract</h1>
+      <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/chore/test-scss-helper/R/phs_data_contract_draft.R" class="external-link"><code>R/phs_data_contract_draft.R</code></a></small>
+      <div class="d-none name"><code>compare_data_contracts.Rd</code></div>
+    </div>
+
+    <div class="ref-description section level2">
+    <p>Compares an earlier <code><a href="phs_data_contract.html">phs_data_contract()</a></code> against a later
+one and reports every place the two describe the product differently.
+Each change carries a short code naming what kind of change it is, the
+column it is about (when it is about a column at all), and a severity,
+so a caller can render the list for a person to read or filter it down
+to only the changes that matter for a particular purpose.</p>
+<p>A column that has been renamed is reported as one column removed and
+one column added, never as a rename. Nothing in either contract says
+that the column that vanished and the column that appeared are the
+same one under a new name, and guessing that they are would be exactly
+the kind of assumption this comparison is meant to avoid making.</p>
+    </div>
+
+    <div class="section level2">
+    <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">compare_data_contracts</span><span class="op">(</span><span class="va">old</span>, <span class="va">new</span><span class="op">)</span></span></code></pre></div>
+    </div>
+
+    <div class="section level2">
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
+
+
+<dl><dt id="arg-old-new">old, new<a class="anchor" aria-label="anchor" href="#arg-old-new"></a></dt>
+<dd><p><code><a href="phs_data_contract.html">phs_data_contract()</a></code> objects. <code>old</code> is
+the earlier version of the contract, <code>new</code> is the version it is
+compared against.</p></dd>
+
+</dl></div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>A list of changes, empty when <code>old</code> and <code>new</code>
+  describe the product identically. Each change is a list with three
+  elements:</p><ul><li><p><code>change</code> - a short code naming the kind of change:
+      <code>column_removed</code>, <code>column_added</code>,
+      <code>column_type_changed</code>, <code>column_required_changed</code>,
+      <code>column_description_changed</code>, <code>column_null_changed</code>,
+      <code>column_lookup_changed</code>, <code>column_order_changed</code>,
+      <code>grain_changed</code>, <code>lowest_geography_changed</code>,
+      <code>disclosure_control_changed</code>, <code>accreditation_changed</code>,
+      <code>conforms_to_changed</code>, <code>legal_basis_changed</code>, or
+      <code>name_changed</code>.</p></li>
+<li><p><code>column</code> - the name of the column the change is about,
+      or <code>NA</code> when the change is not about a column at all (a
+      change to the grain, the geography, the disclosure control
+      statement, the accreditation, or the order columns are listed
+      in).</p></li>
+<li><p><code>severity</code> - <code>"breaking"</code> when a consumer relying
+      on the old contract could be affected by the change, or
+      <code>"informational"</code> when the change is worth knowing about
+      but nothing a consumer relied on could have broken.</p></li>
+</ul></div>
+    <div class="section level2">
+    <h2 id="how-severity-is-decided">How severity is decided<a class="anchor" aria-label="anchor" href="#how-severity-is-decided"></a></h2>
+
+
+<p>Removing a column, changing its type, or making a column that used to
+allow a missing value refuse one, are all <code>"breaking"</code>. Existing
+code reading the old contract could rely on exactly the thing that
+changed. The same is true of a column's <code>null</code> markers (the
+strings that count as a missing value) changing at all, in either
+direction, since the same data file is then read as missing in
+different places by the two contracts. Adding a column, relaxing a
+column that used to refuse a missing value to now allow one, and
+changing a column's description, are <code>"informational"</code>. Nothing
+that worked under the old contract stops working under the new one.</p>
+<p>A changed grain (the column or columns that together identify one
+row) is always <code>"breaking"</code>, since anything counting or joining
+on the old grain is now counting or joining on the wrong thing.
+Reordering the columns, with the set of columns otherwise unchanged,
+is also always <code>"breaking"</code>. The sidecar file a contract can
+produce for the tabular metadata standard (see
+<code><a href="write_contract_metadata.html">write_contract_metadata()</a></code>) matches a data file's
+columns to a schema's columns by position, so a reordered contract
+describes the data file wrongly even though every column it names is
+still there.</p>
+<p>A column's <code>lookup</code> (the fixed set of values it is allowed to
+hold) losing a value is <code>"breaking"</code>, since a value a consumer
+expected to see can no longer appear, and gaining one is
+<code>"informational"</code>. The two can both be true at once, for example
+when one value is replaced by another, and are then both reported.</p>
+<p>A changed <code>lowest_geography</code> (the finest geography the product
+may be shown at) is <code>"breaking"</code> when the product may now be
+shown at a finer geography than before, since that is more detail
+than a consumer built against the old contract was expecting, and
+<code>"informational"</code> when it moves to a coarser geography. Deciding
+which direction a change moved needs an order over geography levels,
+held in <code>.geography_levels</code> in this file, running from the whole
+of Scotland down to the smallest area routinely published. A
+<code>lowest_geography</code> value that is not one of those levels is
+treated as unknown rather than guessed at, and a change involving it
+is always reported as <code>"informational"</code>, since there is then no
+way to tell which direction it moved.</p>
+<p>A changed <code>disclosure_control</code> statement (whether disclosure
+control has been applied, and how) is always <code>"breaking"</code>, since
+what a reader may do with the figures rests on that statement. A
+changed <code>accreditation</code> (see <code><a href="phs_accreditation.html">phs_accreditation()</a></code>)
+is judged by what a reader of the old contract could have relied on,
+not by a fixed tier among the designations the regulator sets out.
+Moving to a stronger claim, such as gaining independent review,
+leaving a developmental state, or gaining a designation where there
+was none, is <code>"informational"</code>. Moving to a weaker claim, or to
+no designation at all, is <code>"breaking"</code>, since a specific claim
+the old contract made no longer holds.</p>
+<p>A changed <code>conforms_to</code> (the standard or code of practice the
+product claims to follow) or <code>legal_basis</code> (the power the
+product is produced under) is always <code>"breaking"</code>, in either
+direction, gaining, losing or swapping the value, since a reader of
+the old contract relied on a specific claim that no longer holds. A
+changed <code>name</code> is <code>"informational"</code>, since it is a label
+rather than a claim about the data.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other contracts:
+<code><a href="check_data_contract.html">check_data_contract()</a></code>,
+<code><a href="draft_data_contract.html">draft_data_contract()</a></code>,
+<code><a href="phs_accreditation.html">phs_accreditation()</a></code>,
+<code><a href="phs_data_column.html">phs_data_column()</a></code>,
+<code><a href="phs_data_contract.html">phs_data_contract()</a></code>,
+<code><a href="phs_data_metadata.html">phs_data_metadata()</a></code>,
+<code><a href="phs_data_source.html">phs_data_source()</a></code>,
+<code><a href="phs_disclosure_control.html">phs_disclosure_control()</a></code>,
+<code><a href="write_contract_metadata.html">write_contract_metadata()</a></code>,
+<code><a href="write_data_contract.html">write_data_contract()</a></code></p></div>
+    </div>
+
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Russell McCreath.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+</div>
+
+    </footer></div>
+
+
+
+
+
+  <html><head><script>
+  // Swap the page content for the marked-up copy and back.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-preview-toggle]");
+    if (!button) return;
+    var plain = document.getElementById("main");
+    var diff = document.getElementById("main-diff");
+    if (!plain || !diff) return;
+    var showing = !diff.hidden;
+    diff.hidden = showing;
+    plain.hidden = !showing;
+  });
+</script>
+</head></html></body></html>

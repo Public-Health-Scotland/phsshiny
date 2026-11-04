@@ -72,8 +72,10 @@ test_that("component scope renders a labelled toolbar, not a sidebar", {
   result <- materialise(
     phs_control_panel(phs_filter_select("sex", "Sex", "Sex", c("F", "M"))),
     ns = shiny::NS("p-chart1"),
-    context = list(page_id = "p", scope = "component",
-      component_id = "comp_chart1", component_noun = "chart")
+    context = list(
+      page_id = "p", scope = "component",
+      component_id = "comp_chart1", component_noun = "chart"
+    )
   )
   html <- render_html(result$ui)
   expect_match(html, "phs-component-toolbar", fixed = TRUE)
@@ -89,8 +91,10 @@ test_that("a component toolbar says Reset, not Reset all", {
   result <- materialise(
     phs_control_panel(phs_filter_select("sex", "Sex", "Sex", c("F", "M"))),
     ns = shiny::NS("p-chart1"),
-    context = list(page_id = "p", scope = "component",
-      component_id = "comp_chart1", component_noun = "chart")
+    context = list(
+      page_id = "p", scope = "component",
+      component_id = "comp_chart1", component_noun = "chart"
+    )
   )
   html <- render_html(result$ui)
   expect_match(html, "Reset\\s*</button>", perl = TRUE)
@@ -164,7 +168,8 @@ test_that("only the page group gets an edit-filters menu", {
   expect_no_match(html, "id=\"p-edit_filters_btn_global\"", fixed = TRUE)
   expect_match(html, "id=\"p-edit_filters_btn_page\"", fixed = TRUE)
   page_group <- regmatches(html, regexpr(
-    "(?s)<fieldset[^>]*id=\"p-group_page\".*?</fieldset>", html, perl = TRUE
+    "(?s)<fieldset[^>]*id=\"p-group_page\".*?</fieldset>", html,
+    perl = TRUE
   ))
   expect_match(page_group, "edit_filter_row_board", fixed = TRUE)
 })
@@ -177,8 +182,10 @@ test_that("the toolbar label follows the component's own noun", {
   result <- materialise(
     phs_control_panel(phs_filter_select("sex", "Sex", "Sex", c("F", "M"))),
     ns = shiny::NS("p-table1"),
-    context = list(page_id = "p", scope = "component",
-      component_id = "comp_table1", component_noun = "table")
+    context = list(
+      page_id = "p", scope = "component",
+      component_id = "comp_table1", component_noun = "table"
+    )
   )
   html <- render_html(result$ui)
   expect_match(html, "Table options", fixed = TRUE)
@@ -188,10 +195,8 @@ test_that("the footer carries the class the script hides it by", {
   # The script adds phs-filter-sidebar__footer--empty when every control in
   # the footer is hidden, so the class must exist in the stylesheet for that
   # to have an effect.
-  scss_dir <- system.file("sass", package = "phsshiny")
-  if (!nzchar(scss_dir)) scss_dir <- "../../inst/sass"
   scss <- paste(
-    readLines(file.path(scss_dir, "components", "_filter-sidebar.scss")),
+    readLines(file.path(scss_path(), "components", "_filter-sidebar.scss")),
     collapse = "\n"
   )
   expect_match(scss, "phs-filter-sidebar__footer--empty", fixed = TRUE)
@@ -200,9 +205,7 @@ test_that("the footer carries the class the script hides it by", {
 test_that("the sidebar body is not a scroll container", {
   # Internal scrolling hides filters from a keyboard and clips dropdowns, so
   # the sidebar grows instead and the page scrolls.
-  scss_dir <- system.file("sass", package = "phsshiny")
-  if (!nzchar(scss_dir)) scss_dir <- "../../inst/sass"
-  scss <- readLines(file.path(scss_dir, "components", "_filter-sidebar.scss"))
+  scss <- readLines(file.path(scss_path(), "components", "_filter-sidebar.scss"))
   body_block <- grep("\\.phs-filter-sidebar__body", scss)
   expect_true(length(body_block) > 0)
   # The wide-screen body block must not set overflow-y: auto. The drawer's own
@@ -257,8 +260,10 @@ test_that("a component toolbar's own filters sit inside .phs-control-panel", {
   result <- materialise(
     phs_control_panel(phs_filter_select("sex", "Sex", "Sex", c("F", "M"))),
     ns = shiny::NS("p-chart1"),
-    context = list(page_id = "p", scope = "component",
-      component_id = "comp_chart1", component_noun = "chart")
+    context = list(
+      page_id = "p", scope = "component",
+      component_id = "comp_chart1", component_noun = "chart"
+    )
   )
   html <- render_html(result$ui)
   doc <- xml2::read_html(paste0("<body>", html, "</body>"))

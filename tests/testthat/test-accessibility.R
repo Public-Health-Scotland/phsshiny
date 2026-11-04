@@ -91,13 +91,11 @@ contrast_ratio <- function(a, b) {
   (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 }
 
-# The stylesheets are read from the installed package when there is one and
-# from the source tree otherwise, so the same test runs either way.
-scss_path <- function(...) {
-  path <- system.file("sass", ..., package = "phsshiny")
-  if (!nzchar(path)) path <- file.path("../../inst/sass", ...)
-  path
-}
+# The three stylesheets the readers below measure. scss_path() comes from
+# helper-scss.R, which testthat loads before any test file.
+brand_scss <- scss_path("phs-brand.scss")
+theme_modes_scss <- scss_path("phs-theme-modes.scss")
+base_scss <- scss_path("phs-base.scss")
 
 declared_value <- function(lines, pattern) {
   hit <- grep(pattern, lines, value = TRUE)[1]
@@ -105,7 +103,7 @@ declared_value <- function(lines, pattern) {
 }
 
 brand_value <- function(name) {
-  lines <- readLines(scss_path("phs-brand.scss"), warn = FALSE)
+  lines <- readLines(brand_scss, warn = FALSE)
   value <- declared_value(lines, paste0("^\\$", name, "\\s*:"))
   # A token may be written as the name of another token. Following one hop
   # means the measured value is the one the stylesheet hands the browser
@@ -119,7 +117,7 @@ brand_value <- function(name) {
 # The dark theme's colours are custom properties inside a mixin, so the
 # value is read from that block rather than from a top-level token.
 dark_mode_value <- function(property) {
-  lines <- readLines(scss_path("phs-theme-modes.scss"), warn = FALSE)
+  lines <- readLines(theme_modes_scss, warn = FALSE)
   block <- scss_block(lines, grep("@mixin\\s+phs-dark-mode-colors", lines)[1])
   value <- declared_value(block, paste0("^\\s*", property, "\\s*:"))
   # A custom property is often set from a brand token by interpolation.
@@ -161,7 +159,7 @@ scss_block <- function(lines, start) {
 
 # The light theme's colours are custom properties on the root rule.
 light_mode_value <- function(property) {
-  lines <- readLines(scss_path("phs-theme-modes.scss"), warn = FALSE)
+  lines <- readLines(theme_modes_scss, warn = FALSE)
   block <- scss_block(lines, grep("^:root\\s*\\{", lines)[1])
   value <- declared_value(block, paste0("^\\s*", property, "\\s*:"))
   if (grepl("^#\\{\\$", value)) {
@@ -211,7 +209,7 @@ test_that("links carry more than colour", {
   # content link rule's own block rather than anywhere in the file, because
   # the file also switches decoration off in the places where an underline
   # would read as a mark rather than as a cue.
-  lines <- readLines(scss_path("phs-base.scss"), warn = FALSE)
+  lines <- readLines(base_scss, warn = FALSE)
   selector_lines <- grep(
     "a:not(.btn):not(.nav-link):not(.dropdown-item):not(.phs-card a)",
     lines,
@@ -298,7 +296,7 @@ test_that("a card's own footer text link keeps its underline", {
   # would not catch a later, more specific rule putting
   # `text-decoration: none` back on that same link, and it says nothing
   # about the contrast ratio the underline is compensating for.
-  lines <- readLines(scss_path("phs-base.scss"), warn = FALSE)
+  lines <- readLines(base_scss, warn = FALSE)
   selector_lines <- grep(".phs-card .phs-table-footer a", lines, fixed = TRUE)
   expect_gt(length(selector_lines), 0L)
   block <- scss_block(lines, selector_lines[1])
@@ -335,7 +333,7 @@ test_that("an outline button passes AA in the dark theme", {
   # Bootstrap draws an outline button in the primary colour, which stays the
   # dark brand purple unless the dark theme says otherwise, and the package
   # uses outline buttons for Edit filters and the chart Controls trigger.
-  lines <- readLines(scss_path("phs-theme-modes.scss"), warn = FALSE)
+  lines <- readLines(theme_modes_scss, warn = FALSE)
   dark <- scss_block(lines, grep("@mixin\\s+phs-dark-mode-colors", lines)[1])
   button <- scss_block(dark, grep("\\.btn-outline-primary", dark)[1])
   expect_true(any(grepl("--bs-btn-color:\\s*var\\(--phs-color-primary\\)", button)))

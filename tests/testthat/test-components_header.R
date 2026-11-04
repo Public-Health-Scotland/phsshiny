@@ -460,7 +460,17 @@ test_that("the page header has space above it proportionate to the sections", {
   # quarters of that, which separates the title from the chrome above it
   # without making it read as a sibling of the sections below it.
   header <- scss_rules("components", "_header.scss")
-  body <- rule_body(header, ".phs-page-header--page .phs-page-header__inner")
+  body <- rule_body(header, ".phs-page-header__inner")
 
   expect_match(body, "padding-top: map-get\\(\\$phs-spacing-scale, 6\\)")
+})
+
+test_that("the home header and content headers share the same space above", {
+  # The spacing sits on the shared inner rule, so no variant can set its
+  # own and leave the home page out of step with the pages after it.
+  header <- scss_rules("components", "_header.scss")
+  for (variant in c("--home", "--page")) {
+    selector <- paste0(".phs-page-header", variant, " .phs-page-header__inner")
+    expect_true(is.na(rule_body(header, selector)), label = selector)
+  }
 })

@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Component design guide • phsshiny</title>
+<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Component design guide">
+<html><head><style>
+  /* Preview-only chrome. None of this exists on the published site. */
+  .preview-dot {
+    display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%;
+    margin-left: 0.35em; vertical-align: middle;
+  }
+  .preview-dot-added { background: #1a7f37; }
+  .preview-dot-changed { background: #d29922; }
+  .preview-banner {
+    border-left: 4px solid; padding: 0.6rem 1rem; margin: 0 0 1.25rem 0;
+    border-radius: 0.25rem; display: flex; gap: 1rem; align-items: center;
+    flex-wrap: wrap;
+  }
+  .preview-banner-added { border-color: #1a7f37; background: #e9f5ec; }
+  .preview-banner-changed { border-color: #d29922; background: #fbf3e0; }
+  .preview-banner button {
+    font: inherit; padding: 0.25rem 0.75rem; border-radius: 0.25rem;
+    border: 1px solid currentColor; background: white; cursor: pointer;
+  }
+  .preview-banner button[aria-pressed="true"] { background: #333; color: white; }
+  #main-diff ins { background: #d3f2dc; text-decoration: underline; }
+  #main-diff del { background: #fadada; text-decoration: line-through; }
+  .preview-summary li { margin-bottom: 0.35rem; }
+  .preview-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head></html></head>
+<body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9017</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
+    <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
+    <li><a class="dropdown-item" href="../articles/content-descriptors.html">Content descriptors</a></li>
+    <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
+    <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
+    <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
+    <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
+  </ul>
+</li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-developer">
+<li><a class="dropdown-item" href="../articles/architecture.html">Architecture</a></li>
+    <li><a class="dropdown-item" href="../articles/component-guide.html">Component design guide</a></li>
+    <li><a class="dropdown-item" href="../articles/component-overrides.html">Component overrides</a></li>
+    <li><a class="dropdown-item" href="../articles/design-tokens.html">Design tokens</a></li>
+    <li><a class="dropdown-item" href="../articles/javascript-api.html">JavaScript API</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Other</h6></li>
+    <li><a class="dropdown-item" href="../articles/dev-mode.html">Dev mode</a></li>
+    <li><a class="dropdown-item" href="../articles/forms.html">Forms</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <li class="nav-item"><a class="nav-link" href="../preview-changes.html">Changes in this pull request (35)</a></li></ul>
+<ul class="navbar-nav">
+<li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
+</form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/public-health-scotland/phsshiny/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul>
+</div>
+
+
+  </div>
+</nav><div class="container template-article">
+
+
+
+
+<div class="row">
+  <main id="main" class="col-md-9"><div class="page-header">
+
+      <h1>Component design guide</h1>
+            
+      
+      <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/bug-fix/spacing-rhythm/vignettes/component-guide.Rmd" class="external-link"><code>vignettes/component-guide.Rmd</code></a></small>
+      <div class="d-none name"><code>component-guide.Rmd</code></div>
+    </div>
+
+    
+    
+<div class="section level2">
+<h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
+</h2>
+<p>This guide documents the visual design of every phsshiny component:
+how it renders, how it responds to theme changes, and how it adapts on
+mobile. For API usage, see
+<code><a href="../articles/content-descriptors.html">vignette("content-descriptors")</a></code>.</p>
+</div>
+<div class="section level2">
+<h2 id="kpi-cards">KPI cards<a class="anchor" aria-label="anchor" href="#kpi-cards"></a>
+</h2>
+<p>KPI cards display headline metrics using a flat, typography-driven
+design. The value dominates visually, with a subtle label above and
+optional trend badge.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span></span>
+<span>  title <span class="op">=</span> <span class="st">"New cases"</span>,</span>
+<span>  value <span class="op">=</span> <span class="fl">35000</span>,</span>
+<span>  subtitle <span class="op">=</span> <span class="st">"per 100,000"</span>,</span>
+<span>  trend <span class="op">=</span> <span class="st">"+2.1%"</span>,</span>
+<span>  trend_val <span class="op">=</span> <span class="st">"negative"</span>,</span>
+<span>  icon <span class="op">=</span> <span class="st">"activity"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="visual-structure">Visual structure<a class="anchor" aria-label="anchor" href="#visual-structure"></a>
+</h3>
+<pre><code>┌──────────────────────────┐
+│ ⬡ ACTIVITY               │  ← icon + label (uppercase, muted)
+│ 35,000                   │  ← value (large, bold)
+│ per 100,000              │  ← subtitle (muted)
+│ ↑ +2.1%                  │  ← trend badge (coloured)
+└──────────────────────────┘</code></pre>
+</div>
+<div class="section level3">
+<h3 id="theme-modes">Theme modes<a class="anchor" aria-label="anchor" href="#theme-modes"></a>
+</h3>
+<ul>
+<li>
+<strong>Light</strong>: Dark text on white background, coloured
+trend badges</li>
+<li>
+<strong>Dark</strong>: Light text on dark surface, lighter trend
+badge colours</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="design-tokens-used">Design tokens used<a class="anchor" aria-label="anchor" href="#design-tokens-used"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="40%">
+<col width="59%">
+</colgroup>
+<thead><tr class="header">
+<th>Element</th>
+<th>CSS property</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Label</td>
+<td>
+<code>--phs-kpi-label-color</code>,
+<code>--phs-kpi-label-size</code>,
+<code>--phs-kpi-label-weight</code>
+</td>
+</tr>
+<tr class="even">
+<td>Value</td>
+<td>
+<code>--phs-kpi-value-size</code>,
+<code>--phs-kpi-value-weight</code>,
+<code>--phs-kpi-value-color</code>
+</td>
+</tr>
+<tr class="odd">
+<td>Trend (up)</td>
+<td>
+<code>--phs-color-trend-positive-bg</code>,
+<code>--phs-color-trend-positive-fg</code>
+</td>
+</tr>
+<tr class="even">
+<td>Trend (down)</td>
+<td>
+<code>--phs-color-trend-negative-bg</code>,
+<code>--phs-color-trend-negative-fg</code>
+</td>
+</tr>
+<tr class="odd">
+<td>Trend (neutral)</td>
+<td>
+<code>--phs-color-trend-neutral-bg</code>,
+<code>--phs-color-trend-neutral-fg</code>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="layout">Layout<a class="anchor" aria-label="anchor" href="#layout"></a>
+</h3>
+<p>KPI cards are typically placed in a <code><a href="../reference/phs_section.html">phs_section()</a></code> with
+<code>layout = "columns"</code> for side-by-side display:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Key Metrics"</span>, layout <span class="op">=</span> <span class="st">"columns"</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Cases"</span>, value <span class="op">=</span> <span class="fl">35000</span>, trend <span class="op">=</span> <span class="st">"+2.1%"</span>,</span>
+<span>          trend_val <span class="op">=</span> <span class="st">"negative"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Deaths"</span>, value <span class="op">=</span> <span class="fl">1500</span>, trend <span class="op">=</span> <span class="st">"-0.5%"</span>,</span>
+<span>          trend_val <span class="op">=</span> <span class="st">"negative"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Rate"</span>, value <span class="op">=</span> <span class="fl">45.2</span>, subtitle <span class="op">=</span> <span class="st">"per 100k"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>On mobile (&lt; 576px), columns stack vertically automatically.</p>
+</div>
+<div class="section level3">
+<h3 id="accessibility">Accessibility<a class="anchor" aria-label="anchor" href="#accessibility"></a>
+</h3>
+<ul>
+<li>Each KPI card has <code>role="group"</code> and
+<code>aria-label="KPI: {title}"</code>
+</li>
+<li>Trend direction is conveyed via icon and text (not colour
+alone)</li>
+</ul>
+</div>
+</div>
+<div class="section level2">
+<h2 id="data-tables">Data tables<a class="anchor" aria-label="anchor" href="#data-tables"></a>
+</h2>
+<p>Tables render as DT DataTables (see <code><a href="https://rdrr.io/pkg/DT/man/datatable.html" class="external-link">DT::datatable()</a></code>)
+inside bslib cards with structured headers, footers, pagination, and an
+optional download button that opens the download dialog.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span></span>
+<span>  <span class="va">my_data</span>,</span>
+<span>  caption <span class="op">=</span> <span class="st">"Table 1: Activity by NHS Board"</span>,</span>
+<span>  download <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  page_length <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  searchable <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  metadata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>source <span class="op">=</span> <span class="st">"SMR01"</span>, coverage <span class="op">=</span> <span class="st">"Scotland"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="visual-structure-1">Visual structure<a class="anchor" aria-label="anchor" href="#visual-structure-1"></a>
+</h3>
+<pre><code>┌──────────────────────────────────────┐
+│ Table 1: Activity by NHS Board       │  ← card header (title)
+│ Subtitle text if provided            │  ← subtitle (muted)
+├──────────────────────────────────────┤
+│ Filter: [________]      [ Download ] │  ← search (if searchable) + download
+├──────────────────────────────────────┤
+│ Area        ↕ │ Count  ↕ │ Rate  ↕   │  ← header row (sortable)
+│──────────────────────────────────────│
+│ NHS ...       │ 1200     │ 45.2      │  ← content
+│ NHS ...       │ 1800     │ 52.1      │
+│ NHS ...       │ 950      │ 38.7      │
+├──────────────────────────────────────┤
+│ Showing 1-3 of 3    [&lt; 1 &gt;]          │  ← pagination
+├──────────────────────────────────────┤
+│ Source: SMR01              [ About ] │  ← footer (metadata + link)
+└──────────────────────────────────────┘</code></pre>
+</div>
+<div class="section level3">
+<h3 id="card-footer">Card footer<a class="anchor" aria-label="anchor" href="#card-footer"></a>
+</h3>
+<p>The card footer uses a flex layout with metadata on the left and a
+link on the right. On mobile, these stack vertically.</p>
+</div>
+<div class="section level3">
+<h3 id="design-tokens-used-1">Design tokens used<a class="anchor" aria-label="anchor" href="#design-tokens-used-1"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="40%">
+<col width="59%">
+</colgroup>
+<thead><tr class="header">
+<th>Element</th>
+<th>CSS property</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Header border</td>
+<td>
+<code>--phs-color-border</code> (2px bottom)</td>
+</tr>
+<tr class="even">
+<td>Row borders</td>
+<td>
+<code>--phs-color-section-separator</code> (1px)</td>
+</tr>
+<tr class="odd">
+<td>Header text</td>
+<td><code>--phs-color-text-heading</code></td>
+</tr>
+<tr class="even">
+<td>Download button</td>
+<td>
+<code>--phs-color-border</code> (outline),
+<code>--phs-color-primary</code> (hover)</td>
+</tr>
+<tr class="odd">
+<td>Sort indicator</td>
+<td><code>--phs-color-primary</code></td>
+</tr>
+<tr class="even">
+<td>Hover row</td>
+<td><code>--phs-color-surface-variant</code></td>
+</tr>
+<tr class="odd">
+<td>Pagination active</td>
+<td>
+<code>--phs-color-primary</code> (bg), white (fg)</td>
+</tr>
+<tr class="even">
+<td>Metadata text</td>
+<td><code>--phs-color-text-muted</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="accessibility-1">Accessibility<a class="anchor" aria-label="anchor" href="#accessibility-1"></a>
+</h3>
+<ul>
+<li>Column headers use <code>scope = "col"</code> (via DT)</li>
+<li>Sort state conveyed via <code>aria-sort</code> attributes</li>
+<li>Pagination buttons are keyboard-navigable</li>
+<li>Search input is labelled</li>
+</ul>
+</div>
+</div>
+<div class="section level2">
+<h2 id="charts">Charts<a class="anchor" aria-label="anchor" href="#charts"></a>
+</h2>
+<p>Charts render inside bslib cards with optional data tabs and an
+optional download button that opens the download dialog. The two current
+rendering modes are static plots (ggplot2/base R) and interactive
+plotly.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span></span>
+<span>  <span class="va">rates</span>,</span>
+<span>  <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">data</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">rate</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>      <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">}</span>,</span>
+<span>  title <span class="op">=</span> <span class="st">"Figure 1: Annual trend"</span>,</span>
+<span>  subtitle <span class="op">=</span> <span class="st">"Scotland, 2020-2024"</span>,</span>
+<span>  alt_text <span class="op">=</span> <span class="st">"Line chart showing increasing trend from 2020 to 2024"</span>,</span>
+<span>  engine <span class="op">=</span> <span class="st">"plot"</span>,</span>
+<span>  height <span class="op">=</span> <span class="st">"400px"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="chart-with-data-tab">Chart with data tab<a class="anchor" aria-label="anchor" href="#chart-with-data-tab"></a>
+</h3>
+<p>When <code>show_data_tab = TRUE</code>, the chart renders inside a
+tabbed card with “Chart” and “Data” tabs, both reading the same filtered
+data:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span></span>
+<span>  <span class="va">my_data</span>,</span>
+<span>  <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">data</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">rate</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>      <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">}</span>,</span>
+<span>  title <span class="op">=</span> <span class="st">"Figure 1: Annual trend"</span>,</span>
+<span>  alt_text <span class="op">=</span> <span class="st">"Line chart showing annual trend"</span>,</span>
+<span>  show_data_tab <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  download <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<pre><code>┌──────────────────────────────────────┐
+│ [Chart] [Data]          [ Download ] │  ← tab navigation + download button
+├──────────────────────────────────────┤
+│ Figure 1: Annual trend               │  ← title (inside card header)
+│ Scotland, 2020-2024                  │  ← subtitle
+├──────────────────────────────────────┤
+│                                      │  ← content
+│            (chart area)              │
+│                                      │
+├──────────────────────────────────────┤
+│ Source: SMR01                        │  ← footer
+└──────────────────────────────────────┘</code></pre>
+<p>The download button opens a dialog offering both the chart’s image
+(PNG or SVG) and its data (CSV or Excel), whether or not the card has a
+data tab.</p>
+</div>
+<div class="section level3">
+<h3 id="design-tokens-used-2">Design tokens used<a class="anchor" aria-label="anchor" href="#design-tokens-used-2"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="40%">
+<col width="59%">
+</colgroup>
+<thead><tr class="header">
+<th>Element</th>
+<th>CSS property</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Card header</td>
+<td>
+<code>--phs-color-text-heading</code> (title),
+<code>--phs-color-text-muted</code> (subtitle)</td>
+</tr>
+<tr class="even">
+<td>Tab navigation</td>
+<td>
+<code>--phs-color-primary</code> (active tab)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="accessibility-2">Accessibility<a class="anchor" aria-label="anchor" href="#accessibility-2"></a>
+</h3>
+<ul>
+<li>
+<code>alt_text</code> is rendered as a visually hidden
+<code>&lt;span&gt;</code> for screen readers</li>
+<li>Charts have <code>role = "img"</code> and
+<code>aria-label</code>
+</li>
+<li>The use of the data tab is required in most cases to meet
+accessibility, however more is planned to meet these requirements.</li>
+</ul>
+</div>
+</div>
+<div class="section level2">
+<h2 id="text-blocks">Text blocks<a class="anchor" aria-label="anchor" href="#text-blocks"></a>
+</h2>
+<p>Markdown text rendered in a styled container:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Some **bold** text and a [link](https://www.phs.scot)."</span><span class="op">)</span></span></code></pre></div>
+<p>To link to another page in the app, give <code><a href="../reference/phs_text.html">phs_text()</a></code> any
+supporting text with a <code><a href="../reference/phs_internal_link.html">phs_internal_link()</a></code> among them.
+Pieces are joined exactly as written, so include the spaces around the
+link:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span></span>
+<span>  <span class="st">"Definitions are on the "</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_internal_link.html">phs_internal_link</a></span><span class="op">(</span><span class="st">"about the data"</span>, target_id <span class="op">=</span> <span class="st">"about-data"</span><span class="op">)</span>,</span>
+<span>  <span class="st">" page."</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Links to external websites are ordinary Markdown links, as in the
+first example. To load a longer block from a Markdown file, use
+<code>phs_text_file("methodology.md")</code> instead.</p>
+<div class="section level3">
+<h3 id="visual-structure-2">Visual structure<a class="anchor" aria-label="anchor" href="#visual-structure-2"></a>
+</h3>
+<pre><code>┌──────────────────────────────────────┐
+│ Some bold text and a link.           │  ← rendered markdown
+│                                      │
+│ • List item one                      │
+│ • List item two                      │
+└──────────────────────────────────────┘</code></pre>
+<p>Text blocks are wrapped in
+<code>&lt;div class="phs-text-block"&gt;</code> with semantic HTML from
+the markdown renderer. Links within text blocks use
+<code>--phs-color-link</code> and are underlined for accessibility.</p>
+</div>
+<div class="section level3">
+<h3 id="table-support">Table support<a class="anchor" aria-label="anchor" href="#table-support"></a>
+</h3>
+<p>Markdown tables are styled with PHS design tokens:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"</span></span>
+<span><span class="st">| Area | Count |</span></span>
+<span><span class="st">|------|-------|</span></span>
+<span><span class="st">| NHS Lothian | 1200 |</span></span>
+<span><span class="st">| NHS GGC | 1800 |</span></span>
+<span><span class="st">"</span><span class="op">)</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="custom-content">Custom content<a class="anchor" aria-label="anchor" href="#custom-content"></a>
+</h2>
+<p>The escape hatch for arbitrary Shiny UI/server code:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_custom.html">phs_custom</a></span><span class="op">(</span></span>
+<span>  ui <span class="op">=</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/htmltools/reference/tagList.html" class="external-link">tagList</a></span><span class="op">(</span></span>
+<span>    <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/selectInput.html" class="external-link">selectInput</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"Choose"</span>, choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html" class="external-link">plotOutput</a></span><span class="op">(</span><span class="st">"my_plot"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  server <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">output</span><span class="op">$</span><span class="va">my_plot</span> <span class="op">&lt;-</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html" class="external-link">renderPlot</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, main <span class="op">=</span> <span class="va">input</span><span class="op">$</span><span class="va">x</span><span class="op">)</span></span>
+<span>    <span class="op">}</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Custom content is wrapped in
+<code>&lt;div class="phs-custom-content"&gt;</code> and inherits all PHS
+design tokens via CSS custom properties. The server function receives
+<code>input</code>, <code>output</code>, and <code>session</code> from
+the parent app.</p>
+</div>
+<div class="section level2">
+<h2 id="control-panel">Control panel<a class="anchor" aria-label="anchor" href="#control-panel"></a>
+</h2>
+<p>A page or app-level control panel holds filters and switches and
+renders in a sidebar on the right of the page content, one labelled
+group per scope (“All pages” for app-level globals, “This page” for the
+page’s own panel). Attach one to a page via
+<code>controls = phs_control_panel(...)</code>.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Dashboard"</span>,</span>
+<span>  controls <span class="op">=</span> <span class="fu"><a href="../reference/phs_control_panel.html">phs_control_panel</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/phs_filter_select.html">phs_filter_select</a></span><span class="op">(</span><span class="st">"board"</span>, column <span class="op">=</span> <span class="st">"Board"</span>,</span>
+<span>      label <span class="op">=</span> <span class="st">"NHS board"</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_filter_range.html">phs_filter_range</a></span><span class="op">(</span><span class="st">"year"</span>, column <span class="op">=</span> <span class="st">"Year"</span>,</span>
+<span>      label <span class="op">=</span> <span class="st">"Year"</span>, min <span class="op">=</span> <span class="fl">2021</span>, max <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Data"</span>, <span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span><span class="va">my_data</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Key design elements:</p>
+<ul>
+<li>
+<strong>Sidebar layout</strong> - filter groups sit in an
+<code>&lt;aside&gt;</code> beside the page content, each group a
+<code>&lt;fieldset&gt;</code> with its own Reset button set across from
+the group name, and no internal scrolling - the sidebar grows to fit its
+filters and stays in view while it fits the window</li>
+<li>
+<strong>Navbar control</strong> - a “Filters” control at the
+right-hand end of the navbar, at every width, shows and hides the
+sidebar, reading “Show filters” or “Hide filters” for what it will do
+next. It appears only on a page that has filters. On wide screens it
+collapses the sidebar entirely, leaving no rail. Below 992px it opens
+the sidebar as a drawer instead</li>
+<li>
+<strong>Sidebar dropdowns</strong> - open leftwards over the page
+content, capped at roughly 28rem, so a long option list cannot force the
+page to scroll sideways</li>
+<li>
+<strong>Per-filter clear</strong> - each active filter shows a clear
+button next to its label</li>
+<li>
+<strong>Reset all</strong> - footer button resets every group to its
+default. The footer itself stays hidden until it has something to
+show</li>
+<li>
+<strong>Apply button</strong> (batch mode only) - appears when
+staged changes exist</li>
+<li>
+<strong>Live announcements</strong> - aria-live region announces the
+active filter set</li>
+</ul>
+<p>A panel attached directly to one <code><a href="../reference/phs_table.html">phs_table()</a></code> /
+<code><a href="../reference/phs_chart.html">phs_chart()</a></code> / <code><a href="../reference/phs_kpi.html">phs_kpi()</a></code> instead renders as a
+toolbar in that component’s own card - see
+<code><a href="../articles/filters-and-interactivity.html">vignette("filters-and-interactivity")</a></code> for both.</p>
+<p>CSS classes: <code>.phs-filter-sidebar</code>,
+<code>.phs-filter-group</code>, <code>.phs-filter-sidebar__body</code>,
+<code>.phs-filter-clear-btn</code>, <code>.phs-apply-btn</code></p>
+<div class="section level3">
+<h3 id="select-filter-variants">Select-filter variants<a class="anchor" aria-label="anchor" href="#select-filter-variants"></a>
+</h3>
+<p>The select-filter family is split into two explicit constructors.
+Pick the one whose shape matches your data;
+<code><a href="../reference/phs_filter_select.html">phs_filter_select()</a></code> errors on hierarchical choices and
+points to <code><a href="../reference/phs_filter_select_tree.html">phs_filter_select_tree()</a></code>. A search box for high
+option counts is a parameter of <code><a href="../reference/phs_filter_select.html">phs_filter_select()</a></code> itself
+(<code>search = TRUE</code>), not a separate constructor.</p>
+<table class="table">
+<colgroup>
+<col width="36%">
+<col width="19%">
+<col width="44%">
+</colgroup>
+<thead><tr class="header">
+<th>Constructor</th>
+<th>Shape</th>
+<th>Notable params</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code><a href="../reference/phs_filter_select.html">phs_filter_select()</a></code></td>
+<td>Flat vector, named vector, or named list of vectors (visual
+grouping)</td>
+<td>
+<code>multiple</code>, <code>all_option</code>, <code>search</code>,
+<code>max_select</code>, <code>placeholder</code>
+</td>
+</tr>
+<tr class="even">
+<td><code><a href="../reference/phs_filter_select_tree.html">phs_filter_select_tree()</a></code></td>
+<td>Nested list; <code><a href="../reference/phs_tree_group.html">phs_tree_group()</a></code> for labelled
+headings</td>
+<td>+ <code>expand_level</code>, <code>multi_level</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>Common-parameter reference (applies across both):</p>
+<table class="table">
+<colgroup>
+<col width="37%">
+<col width="31%">
+<col width="31%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Default</th>
+<th>Purpose</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>id</code>, <code>column</code>, <code>label</code>
+</td>
+<td>required</td>
+<td>Slot id, data column, user-visible label</td>
+</tr>
+<tr class="even">
+<td><code>multiple</code></td>
+<td><code>FALSE</code></td>
+<td>Allow multiple selection. Many tree-only parameters require
+this.</td>
+</tr>
+<tr class="odd">
+<td><code>all_option</code></td>
+<td>
+<code>"All"</code> (select / tree)</td>
+<td>Label for the wrapper branch in multi-select mode. Toggling it
+checks every leaf. Silently dropped on single-select.</td>
+</tr>
+<tr class="even">
+<td><code>search</code></td>
+<td><code>TRUE</code></td>
+<td>Show the in-panel search box. Auto-suppressed for 5 or fewer
+leaves.</td>
+</tr>
+<tr class="odd">
+<td><code>max_select</code></td>
+<td><code>NULL</code></td>
+<td>Cap on the number of selected items. Multi-select only.</td>
+</tr>
+<tr class="even">
+<td><code>placeholder</code></td>
+<td><code>NULL</code></td>
+<td>Trigger placeholder text when no value is selected. Falls back to
+“Select…” when left as <code>NULL</code>. Pass
+<code>placeholder = "Search..."</code> for a type-ahead style
+prompt.</td>
+</tr>
+<tr class="odd">
+<td><code>optional</code></td>
+<td><code>FALSE</code></td>
+<td>Hide the filter until added via the panel’s “Edit filters”
+affordance.</td>
+</tr>
+</tbody>
+</table>
+<p>Tree-only parameters (<code><a href="../reference/phs_filter_select_tree.html">phs_filter_select_tree()</a></code>):</p>
+<table class="table">
+<colgroup>
+<col width="37%">
+<col width="31%">
+<col width="31%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Default</th>
+<th>Purpose</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>expand_level</code></td>
+<td><code>1L</code></td>
+<td>How many tree levels are expanded on load.</td>
+</tr>
+<tr class="even">
+<td><code>max_select_counter</code></td>
+<td><code>TRUE</code></td>
+<td>Show the <code>"X / N selected"</code> progress counter when
+<code>max_select</code> is set.</td>
+</tr>
+<tr class="odd">
+<td><code>multi_level</code></td>
+<td><code>FALSE</code></td>
+<td>Constrain live selection to one tree depth. Combined with
+<code>max_select</code>, enforces “N items at the same level”.</td>
+</tr>
+</tbody>
+</table>
+<p>See <code><a href="../articles/filters-and-interactivity.html">vignette("filters-and-interactivity")</a></code> for the
+complete filter system guide.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="sections-and-layouts">Sections and layouts<a class="anchor" aria-label="anchor" href="#sections-and-layouts"></a>
+</h2>
+<div class="section level3">
+<h3 id="rows-layout-default">Rows layout (default)<a class="anchor" aria-label="anchor" href="#rows-layout-default"></a>
+</h3>
+<p>Children stack vertically with section heading and optional
+description:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Analysis"</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Introduction paragraph."</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">admissions</span>, <span class="kw">function</span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span>, alt_text <span class="op">=</span> <span class="st">"Trend in admissions"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"Conclusion paragraph."</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<pre><code>┌──────────────────────────────────────┐
+│ Analysis                             │  ← section heading (h3)
+│──────────────────────────────────────│  ← separator
+│ Introduction paragraph.              │  ← text content 1
+│                                      │
+│ (chart).                             │  ← chart content
+│                                      │
+│ Conclusion paragraph.                │  ← text content 2
+└──────────────────────────────────────┘</code></pre>
+</div>
+<div class="section level3">
+<h3 id="columns-layout">Columns layout<a class="anchor" aria-label="anchor" href="#columns-layout"></a>
+</h3>
+<p>Equal-width columns using <code><a href="https://rstudio.github.io/bslib/reference/layout_columns.html" class="external-link">bslib::layout_columns()</a></code>:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"KPIs"</span>, layout <span class="op">=</span> <span class="st">"columns"</span>, columns <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"A"</span>, value <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"B"</span>, value <span class="op">=</span> <span class="fl">200</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"C"</span>, value <span class="op">=</span> <span class="fl">300</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<pre><code>┌──────────────────────────────────┐
+│ KPIs                             │
+│──────────────────────────────────│
+│ ┌────────┐ ┌────────┐ ┌────────┐ │
+│ │ A      │ │ B      │ │ C      │ │
+│ │ 100    │ │ 200    │ │ 300    │ │
+│ └────────┘ └────────┘ └────────┘ │
+└──────────────────────────────────┘</code></pre>
+</div>
+<div class="section level3">
+<h3 id="grid-layout">Grid layout<a class="anchor" aria-label="anchor" href="#grid-layout"></a>
+</h3>
+<p>Responsive wrapping grid using
+<code><a href="https://rstudio.github.io/bslib/reference/layout_column_wrap.html" class="external-link">bslib::layout_column_wrap()</a></code>:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Metrics"</span>, layout <span class="op">=</span> <span class="st">"grid"</span>, columns <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"A"</span>, value <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"B"</span>, value <span class="op">=</span> <span class="fl">200</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"C"</span>, value <span class="op">=</span> <span class="fl">300</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"D"</span>, value <span class="op">=</span> <span class="fl">400</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<pre><code>┌───────────────────────────────────┐
+│ Metrics                           │
+│───────────────────────────────────│
+│ ┌──────────────┐ ┌──────────────┐ │
+│ │ A: 100       │ │ B: 200       │ │
+│ └──────────────┘ └──────────────┘ │
+│ ┌──────────────┐ ┌──────────────┐ │
+│ │ C: 300       │ │ D: 400       │ │
+│ └──────────────┘ └──────────────┘ │
+└───────────────────────────────────┘</code></pre>
+</div>
+<div class="section level3">
+<h3 id="section-design-tokens">Section design tokens<a class="anchor" aria-label="anchor" href="#section-design-tokens"></a>
+</h3>
+<table class="table">
+<thead><tr class="header">
+<th>Element</th>
+<th>CSS property</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Heading</td>
+<td>
+<code>--phs-color-text-heading</code>, font-weight 600,
+<code>h3</code>
+</td>
+</tr>
+<tr class="even">
+<td>Description</td>
+<td><code>--phs-color-text-muted</code></td>
+</tr>
+<tr class="odd">
+<td>Separator</td>
+<td>
+<code>--phs-color-section-separator</code> (1px border)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="section level2">
+<h2 id="dashboards-and-the-grid">Dashboards and the grid<a class="anchor" aria-label="anchor" href="#dashboards-and-the-grid"></a>
+</h2>
+<p><code><a href="../reference/phs_dashboard.html">phs_dashboard()</a></code> is a sibling of <code><a href="../reference/phs_page.html">phs_page()</a></code>
+aimed at information-dense requirements. Sections are arranged on a
+12-column CSS grid, with each section’s <code>width</code> controlling
+how many columns it occupies. Sections without an explicit width default
+to full width (12 columns).</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_dashboard.html">phs_dashboard</a></span><span class="op">(</span><span class="st">"Overview"</span>, icon <span class="op">=</span> <span class="st">"heart-pulse"</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Headline KPIs"</span>, layout <span class="op">=</span> <span class="st">"columns"</span>, columns <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"A"</span>, value <span class="op">=</span> <span class="fl">1234</span><span class="op">)</span>, <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"B"</span>, value <span class="op">=</span> <span class="fl">5678</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"C"</span>, value <span class="op">=</span> <span class="fl">90.1</span><span class="op">)</span>, <span class="fu"><a href="../reference/phs_kpi.html">phs_kpi</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"D"</span>, value <span class="op">=</span> <span class="st">"82%"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Trend over time"</span>, width <span class="op">=</span> <span class="st">"two-thirds"</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"By age band"</span>, width <span class="op">=</span> <span class="st">"third"</span>,</span>
+<span>    <span class="fu"><a href="../reference/phs_chart.html">phs_chart</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Named-fraction widths map to grid spans as follows:</p>
+<table class="table">
+<thead><tr class="header">
+<th>Name</th>
+<th align="right">Span</th>
+<th align="center">Visual</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>"full"</code></td>
+<td align="right">12</td>
+<td align="center"><code>█████████████████████</code></td>
+</tr>
+<tr class="even">
+<td><code>"three-quarters"</code></td>
+<td align="right">9</td>
+<td align="center"><code>████████████████░░░░░</code></td>
+</tr>
+<tr class="odd">
+<td><code>"two-thirds"</code></td>
+<td align="right">8</td>
+<td align="center"><code>██████████████░░░░░░░</code></td>
+</tr>
+<tr class="even">
+<td><code>"half"</code></td>
+<td align="right">6</td>
+<td align="center"><code>██████████░░░░░░░░░░░</code></td>
+</tr>
+<tr class="odd">
+<td><code>"third"</code></td>
+<td align="right">4</td>
+<td align="center"><code>███████░░░░░░░░░░░░░░</code></td>
+</tr>
+<tr class="even">
+<td><code>"quarter"</code></td>
+<td align="right">3</td>
+<td align="center"><code>█████░░░░░░░░░░░░░░░░</code></td>
+</tr>
+</tbody>
+</table>
+<p>Integers 1–12 work too. Below the <code>md</code> viewport breakpoint
+every section collapses to full width to keep dashboards usable on
+narrow screens.</p>
+</div>
+<div class="section level2">
+<h2 id="page-level-table-of-contents">Page-level table of contents<a class="anchor" aria-label="anchor" href="#page-level-table-of-contents"></a>
+</h2>
+<p>Pass <code>toc = TRUE</code> to <code><a href="../reference/phs_page.html">phs_page()</a></code> to render a
+left-column contents list listing every top-level
+<code><a href="../reference/phs_section.html">phs_section()</a></code> as an anchor link. Below the <code>lg</code>
+breakpoint (992px) it collapses into an “On this page” ARIA disclosure
+above the main content so it doesn’t crowd the content. On a page that
+also carries a filter sidebar, the contents list only keeps its own
+column from <code>xxl</code> (1400px), staying a disclosure until then
+so it never competes with the sidebar for width.</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_page.html">phs_page</a></span><span class="op">(</span><span class="st">"Annual analysis"</span>, toc <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Headline trends"</span>,   <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"..."</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"By health board"</span>,   <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"..."</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"By deprivation"</span>,    <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"..."</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/phs_section.html">phs_section</a></span><span class="op">(</span><span class="st">"Methodology notes"</span>, <span class="fu"><a href="../reference/phs_text.html">phs_text</a></span><span class="op">(</span><span class="st">"..."</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The TOC is opt-in because it consumes screen width and only adds
+value on long, deeply-sectioned pages. An
+<code>IntersectionObserver</code> in <code>phs-toc.js</code> highlights
+the active section as the user scrolls.</p>
+</div>
+<div class="section level2">
+<h2 id="publication-subtype-badges">Publication subtype badges<a class="anchor" aria-label="anchor" href="#publication-subtype-badges"></a>
+</h2>
+<p>The three publication-subtype wrappers each render distinct chrome on
+the home-page header:</p>
+<table class="table">
+<colgroup>
+<col width="36%">
+<col width="64%">
+</colgroup>
+<thead><tr class="header">
+<th>Wrapper</th>
+<th>Badge / banner</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code><a href="../reference/phs_accredited_official_stats.html">phs_accredited_official_stats()</a></code></td>
+<td>OSR mark (right-aligned SVG)</td>
+</tr>
+<tr class="even">
+<td><code><a href="../reference/phs_official_stats.html">phs_official_stats()</a></code></td>
+<td>Standardised purple “Official statistics” pill</td>
+</tr>
+<tr class="odd">
+<td><code><a href="../reference/phs_official_stats_in_dev.html">phs_official_stats_in_dev()</a></code></td>
+<td>Purple pill plus an auto-injected development banner</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="page-level-components">Page-level components<a class="anchor" aria-label="anchor" href="#page-level-components"></a>
+</h2>
+<div class="section level3">
+<h3 id="navbar">Navbar<a class="anchor" aria-label="anchor" href="#navbar"></a>
+</h3>
+<p>The top navigation bar with PHS logo, page tabs, and “More”
+dropdown:</p>
+<pre><code>┌──────────────────────────────────────────────────────────┐
+│  [PHS Logo]   [ Home ] [ Data ]               [ More ]   │
+│──────────────────────────────────────────────────────────│
+│                   [ Banner - message ]                   │
+└──────────────────────────────────────────────────────────┘
+</code></pre>
+<p>The “More” dropdown contains the theme mode selector and “About”
+submenu (with auto-generated about/compliance pages).</p>
+</div>
+<div class="section level3">
+<h3 id="theme-mode-selector">Theme mode selector<a class="anchor" aria-label="anchor" href="#theme-mode-selector"></a>
+</h3>
+<p>A segmented control (Light / Dark / Auto) placed in the navbar
+overlay and “More” dropdown. Multiple instances are synced
+automatically.</p>
+</div>
+<div class="section level3">
+<h3 id="banner">Banner<a class="anchor" aria-label="anchor" href="#banner"></a>
+</h3>
+<p>Optional banner for test/beta/prerelease environments:</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
+<span>  title <span class="op">=</span> <span class="st">"My Publication"</span>,</span>
+<span>  banner <span class="op">=</span> <span class="fu"><a href="../reference/phs_banner.html">phs_banner</a></span><span class="op">(</span><span class="st">"test"</span><span class="op">)</span></span>
+<span>  <span class="co"># ...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Custom banner</span></span>
+<span><span class="fu"><a href="../reference/phs_banner.html">phs_banner</a></span><span class="op">(</span></span>
+<span>  type <span class="op">=</span> <span class="st">"custom"</span>,</span>
+<span>  text <span class="op">=</span> <span class="st">"Preview release — data may change"</span>,</span>
+<span>  dismissable <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Banner types: <code>"test"</code>, <code>"beta"</code>,
+<code>"prerelease"</code>, <code>"custom"</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="footer">Footer<a class="anchor" aria-label="anchor" href="#footer"></a>
+</h3>
+<p>Three-row footer with metadata, compliance, and PHS branding:</p>
+<pre><code>┌──────────────────────────────────────────────────────┐
+│ Row 1: Publication details, compliance links         │
+│ Row 2: Contact details, social links                 │
+│ Row 3: Licensing and copyright                       │
+└──────────────────────────────────────────────────────┘</code></pre>
+<p>Footer content is generated from <code>metadata</code> passed to
+<code><a href="../reference/phs_publication.html">phs_publication()</a></code> or <code><a href="../reference/phs_data_explorer.html">phs_data_explorer()</a></code>.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="responsive-behaviour">Responsive behaviour<a class="anchor" aria-label="anchor" href="#responsive-behaviour"></a>
+</h2>
+<p>All components follow a mobile-first approach:</p>
+<table class="table">
+<thead><tr class="header">
+<th>Breakpoint</th>
+<th>Width</th>
+<th>Behaviour</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Mobile</td>
+<td>&lt; 576px</td>
+<td>Single column, stacked content</td>
+</tr>
+<tr class="even">
+<td>Tablet</td>
+<td>576-768px</td>
+<td>Columns begin, sidebar collapsible</td>
+</tr>
+<tr class="odd">
+<td>Desktop</td>
+<td>&gt; 768px</td>
+<td>Full layout, sidebar visible</td>
+</tr>
+</tbody>
+</table>
+<p>Key responsive patterns:</p>
+<ul>
+<li>
+<strong>KPI columns</strong> - stack vertically on mobile</li>
+<li>
+<strong>Card footers</strong> - metadata and download button stack
+vertically</li>
+<li>
+<strong>Navbar</strong> - collapses to hamburger menu</li>
+<li>
+<strong>Filter panel</strong> - right-aligned overlay with
+backdrop</li>
+<li>
+<strong>Tables</strong> - horizontal scroll within card</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="dark-mode-rendering">Dark mode rendering<a class="anchor" aria-label="anchor" href="#dark-mode-rendering"></a>
+</h2>
+<p>Every component automatically adapts to dark mode via custom CSS
+tokens. No component-level code is needed — the token system handles all
+colour changes. This is not officially supported yet, the structure and
+functionality and included for testing. Current, the ey differences
+are:</p>
+<table class="table">
+<thead><tr class="header">
+<th>Element</th>
+<th>Light</th>
+<th>Dark</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Page background</td>
+<td>White (<code>#ffffff</code>)</td>
+<td>Dark blue-grey (<code>#1a1a2e</code>)</td>
+</tr>
+<tr class="even">
+<td>Card background</td>
+<td>White</td>
+<td>Darker blue-grey (<code>#252542</code>)</td>
+</tr>
+<tr class="odd">
+<td>Text</td>
+<td>Dark grey (<code>#333333</code>)</td>
+<td>Light grey (<code>#e8e8e8</code>)</td>
+</tr>
+<tr class="even">
+<td>Borders</td>
+<td>Medium grey (<code>#cccccc</code>)</td>
+<td>Muted purple-grey (<code>#3d3d5c</code>)</td>
+</tr>
+<tr class="odd">
+<td>Brand colours</td>
+<td>Full saturation</td>
+<td>50% tints (lighter)</td>
+</tr>
+<tr class="even">
+<td>Trend badges</td>
+<td>15% alpha backgrounds</td>
+<td>20% alpha backgrounds</td>
+</tr>
+<tr class="odd">
+<td>Shadows</td>
+<td>Minimal</td>
+<td>Slightly stronger</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="accessibility-features">Accessibility features<a class="anchor" aria-label="anchor" href="#accessibility-features"></a>
+</h2>
+<p>Every component includes:</p>
+<ul>
+<li>
+<strong>Semantic HTML</strong>: <code>&lt;section&gt;</code>,
+<code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>,
+<code>&lt;header&gt;</code>, <code>&lt;footer&gt;</code>
+</li>
+<li>
+<strong>ARIA attributes</strong>: <code>role</code>,
+<code>aria-label</code>, <code>aria-describedby</code> where needed</li>
+<li>
+<strong>Keyboard navigation</strong>: skip-to-main, focusable and
+operable components</li>
+<li>
+<strong>Focus indicators</strong>:
+<code>--phs-color-focus-ring</code>
+</li>
+<li>
+<strong>Colour contrast</strong>: text meets at least WCAG AA
+(4.5:1), most combinations reach AAA (7:1), and the link colour uses AA
+because a shade dark enough for AAA would no longer read as a link</li>
+<li>
+<strong>No colour-only communication</strong>: text / icons are used
+alongside colour</li>
+</ul>
+</div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
+</div>
+
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Russell McCreath.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+</div>
+
+    </footer>
+</div>
+
+
+
+
+
+  <html><head><script>
+  // Swap the page content for the marked-up copy and back.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-preview-toggle]");
+    if (!button) return;
+    var plain = document.getElementById("main");
+    var diff = document.getElementById("main-diff");
+    if (!plain || !diff) return;
+    var showing = !diff.hidden;
+    diff.hidden = showing;
+    plain.hidden = !showing;
+  });
+</script>
+</head></html></body>
+</html>

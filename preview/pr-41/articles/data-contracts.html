@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Data contracts - describing and checking pipeline data • phsshiny</title>
+<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Data contracts - describing and checking pipeline data">
+<html><head><style>
+  /* Preview-only chrome. None of this exists on the published site. */
+  .preview-dot {
+    display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%;
+    margin-left: 0.35em; vertical-align: middle;
+  }
+  .preview-dot-added { background: #1a7f37; }
+  .preview-dot-changed { background: #d29922; }
+  .preview-banner {
+    border-left: 4px solid; padding: 0.6rem 1rem; margin: 0 0 1.25rem 0;
+    border-radius: 0.25rem; display: flex; gap: 1rem; align-items: center;
+    flex-wrap: wrap;
+  }
+  .preview-banner-added { border-color: #1a7f37; background: #e9f5ec; }
+  .preview-banner-changed { border-color: #d29922; background: #fbf3e0; }
+  .preview-banner button {
+    font: inherit; padding: 0.25rem 0.75rem; border-radius: 0.25rem;
+    border: 1px solid currentColor; background: white; cursor: pointer;
+  }
+  .preview-banner button[aria-pressed="true"] { background: #333; color: white; }
+  #main-diff ins { background: #d3f2dc; text-decoration: underline; }
+  #main-diff del { background: #fadada; text-decoration: line-through; }
+  .preview-summary li { margin-bottom: 0.35rem; }
+  .preview-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head></html></head>
+<body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="../index.html">phsshiny</a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9017</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/phsshiny.html">Get started</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
+<li><h6 class="dropdown-header" data-toc-skip>App producer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-build-a-publication.html">Build a publication</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Developer tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/tutorial-create-a-component.html">Create a component</a></li>
+  </ul>
+</li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/app-types.html">App types</a></li>
+    <li><a class="dropdown-item" href="../articles/navigation-and-routing.html">Navigation and routing</a></li>
+    <li><a class="dropdown-item" href="../articles/content-descriptors.html">Content descriptors</a></li>
+    <li><a class="dropdown-item" href="../articles/filters-and-interactivity.html">Filters and interactivity</a></li>
+    <li><a class="dropdown-item" href="../articles/metadata-and-compliance.html">Metadata and compliance</a></li>
+    <li><a class="dropdown-item" href="../articles/publication-state.html">Publication state</a></li>
+    <li><a class="dropdown-item" href="../articles/data-contracts.html">Data contracts</a></li>
+    <li><a class="dropdown-item" href="../articles/customisation.html">Customisation</a></li>
+    <li><a class="dropdown-item" href="../articles/configuration.html">Configuration</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-developer" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Developer</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-developer">
+<li><a class="dropdown-item" href="../articles/architecture.html">Architecture</a></li>
+    <li><a class="dropdown-item" href="../articles/component-guide.html">Component design guide</a></li>
+    <li><a class="dropdown-item" href="../articles/component-overrides.html">Component overrides</a></li>
+    <li><a class="dropdown-item" href="../articles/design-tokens.html">Design tokens</a></li>
+    <li><a class="dropdown-item" href="../articles/javascript-api.html">JavaScript API</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Other</h6></li>
+    <li><a class="dropdown-item" href="../articles/dev-mode.html">Dev mode</a></li>
+    <li><a class="dropdown-item" href="../articles/forms.html">Forms</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <li class="nav-item"><a class="nav-link" href="../preview-changes.html">Changes in this pull request (35)</a></li></ul>
+<ul class="navbar-nav">
+<li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
+</form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/public-health-scotland/phsshiny/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+      </ul>
+</div>
+
+
+  </div>
+</nav><div class="container template-article">
+
+
+
+
+<div class="row">
+  <main id="main" class="col-md-9"><div class="page-header">
+
+      <h1>Data contracts - describing and checking pipeline data</h1>
+            
+      
+      <small class="dont-index">Source: <a href="https://github.com/public-health-scotland/phsshiny/blob/bug-fix/spacing-rhythm/vignettes/data-contracts.Rmd" class="external-link"><code>vignettes/data-contracts.Rmd</code></a></small>
+      <div class="d-none name"><code>data-contracts.Rmd</code></div>
+    </div>
+
+    
+    
+<p>This article is for anyone who builds or maintains a pipeline (the
+script or workflow that produces a dataset), rather than the Shiny app
+that later reads it. Nothing here needs an app to exist first. A
+contract can be written, filled in, and checked against a file on disk
+before any Shiny code is written at all.</p>
+<div class="section level2">
+<h2 id="what-a-contract-is">What a contract is<a class="anchor" aria-label="anchor" href="#what-a-contract-is"></a>
+</h2>
+<p>A data contract is a short, written description of a dataset. It
+states what columns the dataset has, what a single row represents, the
+smallest geographical area the data may be shown at, and whether
+disclosure control (adjusting or withholding values so no individual can
+be identified from published figures) has been applied to it. A contract
+holds none of the data itself, only its shape.</p>
+<p>The question a contract answers is whether a dataset still looks like
+what everyone expects it to look like. A pipeline writes a contract
+once, alongside the dataset it describes. Anyone reading that dataset
+afterwards, whether that is a Shiny app, a later stage of the same
+pipeline, or a person opening the file by hand, can check it against the
+same contract without needing to ask the pipeline’s author anything
+first.</p>
+<p>This matters most at the boundary between two pieces of work built by
+different people, or by the same person at different times. A column
+quietly disappearing, a health board name changing from a code to a full
+name, or a count that used to be rounded arriving unrounded, are all
+changes a contract makes visible, rather than something a reader has to
+notice by eye.</p>
+<p>A contract is assembled from a handful of building blocks:</p>
+<ul>
+<li>
+<code><a href="../reference/phs_data_contract.html">phs_data_contract()</a></code> describes the whole product</li>
+<li>
+<code><a href="../reference/phs_data_column.html">phs_data_column()</a></code> describes a single column</li>
+<li>
+<code><a href="../reference/phs_disclosure_control.html">phs_disclosure_control()</a></code> records the disclosure control
+statement</li>
+<li>
+<code><a href="../reference/phs_accreditation.html">phs_accreditation()</a></code> records a product’s official
+statistics status</li>
+<li>
+<code><a href="../reference/phs_data_source.html">phs_data_source()</a></code> records where the data came from
+(optional)</li>
+<li>
+<code><a href="../reference/phs_data_metadata.html">phs_data_metadata()</a></code> notes a standardised description
+(optional)</li>
+</ul>
+<p>Most contracts are never typed out using these building blocks
+directly. The rest of this article follows the practical route instead,
+starting from a dataset that already exists.</p>
+</div>
+<div class="section level2">
+<h2 id="drafting-a-contract-from-data-you-already-have">Drafting a contract from data you already have<a class="anchor" aria-label="anchor" href="#drafting-a-contract-from-data-you-already-have"></a>
+</h2>
+<p>Writing every column out by hand repeats work a computer can already
+do, so <code><a href="../reference/draft_data_contract.html">draft_data_contract()</a></code> takes a data frame and creates
+the starting-point, a contract file to sit beside it. Each column’s
+type, and whether it allows a missing value, is read straight from the
+values the column holds. A grain (the column or columns that together
+identify a single row, the general term for this is a primary key) is
+proposed too, by looking for the smallest set of columns with no
+duplicate combination of values. That proposal is written as a real
+answer rather than left blank, since it is often right, but it carries a
+comment above it saying it was inferred rather than confirmed, so it
+gets checked against what one row of the product actually
+represents.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/public-health-scotland/phsshiny" class="external-link">phsshiny</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">admissions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  year       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2021L</span>, <span class="fl">2021L</span>, <span class="fl">2022L</span>, <span class="fl">2022L</span><span class="op">)</span>,</span>
+<span>  hb_name    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NHS A"</span>, <span class="st">"NHS B"</span>,</span>
+<span>                 <span class="st">"NHS A"</span>, <span class="st">"NHS B"</span><span class="op">)</span>,</span>
+<span>  admissions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1050L</span>, <span class="fl">1050L</span>, <span class="fl">1102L</span>, <span class="fl">1401L</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/draft_data_contract.html">draft_data_contract</a></span><span class="op">(</span><span class="va">admissions</span>, <span class="st">"admissions.contract.yml"</span><span class="op">)</span></span></code></pre></div>
+<p>Two questions in the written file are left blank rather than answered
+with a guess: the smallest geographical area the data may be shown at,
+and whether disclosure control has been applied. Neither can be worked
+out from the data on its own.</p>
+<ul>
+<li>
+<strong>Smallest geography</strong> is a rule about how the finished
+product may be presented, not something to infer from values</li>
+<li>
+<strong>Disclosure control</strong> is a flag on where this has been
+applied and is a decision a person made, not a fact the numbers carry
+with them.</li>
+</ul>
+<p>A column’s type can come back blank too, when every row it has is
+missing. R still has to store such a column as something, most often a
+logical vector, but that is an effect of the column holding nothing, not
+a fact about what it is meant to hold, so it is left for a person to
+state rather than written as a guess. A column with no rows at all is
+not treated this way. Its storage type was fixed when the column was
+created, and that declared type is written as normal.</p>
+<p>Each blank sits under a comment explaining what it is for. Opening
+<code>admissions.contract.yml</code> in a text editor shows something
+close to this.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">contract_version</span><span class="kw">:</span><span class="at"> </span><span class="dv">1</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> admissions</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">columns</span><span class="kw">:</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="at">  </span><span class="fu">year</span><span class="kw">:</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="at">    </span><span class="fu">type</span><span class="kw">:</span><span class="at"> integer</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="at">    </span><span class="fu">required</span><span class="kw">:</span><span class="at"> </span><span class="ch">yes</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="at">    </span><span class="fu">'null'</span><span class="kw">:</span><span class="at"> </span><span class="st">''</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="at">  </span><span class="fu">hb_name</span><span class="kw">:</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="at">    </span><span class="fu">type</span><span class="kw">:</span><span class="at"> string</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="at">    </span><span class="fu">required</span><span class="kw">:</span><span class="at"> </span><span class="ch">yes</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="at">    </span><span class="fu">'null'</span><span class="kw">:</span><span class="at"> </span><span class="st">''</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="at">  </span><span class="fu">admissions</span><span class="kw">:</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="at">    </span><span class="fu">type</span><span class="kw">:</span><span class="at"> integer</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="at">    </span><span class="fu">required</span><span class="kw">:</span><span class="at"> </span><span class="ch">yes</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="at">    </span><span class="fu">'null'</span><span class="kw">:</span><span class="at"> </span><span class="st">''</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co"># This grain was inferred from the data, by finding the columns with</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co"># no repeated combination of values across the rows. A column can turn</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co"># up unique by chance in one extract rather than because it genuinely</span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co"># identifies a row, so check this against what one row of the product</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co"># actually represents before relying on it.</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="fu">grain</span><span class="kw">:</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="kw">-</span><span class="at"> year</span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="kw">-</span><span class="at"> hb_name</span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a><span class="co"># The finest geography this product may be shown at, for example "S08"</span></span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co"># for a health board, or a data zone code for the smallest geography</span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a><span class="co"># Scotland publishes. This is about how the product may be shown, not</span></span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a><span class="co"># which areas the data covers. Answer "not_applicable" if the product</span></span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a><span class="co"># has no geography.</span></span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a><span class="fu">lowest_geography</span><span class="kw">:</span><span class="at"> </span><span class="st">''</span></span>
+<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a><span class="co"># Whether disclosure control (adjusting or withholding values so no</span></span>
+<span id="cb2-31"><a href="#cb2-31" tabindex="-1"></a><span class="co"># individual can be identified from published figures) has been</span></span>
+<span id="cb2-32"><a href="#cb2-32" tabindex="-1"></a><span class="co"># applied to this product. Set status to one of "applied",</span></span>
+<span id="cb2-33"><a href="#cb2-33" tabindex="-1"></a><span class="co"># "not_required" (the data needs no adjustment, for example because</span></span>
+<span id="cb2-34"><a href="#cb2-34" tabindex="-1"></a><span class="co"># it holds no small counts), or "not_applicable" (the product is not</span></span>
+<span id="cb2-35"><a href="#cb2-35" tabindex="-1"></a><span class="co"># the kind of output disclosure control applies to). When status is</span></span>
+<span id="cb2-36"><a href="#cb2-36" tabindex="-1"></a><span class="co"># "applied", also add a method line stating how it was done, for</span></span>
+<span id="cb2-37"><a href="#cb2-37" tabindex="-1"></a><span class="co"># example: method: rounding to 5</span></span>
+<span id="cb2-38"><a href="#cb2-38" tabindex="-1"></a><span class="fu">disclosure_control</span><span class="kw">:</span></span>
+<span id="cb2-39"><a href="#cb2-39" tabindex="-1"></a><span class="at">  </span><span class="fu">status</span><span class="kw">:</span><span class="at"> </span><span class="st">''</span></span>
+<span id="cb2-40"><a href="#cb2-40" tabindex="-1"></a><span class="fu">version</span><span class="kw">:</span><span class="at"> </span><span class="dv">1</span></span></code></pre></div>
+<p><code><a href="../reference/write_data_contract.html">read_data_contract()</a></code> refuses to load a file with any of
+these still blank, naming exactly which one is missing, so a draft
+cannot be mistaken for a finished contract until a person has answered
+them.</p>
+</div>
+<div class="section level2">
+<h2 id="filling-in-the-two-blanks">Filling in the two blanks<a class="anchor" aria-label="anchor" href="#filling-in-the-two-blanks"></a>
+</h2>
+<p>Read the draft back before answering either, and it is refused,
+naming the answer that is missing rather than leaving the problem to
+surface somewhere else later.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/write_data_contract.html">read_data_contract</a></span><span class="op">(</span><span class="st">"admissions.contract.yml"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error: 'admissions.contract.yml' is missing an answer for</span></span>
+<span><span class="co">#&gt; 'lowest_geography'. State the finest geography this product may be</span></span>
+<span><span class="co">#&gt; shown at, or 'not_applicable' if it has none.</span></span></code></pre></div>
+<p>A blank column type is refused the same way, naming the column as
+well as the file. A column that held no values at all is drafted with
+its type left blank, because a type read from nothing would be a
+guess.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#&gt; Error: 'measures.contract.yml' is missing a type for column</span></span>
+<span><span class="co">#&gt; 'discharge_date'. A blank type means the column held no values, so its</span></span>
+<span><span class="co">#&gt; type could not be read from the data. State the type by hand, as one of</span></span>
+<span><span class="co">#&gt; "integer", "number", "string", "date", "datetime", "boolean" or "gYear".</span></span></code></pre></div>
+<p>Both blanks are filled in by editing the file. Say the pipeline that
+produces <code>admissions.contract.yml</code> never publishes anything
+finer than health board, and someone has confirmed that small counts are
+rounded before the figures are published. The two blank lines become
+this.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">lowest_geography</span><span class="kw">:</span><span class="at"> S08</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">disclosure_control</span><span class="kw">:</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="at">  </span><span class="fu">status</span><span class="kw">:</span><span class="at"> applied</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="at">  </span><span class="fu">method</span><span class="kw">:</span><span class="at"> rounding to 5</span></span></code></pre></div>
+<p>Those are the edits a person makes in a text editor. Applied here in
+code so this article runs from start to finish, they are the same two
+changes.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">draft</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="st">"admissions.contract.yml"</span><span class="op">)</span></span>
+<span><span class="va">draft</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^lowest_geography: ''$"</span>, <span class="st">"lowest_geography: S08"</span>, <span class="va">draft</span><span class="op">)</span></span>
+<span><span class="va">draft</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^  status: ''$"</span>,</span>
+<span>             <span class="st">"  status: applied\n  method: rounding to 5"</span>, <span class="va">draft</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="va">draft</span>, <span class="st">"admissions.contract.yml"</span><span class="op">)</span></span></code></pre></div>
+<p>With both answered, the file loads without complaint.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">contract</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/write_data_contract.html">read_data_contract</a></span><span class="op">(</span><span class="st">"admissions.contract.yml"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="building-a-contract-directly-without-a-draft">Building a contract directly, without a draft<a class="anchor" aria-label="anchor" href="#building-a-contract-directly-without-a-draft"></a>
+</h2>
+<p>Drafting a file and editing it, as above, is the usual route,
+especially when the contract describes data someone else produces. An
+author who owns both the data and the application sometimes has no file
+worth drafting from, or would rather keep the contract as R code
+alongside the rest of the pipeline. <code><a href="../reference/phs_data_contract.html">phs_data_contract()</a></code> and
+the building blocks named in “What a contract is” above build the same
+kind of object <code><a href="../reference/write_data_contract.html">read_data_contract()</a></code> returns, with no
+intermediate file at all.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">contract</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_data_contract.html">phs_data_contract</a></span><span class="op">(</span></span>
+<span>  name <span class="op">=</span> <span class="st">"admissions"</span>,</span>
+<span>  columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    year       <span class="op">=</span> <span class="fu"><a href="../reference/phs_data_column.html">phs_data_column</a></span><span class="op">(</span><span class="st">"integer"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    hb_name    <span class="op">=</span> <span class="fu"><a href="../reference/phs_data_column.html">phs_data_column</a></span><span class="op">(</span><span class="st">"string"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    admissions <span class="op">=</span> <span class="fu"><a href="../reference/phs_data_column.html">phs_data_column</a></span><span class="op">(</span><span class="st">"integer"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  grain              <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"hb_name"</span><span class="op">)</span>,</span>
+<span>  lowest_geography   <span class="op">=</span> <span class="st">"S08"</span>,</span>
+<span>  disclosure_control <span class="op">=</span> <span class="fu"><a href="../reference/phs_disclosure_control.html">phs_disclosure_control</a></span><span class="op">(</span><span class="st">"applied"</span>, method <span class="op">=</span> <span class="st">"rounding to 5"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Everything from here on (checking, publishing, comparing) works the
+same regardless of which way the contract was built. See
+<code><a href="../reference/phs_data_contract.html">phs_data_contract()</a></code>’s own help page for every argument each
+building block accepts.</p>
+</div>
+<div class="section level2">
+<h2 id="checking-a-dataset-against-its-contract">Checking a dataset against its contract<a class="anchor" aria-label="anchor" href="#checking-a-dataset-against-its-contract"></a>
+</h2>
+<p>Once a contract exists, <code><a href="../reference/check_data_contract.html">check_data_contract()</a></code> compares a
+data frame against it and reports every disagreement it finds, rather
+than stopping at the first one. Running it before publishing a dataset
+is how a pipeline catches a problem before a reader does.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">findings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/check_data_contract.html">check_data_contract</a></span><span class="op">(</span><span class="va">admissions</span>, <span class="va">contract</span><span class="op">)</span></span>
+<span><span class="va">findings</span></span></code></pre></div>
+<p>An empty list means the data matches the contract. Each finding
+otherwise names the column, a short code for the kind of problem (a
+column the contract expects but the data does not have, a value of the
+wrong type, a missing value where none is allowed, and so on), and a
+sentence describing what was found.</p>
+<p>The type check for an <code>"integer"</code> column accepts a whole
+number however R happens to store it. Summing or averaging a column
+commonly hands back R’s other numeric storage type even when every value
+is whole, and a contract should not reject that for a reason unrelated
+to what the values actually are.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">row</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">admissions</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2023L</span>, hb_name <span class="op">=</span> <span class="st">"NHS Lothian"</span>, admissions <span class="op">=</span> <span class="va">admissions</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co"># Both pass the "admissions" column, since the values are whole either way.</span></span>
+<span><span class="fu"><a href="../reference/check_data_contract.html">check_data_contract</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/row.html" class="external-link">row</a></span><span class="op">(</span><span class="fl">120L</span><span class="op">)</span>, <span class="va">contract</span><span class="op">)</span>  <span class="co"># stored as an integer</span></span>
+<span><span class="fu"><a href="../reference/check_data_contract.html">check_data_contract</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/row.html" class="external-link">row</a></span><span class="op">(</span><span class="fl">120</span><span class="op">)</span>, <span class="va">contract</span><span class="op">)</span>   <span class="co"># stored as a double</span></span>
+<span></span>
+<span><span class="co"># This does not pass, because the value itself is not a whole number.</span></span>
+<span><span class="fu"><a href="../reference/check_data_contract.html">check_data_contract</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/row.html" class="external-link">row</a></span><span class="op">(</span><span class="fl">120.5</span><span class="op">)</span>, <span class="va">contract</span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="stopping-a-pipeline-on-a-mismatch">Stopping a pipeline on a mismatch<a class="anchor" aria-label="anchor" href="#stopping-a-pipeline-on-a-mismatch"></a>
+</h3>
+<p><code><a href="../reference/check_data_contract.html">check_data_contract()</a></code> only reports what it finds, it
+never stops a pipeline on its own. A pipeline author who wants a
+mismatch to stop the run, rather than let the pipeline carry on
+publishing data that has drifted from its contract, reads the findings
+back and stops when there are any.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">findings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/check_data_contract.html">check_data_contract</a></span><span class="op">(</span><span class="va">admissions</span>, <span class="va">contract</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">findings</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
+<span>      <span class="st">"admissions does not match its contract (%d problem(s)): %s"</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">findings</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">findings</span>, <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="va">f</span><span class="op">$</span><span class="va">detail</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>            collapse <span class="op">=</span> <span class="st">"; "</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    call. <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="publishing-a-contract-and-where-the-file-goes">Publishing a contract, and where the file goes<a class="anchor" aria-label="anchor" href="#publishing-a-contract-and-where-the-file-goes"></a>
+</h2>
+<p><code><a href="../reference/write_data_contract.html">write_data_contract()</a></code> saves a contract as the same kind
+of YAML file (a plain-text, human-readable format for structured data)
+that <code><a href="../reference/draft_data_contract.html">draft_data_contract()</a></code> writes, so the two functions
+round-trip through each other. It is kept beside the dataset it
+describes, using the data file’s own name with its extension replaced,
+so <code>admissions.csv</code> gets <code>admissions.contract.yml</code>
+next to it.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/write_data_contract.html">write_data_contract</a></span><span class="op">(</span><span class="va">contract</span>, <span class="st">"admissions.contract.yml"</span><span class="op">)</span></span></code></pre></div>
+<p>A second, machine-readable file can be published alongside it.
+<code><a href="../reference/write_contract_metadata.html">write_contract_metadata()</a></code> writes a sidecar (a companion
+file kept next to the data, describing its shape) following the World
+Wide Web Consortium’s (W3C) Metadata Vocabulary for Tabular Data, a
+published standard for describing the columns of a data file. Because it
+follows a published standard rather than a shape this package invented,
+a tool that has never heard of phsshiny can still check a data file
+against it. It is written at the data file’s own path with
+<code>-metadata.json</code> appended, so <code>admissions.csv</code>
+gets <code>admissions.csv-metadata.json</code> beside it.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/write_contract_metadata.html">write_contract_metadata</a></span><span class="op">(</span><span class="va">contract</span>, <span class="st">"admissions.csv"</span><span class="op">)</span></span></code></pre></div>
+<p>Nobody needs to hand-write the sidecar. It is generated from the same
+contract that was already filled in, so the two files never say
+different things about the same dataset.</p>
+</div>
+<div class="section level2">
+<h2 id="pointing-an-app-at-a-contract">Pointing an app at a contract<a class="anchor" aria-label="anchor" href="#pointing-an-app-at-a-contract"></a>
+</h2>
+<p>An app producer attaches a contract to a dataset by passing it to
+<code><a href="../reference/phs_data.html">phs_data()</a></code> (the function that names a dataset once and says
+where its rows come from, described in
+<code><a href="../articles/content-descriptors.html">vignette("content-descriptors")</a></code>), alongside the file the
+contract describes.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">adm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_data.html">phs_data</a></span><span class="op">(</span><span class="st">"Admissions"</span>, <span class="st">"data/admissions.parquet"</span>, contract <span class="op">=</span> <span class="st">"data/admissions.contract.yml"</span><span class="op">)</span></span></code></pre></div>
+<p>With no <code>contract</code> argument at all, and a file
+<strong>origin</strong> (where a declaration’s rows come from, here a
+file rather than a data frame, a function, or a pin), a contract file
+beside the data with the <code>.contract.yml</code> suffix is used
+automatically when one exists, so <code>admissions.parquet</code> picks
+up <code>admissions.contract.yml</code> without the argument being
+given. The next section describes what the application does when a
+dataset’s rows no longer match its contract.</p>
+</div>
+<div class="section level2">
+<h2 id="what-the-application-does-with-a-contract">What the application does with a contract<a class="anchor" aria-label="anchor" href="#what-the-application-does-with-a-contract"></a>
+</h2>
+<p>A dataset that carries a contract is checked against it when its rows
+are read. A dataset held as a data frame is checked when the application
+is built, because its rows are already in memory. Every other kind of
+origin is checked on the read that fills the process store, so the check
+is paid for once on each worker rather than once for each person using
+the application.</p>
+<p>What happens next is a setting rather than a fixed behaviour, because
+an application that fails on first use against data nobody has written a
+contract for would simply not be adopted, and an unadopted framework
+prevents nothing.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th><code>data.contract_level</code></th>
+<th>On a mismatch</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>report</code> (default)</td>
+<td>The developer is told through the developer-mode message, and the
+application carries on</td>
+</tr>
+<tr class="even">
+<td><code>block</code></td>
+<td>The read stops with an error naming the dataset and what did not
+match</td>
+</tr>
+</tbody>
+</table>
+<p>Where that error lands depends on the origin. A dataset held as a
+data frame is checked as the application is built, so the whole
+application stops before anyone reaches it. Every other origin is read
+inside the component that asked for it, so the error fails that
+component and the rest of the page carries on. On a deployed application
+the error text goes to the log, where a developer reads the name of the
+dataset, and the person looking at the page sees only a component that
+did not render.</p>
+<p>A person reading the application is told nothing about the mismatch
+itself at either level. A mismatch is a question for the people who
+build and deploy the application, and the place that guarantees it was
+asked is the check below, not a note on a page.</p>
+</div>
+<div class="section level2">
+<h2 id="checking-before-deploying">Checking before deploying<a class="anchor" aria-label="anchor" href="#checking-before-deploying"></a>
+</h2>
+<p><code><a href="../reference/phs_check_app.html">phs_check_app()</a></code> answers what an application declares,
+what carries a contract and what cannot be reached, without starting
+it.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_publication.html">phs_publication</a></span><span class="op">(</span></span>
+<span>  title <span class="op">=</span> <span class="st">"Admissions"</span>,</span>
+<span>  home_page <span class="op">=</span> <span class="fu"><a href="../reference/phs_home_page.html">phs_home_page</a></span><span class="op">(</span><span class="fu"><a href="../reference/phs_table.html">phs_table</a></span><span class="op">(</span><span class="va">adm</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/phs_check_app.html">phs_check_app</a></span><span class="op">(</span><span class="va">app</span><span class="op">)</span></span></code></pre></div>
+<p>By default it reads no rows. A declared file still has to exist when
+the application is built, because the build stops and names the dataset
+when one does not, so run the check where the data files are present.
+Passing <code>read_data = TRUE</code> reads every declared dataset and
+compares it against its contract.</p>
+<p>Passing <code>stop_on = "error"</code> turns findings into a failure,
+which fails the script that called it. That is what a deployment
+pipeline uses, and the package carries a workflow that does it, at
+<code>system.file("templates/github-actions/check-app.yml", package = "phsshiny")</code>.</p>
+</div>
+<div class="section level2">
+<h2 id="what-changes-between-versions">What changes between versions<a class="anchor" aria-label="anchor" href="#what-changes-between-versions"></a>
+</h2>
+<p>A contract carries a <code>version</code>, a whole number a pipeline
+author increases whenever the shape of the product changes.
+<code><a href="../reference/compare_data_contracts.html">compare_data_contracts()</a></code> reads two contract objects, an
+older one and a newer one, and reports every place they describe the
+product differently, so a pipeline does not rely on someone remembering
+to write the change down by hand.</p>
+<p>Each change reported carries a short code for what kind of change it
+is, the column it is about (or a blank when the change is not about any
+one column, such as a change to the grain), and a severity.
+<code>"breaking"</code> means a reader relying on the old contract could
+be affected by the change. <code>"informational"</code> means the change
+is worth knowing about but nothing that worked before stops working.</p>
+<p>Renaming a column is reported as one column removed and one column
+added, never as a rename. Nothing in either file says that the column
+which vanished and the column which appeared are the same one under a
+new name, and guessing that would be exactly the kind of assumption a
+contract is meant to avoid making. Say a health board column named
+<code>hb_name</code> in <code>admissions-v1.contract.yml</code> was
+renamed to <code>board_name</code> in
+<code>admissions-v2.contract.yml</code>, and that column was also part
+of the grain. Comparing the two reports the rename as a removal and an
+addition, plus a separate change to the grain, because the grain now
+names a column that no longer exists in the new contract.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_data_contract.html">phs_data_contract</a></span><span class="op">(</span></span>
+<span>  name    <span class="op">=</span> <span class="st">"admissions"</span>,</span>
+<span>  columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    year       <span class="op">=</span> <span class="fu"><a href="../reference/phs_data_column.html">phs_data_column</a></span><span class="op">(</span><span class="st">"integer"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    hb_name    <span class="op">=</span> <span class="fu"><a href="../reference/phs_data_column.html">phs_data_column</a></span><span class="op">(</span><span class="st">"string"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    admissions <span class="op">=</span> <span class="fu"><a href="../reference/phs_data_column.html">phs_data_column</a></span><span class="op">(</span><span class="st">"integer"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  grain              <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"hb_name"</span><span class="op">)</span>,</span>
+<span>  lowest_geography   <span class="op">=</span> <span class="st">"S08"</span>,</span>
+<span>  disclosure_control <span class="op">=</span> <span class="fu"><a href="../reference/phs_disclosure_control.html">phs_disclosure_control</a></span><span class="op">(</span><span class="st">"applied"</span>, method <span class="op">=</span> <span class="st">"rounding to 5"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/write_data_contract.html">write_data_contract</a></span><span class="op">(</span><span class="va">old</span>, <span class="st">"admissions-v1.contract.yml"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">new</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phs_data_contract.html">phs_data_contract</a></span><span class="op">(</span></span>
+<span>  name    <span class="op">=</span> <span class="st">"admissions"</span>,</span>
+<span>  columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    year       <span class="op">=</span> <span class="fu"><a href="../reference/phs_data_column.html">phs_data_column</a></span><span class="op">(</span><span class="st">"integer"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    board_name <span class="op">=</span> <span class="fu"><a href="../reference/phs_data_column.html">phs_data_column</a></span><span class="op">(</span><span class="st">"string"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    admissions <span class="op">=</span> <span class="fu"><a href="../reference/phs_data_column.html">phs_data_column</a></span><span class="op">(</span><span class="st">"integer"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  grain              <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"board_name"</span><span class="op">)</span>,</span>
+<span>  lowest_geography   <span class="op">=</span> <span class="st">"S08"</span>,</span>
+<span>  disclosure_control <span class="op">=</span> <span class="fu"><a href="../reference/phs_disclosure_control.html">phs_disclosure_control</a></span><span class="op">(</span><span class="st">"applied"</span>, method <span class="op">=</span> <span class="st">"rounding to 5"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/write_data_contract.html">write_data_contract</a></span><span class="op">(</span><span class="va">new</span>, <span class="st">"admissions-v2.contract.yml"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/write_data_contract.html">read_data_contract</a></span><span class="op">(</span><span class="st">"admissions-v1.contract.yml"</span><span class="op">)</span></span>
+<span><span class="va">new</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/write_data_contract.html">read_data_contract</a></span><span class="op">(</span><span class="st">"admissions-v2.contract.yml"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="fu"><a href="../reference/compare_data_contracts.html">compare_data_contracts</a></span><span class="op">(</span><span class="va">old</span>, <span class="va">new</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; List of 3</span></span>
+<span><span class="co">#&gt;  $ :List of 3</span></span>
+<span><span class="co">#&gt;   ..$ change  : chr "column_removed"</span></span>
+<span><span class="co">#&gt;   ..$ column  : chr "hb_name"</span></span>
+<span><span class="co">#&gt;   ..$ severity: chr "breaking"</span></span>
+<span><span class="co">#&gt;  $ :List of 3</span></span>
+<span><span class="co">#&gt;   ..$ change  : chr "column_added"</span></span>
+<span><span class="co">#&gt;   ..$ column  : chr "board_name"</span></span>
+<span><span class="co">#&gt;   ..$ severity: chr "informational"</span></span>
+<span><span class="co">#&gt;  $ :List of 3</span></span>
+<span><span class="co">#&gt;   ..$ change  : chr "grain_changed"</span></span>
+<span><span class="co">#&gt;   ..$ column  : chr NA</span></span>
+<span><span class="co">#&gt;   ..$ severity: chr "breaking"</span></span></code></pre></div>
+<p>Reordering the columns, with the same set of columns otherwise
+unchanged, is also always <code>"breaking"</code>, and easiest to occur
+without noticing. So, column order is part of what a contract says. A
+written contract keeps its columns in the order they were given rather
+than sorting them, and the sidecar
+<code><a href="../reference/write_contract_metadata.html">write_contract_metadata()</a></code> writes matches a data file’s
+columns to the contract’s columns by position, not by name. A reordered
+contract points each column at the wrong position, even though every one
+is still named correctly. A reorder is only reported this way when
+nothing was also added or removed. Adding or removing a column already
+shifts the position of everything after it, and that shift is explained
+by the addition or removal itself, not counted again as a separate
+reorder.</p>
+<p>A changed accreditation (see <code><a href="../reference/phs_accreditation.html">phs_accreditation()</a></code>) is
+judged by what a reader of the old contract could have relied on, not by
+a fixed tier among the designations. Moving to a stronger claim, such as
+gaining independent review or leaving a developmental state, is
+<code>"informational"</code>. Moving to a weaker claim, or to no
+designation at all, is <code>"breaking"</code>, because a specific claim
+the old contract made no longer holds.</p>
+</div>
+<div class="section level2">
+<h2 id="where-these-terms-come-from">Where these terms come from<a class="anchor" aria-label="anchor" href="#where-these-terms-come-from"></a>
+</h2>
+<p>Several of the words a contract uses are not invented by this
+package. They come from standards other tools already read, so a
+contract written here can be checked, or read, by something that has
+never heard of phsshiny. The table below names, for each field, what
+standard it is based on and where to read that standard’s own
+definition. Read the standard itself for the full requirement. This
+table only says where to find it.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Field</th>
+<th>Standard it follows</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>required</code>, <code>null</code>, and <code>type</code>
+(called <code>datatype</code> in the standard) on
+<code><a href="../reference/phs_data_column.html">phs_data_column()</a></code>
+</td>
+<td><a href="https://www.w3.org/TR/tabular-metadata/" class="external-link">W3C Metadata
+Vocabulary for Tabular Data</a></td>
+</tr>
+<tr class="even">
+<td>
+<code>designation</code> on <code><a href="../reference/phs_accreditation.html">phs_accreditation()</a></code>
+</td>
+<td>
+<a href="https://code.statisticsauthority.gov.uk/the-code/" class="external-link">Code of
+Practice for Statistics</a>, which sets out the three official
+statistics designations</td>
+</tr>
+<tr class="odd">
+<td>
+<code>title</code>, <code>description</code>,
+<code>identifier</code>, <code>landing_page</code>,
+<code>contact</code>, <code>licence</code>, <code>version</code>,
+<code>created</code> on <code><a href="../reference/phs_data_metadata.html">phs_data_metadata()</a></code>
+</td>
+<td>
+<a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/" class="external-link">Dublin
+Core Metadata Terms</a> and the <a href="https://www.w3.org/TR/vocab-dcat/" class="external-link">W3C Data Catalog
+Vocabulary</a>
+</td>
+</tr>
+<tr class="even">
+<td>the eleven quality fields on <code><a href="../reference/phs_data_metadata.html">phs_data_metadata()</a></code>
+(<code>frequency</code>, <code>coverage</code>, <code>timeliness</code>,
+<code>completeness</code>, <code>accuracy</code>,
+<code>continuity</code>, <code>concepts</code>, <code>disclosure</code>,
+<code>revision_statement</code>, <code>statistics_designation</code>,
+<code>relevance</code>)</td>
+<td>the concepts in section 5 of <a href="https://www.opendata.nhs.scot/uploads/admin/PHS-Open-Data-Standards-Version-1.0.pdf" class="external-link">Open
+Data Standards for Public Health Scotland, version 1.0</a>. That section
+uses plain-English labels, not field names, so the eleven names above
+are this package’s own choice. <code>frequency</code> and
+<code>coverage</code> also match the general terms
+<code>dcterms:accrualPeriodicity</code> and
+<code>dcterms:coverage</code>
+</td>
+</tr>
+<tr class="odd">
+<td>the sidecar written by <code><a href="../reference/write_contract_metadata.html">write_contract_metadata()</a></code>
+</td>
+<td>
+<a href="https://www.w3.org/TR/tabular-metadata/" class="external-link">W3C Metadata
+Vocabulary for Tabular Data</a>, the standard pointed to by <a href="https://www.gov.uk/guidance/using-csv-file-format" class="external-link">UK government
+guidance on publishing tabular data</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
+</div>
+
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Russell McCreath.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+</div>
+
+    </footer>
+</div>
+
+
+
+
+
+  <html><head><script>
+  // Swap the page content for the marked-up copy and back.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-preview-toggle]");
+    if (!button) return;
+    var plain = document.getElementById("main");
+    var diff = document.getElementById("main-diff");
+    if (!plain || !diff) return;
+    var showing = !diff.hidden;
+    diff.hidden = showing;
+    plain.hidden = !showing;
+  });
+</script>
+</head></html></body>
+</html>

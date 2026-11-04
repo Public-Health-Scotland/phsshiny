@@ -40,13 +40,13 @@ phs_kpi(
 
 ### Design tokens used
 
-| Element         | CSS property                                                              |
-|-----------------|---------------------------------------------------------------------------|
-| Label           | `--phs-kpi-label-color`, `--phs-kpi-label-size`, `--phs-kpi-label-weight` |
-| Value           | `--phs-kpi-value-size`, `--phs-kpi-value-weight`, `--phs-kpi-value-color` |
-| Trend (up)      | `--phs-color-trend-positive-bg`, `--phs-color-trend-positive-fg`          |
-| Trend (down)    | `--phs-color-trend-negative-bg`, `--phs-color-trend-negative-fg`          |
-| Trend (neutral) | `--phs-color-trend-neutral-bg`, `--phs-color-trend-neutral-fg`            |
+| Element | CSS property |
+|----|----|
+| Label | `--phs-kpi-label-color`, `--phs-kpi-label-size`, `--phs-kpi-label-weight` |
+| Value | `--phs-kpi-value-size`, `--phs-kpi-value-weight`, `--phs-kpi-value-color` |
+| Trend (up) | `--phs-color-trend-positive-bg`, `--phs-color-trend-positive-fg` |
+| Trend (down) | `--phs-color-trend-negative-bg`, `--phs-color-trend-negative-fg` |
+| Trend (neutral) | `--phs-color-trend-neutral-bg`, `--phs-color-trend-neutral-fg` |
 
 ### Layout
 
@@ -115,16 +115,16 @@ on the right. On mobile, these stack vertically.
 
 ### Design tokens used
 
-| Element           | CSS property                                                  |
-|-------------------|---------------------------------------------------------------|
-| Header border     | `--phs-color-border` (2px bottom)                             |
-| Row borders       | `--phs-color-section-separator` (1px)                         |
-| Header text       | `--phs-color-text-heading`                                    |
-| Download button   | `--phs-color-border` (outline), `--phs-color-primary` (hover) |
-| Sort indicator    | `--phs-color-primary`                                         |
-| Hover row         | `--phs-color-surface-variant`                                 |
-| Pagination active | `--phs-color-primary` (bg), white (fg)                        |
-| Metadata text     | `--phs-color-text-muted`                                      |
+| Element | CSS property |
+|----|----|
+| Header border | `--phs-color-border` (2px bottom) |
+| Row borders | `--phs-color-section-separator` (1px) |
+| Header text | `--phs-color-text-heading` |
+| Download button | `--phs-color-border` (outline), `--phs-color-primary` (hover) |
+| Sort indicator | `--phs-color-primary` |
+| Hover row | `--phs-color-surface-variant` |
+| Pagination active | `--phs-color-primary` (bg), white (fg) |
+| Metadata text | `--phs-color-text-muted` |
 
 ### Accessibility
 
@@ -193,10 +193,10 @@ tab.
 
 ### Design tokens used
 
-| Element        | CSS property                                                            |
-|----------------|-------------------------------------------------------------------------|
-| Card header    | `--phs-color-text-heading` (title), `--phs-color-text-muted` (subtitle) |
-| Tab navigation | `--phs-color-primary` (active tab)                                      |
+| Element | CSS property |
+|----|----|
+| Card header | `--phs-color-text-heading` (title), `--phs-color-text-muted` (subtitle) |
+| Tab navigation | `--phs-color-primary` (active tab) |
 
 ### Accessibility
 
@@ -347,31 +347,31 @@ A search box for high option counts is a parameter of
 [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md)
 itself (`search = TRUE`), not a separate constructor.
 
-| Constructor                                                                                                       | Shape                                                                                                                                | Notable params                                                  |
-|-------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
-| [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md)           | Flat vector, named vector, or named list of vectors (visual grouping)                                                                | `multiple`, `all_option`, `search`, `max_select`, `placeholder` |
-| [`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md) | Nested list; [`phs_tree_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.md) for labelled headings | \+ `expand_level`, `multi_level`                                |
+| Constructor | Shape | Notable params |
+|----|----|----|
+| [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md) | Flat vector, named vector, or named list of vectors (visual grouping) | `multiple`, `all_option`, `search`, `max_select`, `placeholder` |
+| [`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md) | Nested list; [`phs_tree_group()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_tree_group.md) for labelled headings | \+ `expand_level`, `multi_level` |
 
 Common-parameter reference (applies across both):
 
-| Parameter               | Default                 | Purpose                                                                                                                                                          |
-|-------------------------|-------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `id`, `column`, `label` | required                | Slot id, data column, user-visible label                                                                                                                         |
-| `multiple`              | `FALSE`                 | Allow multiple selection. Many tree-only parameters require this.                                                                                                |
-| `all_option`            | `"All"` (select / tree) | Label for the wrapper branch in multi-select mode. Toggling it checks every leaf. Silently dropped on single-select.                                             |
-| `search`                | `TRUE`                  | Show the in-panel search box. Auto-suppressed for 5 or fewer leaves.                                                                                             |
-| `max_select`            | `NULL`                  | Cap on the number of selected items. Multi-select only.                                                                                                          |
-| `placeholder`           | `NULL`                  | Trigger placeholder text when no value is selected. Falls back to “Select…” when left as `NULL`. Pass `placeholder = "Search..."` for a type-ahead style prompt. |
-| `optional`              | `FALSE`                 | Hide the filter until added via the panel’s “Edit filters” affordance.                                                                                           |
+| Parameter | Default | Purpose |
+|----|----|----|
+| `id`, `column`, `label` | required | Slot id, data column, user-visible label |
+| `multiple` | `FALSE` | Allow multiple selection. Many tree-only parameters require this. |
+| `all_option` | `"All"` (select / tree) | Label for the wrapper branch in multi-select mode. Toggling it checks every leaf. Silently dropped on single-select. |
+| `search` | `TRUE` | Show the in-panel search box. Auto-suppressed for 5 or fewer leaves. |
+| `max_select` | `NULL` | Cap on the number of selected items. Multi-select only. |
+| `placeholder` | `NULL` | Trigger placeholder text when no value is selected. Falls back to “Select…” when left as `NULL`. Pass `placeholder = "Search..."` for a type-ahead style prompt. |
+| `optional` | `FALSE` | Hide the filter until added via the panel’s “Edit filters” affordance. |
 
 Tree-only parameters
 ([`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md)):
 
-| Parameter            | Default | Purpose                                                                                                       |
-|----------------------|---------|---------------------------------------------------------------------------------------------------------------|
-| `expand_level`       | `1L`    | How many tree levels are expanded on load.                                                                    |
-| `max_select_counter` | `TRUE`  | Show the `"X / N selected"` progress counter when `max_select` is set.                                        |
-| `multi_level`        | `FALSE` | Constrain live selection to one tree depth. Combined with `max_select`, enforces “N items at the same level”. |
+| Parameter | Default | Purpose |
+|----|----|----|
+| `expand_level` | `1L` | How many tree levels are expanded on load. |
+| `max_select_counter` | `TRUE` | Show the `"X / N selected"` progress counter when `max_select` is set. |
+| `multi_level` | `FALSE` | Constrain live selection to one tree depth. Combined with `max_select`, enforces “N items at the same level”. |
 
 See
 [`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)
@@ -525,11 +525,11 @@ on long, deeply-sectioned pages. An `IntersectionObserver` in
 The three publication-subtype wrappers each render distinct chrome on
 the home-page header:
 
-| Wrapper                                                                                                                         | Badge / banner                                       |
-|---------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
-| [`phs_accredited_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_accredited_official_stats.md) | OSR mark (right-aligned SVG)                         |
-| [`phs_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats.md)                       | Standardised purple “Official statistics” pill       |
-| [`phs_official_stats_in_dev()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats_in_dev.md)         | Purple pill plus an auto-injected development banner |
+| Wrapper | Badge / banner |
+|----|----|
+| [`phs_accredited_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_accredited_official_stats.md) | OSR mark (right-aligned SVG) |
+| [`phs_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats.md) | Standardised purple “Official statistics” pill |
+| [`phs_official_stats_in_dev()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats_in_dev.md) | Purple pill plus an auto-injected development banner |
 
 ## Page-level components
 

@@ -217,17 +217,17 @@ phs_input_text("Postcode", rules = list(required = TRUE, min_length = 5))
 This is the complete set. Any other name is an error that names the rule
 and lists the valid set, so there is nothing to guess at.
 
-| Rule         | Value              | Checked in browser | Default message               |
-|--------------|--------------------|--------------------|-------------------------------|
-| `required`   | `TRUE` or `FALSE`  | yes                | This field is required        |
-| `min_length` | whole number       | yes                | Must be at least n characters |
-| `max_length` | whole number       | yes                | Must be at most n characters  |
-| `pattern`    | regular expression | yes                | Invalid format                |
-| `email`      | `TRUE` or `FALSE`  | yes                | Must be a valid email address |
-| `url`        | `TRUE` or `FALSE`  | yes                | Must be a valid URL           |
-| `min_value`  | number             | yes                | Must be at least n            |
-| `max_value`  | number             | yes                | Must be at most n             |
-| `custom`     | function           | no, server only    | supplied by the function      |
+| Rule | Value | Checked in browser | Default message |
+|----|----|----|----|
+| `required` | `TRUE` or `FALSE` | yes | This field is required |
+| `min_length` | whole number | yes | Must be at least n characters |
+| `max_length` | whole number | yes | Must be at most n characters |
+| `pattern` | regular expression | yes | Invalid format |
+| `email` | `TRUE` or `FALSE` | yes | Must be a valid email address |
+| `url` | `TRUE` or `FALSE` | yes | Must be a valid URL |
+| `min_value` | number | yes | Must be at least n |
+| `max_value` | number | yes | Must be at most n |
+| `custom` | function | no, server only | supplied by the function |
 
 Setting a `TRUE` or `FALSE` rule to `FALSE` removes it, so a rule can be
 switched off without restructuring the list.

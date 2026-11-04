@@ -54,12 +54,12 @@ The logic is recorded at the top of
 
 The merged pull request’s label chooses the bump:
 
-| Label            | Effect                         | Use it for                                        |
-|------------------|--------------------------------|---------------------------------------------------|
-| none             | development bump, `x.y.z.9001` | ordinary merges                                   |
-| `version: patch` | `x.y.z` to `x.y.(z+1)`         | fixes only                                        |
-| `version: minor` | `x.y.z` to `x.(y+1).0`         | new features, or any breaking change before 1.0.0 |
-| `version: major` | `x.y.z` to `(x+1).0.0`         | breaking changes once past 1.0.0                  |
+| Label | Effect | Use it for |
+|----|----|----|
+| none | development bump, `x.y.z.9001` | ordinary merges |
+| `version: patch` | `x.y.z` to `x.y.(z+1)` | fixes only |
+| `version: minor` | `x.y.z` to `x.(y+1).0` | new features, or any breaking change before 1.0.0 |
+| `version: major` | `x.y.z` to `(x+1).0.0` | breaking changes once past 1.0.0 |
 
 A patch, minor or major bump also creates a git tag and a GitHub
 release. Merges into `develop` always take a development bump, and the

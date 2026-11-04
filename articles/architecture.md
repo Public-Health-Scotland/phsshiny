@@ -877,11 +877,11 @@ Each page owns its header. `materialise.phs_page` emits:
 The header is rendered by one of three internal builders, chosen by the
 page’s role:
 
-| Page role                 | Builder                                                                                                                                 | Chrome                                                        |
-|---------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|
-| Home page (publication)   | [`phs_home_header_internal()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_home_header_internal.md)                   | Pub-bar, eyebrow, display H1, lede, meta-strip, subtype badge |
-| Content page (any)        | [`phs_page_header_internal()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page_header_internal.md)                   | Eyebrow, H1, optional subtitle, subtype badge                 |
-| Dashboard (data explorer) | [`phs_page_header_internal()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page_header_internal.md) (compact variant) | Eyebrow, H1, optional subtitle                                |
+| Page role | Builder | Chrome |
+|----|----|----|
+| Home page (publication) | [`phs_home_header_internal()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_home_header_internal.md) | Pub-bar, eyebrow, display H1, lede, meta-strip, subtype badge |
+| Content page (any) | [`phs_page_header_internal()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page_header_internal.md) | Eyebrow, H1, optional subtitle, subtype badge |
+| Dashboard (data explorer) | [`phs_page_header_internal()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_page_header_internal.md) (compact variant) | Eyebrow, H1, optional subtitle |
 
 The meta-strip resolves its values from `context$current_data_release`
 (populated from `phs-data-history.yml` in step 2 of the build flow) and
@@ -940,15 +940,15 @@ All public-facing constructors validate inputs via
 `R/utils_validators.R`. The validators share an interface so the errors
 are uniform regardless of which descriptor raised them.
 
-| Validator                           | Accepts                   | Common option                     |
-|-------------------------------------|---------------------------|-----------------------------------|
-| `validate_string(x, name)`          | length-1 character        | `allow_null = TRUE`               |
-| `validate_numeric(x, name)`         | length-1 numeric          | `allow_null = TRUE`, `min`, `max` |
-| `validate_logical(x, name)`         | length-1 logical          | `allow_null = TRUE`               |
-| `validate_choice(x, name, choices)` | length-1 character in set | `allow_null = TRUE`               |
-| `validate_html_id(x, name)`         | valid HTML id slug        | —                                 |
-| `validate_function(x, name)`        | function                  | `allow_null = TRUE`               |
-| `assert_that(condition, message)`   | TRUE                      | —                                 |
+| Validator | Accepts | Common option |
+|----|----|----|
+| `validate_string(x, name)` | length-1 character | `allow_null = TRUE` |
+| `validate_numeric(x, name)` | length-1 numeric | `allow_null = TRUE`, `min`, `max` |
+| `validate_logical(x, name)` | length-1 logical | `allow_null = TRUE` |
+| `validate_choice(x, name, choices)` | length-1 character in set | `allow_null = TRUE` |
+| `validate_html_id(x, name)` | valid HTML id slug | — |
+| `validate_function(x, name)` | function | `allow_null = TRUE` |
+| `assert_that(condition, message)` | TRUE | — |
 
 When adding a new descriptor, validate every public argument with one of
 these helpers. Tests then have a stable set of error messages to assert
@@ -982,15 +982,15 @@ bypasses the batch manager entirely.
 
 ### R/ directory conventions
 
-| Pattern             | Purpose                               | Examples                                                                                                                                             |
-|---------------------|---------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `phs_*.R`           | Core framework functions              | `phs_app.R`, `phs_content.R`, `phs_theme.R`                                                                                                          |
-| `build_*.R`         | App assembly logic                    | `build_app_core.R`, `build_publication.R`                                                                                                            |
-| `components_*.R`    | UI components                         | `components_navbar.R`, `components_footer.R`                                                                                                         |
-| `*_pages.R`         | Auto-generated pages                  | `compliance_pages.R`, `about_pages.R`                                                                                                                |
-| `utils_*.R`         | Utilities                             | `utils_validators.R`, `utils_filters.R`, `utils_filter_batch.R`                                                                                      |
-| `materialise*.R`    | Descriptor → UI/server, split by role | `materialise.R` (dispatcher), `materialise_layout.R` (arrangers), `materialise_components.R` (content), `materialise_form.R`, `materialise_inputs.R` |
-| `route_constants.R` | Navigation constants                  | Page IDs, nav element IDs                                                                                                                            |
+| Pattern | Purpose | Examples |
+|----|----|----|
+| `phs_*.R` | Core framework functions | `phs_app.R`, `phs_content.R`, `phs_theme.R` |
+| `build_*.R` | App assembly logic | `build_app_core.R`, `build_publication.R` |
+| `components_*.R` | UI components | `components_navbar.R`, `components_footer.R` |
+| `*_pages.R` | Auto-generated pages | `compliance_pages.R`, `about_pages.R` |
+| `utils_*.R` | Utilities | `utils_validators.R`, `utils_filters.R`, `utils_filter_batch.R` |
+| `materialise*.R` | Descriptor → UI/server, split by role | `materialise.R` (dispatcher), `materialise_layout.R` (arrangers), `materialise_components.R` (content), `materialise_form.R`, `materialise_inputs.R` |
+| `route_constants.R` | Navigation constants | Page IDs, nav element IDs |
 
 ### inst/ directory
 

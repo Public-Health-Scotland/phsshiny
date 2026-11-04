@@ -25,17 +25,17 @@ and 10% intensity, plus four supporting brand colours and three greys.
 
 ### Main colour palette
 
-| Name      | SCSS Variable    | Hex       | Use                                                      |
-|-----------|------------------|-----------|----------------------------------------------------------|
-| Purple    | `$phs-purple`    | `#3f3685` | Primary brand colour, navbar active, links               |
-| Magenta   | `$phs-magenta`   | `#9b4394` | Secondary brand colour, focus rings, warnings            |
-| Blue      | `$phs-blue`      | `#0078d4` | Supporting brand colour, hyperlinks, info states         |
-| Green     | `$phs-green`     | `#83bb26` | Supporting brand colour, success states, positive trends |
-| Rust      | `$phs-rust`      | `#c73918` | Supplementary, danger or error states, negative trends   |
-| Graphite  | `$phs-graphite`  | `#948da3` | Supplementary                                            |
-| Teal      | `$phs-teal`      | `#1e7f84` | Supplementary                                            |
-| Liberty   | `$phs-liberty`   | `#6b5c85` | Supplementary                                            |
-| Dark grey | `$phs-dark-grey` | `#333333` | Body text, foreground                                    |
+| Name | SCSS Variable | Hex | Use |
+|----|----|----|----|
+| Purple | `$phs-purple` | `#3f3685` | Primary brand colour, navbar active, links |
+| Magenta | `$phs-magenta` | `#9b4394` | Secondary brand colour, focus rings, warnings |
+| Blue | `$phs-blue` | `#0078d4` | Supporting brand colour, hyperlinks, info states |
+| Green | `$phs-green` | `#83bb26` | Supporting brand colour, success states, positive trends |
+| Rust | `$phs-rust` | `#c73918` | Supplementary, danger or error states, negative trends |
+| Graphite | `$phs-graphite` | `#948da3` | Supplementary |
+| Teal | `$phs-teal` | `#1e7f84` | Supplementary |
+| Liberty | `$phs-liberty` | `#6b5c85` | Supplementary |
+| Dark grey | `$phs-dark-grey` | `#333333` | Body text, foreground |
 
 ### Tints
 
@@ -79,15 +79,15 @@ tokens used in component styling — never use raw brand colours directly.
 
 ### Component semantic tokens
 
-| Token               | Maps to          | Purpose                                                                                                                                                        |
-|---------------------|------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `$surface-color`    | `$grey-light`    | Card backgrounds, panels                                                                                                                                       |
-| `$border-color`     | `$grey-medium`   | Default borders                                                                                                                                                |
-| `$separator-color`  | `$grey-medium`   | Section dividers                                                                                                                                               |
-| `$label-color`      | `$grey-dark`     | KPI labels, metadata                                                                                                                                           |
-| `$heading-color`    | `$phs-dark-grey` | Section / page headings                                                                                                                                        |
-| `$link-color`       | `#0061ab`        | Hyperlinks — a darker relative of `$phs-blue`, needed because `$phs-blue` itself falls short of the contrast a normal-size link needs against `$surface-color` |
-| `$focus-ring-color` | `$phs-magenta`   | Focus indicator for accessibility                                                                                                                              |
+| Token | Maps to | Purpose |
+|----|----|----|
+| `$surface-color` | `$grey-light` | Card backgrounds, panels |
+| `$border-color` | `$grey-medium` | Default borders |
+| `$separator-color` | `$grey-medium` | Section dividers |
+| `$label-color` | `$grey-dark` | KPI labels, metadata |
+| `$heading-color` | `$phs-dark-grey` | Section / page headings |
+| `$link-color` | `#0061ab` | Hyperlinks — a darker relative of `$phs-blue`, needed because `$phs-blue` itself falls short of the contrast a normal-size link needs against `$surface-color` |
+| `$focus-ring-color` | `$phs-magenta` | Focus indicator for accessibility |
 
 ## CSS custom properties
 
@@ -107,11 +107,11 @@ change between light and dark mode — always use CSS custom properties
 
 ### Surface properties
 
-| Property                      | Light     | Dark                 | Purpose                             |
-|-------------------------------|-----------|----------------------|-------------------------------------|
-| `--phs-color-surface`         | `#ffffff` | `#252542`            | Card backgrounds                    |
-| `--phs-color-surface-variant` | `#f5f5f5` | `#2d2d4a`            | Layered elements, visual separation |
-| `--phs-color-surface-hover`   | `#ecebf3` | `rgba(purple, 0.15)` | Hover states                        |
+| Property | Light | Dark | Purpose |
+|----|----|----|----|
+| `--phs-color-surface` | `#ffffff` | `#252542` | Card backgrounds |
+| `--phs-color-surface-variant` | `#f5f5f5` | `#2d2d4a` | Layered elements, visual separation |
+| `--phs-color-surface-hover` | `#ecebf3` | `rgba(purple, 0.15)` | Hover states |
 
 ### Border and text properties
 
@@ -169,9 +169,9 @@ Used by KPI trend badges:
 
 Flat design — no card shadows by default:
 
-| Property                | Light                        | Dark                        |
-|-------------------------|------------------------------|-----------------------------|
-| `--phs-shadow-card`     | `none`                       | `none`                      |
+| Property | Light | Dark |
+|----|----|----|
+| `--phs-shadow-card` | `none` | `none` |
 | `--phs-shadow-dropdown` | `0 2px 8px rgba(0,0,0,0.08)` | `0 2px 8px rgba(0,0,0,0.3)` |
 
 ### Border radius
@@ -179,11 +179,11 @@ Flat design — no card shadows by default:
 A near-flat radius scale, close to square, in keeping with the wider
 organisational brand. Does not vary between light and dark mode.
 
-| Property                  | Value   | Common use                                        |
-|---------------------------|---------|---------------------------------------------------|
-| `--border-radius`         | `2px`   | Default — buttons, inputs, dropdown menus         |
-| `--border-radius-lg`      | `4px`   | Prominent surfaces — modals, chart/table cards    |
-| `--border-radius-sm`      | `2px`   | Subtle — badges, compact inputs                   |
+| Property | Value | Common use |
+|----|----|----|
+| `--border-radius` | `2px` | Default — buttons, inputs, dropdown menus |
+| `--border-radius-lg` | `4px` | Prominent surfaces — modals, chart/table cards |
+| `--border-radius-sm` | `2px` | Subtle — badges, compact inputs |
 | `--bs-border-radius-pill` | `50rem` | Full pill — KPI trend chips, header status badges |
 
 ### KPI-specific properties
@@ -335,29 +335,29 @@ Bootstrap utility class an app uses inherits PHS colours automatically
 (and meets AAA contrast). The alias table lives in
 `inst/sass/phs-base.scss`:
 
-| Bootstrap variable | PHS token        | Notes                                        |
-|--------------------|------------------|----------------------------------------------|
-| `$primary`         | `$phs-purple`    | Brand primary                                |
-| `$secondary`       | `$phs-magenta`   | Brand secondary                              |
-| `$success`         | `$phs-green`     |                                              |
-| `$info`            | `$phs-teal`      |                                              |
-| `$warning`         | `$phs-amber`     | PHS-only token reserved for the warning role |
-| `$danger`          | `$phs-rust`      |                                              |
-| `$light`           | `$grey-light`    |                                              |
-| `$dark`            | `$phs-dark-grey` |                                              |
-| `$blue`            | `$phs-blue`      |                                              |
-| `$indigo`          | `$phs-indigo`    | Companion to brand purple in Spark gradient  |
-| `$purple`          | `$phs-purple`    |                                              |
-| `$pink`            | `$phs-magenta`   |                                              |
-| `$red`             | `$phs-rust`      |                                              |
-| `$orange`          | `$phs-amber`     |                                              |
-| `$yellow`          | `$phs-amber`     | PHS palette has no distinct yellow           |
-| `$green`           | `$phs-green`     |                                              |
-| `$teal`            | `$phs-teal`      |                                              |
-| `$cyan`            | `$phs-teal`      | PHS palette has no distinct cyan             |
-| `$gray`            | `$grey-dark`     |                                              |
-| `$black`           | `$phs-ink`       | Spark deep ink                               |
-| `$white`           | `#ffffff`        | Reserved literal                             |
+| Bootstrap variable | PHS token | Notes |
+|----|----|----|
+| `$primary` | `$phs-purple` | Brand primary |
+| `$secondary` | `$phs-magenta` | Brand secondary |
+| `$success` | `$phs-green` |  |
+| `$info` | `$phs-teal` |  |
+| `$warning` | `$phs-amber` | PHS-only token reserved for the warning role |
+| `$danger` | `$phs-rust` |  |
+| `$light` | `$grey-light` |  |
+| `$dark` | `$phs-dark-grey` |  |
+| `$blue` | `$phs-blue` |  |
+| `$indigo` | `$phs-indigo` | Companion to brand purple in Spark gradient |
+| `$purple` | `$phs-purple` |  |
+| `$pink` | `$phs-magenta` |  |
+| `$red` | `$phs-rust` |  |
+| `$orange` | `$phs-amber` |  |
+| `$yellow` | `$phs-amber` | PHS palette has no distinct yellow |
+| `$green` | `$phs-green` |  |
+| `$teal` | `$phs-teal` |  |
+| `$cyan` | `$phs-teal` | PHS palette has no distinct cyan |
+| `$gray` | `$grey-dark` |  |
+| `$black` | `$phs-ink` | Spark deep ink |
+| `$white` | `#ffffff` | Reserved literal |
 
 The plain hex on `$white` is deliberate — it’s “literally white”, not
 the theme background. Inverted-text contexts (e.g. white text on purple

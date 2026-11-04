@@ -110,13 +110,13 @@ styles three ways:
 
 phsshiny overrides (1) and (2) with `inst/sass/components/_tables.scss`:
 
-| DT class                                        | PHS override                                                  | Reason                                                       |
-|-------------------------------------------------|---------------------------------------------------------------|--------------------------------------------------------------|
-| `.dataTables_wrapper`                           | `padding: 0 !important; margin: 0 !important;`                | Fights DT’s default 1em padding that disrupts the card body. |
-| `table.dataTable thead th`                      | Transparent bg, no borders, sentence-case heading             | PHS brand spec: 2px purple rule under header, no zebra.      |
-| `table.dataTable tbody td`                      | `border-bottom: 1px solid var(--phs-color-section-separator)` | Row separator without vertical rules.                        |
-| `.dataTables_paginate .paginate_button.current` | `background-color: var(--phs-color-primary)`                  | Active pagination cell uses phs-purple.                      |
-| `.dataTables_filter input[type=search]`         | PHS border-radius, 300px width                                | Replaces DT’s default narrow input.                          |
+| DT class | PHS override | Reason |
+|----|----|----|
+| `.dataTables_wrapper` | `padding: 0 !important; margin: 0 !important;` | Fights DT’s default 1em padding that disrupts the card body. |
+| `table.dataTable thead th` | Transparent bg, no borders, sentence-case heading | PHS brand spec: 2px purple rule under header, no zebra. |
+| `table.dataTable tbody td` | `border-bottom: 1px solid var(--phs-color-section-separator)` | Row separator without vertical rules. |
+| `.dataTables_paginate .paginate_button.current` | `background-color: var(--phs-color-primary)` | Active pagination cell uses phs-purple. |
+| `.dataTables_filter input[type=search]` | PHS border-radius, 300px width | Replaces DT’s default narrow input. |
 
 DT cannot measure column widths inside a `display: none` tab pane, so
 `phs-chart-tabs.js` adds a `shown.bs.tab` listener that calls
@@ -127,16 +127,16 @@ DT cannot measure column widths inside a `display: none` tab pane, so
 phsshiny ships many `!important` declarations across SCSS, split
 roughly:
 
-| File                | Proportion | Reason                                         |
-|---------------------|------------|------------------------------------------------|
-| `_tables.scss`      | 30%        | DT runtime-inline-style overrides              |
-| `_cards.scss`       | 20%        | bslib card chrome (overflow, padding)          |
-| `_navbar.scss`      | 15%        | Bootstrap navbar layout                        |
-| `_control-bar.scss` | 15%        | Reset / apply confirm-panel visibility toggles |
-| `phs-base.scss`     | 5%         | Skip-link visibility, `.phs-hidden` utility    |
-| `_toc.scss`         | \<5%       | bslib forcing `[hidden]` reset                 |
-| `_inputs.scss`      | \<5%       | Selectize override                             |
-| `_data-card.scss`   | \<5%       | Action row inside card-body                    |
+| File | Proportion | Reason |
+|----|----|----|
+| `_tables.scss` | 30% | DT runtime-inline-style overrides |
+| `_cards.scss` | 20% | bslib card chrome (overflow, padding) |
+| `_navbar.scss` | 15% | Bootstrap navbar layout |
+| `_control-bar.scss` | 15% | Reset / apply confirm-panel visibility toggles |
+| `phs-base.scss` | 5% | Skip-link visibility, `.phs-hidden` utility |
+| `_toc.scss` | \<5% | bslib forcing `[hidden]` reset |
+| `_inputs.scss` | \<5% | Selectize override |
+| `_data-card.scss` | \<5% | Action row inside card-body |
 
 The plan is to reduce this, depending on bslib’s changes and migration
 to other tools. A test in `tests/testthat/test-modular-audit.R` tracks

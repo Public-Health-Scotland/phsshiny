@@ -226,18 +226,18 @@ rather than a sidebar group.
 The select family is split into two explicit constructors. Pick the one
 that matches the shape of your data.
 
-| Constructor                                                                                                       | Pattern                                                       | Use when                                                            |
-|-------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|---------------------------------------------------------------------|
-| [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md)           | Flat dropdown (optional visual grouping, optional search box) | Single attribute, any option count                                  |
-| [`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md) | Hierarchical tree-select                                      | Genuine tree-shaped data, want expand/collapse, `multi_level`, etc. |
+| Constructor | Pattern | Use when |
+|----|----|----|
+| [`phs_filter_select()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select.md) | Flat dropdown (optional visual grouping, optional search box) | Single attribute, any option count |
+| [`phs_filter_select_tree()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_select_tree.md) | Hierarchical tree-select | Genuine tree-shaped data, want expand/collapse, `multi_level`, etc. |
 
 Plus the range and custom variants:
 
-| Constructor                                                                                                     | Pattern                     | Use when                              |
-|-----------------------------------------------------------------------------------------------------------------|-----------------------------|---------------------------------------|
-| [`phs_filter_range()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range.md)           | Numeric min/max             | Continuous numeric range              |
-| [`phs_filter_range_date()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range_date.md) | Date min/max                | Date range                            |
-| [`phs_filter_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_custom.md)         | Custom UI + filter function | Escape hatch for anything not covered |
+| Constructor | Pattern | Use when |
+|----|----|----|
+| [`phs_filter_range()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range.md) | Numeric min/max | Continuous numeric range |
+| [`phs_filter_range_date()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_range_date.md) | Date min/max | Date range |
+| [`phs_filter_custom()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_filter_custom.md) | Custom UI + filter function | Escape hatch for anything not covered |
 
 ### `phs_filter_select()` — flat dropdown
 
@@ -476,11 +476,11 @@ A filter meeting a component’s data ends in exactly one of three
 outcomes, and the caption discloses whichever one actually happened - it
 never re-derives its own opinion from a second look at the data:
 
-| Outcome   | What happened                                                                                                   | Data       | Caption                                                                                                                                                                                                                                                                             |
-|-----------|-----------------------------------------------------------------------------------------------------------------|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `applied` | the filter narrowed the rows                                                                                    | filtered   | listed under its scope                                                                                                                                                                                                                                                              |
-| `skipped` | the filter’s column is absent from this component’s data - the intended cross-dataset behaviour described above | unfiltered | disclosed under its scope as “… not applied — column "X" absent from this dataset”                                                                                                                                                                                                  |
-| `failed`  | reading or applying the filter raised an unexpected error                                                       | unfiltered | disclosed under its scope as “… could not be applied”, with a filled rather than outline icon so it reads as more severe than a skipped filter, and reported to the developer console via [`dev_inform()`](https://code.publichealthscotland.scot/phsshiny/reference/dev_inform.md) |
+| Outcome | What happened | Data | Caption |
+|----|----|----|----|
+| `applied` | the filter narrowed the rows | filtered | listed under its scope |
+| `skipped` | the filter’s column is absent from this component’s data - the intended cross-dataset behaviour described above | unfiltered | disclosed under its scope as “… not applied — column "X" absent from this dataset” |
+| `failed` | reading or applying the filter raised an unexpected error | unfiltered | disclosed under its scope as “… could not be applied”, with a filled rather than outline icon so it reads as more severe than a skipped filter, and reported to the developer console via [`dev_inform()`](https://code.publichealthscotland.scot/phsshiny/reference/dev_inform.md) |
 
 The data a component renders and the outcome record its caption reads
 come from the *same* apply step, so whenever a caption is shown, the two

@@ -12,14 +12,14 @@ mode support.
 The template sets conventions and defaults, ensuring the varied
 compliance requirements are covered, it doesn’t define capabilities.
 
-| Feature                     | Publication                                                                                                              | Data explorer                                                                                           |
-|-----------------------------|--------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
-| **Primary purpose**         | Present data with a narrative                                                                                            | Explore data interactively                                                                              |
-| **Home page**               | Required                                                                                                                 | Optional                                                                                                |
-| **Home-page header**        | Publication header (eyebrow, accreditation mark, meta strip)                                                             | Standard page header                                                                                    |
-| **Filter / control panels** | Fully supported (global or per page)                                                                                     | Fully supported (global or per page)                                                                    |
-| Entry function              | [`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md) or a subtype wrapper | [`phs_data_explorer()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_explorer.md) |
-| Typical use                 | Statistical releases, reports                                                                                            | Interactive dashboards, MI tools                                                                        |
+| Feature | Publication | Data explorer |
+|----|----|----|
+| **Primary purpose** | Present data with a narrative | Explore data interactively |
+| **Home page** | Required | Optional |
+| **Home-page header** | Publication header (eyebrow, accreditation mark, meta strip) | Standard page header |
+| **Filter / control panels** | Fully supported (global or per page) | Fully supported (global or per page) |
+| Entry function | [`phs_publication()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_publication.md) or a subtype wrapper | [`phs_data_explorer()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_data_explorer.md) |
+| Typical use | Statistical releases, reports | Interactive dashboards, MI tools |
 
 The data explorer type is intentionally minimal at this stage. In
 practice it behaves like a publication that makes the home page optional
@@ -87,11 +87,11 @@ wrappers around
 that fix the publication type and apply any matching accreditation mark
 or details. Each wrapper refuses a custom `metadata$publication_type`.
 
-| Wrapper                                                                                                                         | Fixed type                         | Mark            | Default banner                                     |
-|---------------------------------------------------------------------------------------------------------------------------------|------------------------------------|-----------------|----------------------------------------------------|
-| [`phs_accredited_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_accredited_official_stats.md) | Accredited official statistics     | OSR badge image | None                                               |
-| [`phs_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats.md)                       | Official statistics                | Header label    | None                                               |
-| [`phs_official_stats_in_dev()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats_in_dev.md)         | Official statistics in development | Header label    | Development banner, auto-injected and overrideable |
+| Wrapper | Fixed type | Mark | Default banner |
+|----|----|----|----|
+| [`phs_accredited_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_accredited_official_stats.md) | Accredited official statistics | OSR badge image | None |
+| [`phs_official_stats()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats.md) | Official statistics | Header label | None |
+| [`phs_official_stats_in_dev()`](https://code.publichealthscotland.scot/phsshiny/reference/phs_official_stats_in_dev.md) | Official statistics in development | Header label | Development banner, auto-injected and overrideable |
 
 ``` r
 app <- phs_accredited_official_stats(

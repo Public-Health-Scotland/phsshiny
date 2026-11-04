@@ -178,11 +178,18 @@ test_that("phs_widget materialises", {
 
 ## Checklist
 
-- Input validation using internal validators
-- ARIA attributes for accessibility
-- CSS classes with the `phs-` prefix
-- CSS custom properties, not hardcoded colours
-- Light and dark mode tested
-- [`print()`](https://rdrr.io/r/base/print.html) method
-- Unit tests for creation, validation, and materialisation
-- roxygen2 documentation with `@export`
+Input validation using internal validators
+
+ARIA attributes for accessibility
+
+CSS classes with the `phs-` prefix
+
+CSS custom properties, not hardcoded colours
+
+Light and dark mode tested
+
+[`print()`](https://rdrr.io/r/base/print.html) method
+
+Unit tests for creation, validation, and materialisation
+
+roxygen2 documentation with `@export`

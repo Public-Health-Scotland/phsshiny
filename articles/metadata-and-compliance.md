@@ -52,21 +52,21 @@ phs_publication(
 
 What each argument does:
 
-| Key                                 | Where it appears                                                |
-|-------------------------------------|-----------------------------------------------------------------|
-| `description`                       | About app page                                                  |
-| `contact` (list of `name`, `email`) | About app, contact pages, footer                                |
-| `publication_date`                  | Homepage meta strip (when no data-history file is present)      |
-| `publication_type`                  | Homepage header (fixed by the official-statistics subtypes)     |
-| `publication_info`                  | Short free-text line above the title on the home page           |
-| `period_covered`                    | Home-page meta strip (when no data-history file is present)     |
-| `next_update`                       | Home-page meta strip                                            |
-| `data_sources`                      | About data page                                                 |
-| `data_updated`                      | About data page                                                 |
-| `update_frequency`                  | About data page                                                 |
-| `statistics_description`            | About statistics page                                           |
-| `version`                           | Footer                                                          |
-| `publication_subtype`               | Accreditation badge or pill (set automatically by the subtypes) |
+| Key | Where it appears |
+|----|----|
+| `description` | About app page |
+| `contact` (list of `name`, `email`) | About app, contact pages, footer |
+| `publication_date` | Homepage meta strip (when no data-history file is present) |
+| `publication_type` | Homepage header (fixed by the official-statistics subtypes) |
+| `publication_info` | Short free-text line above the title on the home page |
+| `period_covered` | Home-page meta strip (when no data-history file is present) |
+| `next_update` | Home-page meta strip |
+| `data_sources` | About data page |
+| `data_updated` | About data page |
+| `update_frequency` | About data page |
+| `statistics_description` | About statistics page |
+| `version` | Footer |
+| `publication_subtype` | Accreditation badge or pill (set automatically by the subtypes) |
 
 The official-statistics subtype wrappers set `publication_type` and
 `publication_subtype` for you and refuse a custom `publication_type`.
@@ -211,11 +211,11 @@ render if there is no description, no contact, and no release history.
 This wouldn’t meet the governance requirements in most cases, but this
 isn’t directly handled at the moment.
 
-| Page             | Config flag                           | Main inputs                                                                             |
-|------------------|---------------------------------------|-----------------------------------------------------------------------------------------|
-| About app        | `compliance.about_app.enabled`        | `description`, `contact`, app-release history                                           |
-| About data       | `compliance.about_data.enabled`       | `data_sources`, `data_updated`, `update_frequency`, table metadata, data-update history |
-| About statistics | `compliance.about_statistics.enabled` | `statistics_description`                                                                |
+| Page | Config flag | Main inputs |
+|----|----|----|
+| About app | `compliance.about_app.enabled` | `description`, `contact`, app-release history |
+| About data | `compliance.about_data.enabled` | `data_sources`, `data_updated`, `update_frequency`, table metadata, data-update history |
+| About statistics | `compliance.about_statistics.enabled` | `statistics_description` |
 
 ### Compliance pages
 
@@ -223,13 +223,13 @@ The compliance pages are a collection of required pages relevant to
 regulatory and default contents. Most of the content is repeated from
 app to app, or could mostly be auto-generated.
 
-| Page          | Config flag                                  | Main inputs                       |
-|---------------|----------------------------------------------|-----------------------------------|
-| Accessibility | `compliance.accessibility_statement.enabled` | App title, contact email          |
-| Privacy       | `compliance.privacy_notice.enabled`          | App title                         |
-| Cookies       | `compliance.cookies.enabled`                 | App title                         |
-| Terms         | `compliance.terms_and_conditions.enabled`    | App title                         |
-| Contact       | `compliance.contact.enabled`                 | App title, contact name and email |
+| Page | Config flag | Main inputs |
+|----|----|----|
+| Accessibility | `compliance.accessibility_statement.enabled` | App title, contact email |
+| Privacy | `compliance.privacy_notice.enabled` | App title |
+| Cookies | `compliance.cookies.enabled` | App title |
+| Terms | `compliance.terms_and_conditions.enabled` | App title |
+| Contact | `compliance.contact.enabled` | App title, contact name and email |
 
 The accessibility, privacy, cookies, terms, and contact pages render
 from markdown templates in `inst/templates/`, with the app title and

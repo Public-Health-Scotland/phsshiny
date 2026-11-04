@@ -179,17 +179,17 @@ minimise efforts for all app producers to benefit.
 
 ## Where to go next
 
-| You want to                                                                       | Read                                                                                                                                   |
-|-----------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| Build a publication step by step                                                  | [`vignette("tutorial-build-a-publication")`](https://code.publichealthscotland.scot/phsshiny/articles/tutorial-build-a-publication.md) |
-| See every component in one place                                                  | [`vignette("content-descriptors")`](https://code.publichealthscotland.scot/phsshiny/articles/content-descriptors.md)                   |
-| Structure pages, dashboards, and routing                                          | [`vignette("navigation-and-routing")`](https://code.publichealthscotland.scot/phsshiny/articles/navigation-and-routing.md)             |
-| Add filters, switches, and interactivity                                          | [`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md)       |
-| Declare data once, check it against a contract, and check an app before deploying | [`vignette("data-contracts")`](https://code.publichealthscotland.scot/phsshiny/articles/data-contracts.md)                             |
-| Understand metadata, about, and compliance pages                                  | [`vignette("metadata-and-compliance")`](https://code.publichealthscotland.scot/phsshiny/articles/metadata-and-compliance.md)           |
-| Document data refreshes and app releases                                          | [`vignette("publication-state")`](https://code.publichealthscotland.scot/phsshiny/articles/publication-state.md)                       |
-| Customise theme, colours, and fonts                                               | [`vignette("customisation")`](https://code.publichealthscotland.scot/phsshiny/articles/customisation.md)                               |
-| Change a default setting                                                          | [`vignette("configuration")`](https://code.publichealthscotland.scot/phsshiny/articles/configuration.md)                               |
+| You want to | Read |
+|----|----|
+| Build a publication step by step | [`vignette("tutorial-build-a-publication")`](https://code.publichealthscotland.scot/phsshiny/articles/tutorial-build-a-publication.md) |
+| See every component in one place | [`vignette("content-descriptors")`](https://code.publichealthscotland.scot/phsshiny/articles/content-descriptors.md) |
+| Structure pages, dashboards, and routing | [`vignette("navigation-and-routing")`](https://code.publichealthscotland.scot/phsshiny/articles/navigation-and-routing.md) |
+| Add filters, switches, and interactivity | [`vignette("filters-and-interactivity")`](https://code.publichealthscotland.scot/phsshiny/articles/filters-and-interactivity.md) |
+| Declare data once, check it against a contract, and check an app before deploying | [`vignette("data-contracts")`](https://code.publichealthscotland.scot/phsshiny/articles/data-contracts.md) |
+| Understand metadata, about, and compliance pages | [`vignette("metadata-and-compliance")`](https://code.publichealthscotland.scot/phsshiny/articles/metadata-and-compliance.md) |
+| Document data refreshes and app releases | [`vignette("publication-state")`](https://code.publichealthscotland.scot/phsshiny/articles/publication-state.md) |
+| Customise theme, colours, and fonts | [`vignette("customisation")`](https://code.publichealthscotland.scot/phsshiny/articles/customisation.md) |
+| Change a default setting | [`vignette("configuration")`](https://code.publichealthscotland.scot/phsshiny/articles/configuration.md) |
 
 The package is designed to be open and encourages contributions. If
 you’re interested in developing or extending the package itself, there

@@ -276,16 +276,16 @@ The button
 [`build_export_button()`](https://code.publichealthscotland.scot/phsshiny/reference/build_export_button.md)
 builds carries these attributes, read by the dialog when it opens:
 
-| Attribute                                                                       | Holds                                                                        |
-|---------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| `data-phs-export`                                                               | The component’s namespaced id, sent back as `component` in a prepare request |
-| `data-phs-export-kind`                                                          | `"chart"` or `"table"`                                                       |
-| `data-phs-export-engine`                                                        | The chart’s rendering engine, `"plotly"` for a plotly chart                  |
-| `data-phs-export-stem`                                                          | The file name stem, before the date stamp and extension                      |
-| `data-phs-export-title` / `data-phs-export-subtitle` / `data-phs-export-source` | Shown in the dialog title and drawn into an annotated image                  |
-| `data-phs-export-alt`                                                           | The chart’s alt text, used as the preview image’s own alt text               |
-| `data-phs-export-all-rows`                                                      | `"true"` when the “All rows” choice should be offered                        |
-| `data-phs-export-svg`                                                           | `"true"` when the server can draw SVG for this chart                         |
+| Attribute | Holds |
+|----|----|
+| `data-phs-export` | The component’s namespaced id, sent back as `component` in a prepare request |
+| `data-phs-export-kind` | `"chart"` or `"table"` |
+| `data-phs-export-engine` | The chart’s rendering engine, `"plotly"` for a plotly chart |
+| `data-phs-export-stem` | The file name stem, before the date stamp and extension |
+| `data-phs-export-title` / `data-phs-export-subtitle` / `data-phs-export-source` | Shown in the dialog title and drawn into an annotated image |
+| `data-phs-export-alt` | The chart’s alt text, used as the preview image’s own alt text |
+| `data-phs-export-all-rows` | `"true"` when the “All rows” choice should be offered |
+| `data-phs-export-svg` | `"true"` when the server can draw SVG for this chart |
 
 ### Preparing a file
 
@@ -355,11 +355,11 @@ $(document).on("shiny:inputchanged", function(event) {
 
 ## File reference
 
-| File                               | Purpose                                                     |
-|------------------------------------|-------------------------------------------------------------|
-| `inst/www/js/phs-theme-mode.js`    | Theme mode management, asset switching                      |
-| `inst/www/js/phs-router.js`        | URL hash routing, deep linking                              |
-| `inst/www/js/phs-chart-tabs.js`    | Adjusts DataTables columns when a chart’s Data tab is shown |
-| `inst/www/js/phs-export-dialog.js` | The shared download dialog for every chart and table        |
-| `R/phs_theme_mode.R`               | R-side theme mode functions                                 |
-| `R/route_constants.R`              | Shared navigation constants                                 |
+| File | Purpose |
+|----|----|
+| `inst/www/js/phs-theme-mode.js` | Theme mode management, asset switching |
+| `inst/www/js/phs-router.js` | URL hash routing, deep linking |
+| `inst/www/js/phs-chart-tabs.js` | Adjusts DataTables columns when a chart’s Data tab is shown |
+| `inst/www/js/phs-export-dialog.js` | The shared download dialog for every chart and table |
+| `R/phs_theme_mode.R` | R-side theme mode functions |
+| `R/route_constants.R` | Shared navigation constants |

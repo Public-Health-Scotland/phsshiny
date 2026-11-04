@@ -16,18 +16,18 @@ Every rule the package supports is listed here. Nothing else is
 accepted, and an unknown rule name is an error naming the rule and
 listing the valid set.
 
-|              |                    |                 |                               |
-|--------------|--------------------|-----------------|-------------------------------|
-| **Rule**     | **Value**          | **In browser**  | **Default message**           |
-| `required`   | `TRUE` or `FALSE`  | yes             | This field is required        |
-| `min_length` | whole number       | yes             | Must be at least n characters |
-| `max_length` | whole number       | yes             | Must be at most n characters  |
-| `pattern`    | regular expression | yes             | Invalid format                |
-| `email`      | `TRUE` or `FALSE`  | yes             | Must be a valid email address |
-| `url`        | `TRUE` or `FALSE`  | yes             | Must be a valid URL           |
-| `min_value`  | number             | yes             | Must be at least n            |
-| `max_value`  | number             | yes             | Must be at most n             |
-| `custom`     | function           | no, server only | supplied by the function      |
+|  |  |  |  |
+|----|----|----|----|
+| **Rule** | **Value** | **In browser** | **Default message** |
+| `required` | `TRUE` or `FALSE` | yes | This field is required |
+| `min_length` | whole number | yes | Must be at least n characters |
+| `max_length` | whole number | yes | Must be at most n characters |
+| `pattern` | regular expression | yes | Invalid format |
+| `email` | `TRUE` or `FALSE` | yes | Must be a valid email address |
+| `url` | `TRUE` or `FALSE` | yes | Must be a valid URL |
+| `min_value` | number | yes | Must be at least n |
+| `max_value` | number | yes | Must be at most n |
+| `custom` | function | no, server only | supplied by the function |
 
 Setting a `TRUE` or `FALSE` rule to `FALSE` removes it, so a rule can be
 switched off without restructuring the list.

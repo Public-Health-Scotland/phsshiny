@@ -17,7 +17,7 @@ Copyright: Public Health Scotland, except the font files in
 Depends:
     R (>= 4.4.0)
 URL: https://github.com/public-health-scotland/phsshiny,
-    https://public-health-scotland.github.io/phsshiny/
+    https://code.publichealthscotland.scot/phsshiny/
 BugReports: https://github.com/public-health-scotland/phsshiny/issues
 Imports:
     shiny,
